@@ -1,8 +1,10 @@
 # Tango Sergeant
 
-Drill Argentine tango sequences to real recordings. The pipeline finds the count grid of a track, fits a
-sequence onto it, calls each step in a drill-sergeant voice timed to land just before its count, and
-shows a 3D animated couple dancing the figure in time with the music. The app runs on an Android phone.
+Drill Argentine tango sequences to real recordings, eyes-free, with the phone in a pocket. The pipeline
+finds the count grid of a track, fits a sequence onto it and has a voice tell each dancer (leader or
+follower) what comes next, early enough to act on, with a soft tick on every step. How much it says
+depends on how well you know each figure. A 3D couple dancing the figure in time with the music is
+planned. The app runs in Chrome on an Android phone.
 
 Everything runs locally on CPU. No paid APIs.
 
@@ -12,7 +14,9 @@ Everything runs locally on CPU. No paid APIs.
 
 ## Status
 
-Early. Stage 1 (count grid) is written and unit-tested; it has not yet been run on real recordings.
+Working on real recordings: count grids, voice, drill builds, and the app with levels, WHAT? and the
+eyes-free cues. Not yet accepted on the phone. The 3D couple and reference clips are not built yet. See
+[`docs/PLAN.md`](docs/PLAN.md).
 
 ## Install
 
@@ -70,7 +74,7 @@ pulse. A phrase is 8 counts.
 
 ```sh
 uv run tango choreo check --warnings      # validate figures, sequences and the teacher's rules
-uv run tango choreo show seq2_cadencias   # a sequence's steps on their counts
+uv run tango choreo show seq2             # a sequence's steps on their counts
 uv run tango footwork-sheet               # printable checklist for the teacher (out/footwork-sheet.html)
 
 uv sync --extra voice                     # local text-to-speech (Kokoro, CPU); models download on first use
@@ -78,8 +82,11 @@ uv run tango voice sample                 # one demo MP3 per persona in out/voic
 uv run tango voice render                 # every clip the drills need, cached by content
 uv run tango voice say "BACK!" --persona sarge --kind call
 
-uv run tango build --track yh1uOMeyijA --drill seq1_basics --reps 4   # timeline for the app
-uv run tango preview --track yh1uOMeyijA --drill seq1_basics --persona sarge --level L1   # hear it
+uv run tango build --track yh1uOMeyijA --drill seq1 --reps 3          # timeline for the app
+uv run tango build --track yh1uOMeyijA --drill seq1 --reps 3 --half   # the half-time version
+uv run tango preview --track yh1uOMeyijA --drill seq1 --persona ana --level L1 --half   # hear it (MP3)
+uv run tango transcript --track yh1uOMeyijA --drill seq1 --level L1 --role follower  # read it
+uv run tango export                       # figures, explanations and their voice for the app
 ```
 
 ### The app on the phone
@@ -91,6 +98,13 @@ tailscale serve --bg 8765          # HTTPS on the tailnet; open the printed URL 
 
 In Chrome, use "Add to home screen" to install it. A drill plays offline once it has been played
 online. If the dots look early or late against the music, adjust "Screen timing" in Settings.
+
+Build both speeds of a drill. The first run asks how well you know each figure. A figure you do not
+know is explained before the drill. A sequence plays at half time until two Clean runs in a row; every
+step of a weak figure is called, a known one only by name. While dancing: **WHAT?** (or a headset
+double press) pauses at the end of the phrase, explains the figure and restarts the repetition; a
+single headset press pauses and resumes; **Pocket lock** ignores touches until a one-second press.
+After a run, rate it Clean, Sloppy or Lost.
 
 File formats: [`docs/CHOREO.md`](docs/CHOREO.md). Personas, voices and prosody: `choreo/personas.yaml`.
 
