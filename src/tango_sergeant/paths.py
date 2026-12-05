@@ -13,6 +13,10 @@ def is_video_id(value: str) -> bool:
     return bool(_VIDEO_ID.match(value))
 
 
+def choreo_dir() -> Path:
+    return Path(os.environ.get("TANGO_CHOREO", "choreo"))
+
+
 def out_dir() -> Path:
     return Path(os.environ.get("TANGO_OUT", "out"))
 

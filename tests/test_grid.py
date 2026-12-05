@@ -9,7 +9,9 @@ from tango_sergeant.grid import (
     halve,
     music_start,
     normalise,
+    phase_changes,
     phrase_starts,
+    regularise,
     section_starts,
     tempo_of,
 )
@@ -49,6 +51,48 @@ def test_manual_modes():
     assert tempo_of(normalise(beats, beats[::4], "half")) == pytest.approx(60)
     with pytest.raises(ValueError):
         normalise(beats, beats[::4], "sideways")  # type: ignore[arg-type]
+
+
+def test_regularise_fills_a_half_time_stretch():
+    counts = clicks(120, 80)
+    # The tracker follows the walking pulse for 20 counts in the middle.
+    raw = np.concatenate([counts[:30], counts[30:50:2], counts[50:]])
+    fixed = regularise(raw)
+    assert len(fixed) == len(counts)
+    assert np.allclose(fixed, counts)
+
+
+def test_regularise_removes_a_spurious_beat():
+    counts = clicks(120, 40)
+    raw = np.sort(np.append(counts, counts[17] + 0.12))
+    assert np.allclose(regularise(raw), counts)
+
+
+def test_regularise_follows_slow_tempo_drift():
+    intervals = np.linspace(0.48, 0.56, 60)  # gradual ritardando
+    counts = np.concatenate([[0.0], np.cumsum(intervals)])
+    assert np.allclose(regularise(counts), counts)
+
+
+def test_phrase_phase_is_a_majority_vote():
+    counts = clicks(120, 64)
+    downbeats = np.append(counts[2::4], counts[5])  # one misplaced downbeat early on
+    downbeats.sort()
+    assert phrase_starts(counts, downbeats, 0.0)[0] == pytest.approx(counts[2])
+
+
+def test_phase_change_is_located():
+    counts = clicks(120, 96)
+    # Downbeats every 4 counts, but one count is "lost" at count 50: phase moves by 1.
+    downbeats = np.concatenate([counts[0:50:4], counts[53::4]])
+    changes = phase_changes(counts, downbeats)
+    assert len(changes) == 1
+    assert 24.0 <= changes[0] <= 30.0
+
+
+def test_steady_grid_has_no_phase_change():
+    counts = clicks(120, 96)
+    assert phase_changes(counts, counts[1::4]) == []
 
 
 def test_music_start_skips_silence():

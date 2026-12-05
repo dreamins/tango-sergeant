@@ -1,0 +1,33 @@
+# Tracks the app can drill to, slow to fast. Managed by `tango track ...`;
+# edit `notes` freely. Audio lives in out/<id>/ and is never committed.
+tracks:
+- id: yh1uOMeyijA
+  title: Bahía Blanca
+  duration: 171
+  tempo: 111.11
+  status: pending
+  warnings: []
+  notes: ''
+- id: iOV5yeYHpuo
+  title: A la Gran Muñeca
+  duration: 165
+  tempo: 117.65
+  status: pending
+  warnings:
+  - 'only 69% of downbeats agree on the bar: phrase starts may be wrong; correct with --shift'
+  - 'bar phase switches near 2.7 s, 62.8 s, 87.9 s: a count may be missing or extra there; listen around
+    those times'
+  - '21 counts filled in 88.9-110.4 s (tracker followed the walking pulse): listen there'
+  - '7 counts filled in 111.4-118.6 s (tracker followed the walking pulse): listen there'
+  notes: ''
+- id: JoCR6zLZEts
+  title: Organito de la Tarde
+  duration: 169
+  tempo: 120.0
+  status: pending
+  warnings:
+  - 'only 56% of downbeats agree on the bar: phrase starts may be wrong; correct with --shift'
+  - 'bar phase switches near 59.5 s: a count may be missing or extra there; listen around those times'
+  - '4 counts filled in 9.0-12.4 s (tracker followed the walking pulse): listen there'
+  - '12 counts filled in 135.8-148.0 s (tracker followed the walking pulse): listen there'
+  notes: ''

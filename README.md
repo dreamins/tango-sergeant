@@ -26,15 +26,22 @@ uv sync --extra analysis    # adds PyTorch and the beat tracker
 
 ## Use
 
+Adding a new recording:
+
 ```sh
-uv run tango search "orchestra title"     # list candidate videos; nothing is downloaded
-uv run tango fetch <video_id>             # download audio into out/<id>/
-uv run tango beats <video_id>             # write out/<id>/beats.json
-uv run tango check <video_id>             # write out/<id>/check.wav (music + clicks)
+uv run tango search "orchestra title"     # candidate links; nothing is downloaded
+uv run tango track add <video_id>         # download, build the count grid, write check.wav,
+                                          # register it in choreo/tracks.yaml as pending
+uv run tango track approve <video_id>     # after checking by ear (or: track reject)
+uv run tango track list                   # the registry, slow to fast
 ```
 
-Listen to `check.wav`: a low click marks every count, a high click marks the start of every 8-count
-phrase. If the grid is wrong, correct it and check again:
+`track add` prints a quality report: how steady the grid is, how well the tracker's bar starts agree
+with the phrases, where it repaired the grid (the tracker often follows the walking pulse through
+legato passages), and warnings with the times to listen to.
+
+Listen to `out/<id>/check.wav`: a low click marks every count, a high click marks the start of every
+8-count phrase. If the grid is wrong, correct it; the check file and registry update automatically:
 
 ```sh
 uv run tango beats <video_id> --mode double   # tracker locked onto the walking pulse
