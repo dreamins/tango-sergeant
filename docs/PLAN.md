@@ -1,0 +1,83 @@
+# Work plan: packages and which model does each
+
+Two models work on this project. **Fable** does design, dance-content reasoning and review. **Opus**
+does implementation. `docs/SPEC.md` is the product spec; `docs/SOLVER.md` is the motion solver design.
+
+## Model check (do this before any work)
+
+1. Identify the package the request belongs to in the table below.
+2. Compare its owner with the model you are running as (stated in your system prompt).
+3. **If they differ, do no work on it.** Reply with one line: which package it is, which model owns it,
+   and "switch with `/model <name>`, or tell me to proceed anyway". Proceed only if the owner says so.
+4. If the request spans packages with different owners, do your own part and name the rest for handoff.
+5. If the request fits no package, ask which one it belongs to before starting.
+
+## Escalation (Opus → Fable)
+
+Stop and ask the owner to switch to Fable when any of these happens:
+
+- the spec or solver design is ambiguous, contradictory or wrong, and resolving it means a design decision;
+- a solver test from `docs/SOLVER.md` section 8 still fails after two honest attempts at a fix;
+- a figure cannot be made to look right by changing `choreo/motion.yaml` alone;
+- footwork or geometry in `choreo/figures.yaml` looks wrong or fails validation (do not "fix" dance
+  content yourself: report the figure, step and error).
+
+Leave a short handoff note in `docs/HANDOFF.md`: what was tried, the failing case, the question.
+
+## Handoff back (Fable → Opus)
+
+Fable changes documents and YAML content only, commits them, and lists in `docs/HANDOFF.md` what Opus
+should implement or re-run next. Fable does not write pipeline or app code.
+
+## Packages
+
+Status values: todo, draft (exists, unreviewed), done.
+
+| ID | Package | Owner | Depends on | Output | Done when |
+|---|---|---|---|---|---|
+| D1 | Product spec | Fable | – | `docs/SPEC.md` | done |
+| D2 | Solver design | Fable | D1 | `docs/SOLVER.md` | done |
+| P0 | Repo foundation: review the draft scaffold, fix the README to match the spec, lockfile, CI, hook, first code commit; create the private GitHub repo (ask before pushing) | Opus | D1 | green CI | lint, tests and privacy check pass in CI |
+| P1 | Count grid: analysis extra, real tracks, `check`, corrections, Opus-encoded music with offset test | Opus | P0 | `out/<id>/beats.json`, `check.wav` | owner confirms the three Di Sarli tracks by ear |
+| P2 | Choreography schema, loader, validator (weight alternation, start/end rules, phrase padding), `footwork-sheet` | Opus | P0 | `src/…/choreo/` | schema tests pass on hand-written fixtures |
+| C1 | Figure content, first set: walk in/out, weight change, side step, resolution, TA close, salida, cadencia in place, hesitation. Footwork for both roles, geometry, explain texts, call scripts per level. Expansion of `warmup`, `seq1`, `seq1b`, `seq2` | Fable | P2 (schema) | `choreo/figures.yaml`, `choreo/drills.yaml` | validator passes; everything `verified: false` |
+| P3 | Compile: drill + grid → `timeline.json` with per-level cue variants and timing slots | Opus | P2, C1 | `compile.py` | every cue ends before its count; too-long clip fails the build |
+| P4 | Voice: Kokoro backend, prosody chain, silence trimming, cache, `clips.json` | Opus | P0 | `voice/` | clips render on CPU; durations exact |
+| P5 | App shell and runtime audio: PWA, Web Audio scheduling and ducking, giant text, count dots, wake lock, `serve` | Opus | P3, P4 | `app/` | SPEC stage 2 acceptance on the phone |
+| P6 | Solver maths per `docs/SOLVER.md` sections 2–7, with all section 8 tests | Opus | P2, C1, D2 | `anim/solve.py` etc. | section 8 tests pass for the C1 figures |
+| P7 | Characters, rig setup, bake, glTF export, preview render; asset licence file | Opus | P6 | `anim/blender/`, `out/anim/*.glb` | preview mp4 renders for every C1 figure |
+| P8 | 3D playback in the app: three.js scene, audio-clock sync, four cameras, role toggle, footprints | Opus | P5, P7 | `app/` | feet land on the count ±50 ms; 30 fps or better on the phone |
+| R1 | Motion review: study preview renders and solver metrics, tune `choreo/motion.yaml`, revise `docs/SOLVER.md` where the design falls short | Fable | P7 | tuned parameters, design revisions | owner approves the look of each C1 figure |
+| C2 | Figure content, remaining set: baldosa, side o/p + fwd close, cruzada, forward/back/travelling ochos, exits and checks, cadencia turns, molinete R/L, rotate frame, side brush. Expansion of `seq3`, `seq4`, `seq5` | Fable | C1, R1 | YAML content | validator and solver tests pass for all 24 figures |
+| P9 | Levels: quiz, promotion/demotion, WHAT? button and headset press, Learn mode, Glossary, progress export | Opus | P5 | `app/` | SPEC section 7 behaviours work for all figures present |
+| P10 | Reference clips: candidate search, embeddable filter, in-app in/out editor | Opus | P5 | `figures.yaml` clip entries | owner has picked a clip per figure |
+| C3 | Persona line banks (30+ per category per persona, between-rep lines) | Opus | P4 | `choreo/personas.yaml` | owner has reviewed the lines |
+| P11 | Voice cloning evaluation (XTTS-v2, Chatterbox), licences, per-persona prosody | Opus | P4, C3 | cloned voices or documented fallback | owner picks voices by ear |
+| R2 | Motion review for the C2 figures (ochos, molinete, turns are the hard ones) | Fable | C2, P7 | tuned parameters | owner approves each figure |
+| P12 | Ghost and Test modes, feedback, track progression | Opus | P9 | `app/` | SPEC section 11 behaviours work |
+| P13 | Phase 2: camera recording and side-by-side playback | Opus | P12 | `app/` | recording plays back in sync with the 3D timeline |
+
+## Order
+
+`P0 → P1 → P2 → C1 → P3, P4 → P5 → P6 → P7 → P8 → R1 → C2 → P9, P10 → C3, P11 → R2 → P12 → P13`
+
+P4 can run alongside P2 and C1. P6 can start as soon as C1 is in. The owner's teacher review of the
+footwork sheet can happen at any time after C1 and again after C2; corrections go back through Fable.
+
+## Rules for every package
+
+- Follow SPEC section 0: production quality, nothing personal committed, private repo, ask before pushing.
+- One commit per coherent change; the pre-commit privacy check must pass (never bypass it).
+- Update this file's status when a package is finished, and say in the final message what was verified
+  and what was not.
+- Acceptance that needs the owner's ears or eyes is not done until the owner says so.
+
+## Status
+
+| ID | Status |
+|---|---|
+| D1 | done |
+| D2 | done |
+| P0 | draft: scaffold exists uncommitted; 15 unit tests pass; nothing else exercised |
+| P1 | draft: grid maths written and unit-tested; tracker and real audio never run |
+| all others | todo |
