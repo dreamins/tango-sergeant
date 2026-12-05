@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from tango_sergeant import choreo, mix, serve
-from tango_sergeant.compile import compile_drill, write_timeline
+from tango_sergeant.compile import COUNT_IN, compile_drill, write_timeline
 from test_compile import FIXTURES, grid, voices_for
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -170,6 +170,9 @@ def _hand_timeline() -> dict:
             "calls": {"leader": calls, "follower": calls},
             "call_slot": 1.0,
             "call_end": end,
+            "timings": [{"mode": "ahead", "call_end": end, "slot": 1.0}],
+            "rep": 0,
+            "index": int(end),
         }
 
     def c(name, d):
@@ -215,3 +218,80 @@ def test_repeats_give_way_and_announcements_fall_back(tmp_path):
     assert [(c["text"], round(c["start"], 3)) for c in js] == [
         (p.text, round(p.start, 3)) for p in py
     ]
+
+
+def _count_in_timeline(call_duration: float | None) -> dict:
+    """Count-in at 0, 0.5, 1.0, 1.5 s (0.3 s words) and a first step at 2.0 s."""
+    clips = {f"count|{w}": {"duration": 0.3, "file": f"{w}.opus"} for w in COUNT_IN}
+    events = [
+        {"type": "count", "rep": 0, "text": w, "at": 0.5 * j, "slot": 0.48}
+        for j, w in enumerate(COUNT_IN)
+    ]
+    if call_duration is not None:
+        clips["call|GO"] = {"duration": call_duration, "file": "go.opus"}
+        events.append(
+            {
+                "type": "step",
+                "rep": 0,
+                "index": 0,
+                "key": "f/0",
+                "figure": "f",
+                "calls": {"leader": ["call|GO"], "follower": ["call|GO"]},
+                "call_slot": 2.0,
+                "call_end": 1.6,
+                "timings": [{"mode": "ahead", "call_end": 1.6, "slot": 2.0}],
+            }
+        )
+    return {"personas": ["fast"], "clips": {"fast": clips}, "events": events}
+
+
+@pytest.mark.parametrize(
+    ("call", "expected"),
+    [
+        (None, ["FIVE", "SIX", "SEVEN", "EIGHT"]),  # nothing in the way: the whole count-in
+        # each word needs the next one: once the call takes EIGHT, the count-in goes (the
+        # step tick carries the pulse instead, SPEC section 10)
+        (0.15, ["GO"]),
+        (0.5, ["GO"]),
+    ],
+)
+def test_no_stray_count_words(tmp_path, call, expected):
+    tl = _count_in_timeline(call)
+    py = [p.text for p in mix.plan(tl, "fast", "L1")]
+    assert py == expected
+    js = [c["text"] for c in run_js(tl, tmp_path, "L1")["cues"]]
+    assert js == expected
+
+
+def test_timing_comes_before_wording(tmp_path):
+    """A long script line that fits only on the count must not beat a short cue that fits ahead."""
+    tl = {
+        "personas": ["fast"],
+        "clips": {
+            "fast": {
+                "call|Left, in": {"duration": 0.8, "file": "long.opus"},
+                "call|IN": {"duration": 0.45, "file": "short.opus"},
+            }
+        },
+        "events": [
+            {
+                "type": "step",
+                "rep": 0,
+                "index": 0,
+                "key": "walk/0",
+                "figure": "walk",
+                "calls": {"leader": ["call|Left, in", "call|IN"], "follower": ["call|IN"]},
+                "call_slot": 0.5,
+                "call_end": 1.6,
+                "timings": [
+                    {"mode": "ahead", "call_end": 1.6, "slot": 0.5},
+                    {"mode": "ahead", "call_end": 1.65, "slot": 0.55},
+                    {"mode": "chant", "call_start": 2.0, "slot": 0.98},
+                ],
+            }
+        ],
+    }
+    py = [(p.text, round(p.start, 3)) for p in mix.plan(tl, "fast", "L1")]
+    assert py == [("IN", 1.15)]
+    js = [(c["text"], round(c["start"], 3)) for c in run_js(tl, tmp_path, "L1")["cues"]]
+    assert js == py

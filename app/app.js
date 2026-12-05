@@ -12,12 +12,10 @@ import {
   isWeak,
   levelsFor,
   pauseAt,
-  ratingFigures,
-  resumeTime,
+  repStart,
 } from "./session.js";
 
 const OUT = "out/";
-const PRE_RESUME = 2.0; // seconds of drill before the figure when resuming after WHAT?
 const $ = (id) => document.getElementById(id);
 const engine = new Engine();
 const progress = new Progress();
@@ -124,12 +122,15 @@ function describePlan() {
   if (!g) return ($("plan").textContent = "");
   const figures = groupFigures(g);
   const levels = levelsFor($("level").value, figures, progress);
-  const build = chooseBuild(g, $("speed").value, levels);
+  const stage = progress.stage(g.sequence, figures);
+  const build = chooseBuild(g, $("speed").value, stage);
   const weak = figures.filter((f) => isWeak(levels[f]));
   const learn = figures.filter((f) => levels[f] === "L0");
-  const parts = [build?.half_time ? "Half time" : "Normal speed"];
+  let speed = build?.half_time ? "Half time" : "Normal speed";
+  if ($("speed").value === "auto" && stage === "slow") speed += " (2 Clean runs in a row to speed up)";
+  const parts = [speed];
   if (weak.length) parts.push(`every step called in ${weak.map(figureName).join(", ")}`);
-  if (learn.length) parts.push(`new to you: ${learn.map(figureName).join(", ")} (open Figures to learn them)`);
+  if (learn.length) parts.push(`new to you: ${learn.map(figureName).join(", ")} (explained before the drill)`);
   $("plan").textContent = `${parts.join(" · ")}.`;
 }
 
@@ -217,7 +218,7 @@ function releaseMediaSession() {
 
 function headsetWhat() {
   if (!$("drill").hidden) what();
-  else if (!$("explain").hidden && session) resume();
+  else if (!$("explain").hidden && explainMode === "resume") resume();
 }
 
 // ---------- playing ----------
@@ -273,17 +274,35 @@ async function start() {
       levels() {
         return { ...levelsFor(settings.level, this.figures, progress), ...this.overrides };
       },
+      stage() {
+        return progress.stage(this.group.sequence, this.figures);
+      },
       build: first,
       timeline: firstTimeline,
       pending: null,
+      whatFigure: null, // set by WHAT?: the run then counts as Lost there
+      learn: settings.level === "mine" ? figures.filter((f) => progress.level(f) === "L0") : [],
     };
-    await play(chooseBuild(g, settings.speed, session.levels()));
+    nextLearnCard();
   } catch (err) {
     status(`Could not start: ${err.message}`);
     show("setup");
   } finally {
     $("start").disabled = false;
   }
+}
+
+/** Before a drill with L0 figures: one Learn card each, then the drill (SPEC section 7). */
+function nextLearnCard() {
+  const figure = session.learn.shift();
+  if (figure) {
+    showExplain(figure, { why: "New to you. Learn it first:", learn: true });
+    return;
+  }
+  play(chooseBuild(session.group, settings.speed, session.stage())).catch((err) => {
+    status(`Could not start: ${err.message}`);
+    show("setup");
+  });
 }
 
 function stopPlayback() {
@@ -297,7 +316,30 @@ function finishRun() {
   stopPlayback();
   releaseMediaSession();
   if (!session) return show("setup");
+  if (session.whatFigure) {
+    // WHAT? already said where it went wrong: count the run as Lost there, without asking
+    const { stage } = progress.rate({
+      ...runInfo(),
+      rating: "Lost",
+      lostIn: session.whatFigure,
+      demote: false,
+    });
+    session = null;
+    status(`Counted as Lost. Next run: ${stage === "slow" ? "half time" : "normal speed"}.`);
+    describePlan();
+    return show("setup");
+  }
   showRating();
+}
+
+function runInfo() {
+  return {
+    sequence: session.group.sequence,
+    track: session.group.track,
+    tempo: session.group.tempo,
+    figures: session.figures,
+    half: Boolean(session.build?.half_time),
+  };
 }
 
 // ---------- WHAT? ----------
@@ -326,7 +368,9 @@ function explainWhat() {
   const now = progress.level(figure);
   const target = presses >= 2 ? "L0" : isWeak(now) ? now : "L1";
   progress.setLevel(figure, target);
+  progress.slowDown(session.group.sequence);
   session.overrides[figure] = target;
+  session.whatFigure = figure;
   showExplain(figure, {
     why: presses >= 2 ? "Back to basics:" : "You asked WHAT? on",
     resume: true,
@@ -337,14 +381,15 @@ async function resume() {
   if (!session?.pending) return;
   engine.stop();
   const { start: occurrence } = session.pending;
-  const build = chooseBuild(session.group, settings.speed, session.levels());
+  const build = chooseBuild(session.group, settings.speed, session.stage());
   try {
     const timeline = build === session.build ? session.timeline : await fetchJSON(build.timeline);
     session.timeline = timeline;
     session.build = build;
-    const t = resumeTime(timeline, occurrence);
+    // start the repetition again from its count-in: the couple restarts on a known foot
+    const t = repStart(timeline, occurrence.rep);
     claimMediaSession(figureData.sequences?.[session.group.sequence]?.name || session.group.sequence);
-    await play(build, t === null ? null : Math.max(0, t - PRE_RESUME));
+    await play(build, t);
   } catch (err) {
     status(`Could not resume: ${err.message}`);
     show("setup");
@@ -355,44 +400,99 @@ async function resume() {
 
 const EXPLAIN = {
   what: "What it is",
-  leader_does: "Leader",
-  follower_does: "Follower",
+  leader_does: "What I do",
+  follower_does: "What I do",
   how_to_lead: "How to lead it",
   common_mistakes: "Common mistakes",
   how_to_remember_direction: "Remembering the direction",
 };
 
-/** The explanation paragraphs for the dancer's role, in speaking order. */
-function explainFields() {
-  const skip = role() === "leader" ? [] : ["how_to_lead"];
-  return Object.keys(EXPLAIN).filter((k) => !skip.includes(k));
+/** Paragraphs of the dancer's own card, in order; the partner's part is shown collapsed. */
+function cardFields() {
+  const own = role() === "leader" ? "leader_does" : "follower_does";
+  const lead = role() === "leader" ? ["how_to_lead"] : [];
+  return ["what", own, ...lead, "common_mistakes", "how_to_remember_direction"];
 }
 
-function showExplain(figure, { why = "", resume: canResume = false } = {}) {
+/** What WHAT? speaks: short, to get back on the floor (SPEC section 7, WHAT?). */
+function shortFields() {
+  return ["what", role() === "leader" ? "leader_does" : "follower_does", "how_to_remember_direction"];
+}
+
+const has = (fig, k) => Boolean((fig?.explain?.[k] || "").trim());
+
+function clipUrls(fig, fields) {
+  return fields
+    .filter((k) => has(fig, k))
+    .map((k) => fig.explain_clips?.[k])
+    .filter(Boolean)
+    .map((c) => `${OUT}voice/${c.file}`);
+}
+
+/**
+ * One figure's card. Modes: `resume` (after WHAT?: speaks the short explanation, then carries
+ * on by itself), `learn` (before a drill with an L0 figure), or plain (Figures screen).
+ */
+function showExplain(figure, { why = "", resume: canResume = false, learn = false } = {}) {
   const fig = figureData.figures[figure];
   $("explain-why").textContent = why;
   $("explain-name").textContent = figureName(figure);
   $("explain-level").textContent = `Your level: ${progress.level(figure)}`;
   const text = $("explain-text");
   text.replaceChildren();
-  const fields = fig ? explainFields().filter((k) => (fig.explain?.[k] || "").trim()) : [];
-  for (const k of fields) {
+  if (!fig) text.append(el("p", "No explanation exported for this figure yet (run `tango export`)."));
+  for (const k of fig ? cardFields().filter((f) => has(fig, f)) : []) {
     text.append(el("h3", EXPLAIN[k]), el("p", fig.explain[k]));
   }
-  if (!fig) text.append(el("p", "No explanation exported for this figure yet (run `tango export`)."));
+  const partner = role() === "leader" ? "follower_does" : "leader_does";
+  if (has(fig, partner)) {
+    const d = el("details");
+    d.append(el("summary", "What my partner does"), el("p", fig.explain[partner]));
+    text.append(d);
+  }
   $("explain-steps").replaceChildren(
     ...(fig?.steps || []).map((s) => el("li", `${s.count === "Q" ? "quick" : "slow"} · ${s[role()]}`)),
   );
   $("explain-unverified").hidden = !fig || fig.verified;
-  $("explain-go").hidden = !canResume;
-  $("explain-back").textContent = canResume ? "Stop the drill" : "Back";
+  $("explain-go").hidden = !(canResume || learn);
+  $("explain-go").textContent = learn ? "Got it: drill" : "Resume";
+  $("explain-listen").hidden = canResume || !clipUrls(fig, cardFields()).length;
+  $("explain-back").textContent = canResume ? "Stop the drill" : learn ? "Drill it anyway" : "Back";
+  explainMode = canResume ? "resume" : learn ? "learn" : "card";
+  explainFigure = figure;
   show("explain");
-  const urls = fields.map((k) => fig.explain_clips?.[k]).filter(Boolean).map((c) => `${OUT}voice/${c.file}`);
-  if (urls.length) {
-    engine.playClips(urls).then((finished) => {
+  if (canResume) {
+    const urls = clipUrls(fig, shortFields());
+    const done = urls.length ? engine.playClips(urls) : Promise.resolve(true);
+    done.then((finished) => {
       // eyes-free: carry on by itself once the explanation has been heard
-      if (finished && canResume && !$("explain").hidden) resume();
+      if (finished && explainMode === "resume" && !$("explain").hidden) resume();
     });
+  }
+}
+
+let explainMode = "card";
+let explainFigure = null;
+
+function explainGo() {
+  if (explainMode === "resume") return resume();
+  if (explainMode === "learn") {
+    engine.stop();
+    progress.setLevel(explainFigure, "L1"); // learned: drilled with every step called
+    nextLearnCard();
+  }
+}
+
+function explainBack() {
+  engine.stop();
+  if (explainMode === "resume") {
+    session.pending = null;
+    releaseMediaSession();
+    finishRun();
+  } else if (explainMode === "learn") {
+    nextLearnCard(); // drilled as L1 this time, stays L0
+  } else {
+    show("figures");
   }
 }
 
@@ -402,68 +502,83 @@ function showRating() {
   $("lost").hidden = true;
   $("rate-result").textContent = "";
   $("rate-choices").hidden = false;
+  const button = (label, lostIn) => {
+    const b = el("button", label);
+    b.addEventListener("click", () => rate("Lost", lostIn));
+    return b;
+  };
   $("lost-choices").replaceChildren(
-    ...session.figures.map((f) => {
-      const b = el("button", figureName(f));
-      b.addEventListener("click", () => rate("Lost", f));
-      return b;
-    }),
-    (() => {
-      const b = el("button", "All over the place");
-      b.addEventListener("click", () => rate("Lost", null));
-      return b;
-    })(),
+    ...session.figures.map((f) => button(figureName(f), f)),
+    button("Not sure", null),
   );
   show("rate");
 }
 
 function rate(rating, lostIn = null) {
-  if (!RATINGS.includes(rating)) return;
-  if (rating === "Lost" && lostIn === undefined) return;
-  const changes = progress.rate({
-    sequence: session.group.sequence,
-    track: session.group.track,
-    tempo: session.group.tempo,
-    figures: ratingFigures(rating, session.figures, lostIn),
-    rating,
-  });
+  if (!RATINGS.includes(rating) || !session) return;
+  const { changes, stage } = progress.rate({ ...runInfo(), rating, lostIn });
   const lines = changes.map((c) => `${figureName(c.figure)}: ${c.from} → ${c.to}`);
-  $("rate-result").textContent = lines.length ? lines.join(" · ") : "Saved.";
+  lines.push(`Next run: ${stage === "slow" ? "half time" : "normal speed"}`);
+  $("rate-result").textContent = lines.join(" · ");
   $("rate-choices").hidden = true;
   $("lost").hidden = true;
+  session = null;
   setTimeout(() => {
-    session = null;
     describePlan();
     show("setup");
-  }, 1800);
+  }, 2200);
 }
 
 // ---------- first-run quiz ----------
 
 let quiz = null;
 
+/**
+ * One question per figure name among the built drills: mirrored figures (walk inside left and
+ * right) share their L2 name and get one answer.
+ */
+function quizQuestions() {
+  const built = new Set(groups.flatMap((g) => groupFigures(g)));
+  const byName = new Map();
+  for (const fig of Object.values(figureData.figures)) {
+    if (!built.has(fig.id)) continue;
+    const name = fig.calls?.l2 || fig.name;
+    if (!byName.has(name)) byName.set(name, []);
+    byName.get(name).push(fig.id);
+  }
+  return [...byName.values()];
+}
+
 function startQuiz() {
-  quiz = { ids: Object.keys(figureData.figures), i: 0 };
+  const questions = quizQuestions();
+  if (!questions.length) return;
+  quiz = { questions, i: 0 };
   show("quiz");
   quizStep();
 }
 
 function quizStep() {
-  if (quiz.i >= quiz.ids.length) return endQuiz();
-  const fig = figureData.figures[quiz.ids[quiz.i]];
-  $("quiz-count").textContent = `Figure ${quiz.i + 1} of ${quiz.ids.length}`;
+  if (quiz.i >= quiz.questions.length) return endQuiz();
+  const fig = figureData.figures[quiz.questions[quiz.i][0]];
+  $("quiz-count").textContent = `Figure ${quiz.i + 1} of ${quiz.questions.length}`;
   $("quiz-name").textContent = fig.name;
-  $("quiz-steps").textContent = fig.steps.map((s) => s[role()]).join(" · ");
+  const what = (fig.explain?.what || "").trim();
+  $("quiz-steps").textContent = what.split(/(?<=[.!?])\s/)[0] || fig.steps.map((s) => s[role()]).join(" · ");
+}
+
+function quizAnswer({ level, clean }) {
+  for (const id of quiz.questions[quiz.i]) progress.setLevel(id, level, clean);
+  quiz.i += 1;
+  quizStep();
 }
 
 function endQuiz() {
-  progress.data.quizDone = true;
+  progress.data.quizDone = true; // skipped figures stay L1
   progress.save();
   quiz = null;
   describePlan();
   show("setup");
 }
-
 // ---------- figures and levels ----------
 
 function showFigures() {
@@ -548,16 +663,12 @@ $("stop").addEventListener("click", () => {
   finishRun();
 });
 $("what").addEventListener("click", what);
-$("explain-go").addEventListener("click", resume);
-$("explain-back").addEventListener("click", () => {
-  engine.stop();
-  if (session && !$("explain-go").hidden) {
-    session.pending = null;
-    releaseMediaSession();
-    showRating();
-  } else {
-    show(session ? "rate" : "figures");
-  }
+$("explain-go").addEventListener("click", explainGo);
+$("explain-back").addEventListener("click", explainBack);
+$("explain-listen").addEventListener("click", () => {
+  const fig = figureData.figures[explainFigure];
+  const partner = role() === "leader" ? "follower_does" : "leader_does";
+  engine.playClips(clipUrls(fig, [...cardFields(), partner]));
 });
 $("open-figures").addEventListener("click", showFigures);
 $("figures-back").addEventListener("click", () => {
@@ -579,20 +690,14 @@ $("rate-skip").addEventListener("click", () => {
   show("setup");
 });
 $("quiz-answers").replaceChildren(
-  ...QUIZ_ANSWERS.map(({ label, level }) => {
-    const b = el("button", label);
-    b.addEventListener("click", () => {
-      progress.setLevel(quiz.ids[quiz.i], level);
-      quiz.i += 1;
-      quizStep();
-    });
+  ...QUIZ_ANSWERS.map((answer) => {
+    const b = el("button", answer.label);
+    b.addEventListener("click", () => quizAnswer(answer));
     return b;
   }),
 );
 $("quiz-skip").addEventListener("click", endQuiz);
-$("redo-quiz").addEventListener("click", () => {
-  if (Object.keys(figureData.figures).length) startQuiz();
-});
+$("redo-quiz").addEventListener("click", startQuiz);
 $("export").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob([progress.exportJSON()], { type: "application/json" }));
   const a = el("a", "", { href: url, download: "tango-progress.json" });

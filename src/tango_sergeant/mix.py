@@ -14,17 +14,18 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .compile import GAP
+from .compile import COUNT_IN, GAP
 
 DUCK_DB = -8.0
 ATTACK = 0.020
 RELEASE = 0.250
 # What to say matters more than counting: the count-in only fills room an announcement leaves.
-# A call that repeats the previous one (IN after IN) tells nothing new: it gives way to
-# announcements.
+# New information first: a call ahead (what to do next) > a rhythm preview > a word on the
+# count (confirmation) > other announcements > a call that only repeats the previous one (IN
+# after IN) > count-in words > lines.
 PRIORITY = {
-    "preview": 7,
-    "call": 6,
+    "call": 7,
+    "preview": 6,
     "chant": 5,
     "announce": 4,
     "repeat": 3,
@@ -43,6 +44,7 @@ class Placed:
     file: str
     latest: float | None = None  # lines may slide later, up to this start time
     fallbacks: tuple[Placed, ...] = ()  # shorter alternatives, tried in order if this one fails
+    tag: str = ""  # "step:<rep>/<index>" or "count:<rep>/<j>", to find what was kept
 
     @property
     def end(self) -> float:
@@ -88,23 +90,36 @@ def plan(
     def clip(kind: str, text: str):
         return clips.get(f"{kind}|{text}")
 
-    # One wording per step position: the first variant that fits all of its occurrences.
+    # One wording per step position. Timing comes first: the first variant that fits every
+    # occurrence at the normal lead; else at the shortest lead; else on the count. Failing
+    # all, the variant that fits the most occurrences (the rest stay silent).
     steps = [e for e in timeline["events"] if e["type"] == "step"]
-    tightest: dict[str, float] = {}
+    by_key: dict[str, list[dict]] = {}
     for e in steps:
-        tightest[e["key"]] = min(tightest.get(e["key"], 1e9), e["call_slot"])
-    wording: dict[str, str | None] = {}
-    for e in steps:
-        if e["key"] not in wording:
-            wording[e["key"]] = next(
-                (
-                    k
-                    for k in e["calls"][role]
-                    if k in clips and clips[k]["duration"] <= tightest[e["key"]]
-                ),
-                None,
-            )
+        by_key.setdefault(e["key"], []).append(e)
 
+    def timing_for(e: dict, key: str, depth: int = 99) -> dict | None:
+        d = clips[key]["duration"]
+        return next((x for x in e["timings"][: depth + 1] if d <= x["slot"]), None)
+
+    wording: dict[str, str | None] = {}
+    for k, occurrences in by_key.items():
+        variants = [v for v in occurrences[0]["calls"][role] if v in clips]
+        depths = max(len(e["timings"]) for e in occurrences)
+        chosen = next(
+            (
+                v
+                for depth in range(depths)
+                for v in variants
+                if all(timing_for(e, v, depth) for e in occurrences)
+            ),
+            None,
+        )
+        if chosen is None:
+            fits = [sum(timing_for(e, v) is not None for e in occurrences) for v in variants]
+            best = max(fits, default=0)
+            chosen = variants[fits.index(best)] if best else None
+        wording[k] = chosen
     wanted: list[Placed] = []
     lines_used: set[str] = set()
     current = level_of(None)
@@ -119,14 +134,26 @@ def plan(
                 previous_text = None
                 continue
             c = clips[key]
-            chant = e["mode"] == "chant"
-            start = e["call_start"] if chant else e["call_end"] - c["duration"]
             text = key.split("|", 1)[1]
-            # A call ahead (what to do next) outranks a word on the count (confirmation), and
-            # both outrank a call that only repeats the previous one.
+            timing = timing_for(e, key)
+            if timing is None:  # this occurrence has no room even on its count
+                previous_text = text
+                continue
+            chant = timing["mode"] == "chant"
+            start = timing["call_start"] if chant else timing["call_end"] - c["duration"]
             prio = PRIORITY["repeat" if text == previous_text else "chant" if chant else "call"]
             previous_text = text
-            wanted.append(Placed(start, c["duration"], prio, "call", text, c["file"]))
+            wanted.append(
+                Placed(
+                    start,
+                    c["duration"],
+                    prio,
+                    "call",
+                    text,
+                    c["file"],
+                    tag=f"step:{e.get('rep', 0)}/{e.get('index', e['key'])}",
+                )
+            )
         elif t == "count":
             keys = e.get("variants") or [f"count|{e['text']}"]
             fits = [
@@ -134,15 +161,26 @@ def plan(
             ]
             c = fits[0] if fits else clip("count", e["text"])
             if c:
+                j = COUNT_IN.index(e["text"]) if e["text"] in COUNT_IN else -1
                 wanted.append(
-                    Placed(e["at"], c["duration"], PRIORITY["count"], "count", e["text"], c["file"])
+                    Placed(
+                        e["at"],
+                        c["duration"],
+                        PRIORITY["count"],
+                        "count",
+                        e["text"],
+                        c["file"],
+                        tag=f"count:{e.get('rep', 0)}/{j}",
+                    )
                 )
         elif t == "announce":
             a = e[level_of(e.get("figure"))]
             prio = PRIORITY["preview" if a.get("preview") else "announce"]
-            options = a.get(role) or [a["text"]]
+            options = a[role] if role in a else [a["text"]]
             if isinstance(options, str):
                 options = [options]
+            if not options:  # a self-naming figure: its calls say what it is
+                continue
             if "at" not in a:  # L3: ends just before the figure
                 c = clip("announce", options[0])
                 if c:
@@ -223,7 +261,32 @@ def plan(
             if s is not None:
                 accepted.append(replace(p, start=s, fallbacks=()))
                 break
-    return sorted(accepted, key=lambda p: p.start)
+    return sorted(_drop_stray_counts(accepted), key=lambda p: p.start)
+
+
+def _drop_stray_counts(accepted: list[Placed]) -> list[Placed]:
+    """A count word is kept only if the next one is kept too: a lone "SEVEN" means nothing.
+    The last word ("EIGHT") may stand alone only when the first step has no call."""
+    tags = {p.tag for p in accepted}
+    drop: set[str] = set()
+    for p in accepted:
+        if not p.tag.startswith("count:"):
+            continue
+        rep, j = p.tag[6:].split("/")
+        j = int(j)
+        if j < 0:
+            continue
+        last = len(COUNT_IN) - 1
+        chain = all(f"count:{rep}/{i}" in tags for i in range(j, last + 1))
+        if (
+            j < last
+            and not chain
+            or j == last
+            and f"count:{rep}/{last - 1}" not in tags
+            and f"step:{rep}/0" in tags
+        ):
+            drop.add(p.tag)
+    return [p for p in accepted if p.tag not in drop]
 
 
 def resample(x: np.ndarray, sr_in: int, sr_out: int) -> np.ndarray:

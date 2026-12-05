@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Progress } from "../../app/progress.js";
+import { Progress, QUIZ_ANSWERS } from "../../app/progress.js";
 
 class Memory {
   constructor() {
@@ -14,19 +14,17 @@ class Memory {
   }
 }
 
-const run = (p, rating, figures = ["a", "b"]) =>
-  p.rate({ sequence: "s", track: "t", tempo: 112, figures, rating });
+const run = (p, rating, figures = ["a", "b"], extra = {}) =>
+  p.rate({ sequence: "s", track: "t", tempo: 112, figures, rating, ...extra }).changes;
 
 test("unknown figures start at L1", () => {
   assert.equal(new Progress(new Memory()).level("x"), "L1");
 });
 
-test("three Clean runs promote, a Sloppy resets the streak", () => {
+test("three Clean runs at normal speed promote; Sloppy changes nothing", () => {
   const p = new Progress(new Memory());
   run(p, "Clean");
-  run(p, "Clean");
   run(p, "Sloppy");
-  run(p, "Clean");
   run(p, "Clean");
   assert.equal(p.level("a"), "L1");
   const changes = run(p, "Clean");
@@ -37,23 +35,62 @@ test("three Clean runs promote, a Sloppy resets the streak", () => {
   ]);
 });
 
-test("one Lost demotes, never below L0, never above L3", () => {
+test("Clean at half time only moves the speed stage", () => {
+  const p = new Progress(new Memory());
+  assert.equal(p.stage("s", ["a"]), "slow"); // a weak figure: start at half time
+  run(p, "Clean", ["a"], { half: true });
+  assert.equal(p.stage("s"), "slow");
+  run(p, "Clean", ["a"], { half: true });
+  assert.equal(p.stage("s"), "normal");
+  assert.equal(p.level("a"), "L1"); // L1 -> L2 needs Clean runs at normal speed
+  assert.equal(p.data.clean.a ?? 0, 0);
+});
+
+test("two Lost runs at normal speed go back to half time", () => {
+  const p = new Progress(new Memory());
+  p.setLevel("a", "L3");
+  assert.equal(p.stage("s", ["a"]), "normal");
+  run(p, "Lost", ["a"], { lostIn: "a" });
+  assert.equal(p.stage("s", ["a"]), "normal");
+  run(p, "Lost", ["a"], { lostIn: "a" });
+  assert.equal(p.stage("s", ["a"]), "slow");
+});
+
+test("Lost demotes only the named figure; Not sure only restarts the Clean counts", () => {
+  const p = new Progress(new Memory());
+  run(p, "Clean");
+  run(p, "Clean");
+  assert.deepEqual(run(p, "Lost", ["a", "b"], { lostIn: "b" }), [{ figure: "b", from: "L1", to: "L0" }]);
+  assert.equal(p.level("a"), "L1");
+  assert.equal(p.stage("s"), "slow"); // a figure at L0
+  assert.deepEqual(run(p, "Lost", ["a", "b"]), []);
+  assert.equal(p.data.clean.a, 0);
+});
+
+test("never below L0, never above L3", () => {
   const p = new Progress(new Memory());
   p.setLevel("a", "L0");
-  run(p, "Lost", ["a"]);
+  run(p, "Lost", ["a"], { lostIn: "a" });
   assert.equal(p.level("a"), "L0");
   p.setLevel("a", "L3");
   for (let i = 0; i < 3; i++) run(p, "Clean", ["a"]);
   assert.equal(p.level("a"), "L3");
-  run(p, "Lost", ["a"]);
-  assert.equal(p.level("a"), "L2");
 });
 
-test("WHAT? drops to L1, then to L0", () => {
+test("a Lost run after WHAT? does not demote twice", () => {
   const p = new Progress(new Memory());
-  p.setLevel("a", "L3");
-  assert.equal(p.drop("a"), "L1");
-  assert.equal(p.drop("a"), "L0");
+  p.setLevel("a", "L1");
+  run(p, "Lost", ["a"], { lostIn: "a", demote: false });
+  assert.equal(p.level("a"), "L1");
+  assert.equal(p.data.runs.at(-1).lostIn, "a");
+});
+
+test("quiz: Asleep is L2 with two Clean runs counted", () => {
+  const p = new Progress(new Memory());
+  const asleep = QUIZ_ANSWERS.find((a) => a.label === "Asleep");
+  p.setLevel("a", asleep.level, asleep.clean);
+  run(p, "Clean", ["a"]);
+  assert.equal(p.level("a"), "L3");
 });
 
 test("progress survives reload and export/import", () => {
@@ -65,6 +102,9 @@ test("progress survives reload and export/import", () => {
   other.importJSON(p.exportJSON());
   assert.equal(other.level("a"), "L2");
   assert.throws(() => other.importJSON('{"hello": 1}'));
+  // files exported before speed stages existed still import
+  other.importJSON('{"version": 1, "levels": {"a": "L3"}, "clean": {}, "runs": []}');
+  assert.equal(other.stage("s", ["a"]), "normal");
 });
 
 test("streak counts consecutive Clean runs per sequence and tempo", () => {

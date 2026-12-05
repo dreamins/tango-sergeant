@@ -7,20 +7,25 @@ import {
   groupBuilds,
   levelsFor,
   pauseAt,
-  ratingFigures,
-  resumeTime,
+  repStart,
 } from "../../app/session.js";
 
-// Two reps of: walk (2 steps, slow), close (1 step), then a padding wait; 1 s per step.
+// One count per second (beat i at i s). Two reps of: walk (2 steps), close (2 steps), a padding
+// wait; rep 0 starts at count 10, rep 1 at count 20, each after a count-in.
 function timeline(scale = 1) {
   const events = [];
   const figs = [
     ["walk", 0],
     ["walk", 1],
     ["close", 0],
+    ["close", 1],
     [null, 0],
   ];
   for (let rep = 0; rep < 2; rep++) {
+    const k = 10 + rep * 10;
+    for (let j = 0; j < 4; j++) {
+      events.push({ type: "count", rep, text: "FIVE", at: (k - 4 + j) * scale });
+    }
     figs.forEach(([figure, i], index) => {
       events.push({
         type: "step",
@@ -28,12 +33,13 @@ function timeline(scale = 1) {
         index,
         figure,
         key: figure ? `${figure}/${i}` : "wait",
-        time: (10 + rep * 8 + index) * scale,
+        count: k + index,
+        time: (k + index) * scale,
       });
     });
   }
-  events.push({ type: "count", text: "FIVE", at: 8 * scale });
-  return { events, grid: { phrases: [0, 9, 13, 17, 21].map((x) => x * scale) } };
+  const beats = Array.from({ length: 40 }, (_, i) => i * scale);
+  return { events, grid: { beats, phrases: [0, 8, 16, 24, 32].map((x) => x * scale) } };
 }
 
 test("figures in order of appearance, padding excluded", () => {
@@ -53,15 +59,14 @@ test("builds are grouped by track and sequence", () => {
   assert.equal(x.half.id, "xh");
 });
 
-test("auto speed is half while any figure is weak", () => {
+test("auto speed follows the sequence's speed stage", () => {
   const g = { normal: { id: "n" }, half: { id: "h" } };
-  assert.equal(chooseBuild(g, "auto", { a: "L2", b: "L1" }).id, "h");
-  assert.equal(chooseBuild(g, "auto", { a: "L2", b: "L0" }).id, "h");
-  assert.equal(chooseBuild(g, "auto", { a: "L2", b: "L3" }).id, "n");
-  assert.equal(chooseBuild(g, "normal", { a: "L0" }).id, "n");
-  assert.equal(chooseBuild(g, "half", { a: "L3" }).id, "h");
-  assert.equal(chooseBuild({ normal: { id: "n" } }, "half", {}).id, "n"); // only what exists
-  assert.equal(chooseBuild({}, "auto", {}), null);
+  assert.equal(chooseBuild(g, "auto", "slow").id, "h");
+  assert.equal(chooseBuild(g, "auto", "normal").id, "n");
+  assert.equal(chooseBuild(g, "normal", "slow").id, "n");
+  assert.equal(chooseBuild(g, "half", "normal").id, "h");
+  assert.equal(chooseBuild({ normal: { id: "n" } }, "half", "slow").id, "n"); // only what exists
+  assert.equal(chooseBuild({}, "auto", "slow"), null);
 });
 
 test("level choice: mine uses progress, otherwise one level for all", () => {
@@ -75,14 +80,20 @@ test("WHAT? refers to the figure being danced, from its first step", () => {
   const w = figureAt(tl, 11.5); // second walk step of rep 0
   assert.equal(w.figure, "walk");
   assert.equal(w.start.time, 10);
-  assert.equal(figureAt(tl, 12.2).figure, "close");
-  assert.equal(figureAt(tl, 12.2).start.time, 12);
+});
+
+test("a press in the first two counts of a figure means the figure before", () => {
+  const tl = timeline();
+  const late = figureAt(tl, 12.5); // close started at 12: the dancer is reacting to the walk
+  assert.equal(late.figure, "walk");
+  assert.equal(late.start.time, 10);
+  assert.equal(figureAt(tl, 10.5).figure, "walk"); // the first figure has nothing before it
 });
 
 test("WHAT? in a count-in, rest or padding refers to the next figure", () => {
   const tl = timeline();
-  assert.equal(figureAt(tl, 8.5).figure, "walk"); // count-in
-  const pad = figureAt(tl, 13.5); // padding at the end of rep 0
+  assert.equal(figureAt(tl, 7.5).figure, "walk"); // count-in
+  const pad = figureAt(tl, 14.5); // padding at the end of rep 0
   assert.equal(pad.figure, "walk");
   assert.equal(pad.start.rep, 1);
   assert.equal(figureAt(tl, 30), null); // after the last step
@@ -90,25 +101,14 @@ test("WHAT? in a count-in, rest or padding refers to the next figure", () => {
 
 test("pause on the next phrase start, never right on top of the press", () => {
   const tl = timeline();
-  assert.equal(pauseAt(tl, 10), 13);
-  assert.equal(pauseAt(tl, 12.9), 17);
-  assert.equal(pauseAt(tl, 25), null);
+  assert.equal(pauseAt(tl, 10), 16);
+  assert.equal(pauseAt(tl, 15.9), 24);
+  assert.equal(pauseAt(tl, 33), null);
 });
 
-test("resume at the same repetition and step, also in the other speed's build", () => {
-  const normal = timeline(1);
-  const half = timeline(2);
-  const { start } = figureAt(normal, 20.4); // rep 1, close
-  assert.equal(resumeTime(normal, start), 20);
-  assert.equal(resumeTime(half, start), 40);
-  // a build where that step is something else: first occurrence of the figure
-  const other = { events: [{ type: "step", rep: 0, index: 0, figure: "close", key: "close/0", time: 5 }] };
-  assert.equal(resumeTime(other, start), 5);
-  assert.equal(resumeTime({ events: [] }, start), null);
-});
-
-test("a Lost run only demotes the named figure", () => {
-  assert.deepEqual(ratingFigures("Lost", ["a", "b"], "b"), ["b"]);
-  assert.deepEqual(ratingFigures("Lost", ["a", "b"], null), ["a", "b"]);
-  assert.deepEqual(ratingFigures("Clean", ["a", "b"], "b"), ["a", "b"]);
+test("restart from the repetition's count-in, also in the other speed's build", () => {
+  assert.equal(repStart(timeline(1), 1), 16);
+  assert.equal(repStart(timeline(2), 1), 32);
+  assert.equal(repStart(timeline(1), 5), 6); // that repetition does not exist: the first
+  assert.equal(repStart({ events: [] }, 0), null);
 });

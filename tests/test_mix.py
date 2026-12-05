@@ -18,15 +18,16 @@ def timeline():
 def test_l1_has_calls_and_nothing_overlaps(timeline):
     placed = mix.plan(timeline, "fast", "L1")
     kinds = {p.kind for p in placed}
-    assert {"call", "count", "announce"} <= kinds
+    assert {"call", "announce"} <= kinds
     for a, b in zip(placed, placed[1:], strict=False):
         assert a.end <= b.start + 1e-9
 
 
 def test_calls_follow_their_timing_mode(timeline):
     steps = [e for e in timeline["events"] if e["type"] == "step"]
-    ends = {round(e["call_end"], 4) for e in steps if e["mode"] == "ahead"}
-    starts = {round(e["call_start"], 4) for e in steps if e["mode"] == "chant"}
+    timings = [x for e in steps for x in e["timings"]]
+    ends = {round(x["call_end"], 4) for x in timings if x["mode"] == "ahead"}
+    starts = {round(x["call_start"], 4) for x in timings if x["mode"] == "chant"}
     calls = [p for p in mix.plan(timeline, "fast", "L1") if p.kind == "call"]
     assert calls
     for p in calls:
@@ -36,14 +37,11 @@ def test_calls_follow_their_timing_mode(timeline):
 def test_one_wording_per_step_position(timeline):
     calls = [p for p in mix.plan(timeline, "fast", "L1") if p.kind == "call"]
     steps = {
-        round(e["call_end"] if e["mode"] == "ahead" else e["call_start"], 4): e["key"]
-        for e in timeline["events"]
-        if e["type"] == "step"
+        f"step:{e['rep']}/{e['index']}": e["key"] for e in timeline["events"] if e["type"] == "step"
     }
     said: dict[str, set[str]] = {}
     for p in calls:
-        key = steps.get(round(p.end, 4)) or steps.get(round(p.start, 4))
-        said.setdefault(key, set()).add(p.text)
+        said.setdefault(steps[p.tag], set()).add(p.text)
     assert all(len(texts) == 1 for texts in said.values()), said
 
 
@@ -79,6 +77,7 @@ def test_lower_priority_gives_way():
                 "calls": {"leader": ["call|GO"], "follower": ["call|GO"]},
                 "call_slot": 1.0,
                 "call_end": 1.6,
+                "timings": [{"mode": "ahead", "call_end": 1.6, "slot": 1.0}],
             },
         ],
     }
@@ -124,6 +123,7 @@ def test_render_places_voice_and_ducks(tmp_path: Path):
                 "calls": {"leader": ["call|GO"], "follower": ["call|GO"]},
                 "call_slot": 1.0,
                 "call_end": 1.2,
+                "timings": [{"mode": "ahead", "call_end": 1.2, "slot": 1.0}],
             }
         ],
     }

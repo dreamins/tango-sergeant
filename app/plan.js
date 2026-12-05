@@ -1,7 +1,10 @@
 // Pure timing logic shared by the app and the tests (no DOM, no Web Audio).
 // planCues mirrors src/tango_sergeant/mix.py `plan`; tests/test_app_plan.py keeps them in step.
 
-export const PRIORITY = { preview: 7, call: 6, chant: 5, announce: 4, repeat: 3, count: 2, line: 1 };
+// New information first: call ahead > rhythm preview > word on the count > announcement >
+// repeated call (IN after IN) > count-in word > line.
+export const PRIORITY = { call: 7, preview: 6, chant: 5, announce: 4, repeat: 3, count: 2, line: 1 };
+export const COUNT_IN = ["FIVE", "SIX", "SEVEN", "EIGHT"];
 export const GAP = 0.05;
 export const FREE_LINE_ROOM = 4.0;
 
@@ -34,20 +37,35 @@ export function planCues(timeline, persona, level, seed = 0, role = "leader") {
   const clips = timeline.clips[persona];
   const clip = (kind, text) => clips[`${kind}|${text}`];
 
-  const steps = timeline.events.filter((e) => e.type === "step");
-  const tightest = {};
-  for (const e of steps) tightest[e.key] = Math.min(tightest[e.key] ?? 1e9, e.call_slot);
-  const wording = {};
-  for (const e of steps) {
-    if (!(e.key in wording)) {
-      wording[e.key] =
-        e.calls[role].find((k) => clips[k] && clips[k].duration <= tightest[e.key]) ?? null;
-    }
+  // One wording per step position. Timing comes first: the first variant that fits every
+  // occurrence at the normal lead; else at the shortest lead; else on the count. Failing all,
+  // the variant that fits the most occurrences (the rest stay silent).
+  const byKey = new Map();
+  for (const e of timeline.events) {
+    if (e.type !== "step") continue;
+    if (!byKey.has(e.key)) byKey.set(e.key, []);
+    byKey.get(e.key).push(e);
   }
-
+  const timingFor = (e, key, depth = 99) =>
+    e.timings.slice(0, depth + 1).find((x) => clips[key].duration <= x.slot) ?? null;
+  const wording = {};
+  for (const [k, occurrences] of byKey) {
+    const variants = occurrences[0].calls[role].filter((v) => clips[v]);
+    const depths = Math.max(...occurrences.map((e) => e.timings.length));
+    let chosen = null;
+    for (let depth = 0; depth < depths && chosen === null; depth++) {
+      chosen = variants.find((v) => occurrences.every((e) => timingFor(e, v, depth) !== null)) ?? null;
+    }
+    if (chosen === null) {
+      const fits = variants.map((v) => occurrences.filter((e) => timingFor(e, v) !== null).length);
+      const best = Math.max(0, ...fits);
+      chosen = best ? variants[fits.indexOf(best)] : null;
+    }
+    wording[k] = chosen;
+  }
   const wanted = [];
   const linesUsed = new Set();
-  const cue = (start, c, kind, text, latest = null, priority = PRIORITY[kind]) => ({
+  const cue = (start, c, kind, text, latest = null, priority = PRIORITY[kind], tag = "") => ({
     start,
     duration: c.duration,
     priority,
@@ -56,6 +74,7 @@ export function planCues(timeline, persona, level, seed = 0, role = "leader") {
     file: c.file,
     latest,
     fallbacks: [],
+    tag,
   });
   const place = (...args) => wanted.push(cue(...args));
 
@@ -70,25 +89,30 @@ export function planCues(timeline, persona, level, seed = 0, role = "leader") {
         continue;
       }
       const c = clips[key];
-      const chant = e.mode === "chant";
-      const start = chant ? e.call_start : e.call_end - c.duration;
       const text = key.slice(key.indexOf("|") + 1);
-      // A call ahead (what to do next) outranks a word on the count (confirmation), and both
-      // outrank a call that only repeats the previous one.
+      const timing = timingFor(e, key);
+      if (timing === null) {
+        // this occurrence has no room even on its count
+        previousText = text;
+        continue;
+      }
+      const chant = timing.mode === "chant";
+      const start = chant ? timing.call_start : timing.call_end - c.duration;
       const kind = text === previousText ? "repeat" : chant ? "chant" : "call";
       previousText = text;
-      place(start, c, "call", text, null, PRIORITY[kind]);
+      place(start, c, "call", text, null, PRIORITY[kind], `step:${e.rep ?? 0}/${e.index ?? e.key}`);
     } else if (e.type === "count") {
       const keys = e.variants || [`count|${e.text}`];
       const slot = e.slot ?? 1e9;
       const fit = keys.map((k) => clips[k]).find((c) => c && c.duration <= slot);
       const c = fit || clip("count", e.text);
-      if (c) place(e.at, c, "count", e.text);
+      if (c) place(e.at, c, "count", e.text, null, PRIORITY.count, `count:${e.rep ?? 0}/${COUNT_IN.indexOf(e.text)}`);
     } else if (e.type === "announce") {
       const a = e[levelOf(e.figure)];
       const prio = PRIORITY[a.preview ? "preview" : "announce"];
-      let options = a[role] || [a.text];
+      let options = role in a ? a[role] : [a.text];
       if (typeof options === "string") options = [options];
+      if (!options.length) continue; // a self-naming figure: its calls say what it is
       if (!("at" in a)) {
         // L3: ends just before the figure
         const c = clip("announce", options[0]);
@@ -146,7 +170,28 @@ export function planCues(timeline, persona, level, seed = 0, role = "leader") {
       }
     }
   }
-  return accepted.sort((a, b) => a.start - b.start);
+  return dropStrayCounts(accepted).sort((a, b) => a.start - b.start);
+}
+
+/**
+ * A count word is kept only if the next one is kept too: a lone "SEVEN" means nothing. The
+ * last word ("EIGHT") may stand alone only when the first step has no call.
+ */
+function dropStrayCounts(accepted) {
+  const tags = new Set(accepted.map((p) => p.tag));
+  const last = COUNT_IN.length - 1;
+  const drop = new Set();
+  for (const p of accepted) {
+    if (!p.tag.startsWith("count:")) continue;
+    const [rep, js] = p.tag.slice(6).split("/");
+    const j = Number(js);
+    if (j < 0) continue;
+    let chain = true;
+    for (let i = j; i <= last; i++) chain = chain && tags.has(`count:${rep}/${i}`);
+    if (j < last && !chain) drop.add(p.tag);
+    else if (j === last && !tags.has(`count:${rep}/${last - 1}`) && tags.has(`step:${rep}/0`)) drop.add(p.tag);
+  }
+  return accepted.filter((p) => !drop.has(p.tag));
 }
 
 /** Index of the last element of a sorted array that is <= t, or -1. */

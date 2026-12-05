@@ -21,8 +21,7 @@ def transcript(timeline: dict, persona: str, level: str | dict, role: str = "lea
     beats, phrases = timeline["grid"]["beats"], timeline["grid"]["phrases"]
     half = timeline["drill"]["half_time"]
     cues = mix.plan(timeline, persona, level, role=role)
-    call_ends = {round(c.end, 3) for c in cues if c.kind == "call"}
-    call_starts = {round(c.start, 3) for c in cues if c.kind == "call"}
+    calls = {c.tag: c for c in cues if c.kind == "call"}
     rows: list[tuple[float, int, str]] = [
         (c.start, 0, f"VOICE  {c.text!r}  ({c.duration:.2f} s, {c.kind})") for c in cues
     ]
@@ -30,13 +29,13 @@ def transcript(timeline: dict, persona: str, level: str | dict, role: str = "lea
         if e["type"] == "step":
             beat = "S" if e["counts"] >= 2 else "Q"
             what = f"[figure: {e['figure']}]" if e["figure"] else "[wait]"
-            chant = e["mode"] == "chant"
-            hit = (
-                round(e["call_start"], 3) in call_starts
-                if chant
-                else round(e["call_end"], 3) in call_ends
-            )
-            called = ("  (on the count)" if chant else "") if hit else "  (no call)"
+            c = calls.get(f"step:{e.get('rep', 0)}/{e.get('index', e['key'])}")
+            if c is None:
+                called = "  (no call)"
+            elif abs(c.start - e["time"]) < 1e-6:
+                called = "  (on the count)"
+            else:
+                called = f"  (ends {e['time'] - c.end:.2f} s early)"
             rows.append(
                 (e["time"], 1, f"STEP   {e['cue'][role]:<10} {e[role]:<32} {beat}  {what}{called}")
             )

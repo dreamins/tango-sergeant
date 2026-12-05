@@ -189,7 +189,9 @@ def test_announcements_name_the_next_figure_in_time(lib):
         "CLOSING QUICK-QUICK-SLOW",
     ]
     assert ann["closing"]["L1"]["follower"][0] == "CLOSING QUICK-QUICK-SLOW: back, side, close."
-    assert ann["change"]["L1"]["leader"] == ["NEXT: WEIGHT CHANGE", "WEIGHT CHANGE"]
+    # a one-step figure names itself in its call: no L1 announcement
+    assert ann["change"]["L1"]["leader"] == []
+    assert ann["change"]["L2"]["text"] == "WEIGHT CHANGE"
     # an announcement must end after the previous figure starts, so no other figure comes
     # between it and the figure it names
     first_count = events(tl, "count")[0]["at"]
@@ -222,3 +224,54 @@ def test_lead_scales_with_the_gap():
     assert lead_for(2.12) == 0.5  # half-time slow: full lead
     assert lead_for(1.06) == pytest.approx(0.424)  # normal slow
     assert lead_for(0.5) == MIN_LEAD  # never closer than this
+
+
+def test_follower_hears_out_when_outside_partner():
+    from tango_sergeant.compile import follower_texts
+
+    real = choreo.load_library(Path(__file__).parents[1] / "choreo")
+    out = real.figures["walk_out"].steps
+    assert [follower_texts(st)[-1] for st in out] == ["out", "out"]
+    assert follower_texts(out[0])[0].endswith("back, out")
+    assert follower_texts(real.figures["walk_in"].steps[0])[-1] == "back"
+
+
+def test_self_naming_figures_are_not_announced(lib):
+    from tango_sergeant.compile import self_naming
+
+    assert self_naming(lib, "walk_pair", "leader")  # WALK!, WALK!
+    assert self_naming(lib, "walk_pair", "follower")  # back, back
+    assert self_naming(lib, "change", "leader")  # one step
+    assert not self_naming(lib, "closing", "leader")
+
+
+def test_preview_only_where_a_step_is_said_on_its_count(lib):
+    normal = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1)
+    half = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1, half=True)
+    closing = {
+        name: next(e for e in tl["events"] if e["type"] == "announce" and e["figure"] == "closing")
+        for name, tl in (("normal", normal), ("half", half))
+    }
+    assert closing["normal"]["L1"]["preview"]
+    assert closing["normal"]["L1"]["leader"][0].startswith("CLOSING QUICK-QUICK-SLOW:")
+    # half time: every step is called ahead, so the preview would only repeat the calls
+    assert not closing["half"]["L1"]["preview"]
+    assert closing["half"]["L1"]["leader"] == [
+        "NEXT: CLOSING QUICK-QUICK-SLOW",
+        "CLOSING QUICK-QUICK-SLOW",
+    ]
+    assert all(e["mode"] == "ahead" for e in half["events"] if e["type"] == "step")
+
+
+def test_timing_chain_before_silence(lib):
+    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1, lead=0.5)
+    walk = events(tl, "step")[1]  # a slow after a slow: 1.0 s gap, lead 0.4
+    modes = [
+        (x["mode"], round(walk["time"] - x.get("call_end", walk["time"]), 3))
+        for x in walk["timings"]
+    ]
+    assert modes == [("ahead", 0.4), ("ahead", 0.35), ("chant", 0.0)]
+    slots = [x["slot"] for x in walk["timings"]]
+    assert slots[0] < slots[1]  # the shorter lead gives more room
+    side = events(tl, "step")[5]  # right after a quick: only on the count
+    assert [x["mode"] for x in side["timings"]] == ["chant"]

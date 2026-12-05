@@ -127,20 +127,38 @@ def role_texts(s: ExpandedStep, lib: Library, role: str) -> list[str]:
         if s.step.cue.short not in texts:
             texts.append(s.step.cue.short)
         return texts
-    rs = s.step.follower
+    return follower_texts(s.step)
+
+
+def follower_texts(step) -> list[str]:
+    """The follower's calls for one step, from her own footwork: "Left back", then "back".
+    A walking step outside partner is "out" ("Right back, out"), so she knows where she is."""
+    rs = step.follower
     if rs is None or rs.action == "hold":
         return ["hold"]
     word = ACTION_WORDS[rs.action]
+    side = "Left" if rs.foot == "LF" else "Right"
+    if rs.partner_side.startswith("outside") and rs.action in ("fwd", "back"):
+        return [f"{side} {word}, out", "out"]
     if rs.foot and rs.action not in ("pivot", "change"):
-        return [f"{'Left' if rs.foot == 'LF' else 'Right'} {word}", word]
+        return [f"{side} {word}", word]
     return [word]
+
+
+def step_cue(step, role: str) -> str:
+    """The short word shown on screen for a figure step and role."""
+    return step.cue.short if role == "leader" else follower_texts(step)[-1].upper()
 
 
 def role_cue(s: ExpandedStep, lib: Library, role: str) -> str:
     """The short word shown on screen for this role."""
-    if role == "leader":
-        return "WAIT" if s.padding else s.step.cue.short
-    return role_texts(s, lib, role)[-1].upper()
+    return "WAIT" if s.padding else step_cue(s.step, role)
+
+
+def self_naming(lib: Library, figure: str, role: str) -> bool:
+    """True when every step of the figure has the same short word for this role (IN, IN; OUT,
+    OUT; CHANGE): its calls already say what it is, so it is not announced at L1."""
+    return len({step_cue(st, role) for st in lib.figures[figure].steps}) == 1
 
 
 def figure_name(lib: Library, figure: str) -> str:
@@ -171,12 +189,16 @@ def preview_text(lib: Library, figure: str, role: str) -> str:
     return f"{name}: {', '.join(words)}."
 
 
-def l1_options(lib: Library, figure: str, role: str) -> list[str]:
-    """L1 announcement options, preferred first: the rhythm preview (figures with quicks),
-    then "NEXT: NAME", then the bare name."""
+def l1_options(lib: Library, figure: str, role: str, preview: bool = True) -> list[str]:
+    """L1 announcement options, preferred first: the rhythm preview (when ``preview`` and the
+    figure has quicks), then "NEXT: NAME", then the bare name. None for a self-naming figure."""
+    if self_naming(lib, figure, role):
+        return []
     name = figure_name(lib, figure)
-    options = [preview_text(lib, figure, role), f"NEXT: {name}", name]
-    return list(dict.fromkeys(options))
+    options = [f"NEXT: {name}", name]
+    if preview and has_quick(lib, figure):
+        options.insert(0, preview_text(lib, figure, role))
+    return options
 
 
 def needed_texts(steps: list[ExpandedStep], lib: Library, persona: Persona) -> set[tuple[str, str]]:
@@ -338,6 +360,8 @@ def compile_drill(
             )
         times = [time(k + s.start) for s in steps]
         rep_end = time(min(k + length, len(usable) - 1))
+        # A step too soon after the one before to be called ahead is said on its count.
+        on_count = [i > 0 and times[i] - times[i - 1] < AHEAD_MIN for i in range(len(steps))]
         window_start = time(k - len(COUNT_IN))  # where the next announcement may begin
         for i, s in enumerate(steps):
             pos = k + s.start
@@ -345,17 +369,38 @@ def compile_drill(
             # The first step gets two counts of room before it (it follows the count-in).
             prev = times[i - 1] if i else time(k - 2)
             step_lead = lead_for(t - prev, lead)
-            if i == 0 or t - prev >= AHEAD_MIN:
+            nxt = times[i + 1] if i + 1 < len(times) else rep_end
+            chant = {
+                "mode": "chant",
+                "call_start": round(t, 4),
+                "slot": round(nxt - t - COUNT_GAP, 4),
+            }
+            if not on_count[i]:
                 # Room to call ahead: the call ends `step_lead` before the step, so there is
-                # time to hear it and move.
-                timing = {"mode": "ahead", "call_end": round(t - step_lead, 4)}
-                slot = t - step_lead - prev - GAP
+                # time to hear it and move. If no wording fits, the planner tries the shortest
+                # lead, then the count itself, before leaving the step silent.
+                timings = [
+                    {
+                        "mode": "ahead",
+                        "call_end": round(t - step_lead, 4),
+                        "slot": round(t - step_lead - prev - GAP, 4),
+                    }
+                ]
+                if step_lead > MIN_LEAD:
+                    timings.append(
+                        {
+                            "mode": "ahead",
+                            "call_end": round(t - MIN_LEAD, 4),
+                            "slot": round(t - MIN_LEAD - prev - GAP, 4),
+                        }
+                    )
+                timings.append(chant)
             else:
-                # A quick is too short to call ahead: the word is said on the count, in rhythm
-                # (the figure's preview has already said what comes).
-                nxt = times[i + 1] if i + 1 < len(times) else rep_end
-                timing = {"mode": "chant", "call_start": round(t, 4)}
-                slot = nxt - t - COUNT_GAP
+                # A quick is too short to call ahead: the word is said on the count, in rhythm.
+                timings = [chant]
+            first = timings[0]
+            timing = {k: v for k, v in first.items() if k != "slot"}
+            slot = first["slot"]
             events.append(
                 {
                     "type": "step",
@@ -375,6 +420,7 @@ def compile_drill(
                     **timing,
                     "lead": round(step_lead, 4),
                     "call_slot": round(slot, 4),
+                    "timings": timings,
                     "calls": {
                         role: [
                             f"{kind}|{text}"
@@ -389,6 +435,10 @@ def compile_drill(
             # the count-in, for the first): "NEXT" always means the very next figure.
             if s.figure and s.step_in_figure == 0 and s.rep == 0:
                 name = figure_name(lib, s.figure)
+                # The rhythm preview earns its place only where a step of the figure has to be
+                # said on its count (no room to call it ahead): never in half time.
+                n = len(lib.figures[s.figure].steps)
+                preview = any(on_count[i : i + n])
                 until = round(t - step_lead, 4)
                 events.append(
                     {
@@ -398,8 +448,11 @@ def compile_drill(
                         # Said within the previous figure (from "after"), so "NEXT" is always
                         # the very next figure; the longest option that fits is used.
                         "L1": {
-                            **{role: l1_options(lib, s.figure, role) for role in ROLE_NAMES},
-                            "preview": has_quick(lib, s.figure),
+                            **{
+                                role: l1_options(lib, s.figure, role, preview)
+                                for role in ROLE_NAMES
+                            },
+                            "preview": preview and has_quick(lib, s.figure),
                             "at": round(
                                 max(time(k - len(COUNT_IN)), time(max(0, pos - PHRASE_LEN))), 4
                             ),
@@ -480,7 +533,10 @@ def _check_fit(events: list[dict], voices: Voices, warnings: list[str]) -> list[
             role: [
                 e
                 for e in steps
-                if not any(voices.key_duration(pid, v) <= e["call_slot"] for v in e["calls"][role])
+                if not any(
+                    voices.key_duration(pid, v) <= max(x["slot"] for x in e["timings"])
+                    for v in e["calls"][role]
+                )
             ]
             for role in ROLE_NAMES
         }
@@ -498,7 +554,7 @@ def _check_fit(events: list[dict], voices: Voices, warnings: list[str]) -> list[
                 warnings.append(
                     f"{pid}: {len(silent[role])} of {len(steps)} {role} steps stay silent, e.g. "
                     f"{e['cue'][role]!r} at {e['time']:.2f} s needs {shortest:.2f} s, "
-                    f"slot is {e['call_slot']:.2f} s"
+                    f"slot is {max(x['slot'] for x in e['timings']):.2f} s"
                 )
         ok.append(pid)
     return ok

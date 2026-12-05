@@ -27,15 +27,11 @@ export function groupBuilds(builds) {
 export const isWeak = (level) => level === "L0" || level === "L1";
 
 /**
- * The build to play. speed is "auto", "normal" or "half". Auto plays half time while any figure
- * of the drill is weak (L0 or L1), because a beginner needs room to hear each call and move.
- * Falls back to whichever build exists.
+ * The build to play. speed is "auto", "normal" or "half"; auto follows the sequence's speed
+ * stage ("slow" plays half time, SPEC section 7). Falls back to whichever build exists.
  */
-export function chooseBuild(group, speed, levels) {
-  let half;
-  if (speed === "half") half = true;
-  else if (speed === "normal") half = false;
-  else half = Object.values(levels).some(isWeak);
+export function chooseBuild(group, speed, stage) {
+  const half = speed === "half" || (speed === "auto" && stage === "slow");
   return (half ? group.half : group.normal) || group.normal || group.half || null;
 }
 
@@ -47,26 +43,33 @@ export function levelsFor(choice, figures, progress) {
 
 const steps = (timeline) => timeline.events.filter((e) => e.type === "step");
 
+/** Song time `n` counts after count index `count` (the grid's beats), or Infinity. */
+function countsAfter(timeline, count, n) {
+  const beats = timeline.grid.beats;
+  return count + n < beats.length ? beats[count + n] : Infinity;
+}
+
 /**
  * The figure a WHAT? press at song time t refers to: the figure being danced, or, in a rest,
- * count-in or padding, the next figure (the one about to be needed). Null after the last step.
- * Returns the figure id and the step that starts its occurrence.
+ * count-in or padding, the next figure (the one about to be needed). A press within the first
+ * two counts of a figure means the figure before it (the dancer reacts late). Null after the
+ * last step. Returns the figure id and the step that starts that occurrence.
  */
 export function figureAt(timeline, t) {
   const all = steps(timeline);
-  let current = null;
-  for (const e of all) {
-    if (e.time > t + 1e-6) break;
-    current = e;
-  }
+  const starts = all.filter((e) => e.figure && e.key.endsWith("/0"));
+  let i = -1;
+  for (let k = 0; k < all.length && all[k].time <= t + 1e-6; k++) i = k;
+  const current = i >= 0 ? all[i] : null;
   if (current && current.figure) {
-    const start = all.findLast(
-      (e) => e.figure === current.figure && e.rep === current.rep && e.time <= current.time &&
-        e.key.endsWith("/0"),
-    );
-    return { figure: current.figure, start: start || current };
+    let start = starts.findLast((e) => e.rep === current.rep && e.time <= current.time) || current;
+    if (t < countsAfter(timeline, start.count, 2)) {
+      const before = starts.findLast((e) => e.rep === start.rep && e.time < start.time);
+      if (before) start = before;
+    }
+    return { figure: start.figure, start };
   }
-  const next = all.find((e) => e.time > t + 1e-6 && e.figure);
+  const next = starts.find((e) => e.time > t + 1e-6);
   return next ? { figure: next.figure, start: next } : null;
 }
 
@@ -81,20 +84,16 @@ export function pauseAt(timeline, t, min = 0.3) {
 }
 
 /**
- * Where to resume in `timeline` for the figure occurrence `start` (a step event, possibly from
- * the other speed's timeline): the same repetition and step index. Falls back to the first
- * occurrence of the figure, then to the beginning. Returns a song time.
+ * Where to restart after WHAT?: the count-in of the same repetition (the couple starts the
+ * sequence again from its first step, on a known foot), in `timeline`, which may be the other
+ * speed's build. Falls back to the first repetition. Returns a song time or null.
  */
-export function resumeTime(timeline, start) {
-  const all = steps(timeline);
-  const same = all.find((e) => e.rep === start.rep && e.index === start.index);
-  if (same && same.figure === start.figure) return same.time;
-  const first = all.find((e) => e.figure === start.figure && e.key.endsWith("/0"));
-  return first ? first.time : null;
-}
-
-/** A Lost run demotes only the figure the dancer names; Clean and Sloppy apply to all. */
-export function ratingFigures(rating, figures, lostIn) {
-  if (rating !== "Lost") return figures;
-  return lostIn ? [lostIn] : figures;
+export function repStart(timeline, rep) {
+  const at = (r) => {
+    const count = timeline.events.find((e) => e.type === "count" && (e.rep ?? 0) === r);
+    if (count) return count.at;
+    const step = steps(timeline).find((e) => e.rep === r);
+    return step ? step.time : null;
+  };
+  return at(rep) ?? at(0);
 }
