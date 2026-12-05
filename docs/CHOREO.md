@@ -14,9 +14,9 @@ counts to the next 8-count phrase.
 ```yaml
 figures:
   resolution:                      # id, used by drills.yaml and rules
-    name: Resolution (TA basic)
+    name: Resolution (TA basic, TA close)
     verified: false                # flips to true only after the teacher confirms it
-    aliases: [TA basic]
+    aliases: [TA basic, TA close]
     start: {leader: RF, follower: LF}   # weighted foot of each role before step 1
     end:   {leader: LF, follower: RF}   # optional; checked against the steps
     steps:
@@ -58,7 +58,9 @@ Per-role step fields:
 A role set to null (or omitted) stays still for that step.
 
 Conventions in the real library: left/right in figure ids are the leader's (`side_step_left`,
-`walk_in_right`); mirrored figures are separate ids with their own level. A rock step is a short `fwd`
+`walk_in_right`); mirrored figures are separate ids with their own level. A figure has one fixed
+ending, so one figure of the teacher's with two endings is two ids (`resolution` closes with weight,
+`resolution_touch` without; the studio's "TA close" is the resolution). A rock step is a short `fwd`
 with a `place`, followed by a `back` whose `place` has the same length and the opposite sign, so the
 foot stays where it stands and only the weight moves. Open questions for the teacher go in `note:`
 (the step's note is what the footwork sheet prints).
@@ -80,10 +82,10 @@ sequences:
 rules:                              # the teacher's start/end rules
   - kind: followed_by               # followed_by | preceded_by | end_free
     figure: forward_ochos
-    allowed: [ta_close]
+    allowed: [resolution_touch]     # TA close = the resolution; here its left-foot-free ending
     text: "end with TA close (LF free, left side)"
   - kind: end_free
-    figure: ta_close
+    figure: resolution_touch
     role: leader
     foot: LF
 ```

@@ -239,7 +239,8 @@ word every time for the same thing.
 - **[changed] One word for one thing**, in every figure and for both roles:
   - "out": a forward or back step taken outside partner (walks, the salida's third step, the
     cruzada's first). In line is "in" for the leader's walks.
-  - "close": a close that takes weight. "touch": a close without weight (TA close, hesitation).
+  - "close": a close that takes weight. "touch": a close without weight (the resolution's
+    left-foot-free ending, hesitation).
     Never "close" for a weightless close: the dancer who takes weight has no foot for the next
     step. "hold" is kept for a count with no foot movement at all.
   - "rock": the leader's small forward step of a rock (cadencia, hesitation); "back" the return.
@@ -289,6 +290,12 @@ call and a reference clip):
 13. Travelling back ochos (incl. the corner version) · 14. Exit: RF goes to cross · 15. Check, RF outside partner (to cross)
 16. Cadencia in place · 17. Cadencia L turn · 18. Cadencia R turn · 19. Hesitation
 20. Molinete R · 21. Molinete L · 22. Rotate frame L (lower knees) · 23. Rotate frame R · 24. Side brush
+
+**[changed]** Items 6 and 7 are one figure: the owner, relaying the teacher's usage, answered "tango
+close is resolution" (2026-12-05). The library keeps two ids because a figure has one fixed ending:
+`resolution` (close with weight, L2 name "RESOLUTION") and `resolution_touch` (the "LF free" ending,
+close without weight, L2 name "RESOLUTION, TOUCH"). Whether the teacher's close takes weight, and what
+"left side" means, are still open questions for the teacher; the list above stays as the notes have it.
 
 **[changed]** L1 scripts follow the one grammar above, one line per step: resolution = "Left,
 forward" / "Right, side" / "Left, close"; hesitation = "Left, rock" / "Right, back" / "Left,

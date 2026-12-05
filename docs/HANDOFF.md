@@ -121,6 +121,8 @@ forward ochos in C2, with the two ocho rules (kept as comments at the end of `dr
 3. Resolution / TA basic: does the close take weight (assumed yes, right foot free afterwards)?
 4. TA close: a different figure, or the resolution's steps with no weight on the close (assumed)?
    What does "left side" mean in "LF free, left side"?
+   **Answered in part (2026-12-05): TA close is the resolution.** The weight on the close and
+   "left side" are still open; see "From Fable: TA close is the resolution" at the end.
 5. Salida: right foot back, third step outside partner, one slow per step (all assumed).
 6. "fwd cross": one more forward step, then leader closes while she crosses, on slows (assumed).
 7. Baldosa with "LF lead": starts with the left foot forward (assumed), with the left foot to the
@@ -542,3 +544,55 @@ cadencia_in_place/2) is called with the relaxed "Back" (0.62 s), which fits by i
 rendering (0.58 s) would end 0.08 s early. The planner takes the first rendering that fits, as for
 every call. Options: prefer, for quick calls, the rendering that keeps 0.05 s, or fix the "Back"
 trim (it is longer than the other one-syllable words; not yet examined).
+
+## From Fable: TA close is the resolution (2026-12-05)
+
+Owner's answer, relaying the teacher's usage: "tango close is resolution". The studio's "TA close"
+and "Resolution / TA basic (QQS)" are one figure. This answers the first half of open question 4.
+It does not say whether the close takes weight, and it does not explain "LF free, left side".
+
+### What changed (content and documents only; no footwork, no code)
+
+- `ta_close` is gone as a figure id. `resolution` now carries the aliases "TA close" and "tango
+  close" and the name "Resolution (TA basic, TA close)".
+- The no-weight ending is kept as `resolution_touch` ("Resolution, left foot free"), with exactly
+  the steps `ta_close` had: forward, side, close without weight. It is a second ending of the same
+  figure, not a figure of its own. Two ids are needed because a figure has one fixed ending and the
+  notes need both: "→ resolution" before "Bk, side, fwd" (right foot free) and "repeating
+  resolutions" on a left-foot lead plus the rule "end with TA close (LF free, left side)" (left foot
+  free). Its L2 name is "RESOLUTION, TOUCH" (was "TANGO CLOSE"), so the name no longer suggests a
+  different figure and uses the word of the call.
+- `choreo/drills.yaml`: seq1b uses `resolution_touch` ×2; the `end_free` rule and the commented C2
+  rule point at `resolution_touch`. The rule's text stays verbatim.
+- `choreo/notes.yaml`: the answer is recorded in the header comment; the owner's lines are untouched.
+- `docs/CHOREO.md` (examples, the two-endings convention), `docs/SPEC.md` section 7 (one wording, a
+  **[changed]** line under the inventory).
+- `tango choreo check --warnings`: 14 figures, 4 sequences, 1 rule, 0 errors, 14 warnings (reference
+  clips). Every sequence has the same steps, counts and weights as before. Everything is still
+  `verified: false`.
+
+### Still open for the teacher
+
+1. Does the close of the resolution / TA close take weight: always, never, or as the next figure
+   requires? (Now the main question: with one figure, "resolution → Bk, side, fwd" and "TA close,
+   LF free" cannot both be the same ending.)
+2. If it never takes weight: which foot starts "Bk, side, fwd" after a resolution? seq1 (resolution
+   → salida) and seq2's ending then need rewriting.
+3. Is "LF free" a close without weight, as written in `resolution_touch`?
+4. What does "left side" mean: the left foot stays free at the left side, the next step goes to the
+   left, or the couple ends on the leader's left side after the ochos?
+5. Do repeating resolutions (seq1b) close without weight, or is there a change of weight between?
+6. For C2: the notes write "fwd ochos → resolution" (seq1, seq3) and "fwd ochos → TA close" (seq5).
+   Are all of these the left-foot-free ending, as the rule says?
+
+### For Opus
+
+- Nothing under `src/`, `app/`, `tests/` or `scripts/` names `ta_close` or "TANGO CLOSE";
+  `uv run pytest -q` and `uv run ruff check .` pass unchanged.
+- Rebuild what holds the old id or name: `tango build` for seq1b (if built), `tango voice render`
+  for the new L2 clips ("NEXT: RESOLUTION, TOUCH", the named first call "Resolution, touch:
+  forward" and the outline), `tango footwork-sheet`, and `out/review/` transcripts of seq1b.
+- App progress stored on a phone under the figure id `ta_close` is orphaned; the figure starts
+  again at its quiz level under `resolution_touch`. Say if a migration is wanted.
+- Check that "NEXT: RESOLUTION, TOUCH" fits its slot in seq1b at normal speed; if not, report the
+  clip length and the slot here rather than shortening the name.

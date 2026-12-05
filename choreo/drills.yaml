@@ -98,13 +98,14 @@ sequences:
           "(1) baldosa box", started with the left foot ("LF lead"). TEACHER: are (1), (2), (3)
           danced one after another as here, or are they three separate choices for a crowded
           floor?
-      - figure: ta_close
+      - figure: resolution_touch
         reps: 2
         note: >-
           "(2) repeating resolutions" / "resolution ×2". A resolution closed with weight leaves
           the right foot free and cannot be repeated on the left foot, so the repeats are written
-          as TA closes: the same forward, side, close with no weight on the close. TEACHER: is
-          that how resolutions repeat, or is there a change of weight between them?
+          with the left-foot-free ending: the same forward, side, close with no weight on the
+          close. (TA close is the resolution, so this is the notes' own figure, not a substitute.)
+          TEACHER: is that how resolutions repeat, or is there a change of weight between them?
       - figure: walk_in
         note: "(3) walks. The notes give no number; two are used."
 
@@ -137,12 +138,18 @@ sequences:
 
 rules:
   # The teacher's start/end rules (starred in the notes).
+  # TA close is the resolution (owner's answer, 2026-12-05). "LF free" is read as the resolution
+  # closed without weight (resolution_touch); "left side" is still unexplained. TEACHER: see the
+  # note on resolution_touch in figures.yaml.
   - kind: end_free
-    figure: ta_close
+    figure: resolution_touch
     role: leader
     foot: LF
     text: "end with TA close (LF free, left side)"
   # To add with the C2 figures:
   # - fwd ochos: "start going to the cross; end with TA close (LF free, left side)"
-  #   (followed_by forward_ochos -> ta_close; preceded_by forward_ochos -> cruzada)
+  #   (followed_by forward_ochos -> resolution_touch; preceded_by forward_ochos -> cruzada)
+  #   The notes also write "fwd ochos → resolution" (seq1, seq3) and "fwd ochos → TA close"
+  #   (seq5): the same ending under both names. Whether all of them are the left-foot-free
+  #   form, as the rule says, is a TEACHER question to settle before allowing `resolution` too.
   # - bk ochos: "start QQ on the diagonal (LF); end with check, RF outside partner, to cross"

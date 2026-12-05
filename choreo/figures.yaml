@@ -313,15 +313,21 @@ figures:
     clips: []
 
   resolution:
-    name: Resolution (TA basic)
+    name: Resolution (TA basic, TA close)
     verified: false
-    aliases: [TA basic, QQS]
+    aliases: [TA basic, TA close, tango close, QQS]
     note: >-
-      Standard resolution: forward, side, close, quick quick slow, the close taking weight, so the
-      leader ends on the left with the right foot free (ready for the back step of the salida).
-      TEACHER: confirm that the studio's resolution / TA basic closes WITH weight. If it closes
-      without weight (left foot stays free), it is the same as ta_close below and the sequences
-      that follow a resolution need rechecking.
+      Owner's answer, relaying the teacher's usage (2026-12-05): "tango close is resolution". So
+      resolution, TA basic and TA close are one figure: forward, side, close, quick quick slow.
+      Not answered: whether the close takes weight. It is written twice for that reason: here
+      WITH weight (leader ends on the left, right foot free, ready for the back step of the
+      salida), and as resolution_touch below WITHOUT weight (left foot stays free). The notes use
+      both situations: "→ resolution" before "Bk, side, fwd" needs the right foot free, while
+      "repeating resolutions" on a left-foot lead and the rule "end with TA close (LF free, left
+      side)" need the left foot free. TEACHER: (1) does the close of the resolution take weight
+      always, never, or as the next figure requires? (2) if it never takes weight, which foot
+      starts "Bk, side, fwd" after a resolution? The sequences after a resolution then need
+      rechecking.
     start: {leader: RF, follower: LF}
     end: {leader: LF, follower: RF}
     steps:
@@ -341,7 +347,7 @@ figures:
         leader: {foot: LF, action: close}
         follower: {foot: RF, action: close}
         cue: {short: "CLOSE", long: "Close left to right, weight on the left"}
-        note: "QQS (TA basic). TEACHER: does the close take weight?"
+        note: "QQS (TA basic / TA close). TEACHER: does the close take weight?"
         verified: false
     explain:
       what: >-
@@ -368,17 +374,21 @@ figures:
       l2: "RESOLUTION"
     clips: []
 
-  ta_close:
-    name: TA close (left foot free ending)
+  resolution_touch:
+    name: Resolution, left foot free (close without weight)
     verified: false
-    aliases: [tango close, "LF free, left side"]
+    aliases: [TA close, tango close, TA basic, "LF free, left side"]
     note: >-
-      The notes list "TA close" beside "Resolution / TA basic (QQS)" and give its special ending as
-      "LF free, left side". It is written here as the resolution's three steps with the last one
-      closing WITHOUT weight, so the leader's left foot stays free and he can lead again with the
-      left. TEACHER: (1) is TA close a different figure from the resolution, or the same steps?
-      (2) is the count quick quick slow? (3) what does "left side" mean: the left foot stays free
-      at the left side, or the next step goes to the left side?
+      Not a separate figure in the teacher's vocabulary: "tango close is resolution" (owner's
+      answer, 2026-12-05). This entry is the resolution's three steps with the last one closing
+      WITHOUT weight, kept under its own id only because a figure here has one fixed ending and
+      the notes ask for a left-foot-free ending: the rule "end with TA close (LF free, left
+      side)" and "repeating resolutions" on a left-foot lead. Whether the teacher dances the
+      close this way is NOT confirmed; "LF free" is read as "no weight on the closing left foot".
+      TEACHER: (1) is "LF free" a close without weight, as written? (2) is that how every
+      resolution / TA close ends, or only after forward ochos and the molinete? (3) what does
+      "left side" mean: the left foot stays free at the left side, the next step goes to the
+      left side, or the couple ends on the leader's left side after the ochos?
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
@@ -386,24 +396,25 @@ figures:
         leader: {foot: LF, action: fwd}
         follower: {foot: RF, action: back}
         cue: {short: "FORWARD", long: "Left foot forward"}
-        note: "TA close. TEACHER: same steps as the resolution?"
+        note: "QQS (TA basic / TA close)"
         verified: false
       - count: Q
         leader: {foot: RF, action: side, dir: R}
         follower: {foot: LF, action: side, dir: L}
         cue: {short: "SIDE", long: "Right foot to the side"}
-        note: "TA close"
+        note: "QQS (TA basic / TA close)"
         verified: false
       - count: S
         leader: {foot: LF, action: close, weight: none}
         follower: {foot: RF, action: close, weight: none}
         cue: {short: "TOUCH", long: "Close left to right with no weight: the left stays free"}
-        note: "LF free, left side. TEACHER: what does 'left side' mean?"
+        note: "LF free, left side. TEACHER: no weight on the close? What does 'left side' mean?"
         verified: false
     explain:
       what: >-
-        A close that leaves the leader's left foot free: forward, side, then the left foot is
-        drawn in beside the right without taking weight. Whatever comes next starts with the left.
+        The resolution (tango close) ended with the leader's left foot free: forward, side, then
+        the left foot is drawn in beside the right without taking weight. Whatever comes next
+        starts with the left.
       leader_does: >-
         Left foot forward (quick), right foot to the side (quick), then draws the left foot in
         to the right and keeps the weight on the right (slow).
@@ -418,10 +429,11 @@ figures:
         while you do not; rushing the slow.
       how_to_remember_direction: >-
         The notes' rule: left foot free. If the next figure starts with the left (walks, another
-        close, forward ochos' exit), the close must not take weight.
+        resolution), the close must not take weight. The same three steps as the resolution;
+        only the last one differs: touch, not close.
     calls:
       l1: ["Left, forward", "Right, side", "Left, touch"]
-      l2: "TANGO CLOSE"
+      l2: "RESOLUTION, TOUCH"
     clips: []
 
   salida:
