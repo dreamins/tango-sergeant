@@ -1,4 +1,4 @@
-﻿"""The track registry: ``choreo/tracks.yaml``.
+"""The track registry: ``choreo/tracks.yaml``.
 
 Every recording the app can drill to is listed here, sorted slow to fast, with
 its measured tempo, grid quality and review status. The registry is committed;
