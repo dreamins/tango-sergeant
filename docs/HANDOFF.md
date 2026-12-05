@@ -418,3 +418,42 @@ Both planners (`compile.py` and `app/plan.js`) and their shared tests; then rege
 
 Not decided here, for C2: second-person follower texts; whether a follower's forward step outside
 partner should say more than "out" (none exists in the first set).
+
+## From Opus: the second review's decisions implemented (2026-12-05)
+
+Implemented in `compile.py`, `mix.py` and `app/plan.js` (kept identical; parity tests at normal and
+half time, both roles, L1-L3):
+
+- Follower's words per SPEC section 7 ("Right, back" / "Back", "touch", "Right, out", "Left, change");
+  sentence case for every spoken call, capitals on screen only.
+- Rule 3: quick steps called in the gap (QUICK_LEAD 0.15 s, earliest 0.15 s before the previous
+  landing and 0.05 s after the previous call, sliding to lead 0, then on the count); a word on the
+  count is dropped before the same word. When the chosen clip misses, the other rendering of the
+  same words (relaxed/fast) is tried before a later timing; the words never change.
+- Rule 4: named calls ("Salida: right, back", then "Salida: back") for the first step of an announced
+  figure at L1, chosen once per place; then "NEXT: NAME"; then nothing.
+- Rule 5 decided per place; rule 9 (every call panned by its step's foot, from the footwork, not
+  the words); rule 11 (0.25 s breath after an announcement); rule 12 (announcement form per place,
+  the same in every repetition, else none).
+- The validator warns when a leader L1 line breaks the "Foot, word" grammar (none in the content).
+- `tango build` now lists every step the planner leaves silent at L1, per persona and role.
+- Bug found and fixed on the way: calls with a comma ("Left, side") were cut from one sentence at
+  its longest pauses, and the comma's pause made some cuts land mid-call (a 0.36 s "Right, side").
+  Texts with a pause inside are now rendered one by one; all such clips measure 0.60-0.89 s.
+
+Checked on the real builds (seq1, seq2, both speeds, ana, 3 reps): the rule 3 target for seq2 leader
+holds with no step silent; the rule 4 target for seq1 leader at half time holds (no clip starts within
+0.10 s after a landing, none ends within 0.35 s before one); rules 11 and 12 hold for every build,
+level and role. Where the long form fits a quick step it is used ("Right, side", "Left, close" in
+the resolution), as the first-form-that-fits rule says; the rule 3 target listed the short words.
+
+**Open, for Fable:**
+
+1. seq2 at normal speed, follower: the third step of every cadencia (BACK, slow after two quicks)
+   stays silent. "Forward" (0.58 s) for the quick before it cannot start earlier than 0.15 s before
+   the previous landing, and "Back" (0.58 s, the shortest rendering) then cannot end by its own
+   landing; on the count it collides with the next call ahead. The leader's "Rock" (0.45 s) just
+   fits. Options: an earlier start for quick calls (for example 0.25 s before the previous landing),
+   or a shorter follower word. The build lists it in `warnings`.
+2. seq2 at half time, leader: ordinary calls ahead (rule 1) may start 0.05 s after a landing, as the
+   rule allows; the 0.10 s rule covers named calls only. Say if it should cover every call.

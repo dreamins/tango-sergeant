@@ -34,6 +34,9 @@ PRIORITY = {
 }
 
 
+BREATH = 0.25  # silence after an announcement before the next step call (rule 11)
+
+
 @dataclass(frozen=True)
 class Placed:
     start: float
@@ -42,9 +45,11 @@ class Placed:
     kind: str
     text: str
     file: str
-    latest: float | None = None  # lines may slide later, up to this start time
+    latest: float | None = None  # may slide later, up to this start time
     fallbacks: tuple[Placed, ...] = ()  # shorter alternatives, tried in order if this one fails
-    tag: str = ""  # "step:<rep>/<index>" or "count:<rep>/<j>", to find what was kept
+    tag: str = ""  # "step:<rep>/<index>", "count:<rep>/<j>" or "ann:<place>:<rep>"
+    mode: str = ""  # calls: "ahead", "quick", "named" or "chant"
+    pan: float = 0.0  # -1 left .. 1 right (rule 9)
 
     @property
     def end(self) -> float:
@@ -61,16 +66,15 @@ def plan(
     seed: int = 0,
     role: str = "leader",
 ) -> list[Placed]:
-    """Choose and time every clip for one persona and role; lower priorities give way.
+    """Choose and time every clip for one persona and role; lower priorities give way
+    (SPEC section 10, cue rules).
 
-    ``level`` is one level for every figure, or a mapping figure id -> level
-    (missing figures are L1). L0 figures are drilled like L1 (SPEC section 7).
-    Padding steps follow the level of the figure before them. Each step position
-    of a figure gets one wording for the whole drill: the first variant that fits
-    every one of its occurrences. Calls in "ahead" mode end at ``call_end``;
-    "chant" calls start on the count. Announcements may slide later, up to
-    ``until``. The app (``app/plan.js``) implements the same rules; a test keeps
-    them in step.
+    ``level`` is one level for every figure, or a mapping figure id -> level (missing
+    figures are L1). L0 figures are drilled like L1. Padding steps follow the level of the
+    figure before them. Each step position gets one wording for the whole drill, timing
+    first (rule 2); the first step of an announced figure may carry its name (rule 4);
+    announcements keep a breath before the next call (rule 11) and are the same in every
+    repetition (rule 12). ``app/plan.js`` implements the same rules; tests keep them in step.
     """
     if persona not in timeline["personas"]:
         raise ValueError(f"persona {persona!r} is not in this timeline: {timeline['personas']}")
@@ -85,22 +89,61 @@ def plan(
         lv = levels.get(figure, default) if figure else default
         return "L1" if lv == "L0" else lv
 
+    # Rule 12: an announcement form is used only if it is placed in every repetition. Plan,
+    # then drop forms some repetition could not take, until every place is consistent.
+    skip: dict[int, int] = {}  # place -> number of leading options ruled out
+    for _ in range(5):
+        placed, options = _plan_once(timeline, persona, level_of, seed, role, skip)
+        unsettled = _inconsistent(placed, options)
+        if not unsettled:
+            return placed
+        for place, worst in unsettled.items():
+            skip[place] = max(skip.get(place, 0) + 1, worst)
+    # still inconsistent after the passes: leave those places unannounced
+    unsettled = _inconsistent(placed, options)
+    return [p for p in placed if not (p.tag.startswith("ann:") and _place(p) in unsettled)]
+
+
+def _place(p: Placed) -> int:
+    return int(p.tag.split(":")[1])
+
+
+def _inconsistent(
+    placed: list[Placed], options: dict[int, tuple[list[str], list[int]]]
+) -> dict[int, int]:
+    """Places whose announcement differs between repetitions (rule 12), with the index of the
+    latest-ranked form any repetition fell back to (len(options) when one got none)."""
+    out: dict[int, int] = {}
+    for place, (opts, reps) in options.items():
+        got = {
+            int(p.tag.split(":")[2]): p.text for p in placed if p.tag.startswith(f"ann:{place}:")
+        }
+        index = [opts.index(got[r]) if got.get(r) in opts else len(opts) for r in reps]
+        if len(set(index)) > 1:
+            out[place] = max(index)
+    return out
+
+
+def _plan_once(
+    timeline: dict, persona: str, level_of, seed: int, role: str, skip: dict[int, int]
+) -> tuple[list[Placed], dict[int, tuple[list[str], list[int]]]]:
     clips = timeline["clips"][persona]
 
     def clip(kind: str, text: str):
         return clips.get(f"{kind}|{text}")
 
-    # One wording per step position. Timing comes first: the first variant that fits every
-    # occurrence at the normal lead; else at the shortest lead; else on the count. Failing
-    # all, the variant that fits the most occurrences (the rest stay silent).
     steps = [e for e in timeline["events"] if e["type"] == "step"]
+
+    # One wording per step position. Timing comes first: the first variant that fits every
+    # occurrence at the normal lead; else at the shortest lead (or, for a quick step, in the
+    # gap); else on the count. Failing all, the variant that fits the most occurrences.
     by_key: dict[str, list[dict]] = {}
     for e in steps:
         by_key.setdefault(e["key"], []).append(e)
 
-    def timing_for(e: dict, key: str, depth: int = 99) -> dict | None:
+    def fits(e: dict, key: str, depth: int = 99) -> bool:
         d = clips[key]["duration"]
-        return next((x for x in e["timings"][: depth + 1] if d <= x["slot"]), None)
+        return any(d <= x["slot"] for x in e["timings"][: depth + 1])
 
     wording: dict[str, str | None] = {}
     for k, occurrences in by_key.items():
@@ -111,55 +154,119 @@ def plan(
                 v
                 for depth in range(depths)
                 for v in variants
-                if all(timing_for(e, v, depth) for e in occurrences)
+                if all(fits(e, v, depth) for e in occurrences)
             ),
             None,
         )
         if chosen is None:
-            fits = [sum(timing_for(e, v) is not None for e in occurrences) for v in variants]
-            best = max(fits, default=0)
-            chosen = variants[fits.index(best)] if best else None
+            counts = [sum(fits(e, v) for e in occurrences) for v in variants]
+            best = max(counts, default=0)
+            chosen = variants[counts.index(best)] if best else None
         wording[k] = chosen
+
+    # Rule 4: the named form of a figure's first step, chosen once per place in the sequence.
+    by_place: dict[int, list[dict]] = {}
+    for e in steps:
+        if e.get("named", {}).get(role):
+            by_place.setdefault(e["place"], []).append(e)
+    named: dict[int, str] = {}
+    for place, occurrences in by_place.items():
+        if level_of(occurrences[0].get("figure")) != "L1":
+            continue
+        variants = [v for v in occurrences[0]["named"][role] if v in clips]
+        chosen = next(
+            (
+                v
+                for v in variants
+                if all(clips[v]["duration"] <= e["named_slot"] for e in occurrences)
+            ),
+            None,
+        )
+        if chosen is not None:
+            named[place] = chosen
+
     wanted: list[Placed] = []
-    lines_used: set[str] = set()
+    modes: dict[tuple[int, int], str | None] = {}  # (rep, index) -> how the step is called
     current = level_of(None)
     previous_text = None
+    last_end = -1e9
+    for e in steps:
+        if e.get("figure"):
+            current = level_of(e["figure"])
+        rep, index = e.get("rep", 0), e.get("index", e["key"])
+        key = named.get(e.get("place")) if e.get("named", {}).get(role) else None
+        is_named = key is not None
+        key = key or wording.get(e["key"])
+        if current != "L1" or key is None:
+            previous_text = None
+            modes[(rep, index)] = None
+            continue
+        text = key.split("|", 1)[1]
+        # the chosen clip first, then faster renderings of the same words (timing first)
+        same = [key] + [
+            v for v in e["calls"][role] if v in clips and v != key and v.split("|", 1)[1] == text
+        ]
+        start, mode = None, None
+        if is_named:
+            start, mode = e["named_end"] - clips[key]["duration"], "named"
+        else:
+            for x in e["timings"]:
+                for k in same:
+                    d = clips[k]["duration"]
+                    if d > x["slot"]:
+                        continue
+                    if x["mode"] == "quick":
+                        s = max(x["call_end"] - d, x["earliest"], last_end + GAP)
+                        if s + d > e["time"] + 1e-9:
+                            continue
+                    else:
+                        s = x["call_start"] if x["mode"] == "chant" else x["call_end"] - d
+                    start, mode, key = s, x["mode"], k
+                    break
+                if start is not None:
+                    break
+        c = clips[key]
+        d = c["duration"]
+        modes[(rep, index)] = mode
+        if start is None:  # no room even on its count
+            previous_text = text
+            continue
+        kind = "repeat" if text == previous_text else "chant" if mode == "chant" else "call"
+        previous_text = text
+        last_end = start + d
+        wanted.append(
+            Placed(
+                start,
+                d,
+                PRIORITY[kind],
+                "call",
+                text,
+                c["file"],
+                tag=f"step:{rep}/{index}",
+                mode=mode,
+                pan=pan_of_foot(e.get(role) or ""),
+            )
+        )
+
+    # Rule 5: the rhythm preview only where a step of the figure is said on its count or not
+    # at all, decided per place so every repetition hears the same form (rule 12).
+    preview_places: dict[int, bool] = {}
+    for e in timeline["events"]:
+        if e["type"] == "announce" and e.get("place") is not None:
+            rep = e.get("rep", 0)
+            weak = any(modes.get((rep, i), "none") in (None, "chant") for i in e.get("steps", []))
+            preview_places[e["place"]] = preview_places.get(e["place"], False) or weak
+
+    lines_used: set[str] = set()
+    options_by_place: dict[int, tuple[list[str], list[int]]] = {}
     for e in timeline["events"]:
         t = e["type"]
-        if t == "step":
-            if e.get("figure"):
-                current = level_of(e["figure"])
-            key = wording.get(e["key"])
-            if current != "L1" or key is None:
-                previous_text = None
-                continue
-            c = clips[key]
-            text = key.split("|", 1)[1]
-            timing = timing_for(e, key)
-            if timing is None:  # this occurrence has no room even on its count
-                previous_text = text
-                continue
-            chant = timing["mode"] == "chant"
-            start = timing["call_start"] if chant else timing["call_end"] - c["duration"]
-            prio = PRIORITY["repeat" if text == previous_text else "chant" if chant else "call"]
-            previous_text = text
-            wanted.append(
-                Placed(
-                    start,
-                    c["duration"],
-                    prio,
-                    "call",
-                    text,
-                    c["file"],
-                    tag=f"step:{e.get('rep', 0)}/{e.get('index', e['key'])}",
-                )
-            )
-        elif t == "count":
+        if t == "count":
             keys = e.get("variants") or [f"count|{e['text']}"]
-            fits = [
+            ok = [
                 clips[k] for k in keys if k in clips and clips[k]["duration"] <= e.get("slot", 1e9)
             ]
-            c = fits[0] if fits else clip("count", e["text"])
+            c = ok[0] if ok else clip("count", e["text"])
             if c:
                 j = COUNT_IN.index(e["text"]) if e["text"] in COUNT_IN else -1
                 wanted.append(
@@ -174,13 +281,27 @@ def plan(
                     )
                 )
         elif t == "announce":
-            a = e[level_of(e.get("figure"))]
-            prio = PRIORITY["preview" if a.get("preview") else "announce"]
+            lv = level_of(e.get("figure"))
+            a = e[lv]
+            place = e.get("place")
+            if lv == "L1" and place in named:
+                continue  # the name rides on the first step's call
             options = a[role] if role in a else [a["text"]]
             if isinstance(options, str):
                 options = [options]
-            if not options:  # a self-naming figure: its calls say what it is
+            preview = lv == "L1" and bool(a.get("preview")) and bool(options)
+            if preview and not preview_places.get(place, True):
+                options, preview = options[1:], False
+            if place is not None:
+                if place not in options_by_place:
+                    options_by_place[place] = (list(options), [])
+                options_by_place[place][1].append(e.get("rep", 0))
+                cut = skip.get(place, 0)
+                options, preview = options[cut:], preview and cut == 0
+            if not options:  # a self-naming figure, or nothing fits in every repetition
                 continue
+            tag = f"ann:{place}:{e.get('rep', 0)}" if place is not None else ""
+            first_prio = PRIORITY["preview" if preview else "announce"]
             if "at" not in a:  # L3: ends just before the figure
                 c = clip("announce", options[0])
                 if c:
@@ -188,10 +309,11 @@ def plan(
                         Placed(
                             a["end"] - c["duration"],
                             c["duration"],
-                            prio,
+                            PRIORITY["announce"],
                             "announce",
                             options[0],
                             c["file"],
+                            tag=tag,
                         )
                     )
                 continue
@@ -208,11 +330,12 @@ def plan(
                     Placed(
                         earliest,
                         c["duration"],
-                        prio if text == options[0] else PRIORITY["announce"],
+                        first_prio if text == options[0] else PRIORITY["announce"],
                         "announce",
                         text,
                         c["file"],
                         latest=latest,
+                        tag=tag,
                     )
                 )
             if candidates:
@@ -222,12 +345,12 @@ def plan(
             bank = timeline.get("lines", {}).get(persona, {}).get(e.get("category", ""))
             if bank is None:  # older timelines: any line clip
                 bank = [k.split("|", 1)[1] for k in clips if k.startswith("line|")]
-            options = [
+            choices = [
                 (text, clips[f"line|{text}"])
                 for text in bank
                 if f"line|{text}" in clips and clips[f"line|{text}"]["duration"] <= room
             ]
-            fresh = [o for o in options if o[0] not in lines_used] or options
+            fresh = [o for o in choices if o[0] not in lines_used] or choices
             if fresh:
                 fresh.sort(key=lambda o: o[0])
                 text, c = fresh[(seed + len(lines_used)) % len(fresh)]  # deterministic rotation
@@ -244,9 +367,13 @@ def plan(
                     )
                 )
 
-    def clear(start: float, duration: float) -> bool:
+    def gap(a: Placed, b: Placed) -> float:
+        """Silence needed between a and a clip b after it."""
+        return BREATH if a.kind == "announce" and b.kind == "call" else GAP / 2
+
+    def clear(p: Placed, s: float) -> bool:
         return all(
-            start + duration + GAP / 2 <= q.start or q.end + GAP / 2 <= start for q in accepted
+            s + p.duration + gap(p, q) <= q.start or q.end + gap(q, p) <= s for q in accepted
         )
 
     accepted: list[Placed] = []
@@ -254,14 +381,27 @@ def plan(
         for p in (first, *first.fallbacks):
             starts = [p.start]
             if p.latest is not None:
-                starts += sorted(
-                    q.end + GAP / 2 for q in accepted if p.start < q.end + GAP / 2 <= p.latest
-                )
-            s = next((s for s in starts if clear(s, p.duration)), None)
+                around = [q.end + gap(q, p) for q in accepted]
+                around += [q.start - gap(p, q) - p.duration for q in accepted]
+                starts += sorted(x for x in around if p.start < x <= p.latest)
+            s = next((x for x in starts if clear(p, x)), None)
             if s is not None:
                 accepted.append(replace(p, start=s, fallbacks=()))
                 break
-    return sorted(_drop_stray_counts(accepted), key=lambda p: p.start)
+    kept = _drop_echoes(_drop_stray_counts(accepted))
+    return sorted(kept, key=lambda p: p.start), options_by_place
+
+
+def _drop_echoes(accepted: list[Placed]) -> list[Placed]:
+    """A word on the count is not spoken when the next spoken call is the same word: "Back" on
+    a landing followed by "Back" ahead made the dancer step back twice (rule 3)."""
+    calls = sorted((p for p in accepted if p.kind == "call"), key=lambda p: p.start)
+    echo = {
+        id(a)
+        for a, b in zip(calls, calls[1:], strict=False)
+        if a.mode == "chant" and a.text.lower() == b.text.lower()
+    }
+    return [p for p in accepted if id(p) not in echo]
 
 
 def _drop_stray_counts(accepted: list[Placed]) -> list[Placed]:
@@ -334,12 +474,6 @@ def pan_of_foot(description: str) -> float:
     if description.startswith("RF"):
         return PAN
     return 0.0
-
-
-def pan_of_call(text: str) -> float:
-    """Calls that name one foot ("Left, in", "Right back") are panned towards it."""
-    first = text.split(" ", 1)[0].strip(",.!").lower()
-    return {"left": -PAN, "right": PAN}.get(first, 0.0)
 
 
 def stereo_gains(pan: float) -> tuple[float, float]:
@@ -415,7 +549,7 @@ def render(
             voice,
             resample(audio, clip_sr, sr),
             p.start,
-            pan_of_call(p.text) if p.kind == "call" else 0.0,
+            p.pan,
         )
     if tick:
         wave = tick_wave(sr)

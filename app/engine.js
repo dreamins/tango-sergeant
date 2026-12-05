@@ -1,6 +1,6 @@
 // Web Audio playback: one context clock for music, voice and visuals (SPEC section 10).
 
-import { panOfCall, planCues, TICK, tickTimes } from "./plan.js";
+import { planCues, TICK, tickTimes } from "./plan.js";
 
 const DUCK = 10 ** (-8 / 20); // music 8 dB down under the voice
 const ATTACK = 0.02;
@@ -119,7 +119,7 @@ export class Engine {
     for (const cue of cues) {
       if (cue.start < offset) continue;
       const buf = await this.buffer(this.voiceUrl(cue));
-      this.source(buf, at(cue.start), cue.kind === "call" ? panOfCall(cue.text) : 0);
+      this.source(buf, at(cue.start), cue.pan || 0); // rule 9: step calls lean to their foot
       gain.gain.setTargetAtTime(DUCK, at(cue.start), ATTACK);
       gain.gain.setTargetAtTime(1, at(cue.start + buf.duration), RELEASE);
     }

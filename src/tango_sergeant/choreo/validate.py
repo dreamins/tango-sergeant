@@ -90,6 +90,20 @@ def check_figure(fig: Figure) -> list[Problem]:
                 f"{len(fig.calls.l1)} L1 calls for {len(fig.steps)} steps (need one per step)",
             )
         )
+    elif fig.calls.l1:
+        # SPEC section 7: one grammar for both roles, "Foot, word" with the step's short cue
+        for i, (line, step) in enumerate(zip(fig.calls.l1, fig.steps, strict=True), start=1):
+            word = step.cue.short.lower()
+            foot = step.leader.foot if step.leader else None
+            expected = f"{'Left' if foot == 'LF' else 'Right'}, {word}" if foot else word
+            if line != expected:
+                problems.append(
+                    Problem(
+                        "warning",
+                        f"{where} step {i}",
+                        f"L1 call {line!r} does not follow the call grammar: expected {expected!r}",
+                    )
+                )
     if not fig.calls.l1:
         problems.append(Problem("warning", where, "no L1 call script"))
     if not fig.calls.l2:

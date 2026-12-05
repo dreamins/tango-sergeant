@@ -2,7 +2,7 @@
 // are played. Indexes and timelines are network-first so new builds show up; audio, voice clips
 // (content-addressed) and animation are cache-first.
 
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = `shell-${VERSION}`;
 const DATA = "data";
 const SHELL_FILES = [

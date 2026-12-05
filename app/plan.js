@@ -6,6 +6,7 @@
 export const PRIORITY = { call: 7, preview: 6, chant: 5, announce: 4, repeat: 3, count: 2, line: 1 };
 export const COUNT_IN = ["FIVE", "SIX", "SEVEN", "EIGHT"];
 export const GAP = 0.05;
+export const BREATH = 0.25; // silence after an announcement before the next step call (rule 11)
 export const FREE_LINE_ROOM = 4.0;
 
 const byText = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
@@ -13,12 +14,12 @@ const byText = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
 export const LEVELS = ["L0", "L1", "L2", "L3"];
 
 /**
- * Every clip to play for one persona and role, timed and with overlaps resolved by priority.
- * `level` is one level for all figures, or an object figure id -> level (missing: L1).
- * L0 figures are drilled like L1; padding steps follow the figure before them. Each step
- * position of a figure keeps one wording for the whole drill (the first variant that fits all
- * its occurrences). "ahead" calls end at call_end; "chant" calls start on the count.
- * Announcements may slide later, up to `until`.
+ * Every clip to play for one persona and role, timed and with overlaps resolved by priority
+ * (SPEC section 10, cue rules). `level` is one level for all figures, or an object figure id ->
+ * level (missing: L1). L0 figures are drilled like L1; padding steps follow the figure before
+ * them. Each step position keeps one wording for the whole drill, timing first (rule 2); the
+ * first step of an announced figure may carry its name (rule 4); announcements keep a breath
+ * before the next call (rule 11) and are the same in every repetition (rule 12).
  */
 export function planCues(timeline, persona, level, seed = 0, role = "leader") {
   if (!timeline.personas.includes(persona)) {
@@ -34,38 +35,82 @@ export function planCues(timeline, persona, level, seed = 0, role = "leader") {
     const lv = figure ? (levels[figure] ?? fallback) : fallback;
     return lv === "L0" ? "L1" : lv;
   };
+  // Rule 12: an announcement form is used only if it is placed in every repetition. Plan, then
+  // drop forms some repetition could not take, until every place is consistent.
+  const skip = new Map(); // place -> number of leading options ruled out
+  let placed = [];
+  let options = new Map();
+  for (let pass = 0; pass < 5; pass++) {
+    [placed, options] = planOnce(timeline, persona, levelOf, seed, role, skip);
+    const unsettled = inconsistent(placed, options);
+    if (!unsettled.size) return placed;
+    for (const [place, worst] of unsettled) skip.set(place, Math.max((skip.get(place) ?? 0) + 1, worst));
+  }
+  // still inconsistent after the passes: leave those places unannounced
+  const unsettled = inconsistent(placed, options);
+  return placed.filter((p) => !(p.tag.startsWith("ann:") && unsettled.has(Number(p.tag.split(":")[1]))));
+}
+
+/** Places whose announcement differs between repetitions, with the latest-ranked form used. */
+function inconsistent(placed, options) {
+  const out = new Map();
+  for (const [place, [opts, reps]] of options) {
+    const got = new Map();
+    for (const p of placed) if (p.tag.startsWith(`ann:${place}:`)) got.set(Number(p.tag.split(":")[2]), p.text);
+    const index = reps.map((r) => (got.has(r) && opts.includes(got.get(r)) ? opts.indexOf(got.get(r)) : opts.length));
+    if (new Set(index).size > 1) out.set(place, Math.max(...index));
+  }
+  return out;
+}
+
+function planOnce(timeline, persona, levelOf, seed, role, skip) {
   const clips = timeline.clips[persona];
   const clip = (kind, text) => clips[`${kind}|${text}`];
+  const steps = timeline.events.filter((e) => e.type === "step");
 
   // One wording per step position. Timing comes first: the first variant that fits every
-  // occurrence at the normal lead; else at the shortest lead; else on the count. Failing all,
-  // the variant that fits the most occurrences (the rest stay silent).
+  // occurrence at the normal lead; else at the shortest lead (or, for a quick step, in the
+  // gap); else on the count. Failing all, the variant that fits the most occurrences.
   const byKey = new Map();
-  for (const e of timeline.events) {
-    if (e.type !== "step") continue;
+  for (const e of steps) {
     if (!byKey.has(e.key)) byKey.set(e.key, []);
     byKey.get(e.key).push(e);
   }
-  const timingFor = (e, key, depth = 99) =>
-    e.timings.slice(0, depth + 1).find((x) => clips[key].duration <= x.slot) ?? null;
+  const fits = (e, key, depth = 99) => e.timings.slice(0, depth + 1).some((x) => clips[key].duration <= x.slot);
   const wording = {};
   for (const [k, occurrences] of byKey) {
     const variants = occurrences[0].calls[role].filter((v) => clips[v]);
     const depths = Math.max(...occurrences.map((e) => e.timings.length));
     let chosen = null;
     for (let depth = 0; depth < depths && chosen === null; depth++) {
-      chosen = variants.find((v) => occurrences.every((e) => timingFor(e, v, depth) !== null)) ?? null;
+      chosen = variants.find((v) => occurrences.every((e) => fits(e, v, depth))) ?? null;
     }
     if (chosen === null) {
-      const fits = variants.map((v) => occurrences.filter((e) => timingFor(e, v) !== null).length);
-      const best = Math.max(0, ...fits);
-      chosen = best ? variants[fits.indexOf(best)] : null;
+      const counts = variants.map((v) => occurrences.filter((e) => fits(e, v)).length);
+      const best = Math.max(0, ...counts);
+      chosen = best ? variants[counts.indexOf(best)] : null;
     }
     wording[k] = chosen;
   }
+
+  // Rule 4: the named form of a figure's first step, chosen once per place in the sequence.
+  const byPlace = new Map();
+  for (const e of steps) {
+    if (e.named && e.named[role] && e.named[role].length) {
+      if (!byPlace.has(e.place)) byPlace.set(e.place, []);
+      byPlace.get(e.place).push(e);
+    }
+  }
+  const named = new Map();
+  for (const [place, occurrences] of byPlace) {
+    if (levelOf(occurrences[0].figure) !== "L1") continue;
+    const variants = occurrences[0].named[role].filter((v) => clips[v]);
+    const chosen = variants.find((v) => occurrences.every((e) => clips[v].duration <= e.named_slot));
+    if (chosen !== undefined) named.set(place, chosen);
+  }
+
   const wanted = [];
-  const linesUsed = new Set();
-  const cue = (start, c, kind, text, latest = null, priority = PRIORITY[kind], tag = "") => ({
+  const cue = (start, c, kind, text, latest = null, priority = PRIORITY[kind], tag = "", mode = "", pan = 0) => ({
     start,
     duration: c.duration,
     priority,
@@ -75,48 +120,116 @@ export function planCues(timeline, persona, level, seed = 0, role = "leader") {
     latest,
     fallbacks: [],
     tag,
+    mode,
+    pan,
   });
-  const place = (...args) => wanted.push(cue(...args));
 
+  const modes = new Map(); // "rep/index" -> how the step is called (null: not at all)
   let current = levelOf(null);
   let previousText = null;
-  for (const e of timeline.events) {
-    if (e.type === "step") {
-      if (e.figure) current = levelOf(e.figure);
-      const key = wording[e.key] ?? null;
-      if (current !== "L1" || key === null) {
-        previousText = null;
-        continue;
+  let lastEnd = -1e9;
+  for (const e of steps) {
+    if (e.figure) current = levelOf(e.figure);
+    const rep = e.rep ?? 0;
+    const index = e.index ?? e.key;
+    let key = e.named && e.named[role] && e.named[role].length ? (named.get(e.place) ?? null) : null;
+    const isNamed = key !== null;
+    key = key ?? wording[e.key] ?? null;
+    if (current !== "L1" || key === null) {
+      previousText = null;
+      modes.set(`${rep}/${index}`, null);
+      continue;
+    }
+    const text = key.slice(key.indexOf("|") + 1);
+    // the chosen clip first, then faster renderings of the same words (timing first)
+    const same = [key, ...e.calls[role].filter((v) => clips[v] && v !== key && v.slice(v.indexOf("|") + 1) === text)];
+    let start = null;
+    let mode = null;
+    if (isNamed) {
+      start = e.named_end - clips[key].duration;
+      mode = "named";
+    } else {
+      outer: for (const x of e.timings) {
+        for (const k of same) {
+          const dk = clips[k].duration;
+          if (dk > x.slot) continue;
+          let s;
+          if (x.mode === "quick") {
+            s = Math.max(x.call_end - dk, x.earliest, lastEnd + GAP);
+            if (s + dk > e.time + 1e-9) continue;
+          } else {
+            s = x.mode === "chant" ? x.call_start : x.call_end - dk;
+          }
+          start = s;
+          mode = x.mode;
+          key = k;
+          break outer;
+        }
       }
-      const c = clips[key];
-      const text = key.slice(key.indexOf("|") + 1);
-      const timing = timingFor(e, key);
-      if (timing === null) {
-        // this occurrence has no room even on its count
-        previousText = text;
-        continue;
-      }
-      const chant = timing.mode === "chant";
-      const start = chant ? timing.call_start : timing.call_end - c.duration;
-      const kind = text === previousText ? "repeat" : chant ? "chant" : "call";
+    }
+    const c = clips[key];
+    const d = c.duration;
+    modes.set(`${rep}/${index}`, mode);
+    if (start === null) {
+      // no room even on its count
       previousText = text;
-      place(start, c, "call", text, null, PRIORITY[kind], `step:${e.rep ?? 0}/${e.index ?? e.key}`);
-    } else if (e.type === "count") {
+      continue;
+    }
+    const kind = text === previousText ? "repeat" : mode === "chant" ? "chant" : "call";
+    previousText = text;
+    lastEnd = start + d;
+    wanted.push(cue(start, c, "call", text, null, PRIORITY[kind], `step:${rep}/${index}`, mode, panOfFoot(e[role] || "")));
+  }
+
+  // Rule 5: the rhythm preview only where a step of the figure is said on its count or not at
+  // all, decided per place so every repetition hears the same form (rule 12).
+  const previewPlaces = new Map();
+  for (const e of timeline.events) {
+    if (e.type === "announce" && e.place !== undefined && e.place !== null) {
+      const rep = e.rep ?? 0;
+      const weak = (e.steps || []).some((i) => {
+        const k = `${rep}/${i}`;
+        return !modes.has(k) || modes.get(k) === null || modes.get(k) === "chant";
+      });
+      previewPlaces.set(e.place, (previewPlaces.get(e.place) ?? false) || weak);
+    }
+  }
+
+  const linesUsed = new Set();
+  const optionsByPlace = new Map();
+  for (const e of timeline.events) {
+    if (e.type === "count") {
       const keys = e.variants || [`count|${e.text}`];
       const slot = e.slot ?? 1e9;
       const fit = keys.map((k) => clips[k]).find((c) => c && c.duration <= slot);
       const c = fit || clip("count", e.text);
-      if (c) place(e.at, c, "count", e.text, null, PRIORITY.count, `count:${e.rep ?? 0}/${COUNT_IN.indexOf(e.text)}`);
+      if (c) wanted.push(cue(e.at, c, "count", e.text, null, PRIORITY.count, `count:${e.rep ?? 0}/${COUNT_IN.indexOf(e.text)}`));
     } else if (e.type === "announce") {
-      const a = e[levelOf(e.figure)];
-      const prio = PRIORITY[a.preview ? "preview" : "announce"];
+      const lv = levelOf(e.figure);
+      const a = e[lv];
+      const place = e.place ?? null;
+      if (lv === "L1" && place !== null && named.has(place)) continue; // the name rides on the call
       let options = role in a ? a[role] : [a.text];
       if (typeof options === "string") options = [options];
-      if (!options.length) continue; // a self-naming figure: its calls say what it is
+      let preview = lv === "L1" && Boolean(a.preview) && options.length > 0;
+      if (preview && !(previewPlaces.get(place) ?? true)) {
+        options = options.slice(1);
+        preview = false;
+      }
+      if (place !== null) {
+        if (!optionsByPlace.has(place)) optionsByPlace.set(place, [[...options], []]);
+        optionsByPlace.get(place)[1].push(e.rep ?? 0);
+        const cut = skip.get(place) ?? 0;
+        options = options.slice(cut);
+        preview = preview && cut === 0;
+      }
+      if (!options.length) continue; // a self-naming figure, or nothing fits in every repetition
+      const tag = place !== null ? `ann:${place}:${e.rep ?? 0}` : "";
+      const firstPrio = PRIORITY[preview ? "preview" : "announce"];
       if (!("at" in a)) {
         // L3: ends just before the figure
         const c = clip("announce", options[0]);
-        if (c) place(a.end - c.duration, c, "announce", options[0], null, prio);
+        if (c) wanted.push(cue(a.end - c.duration, c, "announce", options[0], null, PRIORITY.announce, tag));
         continue;
       }
       const earliest = Math.max(a.at, "after" in a ? a.after : a.at);
@@ -126,51 +239,65 @@ export function planCues(timeline, persona, level, seed = 0, role = "leader") {
         if (!c) continue;
         const latest = "until" in a ? a.until - c.duration : earliest;
         if (latest < earliest) continue; // too long for the room before the figure
-        candidates.push(
-          cue(earliest, c, "announce", text, latest, text === options[0] ? prio : PRIORITY.announce),
-        );
+        candidates.push(cue(earliest, c, "announce", text, latest, text === options[0] ? firstPrio : PRIORITY.announce, tag));
       }
       if (candidates.length) wanted.push({ ...candidates[0], fallbacks: candidates.slice(1) });
     } else if (e.type === "line" || e.type === "free") {
       const room = e.type === "line" ? e.until - e.from : FREE_LINE_ROOM;
       let bank = ((timeline.lines || {})[persona] || {})[e.category || ""];
       if (!bank) bank = Object.keys(clips).filter((k) => k.startsWith("line|")).map((k) => k.slice(5));
-      const options = bank
+      const choices = bank
         .filter((text) => clips[`line|${text}`] && clips[`line|${text}`].duration <= room)
         .map((text) => [text, clips[`line|${text}`]]);
-      let fresh = options.filter((o) => !linesUsed.has(o[0]));
-      if (!fresh.length) fresh = options;
+      let fresh = choices.filter((o) => !linesUsed.has(o[0]));
+      if (!fresh.length) fresh = choices;
       if (fresh.length) {
         fresh.sort(byText);
         const [text, c] = fresh[(seed + linesUsed.size) % fresh.length];
         linesUsed.add(text);
-        place(e.from, c, "line", text, e.from + room - c.duration);
+        wanted.push(cue(e.from, c, "line", text, e.from + room - c.duration));
       }
     }
   }
+
+  const gap = (a, b) => (a.kind === "announce" && b.kind === "call" ? BREATH : GAP / 2);
   const accepted = [];
+  const clear = (p, s) =>
+    accepted.every((q) => s + p.duration + gap(p, q) <= q.start || q.start + q.duration + gap(q, p) <= s);
   const ranked = [...wanted].sort((a, b) => b.priority - a.priority || a.start - b.start);
-  const clear = (start, duration) =>
-    accepted.every((q) => start + duration + GAP / 2 <= q.start || q.start + q.duration + GAP / 2 <= start);
   for (const first of ranked) {
     for (const p of [first, ...first.fallbacks]) {
       const starts = [p.start];
       if (p.latest !== null) {
-        const later = accepted
-          .map((q) => q.start + q.duration + GAP / 2)
-          .filter((s) => p.start < s && s <= p.latest)
-          .sort((a, b) => a - b);
-        starts.push(...later);
+        const around = [
+          ...accepted.map((q) => q.start + q.duration + gap(q, p)),
+          ...accepted.map((q) => q.start - gap(p, q) - p.duration),
+        ];
+        starts.push(...around.filter((x) => p.start < x && x <= p.latest).sort((a, b) => a - b));
       }
-      const s = starts.find((x) => clear(x, p.duration));
+      const s = starts.find((x) => clear(p, x));
       if (s !== undefined) {
-        const { fallbacks, ...placed } = p;
-        accepted.push({ ...placed, start: s });
+        const { fallbacks, ...kept } = p;
+        accepted.push({ ...kept, start: s });
         break;
       }
     }
   }
-  return dropStrayCounts(accepted).sort((a, b) => a.start - b.start);
+  const kept = dropEchoes(dropStrayCounts(accepted));
+  return [kept.sort((a, b) => a.start - b.start), optionsByPlace];
+}
+
+/**
+ * A word on the count is not spoken when the next spoken call is the same word: "Back" on a
+ * landing followed by "Back" ahead made the dancer step back twice (rule 3).
+ */
+function dropEchoes(accepted) {
+  const calls = accepted.filter((p) => p.kind === "call").sort((a, b) => a.start - b.start);
+  const echo = new Set();
+  for (let i = 0; i + 1 < calls.length; i++) {
+    if (calls[i].mode === "chant" && calls[i].text.toLowerCase() === calls[i + 1].text.toLowerCase()) echo.add(calls[i]);
+  }
+  return accepted.filter((p) => !echo.has(p));
 }
 
 /**
@@ -193,7 +320,6 @@ function dropStrayCounts(accepted) {
   }
   return accepted.filter((p) => !drop.has(p.tag));
 }
-
 // Step tick (SPEC section 10, rule 8) and panning (rule 9); mirrors mix.py.
 export const TICK = { freq: 420, decay: 0.012, length: 0.06, level: 0.22 };
 export const PAN = 0.7;
@@ -203,12 +329,6 @@ export function panOfFoot(description) {
   if (description.startsWith("LF")) return -PAN;
   if (description.startsWith("RF")) return PAN;
   return 0;
-}
-
-/** Calls that name one foot ("Left, in", "Right back") are panned towards it. */
-export function panOfCall(text) {
-  const first = text.split(" ", 1)[0].replace(/[,.!]/g, "").toLowerCase();
-  return first === "left" ? -PAN : first === "right" ? PAN : 0;
 }
 
 /**

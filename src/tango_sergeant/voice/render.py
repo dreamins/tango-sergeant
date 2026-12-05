@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -22,6 +23,7 @@ from .dsp import colour, process, split_words
 from .personas import Persona
 
 CACHE_VERSION = 2  # bump when trimming or cutting changes, so old clips are re-rendered
+PAUSE_INSIDE = re.compile(r"[,:;.!?]")  # punctuation the voice pauses at
 
 
 def voice_dir() -> Path:
@@ -85,7 +87,9 @@ class ClipStore:
         Falls back to one synthesis per text when the sentence cannot be cut cleanly.
         Returns (clips, number rendered now).
         """
-        if len(texts) < 2:
+        # A pause inside a text ("Left, side") competes with the pauses between texts, and the
+        # cut would land mid-call: such texts are rendered one by one.
+        if len(texts) < 2 or any(PAUSE_INSIDE.search(t.rstrip(".!?")) for t in texts):
             clips = [self.get(t, persona, kind) for t in texts]
             return [c for c, _ in clips], sum(new for _, new in clips)
         sentence = " ".join(t if t.rstrip()[-1:] in ".!?" else f"{t}." for t in texts)

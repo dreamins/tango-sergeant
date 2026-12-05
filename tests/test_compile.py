@@ -130,48 +130,9 @@ def test_collect_clips_covers_everything_the_drill_needs(lib, tmp_path):
     found, fresh = collect_clips(store, persona, steps, lib)
     assert set(needed_texts(steps, lib, persona)) <= set(found)
     assert fresh > 0
-    assert ("call_relaxed", "WAIT") in found
+    assert ("call_relaxed", "Wait") in found
     again, fresh2 = collect_clips(store, persona, steps, lib)
     assert fresh2 == 0 and again == found
-
-
-def test_slow_steps_are_called_ahead_and_quicks_on_the_count(lib):
-    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1, lead=0.5)
-    steps = [e for e in events(tl, "step") if not e["padding"]]
-    # walks (slows) and the step after a slow are called ahead; a slow is 1.0 s here, so the
-    # call ends 0.4 s early (40 % of the gap, between MIN_LEAD and the 0.5 s maximum)
-    for e in steps[:5] + steps[7:]:
-        assert e["mode"] == "ahead" and e["lead"] == pytest.approx(0.4)
-        assert e["call_end"] == pytest.approx(e["time"] - 0.4)
-    assert steps[1]["call_slot"] == pytest.approx(1.0 - 0.4 - 0.05)
-    # the steps after a quick (closing: side, close) are said on their count
-    side, close = steps[5], steps[6]
-    assert side["mode"] == close["mode"] == "chant"
-    assert side["call_start"] == side["time"]
-    assert side["call_slot"] == pytest.approx(0.5 - 0.02)  # until the next count
-    assert close["call_slot"] == pytest.approx(1.0 - 0.02)  # until the change, a slow later
-
-
-def test_each_role_gets_its_own_calls(lib):
-    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1)
-    first = events(tl, "step")[0]
-    assert first["calls"]["leader"] == [
-        "call_relaxed|Left... forward",
-        "call_relaxed|WALK!",
-        "call|Left... forward",
-        "call|WALK!",
-    ]
-    assert first["calls"]["follower"] == [
-        "call_relaxed|Right back",
-        "call_relaxed|back",
-        "call|Right back",
-        "call|back",
-    ]
-    assert first["cue"] == {"leader": "WALK!", "follower": "BACK"}
-    wait = [e for e in events(tl, "step") if e["padding"]][0]
-    assert (
-        wait["calls"]["leader"] == wait["calls"]["follower"] == ["call_relaxed|WAIT", "call|WAIT"]
-    )
 
 
 def test_announcements_name_the_next_figure_in_time(lib):
@@ -225,16 +186,6 @@ def test_lead_scales_with_the_gap():
     assert lead_for(0.5) == MIN_LEAD  # never closer than this
 
 
-def test_follower_hears_out_when_outside_partner():
-    from tango_sergeant.compile import follower_texts
-
-    real = choreo.load_library(Path(__file__).parents[1] / "choreo")
-    out = real.figures["walk_out"].steps
-    assert [follower_texts(st)[-1] for st in out] == ["out", "out"]
-    assert follower_texts(out[0])[0].endswith("back, out")
-    assert follower_texts(real.figures["walk_in"].steps[0])[-1] == "back"
-
-
 def test_self_naming_figures_are_not_announced(lib):
     from tango_sergeant.compile import self_naming
 
@@ -261,6 +212,84 @@ def test_preview_only_where_a_step_is_said_on_its_count(lib):
     assert all(e["mode"] == "ahead" for e in half["events"] if e["type"] == "step")
 
 
+def test_slow_steps_are_called_ahead_and_quick_steps_in_the_gap(lib):
+    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1, lead=0.5)
+    steps = [e for e in events(tl, "step") if not e["padding"]]
+    # walks (slows) and the step after a slow are called ahead; a slow is 1.0 s here, so the
+    # call ends 0.4 s early (40 % of the gap, between MIN_LEAD and the 0.5 s maximum)
+    for e in steps[:5] + steps[7:]:
+        assert e["mode"] == "ahead" and e["lead"] == pytest.approx(0.4)
+        assert e["call_end"] == pytest.approx(e["time"] - 0.4)
+    assert steps[1]["call_slot"] == pytest.approx(1.0 - 0.4 - 0.05)
+    # the steps after a quick (closing: side, close) are called in the gap (rule 3): ending
+    # 0.15 s before the step, starting no earlier than 0.15 s before the previous landing
+    side, close = steps[5], steps[6]
+    assert side["mode"] == close["mode"] == "quick"
+    assert side["call_end"] == pytest.approx(side["time"] - 0.15)
+    assert side["timings"][0]["earliest"] == pytest.approx(steps[4]["time"] - 0.15)
+    assert side["call_slot"] == pytest.approx(0.5 + 0.15)  # the most room, sliding to lead 0
+    assert [x["mode"] for x in side["timings"]] == ["quick", "chant"]
+
+
+def test_each_role_gets_its_own_calls_in_sentence_case(lib):
+    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1)
+    first = events(tl, "step")[0]
+    assert first["calls"]["leader"] == [
+        "call_relaxed|Left... forward",
+        "call_relaxed|Walk!",
+        "call|Left... forward",
+        "call|Walk!",
+    ]
+    assert first["calls"]["follower"] == [
+        "call_relaxed|Right, back",
+        "call_relaxed|Back",
+        "call|Right, back",
+        "call|Back",
+    ]
+    assert first["cue"] == {"leader": "WALK!", "follower": "BACK"}  # capitals on screen
+    wait = [e for e in events(tl, "step") if e["padding"]][0]
+    assert (
+        wait["calls"]["leader"] == wait["calls"]["follower"] == ["call_relaxed|Wait", "call|Wait"]
+    )
+
+
+def test_named_forms_for_the_first_step_of_an_announced_figure(lib):
+    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1, lead=0.5)
+    steps = events(tl, "step")
+    closing = next(e for e in steps if e["figure"] == "closing")
+    assert closing["named"]["leader"] == [
+        "call_relaxed|Closing quick-quick-slow: forward",
+        "call|Closing quick-quick-slow: forward",
+    ]
+    assert closing["named"]["follower"][0] == "call_relaxed|Closing quick-quick-slow: right, back"
+    # starts at least 0.10 s after the previous landing and ends at the normal lead
+    previous = steps[steps.index(closing) - 1]
+    assert closing["named_end"] == pytest.approx(closing["time"] - closing["lead"])
+    assert closing["named_slot"] == pytest.approx(closing["named_end"] - previous["time"] - 0.10)
+    walk = steps[0]
+    assert walk["named"] == {"leader": [], "follower": []}  # self-naming: no name
+    second = next(e for e in steps if e["figure"] == "closing" and e["key"] == "closing/1")
+    assert second["named"] == {"leader": [], "follower": []}
+
+
+def test_follower_words():
+    from tango_sergeant.compile import follower_texts
+
+    real = choreo.load_library(Path(__file__).parents[1] / "choreo")
+    out = real.figures["walk_out"].steps
+    assert [follower_texts(st) for st in out] == [["Right, out", "Out"], ["Left, out", "Out"]]
+    assert follower_texts(real.figures["walk_in"].steps[0]) == ["Right, back", "Back"]
+    change = real.figures["weight_change_right"].steps[0]
+    assert follower_texts(change)[0].endswith(", change")  # names her foot
+    touches = [
+        follower_texts(st)
+        for fig in real.figures.values()
+        for st in fig.steps
+        if st.follower and st.follower.action == "close" and not st.follower.transfers
+    ]
+    assert touches and all(t[-1] == "Touch" for t in touches)  # "close" always takes weight
+
+
 def test_timing_chain_before_silence(lib):
     tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1, lead=0.5)
     walk = events(tl, "step")[1]  # a slow after a slow: 1.0 s gap, lead 0.4
@@ -271,5 +300,12 @@ def test_timing_chain_before_silence(lib):
     assert modes == [("ahead", 0.4), ("ahead", 0.35), ("chant", 0.0)]
     slots = [x["slot"] for x in walk["timings"]]
     assert slots[0] < slots[1]  # the shorter lead gives more room
-    side = events(tl, "step")[5]  # right after a quick: only on the count
-    assert [x["mode"] for x in side["timings"]] == ["chant"]
+
+
+def test_steps_silent_at_playback_are_warned(lib):
+    quick = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1)
+    assert not [w for w in quick["warnings"] if "silent at playback" in w]
+    wordy = compile_drill(grid(), lib, "basic", voices_for(lib, 0.1), reps=1)
+    assert [w for w in wordy["warnings"] if "silent at playback" in w] == [
+        "fast, leader, L1: 1 steps silent at playback: FORWARD (closing/0)"
+    ]

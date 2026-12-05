@@ -50,6 +50,9 @@ COUNT_IN = ["FIVE", "SIX", "SEVEN", "EIGHT"]
 DEFAULT_LEAD = 0.5  # a call ends this long before its step: time to hear it and move
 AHEAD_MIN = 0.8  # a step at least this long after the previous one is called ahead
 MIN_LEAD = 0.35  # never closer than this: below it a call cannot be acted on
+QUICK_LEAD = 0.15  # a quick step's call ends this long before it (SPEC 10, rule 3)
+QUICK_EARLIEST = 0.15  # ... and starts no earlier than this before the previous landing
+NAMED_AFTER = 0.10  # a named call starts at least this long after the previous landing
 
 
 def lead_for(interval: float, lead: float = DEFAULT_LEAD) -> float:
@@ -111,43 +114,54 @@ ACTION_WORDS = {
 }
 
 
-def role_texts(s: ExpandedStep, lib: Library, role: str) -> list[str]:
-    """What the voice may say for this step to this role, preferred first.
+def spoken(text: str) -> str:
+    """Sentence case for the voice ("IN" -> "In"); capitals are for the screen only."""
+    return text[:1].upper() + text[1:].lower()
 
-    The leader gets the figure's L1 script line, then the step's short cue. The follower's
-    calls are generated from her own footwork ("Left back", then "back"): she must never hear
-    the leader's feet.
-    """
+
+def role_texts(s: ExpandedStep, lib: Library, role: str) -> list[str]:
+    """What the voice may say for this step to this role, preferred first: the long form
+    ("Left, in") then the short form ("In"), both in sentence case (SPEC section 7). The
+    leader's long form is the figure's L1 script line; the follower's calls are generated from
+    her own footwork: she must never hear the leader's feet."""
     if s.padding:
-        return ["WAIT"]
+        return ["Wait"]
     if role == "leader":
         texts = []
         if s.figure and lib.figures[s.figure].calls.l1:
             texts.append(lib.figures[s.figure].calls.l1[s.step_in_figure])
-        if s.step.cue.short not in texts:
-            texts.append(s.step.cue.short)
+        short = spoken(s.step.cue.short)
+        if short not in texts:
+            texts.append(short)
         return texts
     return follower_texts(s.step)
 
 
-def follower_texts(step) -> list[str]:
-    """The follower's calls for one step, from her own footwork: "Left back", then "back".
-    A walking step outside partner is "out" ("Right back, out"), so she knows where she is."""
+def follower_word(step) -> str:
+    """The follower's word for a step (SPEC section 7, "The follower's words")."""
     rs = step.follower
     if rs is None or rs.action == "hold":
-        return ["hold"]
-    word = ACTION_WORDS[rs.action]
-    side = "Left" if rs.foot == "LF" else "Right"
+        return "hold"
+    if rs.action == "close" and not rs.transfers:
+        return "touch"  # "close" always takes weight
     if rs.partner_side.startswith("outside") and rs.action in ("fwd", "back"):
-        return [f"{side} {word}, out", "out"]
-    if rs.foot and rs.action not in ("pivot", "change"):
-        return [f"{side} {word}", word]
-    return [word]
+        return "out"
+    return ACTION_WORDS[rs.action]
+
+
+def follower_texts(step) -> list[str]:
+    """The follower's calls: "Right, back" then "Back"; "hold" and "pivot" name no foot."""
+    word = follower_word(step)
+    rs = step.follower
+    if word in ("hold", "pivot") or rs is None or rs.foot is None:
+        return [spoken(word)]
+    side = "Left" if rs.foot == "LF" else "Right"
+    return [f"{side}, {word}", spoken(word)]
 
 
 def step_cue(step, role: str) -> str:
-    """The short word shown on screen for a figure step and role."""
-    return step.cue.short if role == "leader" else follower_texts(step)[-1].upper()
+    """The short word shown on screen for a figure step and role (capitals)."""
+    return step.cue.short.upper() if role == "leader" else follower_word(step).upper()
 
 
 def role_cue(s: ExpandedStep, lib: Library, role: str) -> str:
@@ -159,6 +173,15 @@ def self_naming(lib: Library, figure: str, role: str) -> bool:
     """True when every step of the figure has the same short word for this role (IN, IN; OUT,
     OUT; CHANGE): its calls already say what it is, so it is not announced at L1."""
     return len({step_cue(st, role) for st in lib.figures[figure].steps}) == 1
+
+
+def named_texts(s: ExpandedStep, lib: Library, role: str) -> list[str]:
+    """The named call forms of a figure's first step (SPEC 10, rule 4): "Salida: right, back",
+    then "Salida: back". Empty for a self-naming figure."""
+    if s.padding or not s.figure or self_naming(lib, s.figure, role):
+        return []
+    name = spoken(figure_name(lib, s.figure))
+    return [f"{name}: {text[:1].lower()}{text[1:]}" for text in role_texts(s, lib, role)]
 
 
 def figure_name(lib: Library, figure: str) -> str:
@@ -178,14 +201,7 @@ def preview_text(lib: Library, figure: str, role: str) -> str:
     name = figure_name(lib, figure)
     if not has_quick(lib, figure):
         return f"NEXT: {name}"
-    if role == "leader":
-        words = [st.cue.short.lower() for st in fig.steps]
-    else:
-        rs_words = []
-        for st in fig.steps:
-            rs = st.follower
-            rs_words.append("hold" if rs is None else ACTION_WORDS[rs.action])
-        words = rs_words
+    words = [step_cue(st, role).lower() for st in fig.steps]
     return f"{name}: {', '.join(words)}."
 
 
@@ -224,7 +240,10 @@ def needed_texts(steps: list[ExpandedStep], lib: Library, persona: Persona) -> s
     texts |= {("announce", word) for word in APP_WORDS}
     for s in steps:
         for role in ROLE_NAMES:
-            texts |= {(kind, text) for text in role_texts(s, lib, role) for kind in CALL_KINDS}
+            forms = role_texts(s, lib, role)
+            if s.figure and s.step_in_figure == 0 and s.rep == 0:
+                forms = forms + named_texts(s, lib, role)
+            texts |= {(kind, text) for text in forms for kind in CALL_KINDS}
         if s.figure:
             name = figure_name(lib, s.figure)
             texts |= {("announce", name), ("announce", f"NEXT: {name}")}
@@ -415,14 +434,37 @@ def compile_drill(
                     )
                 timings.append(chant)
             else:
-                # A quick is too short to call ahead: the word is said on the count, in rhythm.
-                timings = [chant]
+                # A quick step is called in the gap between the two landings, one step ahead of
+                # the feet (rule 3): it ends QUICK_LEAD before its step and may slide later down
+                # to its landing; the word on the count is the last resort.
+                quick = {
+                    "mode": "quick",
+                    "call_end": round(t - QUICK_LEAD, 4),
+                    "earliest": round(prev - QUICK_EARLIEST, 4),
+                    "slot": round(t - (prev - QUICK_EARLIEST), 4),
+                }
+                timings = [quick, chant]
             first = timings[0]
             timing = {k: v for k, v in first.items() if k != "slot"}
             slot = first["slot"]
+            # The first step of an announced figure may carry its name (rule 4): at the normal
+            # lead only, starting at least NAMED_AFTER after the previous landing.
+            first_of_figure = s.figure and s.step_in_figure == 0 and s.rep == 0 and not on_count[i]
+            named = {
+                role: [
+                    f"{kind}|{text}" for kind in CALL_KINDS for text in named_texts(s, lib, role)
+                ]
+                if first_of_figure
+                else []
+                for role in ROLE_NAMES
+            }
             events.append(
                 {
                     "type": "step",
+                    "place": s.index,
+                    "named": named,
+                    "named_end": round(t - step_lead, 4),
+                    "named_slot": round(t - step_lead - prev - NAMED_AFTER, 4),
                     "rep": r,
                     "index": s.index,
                     "count": int(usable[pos]),
@@ -463,6 +505,10 @@ def compile_drill(
                     {
                         "type": "announce",
                         "rep": r,
+                        "place": s.index,
+                        "steps": [
+                            x.index for x in steps if x.figure == s.figure and x.index >= s.index
+                        ][: len(lib.figures[s.figure].steps)],
                         "figure": s.figure,
                         # Said within the previous figure (from "after"), so "NEXT" is always
                         # the very next figure; the longest option that fits is used.
@@ -499,7 +545,7 @@ def compile_drill(
         warnings.append(f"only {len(starts)} of {reps} repetitions fit on this track")
 
     events.sort(key=_when)
-    return {
+    timeline = {
         "version": 2,
         "track": track or {},
         "drill": {
@@ -536,6 +582,30 @@ def compile_drill(
         "events": events,
         "warnings": warnings,
     }
+    _warn_silent(timeline)
+    return timeline
+
+
+def _warn_silent(timeline: dict) -> None:
+    """List every step the planner leaves silent at L1, per persona and role (SPEC section 10):
+    a slot check alone misses steps crowded out by the calls around them."""
+    from .mix import plan  # mix imports this module
+
+    for pid in timeline["personas"]:
+        for role in ROLE_NAMES:
+            called = {p.tag for p in plan(timeline, pid, "L1", role=role) if p.kind == "call"}
+            silent = [
+                e
+                for e in timeline["events"]
+                if e["type"] == "step"
+                and not e["padding"]
+                and f"step:{e['rep']}/{e['index']}" not in called
+            ]
+            if silent:
+                where = ", ".join(sorted({f"{e['cue'][role]} ({e['key']})" for e in silent}))
+                timeline["warnings"].append(
+                    f"{pid}, {role}, L1: {len(silent)} steps silent at playback: {where}"
+                )
 
 
 MAX_SILENT = 1 / 3  # a persona that would leave more of the steps uncalled is left out

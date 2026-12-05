@@ -23,17 +23,6 @@ def test_l1_has_calls_and_nothing_overlaps(timeline):
         assert a.end <= b.start + 1e-9
 
 
-def test_calls_follow_their_timing_mode(timeline):
-    steps = [e for e in timeline["events"] if e["type"] == "step"]
-    timings = [x for e in steps for x in e["timings"]]
-    ends = {round(x["call_end"], 4) for x in timings if x["mode"] == "ahead"}
-    starts = {round(x["call_start"], 4) for x in timings if x["mode"] == "chant"}
-    calls = [p for p in mix.plan(timeline, "fast", "L1") if p.kind == "call"]
-    assert calls
-    for p in calls:
-        assert round(p.end, 4) in ends or round(p.start, 4) in starts
-
-
 def test_one_wording_per_step_position(timeline):
     calls = [p for p in mix.plan(timeline, "fast", "L1") if p.kind == "call"]
     steps = {
@@ -158,14 +147,73 @@ def test_transcript_shows_voice_steps_and_silent_calls(timeline):
     assert all("(no call)" in line for line in l3 if "STEP" in line)  # L3: no step calls
 
 
-def test_half_time_l1_announces_the_next_figure_inside_the_one_before():
+@pytest.mark.parametrize("role", ["leader", "follower"])
+def test_calls_follow_their_timing_mode(timeline, role):
+    steps = {f"step:{e['rep']}/{e['index']}": e for e in timeline["events"] if e["type"] == "step"}
+    calls = [p for p in mix.plan(timeline, "fast", "L1", role=role) if p.kind == "call"]
+    assert {p.mode for p in calls} >= {"ahead", "quick"}
+    for p in calls:
+        e = steps[p.tag]
+        by_mode = {x["mode"]: x for x in e["timings"]}
+        if p.mode == "ahead":
+            assert any(
+                abs(p.end - x["call_end"]) < 1e-9 for x in e["timings"] if x["mode"] == "ahead"
+            )
+        elif p.mode == "quick":
+            q = by_mode["quick"]
+            assert q["earliest"] - 1e-9 <= p.start and p.end <= e["time"] + 1e-9
+        elif p.mode == "chant":
+            assert p.start == pytest.approx(by_mode["chant"]["call_start"])
+        else:
+            assert p.mode == "named" and p.end == pytest.approx(e["named_end"])
+        assert p.pan == mix.pan_of_foot(e[role])  # rule 9: every call leans to its foot
+
+
+def test_half_time_names_ride_on_the_first_step():
     lib = choreo.load_library(FIXTURES)
-    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1, half=True)
+    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=2, half=True)
     placed = mix.plan(tl, "fast", "L1")
-    announced = [p for p in placed if p.kind == "announce"]
-    assert [p.text for p in announced] == ["NEXT: CLOSING QUICK-QUICK-SLOW"]
-    closing = next(e for e in tl["events"] if e["type"] == "step" and e["figure"] == "closing")
-    walk = next(e for e in tl["events"] if e["type"] == "step" and e["figure"] == "walk_pair")
-    assert walk["time"] < announced[0].start and announced[0].end <= closing["time"]
+    steps = [e for e in tl["events"] if e["type"] == "step"]
+    named = [p for p in placed if p.mode == "named"]
+    assert [p.text for p in named] == ["Closing quick-quick-slow: forward"] * 2  # every rep
+    assert not [p for p in placed if p.kind == "announce" and "CLOSING" in p.text]
+    landings = [e["time"] for e in steps]
+    for p in named:  # at least 0.10 s after the previous landing, ending at the normal lead
+        before = max(x for x in landings if x < p.end)
+        assert p.start >= before + 0.10 - 1e-9
     for a, b in zip(placed, placed[1:], strict=False):
         assert a.end <= b.start + 1e-9
+
+
+@pytest.mark.parametrize("half", [False, True])
+@pytest.mark.parametrize("level", ["L1", "L2", "L3"])
+@pytest.mark.parametrize("role", ["leader", "follower"])
+def test_breath_after_announcements_and_same_in_every_repetition(half, level, role):
+    lib = choreo.load_library(FIXTURES)
+    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=3, half=half)
+    placed = mix.plan(tl, "fast", level, role=role)
+    calls = [p for p in placed if p.kind == "call"]
+    for a in placed:
+        if a.kind != "announce":
+            continue
+        after = [c for c in calls if c.start >= a.start]
+        if after:  # rule 11: a breath before the next call
+            assert after[0].start >= a.end + mix.BREATH - 1e-9
+    # rule 12: per place in the sequence, the same announcement in every repetition
+    by_place: dict[str, set[str | None]] = {}
+    announced = {p.tag: p.text for p in placed if p.tag.startswith("ann:")}
+    for e in tl["events"]:
+        if e["type"] == "announce":
+            text = announced.get(f"ann:{e['place']}:{e['rep']}")
+            by_place.setdefault(e["place"], set()).add(text)
+    assert all(len(texts) == 1 for texts in by_place.values()), by_place
+    # rule 9: every call leans to its step's foot
+    steps = {f"step:{e['rep']}/{e['index']}": e for e in tl["events"] if e["type"] == "step"}
+    assert all(c.pan == mix.pan_of_foot(steps[c.tag][role]) for c in calls)
+
+
+def test_a_word_on_the_count_is_dropped_before_the_same_word():
+    a = mix.Placed(1.0, 0.3, 5, "call", "Back", "a", mode="chant", tag="step:0/1")
+    b = mix.Placed(1.5, 0.3, 7, "call", "Back", "b", mode="ahead", tag="step:0/2")
+    c = mix.Placed(2.5, 0.3, 5, "call", "Side", "c", mode="chant", tag="step:0/3")
+    assert mix._drop_echoes([a, b, c]) == [b, c]

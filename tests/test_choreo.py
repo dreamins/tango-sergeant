@@ -156,3 +156,13 @@ def test_describe():
     step = choreo.RoleStep(foot="LF", action="cross", cross="front", partner_side="outside-right")
     assert describe(step) == "LF cross front outside right"
     assert describe(None) == "hold"
+
+
+def test_l1_lines_off_the_call_grammar_are_warned():
+    lib = choreo.load_library(FIXTURES)
+    problems = choreo.validate(lib)
+    grammar = [p for p in problems if "call grammar" in p.message]
+    assert grammar and all(p.level == "warning" for p in grammar)
+    assert any("'Left... forward'" in p.message and "'Left, walk!'" in p.message for p in grammar)
+    real = choreo.load_library(Path(__file__).parents[1] / "choreo")
+    assert not [p for p in choreo.validate(real) if "call grammar" in p.message]

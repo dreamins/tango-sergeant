@@ -35,13 +35,8 @@ def transcript(timeline: dict, persona: str, level: str | dict, role: str = "lea
             c.start,
             0,
             f"VOICE  {c.text!r}  ({c.duration:.2f} s, {c.kind}"
-            + (
-                ", left"
-                if mix.pan_of_call(c.text) < 0
-                else ", right"
-                if mix.pan_of_call(c.text) > 0
-                else ""
-            )
+            + (f", {c.mode}" if c.mode else "")
+            + (", left" if c.pan < 0 else ", right" if c.pan > 0 else "")
             + ")",
         )
         for c in cues

@@ -181,3 +181,13 @@ def test_group_falls_back_to_single_words(tmp_path: Path):
     clips, fresh = store.get_group(["BACK", "SIDE"], PERSONA, "call")
     assert len(clips) == 2 and fresh == 2
     assert backend.calls == 3  # the sentence, then each word on its own
+
+
+def test_texts_with_a_pause_inside_are_not_cut_from_one_sentence(tmp_path: Path):
+    # "Left, side" pauses at its comma: a cut at the longest pauses could land mid-call
+    backend = SentenceBackend()
+    store = ClipStore(backend, tmp_path)
+    texts = ["Left, forward", "Right, side", "Left, close"]
+    clips, fresh = store.get_group(texts, PERSONA, "call")
+    assert [c.text for c in clips] == texts and fresh == 3
+    assert backend.calls == 3  # each call on its own, no sentence synthesis

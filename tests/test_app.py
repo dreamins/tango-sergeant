@@ -45,7 +45,9 @@ def run_js(timeline: dict, tmp_path: Path, level, times=()) -> dict:
 def test_js_plan_matches_python(timeline, tmp_path, level, role):
     js = run_js(timeline, tmp_path, f"{level}@{role}")["cues"]
     py = mix.plan(timeline, "fast", level, role=role)
-    assert [(c["kind"], c["text"], c["file"]) for c in js] == [(p.kind, p.text, p.file) for p in py]
+    assert [(c["kind"], c["text"], c["file"], c["mode"], c["pan"]) for c in js] == [
+        (p.kind, p.text, p.file, p.mode, p.pan) for p in py
+    ]
     for c, p in zip(js, py, strict=True):
         assert c["start"] == pytest.approx(p.start, abs=1e-9)
 
@@ -57,7 +59,7 @@ def test_js_plan_matches_python_with_mixed_levels(timeline, tmp_path):
     py = mix.plan(timeline, "fast", levels)
     assert [(c["kind"], c["text"]) for c in js] == [(p.kind, p.text) for p in py]
     calls = {p.text for p in py if p.kind == "call"}
-    assert "WALK!" not in calls and "Left... forward" not in calls  # L3 figure: no step calls
+    assert "Walk!" not in calls and "Left... forward" not in calls  # L3 figure: no step calls
     assert calls  # the L0 figure is called like L1
 
 
@@ -317,9 +319,28 @@ def test_tick_pans_to_the_stepping_foot(timeline):
         if t in steps:
             foot = steps[t]["leader"][:2]
             assert pan == {"LF": -mix.PAN, "RF": mix.PAN}.get(foot, 0.0)
-    assert mix.pan_of_call("Left, in") == -mix.PAN
-    assert mix.pan_of_call("Right back") == mix.PAN
-    assert mix.pan_of_call("IN") == 0.0
+    # rule 9: every step call, short forms too, leans to its foot; announcements are centred
+    placed = mix.plan(timeline, "fast", "L1")
+    assert {p.pan for p in placed if p.kind == "call" and p.text == "In"} <= {-mix.PAN, mix.PAN}
+    assert all(p.pan == 0.0 for p in placed if p.kind != "call")
     assert mix.stereo_gains(0.0) == (1.0, 1.0)
     left, right = mix.stereo_gains(mix.PAN)
     assert right > 0.95 and left < 0.3
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+@pytest.mark.parametrize("level", ["L1", "L2"])
+@pytest.mark.parametrize("role", ["leader", "follower"])
+def test_js_plan_matches_python_at_half_time(tmp_path, level, role):
+    # half time gives room for named calls (rule 4) over three repetitions (rule 12)
+    lib = choreo.load_library(FIXTURES)
+    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=3, half=True)
+    js = run_js(tl, tmp_path, f"{level}@{role}")["cues"]
+    py = mix.plan(tl, "fast", level, role=role)
+    assert [(c["kind"], c["text"], c["mode"], c["pan"], c["tag"]) for c in js] == [
+        (p.kind, p.text, p.mode, p.pan, p.tag) for p in py
+    ]
+    for c, p in zip(js, py, strict=True):
+        assert c["start"] == pytest.approx(p.start, abs=1e-9)
+    if level == "L1":
+        assert any(p.mode == "named" for p in py)
