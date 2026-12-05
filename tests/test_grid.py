@@ -19,6 +19,7 @@ from tango_sergeant.grid import (
     phrase_starts,
     regularise,
     section_starts,
+    segmented_phrases,
     tempo_of,
     verdict,
 )
@@ -203,6 +204,35 @@ def test_build_grid_marks_free_spans_where_grid_leaves_tracker():
         truth, truth[::4], times, np.ones_like(times), act=act, manual_free=[(30.0, 31.0)]
     )
     assert len(manual.free) == 1 and manual.free[0][0] <= 30.0 < manual.free[0][1]
+
+
+def test_each_segment_between_passages_has_its_own_phrase_phase():
+    counts = clicks(120, 96)
+    # Bars on count 1 before a passage at counts 30-36, on count 3 after it.
+    downbeats = np.concatenate([counts[1:30:4], counts[39::4]])
+    passage = [(float(counts[30]), float(counts[36]))]
+    phrases, agreement, changes = segmented_phrases(counts, downbeats, passage, 0.0)
+    before = phrases[phrases < counts[30]]
+    after = phrases[phrases > counts[36]]
+    assert before[0] == pytest.approx(counts[1])
+    assert after[0] == pytest.approx(counts[39])
+    assert agreement == pytest.approx(1.0)
+    assert changes == []
+    # A single song-wide vote would misplace one of the two segments.
+    whole = phrase_starts(counts, downbeats, 0.0)
+    assert not (np.isclose(whole, counts[1]).any() and np.isclose(whole, counts[39]).any())
+
+
+def test_phrase_anchor_overrides_the_vote_in_its_segment_only():
+    counts = clicks(120, 96)
+    downbeats = counts[1::4]
+    passage = [(float(counts[30]), float(counts[36]))]
+    phrases, _, _ = segmented_phrases(
+        counts, downbeats, passage, 0.0, anchors=[float(counts[5]) + 0.1]
+    )
+    assert phrases[0] == pytest.approx(counts[5])
+    after = phrases[phrases > counts[36]]
+    assert (np.round((after - counts[1]) / 0.5) % 4 == 0).all()  # still on the voted bar
 
 
 def test_check_render_is_silent_in_free_spans_with_edge_tones():

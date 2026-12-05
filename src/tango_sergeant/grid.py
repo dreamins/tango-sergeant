@@ -340,6 +340,7 @@ def build_grid(
     shift: int = 0,
     act: Activations | None = None,
     manual_free: list[tuple[float, float]] | tuple = (),
+    phrase_at: list[float] | tuple = (),
 ) -> Grid:
     """Count grid from tracker output.
 
@@ -367,9 +368,12 @@ def build_grid(
     else:
         fix = repair(normalised) if mode != "keep" else Repair(normalised, [], [])
         counts = fix.counts
-    phrases = phrase_starts(counts, downbeats, music_start(env_times, env), shift)
+    passages = merge_passages(gone + [tuple(p) for p in manual_free])
+    phrases, agreement, changes = segmented_phrases(
+        counts, downbeats, passages, music_start(env_times, env), shift, phrase_at
+    )
     sections = section_starts(phrases, env_times, env)
-    free = free_spans(gone + list(manual_free), phrases, float(counts[-1]))
+    free = free_spans(passages, phrases, float(counts[-1]))
 
     def rounded(a) -> list[float]:
         return [round(float(t), 4) for t in a]
@@ -381,8 +385,60 @@ def build_grid(
         phrases=rounded(phrases),
         sections=rounded(sections),
         free=[[round(a, 4), round(b, 4)] for a, b in free],
-        quality=assess(counts, downbeats, fix, free),
+        quality=assess(counts, downbeats, fix, free, agreement, changes),
     )
+
+
+def merge_passages(passages: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    merged: list[tuple[float, float]] = []
+    for a, b in sorted(passages):
+        if merged and a <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+        else:
+            merged.append((float(a), float(b)))
+    return merged
+
+
+def segmented_phrases(
+    counts: np.ndarray,
+    downbeats: np.ndarray,
+    passages: list[tuple[float, float]],
+    start_time: float,
+    shift: int = 0,
+    anchors: list[float] | tuple = (),
+) -> tuple[np.ndarray, float, list[float]]:
+    """Phrase starts with an independent bar phase in each segment between passages.
+
+    After a passage that flows off the count the orchestra may come back in on
+    a different count, so each segment votes on its own bar phase. An anchor
+    (a time the owner heard a phrase start) inside a segment overrides the
+    vote and ``shift`` for that segment. Returns the phrase starts, the
+    fraction of downbeats agreeing with their segment's phase, and the times
+    where the phase switches within a segment.
+    """
+    bounds = [start_time] + [b for _, b in passages]
+    ends = [a for a, _ in passages] + [float(counts[-1]) + 1.0]
+    phrases: list[np.ndarray] = []
+    agree = total = 0
+    changes: list[float] = []
+    for lo, hi in zip(bounds, ends, strict=True):
+        seg = counts[(counts >= lo - 0.05) & (counts < hi)]
+        if len(seg) == 0:
+            continue
+        seg_db = downbeats[(downbeats >= lo - 0.05) & (downbeats < hi)]
+        mine = [t for t in anchors if seg[0] - 0.25 <= t < hi]
+        if mine:
+            k = int(nearest_index(seg, np.array(mine[:1]))[0])
+            phrases.append(seg[k % PHRASE_LEN :: PHRASE_LEN])
+        else:
+            phrases.append(phrase_starts(seg, seg_db, lo, shift))
+        if len(seg_db):
+            phase, frac = bar_phase(seg, seg_db)
+            agree += round(frac * len(seg_db))
+            total += len(seg_db)
+            changes += phase_changes(seg, seg_db)
+    joined = np.concatenate(phrases) if phrases else np.array([])
+    return joined, (agree / total if total else 0.0), changes
 
 
 def phase_changes(counts: np.ndarray, downbeats: np.ndarray, window: int = 8) -> list[float]:
@@ -460,8 +516,14 @@ def assess(
     downbeats: np.ndarray,
     fix: Repair,
     free: list[tuple[float, float]] | None = None,
+    agreement: float | None = None,
+    changes: list[float] | None = None,
 ) -> dict:
-    """Numbers and warnings that say how far to trust a grid, and where to listen."""
+    """Numbers and warnings that say how far to trust a grid, and where to listen.
+
+    ``agreement`` and ``changes`` default to whole-track values; pass the
+    per-segment ones from ``segmented_phrases`` when free spans split the track.
+    """
     free = free or []
     held = in_spans(counts, free)
     steady = ~(held[:-1] | held[1:])  # intervals with neither end in a free span
@@ -469,7 +531,8 @@ def assess(
     steadiness = float(ioi.std() / ioi.mean()) if len(ioi) else 0.0
     total = float(counts[-1] - counts[0]) if len(counts) > 1 else 0.0
     free_fraction = sum(b - a for a, b in free) / total if total else 0.0
-    _, agreement = bar_phase(counts, downbeats)
+    if agreement is None:
+        _, agreement = bar_phase(counts, downbeats)
     warnings: list[str] = []
     if steadiness > MAX_STEADINESS:
         warnings.append(
@@ -483,7 +546,8 @@ def assess(
         )
     if not len(downbeats):
         warnings.append("tracker found no downbeats: phrase starts are a guess")
-    changes = phase_changes(counts, downbeats)
+    if changes is None:
+        changes = phase_changes(counts, downbeats)
     if changes:
         warnings.append(
             "bar phase switches near "

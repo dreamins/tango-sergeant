@@ -59,6 +59,8 @@ def analyse(
     shift: int | None = None,
     add_free: list[tuple[float, float]] | None = None,
     clear_free: bool = False,
+    phrase_at: list[float] | None = None,
+    clear_phrase_at: bool = False,
 ) -> Grid:
     """Build the grid for the track in ``directory``.
 
@@ -86,8 +88,12 @@ def analyse(
             fps=act.fps,
         )
 
-    overrides = {"mode": "auto", "shift": 0, "free": []}
+    overrides = {"mode": "auto", "shift": 0, "free": [], "phrase_at": []}
     overrides.update(_read_json(directory / OVERRIDES, {}))
+    if clear_phrase_at:
+        overrides["phrase_at"] = []
+    if phrase_at:
+        overrides["phrase_at"] = sorted(set(overrides["phrase_at"]) | set(phrase_at))
     if mode is not None:
         overrides["mode"] = mode
     if shift is not None:
@@ -108,6 +114,7 @@ def analyse(
         overrides["shift"],
         act=act,
         manual_free=[tuple(s) for s in overrides["free"]],
+        phrase_at=overrides["phrase_at"],
     )
     _write_json(directory / BEATS, grid.to_json())
     return grid

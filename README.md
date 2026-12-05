@@ -48,6 +48,7 @@ uv run tango beats <video_id> --mode double   # tracker locked onto the walking 
 uv run tango beats <video_id> --mode half     # tracker locked onto double time
 uv run tango beats <video_id> --shift 2       # phrases start 2 counts later
 uv run tango beats <video_id> --free 60-75    # passage flows off the count: drill pauses there
+uv run tango beats <video_id> --phrase-at 32.5  # you hear a phrase start ("ONE") at 32.5 s
 uv run tango inspect <video_id> --at 88       # counts, tracker beats and phrase marks around 88 s
 ```
 

@@ -46,6 +46,17 @@ FreeOption = Annotated[
 ClearFreeOption = Annotated[
     bool, typer.Option("--clear-free", help="Forget passages marked free by hand.")
 ]
+PhraseAtOption = Annotated[
+    list[float] | None,
+    typer.Option(
+        "--phrase-at",
+        help="A time (seconds) where you hear a phrase start: phrases in that stretch of the "
+        "song snap to it (repeatable, one per stretch between free spans). Saved per track.",
+    ),
+]
+ClearPhraseAtOption = Annotated[
+    bool, typer.Option("--clear-phrase-at", help="Forget phrase starts marked by hand.")
+]
 
 
 def _parse_spans(values: list[str] | None) -> list[tuple[float, float]] | None:
@@ -97,6 +108,8 @@ def _analyse(
     shift: int | None,
     free: list[str] | None = None,
     clear_free: bool = False,
+    phrase_at: list[float] | None = None,
+    clear_phrase_at: bool = False,
 ) -> Grid:
     if mode is not None and mode not in ("auto", "keep", "half", "double"):
         raise _fail(f"unknown mode: {mode}")
@@ -108,6 +121,8 @@ def _analyse(
             shift,
             add_free=spans,
             clear_free=clear_free,
+            phrase_at=phrase_at,
+            clear_phrase_at=clear_phrase_at,
         )
     except (ValueError, FileNotFoundError, RuntimeError) as exc:
         raise _fail(str(exc)) from exc
@@ -191,12 +206,14 @@ def beats(
     shift: ShiftOption = None,
     free: FreeOption = None,
     clear_free: ClearFreeOption = False,
+    phrase_at: PhraseAtOption = None,
+    clear_phrase_at: ClearPhraseAtOption = False,
 ) -> None:
     """Detect the count grid, write beats.json and report its quality.
 
     For a registered track this also rewrites check.mp3 and updates the registry.
     """
-    grid = _analyse(track_id, mode, shift, free, clear_free)
+    grid = _analyse(track_id, mode, shift, free, clear_free, phrase_at, clear_phrase_at)
     if _is_registered(track_id):
         _register(track_id, grid)
         typer.echo(f"wrote {_write_check(track_id).as_posix()}")
