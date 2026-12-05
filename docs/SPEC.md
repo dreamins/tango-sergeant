@@ -108,6 +108,13 @@ tango serve                            # app + out over HTTPS on the tailnet
   one time per count and `tempo` is counts per minute.
 - `tango check <id>` writes the music with a low click on every count and a high click on every phrase
   start (replace the high click with a spoken "one" once the voice stage exists).
+- **[changed] Free spans.** Some recordings have passages that leave the steady count (rubato written
+  into the arrangement). They are marked, not forced onto a grid: `beats.json` gains
+  `free: [[start, resume), …]`, in seconds. A span is found where the fitted grid leaves the tracker's
+  own beats for 3 or more counts, or is marked by hand (`tango beats <id> --free START-END`,
+  `--clear-free`), and is widened to whole phrases; `resume` is a phrase start. `tango check` is silent
+  inside a span, with a falling tone at its start and a rising tone at the resume. Any free span makes
+  the track's verdict `check`; more than 30% free makes it `avoid`. Drill behaviour: section 10.
 - Encoded music for the app must have no timing offset against `beats.json`. Use Opus (or measure and
   correct encoder delay); a test decodes the encoded file and cross-correlates it with the source (≤ 5 ms).
 
@@ -214,7 +221,11 @@ timing change with it.
 **[changed] L1 call vocabulary.** A quick lasts about 0.5 s, so a call that ends 0.1–0.2 s before the
 count has room for one syllable. Full "foot + action + count" calls are used only on slows. On quicks the
 L1 call is one short word ("back", "side", "cross", "quick") and the foot is shown on screen. The compiler
-picks the longest call variant that fits each gap and fails the build if none fits.
+picks the longest call variant that fits each gap. **[changed]** If a persona has a step with no
+variant that fits at this track's tempo, that persona is left out of the timeline and the reason goes
+into the build's `warnings`; the app offers only the personas listed in the timeline. The build fails
+only when no persona fits. (The original failed the build on the first call that did not fit, which
+made one slow voice block a whole track.)
 
 Figure inventory (each gets `explain`, footwork for both roles, geometry, an L1 call script, an L2 name
 call and a reference clip):
@@ -268,9 +279,18 @@ Rule: whatever the persona, **step calls stay 1–2 words and identical in meani
 into announcements, corrections and between-rep lines.
 
 Cue types:
-- **Count-in** on the 4 counts leading into the phrase: "FIVE, SIX, SEVEN, EIGHT".
+- **Count-in** on the 4 counts leading into the phrase: "FIVE, SIX, SEVEN, EIGHT". **[changed]** Each
+  word starts on its count and must fit inside one count, so count words are rendered fast (rate 1.5
+  by default, a per-persona prosody parameter; a persona whose count words still do not fit is left
+  out, as in section 7). When the first step has a call at the figure's level, that call replaces
+  "EIGHT"; at levels with no step call "EIGHT" is spoken.
 - **Step call**, placed so the clip ends 0.1–0.2 s before its count (lead time tunable per persona).
-- **Figure announce**: "NEXT: BACK OCHOS. FOUR OF THEM." Timing per level (section 7).
+- **Figure announce**: "NEXT: BACK OCHOS. FOUR OF THEM." **[changed]** Timing per level: L1 "NEXT:
+  name" starts 8 counts before the figure's first step; L2 name starts 4 counts before; L3 name ends
+  just before the first step, with the step-call lead. Consecutive repetitions of one figure are
+  announced once, before the first. Step calls and count-in words have priority: an announcement that
+  would overlap one is moved to the nearest earlier gap it fits in, and dropped if there is none (the
+  name is still on screen).
 - **Between-rep lines**, random without repeats in a session, all technique-relevant (about 40):
   "AGAIN. SLOWER IN YOUR HEAD, ON THE BEAT IN YOUR FEET.", "ARE YOU WALKING OR SHOPPING? COLLECT YOUR
   FEET!", "AXIS! STOP LEANING ON HER!".
@@ -385,6 +405,18 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
   variants for every level (clip id and required end time). The app picks the variant for the figure's
   current level. Announcements and between-rep lines are separate timeline events with a slot (latest
   end time, maximum duration).
+- **[changed] Drill shape.** A drill is the sequence repeated. Each repetition starts on a phrase start
+  with a count-in on the 4 counts before it. Between repetitions there is exactly one rest phrase: a
+  between-rep line chosen to fit the first 4 counts (silence if none fits), then the next count-in. If
+  the sequence ended with the other foot free, the dancer changes weight on the first slow of the rest
+  phrase and the screen says so.
+- **[changed] Free spans** (section 4). A repetition is placed only where the whole of it, count-in
+  included, lies outside every free span, so nothing is ever interrupted and there is no restart rule.
+  Inside a span there are no step calls and no count; the voice gives one persona line from the
+  `free` category ("FREE. Walk to the music") and the screen shows a free state. Drilling resumes with
+  the next repetition that fits, which is the first phrase after `resume` at the earliest because the
+  count-in needs steady counts. Fewer repetitions than asked for is a warning; a sequence that fits
+  nowhere on the track fails the build for that track.
 - Half speed: place steps on every other count (music unchanged). Optional later: a pitch-preserving
   0.75× render with a scaled grid.
 - Optional `tango export-mix` keeps the original ffmpeg sidechain mix for a fixed level set, for
@@ -450,7 +482,9 @@ Per figure store `{video_id, start, end, role_focus}`; the owner tunes start/end
   - grid: octave normalisation, phrase anchoring and shift, sections, on synthetic click tracks;
   - choreography: every drill in section 6 expands and validates; start/end rules enforced; padding to
     the phrase boundary;
-  - compile: every cue ends before its count by the configured lead; a too-long clip fails the build;
+  - compile: every cue ends before its count by the configured lead; a too-long clip leaves that
+    persona out with a warning, and fails the build when no persona is left **[changed]**; no
+    repetition or count-in overlaps a free span;
   - voice: cache keys stable; trimmed durations correct (TTS backend stubbed);
   - animation maths: feet land on their counts, no sliding, weight alternates.
 - Privacy check (`scripts/check_private.py`, also the pre-commit hook): fails on home-directory paths,

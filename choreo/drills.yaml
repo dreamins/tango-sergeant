@@ -1,0 +1,148 @@
+# The owner's sequences, expanded from choreo/notes.yaml (package C1). Format: docs/CHOREO.md.
+#
+# EVERYTHING HERE IS UNVERIFIED. `notes` holds the owner's lines verbatim; item `note`s say how
+# each line was read and what the teacher should confirm. Sequences start from neutral: leader's
+# weight on RF (left foot free), follower's on LF.
+#
+# Not expanded yet (they need figures from package C2):
+# - seq1_basics, last line: "Bk, side, side, fwd ochos ×4 (4.5) → resolution (QQS)"
+# - seq3, seq4, seq5.
+
+sequences:
+
+  warmup:
+    name: Warm-up
+    verified: false
+    start: {leader: RF, follower: LF}
+    notes:
+      - "2 walks, side step, in place, in place   # repeat both directions"
+      - "Weight changes, start FLOD"
+    items:
+      - figure: walk_in
+        note: >-
+          "2 walks". No counts in the notes for the warm-up: every step is taken as one slow, on
+          the walking pulse. TEACHER: is it all slows (10 counts per direction), or walk, walk,
+          side on slows and the two changes on quicks (8 counts, one phrase)?
+      - figure: side_step_left
+        note: "side step"
+      - figure: weight_change_right
+        note: "in place"
+      - figure: weight_change_left
+        note: >-
+          "in place". Five weight changes leave the weight on the left, so the repeat mirrors
+          itself: this is how "repeat both directions" is read.
+      - figure: walk_in_right
+        note: >-
+          "repeat both directions": the same five steps starting with the right foot, side step
+          to the right. TEACHER: confirm this is what the second direction means.
+      - figure: side_step_right
+        note: "side step (other direction)"
+      - figure: weight_change_left
+        note: "in place (other direction)"
+      - figure: weight_change_right
+        note: "in place (other direction)"
+      - figure: weight_change_left
+        note: >-
+          "Weight changes, start FLOD": one pair of changes, facing the line of dance, fills the
+          third phrase. TEACHER: is this a separate exercise before the walks, and how many
+          changes?
+      - figure: weight_change_right
+        note: "Weight changes"
+
+  seq1:
+    name: Basics
+    verified: false
+    start: {leader: RF, follower: LF}
+    notes:
+      - "counts written: S S S S S S | QQS"
+      - "walks: [in, in, out, out, in, in]   # 6 × S"
+      - "resolution   # QQS (TA basic)"
+      - "Bk, side, fwd cross (salida) → resolution"
+      - "Bk, side, side, fwd ochos ×4 (4.5) → resolution (QQS)"   # not expanded yet: needs forward ochos (C2)
+    items:
+      - figure: walk_in
+        note: "walks: in, in"
+      - figure: walk_out
+        note: "walks: out, out. TEACHER: outside partner on her right side?"
+      - figure: walk_in
+        note: "walks: in, in. The leader's left-foot step brings him back in line."
+      - figure: resolution
+        note: "resolution (QQS). Ends the first two phrases: S S S S S S | QQS = 16 counts."
+      - figure: salida
+        note: >-
+          "Bk, side, fwd": read as the start of the 8-count basic, right foot back. It follows the
+          resolution directly because a weighted close leaves the right foot free.
+      - figure: cruzada
+        note: >-
+          "fwd cross": read as one more step forward outside, then the cross (leader closes, she
+          crosses). TEACHER: is "fwd cross" one step or two, and are these all slows?
+      - figure: resolution
+        note: "→ resolution"
+      - figure: weight_change_right
+        note: >-
+          Not in the notes. Fills the last two counts of the phrase and returns the weight to the
+          starting foot so the sequence can repeat (SPEC section 5, SOLVER section 6).
+
+  seq1b:
+    name: Floorcraft
+    verified: false
+    start: {leader: RF, follower: LF}
+    notes:
+      - "LF lead: (1) baldosa box (2) repeating resolutions (3) walks"
+      - "baldosa"
+      - "resolution ×2"
+      - "walks"
+    items:
+      - figure: baldosa
+        note: >-
+          "(1) baldosa box", started with the left foot ("LF lead"). TEACHER: are (1), (2), (3)
+          danced one after another as here, or are they three separate choices for a crowded
+          floor?
+      - figure: ta_close
+        reps: 2
+        note: >-
+          "(2) repeating resolutions" / "resolution ×2". A resolution closed with weight leaves
+          the right foot free and cannot be repeated on the left foot, so the repeats are written
+          as TA closes: the same forward, side, close with no weight on the close. TEACHER: is
+          that how resolutions repeat, or is there a change of weight between them?
+      - figure: walk_in
+        note: "(3) walks. The notes give no number; two are used."
+
+  seq2:
+    name: Cadencias
+    verified: false
+    start: {leader: RF, follower: LF}
+    notes:
+      - "12 34 56 78 | 12 34 56 78"
+      - "2 walks (S S) → 2 cadencias (QQS S? → written QQ S S, QQ S S)   # VERIFY counts"
+      - "2 walks (S S) → 2 hesitations (QQS, QQS) → 1 resolution (QQS)"
+    items:
+      - figure: walk_in
+        note: "2 walks (S S)"
+      - figure: cadencia_in_place
+        reps: 2
+        note: >-
+          "2 cadencias (QQS S? → written QQ S S, QQ S S)", VERIFY counts. Taken as QQ S S each:
+          with the two walks that is 4 + 6 + 6 = 16 counts, the two phrases of the count line.
+      - figure: walk_in
+        note: "2 walks (S S)"
+      - figure: hesitation
+        reps: 2
+        note: "2 hesitations (QQS, QQS)"
+      - figure: resolution
+        note: >-
+          "1 resolution (QQS)". 4 + 8 + 4 = 16 counts. The sequence ends on a phrase boundary with
+          the leader's weight on the left; the change back to the right belongs to the rest
+          phrase before the next repetition.
+
+rules:
+  # The teacher's start/end rules (starred in the notes).
+  - kind: end_free
+    figure: ta_close
+    role: leader
+    foot: LF
+    text: "end with TA close (LF free, left side)"
+  # To add with the C2 figures:
+  # - fwd ochos: "start going to the cross; end with TA close (LF free, left side)"
+  #   (followed_by forward_ochos -> ta_close; preceded_by forward_ochos -> cruzada)
+  # - bk ochos: "start QQ on the diagonal (LF); end with check, RF outside partner, to cross"

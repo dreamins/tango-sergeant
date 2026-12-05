@@ -48,3 +48,88 @@ Taken by Opus while the owner was away; confirm or revise in the spec.
   L3 ending just before the figure.
 - **Count words** are spoken faster (speed 1.5) than in the first draft so they fit one count at
   110-120 counts/min.
+
+## From Fable: C1 content and spec decisions (uncommitted, for Opus to review and commit)
+
+### C1 is written
+
+`choreo/figures.yaml` (14 figures) and `choreo/drills.yaml` (4 sequences, 1 rule).
+`tango choreo check --warnings`: 0 errors, 14 warnings (all "no reference clip", expected until P10).
+Everything is `verified: false`. No validator rule conflicted with a real figure.
+
+| sequence | counts | padded | ends on the starting foot |
+|---|---|---|---|
+| `warmup` | 24 | 24 | yes |
+| `seq1` | 32 | 32 | yes (a final change of weight fills the last two counts) |
+| `seq1b` | 22 | 24 | yes |
+| `seq2` | 32 | 32 | no: ends on a resolution, leader's weight on the left |
+
+Figures: `walk_in`, `walk_in_right`, `walk_out`, `weight_change_left`, `weight_change_right`,
+`side_step_left`, `side_step_right`, `resolution`, `ta_close`, `salida`, `cruzada`, `baldosa`,
+`cadencia_in_place`, `hesitation`. `cruzada` and `baldosa` are C2 figures brought forward because seq1
+and seq1b need them. The mirrored figures (`*_right`, `*_left`) exist because a figure has one fixed
+starting foot and the warm-up repeats to the other side.
+
+Not expanded: the last line of seq1 ("Bk, side, side, fwd ochos ×4 (4.5) → resolution") waits for
+forward ochos in C2, with the two ocho rules (kept as comments at the end of `drills.yaml`).
+
+### What Opus should do next
+
+1. Review and commit the two YAML files and the document changes. Nothing under `src/`, `app/`,
+   `tests/` or `scripts/` was touched, nor `choreo/personas.yaml`.
+2. `uv run pytest -q` passes (112) and `uv run ruff check .` is clean with this content in place.
+3. Footwork sheet: the figure-level `note` (the full list of questions for the teacher) is not printed,
+   only step notes are. Please print `Figure.note` under the figure heading, and the sequences with
+   their item notes, since several open questions are about the sequences.
+4. P3 against the real content: `tango build` for the four sequences. L1 calls are one word wherever
+   the gap before the step is one count; longer phrases appear only on a slow after a slow.
+5. Changes to implement from `docs/SPEC.md` (all marked **[changed]**):
+   - announcements: consecutive repetitions of a figure are announced once (the compiler announces
+     every repetition today); step calls and count-in words have priority, an overlapping
+     announcement moves to an earlier gap or is dropped;
+   - the between-rep line must fit the first 4 counts of the rest phrase, else silence;
+   - when a sequence ends with the other foot free (seq2), a change of weight on the first slow of
+     the rest phrase, shown on screen.
+6. Changes to implement from `docs/SOLVER.md` (P6), all marked "added with C1":
+   - 4.3 Replace: a step whose target is where the foot already stands keeps the foot planted. The
+     cadencia and the hesitation depend on it;
+   - 5 Lane changes: when `partner_side` changes, the leader's landing shifts sideways and the
+     follower walks straight. `walk_out`, `salida` and `cruzada` depend on it;
+   - 6: the weight change in the rest phrase, as above.
+7. `baldosa` carries explicit `place` values so the box closes (SOLVER 8.9 golden case). Check it
+   when P6 exists.
+
+### Spec decisions (P3 items above)
+
+| item | decision |
+|---|---|
+| Free spans in the spec | Added: SPEC section 4 (grid, check file, verdict) and section 10 (drill). |
+| Restart rule | Not needed. Accepted as built: a repetition, count-in included, is placed only outside free spans, so nothing is interrupted. Resume is the next repetition that fits. |
+| Personas that cannot keep up | Accepted: left out with a warning; the build fails only if none fits. The app offers only the personas in the timeline. SPEC sections 7 and 13 changed. |
+| Drill shape | Accepted: count-in on the 4 counts before each repetition, exactly one rest phrase. Added: the line must fit the first 4 counts; weight change in the rest phrase when needed. |
+| First call replaces "EIGHT" | Accepted, and only when the first step has a call at that figure's level. |
+| Announcement timing | Accepted (L1 8 counts before, L2 4 counts before, L3 ending just before). Revised: one announcement for consecutive repetitions; calls have priority over announcements. |
+| Faster count words | Accepted: rate 1.5 by default, a per-persona prosody parameter. |
+
+### Open questions for the teacher (all also in the YAML notes)
+
+1. Warm-up: the count (all slows assumed; or walk, walk, side on slows and the two changes on quicks);
+   whether "repeat both directions" means the mirror starting with the right foot; whether "Weight
+   changes, start FLOD" is a separate exercise and how many changes.
+2. Walks: "in" = in line, "out" = outside partner on her right side, both "out" steps outside; how
+   the couple returns in line.
+3. Resolution / TA basic: does the close take weight (assumed yes, right foot free afterwards)?
+4. TA close: a different figure, or the resolution's steps with no weight on the close (assumed)?
+   What does "left side" mean in "LF free, left side"?
+5. Salida: right foot back, third step outside partner, one slow per step (all assumed).
+6. "fwd cross": one more forward step, then leader closes while she crosses, on slows (assumed).
+7. Baldosa with "LF lead": starts with the left foot forward (assumed), with the left foot to the
+   side, or with the right foot back? Its count. Does the box stay on the spot?
+8. seq1b: are the box, the repeating resolutions and the walks danced in a row (assumed) or three
+   separate choices? Do repeating resolutions close without weight (assumed) or change weight between?
+9. Cadencia: quick quick slow slow as four rocks forward and back (assumed); or quick quick slow and
+   a pause; or the slows are a close and a change in place. This is the count marked VERIFY.
+10. Hesitation: rock forward, back, draw the foot in and hold without weight (assumed); or a close
+    with weight, which would start the second hesitation on the right foot.
+11. Sign convention of `outside-right` (SOLVER section 5): the leader's right foot passes her right
+    side.

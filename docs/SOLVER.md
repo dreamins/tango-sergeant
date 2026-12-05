@@ -110,6 +110,11 @@ Normalised time in the window `s = (u − L[i−1]) / w`. Waypoints:
 - Pitch returns to flat over the last 20% of the reach. Back steps reach toe first: pitch −10° until
   landing, heel lowers during the weight transfer.
 - Contact flag is true from `L[i]` until the foot's next release ends.
+- **Replace (added with C1).** When a step's target is within 3 cm of where the moving foot already
+  stands, the foot does not release, collect or reach: it stays planted (contact stays true) and only
+  the weight moves, as in 4.4. This is how rock steps are written (cadencia, hesitation): the rock is a
+  short `fwd` with an explicit `place`, and the step back onto the other foot is a `back` whose `place`
+  is the same length with the opposite sign.
 
 ### 4.4 Hips (pelvis)
 
@@ -145,6 +150,11 @@ Solving each dancer alone lets small errors accumulate until the embrace breaks.
    `leader chest position + R(leader chest yaw) · (0.35 forward, side offset)`.
    Side offset: `inside` 0, `outside-right` −0.20, `outside-left` +0.20 (the leader's body shifted so he
    steps outside her on that side; **verify the sign convention with the teacher's usage**).
+   **Lane changes belong to the leader (added with C1).** When `partner_side` on a leader step differs
+   from the step before and the step has no explicit `place`, the leader's own landing is shifted
+   sideways by the change in side offset with the sign reversed (inside → `outside-right`: +0.20, to
+   his left; back inside: −0.20). The follower keeps walking straight. Without this the follower would
+   be dragged sideways to satisfy the embrace target, which is not how outside partner is danced.
 3. Her nominal target from her own step data (section 4.1) is then moved to that required position.
    The size of this correction is recorded per step.
 4. **Validation:** a correction above 0.15 m is an error naming the figure and step: the two roles'
@@ -168,9 +178,12 @@ it can and the frame error is logged; over 5 cm for more than 0.25 counts is a v
 - A drill is solved as one continuous sequence, so transitions between figures are real motion.
 - The sequence starts from neutral: feet collected, weight on the foot that does not move first, partners
   in embrace, facing line of dance (follower backing it).
-- The validator requires each drill to end in neutral with the same free foot as at the start (pad with
-  a `change` if not). The app can then repeat the clip, applying the end-of-clip root transform once per
-  repetition so the couple keeps travelling.
+- Each drill must be back in neutral with the same free foot as at the start before it repeats. Where
+  the padded sequence has spare counts the content ends with a `change` (seq1). Where it ends exactly
+  on a phrase with the other foot free (seq2), the solver adds one `change` on the first slow of the
+  rest phrase between repetitions (SPEC section 10); content does not pad a whole phrase for it.
+  The app can then repeat the clip, applying the end-of-clip root transform once per repetition so the
+  couple keeps travelling.
 - Each figure is also solved alone as a loop for the Glossary and L0, bracketed by neutral.
 
 ## 7. Output

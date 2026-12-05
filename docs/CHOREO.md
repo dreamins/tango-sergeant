@@ -57,6 +57,12 @@ Per-role step fields:
 
 A role set to null (or omitted) stays still for that step.
 
+Conventions in the real library: left/right in figure ids are the leader's (`side_step_left`,
+`walk_in_right`); mirrored figures are separate ids with their own level. A rock step is a short `fwd`
+with a `place`, followed by a `back` whose `place` has the same length and the opposite sign, so the
+foot stays where it stands and only the weight moves. Open questions for the teacher go in `note:`
+(the step's note is what the footwork sheet prints).
+
 ## drills.yaml
 
 ```yaml

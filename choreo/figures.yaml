@@ -1,0 +1,726 @@
+# Figure library, first set (package C1). Format: docs/CHOREO.md.
+#
+# EVERYTHING HERE IS UNVERIFIED. The footwork is the most standard Argentine tango reading of the
+# owner's lesson notes (choreo/notes.yaml); the teacher's studio syllabus may differ. Each open
+# question is written in a `note:` (figure level, and on the step it concerns, which is what
+# `tango footwork-sheet` prints). Nothing flips to `verified: true` until the teacher confirms it.
+#
+# Conventions used in this file:
+# - Neutral start: leader's weight on RF (LF free), follower's weight on LF (RF free).
+# - Left/right in figure ids and names are the LEADER's left/right. The follower mirrors.
+# - "Outside partner" is always on the leader's right side here (`outside-right`): the leader has
+#   moved to his left, so his right foot passes outside her right foot, right hip to right hip.
+# - Rock steps (cadencia, hesitation): the "replace" step is written as a back/forward step whose
+#   `place` puts the foot exactly where it already stands, so only the weight moves
+#   (docs/SOLVER.md section 4.3, "Replace").
+# - L1 calls: a call has to fit in the gap left by the previous step, so a step that is a quick
+#   or follows a quick gets one word; foot + action phrases are used only on slows after slows.
+# - Reference clips are added in a later package (P10).
+
+figures:
+
+  walk_in:
+    name: Walk inside (two walks, left foot first)
+    verified: false
+    aliases: [walks, in]
+    note: >-
+      The notes count each walk as one slow ("2 walks (S S)", "walks: [in, in, out, out, in, in]").
+      A figure here is a pair of walks so that it starts and ends on the same foot. TEACHER:
+      confirm that "in" means in line with the partner (same tracks), one step per slow.
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        leader: {foot: LF, action: fwd}
+        follower: {foot: RF, action: back}
+        cue: {short: "WALK", long: "Left foot forward, in line with her"}
+        note: "walks: in (S). TEACHER: is 'in' a walk in line with the partner?"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: fwd}
+        follower: {foot: LF, action: back}
+        cue: {short: "WALK", long: "Right foot forward, in line with her"}
+        note: "walks: in (S)"
+        verified: false
+    explain:
+      what: >-
+        Two plain walking steps along the line of dance, in line with the partner: your feet
+        travel on the same tracks as hers. One step on each slow.
+      leader_does: >-
+        Left foot forward, then right foot forward. The moving foot passes close to the standing
+        ankle, lands on the count, and the body arrives over it.
+      follower_does: >-
+        Right foot back, then left foot back, reaching from the hip with the chest staying
+        toward the leader.
+      how_to_lead: >-
+        Send the chest forward first and let the foot follow the body. She feels the chest
+        coming and extends her free leg back before your foot arrives.
+      common_mistakes: >-
+        Stepping with the foot before the chest moves, so she gets no warning; bouncing;
+        walking with the feet wide apart instead of passing the ankles; looking down.
+      how_to_remember_direction: >-
+        From the neutral start the leader's left foot is free, so the first walk is always the
+        left foot. The follower starts with the right foot, back.
+    calls:
+      l1: ["Left forward", "Right forward"]
+      l2: "WALK INSIDE"
+    clips: []
+
+  walk_in_right:
+    name: Walk inside (two walks, right foot first)
+    verified: false
+    aliases: [walks, in]
+    note: >-
+      Mirror of walk_in, needed by the warm-up when it repeats to the other side ("repeat both
+      directions"). TEACHER: confirm the second direction starts with the right foot.
+    start: {leader: LF, follower: RF}
+    end: {leader: LF, follower: RF}
+    steps:
+      - count: S
+        leader: {foot: RF, action: fwd}
+        follower: {foot: LF, action: back}
+        cue: {short: "WALK", long: "Right foot forward, in line with her"}
+        note: "2 walks (other direction)"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: fwd}
+        follower: {foot: RF, action: back}
+        cue: {short: "WALK", long: "Left foot forward, in line with her"}
+        note: "2 walks (other direction)"
+        verified: false
+    explain:
+      what: >-
+        The same two walking steps in line with the partner, started with the leader's right
+        foot. Used when the previous figure left the weight on the left.
+      leader_does: >-
+        Right foot forward, then left foot forward, passing the ankles and landing on the count.
+      follower_does: >-
+        Left foot back, then right foot back, chest toward the leader.
+      how_to_lead: >-
+        Exactly as the normal walk: chest first, foot second. Make sure your weight is fully on
+        the left before you start, so she is clearly on her right.
+      common_mistakes: >-
+        Starting before the weight has settled on the left foot, so she does not know which
+        leg is free; the same faults as any walk (foot before chest, bouncing, wide feet).
+      how_to_remember_direction: >-
+        You walk with whichever foot is free. After a side step to the left and two changes in
+        place the weight is on the left, so the right foot goes first.
+    calls:
+      l1: ["Right forward", "Left forward"]
+      l2: "WALK INSIDE"
+    clips: []
+
+  walk_out:
+    name: Walk outside partner (two walks)
+    verified: false
+    aliases: [out, o/p]
+    note: >-
+      Read as two walks with the leader outside the follower on her right side (his right hip
+      toward her right hip), which is the side every other "o/p" in the notes uses ("RF outside
+      partner", "Side o/p (R)"). The leader changes lane on the left-foot step; the follower keeps
+      walking straight back. The return in line happens on the leader's next left-foot step.
+      TEACHER: confirm the side, that both "out" steps are outside, and how the couple returns
+      in line.
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        leader: {foot: LF, action: fwd, dir: diag-L, partner_side: outside-right}
+        follower: {foot: RF, action: back, partner_side: outside-right}
+        cue: {short: "OUTSIDE", long: "Left foot forward and a little left: move to her right side"}
+        note: "walks: out (S). TEACHER: which side is 'out', and does the lane change start here?"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: fwd, partner_side: outside-right}
+        follower: {foot: LF, action: back, partner_side: outside-right}
+        cue: {short: "OUTSIDE", long: "Right foot forward outside partner, past her right hip"}
+        note: "walks: out (S)"
+        verified: false
+    explain:
+      what: >-
+        Two walking steps with the leader travelling beside the follower instead of in front of
+        her: he has moved slightly to his left, so his right foot passes outside her right foot.
+      leader_does: >-
+        Left foot forward and slightly to the left to change lane, then right foot forward outside
+        her, right hip toward right hip. The chest keeps facing her; only the feet change lane.
+      follower_does: >-
+        Right foot back, then left foot back, in a straight line as in a normal walk. She does not
+        step aside; her chest stays toward the leader.
+      how_to_lead: >-
+        Keep the embrace and turn your chest a little to the right toward her as your feet move
+        left. The chest stays with her, the hips and feet go outside.
+      common_mistakes: >-
+        Turning the whole body away so the embrace opens; pushing her sideways instead of
+        changing your own lane; drifting further out with every step.
+      how_to_remember_direction: >-
+        Outside means your RIGHT foot goes past her RIGHT side. You get there by stepping the left
+        foot a little left first.
+    calls:
+      l1: ["Left, outside", "Right, outside"]
+      l2: "WALK OUTSIDE"
+    clips: []
+
+  weight_change_left:
+    name: Weight change in place (onto the left)
+    verified: false
+    aliases: [in place, weight change]
+    note: >-
+      One change of weight on one slow. The notes give no count for the warm-up; a slow per change
+      is assumed. TEACHER: confirm the count.
+    start: {leader: RF, follower: LF}
+    end: {leader: LF, follower: RF}
+    steps:
+      - count: S
+        leader: {foot: LF, action: change}
+        follower: {foot: RF, action: change}
+        cue: {short: "CHANGE", long: "Weight onto the left foot, in place"}
+        note: "in place / weight changes. TEACHER: one change per slow?"
+        verified: false
+    explain:
+      what: >-
+        A change of weight from one foot to the other without travelling, feet together. It
+        changes which foot is free and is how the couple finds the beat before walking.
+      leader_does: >-
+        Moves his weight from the right foot fully onto the left, feet side by side, knees soft,
+        without swaying the shoulders.
+      follower_does: >-
+        Mirrors it: her weight goes from her left foot onto her right.
+      how_to_lead: >-
+        Shift your whole body over the new foot inside the embrace, a small clear movement
+        from the floor up. She feels your axis move and changes with you.
+      common_mistakes: >-
+        Changing only the feet while the body stays in the middle, so she does not feel it;
+        swaying the shoulders or hips; lifting the foot high instead of releasing it.
+      how_to_remember_direction: >-
+        Named for the foot the leader ends on. After it the leader's right foot is free.
+    calls:
+      l1: ["Change, left"]
+      l2: "CHANGE"
+    clips: []
+
+  weight_change_right:
+    name: Weight change in place (onto the right)
+    verified: false
+    aliases: [in place, weight change]
+    note: >-
+      Mirror of weight_change_left. Same open question about the count.
+    start: {leader: LF, follower: RF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        leader: {foot: RF, action: change}
+        follower: {foot: LF, action: change}
+        cue: {short: "CHANGE", long: "Weight onto the right foot, in place"}
+        note: "in place / weight changes"
+        verified: false
+    explain:
+      what: >-
+        A change of weight in place onto the leader's right foot, feet together. It frees the
+        left foot, which is the foot most figures start with.
+      leader_does: >-
+        Moves his weight from the left foot fully onto the right, feet side by side, knees soft.
+      follower_does: >-
+        Mirrors it: her weight goes from her right foot onto her left.
+      how_to_lead: >-
+        Shift your whole axis over the right foot inside the embrace; she follows the movement
+        of your body, not your feet.
+      common_mistakes: >-
+        A half change that leaves the weight between the feet; swaying; rushing it ahead of
+        the count.
+      how_to_remember_direction: >-
+        Named for the foot the leader ends on. After it the leader's left foot is free: the
+        neutral start.
+    calls:
+      l1: ["Change, right"]
+      l2: "CHANGE"
+    clips: []
+
+  side_step_left:
+    name: Side step (to the left)
+    verified: false
+    aliases: [side step]
+    note: >-
+      One step to the leader's left on one slow; the free foot then collects without weight.
+      TEACHER: confirm the count in the warm-up.
+    start: {leader: RF, follower: LF}
+    end: {leader: LF, follower: RF}
+    steps:
+      - count: S
+        leader: {foot: LF, action: side, dir: L}
+        follower: {foot: RF, action: side, dir: R}
+        cue: {short: "SIDE", long: "Left foot to the side, take her with you"}
+        note: "side step. TEACHER: slow?"
+        verified: false
+    explain:
+      what: >-
+        One step sideways to the leader's left, the couple moving together and staying square to
+        each other.
+      leader_does: >-
+        Left foot to the left, about shoulder width, weight fully onto it; the right foot then
+        comes in beside it without weight.
+      follower_does: >-
+        Right foot to her right, the same size as the leader's step, then collects her left.
+      how_to_lead: >-
+        Move your chest sideways with the embrace as one block. The size of your body movement
+        sets the size of her step.
+      common_mistakes: >-
+        Stepping too wide so she has to stretch; tilting the shoulders; leaving the weight
+        between the feet; forgetting to collect the free foot.
+      how_to_remember_direction: >-
+        Left foot free means the side step goes left. The follower goes to her right, which is
+        the same direction in the room.
+    calls:
+      l1: ["Side, left"]
+      l2: "SIDE LEFT"
+    clips: []
+
+  side_step_right:
+    name: Side step (to the right)
+    verified: false
+    aliases: [side step]
+    note: >-
+      Mirror of side_step_left, for the second direction of the warm-up.
+    start: {leader: LF, follower: RF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        leader: {foot: RF, action: side, dir: R}
+        follower: {foot: LF, action: side, dir: L}
+        cue: {short: "SIDE", long: "Right foot to the side, take her with you"}
+        note: "side step (other direction)"
+        verified: false
+    explain:
+      what: >-
+        One step sideways to the leader's right, the couple moving together and staying square.
+      leader_does: >-
+        Right foot to the right, about shoulder width, weight fully onto it; the left foot then
+        collects beside it without weight.
+      follower_does: >-
+        Left foot to her left, the same size as the leader's step, then collects her right.
+      how_to_lead: >-
+        Move your chest sideways with the embrace as one block; do not pull with the arms.
+      common_mistakes: >-
+        Stepping too wide; tilting; leaving the weight between the feet; not collecting.
+      how_to_remember_direction: >-
+        Right foot free means the side step goes right. It only happens after something has
+        left your weight on the left.
+    calls:
+      l1: ["Side, right"]
+      l2: "SIDE RIGHT"
+    clips: []
+
+  resolution:
+    name: Resolution (TA basic)
+    verified: false
+    aliases: [TA basic, QQS]
+    note: >-
+      Standard resolution: forward, side, close, quick quick slow, the close taking weight, so the
+      leader ends on the left with the right foot free (ready for the back step of the salida).
+      TEACHER: confirm that the studio's resolution / TA basic closes WITH weight. If it closes
+      without weight (left foot stays free), it is the same as ta_close below and the sequences
+      that follow a resolution need rechecking.
+    start: {leader: RF, follower: LF}
+    end: {leader: LF, follower: RF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd}
+        follower: {foot: RF, action: back}
+        cue: {short: "FORWARD", long: "Left foot forward"}
+        note: "QQS (TA basic)"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: side, dir: R}
+        follower: {foot: LF, action: side, dir: L}
+        cue: {short: "SIDE", long: "Right foot to the side"}
+        note: "QQS (TA basic)"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: close}
+        follower: {foot: RF, action: close}
+        cue: {short: "CLOSE", long: "Close left to right, weight on the left"}
+        note: "QQS (TA basic). TEACHER: does the close take weight?"
+        verified: false
+    explain:
+      what: >-
+        The ending of a tango phrase: forward, side, close, counted quick, quick, slow. It
+        brings the couple back to collected feet.
+      leader_does: >-
+        Left foot forward (quick), right foot to the right side (quick), left foot closes to the
+        right and takes the weight (slow). The right foot is then free.
+      follower_does: >-
+        Right foot back (quick), left foot to her left side (quick), right foot closes to the left
+        and takes the weight (slow). Her left foot is then free.
+      how_to_lead: >-
+        Lead the forward step with the chest, change the chest's direction to the side for the
+        second step, then bring your axis upright over the left foot and stop. The stop is the
+        lead for her to close.
+      common_mistakes: >-
+        Rushing the slow; a side step so wide that the close becomes a hop; closing without
+        putting the weight on the left; leaning forward on the close.
+      how_to_remember_direction: >-
+        It always starts with the leader's left foot going forward, and the side step goes to
+        the leader's right. Forward left, side right, close left.
+    calls:
+      l1: ["Forward", "side", "close"]
+      l2: "RESOLUTION"
+    clips: []
+
+  ta_close:
+    name: TA close (left foot free ending)
+    verified: false
+    aliases: [tango close, "LF free, left side"]
+    note: >-
+      The notes list "TA close" beside "Resolution / TA basic (QQS)" and give its special ending as
+      "LF free, left side". It is written here as the resolution's three steps with the last one
+      closing WITHOUT weight, so the leader's left foot stays free and he can lead again with the
+      left. TEACHER: (1) is TA close a different figure from the resolution, or the same steps?
+      (2) is the count quick quick slow? (3) what does "left side" mean: the left foot stays free
+      at the left side, or the next step goes to the left side?
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd}
+        follower: {foot: RF, action: back}
+        cue: {short: "FORWARD", long: "Left foot forward"}
+        note: "TA close. TEACHER: same steps as the resolution?"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: side, dir: R}
+        follower: {foot: LF, action: side, dir: L}
+        cue: {short: "SIDE", long: "Right foot to the side"}
+        note: "TA close"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: close, weight: none}
+        follower: {foot: RF, action: close, weight: none}
+        cue: {short: "TOUCH", long: "Close left to right with no weight: the left stays free"}
+        note: "LF free, left side. TEACHER: what does 'left side' mean?"
+        verified: false
+    explain:
+      what: >-
+        A close that leaves the leader's left foot free: forward, side, then the left foot is
+        drawn in beside the right without taking weight. Whatever comes next starts with the left.
+      leader_does: >-
+        Left foot forward (quick), right foot to the side (quick), then draws the left foot in
+        to the right and keeps the weight on the right (slow).
+      follower_does: >-
+        Right foot back (quick), left foot to her side (quick), then draws her right foot in and
+        keeps her weight on the left, so her right foot stays free.
+      how_to_lead: >-
+        After the side step keep your axis over the right foot and stay there: do not move over
+        the closing foot. She feels that you have not changed weight and does not change either.
+      common_mistakes: >-
+        Putting weight on the closing foot out of habit; swaying toward it so she changes weight
+        while you do not; rushing the slow.
+      how_to_remember_direction: >-
+        The notes' rule: left foot free. If the next figure starts with the left (walks, another
+        close, forward ochos' exit), the close must not take weight.
+    calls:
+      l1: ["Forward", "side", "touch"]
+      l2: "TANGO CLOSE"
+    clips: []
+
+  salida:
+    name: Salida (back, side, forward)
+    verified: false
+    aliases: [bk-side-fwd, "Bk, side, fwd"]
+    note: >-
+      Standard start of the 8-count basic: leader back on the right, side on the left, forward on
+      the right outside partner. It needs the leader's right foot free, which is where a weighted
+      resolution leaves him. The notes give no count for it; one slow per step is assumed.
+      TEACHER: confirm the back step is the right foot, that the third step is outside partner
+      (it is when going to the cross), and the count.
+    start: {leader: LF, follower: RF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        leader: {foot: RF, action: back}
+        follower: {foot: LF, action: fwd}
+        cue: {short: "BACK", long: "Right foot back, a small step"}
+        note: "Bk. TEACHER: right foot? slow?"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: side, dir: L}
+        follower: {foot: RF, action: side, dir: R}
+        cue: {short: "SIDE", long: "Left foot to the side"}
+        note: "side"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: fwd, partner_side: outside-right}
+        follower: {foot: LF, action: back, partner_side: outside-right}
+        cue: {short: "OUTSIDE", long: "Right foot forward outside partner, past her right hip"}
+        note: "fwd. TEACHER: outside partner here, or in line?"
+        verified: false
+    explain:
+      what: >-
+        The opening of the basic: back, side, forward. It takes the couple out onto the floor and
+        puts the leader outside the follower, ready to walk her to the cross.
+      leader_does: >-
+        Right foot back (small), left foot to the left side, right foot forward outside her right
+        side.
+      follower_does: >-
+        Left foot forward, right foot to her right side, left foot back.
+      how_to_lead: >-
+        Take the chest back to invite her forward, move it sideways for the side step, and make
+        that side step a little longer than hers so your right foot has a free lane outside her.
+        Keep the chest turned toward her as you step outside.
+      common_mistakes: >-
+        A big back step against the line of dance (keep it small or leave it out on a crowded
+        floor); stepping outside by pushing her away instead of taking your own lane; opening
+        the right side of the embrace.
+      how_to_remember_direction: >-
+        Right foot starts, going back. Side goes left. The third step is the right foot again,
+        forward, on her right side: right foot to her right.
+    calls:
+      l1: ["Right back", "Left side", "Right forward, outside"]
+      l2: "SALIDA"
+    clips: []
+
+  cruzada:
+    name: Cruzada (walk to the cross)
+    verified: false
+    aliases: [cross, "fwd cross"]
+    note: >-
+      Added in C1 because seq1 needs it ("Bk, side, fwd cross (salida)"): steps 4 and 5 of the
+      8-count basic. The leader walks one more step outside, then closes his right foot while the
+      follower crosses left over right. It assumes the leader is already outside partner from the
+      step before. No count in the notes; one slow per step is assumed. TEACHER: confirm the
+      leader closes (does not cross), the count, and that the follower's cross takes weight.
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        leader: {foot: LF, action: fwd, partner_side: outside-right}
+        follower: {foot: RF, action: back, partner_side: outside-right}
+        cue: {short: "FORWARD", long: "Left foot forward, still outside her"}
+        note: "fwd (to the cross)"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: close}
+        follower: {foot: LF, action: cross, cross: front}
+        cue: {short: "CROSS", long: "Close right beside left; she crosses left over right"}
+        note: "cross. TEACHER: leader closes while she crosses?"
+        verified: false
+    explain:
+      what: >-
+        The follower's cross: after the leader has walked outside her, he comes back in front of
+        her as he closes his feet, and she crosses her left foot in front of her right.
+      leader_does: >-
+        Left foot forward, still outside, then the right foot closes beside the left with weight
+        while the chest turns back square to her.
+      follower_does: >-
+        Right foot back, then draws her left foot back and across in front of the right and puts
+        her weight on it. Her right foot is then free.
+      how_to_lead: >-
+        On the closing step bring your chest back in front of her and stop travelling. Because
+        you were outside, that small return turns her hips and the cross happens. Wait until
+        her weight is on the crossed foot before leading anything else.
+      common_mistakes: >-
+        Forcing the cross with the arms; leaving before she has changed weight; walking outside
+        with the chest turned away so there is nothing to bring back.
+      how_to_remember_direction: >-
+        She always crosses LEFT over RIGHT, and it only works with you on her right side. You
+        do not cross: your right foot simply closes.
+    calls:
+      l1: ["Left forward", "Close, she crosses"]
+      l2: "CRUZADA"
+    clips: []
+
+  baldosa:
+    name: Baldosa box (left foot lead)
+    verified: false
+    aliases: [box, baldosa box]
+    note: >-
+      Added in C1 because seq1b needs it. The standard baldosa is back, side, forward, forward,
+      side, close, starting with the leader's right foot back. The notes head this sequence "LF
+      lead", so the same six steps are written here starting from the left-foot forward step:
+      forward, side, close (quick quick slow, a resolution), then back, side, forward on slows.
+      Step lengths are set so the box returns to where it started. TEACHER: (1) does the box
+      start with the left foot forward, with the left foot to the side (no back step), or with
+      the right foot back? (2) the count; (3) does the box stay on the spot or travel?
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd, place: {x: 0.30, y: 0.0}}
+        follower: {foot: RF, action: back, place: {x: -0.30, y: 0.0}}
+        cue: {short: "FORWARD", long: "Left foot forward, a small step"}
+        note: "baldosa box, LF lead. TEACHER: which step does the box start with?"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: side, dir: R}
+        follower: {foot: LF, action: side, dir: L}
+        cue: {short: "SIDE", long: "Right foot to the side"}
+        note: "baldosa box"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: close}
+        follower: {foot: RF, action: close}
+        cue: {short: "CLOSE", long: "Close left to right, weight on the left"}
+        note: "baldosa box"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: back, place: {x: -0.55, y: 0.0}}
+        follower: {foot: LF, action: fwd, place: {x: 0.55, y: 0.0}}
+        cue: {short: "BACK", long: "Right foot back: look first, there may be a couple behind"}
+        note: "baldosa box. TEACHER: slows here?"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: side, dir: L}
+        follower: {foot: RF, action: side, dir: R}
+        cue: {short: "SIDE", long: "Left foot to the side"}
+        note: "baldosa box"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: fwd, place: {x: 0.25, y: 0.0}}
+        follower: {foot: LF, action: back, place: {x: -0.25, y: 0.0}}
+        cue: {short: "FORWARD", long: "Right foot forward, a small step, in line with her"}
+        note: "baldosa box. TEACHER: in line or outside partner?"
+        verified: false
+    explain:
+      what: >-
+        A six-step box (baldosa means floor tile): the couple steps around the four sides of a
+        small square and ends where it began. On a crowded floor it lets you keep dancing
+        without travelling.
+      leader_does: >-
+        Left foot forward, right foot side, left foot closes; then right foot back, left foot
+        side, right foot forward. The left foot is free again at the end.
+      follower_does: >-
+        Right foot back, left foot side, right foot closes; then left foot forward, right foot
+        side, left foot back.
+      how_to_lead: >-
+        Each side of the square is one clear change of direction of the chest: forward, side,
+        stop, back, side, forward. Keep every step small and the embrace square to her.
+      common_mistakes: >-
+        A long back step into the couple behind; letting the box creep along the floor; making
+        the forward steps bigger than the back step; turning the shoulders on the side steps.
+      how_to_remember_direction: >-
+        It starts like a resolution: forward left, side right, close. Then the same shape in
+        reverse on the other foot: back right, side left, forward right.
+    calls:
+      l1: ["Forward", "side", "close", "Right back", "Left side", "Right forward"]
+      l2: "BALDOSA"
+    clips: []
+
+  cadencia_in_place:
+    name: Cadencia in place
+    verified: false
+    aliases: [cadencia, rock step]
+    note: >-
+      The notes read "2 cadencias (QQS S? → written QQ S S, QQ S S)" and mark the counts VERIFY.
+      Written here as four rocking weight changes on quick, quick, slow, slow: forward onto the
+      left, back onto the right, forward onto the left, back onto the right, without travelling.
+      The feet stay where they are after the first step; only the weight moves. Four changes
+      leave the left foot free, so the second cadencia and the walks after it start on the left.
+      TEACHER: (1) is the count quick quick slow slow, or quick quick slow plus a pause?
+      (2) are the two slows a second rock (as written), or a close and a change of weight in
+      place? (3) does the leader rock forward on the left, or start another way?
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
+        follower: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
+        cue: {short: "ROCK", long: "Rock forward onto the left: a small step"}
+        note: "QQ S S (VERIFY counts). TEACHER: rock forward on the left?"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
+        follower: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
+        cue: {short: "BACK", long: "Weight back onto the right: the foot stays where it is"}
+        note: "QQ S S (VERIFY counts)"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
+        follower: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
+        cue: {short: "ROCK", long: "Forward onto the left again, slowly: the foot is already there"}
+        note: "QQ S S (VERIFY counts). TEACHER: second rock, or close?"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
+        follower: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
+        cue: {short: "BACK", long: "Weight back onto the right, slowly: the left stays free"}
+        note: "QQS S? TEACHER: is the last slow a step or a pause?"
+        verified: false
+    explain:
+      what: >-
+        A rocking of the couple's weight forward and back on the spot, in time with the music.
+        The feet stay split, one ahead of the other, and the weight swings between them. It is
+        the base of the cadencia turns.
+      leader_does: >-
+        A small step forward onto the left, weight back onto the right, forward onto the left
+        again and back onto the right. After the first step the feet do not move.
+      follower_does: >-
+        The mirror: a small step back onto her right, weight forward onto her left, back onto
+        the right, forward onto the left.
+      how_to_lead: >-
+        Stop your chest half way through the forward step instead of passing over the foot, then
+        bring it back. The embrace carries the rebound to her. Keep it small and soft, from the
+        knees, without pushing with the arms.
+      common_mistakes: >-
+        A full walking step instead of a small rock, so she is sent travelling; collecting the
+        feet between rocks; bouncing up and down; rushing the two slows.
+      how_to_remember_direction: >-
+        The left foot is the front foot the whole time and the right is the back foot. Forward
+        means onto the left, back means onto the right.
+    calls:
+      l1: ["Rock", "back", "rock", "And back"]
+      l2: "CADENCIA"
+    clips: []
+
+  hesitation:
+    name: Hesitation
+    verified: false
+    aliases: [QQS]
+    note: >-
+      The notes give only "2 hesitations (QQS, QQS)". Written here as a rock forward onto the
+      left, weight back onto the right, then the left foot is drawn in beside the right without
+      weight and held for the slow. That leaves the left foot free, so two hesitations in a row
+      and the resolution after them all start on the left. TEACHER: confirm the three actions,
+      and whether the slow is a hold without weight (as written) or a close with weight (the
+      second hesitation would then start with the right foot).
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
+        follower: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
+        cue: {short: "ROCK", long: "Rock forward onto the left: a small step"}
+        note: "hesitation (QQS). TEACHER: which three actions?"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
+        follower: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
+        cue: {short: "BACK", long: "Weight back onto the right: the foot stays where it is"}
+        note: "hesitation (QQS)"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: close, weight: none}
+        follower: {foot: RF, action: close, weight: none}
+        cue: {short: "HOLD", long: "Draw the left foot in, no weight, and wait"}
+        note: "hesitation (QQS). TEACHER: hold without weight, or close with weight?"
+        verified: false
+    explain:
+      what: >-
+        A check in the walk: the couple starts forward, comes back, and waits with the feet
+        together for a slow before going on.
+      leader_does: >-
+        A small step forward onto the left, weight back onto the right, then draws the left foot
+        in beside the right without weight and holds.
+      follower_does: >-
+        A small step back onto her right, weight forward onto her left, then draws her right foot
+        in without weight and holds.
+      how_to_lead: >-
+        Stop the chest half way into the forward step, bring it back over the right foot and
+        stay there, upright and still. The stillness is the lead for the hold.
+      common_mistakes: >-
+        Putting weight on the left when it closes (the next step then has no free foot);
+        fidgeting during the hold instead of waiting; a rock so big that she steps away.
+      how_to_remember_direction: >-
+        Left foot goes out and comes home empty. The weight ends on the right, where it started,
+        so the left foot leads again.
+    calls:
+      l1: ["Rock", "back", "hold"]
+      l2: "HESITATION"
+    clips: []
