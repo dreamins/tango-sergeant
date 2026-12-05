@@ -194,6 +194,48 @@ function dropStrayCounts(accepted) {
   return accepted.filter((p) => !drop.has(p.tag));
 }
 
+// Step tick (SPEC section 10, rule 8) and panning (rule 9); mirrors mix.py.
+export const TICK = { freq: 420, decay: 0.012, length: 0.06, level: 0.22 };
+export const PAN = 0.7;
+
+/** -PAN for a left-foot step ("LF fwd"), +PAN for the right, 0 otherwise. */
+export function panOfFoot(description) {
+  if (description.startsWith("LF")) return -PAN;
+  if (description.startsWith("RF")) return PAN;
+  return 0;
+}
+
+/** Calls that name one foot ("Left, in", "Right back") are panned towards it. */
+export function panOfCall(text) {
+  const first = text.split(" ", 1)[0].replace(/[,.!]/g, "").toLowerCase();
+  return first === "left" ? -PAN : first === "right" ? PAN : 0;
+}
+
+/**
+ * [time, pan] of every tick: each step landing of `role` and each count-in count, for figures
+ * at L0-L2 (off at L3). Padding follows the figure before it; a count-in follows the first
+ * figure of its repetition.
+ */
+export function tickTimes(timeline, level, role = "leader") {
+  const levels = typeof level === "object" && level !== null ? level : {};
+  const fallback = typeof level === "string" ? level : "L1";
+  const on = (figure) => (figure ? (levels[figure] ?? fallback) : fallback) !== "L3";
+  const firstFigure = new Map();
+  for (const e of timeline.events) {
+    if (e.type === "step" && e.figure && !firstFigure.has(e.rep ?? 0)) firstFigure.set(e.rep ?? 0, e.figure);
+  }
+  const out = [];
+  let current = null;
+  for (const e of timeline.events) {
+    if (e.type === "step") {
+      if (e.figure) current = e.figure;
+      if (on(current) && "time" in e) out.push([e.time, panOfFoot(e[role] || "")]);
+    } else if (e.type === "count" && on(firstFigure.get(e.rep ?? 0) ?? null)) {
+      out.push([e.at, 0]);
+    }
+  }
+  return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
 /** Index of the last element of a sorted array that is <= t, or -1. */
 export function lastAtOrBefore(sorted, t, key = (x) => x) {
   let lo = 0;

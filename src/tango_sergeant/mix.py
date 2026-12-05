@@ -311,6 +311,75 @@ def duck_envelope(active: np.ndarray, sr: int, control_rate: int = 1000) -> np.n
     return np.repeat(env, step)[: len(active)].astype(np.float32)
 
 
+# Step tick (SPEC section 10, rule 8): a short, quiet, low click that marks "now" on every step
+# landing of the played role and on the count-in counts. app/plan.js and app/engine.js mirror it.
+TICK_FREQ = 420.0  # Hz
+TICK_DECAY = 0.012  # s
+TICK_LENGTH = 0.06  # s
+TICK_LEVEL = 0.22  # peak, linear: well under the voice
+PAN = 0.7  # rule 9: towards the stepping foot, not hard left or right
+
+
+def tick_wave(sr: int) -> np.ndarray:
+    n = np.arange(int(TICK_LENGTH * sr))
+    return (
+        TICK_LEVEL * np.sin(2 * np.pi * TICK_FREQ * n / sr) * np.exp(-n / (TICK_DECAY * sr))
+    ).astype(np.float32)
+
+
+def pan_of_foot(description: str) -> float:
+    """-PAN for a left-foot step ("LF fwd"), +PAN for the right, 0 otherwise."""
+    if description.startswith("LF"):
+        return -PAN
+    if description.startswith("RF"):
+        return PAN
+    return 0.0
+
+
+def pan_of_call(text: str) -> float:
+    """Calls that name one foot ("Left, in", "Right back") are panned towards it."""
+    first = text.split(" ", 1)[0].strip(",.!").lower()
+    return {"left": -PAN, "right": PAN}.get(first, 0.0)
+
+
+def stereo_gains(pan: float) -> tuple[float, float]:
+    """Equal-power gains as a Web Audio StereoPannerNode applies them to a mono source; an
+    unpanned clip plays at full level on both sides."""
+    if pan == 0:
+        return 1.0, 1.0
+    x = (pan + 1) / 2
+    return float(np.cos(x * np.pi / 2)), float(np.sin(x * np.pi / 2))
+
+
+def ticks(timeline: dict, level: str | dict, role: str = "leader") -> list[tuple[float, float]]:
+    """(time, pan) of every tick: each step landing of ``role`` and each count-in count, for
+    figures at L0-L2 (off at L3). Padding steps follow the figure before them; a count-in
+    follows the first figure of its repetition."""
+    levels = level if isinstance(level, dict) else {}
+    default = "L1" if isinstance(level, dict) else level
+
+    def on(figure: str | None) -> bool:
+        lv = levels.get(figure, default) if figure else default
+        return lv != "L3"
+
+    events = timeline["events"]
+    first_figure: dict[int, str | None] = {}
+    for e in events:
+        if e["type"] == "step" and e.get("figure"):
+            first_figure.setdefault(e.get("rep", 0), e["figure"])
+    out: list[tuple[float, float]] = []
+    current = None
+    for e in events:
+        if e["type"] == "step":
+            if e.get("figure"):
+                current = e["figure"]
+            if on(current) and "time" in e:
+                out.append((e["time"], pan_of_foot(e.get(role) or "")))
+        elif e["type"] == "count" and on(first_figure.get(e.get("rep", 0))):
+            out.append((e["at"], 0.0))
+    return sorted(out)
+
+
 def render(
     timeline: dict,
     music_path: Path,
@@ -319,22 +388,42 @@ def render(
     level: str,
     seed: int = 0,
     role: str = "leader",
+    tick: bool = True,
+    pan: bool = True,
 ) -> tuple[np.ndarray, int, list[Placed]]:
     music, sr = sf.read(str(music_path), dtype="float32", always_2d=True)
-    voice = np.zeros(len(music), dtype=np.float32)
+    if music.shape[1] == 1:
+        music = np.repeat(music, 2, axis=1)
+    voice = np.zeros((len(music), 2), dtype=np.float32)
+    clicks = np.zeros((len(music), 2), dtype=np.float32)
+
+    def add(target: np.ndarray, audio: np.ndarray, at: float, side: float) -> None:
+        start = int(round(at * sr))
+        if start < 0 or start >= len(target):
+            return
+        end = min(len(target), start + len(audio))
+        gl, gr = stereo_gains(side if pan else 0.0)
+        target[start:end, 0] += gl * audio[: end - start]
+        target[start:end, 1] += gr * audio[: end - start]
+
     placed = plan(timeline, persona, level, seed, role)
     for p in placed:
         audio, clip_sr = sf.read(str(voice_root / p.file), dtype="float32")
         if audio.ndim == 2:
             audio = audio.mean(axis=1)
-        audio = resample(audio, clip_sr, sr)
-        start = int(round(p.start * sr))
-        if start < 0 or start >= len(voice):
-            continue
-        end = min(len(voice), start + len(audio))
-        voice[start:end] += audio[: end - start]
-    gain = duck_envelope(np.abs(voice) > 1e-4, sr)
-    mixed = music * gain[:, None] + voice[:, None]
+        add(
+            voice,
+            resample(audio, clip_sr, sr),
+            p.start,
+            pan_of_call(p.text) if p.kind == "call" else 0.0,
+        )
+    if tick:
+        wave = tick_wave(sr)
+        for at, side in ticks(timeline, level, role):
+            add(clicks, wave, at, side)
+    # the voice ducks the music; the tick sits under both and ducks nothing
+    gain = duck_envelope(np.abs(voice).max(axis=1) > 1e-4, sr)
+    mixed = music * gain[:, None] + voice + clicks
     peak = float(np.max(np.abs(mixed)))
     if peak > 0.99:
         mixed *= 0.99 / peak

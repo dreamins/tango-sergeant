@@ -1,7 +1,7 @@
 // Print the app's cue plan and screen states for a timeline, for tests/test_app.py.
 // Usage: node plan_cli.mjs <timeline.json> <persona> <level> [t1 t2 ...]
 import { readFileSync } from "node:fs";
-import { planCues, screenAt } from "../../app/plan.js";
+import { planCues, screenAt, tickTimes } from "../../app/plan.js";
 
 const [file, persona, levelArg, ...times] = process.argv.slice(2);
 // "<level>@<role>" selects the role (default leader)
@@ -19,4 +19,6 @@ const screens = times.map(Number).map((t) => {
     rep: s.rep,
   };
 });
-process.stdout.write(JSON.stringify({ cues: planCues(timeline, persona, level, 0, role), screens }));
+process.stdout.write(
+  JSON.stringify({ cues: planCues(timeline, persona, level, 0, role), screens, ticks: tickTimes(timeline, level, role) }),
+);

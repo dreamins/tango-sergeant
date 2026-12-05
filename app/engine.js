@@ -1,6 +1,6 @@
 // Web Audio playback: one context clock for music, voice and visuals (SPEC section 10).
 
-import { planCues } from "./plan.js";
+import { panOfCall, planCues, TICK, tickTimes } from "./plan.js";
 
 const DUCK = 10 ** (-8 / 20); // music 8 dB down under the voice
 const ATTACK = 0.02;
@@ -14,6 +14,7 @@ export class Engine {
     this.sources = [];
     this.playing = false;
     this.onEnded = null;
+    this.options = { tick: true, pan: true }; // SPEC section 10, rules 8 and 9
   }
 
   context() {
@@ -42,6 +43,7 @@ export class Engine {
   async load(build, timeline, persona, levels, base, onProgress = () => {}, role = "leader") {
     this.base = base;
     const cues = planCues(timeline, persona, levels, 0, role);
+    const ticks = tickTimes(timeline, levels, role);
     const urls = [`${base}${build.music}`, ...new Set(cues.map((c) => `${base}voice/${c.file}`))];
     let done = 0;
     await Promise.all(
@@ -49,14 +51,47 @@ export class Engine {
         this.buffer(u).then(() => onProgress(++done / urls.length)),
       ),
     );
-    return { cues, music: await this.buffer(urls[0]) };
+    return { cues, ticks, music: await this.buffer(urls[0]) };
   }
 
   /**
    * Start playback at song time `from` (default: just before the first count-in), with
    * PRE_ROLL seconds of music before it. Returns the song time the music starts from.
    */
-  async play({ cues, music }, timeline, from = null) {
+  /** The tick: a decaying low sine, the same as mix.tick_wave. */
+  tickBuffer() {
+    const ctx = this.context();
+    if (!this.tick || this.tick.sampleRate !== ctx.sampleRate) {
+      const n = Math.round(TICK.length * ctx.sampleRate);
+      const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) {
+        d[i] = TICK.level * Math.sin((2 * Math.PI * TICK.freq * i) / ctx.sampleRate) * Math.exp(-i / (TICK.decay * ctx.sampleRate));
+      }
+      this.tick = buf;
+    }
+    return this.tick;
+  }
+
+  /** Start a mono buffer at context time `when`, panned (equal power) unless pan is 0. */
+  source(buf, when, pan) {
+    const ctx = this.ctx;
+    const s = ctx.createBufferSource();
+    s.buffer = buf;
+    if (pan && this.options.pan) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = pan;
+      s.connect(p);
+      p.connect(ctx.destination);
+    } else {
+      s.connect(ctx.destination);
+    }
+    s.start(when);
+    this.sources.push(s);
+    return s;
+  }
+
+  async play({ cues, ticks = [], music }, timeline, from = null) {
     const ctx = this.context();
     await ctx.resume();
     this.stop();
@@ -84,13 +119,14 @@ export class Engine {
     for (const cue of cues) {
       if (cue.start < offset) continue;
       const buf = await this.buffer(this.voiceUrl(cue));
-      const s = ctx.createBufferSource();
-      s.buffer = buf;
-      s.connect(ctx.destination);
-      s.start(at(cue.start));
-      this.sources.push(s);
+      this.source(buf, at(cue.start), cue.kind === "call" ? panOfCall(cue.text) : 0);
       gain.gain.setTargetAtTime(DUCK, at(cue.start), ATTACK);
       gain.gain.setTargetAtTime(1, at(cue.start + buf.duration), RELEASE);
+    }
+    if (this.options.tick) {
+      // under the voice, ducking nothing: it marks "now"
+      const tick = this.tickBuffer();
+      for (const [time, pan] of ticks) if (time >= offset) this.source(tick, at(time), pan);
     }
     this.t0 = t0;
     this.offset = offset;

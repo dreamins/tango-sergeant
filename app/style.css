@@ -111,3 +111,5 @@ h3 { font-size: 1rem; color: var(--accent); margin: 12px 0 4px; }
 #figure-list button { padding: 10px 12px; font-size: 1rem; }
 
 label.file input { color: var(--dim); }
+label.check { flex-direction: row; align-items: center; gap: 10px; color: var(--fg); }
+label.check input { width: 1.4rem; height: 1.4rem; }

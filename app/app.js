@@ -141,7 +141,15 @@ function restoreSettings() {
   $("speed").value = settings.speed || "auto";
   $("role").value = role();
   $("calib").value = settings.calibration ?? 0;
+  $("tick").checked = settings.tick ?? true;
+  $("pan").checked = settings.pan ?? true;
+  applyAudioOptions();
   showCalibration();
+}
+
+function applyAudioOptions() {
+  engine.options.tick = $("tick").checked;
+  engine.options.pan = $("pan").checked;
 }
 
 function showCalibration() {
@@ -657,6 +665,13 @@ $("calib").addEventListener("input", () => {
   showCalibration();
   save();
 });
+for (const id of ["tick", "pan"]) {
+  $(id).addEventListener("change", () => {
+    settings[id] = $(id).checked;
+    applyAudioOptions();
+    save();
+  });
+}
 $("start").addEventListener("click", start);
 $("stop").addEventListener("click", () => {
   if (session) session.pending = null;

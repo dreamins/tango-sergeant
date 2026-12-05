@@ -295,3 +295,31 @@ def test_timing_comes_before_wording(tmp_path):
     assert py == [("IN", 1.15)]
     js = [(c["text"], round(c["start"], 3)) for c in run_js(tl, tmp_path, "L1")["cues"]]
     assert js == py
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+@pytest.mark.parametrize("role", ["leader", "follower"])
+def test_js_ticks_match_python(timeline, tmp_path, role):
+    levels = {"walk_pair": "L3", "closing": "L1"}
+    js = run_js(timeline, tmp_path, f"{json.dumps(levels)}@{role}")["ticks"]
+    py = mix.ticks(timeline, levels, role)
+    assert [(round(t, 6), p) for t, p in js] == [(round(t, 6), p) for t, p in py]
+    assert py, "closing is L1: its steps tick"
+    walk = {
+        e["time"] for e in timeline["events"] if e["type"] == "step" and e["figure"] == "walk_pair"
+    }
+    assert not walk & {t for t, _ in py}, "L3 figures do not tick"
+
+
+def test_tick_pans_to_the_stepping_foot(timeline):
+    steps = {e["time"]: e for e in timeline["events"] if e["type"] == "step"}
+    for t, pan in mix.ticks(timeline, "L1", "leader"):
+        if t in steps:
+            foot = steps[t]["leader"][:2]
+            assert pan == {"LF": -mix.PAN, "RF": mix.PAN}.get(foot, 0.0)
+    assert mix.pan_of_call("Left, in") == -mix.PAN
+    assert mix.pan_of_call("Right back") == mix.PAN
+    assert mix.pan_of_call("IN") == 0.0
+    assert mix.stereo_gains(0.0) == (1.0, 1.0)
+    left, right = mix.stereo_gains(mix.PAN)
+    assert right > 0.95 and left < 0.3
