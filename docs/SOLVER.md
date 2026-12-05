@@ -197,7 +197,7 @@ glTF time uses 1 second per count at 30 fps; the app converts.
 9. **Golden cases:** four forward walks move the pelvis 4 × stride along the line of dance; a
    resolution (QQS) ends collected; a 180° pivot changes heading by π with the ball fixed; a baldosa
    returns to its starting point within 5 cm.
-10. **Inconsistent input:** deliberately mismatched follower footwork raises the validation error of 5.4.
+10. **Inconsistent input:** deliberately mismatched follower footwork raises the validation error of section 5, step 4.
 
 ## 9. Known limits and tuning order
 
