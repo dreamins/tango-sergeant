@@ -8,25 +8,41 @@ from pathlib import Path
 import numpy as np
 
 from . import audio
-from .grid import Grid, Mode, build_grid
+from .grid import Activations, Grid, Mode, build_grid, sigmoid
 
+FPS = 50  # beat_this frame rate
 SOURCE = "source.wav"
 RAW = "raw_beats.json"
+ACTIVATIONS = "activations.npz"
 OVERRIDES = "overrides.json"
 BEATS = "beats.json"
 
 
-def track_beats(signal: np.ndarray, sr: int) -> tuple[np.ndarray, np.ndarray]:
-    """Run the neural beat tracker. Imported lazily: it pulls in PyTorch."""
+def track_beats(signal: np.ndarray, sr: int) -> tuple[np.ndarray, np.ndarray, Activations]:
+    """Run the neural beat tracker. Imported lazily: it pulls in PyTorch.
+
+    Returns the tracker's own beat and downbeat picks plus its frame-wise
+    confidence, which ``build_grid`` fits a continuous grid to.
+    """
     try:
-        from beat_this.inference import Audio2Beats
+        from beat_this.inference import Audio2Frames, Postprocessor
     except ImportError as exc:
         raise RuntimeError(
             "Beat tracking needs the analysis extra: uv sync --extra analysis"
         ) from exc
-    tracker = Audio2Beats(checkpoint_path="final0", device="cpu", dbn=False)
-    beats, downbeats = tracker(audio.mono(signal), sr)
-    return np.asarray(beats, dtype=float), np.asarray(downbeats, dtype=float)
+    frames = Audio2Frames(checkpoint_path="final0", device="cpu")
+    beat_logits, downbeat_logits = frames(audio.mono(signal), sr)
+    beats, downbeats = Postprocessor(type="minimal", fps=FPS)(beat_logits, downbeat_logits)
+    act = Activations(
+        beat=sigmoid(_to_numpy(beat_logits)), downbeat=sigmoid(_to_numpy(downbeat_logits)), fps=FPS
+    )
+    return np.asarray(beats, dtype=float), np.asarray(downbeats, dtype=float), act
+
+
+def _to_numpy(x) -> np.ndarray:
+    if hasattr(x, "detach"):
+        x = x.detach().float().cpu().numpy()
+    return np.asarray(x, dtype=np.float32)
 
 
 def _read_json(path: Path, default: dict) -> dict:
@@ -48,13 +64,21 @@ def analyse(directory: Path, mode: Mode | None = None, shift: int | None = None)
         raise FileNotFoundError(f"no audio at {source}; run fetch first")
     signal, sr = audio.load(source)
 
-    raw_path = directory / RAW
-    if raw_path.exists():
+    raw_path, act_path = directory / RAW, directory / ACTIVATIONS
+    if raw_path.exists() and act_path.exists():
         raw = _read_json(raw_path, {})
         beats, downbeats = np.array(raw["beats"]), np.array(raw["downbeats"])
+        with np.load(act_path) as cached:
+            act = Activations(cached["beat"], cached["downbeat"], float(cached["fps"]))
     else:
-        beats, downbeats = track_beats(signal, sr)
+        beats, downbeats, act = track_beats(signal, sr)
         _write_json(raw_path, {"beats": beats.tolist(), "downbeats": downbeats.tolist()})
+        np.savez_compressed(
+            act_path,
+            beat=act.beat.astype(np.float32),
+            downbeat=act.downbeat.astype(np.float32),
+            fps=act.fps,
+        )
 
     overrides = _read_json(directory / OVERRIDES, {"mode": "auto", "shift": 0})
     if mode is not None:
@@ -64,9 +88,50 @@ def analyse(directory: Path, mode: Mode | None = None, shift: int | None = None)
     _write_json(directory / OVERRIDES, overrides)
 
     env_times, env = audio.rms_envelope(signal, sr)
-    grid = build_grid(beats, downbeats, env_times, env, overrides["mode"], overrides["shift"])
+    grid = build_grid(
+        beats, downbeats, env_times, env, overrides["mode"], overrides["shift"], act=act
+    )
     _write_json(directory / BEATS, grid.to_json())
     return grid
+
+
+def inspect(directory: Path, start: float, end: float) -> list[dict]:
+    """Rows describing every event between ``start`` and ``end`` seconds.
+
+    Each row: time, kind (``count`` from the tracker, ``filled`` added by the
+    repair, ``removed`` tracker beat dropped by the repair, ``raw-only`` tracker
+    beat not used after octave normalisation), interval to the previous count,
+    and flags for downbeats and phrase starts.
+    """
+    grid = load_grid(directory)
+    raw = _read_json(directory / RAW, {"beats": [], "downbeats": []})
+    raw_beats = np.array(raw["beats"])
+    counts = np.array(grid.beats)
+    removed = set(grid.quality.get("removed", []))
+    phrases = np.array(grid.phrases)
+    downbeats = np.array(grid.downbeats)
+
+    def near(times: np.ndarray, t: float, tol: float = 0.03) -> bool:
+        return bool(len(times)) and bool(np.min(np.abs(times - t)) < tol)
+
+    rows: list[dict] = []
+    for i, t in enumerate(counts):
+        if not start <= t <= end:
+            continue
+        rows.append(
+            {
+                "time": float(t),
+                "kind": "count" if near(raw_beats, t, 0.06) else "grid-only",
+                "interval": float(t - counts[i - 1]) if i else None,
+                "downbeat": near(downbeats, t, 0.06),
+                "phrase": near(phrases, t, 0.001),
+            }
+        )
+    for t in raw_beats[(raw_beats >= start) & (raw_beats <= end)]:
+        if not near(counts, t, 0.06):
+            kind = "removed" if round(float(t), 2) in removed else "raw-only"
+            rows.append({"time": float(t), "kind": kind, "interval": None})
+    return sorted(rows, key=lambda r: r["time"])
 
 
 def load_grid(directory: Path) -> Grid:

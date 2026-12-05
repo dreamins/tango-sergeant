@@ -177,6 +177,101 @@ def bar_phase(counts: np.ndarray, downbeats: np.ndarray) -> tuple[int, float]:
     return int(np.argmax(votes)), float(votes.max() / votes.sum())
 
 
+@dataclass(frozen=True)
+class Activations:
+    """Frame-wise tracker confidence (probabilities, 0..1) for beats and downbeats."""
+
+    beat: np.ndarray
+    downbeat: np.ndarray
+    fps: float
+
+
+def sigmoid(x: np.ndarray) -> np.ndarray:
+    return 1.0 / (1.0 + np.exp(-np.asarray(x, dtype=float)))
+
+
+def fit_counts(
+    beat: np.ndarray,
+    fps: float,
+    period: float,
+    tightness: float = 50.0,
+    spread: tuple[float, float] = (0.8, 1.25),
+) -> np.ndarray:
+    """Best single chain of counts through a beat-confidence curve.
+
+    Dynamic programming in the style of Ellis (2007): each frame's score is its
+    confidence plus the best predecessor score one interval back, minus a
+    penalty ``tightness * log(interval / period)**2``. One continuous chain
+    near ``period`` seconds per count means ambiguous passages keep the phase
+    and tempo of their surroundings instead of jumping by half a count.
+    Returns count times in seconds, refined between frames by parabolic
+    interpolation of the confidence peak.
+    """
+    beat = np.asarray(beat, dtype=float)
+    n = len(beat)
+    p = period * fps
+    taus = np.arange(int(np.floor(spread[0] * p)), int(np.ceil(spread[1] * p)) + 1)
+    penalty = tightness * np.log(taus / p) ** 2
+    score = beat.copy()
+    back = np.full(n, -1)
+    for t in range(int(taus[0]), n):
+        prev = t - taus
+        ok = prev >= 0
+        cand = score[prev[ok]] - penalty[ok]
+        j = int(np.argmax(cand))
+        score[t] += cand[j]
+        back[t] = prev[ok][j]
+    tail = max(1, int(np.ceil(p)))
+    t = n - tail + int(np.argmax(score[n - tail :]))
+    path = []
+    while t >= 0:
+        path.append(t)
+        t = back[t]
+    frames = np.array(path[::-1], dtype=float)
+    return (frames + _peak_offset(beat, frames.astype(int))) / fps
+
+
+def _peak_offset(curve: np.ndarray, idx: np.ndarray) -> np.ndarray:
+    """Sub-frame offset of each peak by fitting a parabola through its neighbours."""
+    offset = np.zeros(len(idx))
+    inner = (idx > 0) & (idx < len(curve) - 1)
+    a, b, c = curve[idx[inner] - 1], curve[idx[inner]], curve[idx[inner] + 1]
+    denom = a - 2 * b + c
+    with np.errstate(divide="ignore", invalid="ignore"):
+        o = np.where(denom < 0, 0.5 * (a - c) / denom, 0.0)
+    offset[inner] = np.clip(o, -0.5, 0.5)
+    return offset
+
+
+def bar_downbeats(counts: np.ndarray, downbeat: np.ndarray, fps: float) -> np.ndarray:
+    """One downbeat per bar: the count, among each group of ``BAR_LEN``, with most downbeat
+    confidence. Feeds the same voting and phase-change logic as tracker downbeats."""
+    frames = np.clip(np.round(counts * fps).astype(int), 0, len(downbeat) - 1)
+    conf = np.asarray(downbeat, dtype=float)[frames]
+    picks = []
+    for start in range(0, len(counts) - BAR_LEN + 1, BAR_LEN):
+        picks.append(start + int(np.argmax(conf[start : start + BAR_LEN])))
+    return counts[np.array(picks, dtype=int)] if picks else np.array([])
+
+
+def departures(
+    counts: np.ndarray, raw_beats: np.ndarray, tol: float = 0.08, min_len: int = 3
+) -> list[tuple[float, float]]:
+    """Stretches where at least ``min_len`` consecutive counts have no tracker beat nearby."""
+    if len(raw_beats) == 0 or len(counts) == 0:
+        return []
+    far = np.min(np.abs(counts[:, None] - raw_beats[None, :]), axis=1) > tol
+    spans, start = [], None
+    for i, f in enumerate(np.append(far, False)):
+        if f and start is None:
+            start = i
+        elif not f and start is not None:
+            if i - start >= min_len:
+                spans.append((float(counts[start]), float(counts[i - 1])))
+            start = None
+    return spans
+
+
 def music_start(env_times: np.ndarray, env: np.ndarray, fraction: float = 0.25) -> float:
     """First time the energy envelope exceeds a fraction of its median level."""
     voiced = env[env > 0]
@@ -241,11 +336,30 @@ def build_grid(
     env: np.ndarray,
     mode: Mode = "auto",
     shift: int = 0,
+    act: Activations | None = None,
 ) -> Grid:
-    counts = normalise(beats, downbeats, mode)
-    fix = repair(counts) if mode != "keep" else Repair(counts, [], [])
-    counts = fix.counts
+    """Count grid from tracker output.
+
+    With frame activations (preferred) the grid is one continuous chain fitted
+    by ``fit_counts`` at the period implied by the tracker's beats and ``mode``,
+    and bars come from downbeat confidence. Without them, the tracker's beats
+    are normalised and locally repaired.
+    """
+    beats = np.asarray(beats, dtype=float)
     downbeats = np.asarray(downbeats, dtype=float)
+    normalised = normalise(beats, downbeats, mode)
+    gone: list[tuple[float, float]] = []
+    if act is not None:
+        period = 60.0 / tempo_of(normalised)
+        counts = fit_counts(act.beat, act.fps, period)
+        lo, hi = beats[0] - 0.25 * period, beats[-1] + 0.25 * period
+        counts = counts[(counts >= lo) & (counts <= hi)]
+        fix = Repair(counts, [], [])
+        downbeats = bar_downbeats(counts, act.downbeat, act.fps)
+        gone = departures(counts, beats)
+    else:
+        fix = repair(normalised) if mode != "keep" else Repair(normalised, [], [])
+        counts = fix.counts
     phrases = phrase_starts(counts, downbeats, music_start(env_times, env), shift)
     sections = section_starts(phrases, env_times, env)
 
@@ -258,7 +372,7 @@ def build_grid(
         downbeats=rounded(downbeats),
         phrases=rounded(phrases),
         sections=rounded(sections),
-        quality=assess(counts, downbeats, fix),
+        quality=assess(counts, downbeats, fix, gone),
     )
 
 
@@ -286,7 +400,12 @@ def phase_changes(counts: np.ndarray, downbeats: np.ndarray, window: int = 8) ->
     return changes
 
 
-def assess(counts: np.ndarray, downbeats: np.ndarray, fix: Repair) -> dict:
+def assess(
+    counts: np.ndarray,
+    downbeats: np.ndarray,
+    fix: Repair,
+    gone: list[tuple[float, float]] | None = None,
+) -> dict:
     """Numbers and warnings that say how far to trust a grid, and where to listen."""
     ioi = np.diff(counts)
     steadiness = float(ioi.std() / ioi.mean()) if len(ioi) else 0.0
@@ -311,6 +430,10 @@ def assess(counts: np.ndarray, downbeats: np.ndarray, fix: Repair) -> dict:
             + ", ".join(f"{t:.1f} s" for t in changes)
             + ": a count may be missing or extra there; listen around those times"
         )
+    for start, end in gone or []:
+        warnings.append(
+            f"grid departs from the tracker's own beats in {start:.1f}-{end:.1f} s: listen there"
+        )
     for start, end, n in fix.filled:
         if n >= 4:
             warnings.append(
@@ -321,6 +444,7 @@ def assess(counts: np.ndarray, downbeats: np.ndarray, fix: Repair) -> dict:
         "steadiness": round(steadiness, 4),
         "bar_agreement": round(agreement, 3),
         "phase_changes": changes,
+        "departures": [[round(a, 2), round(b, 2)] for a, b in gone or []],
         "filled": [[round(a, 2), round(b, 2), n] for a, b, n in fix.filled],
         "removed": [round(t, 2) for t in fix.removed],
         "warnings": warnings,

@@ -4,8 +4,11 @@ import pytest
 from tango_sergeant import audio
 from tango_sergeant.grid import (
     PHRASE_LEN,
+    bar_downbeats,
     build_grid,
+    departures,
     double,
+    fit_counts,
     halve,
     music_start,
     normalise,
@@ -93,6 +96,61 @@ def test_phase_change_is_located():
 def test_steady_grid_has_no_phase_change():
     counts = clicks(120, 96)
     assert phase_changes(counts, counts[1::4]) == []
+
+
+FPS = 50
+
+
+def confidence(times: np.ndarray, n_frames: int, height: float = 1.0) -> np.ndarray:
+    """Synthetic beat confidence: narrow peaks at the given times."""
+    curve = np.full(n_frames, 0.02)
+    frames = np.arange(n_frames) / FPS
+    for t in times:
+        curve = np.maximum(curve, height * np.exp(-0.5 * ((frames - t) / 0.02) ** 2))
+    return curve
+
+
+def test_fit_counts_follows_clean_peaks():
+    truth = clicks(120, 60, start=1.0)
+    fitted = fit_counts(confidence(truth, 32 * FPS), FPS, period=0.5)
+    inside = fitted[(fitted >= truth[0] - 0.01) & (fitted <= truth[-1] + 0.01)]
+    assert len(inside) == len(truth)
+    assert np.max(np.abs(inside - truth)) < 0.012
+
+
+def test_fit_counts_keeps_phase_through_an_ambiguous_passage():
+    truth = clicks(120, 80, start=1.0)
+    # From count 30 to 45 the music is legato: weak peaks on the beat, slightly
+    # stronger ones half a count off (what the tracker latched onto).
+    strong = np.concatenate([truth[:30], truth[45:]])
+    curve = confidence(strong, 42 * FPS)
+    curve = np.maximum(curve, confidence(truth[30:45], 42 * FPS, height=0.3))
+    curve = np.maximum(curve, confidence(truth[30:45] + 0.25, 42 * FPS, height=0.4))
+    fitted = fit_counts(curve, FPS, period=0.5)
+    middle = fitted[(fitted > truth[30] - 0.1) & (fitted < truth[44] + 0.1)]
+    assert len(middle) == 15
+    assert np.max(np.abs(middle - truth[30:45])) < 0.03
+
+
+def test_fit_counts_bridges_a_gap_in_confidence():
+    truth = clicks(120, 60, start=1.0)
+    curve = confidence(np.concatenate([truth[:20], truth[32:]]), 32 * FPS)
+    fitted = fit_counts(curve, FPS, period=0.5)
+    gap = fitted[(fitted > truth[19] + 0.1) & (fitted < truth[32] - 0.1)]
+    assert len(gap) == 12
+
+
+def test_bar_downbeats_pick_the_most_confident_count():
+    counts = clicks(120, 16, start=1.0)
+    db = confidence(counts[1::4], 10 * FPS)
+    assert np.allclose(bar_downbeats(counts, db, FPS), counts[1::4])
+
+
+def test_departures():
+    counts = clicks(120, 20)
+    raw = np.concatenate([counts[:8], counts[14:]])
+    assert departures(counts, raw) == [(counts[8], counts[13])]
+    assert departures(counts, counts) == []
 
 
 def test_music_start_skips_silence():

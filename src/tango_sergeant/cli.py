@@ -151,6 +151,23 @@ def check(track_id: str) -> None:
     typer.echo(f"wrote {_write_check(track_id).as_posix()}")
 
 
+@app.command("inspect")
+def inspect_cmd(
+    track_id: str,
+    at: Annotated[float, typer.Option(help="Centre time in seconds.")],
+    span: Annotated[float, typer.Option(help="Seconds either side.")] = 4.0,
+) -> None:
+    """Show tracker beats, repairs and phrase marks around a time, to diagnose a grid by ear."""
+    try:
+        rows = beats_mod.inspect(track_dir(track_id), max(0.0, at - span), at + span)
+    except (ValueError, FileNotFoundError) as exc:
+        raise _fail(str(exc)) from exc
+    for r in rows:
+        interval = f"{r['interval']:.3f}" if r.get("interval") else "     "
+        marks = " ".join(m for m in ("downbeat", "phrase") if r.get(m))
+        typer.echo(f"{r['time']:8.2f}  {r['kind']:<8}  {interval}  {marks}")
+
+
 @track_app.command("add")
 def track_add(video_id: str, mode: ModeOption = None, shift: ShiftOption = None) -> None:
     """Download, analyse, write check.mp3 and register a track as pending."""

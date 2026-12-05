@@ -4,30 +4,31 @@ tracks:
 - id: yh1uOMeyijA
   title: Bahía Blanca
   duration: 171
-  tempo: 111.11
-  status: pending
-  warnings: []
+  tempo: 112.62
+  status: approved
+  warnings:
+  - 'bar phase switches near 161.0 s: a count may be missing or extra there; listen around those times'
   notes: ''
 - id: iOV5yeYHpuo
   title: A la Gran Muñeca
   duration: 165
-  tempo: 117.65
+  tempo: 117.8
   status: pending
   warnings:
-  - 'only 69% of downbeats agree on the bar: phrase starts may be wrong; correct with --shift'
-  - 'bar phase switches near 2.7 s, 62.8 s, 87.9 s: a count may be missing or extra there; listen around
-    those times'
-  - '21 counts filled in 88.9-110.4 s (tracker followed the walking pulse): listen there'
-  - '7 counts filled in 111.4-118.6 s (tracker followed the walking pulse): listen there'
+  - 'bar phase switches near 60.8 s, 85.9 s: a count may be missing or extra there; listen around those
+    times'
   notes: ''
 - id: JoCR6zLZEts
   title: Organito de la Tarde
   duration: 169
-  tempo: 120.0
+  tempo: 119.15
   status: pending
   warnings:
-  - 'only 56% of downbeats agree on the bar: phrase starts may be wrong; correct with --shift'
-  - 'bar phase switches near 59.5 s: a count may be missing or extra there; listen around those times'
-  - '4 counts filled in 9.0-12.4 s (tracker followed the walking pulse): listen there'
-  - '12 counts filled in 135.8-148.0 s (tracker followed the walking pulse): listen there'
+  - 'only 41% of downbeats agree on the bar: phrase starts may be wrong; correct with --shift'
+  - 'bar phase switches near 61.5 s, 132.9 s: a count may be missing or extra there; listen around those
+    times'
+  - 'grid departs from the tracker''s own beats in 9.5-11.9 s: listen there'
+  - 'grid departs from the tracker''s own beats in 75.3-76.3 s: listen there'
+  - 'grid departs from the tracker''s own beats in 131.9-133.3 s: listen there'
+  - 'grid departs from the tracker''s own beats in 136.3-137.2 s: listen there'
   notes: ''
