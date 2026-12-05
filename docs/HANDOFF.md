@@ -133,3 +133,36 @@ forward ochos in C2, with the two ocho rules (kept as comments at the end of `dr
     with weight, which would start the second hesitation on the right foot.
 11. Sign convention of `outside-right` (SOLVER section 5): the leader's right foot passes her right
     side.
+
+## For Fable: cue redesign after a beginner usability review (2026-12-05)
+
+An Opus reviewer acting as a beginner with one or two classes read the seq1 and seq2 transcripts
+at the owner's pace. What failed: the follower heard the leader's calls; calls ended about 0.14 s
+before the step (too late to act on); quicks were dropped unevenly, so the chant fell out of phase;
+"NEXT" sometimes named a figure two ahead in half time; the same step was worded differently from
+one repetition to the next; "CROSS" told the leader to do the follower's step. What worked: the
+half-time pacing, L2 at normal speed, short lines between repetitions.
+
+Implemented (needs ratifying in SPEC sections 7 and 10):
+
+- **Per-role calls.** The follower's calls are generated from her footwork ("Right back", "side");
+  the app plays one role (`settings.role`). Cruzada's leader cue is now CLOSE (she crosses).
+- **Two step-timing modes.** "ahead": the call ends 0.5 s before the step, scaled down on short
+  steps to 40 % of the gap, never under 0.35 s. "chant": a step right after a quick is said on its
+  count, as a confirmation.
+- **Rhythm preview** for figures with quicks ("RESOLUTION: forward, side, close.") said within the
+  figure before, with "NEXT: NAME" and the bare name as fallbacks. "NEXT" always names the very
+  next figure.
+- **One wording per step position** for the whole drill.
+- **Priorities:** preview > call ahead > chant > announcement > repeated call (IN after IN) >
+  count-in > line. Count-in words are filler: a call or an announcement takes their place.
+- `tango build --rest N`: N rest phrases between repetitions (default 1).
+- `tango transcript --role follower` reviews what the follower hears.
+
+Proposed next (eyes-free drilling, not built yet; owner feedback: hard to look at the phone):
+
+- **Auto half time:** the app picks the half-time build while any figure in the drill is L0 or L1.
+- Stereo panning of left/right-foot calls, a soft tick on the count when no word plays, a big
+  full-screen cue, haptics on step counts.
+- A Chatterbox worker voice (P11) for real shouting, and accent cloning from an owner-supplied
+  reference clip.

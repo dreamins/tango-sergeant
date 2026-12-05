@@ -20,7 +20,17 @@ DUCK_DB = -8.0
 ATTACK = 0.020
 RELEASE = 0.250
 # What to say matters more than counting: the count-in only fills room an announcement leaves.
-PRIORITY = {"call": 4, "announce": 3, "count": 2, "line": 1}
+# A call that repeats the previous one (IN after IN) tells nothing new: it gives way to
+# announcements.
+PRIORITY = {
+    "preview": 7,
+    "call": 6,
+    "chant": 5,
+    "announce": 4,
+    "repeat": 3,
+    "count": 2,
+    "line": 1,
+}
 
 
 @dataclass(frozen=True)
@@ -32,6 +42,7 @@ class Placed:
     text: str
     file: str
     latest: float | None = None  # lines may slide later, up to this start time
+    fallbacks: tuple[Placed, ...] = ()  # shorter alternatives, tried in order if this one fails
 
     @property
     def end(self) -> float:
@@ -41,16 +52,28 @@ class Placed:
 LEVELS = ("L0", "L1", "L2", "L3")
 
 
-def plan(timeline: dict, persona: str, level: str | dict[str, str], seed: int = 0) -> list[Placed]:
-    """Choose and time every clip for one persona; lower priorities give way.
+def plan(
+    timeline: dict,
+    persona: str,
+    level: str | dict[str, str],
+    seed: int = 0,
+    role: str = "leader",
+) -> list[Placed]:
+    """Choose and time every clip for one persona and role; lower priorities give way.
 
     ``level`` is one level for every figure, or a mapping figure id -> level
     (missing figures are L1). L0 figures are drilled like L1 (SPEC section 7).
-    Padding steps follow the level of the figure before them. The app
-    (``app/plan.js``) implements the same rules; a test keeps them in step.
+    Padding steps follow the level of the figure before them. Each step position
+    of a figure gets one wording for the whole drill: the first variant that fits
+    every one of its occurrences. Calls in "ahead" mode end at ``call_end``;
+    "chant" calls start on the count. Announcements may slide later, up to
+    ``until``. The app (``app/plan.js``) implements the same rules; a test keeps
+    them in step.
     """
     if persona not in timeline["personas"]:
         raise ValueError(f"persona {persona!r} is not in this timeline: {timeline['personas']}")
+    if role not in ("leader", "follower"):
+        raise ValueError("role must be leader or follower")
     levels = level if isinstance(level, dict) else {}
     default = "L1" if isinstance(level, dict) else level
     if default not in LEVELS or any(v not in LEVELS for v in levels.values()):
@@ -60,35 +83,50 @@ def plan(timeline: dict, persona: str, level: str | dict[str, str], seed: int = 
         lv = levels.get(figure, default) if figure else default
         return "L1" if lv == "L0" else lv
 
-    current = level_of(None)
     clips = timeline["clips"][persona]
 
     def clip(kind: str, text: str):
         return clips.get(f"{kind}|{text}")
 
+    # One wording per step position: the first variant that fits all of its occurrences.
+    steps = [e for e in timeline["events"] if e["type"] == "step"]
+    tightest: dict[str, float] = {}
+    for e in steps:
+        tightest[e["key"]] = min(tightest.get(e["key"], 1e9), e["call_slot"])
+    wording: dict[str, str | None] = {}
+    for e in steps:
+        if e["key"] not in wording:
+            wording[e["key"]] = next(
+                (
+                    k
+                    for k in e["calls"][role]
+                    if k in clips and clips[k]["duration"] <= tightest[e["key"]]
+                ),
+                None,
+            )
+
     wanted: list[Placed] = []
     lines_used: set[str] = set()
+    current = level_of(None)
+    previous_text = None
     for e in timeline["events"]:
         t = e["type"]
         if t == "step":
             if e.get("figure"):
                 current = level_of(e["figure"])
-            if current != "L1":
+            key = wording.get(e["key"])
+            if current != "L1" or key is None:
+                previous_text = None
                 continue
-            for key in e["calls"]:
-                c = clips.get(key)
-                if c and c["duration"] <= e["call_slot"]:
-                    wanted.append(
-                        Placed(
-                            e["call_end"] - c["duration"],
-                            c["duration"],
-                            PRIORITY["call"],
-                            "call",
-                            key.split("|", 1)[1],
-                            c["file"],
-                        )
-                    )
-                    break
+            c = clips[key]
+            chant = e["mode"] == "chant"
+            start = e["call_start"] if chant else e["call_end"] - c["duration"]
+            text = key.split("|", 1)[1]
+            # A call ahead (what to do next) outranks a word on the count (confirmation), and
+            # both outrank a call that only repeats the previous one.
+            prio = PRIORITY["repeat" if text == previous_text else "chant" if chant else "call"]
+            previous_text = text
+            wanted.append(Placed(start, c["duration"], prio, "call", text, c["file"]))
         elif t == "count":
             keys = e.get("variants") or [f"count|{e['text']}"]
             fits = [
@@ -101,14 +139,46 @@ def plan(timeline: dict, persona: str, level: str | dict[str, str], seed: int = 
                 )
         elif t == "announce":
             a = e[level_of(e.get("figure"))]
-            c = clip("announce", a["text"])
-            if c:
-                start = a["at"] if "at" in a else a["end"] - c["duration"]
-                wanted.append(
+            prio = PRIORITY["preview" if a.get("preview") else "announce"]
+            options = a.get(role) or [a["text"]]
+            if isinstance(options, str):
+                options = [options]
+            if "at" not in a:  # L3: ends just before the figure
+                c = clip("announce", options[0])
+                if c:
+                    wanted.append(
+                        Placed(
+                            a["end"] - c["duration"],
+                            c["duration"],
+                            prio,
+                            "announce",
+                            options[0],
+                            c["file"],
+                        )
+                    )
+                continue
+            earliest = max(a["at"], a.get("after", a["at"]))
+            candidates = []
+            for text in options:
+                c = clip("announce", text)
+                if not c:
+                    continue
+                latest = a["until"] - c["duration"] if "until" in a else earliest
+                if latest < earliest:
+                    continue  # too long for the room before the figure
+                candidates.append(
                     Placed(
-                        start, c["duration"], PRIORITY["announce"], "announce", a["text"], c["file"]
+                        earliest,
+                        c["duration"],
+                        prio if text == options[0] else PRIORITY["announce"],
+                        "announce",
+                        text,
+                        c["file"],
+                        latest=latest,
                     )
                 )
+            if candidates:
+                wanted.append(replace(candidates[0], fallbacks=tuple(candidates[1:])))
         elif t in ("line", "free"):
             room = e["until"] - e["from"] if t == "line" else 4.0
             bank = timeline.get("lines", {}).get(persona, {}).get(e.get("category", ""))
@@ -142,15 +212,16 @@ def plan(timeline: dict, persona: str, level: str | dict[str, str], seed: int = 
         )
 
     accepted: list[Placed] = []
-    for p in sorted(wanted, key=lambda p: (-p.priority, p.start)):
-        starts = [p.start]
-        if p.latest is not None:
-            starts += sorted(
-                q.end + GAP / 2 for q in accepted if p.start < q.end + GAP / 2 <= p.latest
-            )
-        for s in starts:
-            if clear(s, p.duration):
-                accepted.append(replace(p, start=s))
+    for first in sorted(wanted, key=lambda p: (-p.priority, p.start)):
+        for p in (first, *first.fallbacks):
+            starts = [p.start]
+            if p.latest is not None:
+                starts += sorted(
+                    q.end + GAP / 2 for q in accepted if p.start < q.end + GAP / 2 <= p.latest
+                )
+            s = next((s for s in starts if clear(s, p.duration)), None)
+            if s is not None:
+                accepted.append(replace(p, start=s, fallbacks=()))
                 break
     return sorted(accepted, key=lambda p: p.start)
 
@@ -178,11 +249,17 @@ def duck_envelope(active: np.ndarray, sr: int, control_rate: int = 1000) -> np.n
 
 
 def render(
-    timeline: dict, music_path: Path, voice_root: Path, persona: str, level: str, seed: int = 0
+    timeline: dict,
+    music_path: Path,
+    voice_root: Path,
+    persona: str,
+    level: str,
+    seed: int = 0,
+    role: str = "leader",
 ) -> tuple[np.ndarray, int, list[Placed]]:
     music, sr = sf.read(str(music_path), dtype="float32", always_2d=True)
     voice = np.zeros(len(music), dtype=np.float32)
-    placed = plan(timeline, persona, level, seed)
+    placed = plan(timeline, persona, level, seed, role)
     for p in placed:
         audio, clip_sr = sf.read(str(voice_root / p.file), dtype="float32")
         if audio.ndim == 2:

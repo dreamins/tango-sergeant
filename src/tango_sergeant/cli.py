@@ -545,6 +545,7 @@ def build(
     lead: Annotated[float, typer.Option(help="Seconds between a call's end and its count.")] = (
         compile_mod.DEFAULT_LEAD
     ),
+    rest: Annotated[int, typer.Option(min=1, help="Rest phrases between repetitions.")] = 1,
 ) -> None:
     """Compile a drill onto a track: render the voice clips and write the timeline for the app."""
     directory = track_dir(track)
@@ -577,7 +578,15 @@ def build(
     info = {"id": track, "title": meta.get("title", ""), "music": encode.MUSIC}
     try:
         timeline = compile_mod.compile_drill(
-            grid, lib, drill, voices, reps=reps, half=half, lead=lead, track=info
+            grid,
+            lib,
+            drill,
+            voices,
+            reps=reps,
+            half=half,
+            lead=lead,
+            track=info,
+            rest_phrases=rest,
         )
     except compile_mod.CompileError as exc:
         raise _fail(str(exc)) from exc
@@ -634,6 +643,7 @@ def preview(
     persona: Annotated[str, typer.Option(help="Persona id.")] = "sergei",
     level: Annotated[str, typer.Option(help="Familiarity level: L1, L2 or L3.")] = "L1",
     half: Annotated[bool, typer.Option(help="Use the half-time build.")] = False,
+    role: Annotated[str, typer.Option(help="leader or follower")] = "leader",
 ) -> None:
     """Mix a built drill into an MP3: music ducked under the voice, as the app will play it."""
     from . import mix
@@ -646,11 +656,11 @@ def preview(
     timeline = json.loads(path.read_text(encoding="utf-8"))
     try:
         mixed, sr, placed = mix.render(
-            timeline, directory / beats_mod.SOURCE, voice_dir(), persona, level
+            timeline, directory / beats_mod.SOURCE, voice_dir(), persona, level, role=role
         )
     except ValueError as exc:
         raise _fail(str(exc)) from exc
-    target = path.with_name(f"{path.stem}-{persona}-{level}.mp3")
+    target = path.with_name(f"{path.stem}-{persona}-{level}-{role}.mp3")
     sf.write(str(target), mixed, sr, format="MP3", subtype="MPEG_LAYER_III")
     kinds = {k: sum(1 for p in placed if p.kind == k) for k in mix.PRIORITY}
     typer.echo(

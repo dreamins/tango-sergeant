@@ -17,6 +17,7 @@ from pathlib import Path
 from .paths import out_dir
 
 INDEX = "library.json"
+TIMELINE_VERSION = 2
 TYPES = {
     ".opus": "audio/ogg",
     ".ogg": "audio/ogg",
@@ -47,8 +48,8 @@ def build_index(out: Path | None = None) -> dict:
             tl = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        if tl.get("version") != 1 or "events" not in tl:
-            continue
+        if tl.get("version") != TIMELINE_VERSION or "events" not in tl:
+            continue  # stale build from an older compiler: rebuild it
         track_id = path.parent.parent.name
         d = tl["drill"]
         builds.append(

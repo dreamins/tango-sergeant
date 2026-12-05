@@ -156,7 +156,7 @@ class SentenceBackend(StubBackend):
         words = text.split()
         parts = [np.zeros(int(0.15 * SR), np.float32)]
         for w in words:
-            parts += [tone(0.06 * len(w) / speed), np.zeros(int(0.15 * SR), np.float32)]
+            parts += [tone(0.1 * len(w) / speed), np.zeros(int(0.15 * SR), np.float32)]
         return np.concatenate(parts), SR
 
 

@@ -107,6 +107,9 @@ def process(x: np.ndarray, sr: int, prosody: Prosody) -> np.ndarray:
     return fade(colour(trim_silence(x, sr, pad_ms=prosody.pad_ms), sr, prosody), sr)
 
 
+MIN_WORD = 0.25  # seconds: a cut part shorter than this has lost part of its word
+
+
 def split_words(
     x: np.ndarray, sr: int, weights: list[float], pad_ms: float = 30.0, min_gap_ms: float = 30.0
 ) -> list[np.ndarray] | None:
@@ -149,8 +152,8 @@ def split_words(
         for a, b in zip(cuts, cuts[1:], strict=False)
     ]
     lengths = np.array([len(p) for p in parts], dtype=float)
-    if np.any(lengths == 0):
-        return None
+    if np.any(lengths < MIN_WORD * sr):
+        return None  # a clipped fragment, not a word
     expected = np.array(weights, dtype=float) / np.sum(weights) * lengths.sum()
     ratio = lengths / expected
     if ratio.max() > 2.5 or ratio.min() < 1 / 2.5:

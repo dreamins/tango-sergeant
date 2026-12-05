@@ -20,8 +20,9 @@ def _count_label(beats: list[float], phrases: list[float], t: float) -> str:
 def transcript(timeline: dict, persona: str, level: str | dict, role: str = "leader") -> list[str]:
     beats, phrases = timeline["grid"]["beats"], timeline["grid"]["phrases"]
     half = timeline["drill"]["half_time"]
-    cues = mix.plan(timeline, persona, level)
+    cues = mix.plan(timeline, persona, level, role=role)
     call_ends = {round(c.end, 3) for c in cues if c.kind == "call"}
+    call_starts = {round(c.start, 3) for c in cues if c.kind == "call"}
     rows: list[tuple[float, int, str]] = [
         (c.start, 0, f"VOICE  {c.text!r}  ({c.duration:.2f} s, {c.kind})") for c in cues
     ]
@@ -29,9 +30,15 @@ def transcript(timeline: dict, persona: str, level: str | dict, role: str = "lea
         if e["type"] == "step":
             beat = "S" if e["counts"] >= 2 else "Q"
             what = f"[figure: {e['figure']}]" if e["figure"] else "[wait]"
-            called = "" if round(e["call_end"], 3) in call_ends else "  (no call)"
+            chant = e["mode"] == "chant"
+            hit = (
+                round(e["call_start"], 3) in call_starts
+                if chant
+                else round(e["call_end"], 3) in call_ends
+            )
+            called = ("  (on the count)" if chant else "") if hit else "  (no call)"
             rows.append(
-                (e["time"], 1, f"STEP   {e['cue']:<10} {e[role]:<32} {beat}  {what}{called}")
+                (e["time"], 1, f"STEP   {e['cue'][role]:<10} {e[role]:<32} {beat}  {what}{called}")
             )
         elif e["type"] == "free":
             rows.append((e["from"], 1, f"FREE   until {e['until']:.1f} s"))

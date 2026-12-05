@@ -102,8 +102,14 @@ async function start() {
     status("Loading…");
     const r = await fetch(`${OUT}${build.timeline}`, { cache: "no-cache" });
     timeline = await r.json();
-    const loaded = await engine.load(build, timeline, settings.persona, settings.level, OUT, (f) =>
-      status(`Loading… ${Math.round(f * 100)}%`),
+    const loaded = await engine.load(
+      build,
+      timeline,
+      settings.persona,
+      settings.level,
+      OUT,
+      (f) => status(`Loading… ${Math.round(f * 100)}%`),
+      settings.role,
     );
     status("");
     $("setup").hidden = true;
@@ -136,20 +142,20 @@ function draw() {
   const t = engine.songTime(Number(settings.calibration || 0));
   if (t === null) return;
   const s = screenAt(timeline, t);
-  const role = settings.role;
+  const role = settings.role || "leader"; // settings saved before roles existed
 
   let command = "";
   let footwork = "";
   let cls = s.mode;
   if (s.mode === "count") command = s.count.text;
   else if (s.mode === "step") {
-    command = s.step.cue;
+    command = s.step.cue[role];
     footwork = s.step[role];
   } else if (s.mode === "free") command = "FREE";
   else if (s.mode === "rest") command = "REST";
   else if (s.mode === "done") command = "DONE";
   else command = "READY";
-  const next = s.next && s.mode !== "done" ? `next: ${s.next.cue}` : "";
+  const next = s.next && s.mode !== "done" ? `next: ${s.next.cue[role]}` : "";
   const reps = timeline.drill.reps;
 
   const key = `${cls}|${command}|${footwork}|${next}|${s.rep}`;

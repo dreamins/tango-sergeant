@@ -21,7 +21,7 @@ from .backend import Backend
 from .dsp import colour, process, split_words
 from .personas import Persona
 
-CACHE_VERSION = 1
+CACHE_VERSION = 2  # bump when trimming or cutting changes, so old clips are re-rendered
 
 
 def voice_dir() -> Path:

@@ -499,7 +499,7 @@ figures:
       - count: S
         leader: {foot: RF, action: close}
         follower: {foot: LF, action: cross, cross: front}
-        cue: {short: "CROSS", long: "Close right beside left; she crosses left over right"}
+        cue: {short: "CLOSE", long: "Close right beside left; she crosses left over right"}
         note: "cross. TEACHER: leader closes while she crosses?"
         verified: false
     explain:

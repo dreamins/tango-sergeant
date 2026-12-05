@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 import { planCues, screenAt } from "../../app/plan.js";
 
 const [file, persona, levelArg, ...times] = process.argv.slice(2);
-const level = levelArg.startsWith("{") ? JSON.parse(levelArg) : levelArg;
+// "<level>@<role>" selects the role (default leader)
+const [levelPart, role = "leader"] = levelArg.split("@");
+const level = levelPart.startsWith("{") ? JSON.parse(levelPart) : levelPart;
 const timeline = JSON.parse(readFileSync(file, "utf8"));
 const screens = times.map(Number).map((t) => {
   const s = screenAt(timeline, t);
@@ -17,4 +19,4 @@ const screens = times.map(Number).map((t) => {
     rep: s.rep,
   };
 });
-process.stdout.write(JSON.stringify({ cues: planCues(timeline, persona, level), screens }));
+process.stdout.write(JSON.stringify({ cues: planCues(timeline, persona, level, 0, role), screens }));

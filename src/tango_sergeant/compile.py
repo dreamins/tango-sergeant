@@ -8,23 +8,30 @@ Every repetition starts on a phrase start, is padded to a phrase boundary,
 and lies entirely outside free spans (it is moved past a span rather than
 interrupted). Count-ins never fall in a free span either.
 
-Cues are compiled for every familiarity level (SPEC section 7); the app picks
-per figure at run time:
+Cues are compiled for every familiarity level (SPEC section 7) and for both
+roles; the app picks per figure and per role at run time:
 
-* L1: announced one phrase ahead, then a call on every step (the figure's
-  L1 script line if it fits, else the step's short cue).
+* L1: announced within the figure before it, so "NEXT" is always the very
+  next figure. Figures with quicks get a rhythm preview ("RESOLUTION: forward,
+  side, close."), with "NEXT: NAME" and the bare name as shorter fallbacks.
+  Then a call on every step: the leader hears the figure's L1 script or the
+  step's short cue; the follower hears her own footwork ("Right back").
 * L2: the figure's name, said starting 4 counts before the figure.
 * L3: the name, ending just before the figure starts.
 
-Calls end ``lead`` seconds before their count; count-in words start on their
-count. For each persona the app plays the first call variant that fits its
-slot; a persona that cannot fit some call or count word at this tempo is left
-out, with the reason in ``warnings`` (half time gives more room).
+Step timing has two modes. "ahead": a step that comes at least AHEAD_MIN after
+the one before it is called early, ending ``lead_for`` seconds before the
+count (DEFAULT_LEAD at most, MIN_LEAD at least). "chant": a step right after a
+quick has no room to be called ahead, so its word starts on its count. Each
+step position of a figure keeps one wording for the whole drill (the planner
+picks the first variant that fits every occurrence). A persona is left out
+when more than a third of the leader's steps would be silent; the reason goes
+in ``warnings`` (half time gives more room).
 
-Playback priorities for the app when events share time: step calls >
-count-in > announcements > between-rep and free-span lines (a line is only
-played if it fits between the higher-priority clips around it).
-"""
+Playback priorities (``mix.PRIORITY``) when clips collide: rhythm previews >
+calls ahead > words on the count > other announcements > calls that only
+repeat the previous one > count-in > lines. Announcements and lines may slide
+later within their window; clips that cannot fit are dropped."""
 
 from __future__ import annotations
 
@@ -40,7 +47,17 @@ from .grid import PHRASE_LEN, Grid
 from .voice.personas import Persona
 
 COUNT_IN = ["FIVE", "SIX", "SEVEN", "EIGHT"]
-DEFAULT_LEAD = 0.15  # seconds between the end of a call and its count
+DEFAULT_LEAD = 0.5  # a call ends this long before its step: time to hear it and move
+AHEAD_MIN = 0.8  # a step at least this long after the previous one is called ahead
+MIN_LEAD = 0.35  # never closer than this: below it a call cannot be acted on
+
+
+def lead_for(interval: float, lead: float = DEFAULT_LEAD) -> float:
+    """How early a call ends before its step: ``lead`` when there is room, less on short
+    steps (40 % of the time since the previous step, but at least MIN_LEAD)."""
+    return min(lead, max(MIN_LEAD, 0.4 * interval))
+
+
 GAP = 0.05  # minimum silence between consecutive clips
 COUNT_GAP = 0.02  # count-in words are single words: they may sit closer together
 DEFAULT_LINES = {
@@ -80,16 +97,98 @@ CALL_KINDS = ("call_relaxed", "call")
 COUNT_KINDS = ("count_relaxed", "count")
 
 
+ROLE_NAMES = ("leader", "follower")
+ACTION_WORDS = {
+    "fwd": "forward",
+    "back": "back",
+    "side": "side",
+    "close": "close",
+    "cross": "cross",
+    "pivot": "pivot",
+    "hold": "hold",
+    "brush": "brush",
+    "change": "change",
+}
+
+
+def role_texts(s: ExpandedStep, lib: Library, role: str) -> list[str]:
+    """What the voice may say for this step to this role, preferred first.
+
+    The leader gets the figure's L1 script line, then the step's short cue. The follower's
+    calls are generated from her own footwork ("Left back", then "back"): she must never hear
+    the leader's feet.
+    """
+    if s.padding:
+        return ["WAIT"]
+    if role == "leader":
+        texts = []
+        if s.figure and lib.figures[s.figure].calls.l1:
+            texts.append(lib.figures[s.figure].calls.l1[s.step_in_figure])
+        if s.step.cue.short not in texts:
+            texts.append(s.step.cue.short)
+        return texts
+    rs = s.step.follower
+    if rs is None or rs.action == "hold":
+        return ["hold"]
+    word = ACTION_WORDS[rs.action]
+    if rs.foot and rs.action not in ("pivot", "change"):
+        return [f"{'Left' if rs.foot == 'LF' else 'Right'} {word}", word]
+    return [word]
+
+
+def role_cue(s: ExpandedStep, lib: Library, role: str) -> str:
+    """The short word shown on screen for this role."""
+    if role == "leader":
+        return "WAIT" if s.padding else s.step.cue.short
+    return role_texts(s, lib, role)[-1].upper()
+
+
+def figure_name(lib: Library, figure: str) -> str:
+    fig = lib.figures[figure]
+    return fig.calls.l2 or fig.name.upper()
+
+
+def has_quick(lib: Library, figure: str) -> bool:
+    return any(st.counts == 1 for st in lib.figures[figure].steps)
+
+
+def preview_text(lib: Library, figure: str, role: str) -> str:
+    """L1 announcement. Figures with quicks get the whole rhythm said ahead ("RESOLUTION:
+    forward, side, close"), because a quick is too short to call in time; other figures get
+    "NEXT: NAME"."""
+    fig = lib.figures[figure]
+    name = figure_name(lib, figure)
+    if not has_quick(lib, figure):
+        return f"NEXT: {name}"
+    if role == "leader":
+        words = [st.cue.short.lower() for st in fig.steps]
+    else:
+        rs_words = []
+        for st in fig.steps:
+            rs = st.follower
+            rs_words.append("hold" if rs is None else ACTION_WORDS[rs.action])
+        words = rs_words
+    return f"{name}: {', '.join(words)}."
+
+
+def l1_options(lib: Library, figure: str, role: str) -> list[str]:
+    """L1 announcement options, preferred first: the rhythm preview (figures with quicks),
+    then "NEXT: NAME", then the bare name."""
+    name = figure_name(lib, figure)
+    options = [preview_text(lib, figure, role), f"NEXT: {name}", name]
+    return list(dict.fromkeys(options))
+
+
 def needed_texts(steps: list[ExpandedStep], lib: Library, persona: Persona) -> set[tuple[str, str]]:
     texts = {(kind, t) for t in COUNT_IN for kind in COUNT_KINDS}
     for s in steps:
-        texts |= {(kind, s.step.cue.short) for kind in CALL_KINDS}
+        for role in ROLE_NAMES:
+            texts |= {(kind, text) for text in role_texts(s, lib, role) for kind in CALL_KINDS}
         if s.figure:
-            fig = lib.figures[s.figure]
-            if fig.calls.l1:
-                texts |= {(kind, fig.calls.l1[s.step_in_figure]) for kind in CALL_KINDS}
-            name = fig.calls.l2 or fig.name.upper()
-            texts |= {("announce", name), ("announce", f"NEXT: {name}")}
+            name = figure_name(lib, s.figure)
+            texts.add(("announce", name))
+            for role in ROLE_NAMES:
+                texts |= {("announce", text) for text in l1_options(lib, s.figure, role)}
     for category in ("between_reps", "free"):
         for line in persona.lines.get(category) or DEFAULT_LINES[category]:
             texts.add(("line", line))
@@ -97,19 +196,23 @@ def needed_texts(steps: list[ExpandedStep], lib: Library, persona: Persona) -> s
 
 
 def needed_groups(steps: list[ExpandedStep], lib: Library) -> list[tuple[str, list[str]]]:
-    """Texts spoken as one sentence and cut into clips: the count-in, each figure's cues and
-    each figure's L1 script. Clips cut from one sentence keep one intonation."""
+    """Texts spoken as one sentence and cut into clips: the count-in and each figure's calls
+    per role. Clips cut from one sentence keep one intonation."""
     groups: list[tuple[str, list[str]]] = [(kind, list(COUNT_IN)) for kind in COUNT_KINDS]
     seen: set[str] = set()
     for s in steps:
-        if not s.figure or s.figure in seen:
+        if not s.figure or s.figure in seen or s.padding:
             continue
         seen.add(s.figure)
-        fig = lib.figures[s.figure]
-        for kind in CALL_KINDS:
-            groups.append((kind, [st.cue.short for st in fig.steps]))
-            if fig.calls.l1:
-                groups.append((kind, list(fig.calls.l1)))
+        figure_steps = [x for x in steps if x.figure == s.figure and x.rep == 0][
+            : len(lib.figures[s.figure].steps)
+        ]
+        for role in ROLE_NAMES:
+            per_step = [role_texts(x, lib, role) for x in figure_steps]
+            for kind in CALL_KINDS:
+                groups.append((kind, [texts[0] for texts in per_step]))
+                if any(len(texts) > 1 for texts in per_step):
+                    groups.append((kind, [texts[-1] for texts in per_step]))
     return groups
 
 
@@ -130,7 +233,9 @@ def collect_clips(store, persona: Persona, steps: list[ExpandedStep], lib: Libra
     return found, fresh
 
 
-def _placements(grid: Grid, length: int, reps: int, half: bool) -> tuple[list[int], list[int]]:
+def _placements(
+    grid: Grid, length: int, reps: int, half: bool, rest_phrases: int = 1
+) -> tuple[list[int], list[int]]:
     """Where each repetition starts.
 
     ``usable`` lists the count indices steps may land on (every other count in
@@ -163,7 +268,7 @@ def _placements(grid: Grid, length: int, reps: int, half: bool) -> tuple[list[in
             if any(is_free(q) for q in range(k - len(COUNT_IN), k + length)):
                 continue
             starts.append(k)
-            earliest = k + length + PHRASE_LEN
+            earliest = k + length + PHRASE_LEN * rest_phrases
             break
         else:
             break
@@ -186,12 +291,13 @@ def compile_drill(
     half: bool = False,
     lead: float = DEFAULT_LEAD,
     track: dict | None = None,
+    rest_phrases: int = 1,
 ) -> dict:
     if sequence_id not in lib.sequences:
         raise CompileError(f"unknown sequence {sequence_id!r}")
     steps = pad_to_phrase(expand_sequence(lib.sequences[sequence_id], lib.figures))
     length = steps[-1].end
-    starts, usable = _placements(grid, length, reps, half)
+    starts, usable = _placements(grid, length, reps, half, rest_phrases)
     if not starts:
         raise CompileError(
             f"{sequence_id} ({length} counts) does not fit anywhere on this track "
@@ -205,7 +311,8 @@ def compile_drill(
     events: list[dict] = []
     warnings: list[str] = []
     for r, k in enumerate(starts):
-        # count-in on the 4 usable counts before the phrase; each word starts on its count
+        # Count-in words on the 4 counts before the repetition; each starts on its count. They
+        # only fill room the first figure's announcement leaves (lower priority).
         for j, word in enumerate(COUNT_IN):
             pos = k - len(COUNT_IN) + j
             events.append(
@@ -229,57 +336,86 @@ def compile_drill(
                     "until": round(time(k - len(COUNT_IN)) - GAP, 4),
                 }
             )
-        seen_figures: set[tuple[str, int]] = set()
-        prev_t = time(k - 1)  # the last count-in word; the first call may replace it
-        for s in steps:
+        times = [time(k + s.start) for s in steps]
+        rep_end = time(min(k + length, len(usable) - 1))
+        window_start = time(k - len(COUNT_IN))  # where the next announcement may begin
+        for i, s in enumerate(steps):
             pos = k + s.start
-            t = time(pos)
-            slot = round(t - prev_t - GAP, 4)  # from the previous call's end to this one's
-            prev_t = t
-            step_event = {
-                "type": "step",
-                "rep": r,
-                "index": s.index,
-                "count": int(usable[pos]),
-                "time": round(t, 4),
-                "counts": s.counts,
-                "figure": s.figure,
-                "padding": s.padding,
-                "verified": s.verified,
-                "leader": describe(s.step.leader),
-                "follower": describe(s.step.follower),
-                "text": s.step.cue.long or s.step.cue.short,
-                "cue": s.step.cue.short,
-                "call_end": round(t - lead, 4),
-                "call_slot": slot,
-                "calls": _call_variants(s, lib),
-            }
-            events.append(step_event)
-            # Announce each figure once per run of repetitions (SPEC section 7). The first figure
-            # of a repetition is announced in the 4 counts before it, where the count-in would
-            # be: the owner feels 5-6-7-8 and needs to hear what comes, not the numbers.
-            if (
-                s.figure
-                and s.step_in_figure == 0
-                and s.rep == 0
-                and (s.figure, s.index) not in seen_figures
-            ):
-                seen_figures.add((s.figure, s.index))
-                fig = lib.figures[s.figure]
-                name = fig.calls.l2 or fig.name.upper()
+            t = times[i]
+            # The first step gets two counts of room before it (it follows the count-in).
+            prev = times[i - 1] if i else time(k - 2)
+            step_lead = lead_for(t - prev, lead)
+            if i == 0 or t - prev >= AHEAD_MIN:
+                # Room to call ahead: the call ends `step_lead` before the step, so there is
+                # time to hear it and move.
+                timing = {"mode": "ahead", "call_end": round(t - step_lead, 4)}
+                slot = t - step_lead - prev - GAP
+            else:
+                # A quick is too short to call ahead: the word is said on the count, in rhythm
+                # (the figure's preview has already said what comes).
+                nxt = times[i + 1] if i + 1 < len(times) else rep_end
+                timing = {"mode": "chant", "call_start": round(t, 4)}
+                slot = nxt - t - COUNT_GAP
+            events.append(
+                {
+                    "type": "step",
+                    "rep": r,
+                    "index": s.index,
+                    "count": int(usable[pos]),
+                    "time": round(t, 4),
+                    "counts": s.counts,
+                    "figure": s.figure,
+                    "key": f"{s.figure}/{s.step_in_figure}" if s.figure else "wait",
+                    "padding": s.padding,
+                    "verified": s.verified,
+                    "leader": describe(s.step.leader),
+                    "follower": describe(s.step.follower),
+                    "text": s.step.cue.long or s.step.cue.short,
+                    "cue": {role: role_cue(s, lib, role) for role in ROLE_NAMES},
+                    **timing,
+                    "lead": round(step_lead, 4),
+                    "call_slot": round(slot, 4),
+                    "calls": {
+                        role: [
+                            f"{kind}|{text}"
+                            for kind in CALL_KINDS
+                            for text in role_texts(s, lib, role)
+                        ]
+                        for role in ROLE_NAMES
+                    },
+                }
+            )
+            # Announce each figure once per run of repetitions, inside the previous figure (or
+            # the count-in, for the first): "NEXT" always means the very next figure.
+            if s.figure and s.step_in_figure == 0 and s.rep == 0:
+                name = figure_name(lib, s.figure)
+                until = round(t - step_lead, 4)
                 events.append(
                     {
                         "type": "announce",
                         "rep": r,
                         "figure": s.figure,
+                        # Said within the previous figure (from "after"), so "NEXT" is always
+                        # the very next figure; the longest option that fits is used.
                         "L1": {
-                            "text": f"NEXT: {name}",
-                            "at": round(time(max(k - len(COUNT_IN), pos - PHRASE_LEN)), 4),
+                            **{role: l1_options(lib, s.figure, role) for role in ROLE_NAMES},
+                            "preview": has_quick(lib, s.figure),
+                            "at": round(
+                                max(time(k - len(COUNT_IN)), time(max(0, pos - PHRASE_LEN))), 4
+                            ),
+                            "after": round(window_start, 4),
+                            "until": until,
                         },
-                        "L2": {"text": name, "at": round(time(max(k - len(COUNT_IN), pos - 4)), 4)},
-                        "L3": {"text": name, "end": round(t - lead, 4)},
+                        "L2": {
+                            "text": name,
+                            "at": round(max(window_start, time(max(0, pos - 4))), 4),
+                            "until": until,
+                        },
+                        "L3": {"text": name, "end": until},
                     }
                 )
+            if s.figure and s.step_in_figure == 0:
+                window_start = t  # every figure start, repetitions included
     for a, b in grid.free:
         events.append({"type": "free", "from": a, "until": b, "category": "free"})
 
@@ -291,7 +427,7 @@ def compile_drill(
 
     events.sort(key=_when)
     return {
-        "version": 1,
+        "version": 2,
         "track": track or {},
         "drill": {
             "sequence": sequence_id,
@@ -299,6 +435,7 @@ def compile_drill(
             "counts_per_rep": length,
             "half_time": half,
             "lead": lead,
+            "rest_phrases": rest_phrases,
         },
         "grid": {
             "beats": grid.beats,
@@ -326,52 +463,43 @@ def compile_drill(
     }
 
 
-def _call_variants(s: ExpandedStep, lib: Library) -> list[str]:
-    """L1 call clip keys in order of preference: relaxed before fast, script before short cue.
-
-    The fast short cue is always last: it is the last resort for a tight slot.
-    """
-    texts: list[str] = []
-    if s.figure and not s.padding:
-        fig = lib.figures[s.figure]
-        if fig.calls.l1:
-            texts.append(fig.calls.l1[s.step_in_figure])
-    if s.step.cue.short not in texts:
-        texts.append(s.step.cue.short)
-    return [f"{kind}|{text}" for kind in CALL_KINDS for text in texts]
-
-
 MAX_SILENT = 1 / 3  # a persona that would leave more of the steps uncalled is left out
 
 
 def _check_fit(events: list[dict], voices: Voices, warnings: list[str]) -> list[str]:
-    """Personas that can call most steps at a natural pace.
+    """Personas that can call most steps, for both roles, at a natural pace.
 
     A step whose call fits no variant stays silent (its footwork is still on screen): the
     voice is never hurried past natural pace. A persona that would leave more than a third of
-    the steps silent is left out. Count-in words that do not fit are simply not said.
+    either role's steps silent is left out.
     """
     ok: list[str] = []
+    steps = [e for e in events if e["type"] == "step" and not e["padding"]]
     for pid in voices.personas:
-        steps = [e for e in events if e["type"] == "step" and not e["padding"]]
-        silent = [
-            e
-            for e in steps
-            if not any(voices.key_duration(pid, v) <= e["call_slot"] for v in e["calls"])
-        ]
-        if steps and len(silent) > MAX_SILENT * len(steps):
+        silent = {
+            role: [
+                e
+                for e in steps
+                if not any(voices.key_duration(pid, v) <= e["call_slot"] for v in e["calls"][role])
+            ]
+            for role in ROLE_NAMES
+        }
+        # Only the leader decides: the follower is guided mainly by the previews and names.
+        if steps and len(silent["leader"]) > MAX_SILENT * len(steps):
             warnings.append(
-                f"persona {pid} left out: {len(silent)} of {len(steps)} step calls do not fit "
-                f"at this tempo (try --half)"
+                f"persona {pid} left out: {len(silent['leader'])} of {len(steps)} leader step "
+                "calls do not fit at this tempo (try --half)"
             )
             continue
-        if silent:
-            e = silent[0]
-            shortest = min(voices.key_duration(pid, v) for v in e["calls"])
-            warnings.append(
-                f"{pid}: {len(silent)} of {len(steps)} steps stay silent, e.g. {e['cue']!r} at "
-                f"{e['time']:.2f} s needs {shortest:.2f} s, slot is {e['call_slot']:.2f} s"
-            )
+        for role in ROLE_NAMES:
+            if silent[role]:
+                e = silent[role][0]
+                shortest = min(voices.key_duration(pid, v) for v in e["calls"][role])
+                warnings.append(
+                    f"{pid}: {len(silent[role])} of {len(steps)} {role} steps stay silent, e.g. "
+                    f"{e['cue'][role]!r} at {e['time']:.2f} s needs {shortest:.2f} s, "
+                    f"slot is {e['call_slot']:.2f} s"
+                )
         ok.append(pid)
     return ok
 

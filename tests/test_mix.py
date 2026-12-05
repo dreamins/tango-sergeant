@@ -23,11 +23,37 @@ def test_l1_has_calls_and_nothing_overlaps(timeline):
         assert a.end <= b.start + 1e-9
 
 
-def test_calls_end_lead_before_their_count(timeline):
-    steps = {round(e["call_end"], 4) for e in timeline["events"] if e["type"] == "step"}
-    for p in mix.plan(timeline, "fast", "L1"):
-        if p.kind == "call":
-            assert round(p.end, 4) in steps
+def test_calls_follow_their_timing_mode(timeline):
+    steps = [e for e in timeline["events"] if e["type"] == "step"]
+    ends = {round(e["call_end"], 4) for e in steps if e["mode"] == "ahead"}
+    starts = {round(e["call_start"], 4) for e in steps if e["mode"] == "chant"}
+    calls = [p for p in mix.plan(timeline, "fast", "L1") if p.kind == "call"]
+    assert calls
+    for p in calls:
+        assert round(p.end, 4) in ends or round(p.start, 4) in starts
+
+
+def test_one_wording_per_step_position(timeline):
+    calls = [p for p in mix.plan(timeline, "fast", "L1") if p.kind == "call"]
+    steps = {
+        round(e["call_end"] if e["mode"] == "ahead" else e["call_start"], 4): e["key"]
+        for e in timeline["events"]
+        if e["type"] == "step"
+    }
+    said: dict[str, set[str]] = {}
+    for p in calls:
+        key = steps.get(round(p.end, 4)) or steps.get(round(p.start, 4))
+        said.setdefault(key, set()).add(p.text)
+    assert all(len(texts) == 1 for texts in said.values()), said
+
+
+def test_follower_never_hears_leader_calls(timeline):
+    leader = {p.text for p in mix.plan(timeline, "fast", "L1") if p.kind == "call"}
+    follower = {
+        p.text for p in mix.plan(timeline, "fast", "L1", role="follower") if p.kind == "call"
+    }
+    assert "Left... forward" in leader and "Left... forward" not in follower
+    assert any("back" in t.lower() for t in follower)
 
 
 def test_l2_and_l3_have_no_step_calls(timeline):
@@ -46,7 +72,14 @@ def test_lower_priority_gives_way():
         },
         "events": [
             {"type": "line", "from": 1.0, "until": 3.0},
-            {"type": "step", "calls": ["call|GO"], "call_slot": 1.0, "call_end": 1.6},
+            {
+                "type": "step",
+                "key": "f/0",
+                "mode": "ahead",
+                "calls": {"leader": ["call|GO"], "follower": ["call|GO"]},
+                "call_slot": 1.0,
+                "call_end": 1.6,
+            },
         ],
     }
     placed = mix.plan(tl, "p", "L1")
@@ -83,7 +116,16 @@ def test_render_places_voice_and_ducks(tmp_path: Path):
     tl = {
         "personas": ["p"],
         "clips": {"p": {"call|GO": {"file": "go.wav", "duration": 0.2}}},
-        "events": [{"type": "step", "calls": ["call|GO"], "call_slot": 1.0, "call_end": 1.2}],
+        "events": [
+            {
+                "type": "step",
+                "key": "f/0",
+                "mode": "ahead",
+                "calls": {"leader": ["call|GO"], "follower": ["call|GO"]},
+                "call_slot": 1.0,
+                "call_end": 1.2,
+            }
+        ],
     }
     mixed, out_sr, placed = mix.render(tl, tmp_path / "music.wav", tmp_path, "p", "L1")
     assert out_sr == sr and len(placed) == 1

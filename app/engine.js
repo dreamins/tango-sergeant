@@ -35,10 +35,13 @@ export class Engine {
     return this.buffers.get(url);
   }
 
-  /** Decode the music and every clip the plan needs; reports progress as 0..1. */
-  async load(build, timeline, persona, level, base, onProgress = () => {}) {
+  /**
+   * Decode the music and every clip the plan needs; reports progress as 0..1.
+   * `levels` is one level for all figures or an object figure id -> level.
+   */
+  async load(build, timeline, persona, levels, base, onProgress = () => {}, role = "leader") {
     this.base = base;
-    const cues = planCues(timeline, persona, level);
+    const cues = planCues(timeline, persona, levels, 0, role);
     const urls = [`${base}${build.music}`, ...new Set(cues.map((c) => `${base}voice/${c.file}`))];
     let done = 0;
     await Promise.all(
@@ -49,13 +52,17 @@ export class Engine {
     return { cues, music: await this.buffer(urls[0]) };
   }
 
-  /** Start playback; returns the song time the music starts from. */
-  async play({ cues, music }, timeline) {
+  /**
+   * Start playback at song time `from` (default: just before the first count-in), with
+   * PRE_ROLL seconds of music before it. Returns the song time the music starts from.
+   */
+  async play({ cues, music }, timeline, from = null) {
     const ctx = this.context();
     await ctx.resume();
     this.stop();
     const first = timeline.events.find((e) => e.type === "count");
-    const offset = Math.max(0, (first ? first.at : 0) - PRE_ROLL);
+    const target = from ?? (first ? first.at : 0);
+    const offset = Math.max(0, target - PRE_ROLL);
     const t0 = ctx.currentTime + 0.25; // context time at which song time `offset` plays
 
     const gain = ctx.createGain();
@@ -91,6 +98,26 @@ export class Engine {
     return offset;
   }
 
+  /** Play voice clips one after another without music (explanations). Resolves when done. */
+  async playClips(urls, gap = 0.45) {
+    const ctx = this.context();
+    await ctx.resume();
+    this.stop();
+    const buffers = await Promise.all(urls.map((u) => this.buffer(u)));
+    let t = ctx.currentTime + 0.1;
+    for (const buf of buffers) {
+      const s = ctx.createBufferSource();
+      s.buffer = buf;
+      s.connect(ctx.destination);
+      s.start(t);
+      this.sources.push(s);
+      t += buf.duration + gap;
+    }
+    const token = (this.clipToken = {});
+    await new Promise((resolve) => setTimeout(resolve, (t - ctx.currentTime) * 1000));
+    return token === this.clipToken; // false if stopped or replaced meanwhile
+  }
+
   voiceUrl(cue) {
     return `${this.base}voice/${cue.file}`;
   }
@@ -107,6 +134,7 @@ export class Engine {
     this.sources = [];
     this.music = null;
     this.playing = false;
+    this.clipToken = null;
   }
 
   /**

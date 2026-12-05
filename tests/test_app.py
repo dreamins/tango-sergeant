@@ -40,9 +40,10 @@ def run_js(timeline: dict, tmp_path: Path, level, times=()) -> dict:
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 @pytest.mark.parametrize("level", ["L1", "L2", "L3"])
-def test_js_plan_matches_python(timeline, tmp_path, level):
-    js = run_js(timeline, tmp_path, level)["cues"]
-    py = mix.plan(timeline, "fast", level)
+@pytest.mark.parametrize("role", ["leader", "follower"])
+def test_js_plan_matches_python(timeline, tmp_path, level, role):
+    js = run_js(timeline, tmp_path, f"{level}@{role}")["cues"]
+    py = mix.plan(timeline, "fast", level, role=role)
     assert [(c["kind"], c["text"], c["file"]) for c in js] == [(p.kind, p.text, p.file) for p in py]
     for c, p in zip(js, py, strict=True):
         assert c["start"] == pytest.approx(p.start, abs=1e-9)
@@ -149,3 +150,63 @@ def test_figure_export_has_what_the_app_needs():
     assert [s["leader"] for s in walk["steps"]] and walk["counts"] == 4
     assert set(walk["explain"]) == set(export.EXPLAIN_ORDER)
     assert data["sequences"]["basic"]["figures"][0] == "walk_pair"
+
+
+def _hand_timeline() -> dict:
+    """Two IN calls in a row and an announcement that only fits in its short form."""
+
+    def step(key, end):
+        calls = [f"call|{key}"]
+        return {
+            "type": "step",
+            "key": key,
+            "figure": "f",
+            "mode": "ahead",
+            "calls": {"leader": calls, "follower": calls},
+            "call_slot": 1.0,
+            "call_end": end,
+        }
+
+    def c(name, d):
+        return {"duration": d, "file": f"{name}.opus"}
+
+    return {
+        "personas": ["fast"],
+        "clips": {
+            "fast": {
+                "call|IN": c("in", 0.5),
+                "call|OUT": c("out", 0.5),
+                "announce|NEXT: LONG ONE": c("long", 1.5),
+                "announce|LONG ONE": c("short", 0.7),
+            }
+        },
+        "events": [
+            step("IN", 1.0),
+            step("IN", 2.0),  # repeats IN: gives way to the announcement
+            {
+                "type": "announce",
+                "figure": "f",
+                "L1": {
+                    "leader": ["NEXT: LONG ONE", "LONG ONE"],
+                    "follower": ["NEXT: LONG ONE", "LONG ONE"],
+                    "at": 1.05,
+                    "until": 2.4,
+                },
+            },
+            step("OUT", 3.0),  # a new call: keeps its place (2.5..3.0)
+        ],
+    }
+
+
+def test_repeats_give_way_and_announcements_fall_back(tmp_path):
+    tl = _hand_timeline()
+    py = mix.plan(tl, "fast", "L1")
+    assert [(p.text, round(p.start, 3)) for p in py] == [
+        ("IN", 0.5),
+        ("LONG ONE", 1.05),  # the long form (1.5 s) cannot fit between 1.05 and 2.4
+        ("OUT", 2.5),
+    ]
+    js = run_js(tl, tmp_path, "L1")["cues"]
+    assert [(c["text"], round(c["start"], 3)) for c in js] == [
+        (p.text, round(p.start, 3)) for p in py
+    ]
