@@ -182,6 +182,19 @@ def test_free_spans_widen_to_phrases_and_merge():
     assert free_spans([], phrases, end=64.0) == []
 
 
+def test_free_spans_one_phrase_apart_are_merged():
+    phrases = np.arange(0.0, 64.0, 4.0)
+    # Two passages with a single drillable phrase (24-28) between them.
+    passages = [(17.0, 23.0), (29.0, 31.0)]
+    assert free_spans(passages, phrases, 64.0) == [(16.0, 24.0), (28.0, 32.0)]
+    assert free_spans(passages, phrases, 64.0, min_gap=8.0) == [(16.0, 32.0)]
+    # Two phrases apart is enough room to drill: kept separate.
+    assert free_spans([(17.0, 23.0), (33.0, 35.0)], phrases, 64.0, min_gap=8.0) == [
+        (16.0, 24.0),
+        (32.0, 36.0),
+    ]
+
+
 def test_in_spans():
     mask = in_spans(np.array([1.0, 2.0, 3.0, 4.0]), [(2.0, 4.0)])
     assert mask.tolist() == [False, True, True, False]

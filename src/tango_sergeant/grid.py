@@ -27,6 +27,7 @@ Mode = Literal["auto", "keep", "half", "double"]
 MAX_STEADINESS = 0.08  # coefficient of variation of count intervals
 MIN_BAR_AGREEMENT = 0.7  # fraction of downbeats in the majority bar phase
 MAX_FREE = 0.3  # largest fraction of a track that may be free spans
+MIN_DRILL_PHRASES = 2  # free spans closer than this many phrases are merged
 
 
 @dataclass(frozen=True)
@@ -373,7 +374,10 @@ def build_grid(
         counts, downbeats, passages, music_start(env_times, env), shift, phrase_at
     )
     sections = section_starts(phrases, env_times, env)
-    free = free_spans(passages, phrases, float(counts[-1]))
+    count_period = float(np.median(np.diff(counts)))
+    free = free_spans(
+        passages, phrases, float(counts[-1]), min_gap=MIN_DRILL_PHRASES * PHRASE_LEN * count_period
+    )
 
     def rounded(a) -> list[float]:
         return [round(float(t), 4) for t in a]
@@ -466,12 +470,17 @@ def phase_changes(counts: np.ndarray, downbeats: np.ndarray, window: int = 8) ->
 
 
 def free_spans(
-    passages: list[tuple[float, float]], phrases: np.ndarray, end: float
+    passages: list[tuple[float, float]],
+    phrases: np.ndarray,
+    end: float,
+    min_gap: float = 0.0,
 ) -> list[tuple[float, float]]:
     """Widen passages that leave the steady count to whole phrases, and merge them.
 
     A span starts at the phrase start at or before the passage and ends at the
-    first phrase start after it (where drilling resumes), or at ``end``.
+    first phrase start after it (where drilling resumes), or at ``end``. Spans
+    closer than ``min_gap`` seconds are merged: drilling a stretch too short
+    for a sequence is pointless, and such stretches are rarely steady anyway.
     """
     spans: list[tuple[float, float]] = []
     for a, b in sorted(passages):
@@ -481,7 +490,7 @@ def free_spans(
             float(before[-1]) if len(before) else float(min(a, phrases[0] if len(phrases) else a))
         )
         stop = float(after[0]) if len(after) else float(end)
-        if spans and start <= spans[-1][1]:
+        if spans and start - spans[-1][1] < max(min_gap, 1e-9):
             spans[-1] = (spans[-1][0], max(spans[-1][1], stop))
         else:
             spans.append((start, stop))
