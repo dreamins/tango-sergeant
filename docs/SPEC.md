@@ -1,0 +1,493 @@
+# Tango Sergeant — build spec (revision 2)
+
+This is the full task for the implementing agent. It replaces the original spec.
+Sections marked **[changed]** differ from the original; the reason is given each time.
+
+## 0. Ground rules for the implementer
+
+1. **Production quality.** Typed, linted, tested Python package with a lockfile and CI. No notebooks, no
+   one-off scripts outside `scripts/`.
+2. **Nothing personal in the repo.** No person's name (owner, instructor, studio), no machine name, no
+   absolute or home-directory paths, no email addresses, in code, docs, tests, examples, commit messages
+   or commit metadata. Commits use the GitHub noreply address. A privacy check (section 13) enforces this
+   locally and in CI.
+3. **The owner's real sequences and figure inventory (sections 6 and 7) ARE committed.** They are the
+   product's content and contain no names. Do not replace them with invented examples.
+4. **Never committed:** downloaded audio, rendered voice clips, voice-cloning reference clips, the privacy
+   denylist, per-user progress. These live in `out/` and `local/`, both gitignored.
+5. **GitHub:** private repository first. Ask the owner before the first push and before making it public.
+   Before going public, run the privacy check over the whole history.
+6. **Footwork honesty.** All footwork, teaching text and call scripts start `verified: false` and are
+   badged "unverified" everywhere they appear (text, floor view, 3D). Never present guessed footwork as certain.
+7. **Local and free.** No metered APIs. Models are downloaded at first run, never committed.
+
+## 1. Goal
+
+A phone app (Android, Chrome, installed as a PWA) that drills the owner's Argentine tango sequences to
+real tango recordings. For a chosen YouTube track the system:
+
+1. downloads the audio and finds counts, 8-count phrases and sections;
+2. fits a sequence onto the counts;
+3. calls each step in a drill-sergeant voice, timed so each call **ends just before** its count;
+4. shows what to do: a **3D animated couple** dancing the figure in time with the music, a feet view,
+   and a real teaching video for the figure.
+
+Constraints: personal use; downloaded audio stays on the owner's machine or a private deployment.
+Screen stays awake (Wake Lock API). **[changed]** Android only; iOS is out of scope.
+
+## 2. Counting **[changed]**
+
+The original said both "the walking pulse is the beat" and "S = 2 beats", which makes a slow step two
+seconds long. The owner's notes ("12 34 56 78", QQS = 4 counts) fix the meaning:
+
+- **Count** = one quick step, about 100–140 per minute. This is the grid unit everywhere.
+- **Q = 1 count. S = 2 counts** = one walking pulse (50–70 per minute).
+- **Phrase = 8 counts.** Musical phrases in tango usually span 16 counts; sequences prefer to start on a
+  16-count boundary when one is detected and otherwise on any 8-count phrase start.
+
+## 3. Repository layout
+
+```
+pyproject.toml, uv.lock, README.md, LICENSE, .github/workflows/ci.yml
+src/tango_sergeant/
+  cli.py        # `tango` entry point
+  fetch.py      # yt-dlp search/download + metadata
+  grid.py       # pure-numpy count grid, phrases, sections
+  beats.py      # tracker + per-track overrides → beats.json
+  audio.py      # loading, envelopes, check render
+  choreo/       # schema, loader, validation, start/end rules
+  compile.py    # drill + grid → timeline.json
+  voice/        # TTS backends, prosody chain, clip cache
+  anim/         # Blender-side motion solver and export (section 9)
+  serve.py      # static server for app + out
+choreo/
+  figures.yaml  # 24 figures: footwork both roles, explain text, call scripts, reference clips
+  drills.yaml   # the owner's sequences (section 6)
+  personas.yaml # voices, prosody, line banks
+  tracks.yaml   # approved tracks: video id, title, measured tempo
+app/            # static PWA (no framework required; three.js is the one runtime dependency)
+tests/, scripts/check_private.py, .githooks/pre-commit
+docs/SPEC.md
+out/            # gitignored: per-track audio and grids, voice clips, baked animation
+local/          # gitignored: denylist, voice reference clips, exported progress
+```
+
+Python is pinned to 3.12 (the TTS dependency does not support 3.14). The development machine is Windows
+with no dedicated GPU: everything must run on CPU. Tools assumed on PATH: `uv`, `ffmpeg`, `yt-dlp`, `git`,
+and Blender (for section 9).
+
+CLI:
+
+```
+tango search "<query>"                 # list candidates, download nothing
+tango fetch <video_id>                 # audio → out/<id>/
+tango beats <id> [--mode auto|keep|half|double] [--shift N]
+tango check <id>                       # music + clicks, for verification by ear
+tango build --track <id> --drill seq2 --role leader --reps 4
+tango voice render [--persona X]       # render/cached clips for everything the drills need
+tango anim bake [--figure X | --drill Y]   # Blender headless → glTF
+tango anim preview <figure>            # Blender render → mp4 for review
+tango footwork-sheet                   # printable checklist of every unverified item
+tango serve                            # app + out over HTTPS on the tailnet
+```
+
+## 4. Audio and count grid
+
+- `tango search` lists `ytsearch5` candidates (id, duration, title, channel, embeddable). The owner
+  approves each track; `tango fetch` takes an explicit video id only.
+- Tracker: **beat_this** (`beat-this` on PyPI, PyTorch, CPU). **[changed]** No madmom fallback: its PyPI
+  release does not support current Python and it needs compiling on Windows. The fallback for a wrong
+  grid is manual correction, below.
+- Octave normalisation: bring the tracker output into 90–180 counts/min by doubling (insert midpoints)
+  or halving (keep the half containing the downbeats). `--mode` overrides; `keep` uses the tracker as is.
+- First phrase: first downbeat at or after the music starts (energy envelope). `--shift N` moves it by
+  N counts. Sections: phrase starts where per-phrase energy changes sharply; improve with a spectral
+  novelty curve if the simple measure proves unreliable.
+- Overrides are saved per track; raw tracker output is cached so corrections are instant.
+- `beats.json`: `{tempo, beats:[t…], downbeats:[t…], phrases:[t…], sections:[t…]}` where `beats` holds
+  one time per count and `tempo` is counts per minute.
+- `tango check <id>` writes the music with a low click on every count and a high click on every phrase
+  start (replace the high click with a spoken "one" once the voice stage exists).
+- Encoded music for the app must have no timing offset against `beats.json`. Use Opus (or measure and
+  correct encoder delay); a test decodes the encoded file and cross-correlates it with the source (≤ 5 ms).
+
+## 5. Choreography model
+
+A step:
+
+```yaml
+- count: Q                      # Q = 1 count, S = 2 counts
+  leader:   {foot: LF, action: side, dir: L, weight: transfer}
+  follower: {foot: RF, action: side, dir: R, weight: transfer}
+  # actions: fwd, back, side, close, cross, pivot, hold, brush, change
+  cue: {short: "SIDE!", long: "Side left, take her with you"}
+  figure: salida
+```
+
+For the feet view and the 3D couple each step also needs geometry. Add, per role:
+
+```yaml
+  place: {x: -0.35, y: 0.0}     # where the moving foot lands, metres, in the mover's own body frame
+  turn: 0                       # degrees the mover's hips have rotated by the end of the step
+  pivot: {foot: LF, degrees: 180}   # optional: pivot on the standing foot before stepping
+  partner_side: inside | outside-right | outside-left
+```
+
+Sensible defaults per action (stride length, side-step width, cross offset) come from a small table so
+most steps need no explicit numbers. A validator checks that every figure is physically consistent:
+the foot that moves is free, weight alternates unless `weight: none`, the two roles end the figure in a
+valid relative position, and the declared exit foot matches.
+
+A sequence is a list of figures/steps. Each sequence starts on a phrase boundary; if it ends mid-phrase,
+pad with `hold`/`change` steps (cue "WAIT… WAIT…") until the next phrase.
+
+`figures.yaml` holds, for each of the 24 figures in section 7: footwork for both roles, the geometry
+above, an `explain` block, call scripts per level, and reference clips.
+**Footwork accuracy matters more than anything else.** The owner's teacher uses a studio syllabus
+(QQS counts, "TA basic", "TA close", "resolution") which may differ from standard YouTube Argentine tango.
+For every figure: propose standard footwork, mark it `verified: false`, and include it in
+`tango footwork-sheet` for the owner to confirm with the teacher.
+
+## 6. The owner's sequences (commit these as `choreo/drills.yaml`)
+
+Abbreviations: LF/RF = left/right foot, o/p = outside partner, TA = tango (studio) close/basic, w/c = with
+check, FLOD = facing line of dance, QQ diag = two quicks on the diagonal.
+
+```yaml
+warmup:
+  - "2 walks, side step, in place, in place"   # repeat both directions
+  - "Weight changes, start FLOD"
+
+seq1_basics:            # counts written: S S S S S S | QQS
+  - walks: [in, in, out, out, in, in]           # 6 × S
+  - resolution                                  # QQS (TA basic)
+  - "Bk, side, fwd cross (salida) → resolution"
+  - "Bk, side, side, fwd ochos ×4 (4.5) → resolution (QQS)"
+
+seq1b_floorcraft:       # LF lead: (1) baldosa box (2) repeating resolutions (3) walks
+  - baldosa
+  - resolution ×2
+  - walks
+
+seq2_cadencias:         # 12 34 56 78 | 12 34 56 78
+  - "2 walks (S S) → 2 cadencias (QQS S? → written QQ S S, QQ S S)"   # VERIFY counts
+  - "2 walks (S S) → 2 hesitations (QQS, QQS) → 1 resolution (QQS)"
+
+seq3_salida_ochos:
+  - "Side o/p (R), fwd close (salida) → fwd ochos → resolution"
+  - "Rotate frame (L), lower knees → side brush ×4"
+  - "Side, rotate frame (R) → travelling bk ochos ×4 → c/w RF → cruzada"
+
+seq4_corner:
+  - "Travelling bk ochos (corner)"
+  - "Cadencia L turn"
+  - "Cruzada → fwd ochos"
+  - "Cadencia R turn"
+
+seq5_molinete:
+  - "Bk ochos → exit: RF goes to cross"
+  - "Fwd ochos → molinete (R) → fwd ochos → TA close"
+  - "…or: molinete (L) → TA close"
+
+rules:   # teacher's start/end rules; enforce in the choreography validator
+  fwd_ochos: "start going to the cross; end with TA close (LF free, left side)"
+  bk_ochos:  "start QQ on the diagonal (LF); end with check, RF outside partner, to cross"
+```
+
+Where a line is ambiguous, keep the owner's wording in the cue's `long` text and flag the step
+`verified: false`. The strings above are the source notes; the implementer expands each into explicit
+steps in the model of section 5, keeping the original line as a comment.
+
+## 7. Familiarity levels (per figure and per direction)
+
+The app must not assume the owner remembers a figure. Each figure has its own level; cues, screen and
+timing change with it.
+
+| Level | Meaning | What the app does |
+|---|---|---|
+| **L0 "What is that?"** | No memory of the figure | Learn mode only, never thrown into a drill. Voice explains the figure in plain words (what it is, what she does, what I do, how I lead it, the common mistake). 3D couple and reference video at full speed, then half speed looped. Feet view steps one foot at a time, each step labelled ("her LF forward around you", "you pivot on RF"). Ends with 3 slow guided reps without music, then 3 with music at half speed. |
+| **L0 → drill** | Just learned it | Isolated loop of that figure only, with music: figure ×8, resolution, repeat. Every step called. Not inside sequences until promoted to L1. |
+| **L1 "Know it, forget details"** | Unsure of direction, starting foot or exit | Inside sequences. Announced one phrase ahead ("NEXT: MOLINETE **RIGHT**"), then every step called in rhythm. Direction arrow and starting foot stay on screen for the whole figure. |
+| **L2 "Know it"** | Intermediate | Name only, 4 counts ahead: "MOLINETE!" Nothing after. |
+| **L3 "Own it"** | Automatic | Name 1 count ahead, or nothing in Test mode. |
+
+**[changed] L1 call vocabulary.** A quick lasts about 0.5 s, so a call that ends 0.1–0.2 s before the
+count has room for one syllable. Full "foot + action + count" calls are used only on slows. On quicks the
+L1 call is one short word ("back", "side", "cross", "quick") and the foot is shown on screen. The compiler
+picks the longest call variant that fits each gap and fails the build if none fits.
+
+Figure inventory (each gets `explain`, footwork for both roles, geometry, an L1 call script, an L2 name
+call and a reference clip):
+
+1. Walk inside (in) · 2. Walk outside partner (out) · 3. Weight change in place · 4. Side step
+5. Baldosa box · 6. Resolution / TA basic (QQS) · 7. TA close (incl. "LF free, left side" ending)
+8. Salida (bk–side–fwd) · 9. Side o/p R + fwd close · 10. Cruzada / cross
+11. Forward ochos (incl. "start going to the cross" entry) · 12. Back ochos (incl. "QQ diagonal LF" entry)
+13. Travelling back ochos (incl. the corner version) · 14. Exit: RF goes to cross · 15. Check, RF outside partner (to cross)
+16. Cadencia in place · 17. Cadencia L turn · 18. Cadencia R turn · 19. Hesitation
+20. Molinete R · 21. Molinete L · 22. Rotate frame L (lower knees) · 23. Rotate frame R · 24. Side brush
+
+Example L1 scripts: rotate frame L = "Turn your chest LEFT… lower… knees… hold"; cadencia L turn =
+"Rock LEFT… back… turn… one, two, three"; resolution = "Forward… side… close: quick, quick, slow".
+Write one for every figure; all `verified: false`.
+
+- The quiz, the levels, the isolated L0 loop, the WHAT? button and the Glossary work for all 24.
+- Levels are stored per figure and per direction (molinete R and L are separate, as are cadencia L/R).
+- First run: a quick quiz (show the name, then "Remember it? No / Sort of / Yes / Asleep") sets levels.
+- Promotion: 3 Clean runs at that level → +1. Demotion: 1 Lost → −1.
+- **WHAT? button** (huge, bottom of the screen; also a headset double-press via the Media Session
+  `nexttrack` action): lets the current phrase finish, pauses, drops that figure to L1 (L0 on a second
+  press), replays its explanation, 3D demo and clip, then restarts the sequence from that figure.
+  Verify early that Chrome on Android delivers headset presses to a page whose sound comes from Web
+  Audio; if not, keep a silent looping `<audio>` element alive to own the media session.
+- A drill mixes levels: more voice for weak figures, less for strong ones, within the same run.
+- `explain` block per figure: `what`, `leader_does`, `follower_does`, `how_to_lead`, `common_mistakes`,
+  `how_to_remember_direction`. Teaching texts are `verified: false` like the footwork.
+- Progress lives in the browser (localStorage or IndexedDB) with JSON export/import.
+
+## 8. Voice
+
+### Personas
+
+A persona = voice + script style + prosody (rate, pitch, compression, pauses), with its own line bank for
+every cue type (count-in, step call, announce, L0/L1 explanations, praise, correction, between-rep
+lines). Chosen per session or rotated per sequence. At least 30 lines each for corrections, praise and
+between-rep lines.
+
+- **Sergei — Eastern European drill master (male).** Hard, direct, short sentences, no praise unless
+  earned, dry contempt. "Again." "No. Weight on left. Again." "You walk like you carry groceries.
+  Collect." "Good. Do not smile, it was not that good."
+- **Ilona — Eastern European ballet mistress (female).** Cold, precise, about posture and lines. "Axis.
+  Where is your axis?" "Feet together. Together means *together*." "Better. Now with music, not against it."
+- **Marco — Argentine milonguero (male).** Warm, raspy, about feeling and musicality, a little Spanish.
+  "Tranquilo. Walk to the music, not to the count." "Abrazo first, feet later."
+- **Ana — soft coach (female).** Calm, encouraging, explains well. Default for L0 explanations.
+- **Sarge — US drill sergeant (male).** Loud, comedic aggression. "MOVE YOUR FEET, PRIVATE!"
+
+Rule: whatever the persona, **step calls stay 1–2 words and identical in meaning**. Personality goes
+into announcements, corrections and between-rep lines.
+
+Cue types:
+- **Count-in** on the 4 counts leading into the phrase: "FIVE, SIX, SEVEN, EIGHT".
+- **Step call**, placed so the clip ends 0.1–0.2 s before its count (lead time tunable per persona).
+- **Figure announce**: "NEXT: BACK OCHOS. FOUR OF THEM." Timing per level (section 7).
+- **Between-rep lines**, random without repeats in a session, all technique-relevant (about 40):
+  "AGAIN. SLOWER IN YOUR HEAD, ON THE BEAT IN YOUR FEET.", "ARE YOU WALKING OR SHOPPING? COLLECT YOUR
+  FEET!", "AXIS! STOP LEANING ON HER!".
+
+Line banks are written by the implementing agent itself (no API), reviewed by the owner, and committed
+in `choreo/personas.yaml`.
+
+### TTS (local, CPU)
+
+- Base voices: **Kokoro-82M** via `kokoro-onnx`. Fallback: Piper. (**[changed]** the original fallback,
+  macOS `say`, does not exist on the development machine.)
+- Accented personas: local voice cloning from a 10–20 s reference clip per persona, supplied by the owner
+  and kept in `local/`. Evaluate **XTTS-v2** (non-commercial model licence: acceptable for personal use;
+  weights are downloaded, never redistributed) and **Chatterbox** (reported MIT, with emotion control;
+  confirm licence and project status before depending on it). F5-TTS only if its weight licence is
+  confirmed. If cloning sounds bad, fall back to Kokoro plus script style.
+- Prosody per cue type, parameters in `personas.yaml`: step calls shouted (fast, heavy compression,
+  slight overdrive, +3 dB); explanations conversational; corrections persona-specific.
+- **Trim leading and trailing silence from every clip** and store its exact duration. Call timing is
+  computed from the trimmed length.
+- Cache by hash(text + voice + prosody). Output: `out/voice/<persona>/<hash>.opus` plus `clips.json`
+  mapping clip id → file and duration.
+
+## 9. 3D animated couple **[new]**
+
+The owner wants to see how the figure is done, at rendered-character quality, not dots or stick figures.
+
+### Approach
+
+Two rigged human characters are animated **procedurally from the same step data that drives the voice**
+(section 5), authored and baked in Blender, exported as glTF, and played in the app with three.js, driven
+by the audio clock. One source of truth means the picture, the call and the count can never disagree,
+and correcting a figure's footwork after the teacher's review automatically corrects the animation.
+
+Rejected alternatives: hand-keyframed animation (needs an animator for 24 figures × 2 roles and goes
+stale when footwork is corrected); pre-rendered video only (fixed tempo and camera, cannot follow the
+track's beat grid exactly); motion capture from the YouTube clips (two dancers in close embrace occlude
+each other; results are noisy, and the clips show standard footwork, not the studio's).
+
+### Characters and look
+
+- Characters built with **MPFB2 (MakeHuman for Blender)**, whose output is CC0 and so can live in a
+  public repo. Do not commit Mixamo or other assets that forbid redistribution. Verify the licence of
+  every asset, including clothes and shoes, and record it in `app/assets/LICENSES.md`.
+- Leader and follower clearly distinguishable by colour and silhouette; dance shoes modelled properly
+  (follower's heel), since feet are the point. Plain practice clothes.
+- Scene: wooden studio floor, soft image-based lighting, soft shadows, ACES tone mapping, anti-aliasing.
+  Line of dance marked subtly on the floor.
+- Budget for a mid-range Android phone at 60 fps (30 acceptable): about 50k triangles per character,
+  2K textures, meshopt or Draco geometry compression, KTX2 textures.
+
+### Motion solver (`src/tango_sergeant/anim/`, runs inside Blender headless)
+
+Input: an expanded figure or drill (steps with counts, feet, places, pivots, partner side).
+Output: baked animation for both characters, one unit of animation time per count.
+
+- **Feet:** the moving foot leaves, passes the standing ankle (collect), and lands exactly on its count.
+  Contact style follows the action (forward, back, side, cross, close, brush). Pivots rotate about the
+  ball of the standing foot. Feet never slide while weighted.
+- **Weight and hips:** the pelvis travels from over the old standing foot to over the new one, arriving
+  on the count; knees stay slightly flexed; height dips and recovers per action (lowered for "lower knees").
+- **Torso:** chests face each other; on pivots and ochos the chest leads and the hips follow
+  (dissociation), with the amount as a per-figure parameter.
+- **Embrace:** arms are IK-constrained to contact points on the partner (leader's right hand on her back,
+  her left arm on his shoulder, joined hands on the open side) so the frame holds as bodies move. Heads
+  look over the partner's shoulder.
+- **Timing curves:** eased, not linear. A slow spends its two counts travelling and settling; a quick is
+  direct.
+- **Continuity:** drills are baked whole, so transitions between figures are solved, not blended. Each
+  figure is also baked alone, looping, for Glossary and L0.
+- Deterministic: same YAML in, same animation out. Unit tests run the solver's maths without Blender
+  (foot placement, no sliding, weight alternation, arrival on the count); Blender is needed only to bake.
+
+Export: `out/anim/<drill-or-figure>.glb` plus a small JSON listing each step's animation time, figure and
+verified flag.
+
+### Playback in the app
+
+- three.js; animation time is set every frame from the audio clock: `time = count index + fraction
+  through the current count`, using `beats.json`. The animation therefore follows real tempo changes in
+  the recording. Visual time is delayed by the audio output latency so the eye and ear agree (matters
+  with Bluetooth headphones).
+- Camera presets, one tap to switch:
+  - **Behind me**: from behind the chosen role, so my left is the character's left. Default.
+  - **Couple**: three-quarter view of both dancers.
+  - **Feet**: low close-up of the feet.
+  - **Floor**: straight down, with footprints left on the floor for the current phrase. Weighted foot
+    filled, free foot outlined, leader and follower in their colours. This replaces the original 2D SVG
+    floor map; keep the same information in it.
+- Role toggle: leader / follower / both. The non-selected partner becomes semi-transparent.
+- Speed: half time in Learn mode; step-by-step scrubbing by tap.
+- Unverified figures show the badge on the 3D view too.
+
+### Quality gate
+
+Procedural motion will get feet, weight and frame right before it looks natural. Budget a polish loop:
+`tango anim preview <figure>` renders a short mp4 from Blender (higher quality than the phone view); the
+owner reviews each figure, and solver parameters are tuned until it reads as dancing. If phone
+performance is inadequate, fall back to Blender-rendered video per figure at a set of tempos. A later,
+optional spike may try pose estimation on reference clips to refine upper-body style; do not depend on it.
+
+## 10. Runtime audio **[changed]**
+
+The original pre-mixed the voice into `audio.mp3` with ffmpeg. That cannot support per-figure levels, the
+WHAT? button, persona rotation or mid-session promotion, all of which change what the voice says.
+
+- The app loads clean music, the clip bank and `timeline.json`, and schedules everything with the
+  **Web Audio API**: music as one decoded buffer, each cue as a buffer source started at an exact
+  context time, music ducked about 8 dB under each cue with gain automation (attack 20 ms, release 250 ms).
+- The audio context clock is the single clock for audio, text, beat dots and 3D.
+- `timeline.json` holds, per step: count index, time, figure, role footwork, on-screen text, and the cue
+  variants for every level (clip id and required end time). The app picks the variant for the figure's
+  current level. Announcements and between-rep lines are separate timeline events with a slot (latest
+  end time, maximum duration).
+- Half speed: place steps on every other count (music unchanged). Optional later: a pitch-preserving
+  0.75× render with a scaled grid.
+- Optional `tango export-mix` keeps the original ffmpeg sidechain mix for a fixed level set, for
+  listening without the app.
+
+## 11. App
+
+Single page, dark, huge type, readable from 2 m with the phone on a chair. Installed PWA, offline-capable
+for built tracks (service worker caches app, track files, clips and animation).
+
+- **Top:** current command in giant letters, a count indicator (8 dots pulsing on the real counts), next
+  step in smaller text.
+- **Middle:** the 3D couple (section 9) with the camera presets.
+- **Bottom:** reference video: YouTube iframe (IFrame API) cued to the figure's `start`/`end`, looping,
+  muted, half speed in Learn mode; thumbnail-sized during Drill. Skip clips whose owners disable embedding.
+- **WHAT?** button across the bottom.
+- **Settings:** persona, role, level overrides per figure, speed, audio latency calibration.
+- **Modes:**
+  0. *Glossary*: every figure as a card (3D loop, clip, explain text, level). "Drill this one" builds a
+     mini-drill: that figure ×8 on a slow track.
+  1. *Learn*: no music. Tap to step through; 3D and reference clip per step.
+  2. *Drill*: music, voice and visuals.
+  3. *Ghost*: music only, step name flashes on the count, no voice.
+  4. *Test*: music only, nothing on screen until the end; then self-rate.
+- **Feedback:** after each sequence: Clean / Sloppy / Lost, stored per sequence and track tempo. A
+  sequence moves up to a faster track after 3 consecutive Clean runs and down after 2 Lost.
+- **Phase 2:** record with the front camera (MediaRecorder) during a drill; play back beside the 3D
+  couple on the same timeline, scrubbable by step. Optional later: MediaPipe Pose foot timing against
+  the grid (ms early/late per step).
+
+Serving: `tango serve` runs a static server and the owner exposes it with `tailscale serve`, which
+provides a real HTTPS certificate with nothing to install on the phone (**[changed]** from mkcert).
+Alternative: a private Cloudflare Pages project behind Cloudflare Access.
+
+## 12. Tracks and reference clips
+
+Tracks (resolve by search; the owner approves each; measure tempo and sort slow to fast):
+- Carlos Di Sarli — "Bahía Blanca"; "A la gran muñeca"; "Organito de la tarde"
+- Francisco Canaro — "Poema"
+- Juan D'Arienzo — "El flete"; "Paciencia"; "La Cumparsita"
+- No Pugliese for now (too much rubato to drill to).
+
+Reference clips (resolve to video ids with `ytsearch5`, show candidates, the owner picks):
+- Back ochos: "How to do Backward Ochos in Argentine Tango" — Miriam & Leonardo
+- Front ochos: "How to Do the Forward Ocho" — Pablo & Anne (Tango Space); "How to Do the Front Ocho |
+  Argentine Tango" — Howcast (Diego Blanco & Ana Padrón)
+- Front + back, in place/travelling/circular: "Argentine Tango Vocabulary: Forward and back ochos" — Helen Wang
+- Molinete: "Tango with Lori & Patrick #7 – Molinete, leader's technique"; "Basic Argentine Tango" —
+  James & Joanna (molinete at 2:13)
+- Basic 8 / baldosa: "Argentine Tango 8 Step Basic with Instructions" — Rusty Cline & Joanne Canalli
+- Baldosa: "Tango 101S – La Baldosa" — Los Angeles Tango Academy
+- Cruzada: "Cruzada from walk in Argentine Tango" — Game of Tango; "Perfecting your tango cross" — Tango Space
+- Salida cruzada: Marcelo Solis (escuelatangoba) "How to dance Argentine Tango: salida cruzada"
+
+Per figure store `{video_id, start, end, role_focus}`; the owner tunes start/end in an in-app editor
+(set in/out buttons) that exports YAML to paste back into `figures.yaml`.
+
+## 13. Quality bar
+
+- `ruff` (lint and format) and `pytest` clean; CI on GitHub Actions runs both plus the privacy check.
+  CI must not need PyTorch, Blender or network audio: heavy dependencies are optional extras, imported lazily.
+- Tests that must exist:
+  - grid: octave normalisation, phrase anchoring and shift, sections, on synthetic click tracks;
+  - choreography: every drill in section 6 expands and validates; start/end rules enforced; padding to
+    the phrase boundary;
+  - compile: every cue ends before its count by the configured lead; a too-long clip fails the build;
+  - voice: cache keys stable; trimmed durations correct (TTS backend stubbed);
+  - animation maths: feet land on their counts, no sliding, weight alternates.
+- Privacy check (`scripts/check_private.py`, also the pre-commit hook): fails on home-directory paths,
+  email addresses other than noreply/example, and any term in `local/denylist.txt`. The owner adds the
+  instructor's and studio's names to that file.
+- README covers install, the commands, the data layout and the personal-use note for downloaded audio.
+
+## 14. Build order and acceptance
+
+1. **Grid.** fetch, beats, check, corrections. *Accept:* `tango check` clicks land on the count and phrase
+   starts sound right for the three Di Sarli tracks, confirmed by ear.
+2. **Thin drill.** Figures for seq1 and seq2 (walks, resolution, salida, cadencia, hesitation), compile,
+   one Kokoro voice, app with giant text, count dots and Web Audio cues on the phone. *Accept:* every step
+   call ends before its count; text changes on the count (±50 ms against `beats.json`); screen stays awake.
+3. **3D couple** for those figures: characters, solver, bake, playback with all four cameras, preview
+   renders. *Accept:* feet land on the count (±50 ms); no foot sliding; the owner approves the look of
+   each figure from the preview renders; 30 fps or better on the phone.
+4. **Levels:** quiz, per-level cues, WHAT?, Learn, Glossary, footwork sheet.
+5. **Remaining figures and sequences;** reference clips and the in/out editor. *Accept:* every sequence
+   in section 6 builds without errors; unverified items are badged.
+6. **Personas:** cloning evaluation, prosody, line banks.
+7. **Ghost and Test modes, track progression,** then camera playback (phase 2).
+
+## 15. Open items to verify, not assume
+
+- Counts of the cadencia line in seq2 (marked VERIFY in the notes).
+- All footwork, geometry, teaching texts and mnemonics (teacher review via the footwork sheet).
+- Headset double-press reaching the page on Android Chrome.
+- Chatterbox and F5-TTS licences and status; cloned-voice quality on CPU.
+- MPFB2 asset licences for every mesh, clothing item and texture used.
+- Phone frame rate with two characters and shadows.
+
+## 16. State of the working folder
+
+An earlier session wrote a first-pass scaffold for stage 1 (`pyproject.toml`, `src/tango_sergeant/`
+grid/beats/fetch/audio/cli, `tests/test_grid.py`, the privacy script, hook and CI file). Its 15 unit
+tests (grid maths and check render, on synthetic data) pass and lint is clean. **Not yet exercised:**
+the beat tracker (the analysis extra is not installed), any real download, the CLI end to end, the
+privacy script and the hook. No git repository exists yet, and the README describes a data layout that
+predates this revision (it treats sequences as private). Treat it as a draft to review, fix or replace.
