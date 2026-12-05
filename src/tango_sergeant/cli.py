@@ -410,6 +410,7 @@ voice_app = typer.Typer(no_args_is_help=True, help="Render voice clips (choreo/p
 app.add_typer(voice_app, name="voice")
 
 COUNT_IN = ["FIVE", "SIX", "SEVEN", "EIGHT"]
+REST_SLOT = 1.9  # seconds a between-rep line can last at 125 counts/min
 SAMPLE = [
     ("count", "FIVE"),
     ("count", "SIX"),
@@ -504,6 +505,19 @@ def voice_render(
             fresh += new
         store.save()
         typer.echo(f"{p.id}: {len(texts)} clips ({fresh} rendered, {len(texts) - fresh} cached)")
+        # The rest slot between repetitions is 4 counts minus the gap: ~1.9 s at 125 counts/min.
+        long = [
+            (clip.duration, text)
+            for text in p.lines.get("between_reps", [])
+            for clip in [store.get(text, p, "line")[0]]
+            if clip.duration > REST_SLOT
+        ]
+        if long:
+            typer.secho(
+                f"  ! {len(long)} between-rep lines exceed {REST_SLOT} s and will only play "
+                "on slower tracks: " + "; ".join(f"{t!r} {d:.1f} s" for d, t in sorted(long)[-5:]),
+                fg=typer.colors.YELLOW,
+            )
 
 
 @voice_app.command("sample")

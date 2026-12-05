@@ -8,7 +8,7 @@ familiarity level per file.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +30,7 @@ class Placed:
     kind: str
     text: str
     file: str
+    latest: float | None = None  # lines may slide later, up to this start time
 
     @property
     def end(self) -> float:
@@ -87,10 +88,13 @@ def plan(timeline: dict, persona: str, level: str, seed: int = 0) -> list[Placed
                 )
         elif t in ("line", "free"):
             room = e["until"] - e["from"] if t == "line" else 4.0
+            bank = timeline.get("lines", {}).get(persona, {}).get(e.get("category", ""))
+            if bank is None:  # older timelines: any line clip
+                bank = [k.split("|", 1)[1] for k in clips if k.startswith("line|")]
             options = [
-                (text.split("|", 1)[1], c)
-                for text, c in clips.items()
-                if text.startswith("line|") and c["duration"] <= room
+                (text, clips[f"line|{text}"])
+                for text in bank
+                if f"line|{text}" in clips and clips[f"line|{text}"]["duration"] <= room
             ]
             fresh = [o for o in options if o[0] not in lines_used] or options
             if fresh:
@@ -98,13 +102,33 @@ def plan(timeline: dict, persona: str, level: str, seed: int = 0) -> list[Placed
                 text, c = fresh[(seed + len(lines_used)) % len(fresh)]  # deterministic rotation
                 lines_used.add(text)
                 wanted.append(
-                    Placed(e["from"], c["duration"], PRIORITY["line"], "line", text, c["file"])
+                    Placed(
+                        e["from"],
+                        c["duration"],
+                        PRIORITY["line"],
+                        "line",
+                        text,
+                        c["file"],
+                        latest=e["from"] + room - c["duration"],
+                    )
                 )
+
+    def clear(start: float, duration: float) -> bool:
+        return all(
+            start + duration + GAP / 2 <= q.start or q.end + GAP / 2 <= start for q in accepted
+        )
 
     accepted: list[Placed] = []
     for p in sorted(wanted, key=lambda p: (-p.priority, p.start)):
-        if all(p.end + GAP / 2 <= q.start or q.end + GAP / 2 <= p.start for q in accepted):
-            accepted.append(p)
+        starts = [p.start]
+        if p.latest is not None:
+            starts += sorted(
+                q.end + GAP / 2 for q in accepted if p.start < q.end + GAP / 2 <= p.latest
+            )
+        for s in starts:
+            if clear(s, p.duration):
+                accepted.append(replace(p, start=s))
+                break
     return sorted(accepted, key=lambda p: p.start)
 
 

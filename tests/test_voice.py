@@ -110,3 +110,13 @@ def test_repo_personas_file_loads():
     personas = load_personas(Path(__file__).parent.parent / "choreo" / "personas.yaml")
     assert {"sergei", "ilona", "marco", "ana", "sarge"} <= set(personas)
     assert all(p.voice for p in personas.values())
+
+
+def test_repo_line_banks_are_complete():
+    personas = load_personas(Path(__file__).parent.parent / "choreo" / "personas.yaml")
+    for p in personas.values():
+        for category in ("between_reps", "correction", "praise"):
+            bank = p.lines.get(category, [])
+            assert len(bank) >= 30, (p.id, category, len(bank))
+            assert len(set(bank)) == len(bank), (p.id, category)
+        assert len(p.lines.get("free", [])) >= 8, p.id

@@ -260,6 +260,13 @@ def compile_drill(
             }
             for p in usable_personas
         },
+        "lines": {
+            p: {
+                category: list(voices.personas[p].lines.get(category) or DEFAULT_LINES[category])
+                for category in DEFAULT_LINES
+            }
+            for p in usable_personas
+        },
         "events": events,
         "warnings": warnings,
     }

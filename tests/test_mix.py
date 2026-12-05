@@ -50,7 +50,11 @@ def test_lower_priority_gives_way():
         ],
     }
     placed = mix.plan(tl, "p", "L1")
-    assert [p.kind for p in placed] == ["call"]
+    assert [p.kind for p in placed] == ["call", "line"]  # the line slides past the call
+    assert placed[1].start == pytest.approx(1.6 + mix.GAP / 2)
+
+    tl["events"][0]["until"] = 1.7  # no room left after the call: the line is dropped
+    assert [p.kind for p in mix.plan(tl, "p", "L1")] == ["call"]
 
 
 def test_bad_persona_or_level(timeline):
@@ -85,3 +89,14 @@ def test_render_places_voice_and_ducks(tmp_path: Path):
     assert out_sr == sr and len(placed) == 1
     assert mixed[int(1.1 * sr), 0] > 0.5  # voice present
     assert mixed[int(2.9 * sr), 0] == pytest.approx(0.1, abs=0.005)  # music back to full
+
+
+def test_lines_come_from_the_events_category(timeline):
+    placed = mix.plan(timeline, "fast", "L1")
+    lines = {p.text for p in placed if p.kind == "line"}
+    banks = timeline["lines"]["fast"]
+    assert lines and lines <= set(banks["between_reps"]) | set(banks["free"])
+    by_start = {round(p.start, 4): p.text for p in placed if p.kind == "line"}
+    for e in timeline["events"]:
+        if e["type"] == "line" and round(e["from"], 4) in by_start:
+            assert by_start[round(e["from"], 4)] in banks["between_reps"]

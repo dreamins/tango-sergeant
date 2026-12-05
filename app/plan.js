@@ -17,8 +17,8 @@ export function planCues(timeline, persona, level, seed = 0) {
   const clip = (kind, text) => clips[`${kind}|${text}`];
   const wanted = [];
   const linesUsed = new Set();
-  const place = (start, c, kind, text) =>
-    wanted.push({ start, duration: c.duration, priority: PRIORITY[kind], kind, text, file: c.file });
+  const place = (start, c, kind, text, latest = null) =>
+    wanted.push({ start, duration: c.duration, priority: PRIORITY[kind], kind, text, file: c.file, latest });
 
   for (const e of timeline.events) {
     if (e.type === "step" && level === "L1") {
@@ -38,28 +38,37 @@ export function planCues(timeline, persona, level, seed = 0) {
       if (c) place("at" in a ? a.at : a.end - c.duration, c, "announce", a.text);
     } else if (e.type === "line" || e.type === "free") {
       const room = e.type === "line" ? e.until - e.from : FREE_LINE_ROOM;
-      const options = Object.entries(clips)
-        .filter(([key, c]) => key.startsWith("line|") && c.duration <= room)
-        .map(([key, c]) => [key.slice(5), c]);
+      let bank = ((timeline.lines || {})[persona] || {})[e.category || ""];
+      if (!bank) bank = Object.keys(clips).filter((k) => k.startsWith("line|")).map((k) => k.slice(5));
+      const options = bank
+        .filter((text) => clips[`line|${text}`] && clips[`line|${text}`].duration <= room)
+        .map((text) => [text, clips[`line|${text}`]]);
       let fresh = options.filter((o) => !linesUsed.has(o[0]));
       if (!fresh.length) fresh = options;
       if (fresh.length) {
         fresh.sort(byText);
         const [text, c] = fresh[(seed + linesUsed.size) % fresh.length];
         linesUsed.add(text);
-        place(e.from, c, "line", text);
+        place(e.from, c, "line", text, e.from + room - c.duration);
       }
     }
   }
 
   const accepted = [];
   const ranked = [...wanted].sort((a, b) => b.priority - a.priority || a.start - b.start);
+  const clear = (start, duration) =>
+    accepted.every((q) => start + duration + GAP / 2 <= q.start || q.start + q.duration + GAP / 2 <= start);
   for (const p of ranked) {
-    const end = p.start + p.duration;
-    const clear = accepted.every(
-      (q) => end + GAP / 2 <= q.start || q.start + q.duration + GAP / 2 <= p.start,
-    );
-    if (clear) accepted.push(p);
+    const starts = [p.start];
+    if (p.latest !== null) {
+      const later = accepted
+        .map((q) => q.start + q.duration + GAP / 2)
+        .filter((s) => p.start < s && s <= p.latest)
+        .sort((a, b) => a - b);
+      starts.push(...later);
+    }
+    const s = starts.find((x) => clear(x, p.duration));
+    if (s !== undefined) accepted.push({ ...p, start: s });
   }
   return accepted.sort((a, b) => a.start - b.start);
 }
