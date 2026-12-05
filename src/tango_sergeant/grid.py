@@ -376,7 +376,11 @@ def build_grid(
     sections = section_starts(phrases, env_times, env)
     count_period = float(np.median(np.diff(counts)))
     free = free_spans(
-        passages, phrases, float(counts[-1]), min_gap=MIN_DRILL_PHRASES * PHRASE_LEN * count_period
+        passages,
+        phrases,
+        float(counts[-1]),
+        min_gap=MIN_DRILL_PHRASES * PHRASE_LEN * count_period,
+        begin=float(counts[0]),
     )
 
     def rounded(a) -> list[float]:
@@ -474,6 +478,7 @@ def free_spans(
     phrases: np.ndarray,
     end: float,
     min_gap: float = 0.0,
+    begin: float | None = None,
 ) -> list[tuple[float, float]]:
     """Widen passages that leave the steady count to whole phrases, and merge them.
 
@@ -481,6 +486,8 @@ def free_spans(
     first phrase start after it (where drilling resumes), or at ``end``. Spans
     closer than ``min_gap`` seconds are merged: drilling a stretch too short
     for a sequence is pointless, and such stretches are rarely steady anyway.
+    The same applies at the edges: a span that leaves less than ``min_gap``
+    after ``begin`` or before ``end`` is extended to the edge.
     """
     spans: list[tuple[float, float]] = []
     for a, b in sorted(passages):
@@ -494,6 +501,10 @@ def free_spans(
             spans[-1] = (spans[-1][0], max(spans[-1][1], stop))
         else:
             spans.append((start, stop))
+    if spans and begin is not None and spans[0][0] - begin < min_gap:
+        spans[0] = (float(begin), spans[0][1])
+    if spans and end - spans[-1][1] < min_gap:
+        spans[-1] = (spans[-1][0], float(end))
     return spans
 
 

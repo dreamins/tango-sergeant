@@ -27,7 +27,7 @@ tracks:
   status: pending
   verdict: check
   warnings:
-  - 'free span 4.6-12.8 s (music leaves the steady count; the drill pauses): check it covers the flowing
+  - 'free span 0.1-12.8 s (music leaves the steady count; the drill pauses): check it covers the flowing
     passage'
   - 'free span 69.5-75.7 s (music leaves the steady count; the drill pauses): check it covers the flowing
     passage'

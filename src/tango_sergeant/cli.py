@@ -142,15 +142,32 @@ def _write_check(track_id: str) -> Path:
     # The clicks are mixed into the same file, so MP3 encoder delay cannot misalign them.
     mix = audio.render_check(signal, sr, grid.beats, grid.phrases, grid.free)
     sf.write(str(partial), mix, sr, format="MP3", subtype="MPEG_LAYER_III")
+    for stale in directory.glob("check-*.mp3"):  # copies from earlier locked writes
+        if _unlocked(stale):
+            stale.unlink(missing_ok=True)
     try:
         partial.replace(target)
-    except PermissionError as exc:
-        raise _fail(
-            f"{target.as_posix()} is open in another program (a media player?). "
-            f"Close it and run `tango check {track_id}`."
-        ) from exc
+    except PermissionError:
+        # The old file is open in a player (Windows locks it): write a fresh copy beside it.
+        n = 1
+        while (directory / f"check-{n}.mp3").exists():
+            n += 1
+        target = directory / f"check-{n}.mp3"
+        partial.replace(target)
+        typer.secho(
+            "check.mp3 is open in another program; wrote a fresh copy instead",
+            fg=typer.colors.YELLOW,
+        )
     (directory / "check.wav").unlink(missing_ok=True)
     return target
+
+
+def _unlocked(path: Path) -> bool:
+    try:
+        with path.open("r+b"):
+            return True
+    except PermissionError:
+        return False
 
 
 def _register(track_id: str, grid: Grid) -> tracks.Track | None:

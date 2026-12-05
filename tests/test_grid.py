@@ -195,6 +195,15 @@ def test_free_spans_one_phrase_apart_are_merged():
     ]
 
 
+def test_free_spans_absorb_short_stretches_at_the_edges():
+    phrases = np.arange(0.0, 64.0, 4.0)
+    # One phrase before the first span and one after the last: both absorbed.
+    spans = free_spans([(5.0, 7.0), (57.0, 59.0)], phrases, 64.0, min_gap=8.0, begin=0.0)
+    assert spans == [(0.0, 8.0), (56.0, 64.0)]
+    # Two phrases of room at the start: kept.
+    assert free_spans([(9.0, 11.0)], phrases, 64.0, min_gap=8.0, begin=0.0) == [(8.0, 12.0)]
+
+
 def test_in_spans():
     mask = in_spans(np.array([1.0, 2.0, 3.0, 4.0]), [(2.0, 4.0)])
     assert mask.tolist() == [False, True, True, False]
