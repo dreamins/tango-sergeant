@@ -1,0 +1,95 @@
+# Choreography file format
+
+Reference for `choreo/figures.yaml` and `choreo/drills.yaml`. The schema lives in
+`src/tango_sergeant/choreo/model.py`; `tango choreo check` validates both files.
+`choreo/notes.yaml` holds the owner's original lesson notes, verbatim.
+
+## Counts
+
+`Q` = 1 count, `S` = 2 counts. A count is one quick step. Sequences are padded with `WAIT`
+counts to the next 8-count phrase.
+
+## figures.yaml
+
+```yaml
+figures:
+  resolution:                      # id, used by drills.yaml and rules
+    name: Resolution (TA basic)
+    verified: false                # flips to true only after the teacher confirms it
+    aliases: [TA basic]
+    start: {leader: RF, follower: LF}   # weighted foot of each role before step 1
+    end:   {leader: LF, follower: RF}   # optional; checked against the steps
+    steps:
+      - count: Q
+        leader:   {foot: LF, action: fwd}
+        follower: {foot: RF, action: back}
+        cue: {short: "FORWARD", long: "Forward on the left"}   # short: 1-2 words
+        note: "QQS (TA basic)"     # the owner's wording this step came from
+        verified: false
+    explain:                       # teaching text for L0; all fields expected
+      what: ...
+      leader_does: ...
+      follower_does: ...
+      how_to_lead: ...
+      common_mistakes: ...
+      how_to_remember_direction: ...
+    calls:
+      l1: ["Forward...", "side...", "close: quick, quick, slow"]   # exactly one per step
+      l2: "RESOLUTION"
+    clips:
+      - {video_id: XXXXXXXXXXX, start: 12.0, end: 31.5, role_focus: leader}
+```
+
+Per-role step fields:
+
+| field | values | notes |
+|---|---|---|
+| `foot` | `LF`, `RF` | the moving foot; for `pivot`, the foot pivoted on; omit for `hold` |
+| `action` | `fwd back side close cross pivot hold brush change` | |
+| `weight` | `transfer`, `none` | default: `transfer`, except `hold`, `pivot`, `brush` |
+| `dir` | `L R fwd back diag-L diag-R` | optional |
+| `cross` | `front`, `behind` | only with `action: cross` |
+| `pivot` | `{degrees: 180}` | positive = counter-clockwise; required with `action: pivot` |
+| `turn` | degrees | hip rotation during the step, positive = left |
+| `partner_side` | `inside outside-right outside-left` | default `inside` |
+| `place` | `{x: , y: }` | landing point in metres, mover's frame; omit for the default |
+| `lower` | metres | extra knee bend, held until changed |
+
+A role set to null (or omitted) stays still for that step.
+
+## drills.yaml
+
+```yaml
+sequences:
+  seq2_cadencias:
+    name: Cadencias
+    start: {leader: RF, follower: LF}
+    notes:                          # the owner's lines this sequence expands
+      - "2 walks (S S) → 2 cadencias (QQS S? → written QQ S S, QQ S S)"
+    items:
+      - figure: walk_inside         # a figure from the library
+        reps: 2
+      - hold: 2                     # counts of stillness
+      - steps: [ ... ]              # one-off steps, same format as figure steps
+rules:                              # the teacher's start/end rules
+  - kind: followed_by               # followed_by | preceded_by | end_free
+    figure: forward_ochos
+    allowed: [ta_close]
+    text: "end with TA close (LF free, left side)"
+  - kind: end_free
+    figure: ta_close
+    role: leader
+    foot: LF
+```
+
+## What the validator checks
+
+Errors (content unusable): a foot moves while it carries the weight; a pivot on the free foot; a
+figure's declared `end` differs from where its steps leave the weight; consecutive figures in a
+sequence do not chain (weighted feet differ); unknown figure ids; a broken rule; L1 call count
+differs from step count; schema violations (with file, figure and field named).
+
+Warnings (content incomplete): missing explain fields, L1 or L2 calls, or reference clips.
+
+Not checked yet (SOLVER.md section 5): whether the two roles' footwork describes the same movement
+geometrically. The motion solver reports that once it exists.

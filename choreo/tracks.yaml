@@ -24,7 +24,7 @@ tracks:
   title: Organito De La Tarde (2ª Versión)
   duration: 164
   tempo: 118.14
-  status: pending
+  status: approved
   verdict: check
   warnings:
   - 'free span 0.1-12.8 s (music leaves the steady count; the drill pauses): check it covers the flowing

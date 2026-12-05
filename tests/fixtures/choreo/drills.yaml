@@ -1,0 +1,20 @@
+# Test fixture only.
+sequences:
+  basic:
+    name: Walks then closing
+    start: {leader: RF, follower: LF}
+    notes: ["2 walks -> closing"]
+    items:
+      - figure: walk_pair
+        reps: 2
+      - figure: closing
+      - figure: change
+rules:
+  - kind: followed_by
+    figure: closing
+    allowed: [change]
+    text: "closing is always followed by a weight change"
+  - kind: end_free
+    figure: closing
+    role: leader
+    foot: RF

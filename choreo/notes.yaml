@@ -1,0 +1,70 @@
+# The owner's lesson notes, transcribed verbatim (SPEC section 6). Source material only:
+# figures.yaml and drills.yaml hold the expanded, validated versions, and keep each original
+# line in their `notes` fields. Abbreviations: LF/RF = left/right foot, o/p = outside partner,
+# TA = tango (studio) close/basic, w/c = with check, FLOD = facing line of dance,
+# QQ diag = two quicks on the diagonal.
+
+warmup:
+  - "2 walks, side step, in place, in place"   # repeat both directions
+  - "Weight changes, start FLOD"
+
+seq1_basics:            # counts written: S S S S S S | QQS
+  - walks: [in, in, out, out, in, in]           # 6 × S
+  - resolution                                  # QQS (TA basic)
+  - "Bk, side, fwd cross (salida) → resolution"
+  - "Bk, side, side, fwd ochos ×4 (4.5) → resolution (QQS)"
+
+seq1b_floorcraft:       # LF lead: (1) baldosa box (2) repeating resolutions (3) walks
+  - baldosa
+  - resolution ×2
+  - walks
+
+seq2_cadencias:         # 12 34 56 78 | 12 34 56 78
+  - "2 walks (S S) → 2 cadencias (QQS S? → written QQ S S, QQ S S)"   # VERIFY counts
+  - "2 walks (S S) → 2 hesitations (QQS, QQS) → 1 resolution (QQS)"
+
+seq3_salida_ochos:
+  - "Side o/p (R), fwd close (salida) → fwd ochos → resolution"
+  - "Rotate frame (L), lower knees → side brush ×4"
+  - "Side, rotate frame (R) → travelling bk ochos ×4 → c/w RF → cruzada"
+
+seq4_corner:
+  - "Travelling bk ochos (corner)"
+  - "Cadencia L turn"
+  - "Cruzada → fwd ochos"
+  - "Cadencia R turn"
+
+seq5_molinete:
+  - "Bk ochos → exit: RF goes to cross"
+  - "Fwd ochos → molinete (R) → fwd ochos → TA close"
+  - "…or: molinete (L) → TA close"
+
+rules:   # teacher's start/end rules (starred in notes)
+  fwd_ochos: "start going to the cross; end with TA close (LF free, left side)"
+  bk_ochos:  "start QQ on the diagonal (LF); end with check, RF outside partner, to cross"
+
+inventory:   # every element is a figure with its own familiarity level (SPEC section 7)
+  - Walk inside (in)
+  - Walk outside partner (out)
+  - Weight change in place
+  - Side step
+  - Baldosa box
+  - Resolution / TA basic (QQS)
+  - TA close (incl. "LF free, left side" ending)
+  - Salida (bk–side–fwd)
+  - Side o/p R + fwd close
+  - Cruzada / cross
+  - Forward ochos (incl. "start going to the cross" entry)
+  - Back ochos (incl. "QQ diagonal LF" entry)
+  - Travelling back ochos (incl. the corner version)
+  - "Exit: RF goes to cross"
+  - Check, RF outside partner (to cross)
+  - Cadencia in place
+  - Cadencia L turn
+  - Cadencia R turn
+  - Hesitation
+  - Molinete R
+  - Molinete L
+  - Rotate frame L (lower knees)
+  - Rotate frame R
+  - Side brush

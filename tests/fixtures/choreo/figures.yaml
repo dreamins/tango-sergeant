@@ -1,0 +1,47 @@
+# Test fixture only: a minimal, self-consistent library for schema and validator tests.
+# Not dance content; the real library is choreo/figures.yaml.
+figures:
+  walk_pair:
+    name: Two walks
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        leader: {foot: LF, action: fwd}
+        follower: {foot: RF, action: back}
+        cue: {short: "WALK!", long: "Left forward"}
+      - count: S
+        leader: {foot: RF, action: fwd}
+        follower: {foot: LF, action: back}
+        cue: {short: "WALK!", long: "Right forward"}
+    calls:
+      l1: ["Left... forward", "Right... forward"]
+      l2: "WALK"
+  closing:
+    name: Closing quick-quick-slow
+    start: {leader: RF, follower: LF}
+    end: {leader: LF, follower: RF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd}
+        follower: {foot: RF, action: back}
+        cue: {short: "FORWARD"}
+      - count: Q
+        leader: {foot: RF, action: side, dir: R}
+        follower: {foot: LF, action: side, dir: L}
+        cue: {short: "SIDE"}
+      - count: S
+        leader: {foot: LF, action: close}
+        follower: {foot: RF, action: close}
+        cue: {short: "CLOSE"}
+    explain:
+      what: Quick, quick, slow ending on collected feet.
+  change:
+    name: Weight change
+    start: {leader: LF, follower: RF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        leader: {foot: RF, action: change}
+        follower: {foot: LF, action: change}
+        cue: {short: "CHANGE"}

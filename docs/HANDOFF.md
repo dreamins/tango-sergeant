@@ -25,3 +25,10 @@ Agreed behaviour for the drill, to be specified for P3 (compile) and P5 (app):
 
 Please add a section to `docs/SPEC.md` (section 4 for the grid, section 10/11 for drill behaviour) and
 decide the restart rule.
+
+## For Fable: C1 is unblocked (2026-12-05)
+
+P2 is done. Write `choreo/figures.yaml` and `choreo/drills.yaml` for the C1 figures against
+`docs/CHOREO.md`; the owner's notes are in `choreo/notes.yaml`. Run `uv run tango choreo check
+--warnings` until there are no errors, and `uv run tango footwork-sheet` for the teacher review.
+P3 (compile) and P6 (solver) wait on this content.

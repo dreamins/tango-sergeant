@@ -1,0 +1,209 @@
+"""Check that figures and sequences describe physically possible, consistent dancing.
+
+Errors make content unusable (a foot moves while it carries weight, figures
+do not chain, a teacher's rule is broken). Warnings point at incomplete
+content (missing teaching text, call scripts or clips).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .load import Library
+from .model import (
+    ROLES,
+    Figure,
+    FigureRef,
+    Foot,
+    HoldItem,
+    InlineSteps,
+    Role,
+    Sequence,
+    Step,
+    other,
+)
+
+
+@dataclass(frozen=True)
+class Problem:
+    level: str  # "error" | "warning"
+    where: str
+    message: str
+
+    def __str__(self) -> str:
+        return f"{self.level}: {self.where}: {self.message}"
+
+
+def apply_step(step: Step, weights: dict[Role, Foot], where: str) -> list[Problem]:
+    """Advance the weighted foot of each role through one step, reporting impossibilities."""
+    problems: list[Problem] = []
+    for role in ROLES:
+        rs = step.role(role)
+        if rs is None or rs.action == "hold":
+            continue
+        weighted = weights[role]
+        if rs.action == "pivot":
+            if rs.foot != weighted:
+                problems.append(
+                    Problem(
+                        "error", where, f"{role} pivots on {rs.foot}, but weight is on {weighted}"
+                    )
+                )
+            continue
+        if rs.foot == weighted:
+            problems.append(
+                Problem(
+                    "error",
+                    where,
+                    f"{role} moves {rs.foot} ({rs.action}) while standing on it; "
+                    f"free foot is {other(weighted)}",
+                )
+            )
+            continue
+        if rs.transfers:
+            weights[role] = rs.foot  # type: ignore[assignment]
+    return problems
+
+
+def check_figure(fig: Figure) -> list[Problem]:
+    where = f"figure {fig.id}"
+    weights: dict[Role, Foot] = {"leader": fig.start.leader, "follower": fig.start.follower}
+    problems: list[Problem] = []
+    for i, step in enumerate(fig.steps, start=1):
+        problems += apply_step(step, weights, f"{where} step {i}")
+    if fig.end is not None:
+        for role in ROLES:
+            if weights[role] != fig.end.get(role):
+                problems.append(
+                    Problem(
+                        "error",
+                        where,
+                        f"{role} ends with weight on {weights[role]}, "
+                        f"but the figure declares {fig.end.get(role)}",
+                    )
+                )
+    if fig.calls.l1 and len(fig.calls.l1) != len(fig.steps):
+        problems.append(
+            Problem(
+                "error",
+                where,
+                f"{len(fig.calls.l1)} L1 calls for {len(fig.steps)} steps (need one per step)",
+            )
+        )
+    if not fig.calls.l1:
+        problems.append(Problem("warning", where, "no L1 call script"))
+    if not fig.calls.l2:
+        problems.append(Problem("warning", where, "no L2 name call"))
+    missing = fig.explain.missing()
+    if missing:
+        problems.append(Problem("warning", where, f"explain text missing: {', '.join(missing)}"))
+    if not fig.clips:
+        problems.append(Problem("warning", where, "no reference clip"))
+    return problems
+
+
+def end_weights(fig: Figure) -> dict[Role, Foot]:
+    weights: dict[Role, Foot] = {"leader": fig.start.leader, "follower": fig.start.follower}
+    for step in fig.steps:
+        apply_step(step, weights, "")
+    return weights
+
+
+def blocks(sequence: Sequence) -> list[str | None]:
+    """Figure id per item (a repeated figure counts once); None for inline steps and holds."""
+    return [item.figure if isinstance(item, FigureRef) else None for item in sequence.items]
+
+
+def check_sequence(seq: Sequence, lib: Library) -> list[Problem]:
+    where = f"sequence {seq.id}"
+    problems: list[Problem] = []
+    weights: dict[Role, Foot] = {"leader": seq.start.leader, "follower": seq.start.follower}
+    for n, item in enumerate(seq.items, start=1):
+        at = f"{where} item {n}"
+        if isinstance(item, FigureRef):
+            fig = lib.figures.get(item.figure)
+            if fig is None:
+                problems.append(Problem("error", at, f"unknown figure {item.figure!r}"))
+                return problems  # chaining after an unknown figure is meaningless
+            for rep in range(item.reps):
+                for role in ROLES:
+                    if weights[role] != fig.start.get(role):
+                        rep_note = f" (repetition {rep + 1})" if item.reps > 1 else ""
+                        problems.append(
+                            Problem(
+                                "error",
+                                at,
+                                f"{fig.id}{rep_note} starts with {role} weight on "
+                                f"{fig.start.get(role)}, but the previous step leaves it on "
+                                f"{weights[role]}",
+                            )
+                        )
+                weights = end_weights(fig)
+        elif isinstance(item, InlineSteps):
+            for i, step in enumerate(item.steps, start=1):
+                problems += apply_step(step, weights, f"{at} step {i}")
+        elif isinstance(item, HoldItem):
+            pass
+    return problems + check_rules(seq, lib)
+
+
+def check_rules(seq: Sequence, lib: Library) -> list[Problem]:
+    problems: list[Problem] = []
+    order = blocks(seq)
+    for rule in lib.rules:
+        if rule.figure not in lib.figures:
+            continue  # reported once by validate()
+        for i, fid in enumerate(order):
+            if fid != rule.figure:
+                continue
+            where = f"sequence {seq.id} item {i + 1}"
+            text = f" ({rule.text})" if rule.text else ""
+            if rule.kind == "followed_by":
+                nxt = order[i + 1] if i + 1 < len(order) else None
+                if nxt not in rule.allowed:
+                    problems.append(
+                        Problem(
+                            "error",
+                            where,
+                            f"{fid} must be followed by {' or '.join(rule.allowed)}{text}",
+                        )
+                    )
+            elif rule.kind == "preceded_by":
+                prev = order[i - 1] if i > 0 else None
+                if prev not in rule.allowed:
+                    problems.append(
+                        Problem(
+                            "error",
+                            where,
+                            f"{fid} must be preceded by {' or '.join(rule.allowed)}{text}",
+                        )
+                    )
+            elif rule.kind == "end_free":
+                weighted = end_weights(lib.figures[fid])[rule.role]  # type: ignore[index]
+                if other(weighted) != rule.foot:
+                    problems.append(
+                        Problem(
+                            "error",
+                            where,
+                            f"{fid} must end with {rule.role} {rule.foot} free, "
+                            f"but leaves {other(weighted)} free{text}",
+                        )
+                    )
+    return problems
+
+
+def validate(lib: Library) -> list[Problem]:
+    problems: list[Problem] = []
+    for fig in lib.figures.values():
+        problems += check_figure(fig)
+    for rule in lib.rules:
+        unknown = [f for f in [rule.figure, *rule.allowed] if f not in lib.figures]
+        if unknown:
+            problems.append(
+                Problem(
+                    "error", f"rule on {rule.figure}", f"unknown figure(s): {', '.join(unknown)}"
+                )
+            )
+    for seq in lib.sequences.values():
+        problems += check_sequence(seq, lib)
+    return problems

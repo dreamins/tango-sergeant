@@ -79,5 +79,6 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | D1 | done |
 | D2 | done |
 | P0 | done: private GitHub repo, CI green (lint, 26 tests, privacy checks on files and commit metadata) |
-| P1 | done except ear approval of the second Organito: two Di Sarli tracks approved; grid fit, quality verdict, free spans, track registry, Opus encode with offset test |
+| P1 | done: three Di Sarli tracks approved by ear; grid fit, verdicts, free spans, track registry, Opus encode with offset test |
+| P2 | done: schema, loader, validator (weight physics, chaining, rules), expansion and phrase padding, `tango choreo check/show`, `tango footwork-sheet`; format in docs/CHOREO.md; owner notes in choreo/notes.yaml |
 | all others | todo |

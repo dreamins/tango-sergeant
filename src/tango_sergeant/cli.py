@@ -18,8 +18,10 @@ from typing import Annotated
 import soundfile as sf
 import typer
 
-from . import audio, encode, fetch, tracks
+from . import audio, choreo, encode, fetch, tracks
 from . import beats as beats_mod
+from .choreo.load import LoadError
+from .choreo.sheet import describe, render_sheet
 from .grid import PHRASE_LEN, Grid
 from .paths import track_dir
 
@@ -324,6 +326,81 @@ def track_list() -> None:
         tempo = f"{t.tempo:6.1f}" if t.tempo else "     ?"
         flag = f"  ({len(t.warnings)} warnings)" if t.warnings else ""
         typer.echo(f"{t.id}  {tempo}  {t.status:<8}  {t.verdict or '?':<5}  {t.title}{flag}")
+
+
+choreo_app = typer.Typer(
+    no_args_is_help=True, help="Check and inspect choreography (choreo/figures.yaml, drills.yaml)."
+)
+app.add_typer(choreo_app, name="choreo")
+
+
+def _library() -> choreo.Library:
+    try:
+        return choreo.load_library()
+    except LoadError as exc:
+        raise _fail(str(exc)) from exc
+
+
+@choreo_app.command("check")
+def choreo_check(
+    warnings: Annotated[bool, typer.Option(help="Also list incomplete content.")] = False,
+) -> None:
+    """Validate every figure, sequence and rule. Exits 1 on errors."""
+    lib = _library()
+    problems = choreo.validate(lib)
+    errors = [p for p in problems if p.level == "error"]
+    shown = problems if warnings else errors
+    for p in shown:
+        colour = typer.colors.RED if p.level == "error" else typer.colors.YELLOW
+        typer.secho(str(p), fg=colour)
+    unverified = sum(1 for f in lib.figures.values() if not f.verified)
+    typer.echo(
+        f"{len(lib.figures)} figures ({unverified} unverified), {len(lib.sequences)} sequences, "
+        f"{len(lib.rules)} rules: {len(errors)} errors, {len(problems) - len(errors)} warnings"
+    )
+    if errors:
+        raise typer.Exit(1)
+
+
+@choreo_app.command("show")
+def choreo_show(
+    sequence: str,
+    pad: Annotated[bool, typer.Option(help="Pad to the next phrase boundary.")] = True,
+) -> None:
+    """List a sequence's steps with their counts."""
+    lib = _library()
+    if sequence not in lib.sequences:
+        raise _fail(f"unknown sequence {sequence!r}; known: {', '.join(lib.sequences) or 'none'}")
+    try:
+        steps = choreo.expand_sequence(lib.sequences[sequence], lib.figures)
+    except KeyError as exc:
+        raise _fail(f"unknown figure {exc}; run `tango choreo check`") from exc
+    if pad:
+        steps = choreo.pad_to_phrase(steps)
+    for s in steps:
+        mark = "" if s.verified else "  [unverified]"
+        figure = s.figure or ("padding" if s.padding else "-")
+        typer.echo(
+            f"{s.start + 1:>3}  {s.step.count}  {figure:<22} "
+            f"L: {describe(s.step.leader):<26} F: {describe(s.step.follower):<26} "
+            f"{s.step.cue.short}{mark}"
+        )
+
+
+@app.command("footwork-sheet")
+def footwork_sheet(
+    out: Annotated[Path, typer.Option(help="Where to write the HTML sheet.")] = Path(
+        "out/footwork-sheet.html"
+    ),
+    all_figures: Annotated[
+        bool, typer.Option("--all", help="Include figures already verified.")
+    ] = False,
+) -> None:
+    """Write a printable checklist of footwork to confirm with the teacher."""
+    lib = _library()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_sheet(lib, include_verified=all_figures), encoding="utf-8")
+    typer.echo(f"wrote {out.as_posix()} (open it in a browser and print)")
 
 
 if __name__ == "__main__":
