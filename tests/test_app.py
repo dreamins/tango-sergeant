@@ -23,7 +23,9 @@ def timeline():
     return compile_drill(grid(free=[(70.0, 80.0)]), lib, "basic", voices_for(lib), reps=3)
 
 
-def run_js(timeline: dict, tmp_path: Path, level: str, times=()) -> dict:
+def run_js(timeline: dict, tmp_path: Path, level, times=()) -> dict:
+    if isinstance(level, dict):
+        level = json.dumps(level)
     path = tmp_path / "tl.json"
     path.write_text(json.dumps(timeline), encoding="utf-8")
     out = subprocess.run(
@@ -44,6 +46,17 @@ def test_js_plan_matches_python(timeline, tmp_path, level):
     assert [(c["kind"], c["text"], c["file"]) for c in js] == [(p.kind, p.text, p.file) for p in py]
     for c, p in zip(js, py, strict=True):
         assert c["start"] == pytest.approx(p.start, abs=1e-9)
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_js_plan_matches_python_with_mixed_levels(timeline, tmp_path):
+    levels = {"walk_pair": "L3", "closing": "L0"}
+    js = run_js(timeline, tmp_path, levels)["cues"]
+    py = mix.plan(timeline, "fast", levels)
+    assert [(c["kind"], c["text"]) for c in js] == [(p.kind, p.text) for p in py]
+    calls = {p.text for p in py if p.kind == "call"}
+    assert "WALK!" not in calls and "Left... forward" not in calls  # L3 figure: no step calls
+    assert calls  # the L0 figure is called like L1
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -114,3 +127,25 @@ def test_app_shell_files_exist():
     for name in (n.strip().strip('"') for n in listed.split(",") if n.strip()):
         if name != "./":
             assert (ROOT / "app" / name).exists(), name
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_js_unit_tests():
+    result = subprocess.run(
+        [NODE, "--test", *sorted(str(p) for p in (ROOT / "tests" / "js").glob("*.test.mjs"))],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]
+
+
+def test_figure_export_has_what_the_app_needs():
+    from tango_sergeant import export
+
+    lib = choreo.load_library(FIXTURES)
+    data = export.figure_data(lib)
+    walk = data["figures"]["walk_pair"]
+    assert walk["calls"]["l2"] == "WALK"
+    assert [s["leader"] for s in walk["steps"]] and walk["counts"] == 4
+    assert set(walk["explain"]) == set(export.EXPLAIN_ORDER)
+    assert data["sequences"]["basic"]["figures"][0] == "walk_pair"

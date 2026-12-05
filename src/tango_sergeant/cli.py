@@ -412,13 +412,11 @@ app.add_typer(voice_app, name="voice")
 COUNT_IN = ["FIVE", "SIX", "SEVEN", "EIGHT"]
 REST_SLOT = 1.9  # seconds a between-rep line can last at 125 counts/min
 SAMPLE = [
-    ("count", "FIVE"),
-    ("count", "SIX"),
-    ("count", "SEVEN"),
-    ("count", "EIGHT"),
-    ("call", "BACK!"),
-    ("call", "SIDE!"),
-    ("call", "CROSS!"),
+    ("call_relaxed", "IN"),
+    ("call_relaxed", "OUT"),
+    ("call_relaxed", "BACK"),
+    ("call_relaxed", "SIDE"),
+    ("call_relaxed", "CROSS"),
     ("announce", "NEXT: BACK OCHOS. FOUR OF THEM."),
 ]
 
@@ -442,23 +440,6 @@ def _store():
     from .voice.render import ClipStore
 
     return ClipStore(KokoroBackend())
-
-
-def _needed_texts(persona) -> list[tuple[str, str]]:
-    """Every (kind, text) a drill can ask this persona for: counts, calls, names, lines."""
-    texts: set[tuple[str, str]] = {("count", t) for t in COUNT_IN} | {("call", "WAIT")}
-    try:
-        lib = choreo.load_library()
-    except LoadError as exc:
-        raise _fail(str(exc)) from exc
-    for fig in lib.figures.values():
-        texts |= {("call", s.cue.short) for s in fig.steps}
-        texts |= {("call", c) for c in fig.calls.l1}
-        if fig.calls.l2:
-            texts.add(("announce", fig.calls.l2))
-    for lines in persona.lines.values():
-        texts |= {("line", line) for line in lines}
-    return sorted(texts)
 
 
 @voice_app.command("voices")
@@ -494,17 +475,25 @@ def voice_render(
     """Render every clip the drills need (cached clips are skipped)."""
     store = _store()
     chosen = [_persona(p) for p in persona] if persona else list(_personas().values())
+    lib = _library()
     for p in chosen:
-        texts = _needed_texts(p)
+        found: dict = {}
         fresh = 0
-        for kind, text in texts:
-            try:
-                _, new = store.get(text, p, kind)
-            except (RuntimeError, ValueError) as exc:
-                raise _fail(str(exc)) from exc
-            fresh += new
+        try:
+            for seq in lib.sequences.values():
+                steps = choreo.pad_to_phrase(choreo.expand_sequence(seq, lib.figures))
+                clips, new = compile_mod.collect_clips(store, p, steps, lib)
+                found.update(clips)
+                fresh += new
+            for lines in p.lines.values():
+                for line in lines:
+                    _, new = store.get(line, p, "line")
+                    found[("line", line)] = new
+                    fresh += new
+        except (RuntimeError, ValueError) as exc:
+            raise _fail(str(exc)) from exc
         store.save()
-        typer.echo(f"{p.id}: {len(texts)} clips ({fresh} rendered, {len(texts) - fresh} cached)")
+        typer.echo(f"{p.id}: {len(found)} clips ({fresh} rendered now)")
         # The rest slot between repetitions is 4 counts minus the gap: ~1.9 s at 125 counts/min.
         long = [
             (clip.duration, text)
@@ -573,17 +562,14 @@ def build(
         raise _fail(f"unknown sequence {drill!r}; known: {', '.join(lib.sequences) or 'none'}")
     chosen = {p: _persona(p) for p in persona} if persona else _personas()
 
-    steps = choreo.expand_sequence(lib.sequences[drill], lib.figures)
+    steps = choreo.pad_to_phrase(choreo.expand_sequence(lib.sequences[drill], lib.figures))
     store = _store()
     voices = compile_mod.Voices(personas=chosen)
     for pid, p in chosen.items():
-        voices.clips[pid] = {}
-        for kind, text in sorted(compile_mod.needed_texts(steps, lib, p)):
-            try:
-                clip, _ = store.get(text, p, kind)
-            except (RuntimeError, ValueError) as exc:
-                raise _fail(str(exc)) from exc
-            voices.clips[pid][(kind, text)] = compile_mod.ClipInfo(clip.file, clip.duration)
+        try:
+            voices.clips[pid], _ = compile_mod.collect_clips(store, p, steps, lib)
+        except (RuntimeError, ValueError) as exc:
+            raise _fail(str(exc)) from exc
     store.save()
 
     meta_path = directory / "meta.json"
@@ -602,6 +588,7 @@ def build(
     from .serve import write_index
 
     write_index()
+    _export_figures()
     for warning in timeline["warnings"]:
         typer.secho(f"  ! {warning}", fg=typer.colors.YELLOW)
     d = timeline["drill"]
@@ -609,6 +596,35 @@ def build(
         f"wrote {target.as_posix()}: {d['reps']} reps of {d['counts_per_rep']} counts, "
         f"personas: {', '.join(timeline['personas'])}"
     )
+
+
+@app.command("transcript")
+def transcript_cmd(
+    track: Annotated[str, typer.Option(help="Track id.")],
+    drill: Annotated[str, typer.Option(help="Sequence id (built with `tango build`).")],
+    persona: Annotated[str, typer.Option(help="Persona id.")] = "ana",
+    level: Annotated[str, typer.Option(help="L0-L3 for every figure.")] = "L1",
+    role: Annotated[str, typer.Option(help="leader or follower")] = "leader",
+    half: Annotated[bool, typer.Option(help="Use the half-time build.")] = False,
+    out: Annotated[Path | None, typer.Option(help="Write to this file instead.")] = None,
+) -> None:
+    """Print what the voice says and the screen shows, count by count, for a built drill."""
+    from .transcript import transcript
+
+    path = track_dir(track) / "drills" / f"{drill}{'-half' if half else ''}.json"
+    if not path.exists():
+        raise _fail(f"no build at {path.as_posix()}; run `tango build` first")
+    timeline = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        text = "\n".join(transcript(timeline, persona, level, role)) + "\n"
+    except ValueError as exc:
+        raise _fail(str(exc)) from exc
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        typer.echo(f"wrote {out.as_posix()}")
+    else:
+        typer.echo(text, nl=False)
 
 
 @app.command()
@@ -641,6 +657,33 @@ def preview(
         f"wrote {target.as_posix()}: "
         + ", ".join(f"{n} {k}{'s' if n != 1 else ''}" for k, n in kinds.items())
     )
+
+
+EXPLAIN_PERSONA = "ana"  # SPEC section 8: default voice for L0 explanations
+
+
+def _export_figures(voice: bool = True) -> Path:
+    from . import export
+
+    lib = _library()
+    data = export.figure_data(lib)
+    if voice:
+        found = _personas()
+        persona = found.get(EXPLAIN_PERSONA) or next(iter(found.values()))
+        try:
+            export.add_explain_clips(data, _store(), persona)
+        except RuntimeError as exc:
+            raise _fail(str(exc)) from exc
+    return export.write_figures(data)
+
+
+@app.command("export")
+def export_cmd(
+    voice: Annotated[bool, typer.Option(help="Render spoken explanations.")] = True,
+) -> None:
+    """Write out/figures.json for the app (Glossary, Learn, quiz) with spoken explanations."""
+    target = _export_figures(voice)
+    typer.echo(f"wrote {target.as_posix()}")
 
 
 @app.command()

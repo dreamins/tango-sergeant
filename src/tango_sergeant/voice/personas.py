@@ -11,15 +11,27 @@ import yaml
 from ..paths import choreo_dir
 from .dsp import Prosody
 
-Kind = Literal["call", "count", "announce", "line", "explain"]
-KINDS: tuple[str, ...] = ("call", "count", "announce", "line", "explain")
+Kind = Literal["call", "call_relaxed", "count", "count_relaxed", "announce", "line", "explain"]
+KINDS: tuple[str, ...] = (
+    "call",
+    "call_relaxed",
+    "count",
+    "count_relaxed",
+    "announce",
+    "line",
+    "explain",
+)
 
 # Used when personas.yaml gives nothing for a kind.
 BUILTIN: dict[str, Prosody] = {
-    "call": Prosody(speed=1.35, drive=2.0, compress=4.0, peak_db=-1.0),
-    "count": Prosody(speed=1.5, drive=1.5, compress=3.0, peak_db=-1.5),
-    "announce": Prosody(speed=1.15, drive=1.0, compress=2.5, peak_db=-2.0),
-    "line": Prosody(speed=1.05, drive=0.5, compress=2.0, peak_db=-3.0),
+    # "call"/"count" are the fast versions used only where a slot is tight; the app prefers the
+    # relaxed versions whenever they fit (always in half time).
+    "call": Prosody(speed=1.15, drive=0.3, compress=2.5, peak_db=-1.0),
+    "call_relaxed": Prosody(speed=1.0, drive=0.3, compress=2.5, peak_db=-1.0),
+    "count": Prosody(speed=1.2, drive=0.2, compress=2.0, peak_db=-1.5),
+    "count_relaxed": Prosody(speed=1.05, drive=0.2, compress=2.0, peak_db=-1.5),
+    "announce": Prosody(speed=1.0, drive=0.2, compress=2.0, peak_db=-2.0),
+    "line": Prosody(speed=0.95, drive=0.1, compress=1.8, peak_db=-3.0),
     "explain": Prosody(speed=1.0, drive=0.0, compress=1.5, peak_db=-4.0),
 }
 

@@ -143,13 +143,13 @@ function draw() {
   let cls = s.mode;
   if (s.mode === "count") command = s.count.text;
   else if (s.mode === "step") {
-    command = s.step.calls[s.step.calls.length - 1];
+    command = s.step.cue;
     footwork = s.step[role];
   } else if (s.mode === "free") command = "FREE";
   else if (s.mode === "rest") command = "REST";
   else if (s.mode === "done") command = "DONE";
   else command = "READY";
-  const next = s.next && s.mode !== "done" ? `next: ${s.next.calls[s.next.calls.length - 1]}` : "";
+  const next = s.next && s.mode !== "done" ? `next: ${s.next.cue}` : "";
   const reps = timeline.drill.reps;
 
   const key = `${cls}|${command}|${footwork}|${next}|${s.rep}`;

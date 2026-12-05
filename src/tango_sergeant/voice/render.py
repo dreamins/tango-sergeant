@@ -18,7 +18,7 @@ import numpy as np
 import soundfile as sf
 
 from .backend import Backend
-from .dsp import process
+from .dsp import colour, process, split_words
 from .personas import Persona
 
 CACHE_VERSION = 1
@@ -78,6 +78,38 @@ class ClipStore:
         clip = Clip(key, persona.id, kind, text, rel, round(len(audio) / sr, 4))
         self.index[key] = asdict(clip)
         return clip, True
+
+    def get_group(self, texts: list[str], persona: Persona, kind: str) -> tuple[list[Clip], int]:
+        """Clips for ``texts`` cut from one spoken sentence, so they share one intonation.
+
+        Falls back to one synthesis per text when the sentence cannot be cut cleanly.
+        Returns (clips, number rendered now).
+        """
+        if len(texts) < 2:
+            clips = [self.get(t, persona, kind) for t in texts]
+            return [c for c, _ in clips], sum(new for _, new in clips)
+        sentence = " ".join(t if t.rstrip()[-1:] in ".!?" else f"{t}." for t in texts)
+        group = clip_key(sentence, persona, kind, self.backend.name)
+        keys = [f"{group}-{i}" for i in range(len(texts))]
+        cached = [self.index.get(k) for k in keys]
+        if all(c and (self.root / c["file"]).exists() for c in cached):
+            return [Clip(**c) for c in cached], 0
+        prosody = persona.for_kind(kind)
+        raw, sr = self.backend.synth(sentence, persona.voice, prosody.speed, persona.lang)
+        parts = split_words(colour(raw, sr, prosody), sr, [len(t) for t in texts], prosody.pad_ms)
+        if parts is None:
+            clips = [self.get(t, persona, kind) for t in texts]
+            return [c for c, _ in clips], sum(new for _, new in clips)
+        out = []
+        for key, text, audio in zip(keys, texts, parts, strict=True):
+            rel = f"{persona.id}/{key}.opus"
+            target = self.root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            sf.write(str(target), audio, sr, format="OGG", subtype="OPUS")
+            clip = Clip(key, persona.id, kind, text, rel, round(len(audio) / sr, 4))
+            self.index[key] = asdict(clip)
+            out.append(clip)
+        return out, len(out)
 
     def save(self) -> None:
         self.root.mkdir(parents=True, exist_ok=True)

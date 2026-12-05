@@ -14,11 +14,16 @@
 #   praise:       after a run rated Clean.
 # All lines are general technique; none of them states figure-specific footwork.
 
+# call/count: slightly quicker versions, used only where a slot is too tight for the relaxed ones.
+# Never faster than ~1.2: hurried speech gets clipped and unclear. A step with no room stays silent.
+# Heavy drive (above ~0.5) sounds metallic; real shouting has to come from the voice engine.
 defaults:
-  call:     {speed: 1.35, drive: 2.0, compress: 4.0, peak_db: -1.0}   # shouted step calls
-  count:    {speed: 1.5, drive: 1.5, compress: 3.0, peak_db: -1.5}    # FIVE, SIX, SEVEN, EIGHT
-  announce: {speed: 1.15, drive: 1.0, compress: 2.5, peak_db: -2.0}   # NEXT: BACK OCHOS
-  line:     {speed: 1.05, drive: 0.5, compress: 2.0, peak_db: -3.0}   # between reps, praise, corrections
+  call:          {speed: 1.15, drive: 0.3, compress: 2.5, peak_db: -1.0}  # step calls, tight slots
+  call_relaxed:  {speed: 1.0,  drive: 0.3, compress: 2.5, peak_db: -1.0}  # step calls, normal pace
+  count:         {speed: 1.2,  drive: 0.2, compress: 2.0, peak_db: -1.5}  # FIVE, SIX, SEVEN, EIGHT
+  count_relaxed: {speed: 1.05, drive: 0.2, compress: 2.0, peak_db: -1.5}
+  announce:      {speed: 1.0,  drive: 0.2, compress: 2.0, peak_db: -2.0}  # NEXT: BACK OCHOS
+  line:          {speed: 0.95, drive: 0.1, compress: 1.8, peak_db: -3.0}  # between reps, praise, corrections
   explain:  {speed: 1.00, drive: 0.0, compress: 1.5, peak_db: -4.0}   # L0 explanations, conversational
 
 personas:
@@ -27,8 +32,7 @@ personas:
     description: Eastern European drill master. Hard, direct, short sentences, no praise unless earned, dry contempt.
     voice: am_onyx
     prosody:
-      call: {speed: 1.4, drive: 2.5}
-      line: {speed: 0.95}
+      line: {speed: 0.9}
     lines:
       between_reps:
         - "Again."
@@ -142,8 +146,6 @@ personas:
     description: Eastern European ballet mistress. Cold, precise, about posture and lines.
     voice: bf_emma
     prosody:
-      call: {speed: 1.55}
-      count: {speed: 1.65}
       line: {speed: 0.95}
     lines:
       between_reps:
@@ -258,9 +260,7 @@ personas:
     description: Argentine milonguero. Warm, raspy, about feeling and musicality, a little Spanish.
     voice: am_puck
     prosody:
-      call: {drive: 1.2, compress: 3.0}
-      count: {speed: 1.6}
-      line: {speed: 0.95, drive: 0.8}
+      line: {speed: 0.9}
     lines:
       between_reps:
         - "Tranquilo."
@@ -374,7 +374,8 @@ personas:
     description: Soft coach. Calm, encouraging, explains well. Default for L0 explanations.
     voice: af_heart
     prosody:
-      call: {drive: 1.0, compress: 3.0, peak_db: -2.0}
+      call: {peak_db: -2.0}
+      call_relaxed: {peak_db: -2.0}
     lines:
       between_reps:
         - "Nice. Once more."
@@ -488,8 +489,7 @@ personas:
     description: US drill sergeant. Loud, comedic aggression.
     voice: am_fenrir
     prosody:
-      call: {speed: 1.45, drive: 3.0}
-      line: {speed: 1.15, drive: 1.5, peak_db: -1.5}
+      line: {speed: 1.05, peak_db: -1.5}
     lines:
       between_reps:
         - "AGAIN!"

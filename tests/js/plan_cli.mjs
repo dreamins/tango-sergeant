@@ -3,7 +3,8 @@
 import { readFileSync } from "node:fs";
 import { planCues, screenAt } from "../../app/plan.js";
 
-const [file, persona, level, ...times] = process.argv.slice(2);
+const [file, persona, levelArg, ...times] = process.argv.slice(2);
+const level = levelArg.startsWith("{") ? JSON.parse(levelArg) : levelArg;
 const timeline = JSON.parse(readFileSync(file, "utf8"));
 const screens = times.map(Number).map((t) => {
   const s = screenAt(timeline, t);

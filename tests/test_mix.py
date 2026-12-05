@@ -46,7 +46,7 @@ def test_lower_priority_gives_way():
         },
         "events": [
             {"type": "line", "from": 1.0, "until": 3.0},
-            {"type": "step", "calls": ["GO"], "call_slot": 1.0, "call_end": 1.6},
+            {"type": "step", "calls": ["call|GO"], "call_slot": 1.0, "call_end": 1.6},
         ],
     }
     placed = mix.plan(tl, "p", "L1")
@@ -83,7 +83,7 @@ def test_render_places_voice_and_ducks(tmp_path: Path):
     tl = {
         "personas": ["p"],
         "clips": {"p": {"call|GO": {"file": "go.wav", "duration": 0.2}}},
-        "events": [{"type": "step", "calls": ["GO"], "call_slot": 1.0, "call_end": 1.2}],
+        "events": [{"type": "step", "calls": ["call|GO"], "call_slot": 1.0, "call_end": 1.2}],
     }
     mixed, out_sr, placed = mix.render(tl, tmp_path / "music.wav", tmp_path, "p", "L1")
     assert out_sr == sr and len(placed) == 1
@@ -100,3 +100,15 @@ def test_lines_come_from_the_events_category(timeline):
     for e in timeline["events"]:
         if e["type"] == "line" and round(e["from"], 4) in by_start:
             assert by_start[round(e["from"], 4)] in banks["between_reps"]
+
+
+def test_transcript_shows_voice_steps_and_silent_calls(timeline):
+    from tango_sergeant.transcript import transcript
+
+    lines = transcript(timeline, "fast", "L1")
+    assert lines[0].startswith("# basic")
+    assert any("VOICE" in line and "announce" in line for line in lines)
+    steps = [line for line in lines if "STEP" in line]
+    assert len(steps) == sum(1 for e in timeline["events"] if e["type"] == "step")
+    l3 = transcript(timeline, "fast", "L3")
+    assert all("(no call)" in line for line in l3 if "STEP" in line)  # L3: no step calls

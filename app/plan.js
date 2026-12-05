@@ -1,18 +1,33 @@
 // Pure timing logic shared by the app and the tests (no DOM, no Web Audio).
 // planCues mirrors src/tango_sergeant/mix.py `plan`; tests/test_app_plan.py keeps them in step.
 
-export const PRIORITY = { call: 4, count: 3, announce: 2, line: 1 };
+export const PRIORITY = { call: 4, announce: 3, count: 2, line: 1 };
 export const GAP = 0.05;
 export const FREE_LINE_ROOM = 4.0;
 
 const byText = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
 
-/** Every clip to play for one persona and level, timed and with overlaps resolved by priority. */
+export const LEVELS = ["L0", "L1", "L2", "L3"];
+
+/**
+ * Every clip to play for one persona, timed and with overlaps resolved by priority.
+ * `level` is one level for all figures, or an object figure id -> level (missing: L1).
+ * L0 figures are drilled like L1; padding steps follow the figure before them.
+ */
 export function planCues(timeline, persona, level, seed = 0) {
   if (!timeline.personas.includes(persona)) {
     throw new Error(`persona ${persona} is not in this timeline`);
   }
-  if (!["L1", "L2", "L3"].includes(level)) throw new Error("level must be L1, L2 or L3");
+  const levels = typeof level === "object" && level !== null ? level : {};
+  const fallback = typeof level === "string" ? level : "L1";
+  if (!LEVELS.includes(fallback) || Object.values(levels).some((v) => !LEVELS.includes(v))) {
+    throw new Error("levels must be L0, L1, L2 or L3");
+  }
+  const levelOf = (figure) => {
+    const lv = figure ? (levels[figure] ?? fallback) : fallback;
+    return lv === "L0" ? "L1" : lv;
+  };
+  let current = levelOf(null);
   const clips = timeline.clips[persona];
   const clip = (kind, text) => clips[`${kind}|${text}`];
   const wanted = [];
@@ -21,19 +36,24 @@ export function planCues(timeline, persona, level, seed = 0) {
     wanted.push({ start, duration: c.duration, priority: PRIORITY[kind], kind, text, file: c.file, latest });
 
   for (const e of timeline.events) {
-    if (e.type === "step" && level === "L1") {
-      for (const variant of e.calls) {
-        const c = clip("call", variant);
+    if (e.type === "step") {
+      if (e.figure) current = levelOf(e.figure);
+      if (current !== "L1") continue;
+      for (const key of e.calls) {
+        const c = clips[key];
         if (c && c.duration <= e.call_slot) {
-          place(e.call_end - c.duration, c, "call", variant);
+          place(e.call_end - c.duration, c, "call", key.slice(key.indexOf("|") + 1));
           break;
         }
       }
     } else if (e.type === "count") {
-      const c = clip("count", e.text);
+      const keys = e.variants || [`count|${e.text}`];
+      const slot = e.slot ?? Infinity;
+      const fit = keys.map((k) => clips[k]).find((c) => c && c.duration <= slot);
+      const c = fit || clip("count", e.text);
       if (c) place(e.at, c, "count", e.text);
     } else if (e.type === "announce") {
-      const a = e[level];
+      const a = e[levelOf(e.figure)];
       const c = clip("announce", a.text);
       if (c) place("at" in a ? a.at : a.end - c.duration, c, "announce", a.text);
     } else if (e.type === "line" || e.type === "free") {

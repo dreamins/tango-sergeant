@@ -8,6 +8,7 @@ from tango_sergeant.compile import (
     ClipInfo,
     CompileError,
     Voices,
+    collect_clips,
     compile_drill,
     needed_texts,
 )
@@ -75,9 +76,10 @@ def test_calls_end_before_their_count(lib):
     tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1, lead=0.15)
     for e in events(tl, "step"):
         assert e["call_end"] == pytest.approx(e["time"] - 0.15)
-        assert e["calls"] and len(e["calls"][-1].split()) <= 2  # short cue is the last resort
+        assert e["calls"][-1] == f"call|{e['cue']}"  # fast short cue is the last resort
+        assert e["calls"][0].startswith("call_relaxed|")
         if e["padding"]:
-            assert e["calls"] == ["WAIT"]
+            assert e["calls"] == ["call_relaxed|WAIT", "call|WAIT"]
 
 
 def test_slow_steps_get_two_counts_of_room(lib):
@@ -92,7 +94,12 @@ def test_slow_steps_get_two_counts_of_room(lib):
 def test_l1_script_is_preferred_and_short_cue_is_fallback(lib):
     tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1)
     first = events(tl, "step")[0]
-    assert first["calls"] == ["Left... forward", "WALK!"]
+    assert first["calls"] == [
+        "call_relaxed|Left... forward",
+        "call_relaxed|WALK!",
+        "call|Left... forward",
+        "call|WALK!",
+    ]
 
 
 def test_announcements_for_each_level(lib):
@@ -153,3 +160,18 @@ def test_half_time_follows_phrases_on_odd_counts(lib):
 def test_unknown_sequence(lib):
     with pytest.raises(CompileError):
         compile_drill(grid(), lib, "nope", voices_for(lib))
+
+
+def test_collect_clips_covers_everything_the_drill_needs(lib, tmp_path):
+    from tango_sergeant.voice.render import ClipStore
+    from test_voice import SentenceBackend
+
+    steps = choreo.pad_to_phrase(choreo.expand_sequence(lib.sequences["basic"], lib.figures))
+    persona = Persona(id="p", name="p", voice="v")
+    store = ClipStore(SentenceBackend(), tmp_path)
+    found, fresh = collect_clips(store, persona, steps, lib)
+    assert set(needed_texts(steps, lib, persona)) <= set(found)
+    assert fresh > 0
+    assert ("call_relaxed", "WAIT") in found
+    again, fresh2 = collect_clips(store, persona, steps, lib)
+    assert fresh2 == 0 and again == found

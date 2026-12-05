@@ -33,13 +33,13 @@ figures:
       - count: S
         leader: {foot: LF, action: fwd}
         follower: {foot: RF, action: back}
-        cue: {short: "WALK", long: "Left foot forward, in line with her"}
+        cue: {short: "IN", long: "Left foot forward, in line with her"}
         note: "walks: in (S). TEACHER: is 'in' a walk in line with the partner?"
         verified: false
       - count: S
         leader: {foot: RF, action: fwd}
         follower: {foot: LF, action: back}
-        cue: {short: "WALK", long: "Right foot forward, in line with her"}
+        cue: {short: "IN", long: "Right foot forward, in line with her"}
         note: "walks: in (S)"
         verified: false
     explain:
@@ -62,7 +62,7 @@ figures:
         From the neutral start the leader's left foot is free, so the first walk is always the
         left foot. The follower starts with the right foot, back.
     calls:
-      l1: ["Left forward", "Right forward"]
+      l1: ["Left, in", "Right, in"]
       l2: "WALK INSIDE"
     clips: []
 
@@ -79,13 +79,13 @@ figures:
       - count: S
         leader: {foot: RF, action: fwd}
         follower: {foot: LF, action: back}
-        cue: {short: "WALK", long: "Right foot forward, in line with her"}
+        cue: {short: "IN", long: "Right foot forward, in line with her"}
         note: "2 walks (other direction)"
         verified: false
       - count: S
         leader: {foot: LF, action: fwd}
         follower: {foot: RF, action: back}
-        cue: {short: "WALK", long: "Left foot forward, in line with her"}
+        cue: {short: "IN", long: "Left foot forward, in line with her"}
         note: "2 walks (other direction)"
         verified: false
     explain:
@@ -106,7 +106,7 @@ figures:
         You walk with whichever foot is free. After a side step to the left and two changes in
         place the weight is on the left, so the right foot goes first.
     calls:
-      l1: ["Right forward", "Left forward"]
+      l1: ["Right, in", "Left, in"]
       l2: "WALK INSIDE"
     clips: []
 
@@ -127,13 +127,13 @@ figures:
       - count: S
         leader: {foot: LF, action: fwd, dir: diag-L, partner_side: outside-right}
         follower: {foot: RF, action: back, partner_side: outside-right}
-        cue: {short: "OUTSIDE", long: "Left foot forward and a little left: move to her right side"}
+        cue: {short: "OUT", long: "Left foot forward and a little left: move to her right side"}
         note: "walks: out (S). TEACHER: which side is 'out', and does the lane change start here?"
         verified: false
       - count: S
         leader: {foot: RF, action: fwd, partner_side: outside-right}
         follower: {foot: LF, action: back, partner_side: outside-right}
-        cue: {short: "OUTSIDE", long: "Right foot forward outside partner, past her right hip"}
+        cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip"}
         note: "walks: out (S)"
         verified: false
     explain:
@@ -156,7 +156,7 @@ figures:
         Outside means your RIGHT foot goes past her RIGHT side. You get there by stepping the left
         foot a little left first.
     calls:
-      l1: ["Left, outside", "Right, outside"]
+      l1: ["Left, out", "Right, out"]
       l2: "WALK OUTSIDE"
     clips: []
 

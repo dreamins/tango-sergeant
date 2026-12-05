@@ -1,0 +1,90 @@
+"""Figure data for the app (Glossary, Learn mode, quiz, WHAT?): ``out/figures.json``.
+
+Includes every figure's name, explanation, calls, reference clips and both
+roles' footwork per step, and, when a voice store is given, the spoken
+explanation clips (SPEC section 7: Ana is the default voice for L0).
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .choreo import Library
+from .choreo.sheet import describe
+from .paths import out_dir
+
+FIGURES = "figures.json"
+EXPLAIN_ORDER = (
+    "what",
+    "leader_does",
+    "follower_does",
+    "how_to_lead",
+    "common_mistakes",
+    "how_to_remember_direction",
+)
+
+
+def figure_data(lib: Library) -> dict:
+    figures = {}
+    for fid, fig in lib.figures.items():
+        figures[fid] = {
+            "id": fid,
+            "name": fig.name,
+            "aliases": fig.aliases,
+            "verified": fig.verified,
+            "counts": fig.counts,
+            "explain": fig.explain.model_dump(),
+            "calls": {"l1": fig.calls.l1, "l2": fig.calls.l2 or fig.name.upper()},
+            "clips": [c.model_dump() for c in fig.clips],
+            "steps": [
+                {
+                    "count": s.count,
+                    "counts": s.counts,
+                    "cue": s.cue.short,
+                    "text": s.cue.long or s.cue.short,
+                    "leader": describe(s.leader),
+                    "follower": describe(s.follower),
+                    "verified": s.verified,
+                    "note": s.note,
+                }
+                for s in fig.steps
+            ],
+            "explain_clips": {},
+        }
+    sequences = {
+        sid: {
+            "id": sid,
+            "name": seq.name or sid,
+            "figures": sorted(
+                {item.figure for item in seq.items if hasattr(item, "figure")},
+                key=list(lib.figures).index,
+            ),
+        }
+        for sid, seq in lib.sequences.items()
+    }
+    return {"version": 1, "figures": figures, "sequences": sequences}
+
+
+def add_explain_clips(data: dict, store, persona) -> int:
+    """Render each explanation paragraph with ``persona``; returns how many were rendered now."""
+    fresh = 0
+    for fig in data["figures"].values():
+        for field in EXPLAIN_ORDER:
+            text = fig["explain"].get(field, "").strip()
+            if not text:
+                continue
+            clip, new = store.get(text, persona, "explain")
+            fresh += new
+            fig["explain_clips"][field] = {"file": clip.file, "duration": clip.duration}
+        fig["explain_persona"] = persona.id
+    store.save()
+    return fresh
+
+
+def write_figures(data: dict, out: Path | None = None) -> Path:
+    out = out or out_dir()
+    out.mkdir(parents=True, exist_ok=True)
+    target = out / FIGURES
+    target.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return target

@@ -19,7 +19,8 @@ from .compile import GAP
 DUCK_DB = -8.0
 ATTACK = 0.020
 RELEASE = 0.250
-PRIORITY = {"call": 4, "count": 3, "announce": 2, "line": 1}
+# What to say matters more than counting: the count-in only fills room an announcement leaves.
+PRIORITY = {"call": 4, "announce": 3, "count": 2, "line": 1}
 
 
 @dataclass(frozen=True)
@@ -37,15 +38,29 @@ class Placed:
         return self.start + self.duration
 
 
-def plan(timeline: dict, persona: str, level: str, seed: int = 0) -> list[Placed]:
-    """Choose and time every clip for one persona and level; lower priorities give way.
+LEVELS = ("L0", "L1", "L2", "L3")
 
-    The app (``app/plan.js``) implements the same rules; a test keeps them in step.
+
+def plan(timeline: dict, persona: str, level: str | dict[str, str], seed: int = 0) -> list[Placed]:
+    """Choose and time every clip for one persona; lower priorities give way.
+
+    ``level`` is one level for every figure, or a mapping figure id -> level
+    (missing figures are L1). L0 figures are drilled like L1 (SPEC section 7).
+    Padding steps follow the level of the figure before them. The app
+    (``app/plan.js``) implements the same rules; a test keeps them in step.
     """
     if persona not in timeline["personas"]:
         raise ValueError(f"persona {persona!r} is not in this timeline: {timeline['personas']}")
-    if level not in ("L1", "L2", "L3"):
-        raise ValueError("level must be L1, L2 or L3")
+    levels = level if isinstance(level, dict) else {}
+    default = "L1" if isinstance(level, dict) else level
+    if default not in LEVELS or any(v not in LEVELS for v in levels.values()):
+        raise ValueError("levels must be L0, L1, L2 or L3")
+
+    def level_of(figure: str | None) -> str:
+        lv = levels.get(figure, default) if figure else default
+        return "L1" if lv == "L0" else lv
+
+    current = level_of(None)
     clips = timeline["clips"][persona]
 
     def clip(kind: str, text: str):
@@ -55,9 +70,13 @@ def plan(timeline: dict, persona: str, level: str, seed: int = 0) -> list[Placed
     lines_used: set[str] = set()
     for e in timeline["events"]:
         t = e["type"]
-        if t == "step" and level == "L1":
-            for variant in e["calls"]:
-                c = clip("call", variant)
+        if t == "step":
+            if e.get("figure"):
+                current = level_of(e["figure"])
+            if current != "L1":
+                continue
+            for key in e["calls"]:
+                c = clips.get(key)
                 if c and c["duration"] <= e["call_slot"]:
                     wanted.append(
                         Placed(
@@ -65,19 +84,23 @@ def plan(timeline: dict, persona: str, level: str, seed: int = 0) -> list[Placed
                             c["duration"],
                             PRIORITY["call"],
                             "call",
-                            variant,
+                            key.split("|", 1)[1],
                             c["file"],
                         )
                     )
                     break
         elif t == "count":
-            c = clip("count", e["text"])
+            keys = e.get("variants") or [f"count|{e['text']}"]
+            fits = [
+                clips[k] for k in keys if k in clips and clips[k]["duration"] <= e.get("slot", 1e9)
+            ]
+            c = fits[0] if fits else clip("count", e["text"])
             if c:
                 wanted.append(
                     Placed(e["at"], c["duration"], PRIORITY["count"], "count", e["text"], c["file"])
                 )
         elif t == "announce":
-            a = e[level]
+            a = e[level_of(e.get("figure"))]
             c = clip("announce", a["text"])
             if c:
                 start = a["at"] if "at" in a else a["end"] - c["duration"]

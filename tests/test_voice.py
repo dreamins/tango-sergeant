@@ -45,6 +45,9 @@ def test_trim_removes_silence_and_keeps_pad():
     core = tone(0.4)
     out = dsp.trim_silence(padded(core, 0.3, 0.5), SR, pad_ms=10)
     assert len(out) / SR == pytest.approx(0.4 + 0.02, abs=0.012)
+    soft_tail = np.concatenate([core, tone(0.05, 0.5 * 10 ** (-42 / 20))])  # quiet consonant
+    kept = dsp.trim_silence(padded(soft_tail, 0.2, 0.2), SR, pad_ms=0)
+    assert len(kept) / SR == pytest.approx(0.45, abs=0.012)  # -42 dB tail survives
     assert dsp.trim_silence(np.zeros(SR, np.float32), SR).size == 0
 
 
@@ -79,7 +82,8 @@ def test_store_renders_once_and_records_audible_duration(tmp_path: Path):
     clip, fresh = store.get("BACK!", PERSONA, "call")
     assert fresh and backend.calls == 1
     speed = BUILTIN["call"].speed
-    assert clip.duration == pytest.approx(0.5 / speed + 0.02, abs=0.015)
+    pad = BUILTIN["call"].pad_ms / 1000
+    assert clip.duration == pytest.approx(0.5 / speed + 2 * pad, abs=0.015)
     audio, sr = sf.read(str(tmp_path / clip.file), dtype="float32")
     assert sr == SR and len(audio) / sr == pytest.approx(clip.duration, abs=0.01)
     store.save()
@@ -120,3 +124,60 @@ def test_repo_line_banks_are_complete():
             assert len(bank) >= 30, (p.id, category, len(bank))
             assert len(set(bank)) == len(bank), (p.id, category)
         assert len(p.lines.get("free", [])) >= 8, p.id
+
+
+def utterance(words: list[float], gap: float = 0.12) -> np.ndarray:
+    parts = [np.zeros(int(0.1 * SR), np.float32)]
+    for w in words:
+        parts += [tone(w), np.zeros(int(gap * SR), np.float32)]
+    return np.concatenate(parts)
+
+
+def test_split_words_cuts_at_pauses():
+    x = utterance([0.3, 0.25, 0.4, 0.3])
+    parts = dsp.split_words(x, SR, [4, 3, 5, 5], pad_ms=10)
+    assert parts is not None and len(parts) == 4
+    for p, w in zip(parts, [0.3, 0.25, 0.4, 0.3], strict=True):
+        assert len(p) / SR == pytest.approx(w + 0.02, abs=0.015)
+        assert abs(p[0]) < 1e-3 and abs(p[-1]) < 1e-3  # faded edges
+
+
+def test_split_words_rejects_implausible_cuts():
+    assert dsp.split_words(utterance([0.3, 0.3]), SR, [1, 1, 1]) is None  # too few pauses
+    assert dsp.split_words(utterance([0.1, 0.9]), SR, [10, 1]) is None  # lengths disagree
+    assert len(dsp.split_words(utterance([0.3]), SR, [1])) == 1
+
+
+class SentenceBackend(StubBackend):
+    """Fake TTS that speaks each word of a sentence as a tone, with pauses between words."""
+
+    def synth(self, text: str, voice: str, speed: float, lang: str):
+        self.calls += 1
+        words = text.split()
+        parts = [np.zeros(int(0.15 * SR), np.float32)]
+        for w in words:
+            parts += [tone(0.06 * len(w) / speed), np.zeros(int(0.15 * SR), np.float32)]
+        return np.concatenate(parts), SR
+
+
+def test_group_is_one_synthesis_cut_into_words(tmp_path: Path):
+    backend = SentenceBackend()
+    store = ClipStore(backend, tmp_path)
+    texts = ["FIVE", "SIX", "SEVEN", "EIGHT"]
+    clips, fresh = store.get_group(texts, PERSONA, "count")
+    assert backend.calls == 1 and fresh == 4
+    assert [c.text for c in clips] == texts
+    assert clips[2].duration > clips[1].duration  # SEVEN. is longer than SIX.
+    for c in clips:
+        assert (tmp_path / c.file).exists()
+    store.save()
+    again, fresh2 = ClipStore(backend, tmp_path).get_group(texts, PERSONA, "count")
+    assert fresh2 == 0 and backend.calls == 1 and again == clips
+
+
+def test_group_falls_back_to_single_words(tmp_path: Path):
+    backend = StubBackend()  # one tone for the whole sentence: no pauses to cut at
+    store = ClipStore(backend, tmp_path)
+    clips, fresh = store.get_group(["BACK", "SIDE"], PERSONA, "call")
+    assert len(clips) == 2 and fresh == 2
+    assert backend.calls == 3  # the sentence, then each word on its own

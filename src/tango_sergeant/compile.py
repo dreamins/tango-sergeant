@@ -69,21 +69,65 @@ class Voices:
     def duration(self, persona: str, kind: str, text: str) -> float:
         return self.clips[persona][(kind, text)].duration
 
+    def key_duration(self, persona: str, key: str) -> float:
+        kind, text = key.split("|", 1)
+        return self.duration(persona, kind, text)
+
+
+# Each spoken call or count exists in a relaxed and a fast version; the app plays the first
+# variant that fits its slot, so the voice is only hurried where the music forces it.
+CALL_KINDS = ("call_relaxed", "call")
+COUNT_KINDS = ("count_relaxed", "count")
+
 
 def needed_texts(steps: list[ExpandedStep], lib: Library, persona: Persona) -> set[tuple[str, str]]:
-    texts = {("count", t) for t in COUNT_IN}
+    texts = {(kind, t) for t in COUNT_IN for kind in COUNT_KINDS}
     for s in steps:
-        texts.add(("call", s.step.cue.short))
+        texts |= {(kind, s.step.cue.short) for kind in CALL_KINDS}
         if s.figure:
             fig = lib.figures[s.figure]
             if fig.calls.l1:
-                texts.add(("call", fig.calls.l1[s.step_in_figure]))
+                texts |= {(kind, fig.calls.l1[s.step_in_figure]) for kind in CALL_KINDS}
             name = fig.calls.l2 or fig.name.upper()
             texts |= {("announce", name), ("announce", f"NEXT: {name}")}
     for category in ("between_reps", "free"):
         for line in persona.lines.get(category) or DEFAULT_LINES[category]:
             texts.add(("line", line))
     return texts
+
+
+def needed_groups(steps: list[ExpandedStep], lib: Library) -> list[tuple[str, list[str]]]:
+    """Texts spoken as one sentence and cut into clips: the count-in, each figure's cues and
+    each figure's L1 script. Clips cut from one sentence keep one intonation."""
+    groups: list[tuple[str, list[str]]] = [(kind, list(COUNT_IN)) for kind in COUNT_KINDS]
+    seen: set[str] = set()
+    for s in steps:
+        if not s.figure or s.figure in seen:
+            continue
+        seen.add(s.figure)
+        fig = lib.figures[s.figure]
+        for kind in CALL_KINDS:
+            groups.append((kind, [st.cue.short for st in fig.steps]))
+            if fig.calls.l1:
+                groups.append((kind, list(fig.calls.l1)))
+    return groups
+
+
+def collect_clips(store, persona: Persona, steps: list[ExpandedStep], lib: Library):
+    """Render (or reuse) every clip a drill needs; returns ({(kind, text): ClipInfo}, rendered)."""
+    found: dict[tuple[str, str], ClipInfo] = {}
+    fresh = 0
+    for kind, texts in needed_groups(steps, lib):
+        clips, new = store.get_group(texts, persona, kind)
+        fresh += new
+        for text, clip in zip(texts, clips, strict=True):
+            found.setdefault((kind, text), ClipInfo(clip.file, clip.duration))
+    for kind, text in sorted(needed_texts(steps, lib, persona)):
+        if (kind, text) not in found:
+            clip, new = store.get(text, persona, kind)
+            fresh += new
+            found[(kind, text)] = ClipInfo(clip.file, clip.duration)
+    return found, fresh
 
 
 def _placements(grid: Grid, length: int, reps: int, half: bool) -> tuple[list[int], list[int]]:
@@ -171,6 +215,7 @@ def compile_drill(
                     "text": word,
                     "at": round(time(pos), 4),
                     "slot": round(time(pos + 1) - time(pos) - COUNT_GAP, 4),
+                    "variants": [f"{kind}|{word}" for kind in COUNT_KINDS],
                 }
             )
         if r > 0:
@@ -204,13 +249,22 @@ def compile_drill(
                 "leader": describe(s.step.leader),
                 "follower": describe(s.step.follower),
                 "text": s.step.cue.long or s.step.cue.short,
+                "cue": s.step.cue.short,
                 "call_end": round(t - lead, 4),
                 "call_slot": slot,
                 "calls": _call_variants(s, lib),
             }
             events.append(step_event)
-            if s.figure and s.step_in_figure == 0 and (s.figure, s.rep) not in seen_figures:
-                seen_figures.add((s.figure, s.rep))
+            # Announce each figure once per run of repetitions (SPEC section 7). The first figure
+            # of a repetition is announced in the 4 counts before it, where the count-in would
+            # be: the owner feels 5-6-7-8 and needs to hear what comes, not the numbers.
+            if (
+                s.figure
+                and s.step_in_figure == 0
+                and s.rep == 0
+                and (s.figure, s.index) not in seen_figures
+            ):
+                seen_figures.add((s.figure, s.index))
                 fig = lib.figures[s.figure]
                 name = fig.calls.l2 or fig.name.upper()
                 events.append(
@@ -220,9 +274,9 @@ def compile_drill(
                         "figure": s.figure,
                         "L1": {
                             "text": f"NEXT: {name}",
-                            "at": round(time(max(0, pos - PHRASE_LEN)), 4),
+                            "at": round(time(max(k - len(COUNT_IN), pos - PHRASE_LEN)), 4),
                         },
-                        "L2": {"text": name, "at": round(time(max(0, pos - 4)), 4)},
+                        "L2": {"text": name, "at": round(time(max(k - len(COUNT_IN), pos - 4)), 4)},
                         "L3": {"text": name, "end": round(t - lead, 4)},
                     }
                 )
@@ -273,42 +327,52 @@ def compile_drill(
 
 
 def _call_variants(s: ExpandedStep, lib: Library) -> list[str]:
-    """L1 call candidates, longest first; the short cue is always last."""
-    variants: list[str] = []
+    """L1 call clip keys in order of preference: relaxed before fast, script before short cue.
+
+    The fast short cue is always last: it is the last resort for a tight slot.
+    """
+    texts: list[str] = []
     if s.figure and not s.padding:
         fig = lib.figures[s.figure]
         if fig.calls.l1:
-            variants.append(fig.calls.l1[s.step_in_figure])
-    if s.step.cue.short not in variants:
-        variants.append(s.step.cue.short)
-    return variants
+            texts.append(fig.calls.l1[s.step_in_figure])
+    if s.step.cue.short not in texts:
+        texts.append(s.step.cue.short)
+    return [f"{kind}|{text}" for kind in CALL_KINDS for text in texts]
+
+
+MAX_SILENT = 1 / 3  # a persona that would leave more of the steps uncalled is left out
 
 
 def _check_fit(events: list[dict], voices: Voices, warnings: list[str]) -> list[str]:
-    """Personas for which every step has a call variant that fits its slot."""
+    """Personas that can call most steps at a natural pace.
+
+    A step whose call fits no variant stays silent (its footwork is still on screen): the
+    voice is never hurried past natural pace. A persona that would leave more than a third of
+    the steps silent is left out. Count-in words that do not fit are simply not said.
+    """
     ok: list[str] = []
     for pid in voices.personas:
-        problems: list[str] = []
-        for e in events:
-            if e["type"] == "count" and voices.duration(pid, "count", e["text"]) > e["slot"]:
-                problems.append(
-                    f"{pid}: count-in {e['text']!r} needs "
-                    f"{voices.duration(pid, 'count', e['text']):.2f} s, slot is {e['slot']:.2f} s"
-                )
-            if e["type"] != "step" or e["padding"]:
-                continue
-            if not any(voices.duration(pid, "call", v) <= e["call_slot"] for v in e["calls"]):
-                shortest = min(voices.duration(pid, "call", v) for v in e["calls"])
-                problems.append(
-                    f"{pid}: call {e['calls'][-1]!r} at {e['time']:.2f} s needs {shortest:.2f} s, "
-                    f"slot is {e['call_slot']:.2f} s"
-                )
-        if problems:
+        steps = [e for e in events if e["type"] == "step" and not e["padding"]]
+        silent = [
+            e
+            for e in steps
+            if not any(voices.key_duration(pid, v) <= e["call_slot"] for v in e["calls"])
+        ]
+        if steps and len(silent) > MAX_SILENT * len(steps):
             warnings.append(
-                f"persona {pid} left out ({len(problems)} calls too long), e.g. {problems[0]}"
+                f"persona {pid} left out: {len(silent)} of {len(steps)} step calls do not fit "
+                f"at this tempo (try --half)"
             )
-        else:
-            ok.append(pid)
+            continue
+        if silent:
+            e = silent[0]
+            shortest = min(voices.key_duration(pid, v) for v in e["calls"])
+            warnings.append(
+                f"{pid}: {len(silent)} of {len(steps)} steps stay silent, e.g. {e['cue']!r} at "
+                f"{e['time']:.2f} s needs {shortest:.2f} s, slot is {e['call_slot']:.2f} s"
+            )
+        ok.append(pid)
     return ok
 
 
