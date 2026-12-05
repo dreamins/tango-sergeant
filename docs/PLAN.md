@@ -78,6 +78,6 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 |---|---|
 | D1 | done |
 | D2 | done |
-| P0 | draft: scaffold exists uncommitted; 15 unit tests pass; nothing else exercised |
+| P0 | done locally: scaffold reviewed and committed, 26 tests, lint, privacy checks (files, messages, commit metadata) pass; CI and GitHub repo pending the owner's go-ahead to push |
 | P1 | draft: grid maths written and unit-tested; tracker and real audio never run |
 | all others | todo |

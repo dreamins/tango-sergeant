@@ -1,0 +1,45 @@
+[project]
+name = "tango-sergeant"
+version = "0.1.0"
+description = "Drill tango sequences to real recordings: beat grid, timed voice cues, floor map."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+dependencies = [
+    "numpy>=1.26",
+    "soundfile>=0.12",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+# Heavy (PyTorch). Only needed to run beat tracking, not for tests.
+analysis = [
+    "beat-this>=1.0",
+    "torch>=2.0",
+]
+
+[project.scripts]
+tango = "tango_sergeant.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tango_sergeant"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

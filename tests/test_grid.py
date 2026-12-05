@@ -1,0 +1,117 @@
+import numpy as np
+import pytest
+
+from tango_sergeant import audio
+from tango_sergeant.grid import (
+    PHRASE_LEN,
+    build_grid,
+    double,
+    halve,
+    music_start,
+    normalise,
+    phrase_starts,
+    section_starts,
+    tempo_of,
+)
+
+
+def clicks(tempo: float, n: int, start: float = 0.0) -> np.ndarray:
+    return start + np.arange(n) * 60.0 / tempo
+
+
+def test_tempo():
+    assert tempo_of(clicks(120, 50)) == pytest.approx(120)
+
+
+def test_double_inserts_midpoints():
+    out = double(np.array([0.0, 1.0, 2.0]))
+    assert out.tolist() == [0.0, 0.5, 1.0, 1.5, 2.0]
+
+
+def test_halve_keeps_the_half_with_downbeats():
+    beats = clicks(240, 32)
+    downbeats = beats[1::8]
+    out = halve(beats, downbeats)
+    assert tempo_of(out) == pytest.approx(120)
+    assert set(np.round(downbeats, 6)) <= set(np.round(out, 6))
+
+
+@pytest.mark.parametrize("raw_tempo", [60, 120, 240])
+def test_auto_normalises_to_one_octave(raw_tempo):
+    beats = clicks(raw_tempo, 64)
+    assert tempo_of(normalise(beats, beats[::4])) == pytest.approx(120)
+
+
+def test_manual_modes():
+    beats = clicks(120, 64)
+    assert tempo_of(normalise(beats, beats[::4], "keep")) == pytest.approx(120)
+    assert tempo_of(normalise(beats, beats[::4], "double")) == pytest.approx(240)
+    assert tempo_of(normalise(beats, beats[::4], "half")) == pytest.approx(60)
+    with pytest.raises(ValueError):
+        normalise(beats, beats[::4], "sideways")  # type: ignore[arg-type]
+
+
+def test_music_start_skips_silence():
+    times = np.arange(100) * 0.05
+    env = np.where(times < 2.0, 0.0, 1.0)
+    assert music_start(times, env) == pytest.approx(2.0)
+
+
+def test_phrases_anchor_on_first_downbeat_after_start():
+    counts = clicks(120, 64)
+    downbeats = counts[2::4]
+    phrases = phrase_starts(counts, downbeats, start_time=0.0)
+    assert phrases[0] == pytest.approx(counts[2])
+    assert np.allclose(np.diff(phrases), PHRASE_LEN * 0.5)
+
+
+def test_phrase_shift_moves_anchor_and_wraps():
+    counts = clicks(120, 64)
+    downbeats = counts[::4]
+    assert phrase_starts(counts, downbeats, 0.0, shift=3)[0] == pytest.approx(counts[3])
+    assert phrase_starts(counts, downbeats, 0.0, shift=-1)[0] == pytest.approx(counts[7])
+    assert phrase_starts(counts, downbeats, 0.0, shift=8)[0] == pytest.approx(counts[0])
+
+
+def test_phrases_without_downbeats_start_on_first_count():
+    counts = clicks(120, 32, start=1.0)
+    assert phrase_starts(counts, np.array([]), 0.0)[0] == pytest.approx(1.0)
+
+
+def test_sections_mark_energy_change():
+    counts = clicks(120, 96)
+    phrases = counts[::PHRASE_LEN]
+    times = np.arange(int(counts[-1] / 0.05)) * 0.05
+    env = np.where(times < phrases[6], 0.2, 1.0)
+    sections = section_starts(phrases, times, env)
+    assert sections.tolist() == pytest.approx([phrases[0], phrases[6]])
+
+
+def test_build_grid_end_to_end():
+    raw = clicks(60, 40, start=1.0)  # tracker locked onto the walking pulse
+    times = np.arange(900) * 0.05
+    env = np.where(times < 1.0, 0.0, 1.0)
+    grid = build_grid(raw, raw[::2], times, env)
+    assert grid.tempo == pytest.approx(120)
+    assert grid.phrases[0] == pytest.approx(1.0)
+    assert set(grid.phrases) <= set(grid.beats)
+    assert grid.sections[0] == grid.phrases[0]
+
+
+def test_check_render_puts_clicks_on_counts():
+    sr = 8000
+    silence = np.zeros((sr * 2, 2), dtype=np.float32)
+    out = audio.render_check(silence, sr, counts=[0.5, 1.0], phrases=[1.0])
+    assert out.shape == silence.shape
+    assert np.abs(out[: int(0.5 * sr) - 1]).max() == 0
+    count_peak = np.abs(out[int(0.5 * sr) : int(0.6 * sr)]).max()
+    phrase_peak = np.abs(out[int(1.0 * sr) : int(1.1 * sr)]).max()
+    assert 0 < count_peak < phrase_peak
+
+
+def test_rms_envelope():
+    sr = 1000
+    x = np.concatenate([np.zeros(sr), np.ones(sr)]).astype(np.float32)[:, None]
+    times, env = audio.rms_envelope(x, sr, hop=0.1)
+    assert len(times) == 20
+    assert env[:10].max() == 0 and env[10:].min() == pytest.approx(1.0)

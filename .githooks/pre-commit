@@ -1,0 +1,3 @@
+#!/bin/sh
+# Block commits whose files contain personal or machine-specific strings.
+exec uv run --no-sync python scripts/check_private.py

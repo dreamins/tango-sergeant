@@ -1,0 +1,82 @@
+# Tango Sergeant
+
+Drill Argentine tango sequences to real recordings. The pipeline finds the count grid of a track, fits a
+sequence onto it, calls each step in a drill-sergeant voice timed to land just before its count, and
+shows a 3D animated couple dancing the figure in time with the music. The app runs on an Android phone.
+
+Everything runs locally on CPU. No paid APIs.
+
+- Product spec: [`docs/SPEC.md`](docs/SPEC.md)
+- Motion solver design: [`docs/SOLVER.md`](docs/SOLVER.md)
+- Work plan and status: [`docs/PLAN.md`](docs/PLAN.md)
+
+## Status
+
+Early. Stage 1 (count grid) is written and unit-tested; it has not yet been run on real recordings.
+
+## Install
+
+Requires [uv](https://docs.astral.sh/uv/), `ffmpeg` and `yt-dlp` on your PATH. Python 3.12 is installed
+by uv automatically.
+
+```sh
+uv sync                     # tool and dev dependencies
+uv sync --extra analysis    # adds PyTorch and the beat tracker
+```
+
+## Use
+
+```sh
+uv run tango search "orchestra title"     # list candidate videos; nothing is downloaded
+uv run tango fetch <video_id>             # download audio into out/<id>/
+uv run tango beats <video_id>             # write out/<id>/beats.json
+uv run tango check <video_id>             # write out/<id>/check.wav (music + clicks)
+```
+
+Listen to `check.wav`: a low click marks every count, a high click marks the start of every 8-count
+phrase. If the grid is wrong, correct it and check again:
+
+```sh
+uv run tango beats <video_id> --mode double   # tracker locked onto the walking pulse
+uv run tango beats <video_id> --mode half     # tracker locked onto double time
+uv run tango beats <video_id> --shift 2       # phrases start 2 counts later
+```
+
+Corrections are saved per track and tracker output is cached, so re-running is instant.
+
+### Counts
+
+One **count** is one quick step (roughly 100-140 per minute). A slow is two counts, which is one walking
+pulse. A phrase is 8 counts.
+
+## Data layout
+
+| Path | Contents | Committed |
+|---|---|---|
+| `src/`, `tests/`, `scripts/` | The tool | yes |
+| `choreo/` | Figures, sequences, personas, approved tracks | yes |
+| `docs/` | Spec, solver design, plan | yes |
+| `out/` | Downloaded audio, grids, check files, voice clips, baked animation | no |
+| `local/` | Privacy denylist, voice reference clips, exported progress | no |
+
+Set `TANGO_OUT` to move the output directory.
+
+Downloaded recordings are for personal practice only. Do not publish `out/`.
+
+## Development
+
+```sh
+uv sync
+git config core.hooksPath .githooks       # privacy check on every commit and commit message
+uv run pytest
+uv run ruff check . && uv run ruff format --check .
+uv run python scripts/check_private.py
+```
+
+The privacy check fails if files, commit messages or commit metadata contain home-directory paths,
+email addresses other than noreply and example addresses, or any term listed in `local/denylist.txt`
+(one per line, case-insensitive; the file itself is never committed).
+
+## Licence
+
+MIT. Third-party models are downloaded at first run under their own licences and are not redistributed.
