@@ -18,7 +18,7 @@ from typing import Annotated
 import soundfile as sf
 import typer
 
-from . import audio, fetch, tracks
+from . import audio, encode, fetch, tracks
 from . import beats as beats_mod
 from .grid import PHRASE_LEN, Grid
 from .paths import track_dir
@@ -228,6 +228,23 @@ def inspect_cmd(
         typer.echo(f"{r['time']:8.2f}  {r['kind']:<8}  {interval}  {marks}")
 
 
+def _encode(track_id: str) -> None:
+    try:
+        measured = encode.encode_music(track_dir(track_id))
+    except (RuntimeError, FileNotFoundError, subprocess.CalledProcessError) as exc:
+        raise _fail(f"encoding failed: {exc}") from exc
+    typer.echo(
+        f"wrote {(track_dir(track_id) / encode.MUSIC).as_posix()} "
+        f"(measured offset {measured:+.2f} ms, limit {encode.MAX_OFFSET_MS:.0f} ms)"
+    )
+
+
+@app.command("encode")
+def encode_cmd(track_id: str) -> None:
+    """Write music.opus for the app and verify it has no timing offset against the grid."""
+    _encode(track_id)
+
+
 @track_app.command("add")
 def track_add(video_id: str, mode: ModeOption = None, shift: ShiftOption = None) -> None:
     """Download, analyse, write check.mp3 and register a track as pending."""
@@ -235,6 +252,7 @@ def track_add(video_id: str, mode: ModeOption = None, shift: ShiftOption = None)
         fetch_cmd(video_id)
     grid = _analyse(video_id, mode, shift)
     entry = _register(video_id, grid)
+    _encode(video_id)
     target = _write_check(video_id)
     typer.echo(f"wrote {target.as_posix()}")
     typer.echo(

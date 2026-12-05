@@ -30,8 +30,8 @@ Adding a new recording:
 
 ```sh
 uv run tango search "orchestra title"     # candidate links; nothing is downloaded
-uv run tango track add <video_id>         # download, build the count grid, write check.mp3,
-                                          # register it in choreo/tracks.yaml as pending
+uv run tango track add <video_id>         # download, build the count grid, write check.mp3
+                                          # and music.opus, register it in choreo/tracks.yaml
 uv run tango track approve <video_id>     # after checking by ear (or: track reject)
 uv run tango track list                   # the registry, slow to fast
 ```
@@ -47,9 +47,18 @@ Listen to `out/<id>/check.mp3`: a low click marks every count, a high click mark
 uv run tango beats <video_id> --mode double   # tracker locked onto the walking pulse
 uv run tango beats <video_id> --mode half     # tracker locked onto double time
 uv run tango beats <video_id> --shift 2       # phrases start 2 counts later
+uv run tango beats <video_id> --free 60-75    # passage flows off the count: drill pauses there
+uv run tango inspect <video_id> --at 88       # counts, tracker beats and phrase marks around 88 s
 ```
 
 Corrections are saved per track and tracker output is cached, so re-running is instant.
+
+Passages where the music leaves a steady count (rubato) are detected and saved as **free spans** of whole
+phrases: the check file goes silent there, with a falling tone where a span starts and a rising tone where
+drilling resumes. The quality report rates each track `good`, `check` or `avoid` for drilling.
+
+`music.opus` is the clean music the app plays. Every encode is decoded again and cross-correlated with the
+source; an offset above 5 ms against the grid is an error.
 
 ### Counts
 
