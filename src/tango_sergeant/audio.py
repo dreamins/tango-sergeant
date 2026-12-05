@@ -33,19 +33,47 @@ def click(sr: int, freq: float, duration: float, gain: float) -> np.ndarray:
     return (gain * np.sin(2 * np.pi * freq * t) * np.exp(-t / (duration / 4))).astype(np.float32)
 
 
+def tone(sr: int, freqs: tuple[float, float], duration: float, gain: float) -> np.ndarray:
+    """A short gliding tone with soft edges, from freqs[0] to freqs[1] Hz."""
+    t = np.arange(int(sr * duration)) / sr
+    f = np.linspace(freqs[0], freqs[1], len(t))
+    phase = 2 * np.pi * np.cumsum(f) / sr
+    envelope = np.minimum(1.0, np.minimum(t, duration - t) / 0.02)
+    return (gain * np.sin(phase) * envelope).astype(np.float32)
+
+
 def render_check(
-    signal: np.ndarray, sr: int, counts: list[float], phrases: list[float]
+    signal: np.ndarray,
+    sr: int,
+    counts: list[float],
+    phrases: list[float],
+    free: list[list[float]] | None = None,
 ) -> np.ndarray:
-    """Music with a low click on every count and a high click on phrase starts."""
+    """Music with a low click on every count and a high click on phrase starts.
+
+    Inside free spans there are no clicks; a falling tone marks where a span
+    starts and a rising tone where drilling resumes.
+    """
     out = signal.astype(np.float32) * 0.6
     phrase_set = {round(t, 4) for t in phrases}
     low = click(sr, 1000.0, 0.03, 0.5)
     high = click(sr, 2200.0, 0.08, 0.9)
-    for t in counts:
-        sound = high if round(t, 4) in phrase_set else low
+    enter = tone(sr, (700.0, 350.0), 0.35, 0.5)
+    leave = tone(sr, (350.0, 700.0), 0.35, 0.5)
+    spans = free or []
+
+    def add(sound: np.ndarray, t: float) -> None:
         start = int(round(t * sr))
-        end = min(start + len(sound), len(out))
         if start < 0 or start >= len(out):
-            continue
+            return
+        end = min(start + len(sound), len(out))
         out[start:end] += sound[: end - start, None]
+
+    for t in counts:
+        if any(a <= t < b for a, b in spans):
+            continue
+        add(high if round(t, 4) in phrase_set else low, t)
+    for a, b in spans:
+        add(enter, a)
+        add(leave, max(0.0, b - len(leave) / sr - 0.05))
     return np.clip(out, -1.0, 1.0)

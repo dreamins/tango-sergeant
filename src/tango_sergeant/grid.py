@@ -26,6 +26,7 @@ Mode = Literal["auto", "keep", "half", "double"]
 # Quality thresholds that trigger a warning.
 MAX_STEADINESS = 0.08  # coefficient of variation of count intervals
 MIN_BAR_AGREEMENT = 0.7  # fraction of downbeats in the majority bar phase
+MAX_FREE = 0.3  # largest fraction of a track that may be free spans
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class Grid:
     downbeats: list[float]
     phrases: list[float]
     sections: list[float]
+    free: list[list[float]] = field(default_factory=list)  # [start, resume) spans
     quality: dict = field(default_factory=dict)
 
     def to_json(self) -> dict:
@@ -337,6 +339,7 @@ def build_grid(
     mode: Mode = "auto",
     shift: int = 0,
     act: Activations | None = None,
+    manual_free: list[tuple[float, float]] | tuple = (),
 ) -> Grid:
     """Count grid from tracker output.
 
@@ -344,6 +347,10 @@ def build_grid(
     by ``fit_counts`` at the period implied by the tracker's beats and ``mode``,
     and bars come from downbeat confidence. Without them, the tracker's beats
     are normalised and locally repaired.
+
+    Passages where the grid leaves the tracker's own beats (the music flows
+    off a steady count), plus any ``manual_free`` passages, become free spans
+    of whole phrases in which the drill pauses.
     """
     beats = np.asarray(beats, dtype=float)
     downbeats = np.asarray(downbeats, dtype=float)
@@ -362,6 +369,7 @@ def build_grid(
         counts = fix.counts
     phrases = phrase_starts(counts, downbeats, music_start(env_times, env), shift)
     sections = section_starts(phrases, env_times, env)
+    free = free_spans(gone + list(manual_free), phrases, float(counts[-1]))
 
     def rounded(a) -> list[float]:
         return [round(float(t), 4) for t in a]
@@ -372,7 +380,8 @@ def build_grid(
         downbeats=rounded(downbeats),
         phrases=rounded(phrases),
         sections=rounded(sections),
-        quality=assess(counts, downbeats, fix, gone),
+        free=[[round(a, 4), round(b, 4)] for a, b in free],
+        quality=assess(counts, downbeats, fix, free),
     )
 
 
@@ -400,16 +409,48 @@ def phase_changes(counts: np.ndarray, downbeats: np.ndarray, window: int = 8) ->
     return changes
 
 
-def verdict(steadiness: float, agreement: float, n_departures: int, has_bars: bool) -> str:
+def free_spans(
+    passages: list[tuple[float, float]], phrases: np.ndarray, end: float
+) -> list[tuple[float, float]]:
+    """Widen passages that leave the steady count to whole phrases, and merge them.
+
+    A span starts at the phrase start at or before the passage and ends at the
+    first phrase start after it (where drilling resumes), or at ``end``.
+    """
+    spans: list[tuple[float, float]] = []
+    for a, b in sorted(passages):
+        before = phrases[phrases <= a]
+        after = phrases[phrases > b]
+        start = (
+            float(before[-1]) if len(before) else float(min(a, phrases[0] if len(phrases) else a))
+        )
+        stop = float(after[0]) if len(after) else float(end)
+        if spans and start <= spans[-1][1]:
+            spans[-1] = (spans[-1][0], max(spans[-1][1], stop))
+        else:
+            spans.append((start, stop))
+    return spans
+
+
+def in_spans(times: np.ndarray, spans: list[tuple[float, float]]) -> np.ndarray:
+    """Boolean mask of times inside any [start, end) span."""
+    times = np.asarray(times, dtype=float)
+    mask = np.zeros(len(times), dtype=bool)
+    for a, b in spans:
+        mask |= (times >= a) & (times < b)
+    return mask
+
+
+def verdict(steadiness: float, agreement: float, free_fraction: float, has_bars: bool) -> str:
     """Whether a recording suits drilling to a steady count.
 
-    ``avoid``: the music leaves a steady count in several places (rubato) or
-    bars are mostly ambiguous. ``check``: usable, but listen to the flagged
-    passages. ``good``: steady throughout.
+    ``avoid``: unsteady outside free spans, bars mostly ambiguous, or more than
+    ``MAX_FREE`` of the track is free. ``check``: usable; listen to the free
+    spans and flagged passages. ``good``: steady throughout.
     """
-    if steadiness > MAX_STEADINESS or n_departures >= 3 or (has_bars and agreement < 0.5):
+    if steadiness > MAX_STEADINESS or free_fraction > MAX_FREE or (has_bars and agreement < 0.5):
         return "avoid"
-    if n_departures or not has_bars or agreement < MIN_BAR_AGREEMENT:
+    if free_fraction > 0 or not has_bars or agreement < MIN_BAR_AGREEMENT:
         return "check"
     return "good"
 
@@ -418,11 +459,16 @@ def assess(
     counts: np.ndarray,
     downbeats: np.ndarray,
     fix: Repair,
-    gone: list[tuple[float, float]] | None = None,
+    free: list[tuple[float, float]] | None = None,
 ) -> dict:
     """Numbers and warnings that say how far to trust a grid, and where to listen."""
-    ioi = np.diff(counts)
+    free = free or []
+    held = in_spans(counts, free)
+    steady = ~(held[:-1] | held[1:])  # intervals with neither end in a free span
+    ioi = np.diff(counts)[steady] if len(counts) > 1 else np.array([])
     steadiness = float(ioi.std() / ioi.mean()) if len(ioi) else 0.0
+    total = float(counts[-1] - counts[0]) if len(counts) > 1 else 0.0
+    free_fraction = sum(b - a for a, b in free) / total if total else 0.0
     _, agreement = bar_phase(counts, downbeats)
     warnings: list[str] = []
     if steadiness > MAX_STEADINESS:
@@ -444,9 +490,10 @@ def assess(
             + ", ".join(f"{t:.1f} s" for t in changes)
             + ": a count may be missing or extra there; listen around those times"
         )
-    for start, end in gone or []:
+    for start, end in free:
         warnings.append(
-            f"grid departs from the tracker's own beats in {start:.1f}-{end:.1f} s: listen there"
+            f"free span {start:.1f}-{end:.1f} s (music leaves the steady count; the drill "
+            "pauses): check it covers the flowing passage"
         )
     for start, end, n in fix.filled:
         if n >= 4:
@@ -455,11 +502,11 @@ def assess(
                 "pulse): listen there"
             )
     return {
-        "verdict": verdict(steadiness, agreement, len(gone or []), bool(len(downbeats))),
+        "verdict": verdict(steadiness, agreement, free_fraction, bool(len(downbeats))),
         "steadiness": round(steadiness, 4),
         "bar_agreement": round(agreement, 3),
+        "free_fraction": round(free_fraction, 3),
         "phase_changes": changes,
-        "departures": [[round(a, 2), round(b, 2)] for a, b in gone or []],
         "filled": [[round(a, 2), round(b, 2), n] for a, b, n in fix.filled],
         "removed": [round(t, 2) for t in fix.removed],
         "warnings": warnings,

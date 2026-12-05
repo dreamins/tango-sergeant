@@ -35,6 +35,32 @@ ModeOption = Annotated[
 ShiftOption = Annotated[
     int | None, typer.Option(help="Move phrase starts by N counts. Saved per track.")
 ]
+FreeOption = Annotated[
+    list[str] | None,
+    typer.Option(
+        "--free",
+        help="Mark a passage free, as START-END seconds (repeatable). Saved per track; "
+        "widened to whole phrases.",
+    ),
+]
+ClearFreeOption = Annotated[
+    bool, typer.Option("--clear-free", help="Forget passages marked free by hand.")
+]
+
+
+def _parse_spans(values: list[str] | None) -> list[tuple[float, float]] | None:
+    if not values:
+        return None
+    spans = []
+    for value in values:
+        try:
+            a, b = (float(x) for x in value.split("-"))
+        except ValueError as exc:
+            raise _fail(f"--free expects START-END in seconds, got {value!r}") from exc
+        if b <= a:
+            raise _fail(f"--free span ends before it starts: {value!r}")
+        spans.append((a, b))
+    return spans
 
 
 def _fail(message: str) -> typer.Exit:
@@ -55,20 +81,34 @@ def _report(grid: Grid) -> None:
     if q:
         colours = {"good": typer.colors.GREEN, "check": typer.colors.YELLOW}
         v = q.get("verdict", "?")
+        free_s = sum(b - a for a, b in grid.free)
         typer.echo(
             f"steadiness {q['steadiness']:.1%}, bar agreement {q['bar_agreement']:.0%}, "
-            f"{len(q.get('departures', []))} off-grid passages"
+            f"{len(grid.free)} free spans ({free_s:.0f} s, {q.get('free_fraction', 0):.0%})"
         )
         typer.secho(f"suitable for drilling: {v}", fg=colours.get(v, typer.colors.RED), bold=True)
         for warning in q.get("warnings", []):
             typer.secho(f"  ! {warning}", fg=typer.colors.YELLOW)
 
 
-def _analyse(track_id: str, mode: str | None, shift: int | None) -> Grid:
+def _analyse(
+    track_id: str,
+    mode: str | None,
+    shift: int | None,
+    free: list[str] | None = None,
+    clear_free: bool = False,
+) -> Grid:
     if mode is not None and mode not in ("auto", "keep", "half", "double"):
         raise _fail(f"unknown mode: {mode}")
+    spans = _parse_spans(free)
     try:
-        grid = beats_mod.analyse(track_dir(track_id), mode, shift)  # type: ignore[arg-type]
+        grid = beats_mod.analyse(
+            track_dir(track_id),
+            mode,  # type: ignore[arg-type]
+            shift,
+            add_free=spans,
+            clear_free=clear_free,
+        )
     except (ValueError, FileNotFoundError, RuntimeError) as exc:
         raise _fail(str(exc)) from exc
     _report(grid)
@@ -83,9 +123,17 @@ def _write_check(track_id: str) -> Path:
     except (ValueError, FileNotFoundError) as exc:
         raise _fail(str(exc)) from exc
     target = directory / "check.mp3"
+    partial = directory / "check.partial.mp3"
     # The clicks are mixed into the same file, so MP3 encoder delay cannot misalign them.
-    mix = audio.render_check(signal, sr, grid.beats, grid.phrases)
-    sf.write(str(target), mix, sr, format="MP3", subtype="MPEG_LAYER_III")
+    mix = audio.render_check(signal, sr, grid.beats, grid.phrases, grid.free)
+    sf.write(str(partial), mix, sr, format="MP3", subtype="MPEG_LAYER_III")
+    try:
+        partial.replace(target)
+    except PermissionError as exc:
+        raise _fail(
+            f"{target.as_posix()} is open in another program (a media player?). "
+            f"Close it and run `tango check {track_id}`."
+        ) from exc
     (directory / "check.wav").unlink(missing_ok=True)
     return target
 
@@ -137,20 +185,29 @@ def fetch_cmd(video_id: str) -> None:
 
 
 @app.command()
-def beats(track_id: str, mode: ModeOption = None, shift: ShiftOption = None) -> None:
+def beats(
+    track_id: str,
+    mode: ModeOption = None,
+    shift: ShiftOption = None,
+    free: FreeOption = None,
+    clear_free: ClearFreeOption = False,
+) -> None:
     """Detect the count grid, write beats.json and report its quality.
 
     For a registered track this also rewrites check.mp3 and updates the registry.
     """
-    grid = _analyse(track_id, mode, shift)
+    grid = _analyse(track_id, mode, shift, free, clear_free)
     if _is_registered(track_id):
-        typer.echo(f"wrote {_write_check(track_id).as_posix()}")
         _register(track_id, grid)
+        typer.echo(f"wrote {_write_check(track_id).as_posix()}")
 
 
 @app.command()
 def check(track_id: str) -> None:
-    """Write check.mp3: the music with clicks on counts and phrase starts."""
+    """Write check.mp3: the music with clicks on counts and phrase starts.
+
+    Free spans have no clicks; a falling tone marks their start, a rising tone the resume point.
+    """
     typer.echo(f"wrote {_write_check(track_id).as_posix()}")
 
 
@@ -177,13 +234,14 @@ def track_add(video_id: str, mode: ModeOption = None, shift: ShiftOption = None)
     if not (track_dir(video_id) / beats_mod.SOURCE).exists():
         fetch_cmd(video_id)
     grid = _analyse(video_id, mode, shift)
-    target = _write_check(video_id)
     entry = _register(video_id, grid)
+    target = _write_check(video_id)
     typer.echo(f"wrote {target.as_posix()}")
     typer.echo(
         f"registered as {entry.status if entry else 'pending'}. Listen to the check file: low "
-        "click = count, high click = phrase start. Then run `tango track approve "
-        f"{video_id}`, or fix with `tango beats {video_id} --shift N / --mode ...`."
+        "click = count, high click = phrase start, falling/rising tone = free span start/end. "
+        f"Then run `tango track approve {video_id}`, or fix with `tango beats {video_id} "
+        "--shift N / --mode ... / --free START-END`."
     )
 
 

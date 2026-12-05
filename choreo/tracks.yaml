@@ -25,14 +25,18 @@ tracks:
   duration: 164
   tempo: 118.14
   status: pending
-  verdict: avoid
+  verdict: check
   warnings:
   - 'bar phase switches near 12.8 s, 144.9 s: a count may be missing or extra there; listen around those
     times'
-  - 'grid departs from the tracker''s own beats in 8.5-9.4 s: listen there'
-  - 'grid departs from the tracker''s own beats in 71.1-72.6 s: listen there'
-  - 'grid departs from the tracker''s own beats in 131.9-132.8 s: listen there'
-  - 'grid departs from the tracker''s own beats in 142.1-143.0 s: listen there'
+  - 'free span 5.1-12.8 s (music leaves the steady count; the drill pauses): check it covers the flowing
+    passage'
+  - 'free span 69.5-73.6 s (music leaves the steady count; the drill pauses): check it covers the flowing
+    passage'
+  - 'free span 130.4-134.4 s (music leaves the steady count; the drill pauses): check it covers the flowing
+    passage'
+  - 'free span 138.5-146.5 s (music leaves the steady count; the drill pauses): check it covers the flowing
+    passage'
   notes: ''
 - id: JoCR6zLZEts
   title: Organito de la Tarde
@@ -44,8 +48,10 @@ tracks:
   - 'only 41% of downbeats agree on the bar: phrase starts may be wrong; correct with --shift'
   - 'bar phase switches near 61.5 s, 132.9 s: a count may be missing or extra there; listen around those
     times'
-  - 'grid departs from the tracker''s own beats in 9.5-11.9 s: listen there'
-  - 'grid departs from the tracker''s own beats in 75.3-76.3 s: listen there'
-  - 'grid departs from the tracker''s own beats in 131.9-133.3 s: listen there'
-  - 'grid departs from the tracker''s own beats in 136.3-137.2 s: listen there'
+  - 'free span 6.0-13.9 s (music leaves the steady count; the drill pauses): check it covers the flowing
+    passage'
+  - 'free span 73.8-77.8 s (music leaves the steady count; the drill pauses): check it covers the flowing
+    passage'
+  - 'free span 130.4-138.2 s (music leaves the steady count; the drill pauses): check it covers the flowing
+    passage'
   notes: ''

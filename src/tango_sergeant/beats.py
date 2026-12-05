@@ -53,11 +53,17 @@ def _write_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
 
 
-def analyse(directory: Path, mode: Mode | None = None, shift: int | None = None) -> Grid:
+def analyse(
+    directory: Path,
+    mode: Mode | None = None,
+    shift: int | None = None,
+    add_free: list[tuple[float, float]] | None = None,
+    clear_free: bool = False,
+) -> Grid:
     """Build the grid for the track in ``directory``.
 
-    ``mode`` and ``shift`` are saved as per-track overrides when given, and
-    reused on later runs when omitted. Tracker output is cached.
+    ``mode``, ``shift`` and hand-marked free passages are saved as per-track
+    overrides when given, and reused on later runs. Tracker output is cached.
     """
     source = directory / SOURCE
     if not source.exists():
@@ -80,16 +86,28 @@ def analyse(directory: Path, mode: Mode | None = None, shift: int | None = None)
             fps=act.fps,
         )
 
-    overrides = _read_json(directory / OVERRIDES, {"mode": "auto", "shift": 0})
+    overrides = {"mode": "auto", "shift": 0, "free": []}
+    overrides.update(_read_json(directory / OVERRIDES, {}))
     if mode is not None:
         overrides["mode"] = mode
     if shift is not None:
         overrides["shift"] = shift
+    if clear_free:
+        overrides["free"] = []
+    if add_free:
+        overrides["free"] = sorted(overrides["free"] + [list(s) for s in add_free])
     _write_json(directory / OVERRIDES, overrides)
 
     env_times, env = audio.rms_envelope(signal, sr)
     grid = build_grid(
-        beats, downbeats, env_times, env, overrides["mode"], overrides["shift"], act=act
+        beats,
+        downbeats,
+        env_times,
+        env,
+        overrides["mode"],
+        overrides["shift"],
+        act=act,
+        manual_free=[tuple(s) for s in overrides["free"]],
     )
     _write_json(directory / BEATS, grid.to_json())
     return grid
@@ -115,13 +133,17 @@ def inspect(directory: Path, start: float, end: float) -> list[dict]:
         return bool(len(times)) and bool(np.min(np.abs(times - t)) < tol)
 
     rows: list[dict] = []
+    free = grid.free
     for i, t in enumerate(counts):
         if not start <= t <= end:
             continue
+        kind = "count" if near(raw_beats, t, 0.06) else "grid-only"
+        if any(a <= t < b for a, b in free):
+            kind = "free"
         rows.append(
             {
                 "time": float(t),
-                "kind": "count" if near(raw_beats, t, 0.06) else "grid-only",
+                "kind": kind,
                 "interval": float(t - counts[i - 1]) if i else None,
                 "downbeat": near(downbeats, t, 0.06),
                 "phrase": near(phrases, t, 0.001),

@@ -4,12 +4,15 @@ import pytest
 from tango_sergeant import audio
 from tango_sergeant.grid import (
     PHRASE_LEN,
+    Activations,
     bar_downbeats,
     build_grid,
     departures,
     double,
     fit_counts,
+    free_spans,
     halve,
+    in_spans,
     music_start,
     normalise,
     phase_changes,
@@ -155,19 +158,63 @@ def test_departures():
 
 
 @pytest.mark.parametrize(
-    ("steadiness", "agreement", "departures", "has_bars", "expected"),
+    ("steadiness", "agreement", "free_fraction", "has_bars", "expected"),
     [
-        (0.03, 0.88, 0, True, "good"),
-        (0.03, 0.65, 0, True, "check"),
-        (0.03, 0.88, 1, True, "check"),
-        (0.03, 0.88, 0, False, "check"),
-        (0.03, 0.41, 0, True, "avoid"),
-        (0.03, 0.88, 4, True, "avoid"),
-        (0.12, 0.88, 0, True, "avoid"),
+        (0.03, 0.88, 0.0, True, "good"),
+        (0.03, 0.65, 0.0, True, "check"),
+        (0.03, 0.88, 0.1, True, "check"),
+        (0.03, 0.88, 0.0, False, "check"),
+        (0.03, 0.41, 0.0, True, "avoid"),
+        (0.03, 0.88, 0.4, True, "avoid"),
+        (0.12, 0.88, 0.0, True, "avoid"),
     ],
 )
-def test_verdict(steadiness, agreement, departures, has_bars, expected):
-    assert verdict(steadiness, agreement, departures, has_bars) == expected
+def test_verdict(steadiness, agreement, free_fraction, has_bars, expected):
+    assert verdict(steadiness, agreement, free_fraction, has_bars) == expected
+
+
+def test_free_spans_widen_to_phrases_and_merge():
+    phrases = np.arange(0.0, 64.0, 4.0)
+    spans = free_spans([(9.0, 9.5), (13.0, 14.0), (40.2, 41.0)], phrases, end=64.0)
+    assert spans == [(8.0, 16.0), (40.0, 44.0)]
+    assert free_spans([(62.0, 63.0)], phrases, end=64.0) == [(60.0, 64.0)]
+    assert free_spans([], phrases, end=64.0) == []
+
+
+def test_in_spans():
+    mask = in_spans(np.array([1.0, 2.0, 3.0, 4.0]), [(2.0, 4.0)])
+    assert mask.tolist() == [False, True, True, False]
+
+
+def test_build_grid_marks_free_spans_where_grid_leaves_tracker():
+    truth = clicks(120, 96, start=1.0)
+    act_beat = confidence(truth, 52 * FPS)
+    # The tracker's own picks wander off the grid for a few counts in the middle.
+    raw = np.concatenate([truth[:40], truth[40:46] + 0.2, truth[46:]])
+    act = Activations(act_beat, confidence(truth[::4], 52 * FPS), FPS)
+    times = np.arange(52 * 20) * 0.05
+    grid = build_grid(raw, truth[::4], times, np.ones_like(times), act=act)
+    assert len(grid.free) == 1
+    a, b = grid.free[0]
+    assert a <= truth[40] and b > truth[45]
+    assert a in grid.phrases and (b in grid.phrases or b == grid.beats[-1])
+    assert grid.quality["verdict"] == "check"
+    manual = build_grid(
+        truth, truth[::4], times, np.ones_like(times), act=act, manual_free=[(30.0, 31.0)]
+    )
+    assert len(manual.free) == 1 and manual.free[0][0] <= 30.0 < manual.free[0][1]
+
+
+def test_check_render_is_silent_in_free_spans_with_edge_tones():
+    sr = 8000
+    silence = np.zeros((sr * 6, 2), dtype=np.float32)
+    counts = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
+    out = audio.render_check(silence, sr, counts, phrases=[0.5], free=[[2.0, 4.0]])
+    assert np.abs(out[int(1.0 * sr) : int(1.05 * sr)]).max() > 0  # click before
+    assert np.abs(out[int(2.0 * sr) : int(2.3 * sr)]).max() > 0  # entry tone
+    assert np.abs(out[int(2.5 * sr) : int(3.5 * sr)]).max() == 0  # no clicks inside
+    assert np.abs(out[int(3.6 * sr) : int(3.9 * sr)]).max() > 0  # resume tone
+    assert np.abs(out[int(4.0 * sr) : int(4.05 * sr)]).max() > 0  # click after
 
 
 def test_music_start_skips_silence():
