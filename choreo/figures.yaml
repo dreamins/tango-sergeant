@@ -13,8 +13,11 @@
 # - Rock steps (cadencia, hesitation): the "replace" step is written as a back/forward step whose
 #   `place` puts the foot exactly where it already stands, so only the weight moves
 #   (docs/SOLVER.md section 4.3, "Replace").
-# - L1 calls: a call has to fit in the gap left by the previous step, so a step that is a quick
-#   or follows a quick gets one word; foot + action phrases are used only on slows after slows.
+# - L1 calls: one grammar for every step: "Foot, word" ("Left, in", "Right, close"), where the
+#   word is the step's short cue and the foot is the one that moves (for a change of weight, the
+#   one that takes it). The planner falls back to the short cue alone where the line does not
+#   fit. One word for one thing in every figure: OUT = a step outside partner, TOUCH = a close
+#   without weight, CLOSE = a close with weight (SPEC sections 7 and 10).
 # - Reference clips are added in a later package (P10).
 
 figures:
@@ -63,7 +66,7 @@ figures:
         left foot. The follower starts with the right foot, back.
     calls:
       l1: ["Left, in", "Right, in"]
-      l2: "WALK INSIDE"
+      l2: "WALKS IN"
     clips: []
 
   walk_in_right:
@@ -107,7 +110,7 @@ figures:
         place the weight is on the left, so the right foot goes first.
     calls:
       l1: ["Right, in", "Left, in"]
-      l2: "WALK INSIDE"
+      l2: "WALKS IN"
     clips: []
 
   walk_out:
@@ -157,7 +160,7 @@ figures:
         foot a little left first.
     calls:
       l1: ["Left, out", "Right, out"]
-      l2: "WALK OUTSIDE"
+      l2: "WALKS OUT"
     clips: []
 
   weight_change_left:
@@ -194,7 +197,7 @@ figures:
       how_to_remember_direction: >-
         Named for the foot the leader ends on. After it the leader's right foot is free.
     calls:
-      l1: ["Change, left"]
+      l1: ["Left, change"]
       l2: "CHANGE"
     clips: []
 
@@ -231,7 +234,7 @@ figures:
         Named for the foot the leader ends on. After it the leader's left foot is free: the
         neutral start.
     calls:
-      l1: ["Change, right"]
+      l1: ["Right, change"]
       l2: "CHANGE"
     clips: []
 
@@ -270,7 +273,7 @@ figures:
         Left foot free means the side step goes left. The follower goes to her right, which is
         the same direction in the room.
     calls:
-      l1: ["Side, left"]
+      l1: ["Left, side"]
       l2: "SIDE LEFT"
     clips: []
 
@@ -305,7 +308,7 @@ figures:
         Right foot free means the side step goes right. It only happens after something has
         left your weight on the left.
     calls:
-      l1: ["Side, right"]
+      l1: ["Right, side"]
       l2: "SIDE RIGHT"
     clips: []
 
@@ -361,7 +364,7 @@ figures:
         It always starts with the leader's left foot going forward, and the side step goes to
         the leader's right. Forward left, side right, close left.
     calls:
-      l1: ["Forward", "side", "close"]
+      l1: ["Left, forward", "Right, side", "Left, close"]
       l2: "RESOLUTION"
     clips: []
 
@@ -417,7 +420,7 @@ figures:
         The notes' rule: left foot free. If the next figure starts with the left (walks, another
         close, forward ochos' exit), the close must not take weight.
     calls:
-      l1: ["Forward", "side", "touch"]
+      l1: ["Left, forward", "Right, side", "Left, touch"]
       l2: "TANGO CLOSE"
     clips: []
 
@@ -473,7 +476,7 @@ figures:
         Right foot starts, going back. Side goes left. The third step is the right foot again,
         forward, on her right side: right foot to her right.
     calls:
-      l1: ["Right back", "Left side", "Right forward, outside"]
+      l1: ["Right, back", "Left, side", "Right, out"]
       l2: "SALIDA"
     clips: []
 
@@ -493,7 +496,7 @@ figures:
       - count: S
         leader: {foot: LF, action: fwd, partner_side: outside-right}
         follower: {foot: RF, action: back, partner_side: outside-right}
-        cue: {short: "FORWARD", long: "Left foot forward, still outside her"}
+        cue: {short: "OUT", long: "Left foot forward, still outside her"}
         note: "fwd (to the cross)"
         verified: false
       - count: S
@@ -523,7 +526,7 @@ figures:
         She always crosses LEFT over RIGHT, and it only works with you on her right side. You
         do not cross: your right foot simply closes.
     calls:
-      l1: ["Left forward", "Close, she crosses"]
+      l1: ["Left, out", "Right, close"]
       l2: "CRUZADA"
     clips: []
 
@@ -599,7 +602,7 @@ figures:
         It starts like a resolution: forward left, side right, close. Then the same shape in
         reverse on the other foot: back right, side left, forward right.
     calls:
-      l1: ["Forward", "side", "close", "Right back", "Left side", "Right forward"]
+      l1: ["Left, forward", "Right, side", "Left, close", "Right, back", "Left, side", "Right, forward"]
       l2: "BALDOSA"
     clips: []
 
@@ -665,7 +668,7 @@ figures:
         The left foot is the front foot the whole time and the right is the back foot. Forward
         means onto the left, back means onto the right.
     calls:
-      l1: ["Rock", "back", "rock", "And back"]
+      l1: ["Left, rock", "Right, back", "Left, rock", "Right, back"]
       l2: "CADENCIA"
     clips: []
 
@@ -698,7 +701,7 @@ figures:
       - count: S
         leader: {foot: LF, action: close, weight: none}
         follower: {foot: RF, action: close, weight: none}
-        cue: {short: "HOLD", long: "Draw the left foot in, no weight, and wait"}
+        cue: {short: "TOUCH", long: "Draw the left foot in, no weight, and wait"}
         note: "hesitation (QQS). TEACHER: hold without weight, or close with weight?"
         verified: false
     explain:
@@ -721,6 +724,6 @@ figures:
         Left foot goes out and comes home empty. The weight ends on the right, where it started,
         so the left foot leads again.
     calls:
-      l1: ["Rock", "back", "hold"]
+      l1: ["Left, rock", "Right, back", "Left, touch"]
       l2: "HESITATION"
     clips: []

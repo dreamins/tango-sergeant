@@ -325,3 +325,96 @@ Open, for you to decide (content or spec; nothing changed):
 5. **Speech walls** around figure changes in half time (leader seq1 about 23.9 to 26.3 s: call,
    preview-free "NEXT", call with no break across a landing). A minimum gap after an announcement
    before the next call, or announcing one step earlier, would help.
+
+## From Fable: decisions on the second review (2026-12-05)
+
+Uncommitted, for Opus to review and commit. Changed: `docs/SPEC.md` sections 7 and 10 (marked
+**[changed]**), `choreo/figures.yaml` (cue wording only, list below; no footwork, everything still
+`verified: false`, `tango choreo check` reports 0 errors), this note. No code.
+
+### The two code changes
+
+- **L2 says "NEXT: NAME": ratified.** SPEC section 7 table and section 10 rule 4. L3 keeps the bare
+  name just before the figure.
+- **No bare-name fallback at L1: ratified, and taken further.** The bare name is never said inside
+  the figure before. It is allowed in one place only: joined to the first step's call after the
+  figure before has landed (the named call, decision 5).
+
+### Decisions on the five open points
+
+1. **Weightless close: "touch", both roles, every figure.** "close" always takes weight; "hold"
+   is kept for a count with no foot movement. Content: the hesitation's third step is now TOUCH
+   (was HOLD); the TA close already was. The follower rule is in SPEC section 7 ("The follower's
+   words"): `close` with `weight: none` gives "Right, touch" / "Touch".
+2. **One grammar: "Foot, word" long, the word alone short, for every step and both roles.** The
+   foot is the one that moves (for a change, the one that takes weight). Spoken text is sentence
+   case for both roles; capitals are for the screen only. L2 names use the words of the calls:
+   "WALKS IN", "WALKS OUT". One word for one thing now also covers the cruzada's first step: OUT
+   for the leader, as the follower already hears.
+3. **Quick steps are called one step ahead, in the gap between the landings** (SPEC section 10,
+   rule 3), not as a pair and not on the count. A pair call ("rock-back", about 0.85 s) does not
+   fit the 0.6 s before a quick at 113/min and still leaves the third step of a quick, quick, slow
+   uncalled; a single word ending 0.15 s before each quick step fits and calls every step.
+4. **Every step call and tick is panned to the stepping foot**, whatever the form (rule 9).
+5. **Speech walls: the name moves into the first step's call** ("Salida: back"), said after the
+   figure before has landed (rule 4). "NEXT: NAME" inside the figure before is the fallback, with
+   a 0.25 s breath before the next call (rule 11). Announcing one step earlier was rejected: in
+   half time a 1.2 s announcement plus a 0.8 s call cannot share a 2.1 s step without touching.
+   Also new: an announcement is the same in every repetition or absent in all (rule 12); in the
+   normal-speed seq2 transcript "NEXT: CADENCIA" is missing in repetition 1 and present in 2 and 3.
+
+Known cost, accepted: at normal speed L1 at this tempo most figures get no name (no room beside a
+call on every step). The dancer reaches normal speed only after two Clean runs at half time, where
+every name is heard with its first step, and has the outline.
+
+### Wording changed in `choreo/figures.yaml`
+
+| figure | was | now |
+|---|---|---|
+| walk_in, walk_in_right (l2) | WALK INSIDE | WALKS IN |
+| walk_out (l2) | WALK OUTSIDE | WALKS OUT |
+| weight changes (l1) | "Change, left" / "Change, right" | "Left, change" / "Right, change" |
+| side steps (l1) | "Side, left" / "Side, right" | "Left, side" / "Right, side" |
+| resolution (l1) | Forward, side, close | "Left, forward", "Right, side", "Left, close" |
+| ta_close (l1) | Forward, side, touch | "Left, forward", "Right, side", "Left, touch" |
+| salida (l1) | "Right back", "Left side", "Right forward, outside" | "Right, back", "Left, side", "Right, out" |
+| cruzada step 1 (short, l1) | FORWARD, "Left forward" | OUT, "Left, out" |
+| cruzada step 2 (l1) | "Close, she crosses" | "Right, close" |
+| baldosa (l1) | mixed | "Left, forward", "Right, side", "Left, close", "Right, back", "Left, side", "Right, forward" |
+| cadencia_in_place (l1) | Rock, back, rock, "And back" | "Left, rock", "Right, back", "Left, rock", "Right, back" |
+| hesitation step 3 (short, l1) | HOLD, "hold" | TOUCH, "Left, touch" |
+
+### For Opus to implement, in priority order
+
+Both planners (`compile.py` and `app/plan.js`) and their shared tests; then regenerate
+`out/review/` and re-render the voice clips.
+
+1. **Follower words** (`follower_texts`, `preview_text`, `step_cue`): the four-step rule in SPEC
+   section 7. Changes from today: weightless close is "touch"; long forms have a comma ("Right,
+   back"); an outside step is "Right, out" (was "Right back, out"); a change names her foot ("Left,
+   change"); the preview uses the same words.
+2. **Sentence case for spoken call texts**, both roles (leader short form "In", not "IN"); the
+   screen keeps capitals. One clip per word, shared by the roles.
+3. **Quick steps** (rule 3): QUICK_LEAD 0.15 s, earliest start 0.15 s before the previous landing
+   and 0.05 s after the previous call, slide later down to lead 0, then the old on-the-count
+   fallback with a warning; an on-the-count word is dropped when the next spoken call is the same
+   word. Test: seq2 leader at normal speed has no silent step and reads as the target in rule 3.
+4. **Named call** (rule 4): forms "NAME: long" and "NAME: short" for the first step of an
+   announced figure at L1, each one clip rendered as one sentence, start at least 0.10 s after the
+   previous landing, normal lead only, before the plain forms. Then "NEXT: NAME", then nothing.
+   L2 and L3 variants of that step are unchanged. Test: seq1 leader at half time reads as the
+   target in rule 4, and no clip starts within 0.10 s after a landing or ends within 0.35 s before
+   one.
+5. **Breath** (rule 11): 0.25 s between the end of any announcement or preview and the start of
+   the next call; move earlier, else drop.
+6. **Same in every repetition** (rule 12) for announcements and their form.
+7. **Panning** (rule 9): by the step's foot for every call form and tick; centre for "hold",
+   "WAIT" and everything that is not a step call.
+8. **Validator warning** when a leader L1 line is not "Left|Right, " + the step's short cue in
+   lower case (steps without a foot: the word alone).
+9. Tests and fixtures that quote the old wording ("WALK INSIDE", "Change, right", "Right back",
+   "Close, she crosses") need the new strings: `tests/test_compile.py`, `tests/test_app.py`,
+   `app/plan.js`, `src/tango_sergeant/mix.py`.
+
+Not decided here, for C2: second-person follower texts; whether a follower's forward step outside
+partner should say more than "out" (none exists in the first set).

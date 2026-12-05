@@ -214,9 +214,9 @@ timing change with it.
 |---|---|---|
 | **L0 "What is that?"** | No memory of the figure | Learn mode only, never thrown into a drill. Voice explains the figure in plain words (what it is, what she does, what I do, how I lead it, the common mistake). 3D couple and reference video at full speed, then half speed looped. Feet view steps one foot at a time, each step labelled ("her LF forward around you", "you pivot on RF"). Ends with 3 slow guided reps without music, then 3 with music at half speed. |
 | **L0 → drill** | Just learned it | Isolated loop of that figure only, with music: figure ×8, resolution, repeat. Every step called. Not inside sequences until promoted to L1. |
-| **L1 "Know it, forget details"** | Unsure of direction, starting foot or exit | Inside sequences. **[changed]** Named while the figure before it is danced ("NEXT: MOLINETE **RIGHT**"), so "NEXT" always means the very next figure; then every step called, each call early enough to act on (cue rules, section 10). Starts at half time (speed stages, below). Direction arrow and starting foot stay on screen for the whole figure. |
-| **L2 "Know it"** | Intermediate | Name only, 4 counts ahead: "MOLINETE!" Nothing after. |
-| **L3 "Own it"** | Automatic | Name 1 count ahead, or nothing in Test mode. |
+| **L1 "Know it, forget details"** | Unsure of direction, starting foot or exit | Inside sequences. **[changed]** Every step called, each call early enough to act on (cue rules, section 10). The name is said with the first step's call, once the figure before has landed ("Salida: back"); where that does not fit, as "NEXT: SALIDA" inside the figure before; where neither fits, not at all. Never the bare name inside the figure before: it sounds like an order to do it now. Starts at half time (speed stages, below). Direction arrow and starting foot stay on screen for the whole figure. |
+| **L2 "Know it"** | Intermediate | **[changed]** "NEXT: MOLINETE", starting 4 counts ahead. Nothing after. (Four counts ahead falls inside the figure before, so the bare name was heard as an order to do it now.) |
+| **L3 "Own it"** | Automatic | The bare name, ending just before the figure, or nothing in Test mode. |
 
 **[changed] L1 call vocabulary.** The drill must work with the phone in a pocket: the voice carries
 everything, the screen is a bonus. A call says what to do, in the dancer's own terms, and is the same
@@ -224,15 +224,38 @@ word every time for the same thing.
 
 - **Per role.** The app plays the calls of one role. The leader hears the figure's L1 script, or the
   step's short cue where the script does not fit. The follower's calls are generated from her own
-  footwork ("Right back", short form "back"); she never hears the leader's feet. A follower's walking
-  step danced outside partner has the short form "out" (long form "Right back, out"), so both roles
-  hear IN/OUT where the couple's position changes. Where the roles do different things the cue names
-  the listener's own action (cruzada: leader "CLOSE", follower "cross").
-- **One word for one thing.** Stepping outside partner is "OUT" in every figure; in line is "IN".
-- **Length.** Each step has a long form (foot + action, "Left, in") and a short form (one word,
-  "IN"). The planner takes the first form that fits every occurrence of that step position in the
-  drill, so the wording never changes from one repetition to the next. The voice is never sped up
-  past its natural pace to make a call fit.
+  footwork; she never hears the leader's feet. Where the roles do different things the cue names
+  the listener's own action (cruzada: leader "Right, close", follower "Left, cross").
+- **[changed] One grammar.** Every step of every figure, for both roles, has exactly two forms:
+  the long form "Foot, word" ("Left, in", "Right, back", "Left, close", "Right, change") and the
+  short form, the word alone ("In"). The foot is the one that moves; for a change of weight, the
+  one that takes the weight. The word is the step's short cue. No other shapes: no "Change,
+  right", no "Close, she crosses", no "And back". The leader's script lines in `figures.yaml` are
+  written this way; the validator should warn when a line is not "Left|Right, " + the step's short
+  cue.
+- **[changed] One spelling.** Call texts are spoken in sentence case ("In", "Left, in") for both
+  roles, so the same word is the same clip whoever hears it; the screen shows the short word in
+  capitals. Capitals in `cue.short` are for the screen and never reach the voice.
+- **[changed] One word for one thing**, in every figure and for both roles:
+  - "out": a forward or back step taken outside partner (walks, the salida's third step, the
+    cruzada's first). In line is "in" for the leader's walks.
+  - "close": a close that takes weight. "touch": a close without weight (TA close, hesitation).
+    Never "close" for a weightless close: the dancer who takes weight has no foot for the next
+    step. "hold" is kept for a count with no foot movement at all.
+  - "rock": the leader's small forward step of a rock (cadencia, hesitation); "back" the return.
+- **[changed] The follower's words** are generated by this rule, first match wins:
+  1. no step, or action `hold`: "hold" (no foot, one form only);
+  2. action `close` with `weight: none`: "touch";
+  3. action `fwd` or `back` with `partner_side` outside: "out";
+  4. otherwise the action word: forward, back, side, close, cross, change, brush, pivot.
+  Long form "Foot, word" with her own foot for every word except "hold" and "pivot" (so "Right,
+  out", "Left, change", "Right, touch"); short form the word. The rhythm preview and the screen
+  use the same word.
+- **Length.** The planner takes the first form that fits every occurrence of that step position in
+  the drill, so the wording never changes from one repetition to the next. The voice is never
+  sped up past its natural pace to make a call fit.
+- **[changed] Names.** A figure's L2 name uses the words of its calls: the walks are "WALKS IN"
+  and "WALKS OUT" (not "WALK INSIDE"), so the outline, the announcements and the calls agree.
 - **Self-naming figures.** A figure whose steps all carry the same short word for the listening
   role (walks: IN, IN; OUT, OUT; a weight change) is not announced at L1: its calls are its name.
   The dancer hears "IN, IN, OUT, OUT, IN, IN", not a name followed by the same word.
@@ -266,9 +289,12 @@ call and a reference clip):
 16. Cadencia in place · 17. Cadencia L turn · 18. Cadencia R turn · 19. Hesitation
 20. Molinete R · 21. Molinete L · 22. Rotate frame L (lower knees) · 23. Rotate frame R · 24. Side brush
 
-Example L1 scripts: rotate frame L = "Turn your chest LEFT… lower… knees… hold"; cadencia L turn =
-"Rock LEFT… back… turn… one, two, three"; resolution = "Forward… side… close: quick, quick, slow".
-Write one for every figure; all `verified: false`.
+**[changed]** L1 scripts follow the one grammar above, one line per step: resolution = "Left,
+forward" / "Right, side" / "Left, close"; hesitation = "Left, rock" / "Right, back" / "Left,
+touch". (The earlier free-form examples, "Forward… side… close: quick, quick, slow", are
+withdrawn: the rhythm is carried by the timing of the calls and the tick.) A step with no foot
+movement (rotate frame: "lower", "hold") has the word alone. Write one for every figure; all
+`verified: false`.
 
 - The quiz, the levels, the isolated L0 loop, the WHAT? button and the Glossary work for all 24.
 - Levels are stored per figure and per direction (molinete R and L are separate, as are cadencia L/R).
@@ -477,20 +503,62 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
      and never less than 0.35 s.
   2. **No avoidable silence.** If no form of the call fits at that lead, the short form is tried
      with the lead cut to 0.35 s, then on the count (rule 3). Only then is the step silent.
-  3. **On the count.** A step right after a quick has no room to be called ahead: its word starts
-     on its count, as a confirmation. It gives way to the next call ahead.
-  4. **Announcements** (L1 "NEXT: NAME", falling back to the bare name) are said inside the figure
-     before, or inside the count-in for the first figure, and may slide later within that window.
-     Self-naming figures (section 7) have none. Consecutive repetitions of a figure are announced
-     once. L2: the name, starting 4 counts before the figure. L3: the name, ending just before it.
-  5. **Rhythm preview** ("RESOLUTION: forward, side, close."): used in place of the L1 announcement
-     only when the build has a step of that figure that is said on the count or not at all (so
-     never where every step is called ahead, as in half time), and only where it fits without
-     displacing a call ahead. Otherwise the plain announcement is used.
-  6. **Priorities** when clips collide, highest first: call ahead > rhythm preview > word on the
-     count > announcement > a call that only repeats the one before it (IN after IN) > count-in
-     word > persona line. The loser slides later if it has a window, else is dropped. A call ahead
-     is never dropped for a preview or an announcement unless it is a repeat.
+  3. **[changed] Quick steps.** A step less than 0.8 s after the one before it (a quick, or the
+     slow that ends a run of quicks) is called in the gap between the two landings, so the words
+     run one step ahead of the feet, in rhythm: "Rock" (ahead), "back", "rock", then "Back"
+     (ahead). Exactly:
+     - the call ends 0.15 s before its step (QUICK_LEAD);
+     - it starts no earlier than 0.15 s before the previous step lands, and no sooner than
+       0.05 s after the previous call ends; if either would be broken it slides later, at most
+       until it ends on its own landing (lead 0);
+     - forms are tried as for any call (the first that fits every occurrence; in practice the
+       short form);
+     - only if no form fits does the word start on its count, as before: it then gives way to
+       the next call, the step is listed in `warnings`, and it is not spoken at all when the
+       next spoken call is the same word ("BACK" on a landing followed by "BACK" ahead made the
+       dancer step back twice).
+     A quick call ranks as a call ahead. What makes it usable is the start of the word, about
+     half a second before the step, not its end. (This replaces "on the count" as the normal
+     treatment of quicks: a word on the landing confirms but does not tell, and it lost every
+     collision with the next call, which left the third step of each cadencia and hesitation
+     uncalled.) Target, leader, seq2, normal speed: "In, In, Rock, back, rock, Back, Rock, back,
+     rock, Back, In, In, Rock, back, touch, Rock, back, touch, Forward, side, close", no step
+     silent.
+  4. **[changed] Announcements at L1.** A self-naming figure (section 7) has none. Consecutive
+     repetitions of a figure are announced once, before the first. For any other figure the
+     first of these that works is used:
+     1. **Named call.** The name is said with the first step's call, as one clip rendered as
+        one sentence: "Salida: right, back", or with the short form "Salida: back". It is a
+        form of that step's call: it starts at least 0.10 s after the previous landing of the
+        played role (for the first figure of a repetition: within the room the first step
+        already has in the count-in) and ends at the normal lead of rule 1. Order of forms for
+        that step: name + long, name + short, then the plain forms through rules 1 and 2. The
+        named forms are tried at the normal lead only. A first step that is a quick step
+        (rule 3) has no named form. Here the bare name is right: the figure before has landed,
+        so the name can only mean the step being called.
+     2. **"NEXT: NAME"** inside the figure before (after its first landing; inside the count-in
+        for the first figure), where no named form fits. It may displace only a repeat call
+        (rule 6) and must keep the gap of rule 11.
+     3. Otherwise the figure is not announced. The bare name is never said inside the figure
+        before.
+     Target, leader, seq1, half time: "Left, in. Right, in. Left, out. Right, out. Left, in.
+     Right, in. Resolution: forward. Right, side. Left, close. Salida: back. Left, side. Right,
+     out. Cruzada: out. Right, close. Resolution: forward. Right, side. Left, close. Right,
+     change." with silence around every landing (a persona quick enough gets "Resolution:
+     left, forward").
+     **L2:** "NEXT: NAME", starting 4 counts before the figure, never before the first landing
+     of the figure before. **L3:** the bare name, ending just before the figure with the lead of
+     rule 1.
+  5. **Rhythm preview** ("RESOLUTION: forward, side, close.", the words being the role's short
+     words): used in place of "NEXT: NAME" only when the build has a step of that figure that is
+     said on the count or not at all (so never where every step is called, which rule 3 now
+     makes the normal case), and only where it fits without displacing a call. It keeps the gap
+     of rule 11.
+  6. **Priorities** when clips collide, highest first: call ahead (a quick call and a named
+     call are calls ahead) > rhythm preview > word on the count > announcement > a call that
+     only repeats the one before it (IN after IN) > count-in word > persona line. The loser
+     slides later if it has a window, else is dropped. A call ahead is never dropped for a
+     preview or an announcement unless it is a repeat.
   7. **Count-in words are filler.** They are spoken only where nothing else is, and never as a
      stray word: a count word is spoken only if the next one is spoken too; "EIGHT" alone is
      allowed when the first step has no call.
@@ -498,13 +566,27 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
      four count-in counts), under the voice and never ducking the music. It is what marks "now":
      the call says what, the tick says when. Essential in half time, where the music gives no hint
      which counts are steps. On by default at L0–L2, off at L3; a setting.
-  9. **Left and right in the ears.** Ticks, and calls that name one foot, are panned towards the
-     side of the foot that steps (about 70 %, not hard left/right). A setting, on by default; it
-     never replaces the spoken foot on the first step of a figure, because one earbud or a mono
-     headset loses it.
+  9. **[changed] Left and right in the ears.** Every tick and every step call of the played
+     role, in any form (long, short, quick, named, on the count), is panned towards the foot of
+     that step: the foot that moves, for a change of weight the foot that takes it, for a touch
+     the foot that touches. About 70 %, not hard left/right. A step with no foot ("hold",
+     "WAIT") is centred, as are announcements, previews, count-in words and persona lines. A
+     setting, on by default. Panning never decides which form is spoken: the long form still
+     wins wherever it fits, because one earbud or a mono headset loses the side.
   10. **Outline.** Before the first count-in of a run the voice says the sequence once, by its L2
       names ("Walks in, out, in. Resolution. Salida. Cruzada. Resolution."), and the speed
       ("Half time."). Skipped when every figure is L3.
+  11. **[changed] A breath after every announcement.** An announcement or preview (any level)
+      ends at least 0.25 s before the next step call of the played role starts. If it cannot,
+      it moves earlier within its window, else it is dropped. Between a call and an
+      announcement after it the ordinary 0.05 s is enough ("NEXT" itself marks the break).
+      Unbroken speech across a landing (call, "NEXT: …", call) could not be told apart into
+      what to do now and what comes later.
+  12. **[changed] The same in every repetition.** Whether a figure is announced, and in which
+      form (named call, "NEXT: NAME", preview, none), is decided once per place in the sequence
+      for the whole drill, like the wording of a call: a form is used only if it fits in every
+      repetition. (A few milliseconds of tempo drift had "NEXT: CADENCIA" silent in the first
+      repetition and spoken, over a walk's call, in the next two.)
 - **[changed] Rest.** One rest phrase between repetitions by default (in half time that is already
   16 counts of music); `tango build --rest N` gives more room to walk back and settle.
 - **[changed] Pocket.** A run's audio is scheduled far enough ahead on the audio clock that it
