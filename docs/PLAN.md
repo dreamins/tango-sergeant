@@ -82,4 +82,5 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | P1 | done: three Di Sarli tracks approved by ear; grid fit, verdicts, free spans, track registry, Opus encode with offset test |
 | P2 | done: schema, loader, validator (weight physics, chaining, rules), expansion and phrase padding, `tango choreo check/show`, `tango footwork-sheet`; format in docs/CHOREO.md; owner notes in choreo/notes.yaml |
 | P4 | done: Kokoro backend (int8 model, pinned checksums, downloaded on first use), shout/clean prosody chain, silence trimming, content-addressed Opus clip cache with clips.json, `tango voice say/render/sample/voices`; five personas with starter voices |
+| P3 | done (built against the test fixture; real drills need C1 content): `tango build` renders clips per persona and writes out/<id>/drills/<seq>.json with count-ins, per-level calls and announcements, rest phrases, free spans respected, half time; personas that cannot keep up are left out with a warning |
 | all others | todo |

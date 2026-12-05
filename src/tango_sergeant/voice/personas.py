@@ -17,7 +17,7 @@ KINDS: tuple[str, ...] = ("call", "count", "announce", "line", "explain")
 # Used when personas.yaml gives nothing for a kind.
 BUILTIN: dict[str, Prosody] = {
     "call": Prosody(speed=1.35, drive=2.0, compress=4.0, peak_db=-1.0),
-    "count": Prosody(speed=1.25, drive=1.5, compress=3.0, peak_db=-1.5),
+    "count": Prosody(speed=1.5, drive=1.5, compress=3.0, peak_db=-1.5),
     "announce": Prosody(speed=1.15, drive=1.0, compress=2.5, peak_db=-2.0),
     "line": Prosody(speed=1.05, drive=0.5, compress=2.0, peak_db=-3.0),
     "explain": Prosody(speed=1.0, drive=0.0, compress=1.5, peak_db=-4.0),

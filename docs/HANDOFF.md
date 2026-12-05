@@ -32,3 +32,19 @@ P2 is done. Write `choreo/figures.yaml` and `choreo/drills.yaml` for the C1 figu
 `docs/CHOREO.md`; the owner's notes are in `choreo/notes.yaml`. Run `uv run tango choreo check
 --warnings` until there are no errors, and `uv run tango footwork-sheet` for the teacher review.
 P3 (compile) and P6 (solver) wait on this content.
+## For Fable: decisions taken in P3 that touch the spec (2026-12-05)
+
+Taken by Opus while the owner was away; confirm or revise in the spec.
+
+- **Free spans:** a repetition is only placed where it fits entirely before the next free span (and
+  its count-in is outside spans too). Nothing is ever interrupted, which sidesteps the restart rule.
+- **Personas that cannot keep up:** instead of failing the build (SPEC section 7), a persona whose
+  calls or count words do not fit at a tempo is left out of that timeline, with the reason in
+  `warnings`. The build fails only if no persona fits.
+- **Drill shape:** count-in on the 4 counts before each repetition; one rest phrase between
+  repetitions (between-rep line, then the next count-in).
+- **First call of a repetition** may replace the count-in's "EIGHT" (calls have priority).
+- **Announcement timing:** L1 at the phrase start before the figure; L2 starting 4 counts before;
+  L3 ending just before the figure.
+- **Count words** are spoken faster (speed 1.5) than in the first draft so they fit one count at
+  110-120 counts/min.

@@ -21,6 +21,7 @@ import typer
 
 from . import audio, choreo, encode, fetch, tracks
 from . import beats as beats_mod
+from . import compile as compile_mod
 from .choreo.load import LoadError
 from .choreo.sheet import describe, render_sheet
 from .grid import PHRASE_LEN, Grid
@@ -527,6 +528,70 @@ def voice_sample(
         target = out / f"{p.id}.mp3"
         sf.write(str(target), np.concatenate(parts), sr, format="MP3", subtype="MPEG_LAYER_III")
         typer.echo(f"wrote {target.as_posix()}  ({p.name}: {p.voice})")
+
+
+@app.command()
+def build(
+    track: Annotated[str, typer.Option(help="Track id (see `tango track list`).")],
+    drill: Annotated[str, typer.Option(help="Sequence id from drills.yaml.")],
+    reps: Annotated[int, typer.Option(min=1, help="Repetitions to place on the track.")] = 4,
+    half: Annotated[bool, typer.Option(help="Steps on every other count (half time).")] = False,
+    persona: Annotated[
+        list[str] | None, typer.Option(help="Persona id(s) to include; default: all.")
+    ] = None,
+    lead: Annotated[float, typer.Option(help="Seconds between a call's end and its count.")] = (
+        compile_mod.DEFAULT_LEAD
+    ),
+) -> None:
+    """Compile a drill onto a track: render the voice clips and write the timeline for the app."""
+    directory = track_dir(track)
+    try:
+        grid = beats_mod.load_grid(directory)
+    except (ValueError, FileNotFoundError) as exc:
+        raise _fail(str(exc)) from exc
+    lib = _library()
+    errors = [p for p in choreo.validate(lib) if p.level == "error"]
+    if errors:
+        raise _fail(
+            "choreography has errors; run `tango choreo check`:\n" + "\n".join(map(str, errors))
+        )
+    if drill not in lib.sequences:
+        raise _fail(f"unknown sequence {drill!r}; known: {', '.join(lib.sequences) or 'none'}")
+    chosen = {p: _persona(p) for p in persona} if persona else _personas()
+
+    steps = choreo.expand_sequence(lib.sequences[drill], lib.figures)
+    store = _store()
+    voices = compile_mod.Voices(personas=chosen)
+    for pid, p in chosen.items():
+        voices.clips[pid] = {}
+        for kind, text in sorted(compile_mod.needed_texts(steps, lib, p)):
+            try:
+                clip, _ = store.get(text, p, kind)
+            except (RuntimeError, ValueError) as exc:
+                raise _fail(str(exc)) from exc
+            voices.clips[pid][(kind, text)] = compile_mod.ClipInfo(clip.file, clip.duration)
+    store.save()
+
+    meta_path = directory / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    info = {"id": track, "title": meta.get("title", ""), "music": encode.MUSIC}
+    try:
+        timeline = compile_mod.compile_drill(
+            grid, lib, drill, voices, reps=reps, half=half, lead=lead, track=info
+        )
+    except compile_mod.CompileError as exc:
+        raise _fail(str(exc)) from exc
+    target = directory / "drills" / f"{drill}{'-half' if half else ''}.json"
+    compile_mod.write_timeline(timeline, target)
+    if not (directory / encode.MUSIC).exists():
+        _encode(track)
+    for warning in timeline["warnings"]:
+        typer.secho(f"  ! {warning}", fg=typer.colors.YELLOW)
+    d = timeline["drill"]
+    typer.echo(
+        f"wrote {target.as_posix()}: {d['reps']} reps of {d['counts_per_rep']} counts, "
+        f"personas: {', '.join(timeline['personas'])}"
+    )
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@
 
 defaults:
   call:     {speed: 1.35, drive: 2.0, compress: 4.0, peak_db: -1.0}   # shouted step calls
-  count:    {speed: 1.25, drive: 1.5, compress: 3.0, peak_db: -1.5}   # FIVE, SIX, SEVEN, EIGHT
+  count:    {speed: 1.5, drive: 1.5, compress: 3.0, peak_db: -1.5}    # FIVE, SIX, SEVEN, EIGHT
   announce: {speed: 1.15, drive: 1.0, compress: 2.5, peak_db: -2.0}   # NEXT: BACK OCHOS
   line:     {speed: 1.05, drive: 0.5, compress: 2.0, peak_db: -3.0}   # between reps, praise, corrections
   explain:  {speed: 1.00, drive: 0.0, compress: 1.5, peak_db: -4.0}   # L0 explanations, conversational
@@ -35,6 +35,8 @@ personas:
     description: Eastern European ballet mistress. Cold, precise, about posture and lines.
     voice: bf_emma
     prosody:
+      call: {speed: 1.55}
+      count: {speed: 1.65}
       line: {speed: 0.95}
     lines:
       correction:
@@ -49,6 +51,7 @@ personas:
     voice: am_puck
     prosody:
       call: {drive: 1.2, compress: 3.0}
+      count: {speed: 1.6}
       line: {speed: 0.95, drive: 0.8}
     lines:
       correction:
