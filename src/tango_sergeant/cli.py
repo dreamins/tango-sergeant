@@ -585,6 +585,9 @@ def build(
     compile_mod.write_timeline(timeline, target)
     if not (directory / encode.MUSIC).exists():
         _encode(track)
+    from .serve import write_index
+
+    write_index()
     for warning in timeline["warnings"]:
         typer.secho(f"  ! {warning}", fg=typer.colors.YELLOW)
     d = timeline["drill"]
@@ -624,6 +627,29 @@ def preview(
         f"wrote {target.as_posix()}: "
         + ", ".join(f"{n} {k}{'s' if n != 1 else ''}" for k, n in kinds.items())
     )
+
+
+@app.command()
+def serve(
+    port: Annotated[int, typer.Option(help="Port to listen on.")] = 8765,
+    host: Annotated[
+        str, typer.Option(help="Interface; keep localhost and expose with `tailscale serve`.")
+    ] = "127.0.0.1",
+) -> None:
+    """Serve the app and the built drills (expose with: tailscale serve --bg <port>)."""
+    from . import serve as serve_mod
+    from .paths import out_dir
+
+    index = serve_mod.write_index()
+    count = len(json.loads(index.read_text(encoding="utf-8"))["builds"])
+    server = serve_mod.make_server(host, port, serve_mod.app_dir(), out_dir())
+    typer.echo(f"serving http://{host}:{port}/ ({count} builds); Ctrl+C to stop")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
 
 
 if __name__ == "__main__":

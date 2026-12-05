@@ -1,0 +1,91 @@
+:root {
+  color-scheme: dark;
+  --fg: #f4f1ea;
+  --dim: #8a867d;
+  --accent: #ffb000;
+  --phrase: #ff4d2e;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--fg);
+}
+
+.screen {
+  min-height: 100%;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+h1 { font-size: 1.6rem; margin: 8px 0 12px; letter-spacing: 0.04em; }
+
+label { display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; color: var(--dim); }
+
+select, input[type="range"] { font-size: 1.1rem; }
+
+select {
+  background: #151515;
+  color: var(--fg);
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+details { color: var(--dim); }
+summary { padding: 6px 0; }
+
+button {
+  font-size: 1.2rem;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #444;
+  background: #1b1b1b;
+  color: var(--fg);
+}
+
+button.primary { background: var(--accent); color: #000; border: none; font-weight: 700; }
+button:disabled { opacity: 0.5; }
+
+.hint { color: var(--dim); font-size: 0.9rem; margin: 0; }
+
+/* Drill screen: readable from 2 m with the phone on a chair. */
+#drill { justify-content: space-between; text-align: center; }
+
+#dots { display: flex; justify-content: center; gap: 4vw; margin-top: 2vh; }
+#dots span {
+  width: 7vw; height: 7vw; max-width: 56px; max-height: 56px;
+  border-radius: 50%;
+  background: #222;
+  transition: background 60ms linear, transform 60ms linear;
+}
+#dots span.now { background: var(--accent); transform: scale(1.25); }
+#dots span:first-child.now { background: var(--phrase); }
+#dots.free span { background: #111; }
+#dots.free span.now { background: #555; }
+
+#command {
+  font-size: clamp(3rem, 19vw, 11rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  word-break: break-word;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#command.count { color: var(--accent); }
+#command.free, #command.rest { color: var(--dim); }
+
+#footwork { font-size: clamp(1.1rem, 5.5vw, 2.2rem); color: var(--fg); min-height: 2.6em; }
+#next { font-size: clamp(1rem, 5vw, 1.8rem); color: var(--dim); min-height: 1.4em; }
+#meta { display: flex; justify-content: space-between; color: var(--dim); font-size: 1rem; }
+#unverified { color: var(--phrase); }

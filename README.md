@@ -82,6 +82,16 @@ uv run tango build --track yh1uOMeyijA --drill seq1_basics --reps 4   # timeline
 uv run tango preview --track yh1uOMeyijA --drill seq1_basics --persona sarge --level L1   # hear it
 ```
 
+### The app on the phone
+
+```sh
+uv run tango serve                 # app + built drills on http://127.0.0.1:8765/
+tailscale serve --bg 8765          # HTTPS on the tailnet; open the printed URL in Chrome on the phone
+```
+
+In Chrome, use "Add to home screen" to install it. A drill plays offline once it has been played
+online. If the dots look early or late against the music, adjust "Screen timing" in Settings.
+
 File formats: [`docs/CHOREO.md`](docs/CHOREO.md). Personas, voices and prosody: `choreo/personas.yaml`.
 
 ## Data layout

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>Tango Sergeant</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main id="setup" class="screen">
+      <h1>Tango Sergeant</h1>
+      <label>Drill <select id="build"></select></label>
+      <label>Voice <select id="persona"></select></label>
+      <label>Level
+        <select id="level">
+          <option value="L1">L1 · every step called</option>
+          <option value="L2">L2 · figure names, 4 counts ahead</option>
+          <option value="L3">L3 · figure names, just in time</option>
+        </select>
+      </label>
+      <label>Role
+        <select id="role">
+          <option value="leader">Leader</option>
+          <option value="follower">Follower</option>
+        </select>
+      </label>
+      <details>
+        <summary>Settings</summary>
+        <label>Screen timing <output id="calib-out"></output>
+          <input id="calib" type="range" min="-300" max="300" step="5" />
+        </label>
+        <p class="hint">Move until the dots flash exactly with the music you hear (Bluetooth needs more).</p>
+      </details>
+      <button id="start" class="primary">Start</button>
+      <p id="status" class="hint"></p>
+    </main>
+
+    <main id="drill" class="screen" hidden>
+      <div id="dots" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div id="command">READY</div>
+      <div id="footwork"></div>
+      <div id="next"></div>
+      <div id="meta"><span id="rep"></span><span id="unverified" hidden>unverified footwork</span></div>
+      <button id="stop">Stop</button>
+    </main>
+  </body>
+</html>

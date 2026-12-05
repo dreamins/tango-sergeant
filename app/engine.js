@@ -1,0 +1,128 @@
+// Web Audio playback: one context clock for music, voice and visuals (SPEC section 10).
+
+import { planCues } from "./plan.js";
+
+const DUCK = 10 ** (-8 / 20); // music 8 dB down under the voice
+const ATTACK = 0.02;
+const RELEASE = 0.25;
+const PRE_ROLL = 3.0; // seconds of music before the first count-in
+
+export class Engine {
+  constructor() {
+    this.ctx = null;
+    this.buffers = new Map(); // url -> AudioBuffer
+    this.sources = [];
+    this.playing = false;
+    this.onEnded = null;
+  }
+
+  context() {
+    if (!this.ctx) this.ctx = new AudioContext({ latencyHint: "interactive" });
+    return this.ctx;
+  }
+
+  async buffer(url) {
+    if (!this.buffers.has(url)) {
+      const pending = fetch(url)
+        .then((r) => {
+          if (!r.ok) throw new Error(`${r.status} for ${url}`);
+          return r.arrayBuffer();
+        })
+        .then((data) => this.context().decodeAudioData(data));
+      this.buffers.set(url, pending);
+      pending.catch(() => this.buffers.delete(url));
+    }
+    return this.buffers.get(url);
+  }
+
+  /** Decode the music and every clip the plan needs; reports progress as 0..1. */
+  async load(build, timeline, persona, level, base, onProgress = () => {}) {
+    this.base = base;
+    const cues = planCues(timeline, persona, level);
+    const urls = [`${base}${build.music}`, ...new Set(cues.map((c) => `${base}voice/${c.file}`))];
+    let done = 0;
+    await Promise.all(
+      urls.map((u) =>
+        this.buffer(u).then(() => onProgress(++done / urls.length)),
+      ),
+    );
+    return { cues, music: await this.buffer(urls[0]) };
+  }
+
+  /** Start playback; returns the song time the music starts from. */
+  async play({ cues, music }, timeline) {
+    const ctx = this.context();
+    await ctx.resume();
+    this.stop();
+    const first = timeline.events.find((e) => e.type === "count");
+    const offset = Math.max(0, (first ? first.at : 0) - PRE_ROLL);
+    const t0 = ctx.currentTime + 0.25; // context time at which song time `offset` plays
+
+    const gain = ctx.createGain();
+    gain.connect(ctx.destination);
+    const src = ctx.createBufferSource();
+    src.buffer = music;
+    src.connect(gain);
+    src.start(t0, offset);
+    src.onended = () => {
+      if (this.music === src) {
+        this.playing = false;
+        if (this.onEnded) this.onEnded();
+      }
+    };
+    this.music = src;
+    this.sources = [src];
+
+    const at = (songTime) => t0 + songTime - offset;
+    for (const cue of cues) {
+      if (cue.start < offset) continue;
+      const buf = await this.buffer(this.voiceUrl(cue));
+      const s = ctx.createBufferSource();
+      s.buffer = buf;
+      s.connect(ctx.destination);
+      s.start(at(cue.start));
+      this.sources.push(s);
+      gain.gain.setTargetAtTime(DUCK, at(cue.start), ATTACK);
+      gain.gain.setTargetAtTime(1, at(cue.start + buf.duration), RELEASE);
+    }
+    this.t0 = t0;
+    this.offset = offset;
+    this.playing = true;
+    return offset;
+  }
+
+  voiceUrl(cue) {
+    return `${this.base}voice/${cue.file}`;
+  }
+
+  stop() {
+    for (const s of this.sources) {
+      try {
+        s.onended = null;
+        s.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+    this.sources = [];
+    this.music = null;
+    this.playing = false;
+  }
+
+  /**
+   * Song time currently reaching the listener's ears: the context's output timestamp
+   * (or currentTime minus output latency) shifted by the user's calibration.
+   */
+  songTime(calibrationMs = 0) {
+    const ctx = this.ctx;
+    if (!ctx || !this.playing) return null;
+    let audible;
+    if (ctx.getOutputTimestamp) {
+      const ts = ctx.getOutputTimestamp();
+      audible = ts.contextTime + (performance.now() - ts.performanceTime) / 1000;
+    } else {
+      audible = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+    }
+    return audible - this.t0 + this.offset - calibrationMs / 1000;
+  }
+}

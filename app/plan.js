@@ -1,0 +1,130 @@
+// Pure timing logic shared by the app and the tests (no DOM, no Web Audio).
+// planCues mirrors src/tango_sergeant/mix.py `plan`; tests/test_app_plan.py keeps them in step.
+
+export const PRIORITY = { call: 4, count: 3, announce: 2, line: 1 };
+export const GAP = 0.05;
+export const FREE_LINE_ROOM = 4.0;
+
+const byText = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+/** Every clip to play for one persona and level, timed and with overlaps resolved by priority. */
+export function planCues(timeline, persona, level, seed = 0) {
+  if (!timeline.personas.includes(persona)) {
+    throw new Error(`persona ${persona} is not in this timeline`);
+  }
+  if (!["L1", "L2", "L3"].includes(level)) throw new Error("level must be L1, L2 or L3");
+  const clips = timeline.clips[persona];
+  const clip = (kind, text) => clips[`${kind}|${text}`];
+  const wanted = [];
+  const linesUsed = new Set();
+  const place = (start, c, kind, text) =>
+    wanted.push({ start, duration: c.duration, priority: PRIORITY[kind], kind, text, file: c.file });
+
+  for (const e of timeline.events) {
+    if (e.type === "step" && level === "L1") {
+      for (const variant of e.calls) {
+        const c = clip("call", variant);
+        if (c && c.duration <= e.call_slot) {
+          place(e.call_end - c.duration, c, "call", variant);
+          break;
+        }
+      }
+    } else if (e.type === "count") {
+      const c = clip("count", e.text);
+      if (c) place(e.at, c, "count", e.text);
+    } else if (e.type === "announce") {
+      const a = e[level];
+      const c = clip("announce", a.text);
+      if (c) place("at" in a ? a.at : a.end - c.duration, c, "announce", a.text);
+    } else if (e.type === "line" || e.type === "free") {
+      const room = e.type === "line" ? e.until - e.from : FREE_LINE_ROOM;
+      const options = Object.entries(clips)
+        .filter(([key, c]) => key.startsWith("line|") && c.duration <= room)
+        .map(([key, c]) => [key.slice(5), c]);
+      let fresh = options.filter((o) => !linesUsed.has(o[0]));
+      if (!fresh.length) fresh = options;
+      if (fresh.length) {
+        fresh.sort(byText);
+        const [text, c] = fresh[(seed + linesUsed.size) % fresh.length];
+        linesUsed.add(text);
+        place(e.from, c, "line", text);
+      }
+    }
+  }
+
+  const accepted = [];
+  const ranked = [...wanted].sort((a, b) => b.priority - a.priority || a.start - b.start);
+  for (const p of ranked) {
+    const end = p.start + p.duration;
+    const clear = accepted.every(
+      (q) => end + GAP / 2 <= q.start || q.start + q.duration + GAP / 2 <= p.start,
+    );
+    if (clear) accepted.push(p);
+  }
+  return accepted.sort((a, b) => a.start - b.start);
+}
+
+/** Index of the last element of a sorted array that is <= t, or -1. */
+export function lastAtOrBefore(sorted, t, key = (x) => x) {
+  let lo = 0;
+  let hi = sorted.length - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (key(sorted[mid]) <= t) {
+      found = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return found;
+}
+
+/**
+ * What the screen shows at song time t.
+ *
+ * mode: "count" (count-in word), "step" (a step is being danced), "rest" (between repetitions),
+ * "free" (free span), "idle" (before the first count-in) or "done" (after the last step).
+ * dot: the count's position within its phrase (0-7), or -1 before the first phrase.
+ */
+export function screenAt(timeline, t) {
+  const { beats, phrases, free } = timeline.grid;
+  const mult = timeline.drill.half_time ? 2 : 1;
+  const steps = timeline.events.filter((e) => e.type === "step");
+  const counts = timeline.events.filter((e) => e.type === "count");
+
+  const b = lastAtOrBefore(beats, t);
+  const p = lastAtOrBefore(phrases, t);
+  let dot = -1;
+  if (b >= 0 && p >= 0) {
+    const phraseBeat = lastAtOrBefore(beats, phrases[p] + 1e-6);
+    dot = (((b - phraseBeat) % 8) + 8) % 8;
+  }
+
+  const s = lastAtOrBefore(steps, t, (e) => e.time);
+  const c = lastAtOrBefore(counts, t, (e) => e.at);
+  const step = s >= 0 ? steps[s] : null;
+  const next = steps[s + 1] || null;
+  const count = c >= 0 ? counts[c] : null;
+  const endIdx = step ? step.count + step.counts * mult : -1;
+  const stepEnd = step ? (beats[endIdx] ?? step.time + 0.5 * step.counts * mult) : -Infinity;
+
+  let mode;
+  if (free.some(([a, z]) => a <= t && t < z)) mode = "free";
+  else if (count && count.at > (step ? step.time : -Infinity)) mode = "count";
+  else if (step && t < stepEnd) mode = "step";
+  else if (step && next) mode = "rest";
+  else if (step) mode = "done";
+  else mode = "idle";
+
+  return {
+    mode,
+    step: mode === "step" ? step : null,
+    next,
+    count: mode === "count" ? count : null,
+    dot,
+    beatTime: b >= 0 ? beats[b] : null,
+    rep: mode === "step" ? step.rep : next ? next.rep : step ? step.rep : 0,
+  };
+}

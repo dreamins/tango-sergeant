@@ -1,0 +1,116 @@
+"""The app's timing logic (app/plan.js) against the Python reference, and the static server."""
+
+import json
+import shutil
+import subprocess
+import threading
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+from tango_sergeant import choreo, mix, serve
+from tango_sergeant.compile import compile_drill, write_timeline
+from test_compile import FIXTURES, grid, voices_for
+
+ROOT = Path(__file__).resolve().parents[1]
+NODE = shutil.which("node")
+
+
+@pytest.fixture
+def timeline():
+    lib = choreo.load_library(FIXTURES)
+    return compile_drill(grid(free=[(70.0, 80.0)]), lib, "basic", voices_for(lib), reps=3)
+
+
+def run_js(timeline: dict, tmp_path: Path, level: str, times=()) -> dict:
+    path = tmp_path / "tl.json"
+    path.write_text(json.dumps(timeline), encoding="utf-8")
+    out = subprocess.run(
+        [NODE, str(ROOT / "tests" / "js" / "plan_cli.mjs"), str(path), "fast", level]
+        + [str(t) for t in times],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return json.loads(out.stdout)
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+@pytest.mark.parametrize("level", ["L1", "L2", "L3"])
+def test_js_plan_matches_python(timeline, tmp_path, level):
+    js = run_js(timeline, tmp_path, level)["cues"]
+    py = mix.plan(timeline, "fast", level)
+    assert [(c["kind"], c["text"], c["file"]) for c in js] == [(p.kind, p.text, p.file) for p in py]
+    for c, p in zip(js, py, strict=True):
+        assert c["start"] == pytest.approx(p.start, abs=1e-9)
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_screen_changes_on_the_count(timeline, tmp_path):
+    steps = [e for e in timeline["events"] if e["type"] == "step"]
+    counts = [e for e in timeline["events"] if e["type"] == "count"]
+    s = steps[3]
+    times = [s["time"] - 0.01, s["time"] + 0.001, counts[1]["at"] + 0.01, 75.0, 0.5]
+    screens = run_js(timeline, tmp_path, "L1", times)["screens"]
+    assert screens[0]["step"] == steps[2]["index"]
+    assert screens[1]["step"] == s["index"] and screens[1]["mode"] == "step"
+    assert screens[2]["mode"] == "count" and screens[2]["count"] == "SIX"
+    assert screens[3]["mode"] == "free"
+    assert screens[4]["mode"] == "idle"
+    # dot = position of the count in its phrase: rep starts are phrase starts
+    assert run_js(timeline, tmp_path, "L1", [steps[0]["time"] + 0.01])["screens"][0]["dot"] == 0
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_rest_between_reps(timeline, tmp_path):
+    steps = [e for e in timeline["events"] if e["type"] == "step"]
+    last_of_first = max((e for e in steps if e["rep"] == 0), key=lambda e: e["time"])
+    t = last_of_first["time"] + 1.5  # past its 1 count, before the next count-in
+    screen = run_js(timeline, tmp_path, "L1", [t])["screens"][0]
+    assert screen["mode"] == "rest" and screen["rep"] == 1
+
+
+def test_index_lists_builds(tmp_path, timeline):
+    write_timeline(
+        {**timeline, "track": {"id": "abc", "title": "T", "music": "music.opus"}},
+        tmp_path / "abc" / "drills" / "basic.json",
+    )
+    (tmp_path / "abc" / "drills" / "junk.json").write_text("{not json", encoding="utf-8")
+    index = json.loads(serve.write_index(tmp_path).read_text(encoding="utf-8"))
+    assert [b["id"] for b in index["builds"]] == ["abc/basic"]
+    b = index["builds"][0]
+    assert b["timeline"] == "abc/drills/basic.json" and b["music"] == "abc/music.opus"
+    assert b["personas"] == ["fast"]
+
+
+def test_server_maps_app_and_out(tmp_path):
+    app, out = tmp_path / "app", tmp_path / "out"
+    (app / "icons").mkdir(parents=True)
+    (app / "index.html").write_text("<!doctype html>app", encoding="utf-8")
+    (out / "voice" / "p").mkdir(parents=True)
+    (out / "voice" / "p" / "k.opus").write_bytes(b"OggS")
+    (tmp_path / "secret.txt").write_text("no", encoding="utf-8")
+    server = serve.make_server("127.0.0.1", 0, app, out)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        with urllib.request.urlopen(base + "/") as r:
+            assert r.read().endswith(b"app")
+        with urllib.request.urlopen(base + "/out/voice/p/k.opus") as r:
+            assert r.headers["Content-Type"] == "audio/ogg"
+            assert r.headers["Cache-Control"] == "no-cache"
+        for bad in ("/../secret.txt", "/out/../secret.txt", "/icons/"):
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(base + bad)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_app_shell_files_exist():
+    sw = (ROOT / "app" / "sw.js").read_text(encoding="utf-8")
+    listed = sw.split("SHELL_FILES = [", 1)[1].split("]", 1)[0]
+    for name in (n.strip().strip('"') for n in listed.split(",") if n.strip()):
+        if name != "./":
+            assert (ROOT / "app" / name).exists(), name

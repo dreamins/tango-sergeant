@@ -8,7 +8,6 @@ familiarity level per file.
 
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,13 +37,15 @@ class Placed:
 
 
 def plan(timeline: dict, persona: str, level: str, seed: int = 0) -> list[Placed]:
-    """Choose and time every clip for one persona and level; lower priorities give way."""
+    """Choose and time every clip for one persona and level; lower priorities give way.
+
+    The app (``app/plan.js``) implements the same rules; a test keeps them in step.
+    """
     if persona not in timeline["personas"]:
         raise ValueError(f"persona {persona!r} is not in this timeline: {timeline['personas']}")
     if level not in ("L1", "L2", "L3"):
         raise ValueError("level must be L1, L2 or L3")
     clips = timeline["clips"][persona]
-    rng = random.Random(seed)
 
     def clip(kind: str, text: str):
         return clips.get(f"{kind}|{text}")
@@ -93,7 +94,8 @@ def plan(timeline: dict, persona: str, level: str, seed: int = 0) -> list[Placed
             ]
             fresh = [o for o in options if o[0] not in lines_used] or options
             if fresh:
-                text, c = rng.choice(sorted(fresh, key=lambda o: o[0]))
+                fresh.sort(key=lambda o: o[0])
+                text, c = fresh[(seed + len(lines_used)) % len(fresh)]  # deterministic rotation
                 lines_used.add(text)
                 wanted.append(
                     Placed(e["from"], c["duration"], PRIORITY["line"], "line", text, c["file"])
