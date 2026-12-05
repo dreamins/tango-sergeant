@@ -22,8 +22,29 @@ def transcript(timeline: dict, persona: str, level: str | dict, role: str = "lea
     half = timeline["drill"]["half_time"]
     cues = mix.plan(timeline, persona, level, role=role)
     calls = {c.tag: c for c in cues if c.kind == "call"}
+    ticked = {round(at, 4): pan for at, pan in mix.ticks(timeline, level, role)}
+
+    def tick(at: float) -> str:
+        pan = ticked.get(round(at, 4))
+        if pan is None:
+            return "     "
+        return "tick" + ("L" if pan < 0 else "R" if pan > 0 else " ")
+
     rows: list[tuple[float, int, str]] = [
-        (c.start, 0, f"VOICE  {c.text!r}  ({c.duration:.2f} s, {c.kind})") for c in cues
+        (
+            c.start,
+            0,
+            f"VOICE  {c.text!r}  ({c.duration:.2f} s, {c.kind}"
+            + (
+                ", left"
+                if mix.pan_of_call(c.text) < 0
+                else ", right"
+                if mix.pan_of_call(c.text) > 0
+                else ""
+            )
+            + ")",
+        )
+        for c in cues
     ]
     for e in timeline["events"]:
         if e["type"] == "step":
@@ -37,8 +58,15 @@ def transcript(timeline: dict, persona: str, level: str | dict, role: str = "lea
             else:
                 called = f"  (ends {e['time'] - c.end:.2f} s early)"
             rows.append(
-                (e["time"], 1, f"STEP   {e['cue'][role]:<10} {e[role]:<32} {beat}  {what}{called}")
+                (
+                    e["time"],
+                    1,
+                    f"STEP   {e['cue'][role]:<10} {e[role]:<32} {beat} {tick(e['time'])} "
+                    f"{what}{called}",
+                )
             )
+        elif e["type"] == "count" and tick(e["at"]).strip():
+            rows.append((e["at"], 2, "TICK   (count-in)"))
         elif e["type"] == "free":
             rows.append((e["from"], 1, f"FREE   until {e['until']:.1f} s"))
     rows.sort()
@@ -48,6 +76,9 @@ def transcript(timeline: dict, persona: str, level: str | dict, role: str = "lea
         f"persona {persona}, level {level}, role {role}",
         "# time    count  what",
     ]
+    levels = level.values() if isinstance(level, dict) else [level]
+    if timeline.get("outline") and any(lv != "L3" for lv in levels):
+        out.insert(1, f"# before the music: VOICE {timeline['outline']!r}")
     for t, _, text in rows:
         out.append(f"{t // 60:02.0f}:{t % 60:05.2f} {_count_label(beats, phrases, t)}    {text}")
     return out
