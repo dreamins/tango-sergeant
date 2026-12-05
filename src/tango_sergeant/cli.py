@@ -53,11 +53,13 @@ def _report(grid: Grid) -> None:
         f"{len(grid.sections)} sections, first phrase at {grid.phrases[0]:.2f} s"
     )
     if q:
-        filled = sum(n for _, _, n in q.get("filled", []))
+        colours = {"good": typer.colors.GREEN, "check": typer.colors.YELLOW}
+        v = q.get("verdict", "?")
         typer.echo(
             f"steadiness {q['steadiness']:.1%}, bar agreement {q['bar_agreement']:.0%}, "
-            f"{filled} counts filled, {len(q.get('removed', []))} stray beats removed"
+            f"{len(q.get('departures', []))} off-grid passages"
         )
+        typer.secho(f"suitable for drilling: {v}", fg=colours.get(v, typer.colors.RED), bold=True)
         for warning in q.get("warnings", []):
             typer.secho(f"  ! {warning}", fg=typer.colors.YELLOW)
 
@@ -89,7 +91,7 @@ def _write_check(track_id: str) -> Path:
 
 
 def _register(track_id: str, grid: Grid) -> tracks.Track | None:
-    """Update the registry entry for a track; only creates one when ``create``."""
+    """Add a track to the registry, or update its measurements."""
     meta_path = track_dir(track_id) / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     return tracks.upsert(
@@ -98,6 +100,7 @@ def _register(track_id: str, grid: Grid) -> tracks.Track | None:
             title=meta.get("title", ""),
             duration=meta.get("duration"),
             tempo=grid.tempo,
+            verdict=grid.quality.get("verdict", ""),
             warnings=list(grid.quality.get("warnings", [])),
         )
     )
@@ -210,7 +213,7 @@ def track_list() -> None:
     for t in tracks.load():
         tempo = f"{t.tempo:6.1f}" if t.tempo else "     ?"
         flag = f"  ({len(t.warnings)} warnings)" if t.warnings else ""
-        typer.echo(f"{t.id}  {tempo}  {t.status:<8}  {t.title}{flag}")
+        typer.echo(f"{t.id}  {tempo}  {t.status:<8}  {t.verdict or '?':<5}  {t.title}{flag}")
 
 
 if __name__ == "__main__":

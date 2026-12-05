@@ -400,6 +400,20 @@ def phase_changes(counts: np.ndarray, downbeats: np.ndarray, window: int = 8) ->
     return changes
 
 
+def verdict(steadiness: float, agreement: float, n_departures: int, has_bars: bool) -> str:
+    """Whether a recording suits drilling to a steady count.
+
+    ``avoid``: the music leaves a steady count in several places (rubato) or
+    bars are mostly ambiguous. ``check``: usable, but listen to the flagged
+    passages. ``good``: steady throughout.
+    """
+    if steadiness > MAX_STEADINESS or n_departures >= 3 or (has_bars and agreement < 0.5):
+        return "avoid"
+    if n_departures or not has_bars or agreement < MIN_BAR_AGREEMENT:
+        return "check"
+    return "good"
+
+
 def assess(
     counts: np.ndarray,
     downbeats: np.ndarray,
@@ -441,6 +455,7 @@ def assess(
                 "pulse): listen there"
             )
     return {
+        "verdict": verdict(steadiness, agreement, len(gone or []), bool(len(downbeats))),
         "steadiness": round(steadiness, 4),
         "bar_agreement": round(agreement, 3),
         "phase_changes": changes,

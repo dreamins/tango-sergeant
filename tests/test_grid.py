@@ -17,6 +17,7 @@ from tango_sergeant.grid import (
     regularise,
     section_starts,
     tempo_of,
+    verdict,
 )
 
 
@@ -151,6 +152,22 @@ def test_departures():
     raw = np.concatenate([counts[:8], counts[14:]])
     assert departures(counts, raw) == [(counts[8], counts[13])]
     assert departures(counts, counts) == []
+
+
+@pytest.mark.parametrize(
+    ("steadiness", "agreement", "departures", "has_bars", "expected"),
+    [
+        (0.03, 0.88, 0, True, "good"),
+        (0.03, 0.65, 0, True, "check"),
+        (0.03, 0.88, 1, True, "check"),
+        (0.03, 0.88, 0, False, "check"),
+        (0.03, 0.41, 0, True, "avoid"),
+        (0.03, 0.88, 4, True, "avoid"),
+        (0.12, 0.88, 0, True, "avoid"),
+    ],
+)
+def test_verdict(steadiness, agreement, departures, has_bars, expected):
+    assert verdict(steadiness, agreement, departures, has_bars) == expected
 
 
 def test_music_start_skips_silence():

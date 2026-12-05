@@ -6,6 +6,7 @@ tracks:
   duration: 171
   tempo: 112.62
   status: approved
+  verdict: good
   warnings:
   - 'bar phase switches near 161.0 s: a count may be missing or extra there; listen around those times'
   notes: ''
@@ -13,16 +14,32 @@ tracks:
   title: A la Gran Muñeca
   duration: 165
   tempo: 117.8
-  status: pending
+  status: approved
+  verdict: good
   warnings:
   - 'bar phase switches near 60.8 s, 85.9 s: a count may be missing or extra there; listen around those
     times'
+  notes: ''
+- id: fjthgsmPcYA
+  title: Organito De La Tarde (2ª Versión)
+  duration: 164
+  tempo: 118.14
+  status: pending
+  verdict: avoid
+  warnings:
+  - 'bar phase switches near 12.8 s, 144.9 s: a count may be missing or extra there; listen around those
+    times'
+  - 'grid departs from the tracker''s own beats in 8.5-9.4 s: listen there'
+  - 'grid departs from the tracker''s own beats in 71.1-72.6 s: listen there'
+  - 'grid departs from the tracker''s own beats in 131.9-132.8 s: listen there'
+  - 'grid departs from the tracker''s own beats in 142.1-143.0 s: listen there'
   notes: ''
 - id: JoCR6zLZEts
   title: Organito de la Tarde
   duration: 169
   tempo: 119.15
-  status: pending
+  status: rejected
+  verdict: avoid
   warnings:
   - 'only 41% of downbeats agree on the bar: phrase starts may be wrong; correct with --shift'
   - 'bar phase switches near 61.5 s, 132.9 s: a count may be missing or extra there; listen around those

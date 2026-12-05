@@ -34,6 +34,7 @@ class Track:
     duration: float | None = None
     tempo: float | None = None  # counts per minute
     status: Status = "pending"
+    verdict: str = ""  # good | check | avoid, from the grid quality report
     warnings: list[str] = field(default_factory=list)
     notes: str = ""
 
@@ -71,6 +72,7 @@ def upsert(track: Track, path: Path | None = None) -> Track:
             existing.title = track.title or existing.title
             existing.duration = track.duration
             existing.tempo = track.tempo
+            existing.verdict = track.verdict
             existing.warnings = track.warnings
             save(tracks, path)
             return existing
