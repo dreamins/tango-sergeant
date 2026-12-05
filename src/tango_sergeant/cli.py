@@ -15,6 +15,7 @@ import subprocess
 from pathlib import Path
 from typing import Annotated
 
+import numpy as np
 import soundfile as sf
 import typer
 
@@ -24,6 +25,7 @@ from .choreo.load import LoadError
 from .choreo.sheet import describe, render_sheet
 from .grid import PHRASE_LEN, Grid
 from .paths import track_dir
+from .voice.personas import load_personas, personas_path
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 track_app = typer.Typer(
@@ -401,6 +403,130 @@ def footwork_sheet(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_sheet(lib, include_verified=all_figures), encoding="utf-8")
     typer.echo(f"wrote {out.as_posix()} (open it in a browser and print)")
+
+
+voice_app = typer.Typer(no_args_is_help=True, help="Render voice clips (choreo/personas.yaml).")
+app.add_typer(voice_app, name="voice")
+
+COUNT_IN = ["FIVE", "SIX", "SEVEN", "EIGHT"]
+SAMPLE = [
+    ("count", "FIVE"),
+    ("count", "SIX"),
+    ("count", "SEVEN"),
+    ("count", "EIGHT"),
+    ("call", "BACK!"),
+    ("call", "SIDE!"),
+    ("call", "CROSS!"),
+    ("announce", "NEXT: BACK OCHOS. FOUR OF THEM."),
+]
+
+
+def _personas() -> dict:
+    found = load_personas()
+    if not found:
+        raise _fail(f"no personas in {personas_path().as_posix()}")
+    return found
+
+
+def _persona(name: str):
+    found = _personas()
+    if name not in found:
+        raise _fail(f"unknown persona {name!r}; known: {', '.join(found)}")
+    return found[name]
+
+
+def _store():
+    from .voice.backend import KokoroBackend
+    from .voice.render import ClipStore
+
+    return ClipStore(KokoroBackend())
+
+
+def _needed_texts(persona) -> list[tuple[str, str]]:
+    """Every (kind, text) a drill can ask this persona for: counts, calls, names, lines."""
+    texts: set[tuple[str, str]] = {("count", t) for t in COUNT_IN} | {("call", "WAIT")}
+    try:
+        lib = choreo.load_library()
+    except LoadError as exc:
+        raise _fail(str(exc)) from exc
+    for fig in lib.figures.values():
+        texts |= {("call", s.cue.short) for s in fig.steps}
+        texts |= {("call", c) for c in fig.calls.l1}
+        if fig.calls.l2:
+            texts.add(("announce", fig.calls.l2))
+    for lines in persona.lines.values():
+        texts |= {("line", line) for line in lines}
+    return sorted(texts)
+
+
+@voice_app.command("voices")
+def voice_voices() -> None:
+    """List the available TTS voices."""
+    try:
+        typer.echo(" ".join(_store().backend.voices()))
+    except RuntimeError as exc:
+        raise _fail(str(exc)) from exc
+
+
+@voice_app.command("say")
+def voice_say(
+    text: str,
+    persona: Annotated[str, typer.Option(help="Persona id from personas.yaml.")] = "sergei",
+    kind: Annotated[str, typer.Option(help="call | count | announce | line | explain")] = "call",
+) -> None:
+    """Render one clip and print where it is and how long it lasts."""
+    store = _store()
+    try:
+        clip, fresh = store.get(text, _persona(persona), kind)
+    except (RuntimeError, ValueError) as exc:
+        raise _fail(str(exc)) from exc
+    store.save()
+    state = "rendered" if fresh else "cached"
+    typer.echo(f"{state}: {(store.root / clip.file).as_posix()}  {clip.duration:.3f} s")
+
+
+@voice_app.command("render")
+def voice_render(
+    persona: Annotated[list[str] | None, typer.Option(help="Persona id(s); default: all.")] = None,
+) -> None:
+    """Render every clip the drills need (cached clips are skipped)."""
+    store = _store()
+    chosen = [_persona(p) for p in persona] if persona else list(_personas().values())
+    for p in chosen:
+        texts = _needed_texts(p)
+        fresh = 0
+        for kind, text in texts:
+            try:
+                _, new = store.get(text, p, kind)
+            except (RuntimeError, ValueError) as exc:
+                raise _fail(str(exc)) from exc
+            fresh += new
+        store.save()
+        typer.echo(f"{p.id}: {len(texts)} clips ({fresh} rendered, {len(texts) - fresh} cached)")
+
+
+@voice_app.command("sample")
+def voice_sample(
+    out: Annotated[Path, typer.Option(help="Directory for the sample files.")] = Path(
+        "out/voice/samples"
+    ),
+) -> None:
+    """Write one MP3 per persona: count-in, calls, an announcement and their lines."""
+    store = _store()
+    out.mkdir(parents=True, exist_ok=True)
+    for p in _personas().values():
+        items = SAMPLE + [("line", line) for lines in p.lines.values() for line in lines[:3]]
+        parts = []
+        sr = 24000
+        for kind, text in items:
+            clip, _ = store.get(text, p, kind)
+            audio, sr = store.decode(clip)
+            gap = 0.25 if kind == "count" else 0.6
+            parts += [audio, np.zeros(int(gap * sr), dtype=np.float32)]
+        store.save()
+        target = out / f"{p.id}.mp3"
+        sf.write(str(target), np.concatenate(parts), sr, format="MP3", subtype="MPEG_LAYER_III")
+        typer.echo(f"wrote {target.as_posix()}  ({p.name}: {p.voice})")
 
 
 if __name__ == "__main__":

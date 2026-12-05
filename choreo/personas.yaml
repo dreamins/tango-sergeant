@@ -1,0 +1,81 @@
+# Voice personas (SPEC section 8). A persona = voice + script style + prosody.
+# Step calls stay 1-2 words and identical in meaning across personas; personality goes into
+# announcements, corrections and between-rep lines.
+#
+# voice: a Kokoro voice id (`uv run tango voice voices` lists them). Accented personas are meant to
+# use cloned voices later (P11); until then they use the closest Kokoro voice and script style.
+# prosody: per cue kind, overrides of `defaults` (speed, drive, compress, peak_db, pad_ms).
+# lines: line banks per category. The full banks (30+ per category) are package C3.
+
+defaults:
+  call:     {speed: 1.35, drive: 2.0, compress: 4.0, peak_db: -1.0}   # shouted step calls
+  count:    {speed: 1.25, drive: 1.5, compress: 3.0, peak_db: -1.5}   # FIVE, SIX, SEVEN, EIGHT
+  announce: {speed: 1.15, drive: 1.0, compress: 2.5, peak_db: -2.0}   # NEXT: BACK OCHOS
+  line:     {speed: 1.05, drive: 0.5, compress: 2.0, peak_db: -3.0}   # between reps, praise, corrections
+  explain:  {speed: 1.00, drive: 0.0, compress: 1.5, peak_db: -4.0}   # L0 explanations, conversational
+
+personas:
+  sergei:
+    name: Sergei
+    description: Eastern European drill master. Hard, direct, short sentences, no praise unless earned, dry contempt.
+    voice: am_onyx
+    prosody:
+      call: {speed: 1.4, drive: 2.5}
+      line: {speed: 0.95}
+    lines:
+      correction:
+        - "Again."
+        - "No. Weight on left. Again."
+        - "You walk like you carry groceries. Collect."
+      praise:
+        - "Good. Do not smile, it was not that good."
+
+  ilona:
+    name: Ilona
+    description: Eastern European ballet mistress. Cold, precise, about posture and lines.
+    voice: bf_emma
+    prosody:
+      line: {speed: 0.95}
+    lines:
+      correction:
+        - "Axis. Where is your axis?"
+        - "Feet together. Together means together."
+      praise:
+        - "Better. Now with music, not against it."
+
+  marco:
+    name: Marco
+    description: Argentine milonguero. Warm, raspy, about feeling and musicality, a little Spanish.
+    voice: am_puck
+    prosody:
+      call: {drive: 1.2, compress: 3.0}
+      line: {speed: 0.95, drive: 0.8}
+    lines:
+      correction:
+        - "Tranquilo. Walk to the music, not to the count."
+        - "Abrazo first, feet later."
+
+  ana:
+    name: Ana
+    description: Soft coach. Calm, encouraging, explains well. Default for L0 explanations.
+    voice: af_heart
+    prosody:
+      call: {drive: 1.0, compress: 3.0, peak_db: -2.0}
+    lines:
+      praise:
+        - "Nice. Let's do that once more, a little slower in your head."
+
+  sarge:
+    name: Sarge
+    description: US drill sergeant. Loud, comedic aggression.
+    voice: am_fenrir
+    prosody:
+      call: {speed: 1.45, drive: 3.0}
+      line: {speed: 1.15, drive: 1.5, peak_db: -1.5}
+    lines:
+      correction:
+        - "MOVE YOUR FEET, PRIVATE!"
+      between_reps:
+        - "AGAIN. SLOWER IN YOUR HEAD, ON THE BEAT IN YOUR FEET."
+        - "ARE YOU WALKING OR SHOPPING? COLLECT YOUR FEET!"
+        - "AXIS! STOP LEANING ON HER!"

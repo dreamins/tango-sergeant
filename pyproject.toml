@@ -20,6 +20,9 @@ analysis = [
     "beat-this>=1.0",
     "torch>=2.0",
 ]
+voice = [
+    "kokoro-onnx>=0.6.1",
+]
 
 [project.scripts]
 tango = "tango_sergeant.cli:app"

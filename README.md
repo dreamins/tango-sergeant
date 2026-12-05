@@ -66,6 +66,21 @@ source; an offset above 5 ms against the grid is an error.
 One **count** is one quick step (roughly 100-140 per minute). A slow is two counts, which is one walking
 pulse. A phrase is 8 counts.
 
+### Choreography and voice
+
+```sh
+uv run tango choreo check --warnings      # validate figures, sequences and the teacher's rules
+uv run tango choreo show seq2_cadencias   # a sequence's steps on their counts
+uv run tango footwork-sheet               # printable checklist for the teacher (out/footwork-sheet.html)
+
+uv sync --extra voice                     # local text-to-speech (Kokoro, CPU); models download on first use
+uv run tango voice sample                 # one demo MP3 per persona in out/voice/samples/
+uv run tango voice render                 # every clip the drills need, cached by content
+uv run tango voice say "BACK!" --persona sarge --kind call
+```
+
+File formats: [`docs/CHOREO.md`](docs/CHOREO.md). Personas, voices and prosody: `choreo/personas.yaml`.
+
 ## Data layout
 
 | Path | Contents | Committed |
