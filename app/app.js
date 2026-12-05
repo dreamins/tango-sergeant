@@ -208,8 +208,9 @@ function claimMediaSession(title) {
   }
   const handlers = {
     nexttrack: () => headsetWhat(),
-    play: () => keepAlive.play().catch(() => {}),
-    pause: () => {}, // a stray press must not silently break the session
+    // one press pauses, the next restarts the repetition from its count-in (SPEC 10, pocket)
+    play: () => headsetToggle(),
+    pause: () => headsetToggle(),
   };
   for (const [action, fn] of Object.entries(handlers)) {
     try {
@@ -224,6 +225,35 @@ function releaseMediaSession() {
   if (keepAlive) keepAlive.pause();
 }
 
+/** URL of a clip of the current timeline and persona, or null. */
+function clipUrl(kind, text) {
+  const c = session?.timeline?.clips?.[session.persona]?.[`${kind}|${text}`];
+  return c ? `${OUT}voice/${c.file}` : null;
+}
+
+async function say(text) {
+  const url = clipUrl("announce", text);
+  if (url) await engine.playClips([url], 0);
+}
+
+async function headsetToggle() {
+  keepAlive?.play().catch(() => {}); // keep owning the media session
+  if (!session) return;
+  if (!$("drill").hidden && engine.playing && !session.pending) {
+    const t = engine.songTime(Number(settings.calibration || 0));
+    session.paused = { rep: t === null ? 0 : screenAt(session.timeline, t).rep ?? 0 };
+    stopPlayback();
+    $("command").textContent = "PAUSED";
+    $("command").className = "rest";
+    await say("Paused.");
+  } else if (session.paused) {
+    const { rep } = session.paused;
+    session.paused = null;
+    await say("From the top.");
+    await play(session.build, repStart(session.timeline, rep), { outline: false });
+  }
+}
+
 function headsetWhat() {
   if (!$("drill").hidden) what();
   else if (!$("explain").hidden && explainMode === "resume") resume();
@@ -231,8 +261,11 @@ function headsetWhat() {
 
 // ---------- playing ----------
 
-/** Load and start `build` for the current session, from song time `from` (null: the start). */
-async function play(build, from = null) {
+/**
+ * Load and start `build` for the current session, from song time `from` (null: the start).
+ * A run from the start begins with the outline of the sequence, without music (SPEC 10, 10).
+ */
+async function play(build, from = null, { outline = from === null } = {}) {
   status("Loading…");
   const timeline = build === session.build && session.timeline ? session.timeline : await fetchJSON(build.timeline);
   let persona = settings.persona;
@@ -247,10 +280,18 @@ async function play(build, from = null) {
     role(),
   );
   status(persona === settings.persona ? "" : `${settings.persona} cannot keep up here: ${persona} speaks.`);
-  Object.assign(session, { build, timeline, pending: null });
+  Object.assign(session, { build, timeline, persona, pending: null, paused: null });
   show("drill");
   $("what").textContent = "WHAT?";
   await keepAwake();
+  const levels = Object.values(session.levels());
+  if (outline && timeline.outline && levels.some((l) => l !== "L3")) {
+    $("command").textContent = "LISTEN";
+    $("command").className = "rest";
+    const url = clipUrl("announce", timeline.outline);
+    if (url && !(await engine.playClips([url], 0))) return; // stopped meanwhile
+    if (session?.build !== build || $("drill").hidden) return;
+  }
   engine.onEnded = finishRun;
   await engine.play(loaded, timeline, from);
   cancelAnimationFrame(frame);
@@ -321,6 +362,7 @@ function stopPlayback() {
 }
 
 function finishRun() {
+  $("pocket").hidden = true;
   stopPlayback();
   releaseMediaSession();
   if (!session) return show("setup");
@@ -678,6 +720,24 @@ $("stop").addEventListener("click", () => {
   finishRun();
 });
 $("what").addEventListener("click", what);
+$("lock").addEventListener("click", () => {
+  $("pocket").hidden = false;
+});
+{
+  // unlock only with a press held for a second: pocket touches are short and random
+  let timer = null;
+  const pocket = $("pocket");
+  const cancel = () => clearTimeout(timer);
+  pocket.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    cancel();
+    timer = setTimeout(() => {
+      pocket.hidden = true;
+    }, 1000);
+  });
+  for (const name of ["pointerup", "pointercancel", "pointerleave"]) pocket.addEventListener(name, cancel);
+  pocket.addEventListener("contextmenu", (ev) => ev.preventDefault());
+}
 $("explain-go").addEventListener("click", explainGo);
 $("explain-back").addEventListener("click", explainBack);
 $("explain-listen").addEventListener("click", () => {

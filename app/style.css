@@ -113,3 +113,18 @@ h3 { font-size: 1rem; color: var(--accent); margin: 12px 0 4px; }
 label.file input { color: var(--dim); }
 label.check { flex-direction: row; align-items: center; gap: 10px; color: var(--fg); }
 label.check input { width: 1.4rem; height: 1.4rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Pocket lock: nothing lit, every touch swallowed until a long press. */
+#pocket {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+}
+#pocket p { color: #222; text-align: center; margin-bottom: 8vh; font-size: 1rem; }

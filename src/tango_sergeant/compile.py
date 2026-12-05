@@ -201,8 +201,26 @@ def l1_options(lib: Library, figure: str, role: str, preview: bool = True) -> li
     return options
 
 
+# Said by the app on the headset's pause and resume (SPEC section 10, pocket).
+APP_WORDS = ("Paused.", "From the top.")
+
+
+def outline_text(lib: Library, steps: list[ExpandedStep], half: bool) -> str:
+    """The sequence said once before the run (SPEC section 10, rule 10): its figures by their
+    L2 names, repeats of one figure said once, then the speed."""
+    names: list[str] = []
+    last = None
+    for s in steps:
+        if s.figure and not s.padding and s.step_in_figure == 0 and s.figure != last:
+            names.append(figure_name(lib, s.figure).capitalize())
+            last = s.figure
+    return ". ".join(names) + (". Half time." if half else ". Normal speed.")
+
+
 def needed_texts(steps: list[ExpandedStep], lib: Library, persona: Persona) -> set[tuple[str, str]]:
     texts = {(kind, t) for t in COUNT_IN for kind in COUNT_KINDS}
+    texts |= {("announce", outline_text(lib, steps, half)) for half in (False, True)}
+    texts |= {("announce", word) for word in APP_WORDS}
     for s in steps:
         for role in ROLE_NAMES:
             texts |= {(kind, text) for text in role_texts(s, lib, role) for kind in CALL_KINDS}
@@ -497,6 +515,8 @@ def compile_drill(
             "tempo": grid.tempo,
         },
         "personas": usable_personas,
+        "outline": outline_text(lib, steps, half),
+        "app_words": list(APP_WORDS),
         "clips": {
             p: {
                 f"{kind}|{text}": {"file": c.file, "duration": c.duration}
