@@ -77,6 +77,9 @@ uv sync --extra voice                     # local text-to-speech (Kokoro, CPU); 
 uv run tango voice sample                 # one demo MP3 per persona in out/voice/samples/
 uv run tango voice render                 # every clip the drills need, cached by content
 uv run tango voice say "BACK!" --persona sarge --kind call
+
+uv run tango build --track yh1uOMeyijA --drill seq1_basics --reps 4   # timeline for the app
+uv run tango preview --track yh1uOMeyijA --drill seq1_basics --persona sarge --level L1   # hear it
 ```
 
 File formats: [`docs/CHOREO.md`](docs/CHOREO.md). Personas, voices and prosody: `choreo/personas.yaml`.

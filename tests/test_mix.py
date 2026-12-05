@@ -1,0 +1,87 @@
+from pathlib import Path
+
+import numpy as np
+import pytest
+import soundfile as sf
+
+from tango_sergeant import choreo, mix
+from tango_sergeant.compile import compile_drill
+from test_compile import FIXTURES, grid, voices_for
+
+
+@pytest.fixture
+def timeline():
+    lib = choreo.load_library(FIXTURES)
+    return compile_drill(grid(), lib, "basic", voices_for(lib), reps=2)
+
+
+def test_l1_has_calls_and_nothing_overlaps(timeline):
+    placed = mix.plan(timeline, "fast", "L1")
+    kinds = {p.kind for p in placed}
+    assert {"call", "count", "announce"} <= kinds
+    for a, b in zip(placed, placed[1:], strict=False):
+        assert a.end <= b.start + 1e-9
+
+
+def test_calls_end_lead_before_their_count(timeline):
+    steps = {round(e["call_end"], 4) for e in timeline["events"] if e["type"] == "step"}
+    for p in mix.plan(timeline, "fast", "L1"):
+        if p.kind == "call":
+            assert round(p.end, 4) in steps
+
+
+def test_l2_and_l3_have_no_step_calls(timeline):
+    for level in ("L2", "L3"):
+        assert all(p.kind != "call" for p in mix.plan(timeline, "fast", level))
+
+
+def test_lower_priority_gives_way():
+    tl = {
+        "personas": ["p"],
+        "clips": {
+            "p": {
+                "call|GO": {"file": "a", "duration": 0.5},
+                "line|Again.": {"file": "b", "duration": 0.5},
+            }
+        },
+        "events": [
+            {"type": "line", "from": 1.0, "until": 3.0},
+            {"type": "step", "calls": ["GO"], "call_slot": 1.0, "call_end": 1.6},
+        ],
+    }
+    placed = mix.plan(tl, "p", "L1")
+    assert [p.kind for p in placed] == ["call"]
+
+
+def test_bad_persona_or_level(timeline):
+    with pytest.raises(ValueError):
+        mix.plan(timeline, "nobody", "L1")
+    with pytest.raises(ValueError):
+        mix.plan(timeline, "fast", "L9")
+
+
+def test_duck_envelope_dips_and_recovers():
+    sr = 8000
+    active = np.zeros(sr * 2, bool)
+    active[sr // 2 : sr] = True
+    env = mix.duck_envelope(active, sr)
+    assert env[0] == pytest.approx(1.0)
+    assert env[sr - 10] == pytest.approx(10 ** (mix.DUCK_DB / 20), abs=0.02)
+    assert env[-1] == pytest.approx(1.0, abs=0.02)
+
+
+def test_render_places_voice_and_ducks(tmp_path: Path):
+    sr = 8000
+    music = np.full((sr * 3, 2), 0.1, np.float32)
+    sf.write(str(tmp_path / "music.wav"), music, sr)
+    clip = np.full(int(0.2 * sr), 0.5, np.float32)
+    sf.write(str(tmp_path / "go.wav"), clip, sr)
+    tl = {
+        "personas": ["p"],
+        "clips": {"p": {"call|GO": {"file": "go.wav", "duration": 0.2}}},
+        "events": [{"type": "step", "calls": ["GO"], "call_slot": 1.0, "call_end": 1.2}],
+    }
+    mixed, out_sr, placed = mix.render(tl, tmp_path / "music.wav", tmp_path, "p", "L1")
+    assert out_sr == sr and len(placed) == 1
+    assert mixed[int(1.1 * sr), 0] > 0.5  # voice present
+    assert mixed[int(2.9 * sr), 0] == pytest.approx(0.1, abs=0.005)  # music back to full

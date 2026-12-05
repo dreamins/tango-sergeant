@@ -594,5 +594,37 @@ def build(
     )
 
 
+@app.command()
+def preview(
+    track: Annotated[str, typer.Option(help="Track id.")],
+    drill: Annotated[str, typer.Option(help="Sequence id (built with `tango build`).")],
+    persona: Annotated[str, typer.Option(help="Persona id.")] = "sergei",
+    level: Annotated[str, typer.Option(help="Familiarity level: L1, L2 or L3.")] = "L1",
+    half: Annotated[bool, typer.Option(help="Use the half-time build.")] = False,
+) -> None:
+    """Mix a built drill into an MP3: music ducked under the voice, as the app will play it."""
+    from . import mix
+    from .voice.render import voice_dir
+
+    directory = track_dir(track)
+    path = directory / "drills" / f"{drill}{'-half' if half else ''}.json"
+    if not path.exists():
+        raise _fail(f"no build at {path.as_posix()}; run `tango build` first")
+    timeline = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        mixed, sr, placed = mix.render(
+            timeline, directory / beats_mod.SOURCE, voice_dir(), persona, level
+        )
+    except ValueError as exc:
+        raise _fail(str(exc)) from exc
+    target = path.with_name(f"{path.stem}-{persona}-{level}.mp3")
+    sf.write(str(target), mixed, sr, format="MP3", subtype="MPEG_LAYER_III")
+    kinds = {k: sum(1 for p in placed if p.kind == k) for k in mix.PRIORITY}
+    typer.echo(
+        f"wrote {target.as_posix()}: "
+        + ", ".join(f"{n} {k}{'s' if n != 1 else ''}" for k, n in kinds.items())
+    )
+
+
 if __name__ == "__main__":
     app()
