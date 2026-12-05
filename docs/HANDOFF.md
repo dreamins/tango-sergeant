@@ -596,3 +596,85 @@ It does not say whether the close takes weight, and it does not explain "LF free
   again at its quiz level under `resolution_touch`. Say if a migration is wanted.
 - Check that "NEXT: RESOLUTION, TOUCH" fits its slot in seq1b at normal speed; if not, report the
   clip length and the slot here rather than shortening the name.
+## From Fable: solver decisions (2026-12-05)
+
+Changed: `docs/SOLVER.md` (every change marked **[changed]**, the numbers in its section 10),
+`choreo/motion.yaml` (values marked "decided"; new keys wait in a comment block at the end because
+`params.py` rejects unknown keys), this note. No code, no footwork.
+
+Decided on a simulation: the rules below patched onto the first implementation in memory, C1
+content, default bodies, 0.5 s per count. Tight cross, exits and the early close were not simulated.
+
+1. **Hip drop: option (a) and option (b) together, and two faults underneath them.**
+   - Geometry-driven heel rise (SOLVER 4.7) for any foot the hips have left behind, up to a sole
+     angle of 75 degrees to the floor; only then do the hips lower.
+   - `ankle_offset` has a sign error: the ankle must move forward over the ball as the heel rises
+     (`-d*cos(a) + h*sin(a)`, not `- h*sin(a)`). Formula in SOLVER 4.6. Worth 4 cm on its own, and the
+     heel rise does not work without it.
+   - The weight curve was the main cause: the body was 87% across before the new foot landed. Now
+     `smoothstep(L - 0.40*w, L + 0.40*c)`, `c` the step's own duration: half way at the landing.
+   - Release is 0.10 of the window; the 35 degree scripted peel is gone (carried heel 20 degrees). A
+     front foot after a back step must stay flat.
+   - Acceptable: leader in `walk_in` at most 0.02 m; either role anywhere in C1 at most 0.09 m.
+2. **Speeds.** Pelvis and chest 2.5 m/s, balls of the feet 4.0 m/s. The foot passes the collected
+   position without stopping: one minimum-jerk motion along the chord-length curve. The first step
+   always has a 2-count window.
+3. **Lane change on a close: confirmed**, and narrowed: the shift applies to the leader's `fwd`,
+   `back`, `side` only (not `cross`). Cross front stays at x = +0.10; a tight cross (within 0.20 m of
+   the standing ball) moves the pelvis sideways only, so the cruzada needs no correction.
+4. **Figures that end outside** are solved alone with an exit figure: `walk_in` or `walk_in_right`
+   by the leader's free foot, steps of kind `exit`.
+5. **Embrace frame: confirmed.** The leader's hips yaw; chest yaw afterwards. 30 degrees of chest
+   turn outside partner is intended.
+6. **Weightless close: confirmed**, but it lands on the first count after the last content step's
+   duration (seq1b: count 22, in the padding), not on the first count of the rest.
+7. **Stride:** one stride for the couple, scaled by the shorter leg (not the leader's). `side` is
+   scaled the same way.
+8. **Conventions: all confirmed**, with one change: the clip runs from u = -2 to total - 2 (the
+   2-count first window).
+
+### For Opus to implement, in this order
+
+1. `ankle_offset` sign (4.6). Re-measure before anything else.
+2. Weight curve (4.4): `before` as now, `after` as a fraction of the step's own duration; test 4 and
+   the follower's embrace target move to `L + after*c`.
+3. First window 2 counts; clip from u = -2 (2, 6). `test_drills_repeat_seamlessly` expects -1 today.
+4. Moving foot (4.3): release 0.10, one motion through the collected position, carried-heel pitch.
+5. Heel rise (4.7), sampled after the pelvis; the hip height uses the resulting ankles.
+6. Couple scale for stride and side (2, 3); the four-walks golden test uses the couple's stride.
+7. Lane shift on `fwd`/`back`/`side` only; tight-cross support point (5).
+8. Weightless close at the end of the content, in the padding (6).
+9. Exit figures for figures solved alone, kind `exit` in `steps.json` (6, 7).
+10. New fields in `params.py` for the commented block in `motion.yaml`; drop `timing.*.collect`.
+11. Tests 8.11 to 8.13, and the limits of 8.6.
+
+### Numbers to test against (default bodies and parameters, C1 content, 0.5 s per count)
+
+| check | limit | simulated |
+|---|---|---|
+| leader hip drop in `walk_in` | 0.02 m | 0.000 |
+| hip drop, either role, every C1 figure and drill | 0.09 m | 0.071 (follower walks and forward steps) |
+| leader hip drop, worst | (within 0.09) | 0.044 (baldosa back step), 0.030 (salida) |
+| pelvis and chest speed | 2.5 m/s | 2.02 (quick side step) |
+| ball speed | 4.0 m/s | 3.38 (resolution) |
+| follower correction, C1 | 0.02 m | 0.000 except the cruzada (tight cross not simulated) |
+| loop error, every figure and drill | 0.01 m | 0.000 except walk_out and salida (exit not simulated) |
+
+If a limit is missed by a small margin after an honest implementation, report the figure, step and
+number here: do not move the limit or the footwork.
+
+State of the tests when this was written: `uv run ruff check .` is clean; `uv run pytest -q` has 181
+passing and 13 failing, all in the untracked `tests/test_anim.py`
+(`test_section_8_checks_pass_on_c1_content`; 10 failed before these parameters, on the old 3 m/s
+limit). They fail until items 1 to 5 are in: the new speed limits assume them.
+
+### Will look wrong in renders (not blocking P6)
+
+- Knees: `hips.stand` 0.96 is about 30 degrees of knee bend at rest. It may read as a crouch.
+- The follower lowers about 7 cm on walks while the leader stays level. The missing piece is
+  contra-body rotation of the pelvis, a design change for R1 if it shows.
+- Crossed feet: 10 cm apart with opposite turnout, toes converging. Shoe meshes may intersect.
+- The front foot after a back step leaves the floor flat; a dancer lifts the toes first.
+- Chests sit over the pelvis with no lean, 0.35 m apart: an upright, open-looking embrace.
+- Heel rise changes at up to about 900 degrees a second at the fastest tempo. If it flickers,
+  low-pass the pitch like the hip height (never below what the leg needs).

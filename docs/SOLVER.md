@@ -5,6 +5,9 @@ into poses for two dancers at any moment in time. It is pure Python and numpy; B
 result onto a rig. All numbers below are starting defaults, kept in `choreo/motion.yaml`, to be tuned
 during review.
 
+Lines marked **[changed]** were decided on 2026-12-05 after the first measurements of the C1 figures
+(hip drop, speeds, lanes, loops). The numbers they were decided on are in section 10.
+
 ## 1. Pipeline
 
 ```
@@ -20,9 +23,11 @@ poses.json ───────────────────────
 out/anim/<name>.glb + <name>.steps.json   →  three.js playback
 ```
 
-- `anim/solve.py`, `anim/curves.py`, `anim/embrace.py`: tested in CI without Blender.
-- `anim/blender/rig_setup.py`: builds control bones and constraints on the two characters, writes
-  `rig_metrics.json` (leg length, hip width, foot length, heel height, shoulder height, arm length).
+- **[changed]** The solver lives in the package, `src/tango_sergeant/anim/` (`params.py`, `curves.py`,
+  `solve.py`, `pose.py`, `checks.py`, `output.py`): importable and tested in CI without Blender.
+- `anim/blender/rig_setup.py` (top level, P7): builds control bones and constraints on the two
+  characters, writes `rig_metrics.json` (leg length, hip width, foot length, heel height, shoulder
+  height, arm length).
 - `anim/blender/bake.py`: reads `poses.json`, keys the controls, bakes to plain bone rotations
   (visual keying, constraints removed, since glTF carries no IK), exports glTF. It must not import the
   `tango_sergeant` package: Blender ships its own Python.
@@ -35,13 +40,21 @@ out/anim/<name>.glb + <name>.steps.json   →  three.js playback
 - **Animation time** `u` is measured in counts. Integer `u` is exactly on a count. The app maps audio
   time to `u` through `beats.json`: `u = i + (t − b[i]) / (b[i+1] − b[i])`.
 - **A step lands on the first count of its duration.** "S S Q Q S" starting at count 0 lands at
-  u = 0, 2, 4, 5, 6. Call the landing time of step *i* `L[i]`.
+  u = 0, 2, 4, 5, 6. Call the landing time of step *i* `L[i]` and its own duration `c[i]` (2 for a
+  slow, 1 for a quick).
 - **Preparation window** of step *i* is `[L[i−1], L[i]]`, length `w` = 1 (after a quick) or 2 (after a
-  slow). All motion toward a landing happens inside its window. The first step prepares during the
-  count before the sequence starts.
+  slow). All motion toward a landing happens inside its window.
+  **[changed]** The first step always has a window of 2 counts, `[−2, 0]`: standing in neutral counts
+  as a slow. (With 1 count the first walk moved the pelvis at 3 m/s at the fastest tempo.)
 - **Foot origin is the ball of the foot.** A foot pose is (position of the ball, yaw, pitch, contact).
   Pivots are then pure yaw changes with the position fixed.
+- **[changed] Pitch** is measured from the shoe's rest angle (`asin(heel_height / ball_to_heel)`: the
+  follower's heel already tilts her foot). Pitch 0 is the foot standing in its shoe; **negative pitch
+  raises the heel**, turning about the ball. "Heel rise" below is −pitch.
 - **Side sign** σ = +1 for a left foot, −1 for a right foot.
+- **[changed] Couple scale** `k = min(leader leg, follower leg) / reference_leg` (0.84 / 0.90 with
+  the default bodies). The couple moves together, so both dancers use the same step lengths, set by
+  the shorter legs.
 
 ## 3. Input per step, per role
 
@@ -64,14 +77,19 @@ in the mover's heading at landing:
 |---|---|---|
 | fwd | +stride | 0 |
 | back | −stride | 0 |
-| side | 0 | σ · 0.45 |
+| side | 0 | σ · side |
 | close, change | 0 | 0 |
 | cross front | +0.10 | −σ · 0.20 |
 | cross behind | −0.10 | −σ · 0.20 |
 | hold, pivot, brush | no landing | |
 
-`stride` = 0.55 for a slow, 0.40 for a quick, scaled by leg length / 0.90. The collected position is the
-standing ball plus 0.10 sideways toward the moving foot's own side.
+**[changed]** `stride` = k · 0.55 for a slow, k · 0.40 for a quick; `side` = k · 0.45, with the couple
+scale k of section 2 for both dancers (was: each dancer's own leg, which gave every follower walk a
+3.7 cm correction). An explicit `place` is never scaled. The collected position is the standing ball
+plus 0.10 sideways toward the moving foot's own side.
+
+**[changed]** `dir` on a step is for people (calls, footwork sheet). The solver ignores it: a side
+step goes to the moving foot's own side, and anything else needs `place`.
 
 ## 4. Solving one dancer
 
@@ -87,67 +105,120 @@ For step *i* with a landing:
 
 ### 4.2 Standing foot
 
-Fixed position, always. Yaw is fixed except during a pivot, when it rotates by the pivot angle with a
-smoothstep over the pivot interval `[L[i−1] + 0.20, L[i−1] + 0.60·w]`, heel raised 1 cm. The free foot
-stays collected and is carried around the standing ball during the pivot.
+Fixed position of the ball, always. Yaw is fixed except during a pivot, when it rotates by the pivot
+angle with a smoothstep over the pivot interval `[L[i−1] + 0.20, L[i−1] + 0.60·w]`, heel raised 1 cm.
+The free foot stays collected and is carried around the standing ball during the pivot.
+**[changed]** The heel of a planted foot rises when the hips leave it behind (4.7); the ball stays.
 
 ### 4.3 Moving foot
 
-Normalised time in the window `s = (u − L[i−1]) / w`. Waypoints:
+Normalised time in the window `s = (u − L[i−1]) / w`. **[changed]** Two phases, the same after a
+slow and after a quick:
 
-| phase | after a slow (w = 2) | after a quick (w = 1) | what happens |
-|---|---|---|---|
-| release | 0 → 0.25 | 0 → 0.15 | foot stays where it was; heel peels up to 35° as the hips leave |
-| collect | 0.25 → 0.60 | 0.15 → 0.50 | ball travels to the collected position |
-| reach | 0.60 → 1 | 0.50 → 1 | ball travels to the target, arriving exactly at s = 1 |
+| phase | s | what happens |
+|---|---|---|
+| release | 0 → 0.10 | the ball stays where it was, in contact; any pitch left from its landing returns to 0 |
+| travel | 0.10 → 1 | one motion through the collected position to the target, arriving exactly at s = 1 |
 
-- Horizontal path: a Catmull-Rom curve through start, collected and target; progress along each segment
-  follows a minimum-jerk curve `10τ³ − 15τ⁴ + 6τ⁵`, so velocity is zero at release and at landing.
+- **[changed] One motion, no stop at the collected position.** The path is a Catmull-Rom curve
+  through start, collected and target, parametrised by chord length, and the distance travelled along
+  it is `minjerk(τ)` with `minjerk(τ) = 10τ³ − 15τ⁴ + 6τ⁵` and τ running once over the whole travel
+  phase. Velocity is zero at release and at landing only. (Two separate motions made the foot stop
+  beside the ankle and peak at 4.3–5.6 m/s.) When the foot starts collected there is one segment.
+- The release is short because the foot must be coming in while the body finishes arriving (4.4);
+  a foot left planted until the body has fully arrived is what stretched the legs.
 - `cross` skips the collect waypoint and curves directly around the standing foot.
 - `close` and `change` end at the collected position.
 - `brush` goes to the collected position, touches, and returns or continues with no weight.
-- Height: the ball lifts at most 2 cm mid-segment (tango keeps the feet near the floor); 0 for brush.
-- Pitch returns to flat over the last 20% of the reach. Back steps reach toe first: pitch −10° until
-  landing, heel lowers during the weight transfer.
+- Height: the ball lifts at most 2 cm in each segment and touches down at the collected position
+  (tango keeps the feet near the floor); 0 for brush.
+- **[changed] Pitch of a carried foot:** the heel rises to `peel` (20°) by the time the foot reaches
+  the collected position (over the first 30% of the travel when it starts collected) and returns to
+  the landing pitch over the last 20% of the travel. The 35° peel during the release is gone: a foot
+  behind the hips gets its heel rise from 4.7, and a foot in front of the hips (the front foot after a
+  back step) must stay flat, because raising its heel pushes the ankle further away.
+- Back steps reach toe first: landing pitch −10°, the heel lowers over 0.20 counts after the landing.
 - Contact flag is true from `L[i]` until the foot's next release ends.
 - **Replace (added with C1).** When a step's target is within 3 cm of where the moving foot already
-  stands, the foot does not release, collect or reach: it stays planted (contact stays true) and only
+  stands, the foot does not release or travel: it stays planted (contact stays true) and only
   the weight moves, as in 4.4. This is how rock steps are written (cadencia, hesitation): the rock is a
   short `fwd` with an explicit `place`, and the step back onto the other foot is a `back` whose `place`
   is the same length with the opposite sign.
 
 ### 4.4 Hips (pelvis)
 
-- Support point of a foot = its ball moved 4 cm back along the foot.
-- Horizontal position = blend from the old support point to the new one with weight
-  `ω(u) = smoothstep(L[i] − 0.35·w, L[i] + 0.20, u)`. At the landing instant the body is a little past
-  half way and settles over the new foot just after the count.
+- Support point of a foot = its ball moved 4 cm back along the foot, using the foot's current yaw
+  (it turns with the foot in a pivot). **[changed]** Exception: a tight cross, section 5.
+- **[changed]** Horizontal position = blend from the old support point to the new one with weight
+  `ω(u) = smoothstep(L[i] − 0.40·w, L[i] + 0.40·c[i], u)`: the transfer starts 40% of the preparation
+  window before the landing and ends 40% of the step's own duration after it. A slow after a slow
+  travels from 0.8 counts before the count to 0.8 after, is half way at the landing, and rests for 0.4
+  counts between steps. (Was `L − 0.35·w` to `L + 0.20`: the body was 87% across before the new foot
+  touched the floor, which no leg can follow, and crossed in 0.55 counts.)
 - `weight: none` steps leave ω at 0.
-- Height = `min(0.96 · leg, h_reach) − lower`, where `h_reach` is the greatest height at which both
-  hip-to-ankle distances stay within 0.995 · leg. Smooth it with a 0.15-count low-pass so it never snaps.
+- Height = `min(stand, h_reach) − lower`, where `stand` = ankle height at rest + 0.96 · leg and
+  `h_reach` is the greatest height at which both hip-to-ankle distances stay within 0.995 · leg, with
+  the ankles where 4.6 and 4.7 put them. Smooth it with a 0.15-count low-pass that never rises above
+  its input.
 - Yaw = θh(u): the step's `turn` is applied with a smoothstep across the whole window; pivots as in 4.2.
 
 ### 4.5 Chest, head
 
-- Chest yaw aims at the partner's chest centre, limited to ±45° from the hips. Dissociation in ochos and
-  the molinete comes out of this rule: the hips pivot, the chest stays with the partner.
+- The chest sits over the pelvis (no lean yet). **[changed]** Chest yaw is computed after both
+  dancers' pelvis paths are known: it aims at the partner's chest centre, limited to ±45° from the
+  hips. Dissociation in ochos and the molinete comes out of this rule: the hips pivot, the chest stays
+  with the partner. Outside partner the leader's chest turns about 30° toward her; that is intended.
 - The twist is spread evenly over the spine bones.
 - Head yaw = chest yaw + offset (leader +20°, follower −25°), tunable.
 
 ### 4.6 Legs and feet on the rig
 
-Two-bone IK from hip joint to ankle. The ankle position follows from the ball position, foot length,
-heel height and pitch. Knee pole target lies ahead of the knee along the foot's yaw, so knees track the
-toes. The follower's heel height comes from `rig_metrics.json`.
+Two-bone IK from hip joint to ankle. Knee pole target lies ahead of the knee along the foot's yaw, so
+knees track the toes. The follower's heel height comes from `rig_metrics.json`.
+
+**[changed]** Ankle from the ball, in the foot's own vertical plane (forward along the foot's yaw,
+up), with `d` = `ball_to_ankle`, `a` = `ankle_height` (both measured on the flat foot) and
+`α = rest angle − pitch`:
+
+```
+forward = −d · cos α + a · sin α
+up      =  d · sin α + a · cos α
+```
+
+As the heel rises the ankle moves up **and forward over the ball** (with the foot vertical it is `a`
+ahead of the ball). The first implementation had `− a · sin α`, which moves the ankle backward and
+alone accounts for about 4 cm of the measured hip drop.
+
+### 4.7 Heel rise **[changed, new]**
+
+A planted or carried foot that the hips have left behind points: its heel rises, about the ball, as
+far as the leg needs. This is the trailing foot of a tango walk, and it is what keeps the hips level.
+
+For each foot at each sample, after the pelvis path is known (the pelvis does not depend on pitch, so
+there is no circularity):
+
+1. `scripted` = the heel rise from 4.2/4.3 (pivot, carry, toe-first landing).
+2. `allowed` = `max_sole − rest angle` (the sole never passes 75° to the floor: 67° of rise for the
+   leader, 51° for the follower in heels), multiplied by `smoothstep(0, 0.10, b)`, where `b` is how
+   far the foot's flat ankle lies behind its hip joint, measured along the foot's own direction. A
+   foot whose ankle is ahead of the hip gets no heel rise from this rule.
+3. Heel rise = the smallest value in `[scripted, max(scripted, allowed)]` at which the hip-to-ankle
+   distance is within 0.995 · leg with the hips at `stand − lower`; if there is none, the value in
+   that range that allows the greatest hip height. The hips then lower by the rest (4.4).
+
+The ball does not move, so test 2 (no sliding) is untouched. The rule is continuous in time: it
+carries from the standing foot into the release and the travel with no handover.
 
 ## 5. Solving the couple
 
 Solving each dancer alone lets small errors accumulate until the embrace breaks. So:
 
 1. **The leader is solved first and is authoritative.**
-2. For each follower landing, compute where her support point must be for her chest to sit at the
-   embrace target at `L[i] + 0.20`:
-   `leader chest position + R(leader chest yaw) · (0.35 forward, side offset)`.
+2. For each follower landing that takes weight, compute where her pelvis must be when she has
+   arrived, at `L[i] + 0.40·c[i]`:
+   **[changed]** `leader pelvis position + R(leader hips yaw) · (0.35 forward, side offset)`.
+   The frame is the leader's **hips**, not his chest: the chest aims at the partner (4.5), so using it
+   here was circular.
    Side offset: `inside` 0, `outside-right` −0.20, `outside-left` +0.20 (the leader's body shifted so he
    steps outside her on that side; **verify the sign convention with the teacher's usage**).
    **Lane changes belong to the leader (added with C1).** When `partner_side` on a leader step differs
@@ -155,8 +226,20 @@ Solving each dancer alone lets small errors accumulate until the embrace breaks.
    sideways by the change in side offset with the sign reversed (inside → `outside-right`: +0.20, to
    his left; back inside: −0.20). The follower keeps walking straight. Without this the follower would
    be dragged sideways to satisfy the embrace target, which is not how outside partner is danced.
-3. Her nominal target from her own step data (section 4.1) is then moved to that required position.
-   The size of this correction is recorded per step.
+   **[changed]** The shift applies to the leader's travelling steps only: `fwd`, `back`, `side`.
+   `close`, `change` and `cross` always land where section 3 puts them. When the lane changes on such
+   a step the follower's own step has to absorb it, and her correction (item 4) says whether her
+   footwork does. In the cruzada it does: the leader closes, her cross moves her 0.20 back in front
+   of him.
+3. Her nominal target from her own step data (section 4.1) is then moved so that her support point
+   is at that required position. The size of this correction is recorded per step.
+   **[changed] Tight cross.** A `cross` that lands with its ball within 0.20 m of the standing ball
+   locks the feet, and the body does not travel forward or back onto it: the pelvis moves sideways
+   only. The crossed foot's support point is its usual one moved along the hips heading until it is
+   level with the standing foot's support point (cross front with the default place: 0.14 behind the
+   ball instead of 0.04), and it stays that until the foot next moves. The correction then moves the
+   crossed foot sideways only; it keeps its own forward offset. Cross front stays at x = +0.10: it is
+   what makes the cross visible, and with this rule it costs no correction. Applies to both roles.
 4. **Validation:** a correction above 0.15 m is an error naming the figure and step: the two roles'
    footwork do not describe the same movement. This is how inconsistent YAML is caught.
 
@@ -184,15 +267,30 @@ it can and the frame error is logged; over 5 cm for more than 0.25 counts is a v
   rest phrase between repetitions (SPEC section 10); content does not pad a whole phrase for it.
   The app can then repeat the clip, applying the end-of-clip root transform once per repetition so the
   couple keeps travelling.
+- **[changed] Free foot left out.** When the weight is right but the free foot is not collected
+  (seq1b ends with a walk), the solver adds a `close` with `weight: none` for that dancer. It lands on
+  the first count after the last content step's duration, which is in the padding when there is
+  padding (seq1b: count 22, not 24) and otherwise on the first count of the rest. Nobody stands
+  through padding in an open stride. It is not a called step.
 - Each figure is also solved alone as a loop for the Glossary and L0, bracketed by neutral.
+- **[changed] Figures that end outside partner** (walk_out, salida) cannot loop alone: the couple
+  would have to jump back in line. Solved alone, such a figure is followed by an **exit**: the figure
+  named in `loop_exit` for the leader's free foot (`LF: walk_in`, `RF: walk_in_right`), whose first
+  step brings the leader back in line as in a drill. Exit steps are solved like any others, carry
+  kind `exit` in `steps.json`, and the app shows them as what comes next, not as part of the figure.
+  A figure that ends outside with no exit that fits its free foot is a solver error.
+- **[changed] Clip range.** The clip is sampled from `u = −2` (the first step's preparation) to
+  `u = total − 2`, where `total` = padded content (plus exit) + rest: 8 counts of rest for drills, 4
+  for figures. The first preparation of the next repetition is the last two counts of the rest, so
+  the clip repeats seamlessly. The rest must be at least 4 counts.
 
 ## 7. Output
 
 `poses.json`: for each sample (30 per count) and each dancer: pelvis position, yaw and height; chest yaw;
 head yaw; both feet (ball position, yaw, pitch, contact); both hand targets and elbow poles.
 
-`<name>.steps.json`: per step: landing time `u`, figure id, role footwork, `verified` flag, and the
-follower correction size.
+`<name>.steps.json`: per step: landing time `u`, figure id, kind (content, padding, exit, rest), role
+footwork, `verified` flag, and the follower correction size.
 
 glTF time uses 1 second per count at 30 fps; the app converts.
 
@@ -202,15 +300,24 @@ glTF time uses 1 second per count at 30 fps; the app converts.
 2. **No sliding:** while a foot is in contact its ball position is constant within 1 mm, and its yaw is
    constant outside pivot intervals.
 3. **Reach:** hip-to-ankle distance never exceeds the leg length, for both legs, at every sample.
-4. **Weight:** at `L[i] + 0.20` the pelvis is within 3 cm of the new support point.
+4. **Weight:** **[changed]** at `L[i] + 0.40·c[i]` the pelvis is within 3 cm of the new support point.
 5. **Embrace:** chest-to-chest distance stays within 0.25–0.50 m; each chest faces the other within 45°.
-6. **Smoothness:** no positional jump between samples beyond the limit implied by a 3 m/s maximum.
+6. **Smoothness:** **[changed]** at 0.5 s per count (the fastest registered track) the pelvis and
+   chest never exceed 2.5 m/s and the balls of the feet never exceed 4.0 m/s. (One limit of 3 m/s for
+   everything was wrong: a foot covers two strides while the body covers one.)
 7. **Clearance:** no ball comes within 6 cm of a planted foot of the partner (warning, not failure).
 8. **Determinism:** identical input gives byte-identical `poses.json`.
-9. **Golden cases:** four forward walks move the pelvis 4 × stride along the line of dance; a
-   resolution (QQS) ends collected; a 180° pivot changes heading by π with the ball fixed; a baldosa
-   returns to its starting point within 5 cm.
+9. **Golden cases:** four forward walks move the pelvis 4 × stride (the couple's stride, section 3)
+   along the line of dance; a resolution (QQS) ends collected; a 180° pivot changes heading by π with
+   the ball fixed; a baldosa returns to its starting point within 5 cm.
 10. **Inconsistent input:** deliberately mismatched follower footwork raises the validation error of section 5, step 4.
+11. **Hip drop [changed, new]:** standing hip height minus the lowest, per role, with the default
+    bodies and parameters: at most 0.02 m for the leader in `walk_in`; at most 0.09 m for either role
+    in every C1 figure and drill.
+12. **Loop [changed, new]:** every C1 figure solved alone (with its exit where it has one) and every
+    drill ends in its starting pose within 1 cm after the loop transform.
+13. **Corrections [changed, new]:** with the couple's stride and the tight-cross rule, the largest
+    follower correction in the C1 content is at most 0.02 m.
 
 ## 9. Known limits and tuning order
 
@@ -219,3 +326,42 @@ expression or the follower's free-leg styling, so first results will look mechan
 while watching preview renders: timing splits (4.3) → weight curve (4.4) → hip height → chest limit →
 embrace points. Change `motion.yaml`, not code. If a figure cannot be made to read correctly with
 parameters alone, that is a design problem: stop and escalate per the plan.
+
+**[changed]** Things known to need a look in the first renders (R1):
+
+- **Knees.** `hips.stand` 0.96 means both knees are bent about 30° when standing. It is the slack
+  that keeps the hips level; if it reads as a crouch, raise it and expect the follower's hip drop to
+  grow by the same amount.
+- **The follower lowers more than the leader** (about 7 cm against 0 to 4): her legs are shorter and
+  her front foot stays flat on back steps. The skeleton has no pelvis rotation, which is how a dancer
+  absorbs this. If it shows, the next step is contra-body rotation of the pelvis, not more heel.
+- **The front foot after a back step** releases flat. A dancer lifts the toes and draws the heel.
+- **Crossed feet** sit 10 cm apart with 8° of turnout each, toes converging: check the shoe meshes do
+  not intersect; if they do, reduce the turnout of a crossed foot before widening the cross.
+- **Chests have no lean** and sit over the pelvis: the embrace may look upright and far apart.
+- **Quick side steps** move the pelvis at 2 m/s at the fastest tempo: the largest body speed left.
+
+## 10. What the 2026-12-05 changes were decided on
+
+Measured on the C1 content with the default bodies, at 0.5 s per count, with the changed rules
+patched onto the first implementation (a design simulation, not the shipped code: expect small
+differences).
+
+| | as first built | with the changes |
+|---|---|---|
+| leader hip drop, walk_in | 0.253 m | 0.000 m |
+| leader hip drop, worst (salida back step, baldosa) | 0.295 m | 0.044 m |
+| follower hip drop, back walks | 0.084 m | 0.071 m |
+| follower hip drop, forward steps (salida, baldosa) | 0.27 m | 0.071 m |
+| pelvis speed, worst | 3.38 m/s | 2.02 m/s (quick side step) |
+| ball speed, worst | 5.59 m/s | 3.38 m/s (resolution) |
+| greatest heel rise used | 35° (scripted) | leader 67°, follower 50° |
+
+Not simulated, decided by reasoning: the tight cross (the cruzada's 0.10 m correction is still there
+in these runs), the exit figures (walk_out and salida still miss their loop by 0.20 m) and the early
+weightless close (seq1b's follower stands through the padding 0.11 m low until it is in).
+
+Sensitivity, for tuning: release 0.15 instead of 0.10 of the window adds about 1 cm of follower drop;
+`hips.stand` 0.97 adds about 1 cm for everyone; scaling the stride by the leader's leg instead of the
+shorter one adds about 2 cm for the follower; transfers ending 50% into the step instead of 40% take
+about 2 cm off.

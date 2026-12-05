@@ -1,0 +1,120 @@
+# Motion solver parameters (docs/SOLVER.md). Starting defaults, to be tuned while watching preview
+# renders (package R1): change this file, not code. Units: metres, counts, degrees.
+# Every key has a default in src/tango_sergeant/anim/params.py, so a key may be left out.
+# Values changed on 2026-12-05 are marked "decided"; see SOLVER.md, lines marked [changed].
+
+samples_per_count: 30
+
+steps:                       # SOLVER section 3
+  stride: {S: 0.55, Q: 0.40} # fwd and back; decided: scaled by the couple scale,
+  reference_leg: 0.90        #   min(leader leg, follower leg) / reference_leg, for both dancers
+  side: 0.45                 # decided: scaled by the couple scale too
+  cross: {x: 0.10, y: 0.20}  # decided: x stays; a tight cross moves the pelvis sideways only
+  collected: 0.10            # collected position: this far beside the standing ball
+  turnout: 8                 # foot yaw away from the hips heading, toward the foot's own side
+  replace_within: 0.03       # a target this close to where the foot stands: the foot stays planted
+  lift: 0.02                 # highest the ball rises in a segment
+  cross_clearance: 0.14      # a crossing foot curves this far in front of (or behind) the standing ball
+
+timing:                      # SOLVER 4.3, as fractions of the preparation window
+  # decided: release 0.10 for both; the foot then travels through the collected position in one
+  # motion, so `collect` is no longer used (kept until params.py drops the field).
+  slow: {release: 0.10, collect: 0.60}    # window of 2 counts (after a slow, and the first step)
+  quick: {release: 0.10, collect: 0.50}   # window of 1 count (after a quick)
+
+pitch:
+  peel: 20                   # decided: heel rise of a carried foot, reached at the collected position
+  back_reach: 10             # back steps reach toe first
+  flat_fraction: 0.20        # the foot returns to its landing pitch over this last part of the travel
+  heel_lower: 0.20           # counts after landing for the heel of a back step to lower
+
+pivot:                       # SOLVER 4.2
+  start: 0.20                # counts after the window opens
+  end: 0.60                  # fraction of the window
+  heel_raise: 0.01
+
+weight:                      # SOLVER 4.4
+  before: 0.40               # decided: the shift starts this fraction of the window before the landing
+  after: 0.40                # decided: and ends this FRACTION OF THE STEP'S OWN DURATION after it
+                             #   (was 0.20 counts: until the code changes, 0.40 is read as counts)
+  support_back: 0.04         # support point: the ball moved this far back along the foot
+
+hips:
+  stand: 0.96                # standing hip height: ankle height + stand * leg (knees bent about 30 deg)
+  reach: 0.995               # neither leg is stretched beyond reach * leg
+  smooth: 0.15               # low-pass width in counts
+
+chest:
+  limit: 45                  # chest yaw stays within this of the hips
+
+head: {leader: 20, follower: -25}
+
+couple:                      # SOLVER section 5; the frame is the leader's hips
+  distance: 0.35             # chest to chest
+  side: {inside: 0.0, outside-right: -0.20, outside-left: 0.20}
+  max_correction: 0.15       # a larger follower correction is an error: the roles disagree
+
+embrace:                     # hand targets, x forward, y left, in the frame named
+  leader_right: [-0.08, -0.06, -0.12]   # follower's frame; z from her shoulder height
+  follower_left: [-0.04, -0.22, -0.10]  # leader's frame; z from his shoulder height
+  joined: [0.25, 0.45, -0.10]           # leader's frame; z from her eye height
+  elbow_pole: [-0.10, 0.35, -0.25]      # from each shoulder: back, outward, down
+  max_frame_error: 0.05
+  frame_error_counts: 0.25
+
+rest_counts:                 # added after the content, so the clip can repeat (SOLVER section 6)
+  drill: 8                   # one rest phrase
+  figure: 4                  # at least 4: the next repetition prepares during the last two
+
+# Body measurements until P7 measures the rig (rig_metrics.json replaces these).
+# leg: hip joint to ankle. ball_to_ankle and ankle_height: flat foot, ankle relative to the ball.
+rig:
+  leader:
+    leg: 0.90
+    hip_width: 0.18
+    ball_to_heel: 0.19
+    ball_to_ankle: 0.15
+    ankle_height: 0.08
+    heel_height: 0.025
+    shoulder_height: 1.45
+    shoulder_width: 0.40
+    arm_length: 0.62
+    eye_height: 1.68
+  follower:
+    leg: 0.84
+    hip_width: 0.17
+    ball_to_heel: 0.17
+    ball_to_ankle: 0.13
+    ankle_height: 0.07
+    heel_height: 0.07
+    shoulder_height: 1.33
+    shoulder_width: 0.36
+    arm_length: 0.56
+    eye_height: 1.55
+
+checks:                      # SOLVER section 8
+  count_seconds: 0.5         # the fastest registered track is about 120 counts a minute
+  max_body_speed: 2.5        # decided: pelvis and chest
+  max_foot_speed: 4.0        # decided: balls of the feet, once the foot no longer stops when collected
+  clearance: 0.06
+  landing: 0.001
+  sliding: 0.001
+  weight: 0.03
+  embrace: {min: 0.25, max: 0.50, facing: 45}
+  loop: 0.01
+
+# Decided on 2026-12-05, waiting for fields in params.py (unknown keys are rejected today).
+# Move each line to its section, uncommented, when the code reads it.
+#
+# first_window: 2            # top level: preparation window of the first step, counts (SOLVER 2)
+# pitch:
+#   max_sole: 75             # heel rise stops when the sole is this steep to the floor (SOLVER 4.7)
+#   rise_fade: 0.10          # heel rise is fully allowed once the flat ankle is this far behind the hip
+#   carry_from_collected: 0.30   # a foot that starts collected raises its heel over this part of the travel
+# steps:
+#   tight_cross: 0.20        # a cross landing this close to the standing ball moves the pelvis sideways only
+# loop_exit: {LF: walk_in, RF: walk_in_right}   # top level: exit figure by the leader's free foot (SOLVER 6)
+# checks:
+#   max_hip_drop: 0.09       # either role, every C1 figure and drill (SOLVER 8.11)
+#   max_hip_drop_walk: 0.02  # the leader in walk_in
+#   max_c1_correction: 0.02  # largest follower correction in the C1 content (SOLVER 8.13)
