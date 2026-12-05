@@ -162,6 +162,7 @@ def test_calls_follow_their_timing_mode(timeline, role):
         elif p.mode == "quick":
             q = by_mode["quick"]
             assert q["earliest"] - 1e-9 <= p.start and p.end <= e["time"] + 1e-9
+            assert p.text in {k.split("|", 1)[1] for k in q["only"][role]}  # short form only
         elif p.mode == "chant":
             assert p.start == pytest.approx(by_mode["chant"]["call_start"])
         else:

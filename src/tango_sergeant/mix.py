@@ -141,9 +141,13 @@ def _plan_once(
     for e in steps:
         by_key.setdefault(e["key"], []).append(e)
 
+    def allowed(x: dict, key: str) -> bool:
+        """A quick call takes only the short form (rule 3)."""
+        return "only" not in x or key in x["only"][role]
+
     def fits(e: dict, key: str, depth: int = 99) -> bool:
         d = clips[key]["duration"]
-        return any(d <= x["slot"] for x in e["timings"][: depth + 1])
+        return any(d <= x["slot"] and allowed(x, key) for x in e["timings"][: depth + 1])
 
     wording: dict[str, str | None] = {}
     for k, occurrences in by_key.items():
@@ -211,7 +215,7 @@ def _plan_once(
             start, mode = e["named_end"] - clips[key]["duration"], "named"
         else:
             for x in e["timings"]:
-                for k in same:
+                for k in same if "only" not in x else [v for v in x["only"][role] if v in clips]:
                     d = clips[k]["duration"]
                     if d > x["slot"]:
                         continue
@@ -227,6 +231,7 @@ def _plan_once(
                     break
         c = clips[key]
         d = c["duration"]
+        text = key.split("|", 1)[1]
         modes[(rep, index)] = mode
         if start is None:  # no room even on its count
             previous_text = text

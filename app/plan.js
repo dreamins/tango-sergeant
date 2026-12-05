@@ -76,7 +76,10 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
     if (!byKey.has(e.key)) byKey.set(e.key, []);
     byKey.get(e.key).push(e);
   }
-  const fits = (e, key, depth = 99) => e.timings.slice(0, depth + 1).some((x) => clips[key].duration <= x.slot);
+  // a quick call takes only the short form (rule 3)
+  const allowed = (x, key) => !x.only || x.only[role].includes(key);
+  const fits = (e, key, depth = 99) =>
+    e.timings.slice(0, depth + 1).some((x) => clips[key].duration <= x.slot && allowed(x, key));
   const wording = {};
   for (const [k, occurrences] of byKey) {
     const variants = occurrences[0].calls[role].filter((v) => clips[v]);
@@ -140,7 +143,7 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
       modes.set(`${rep}/${index}`, null);
       continue;
     }
-    const text = key.slice(key.indexOf("|") + 1);
+    let text = key.slice(key.indexOf("|") + 1);
     // the chosen clip first, then faster renderings of the same words (timing first)
     const same = [key, ...e.calls[role].filter((v) => clips[v] && v !== key && v.slice(v.indexOf("|") + 1) === text)];
     let start = null;
@@ -150,7 +153,7 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
       mode = "named";
     } else {
       outer: for (const x of e.timings) {
-        for (const k of same) {
+        for (const k of x.only ? x.only[role].filter((v) => clips[v]) : same) {
           const dk = clips[k].duration;
           if (dk > x.slot) continue;
           let s;
@@ -169,6 +172,7 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
     }
     const c = clips[key];
     const d = c.duration;
+    text = key.slice(key.indexOf("|") + 1);
     modes.set(`${rep}/${index}`, mode);
     if (start === null) {
       // no room even on its count

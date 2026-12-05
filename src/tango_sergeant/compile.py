@@ -51,7 +51,8 @@ DEFAULT_LEAD = 0.5  # a call ends this long before its step: time to hear it and
 AHEAD_MIN = 0.8  # a step at least this long after the previous one is called ahead
 MIN_LEAD = 0.35  # never closer than this: below it a call cannot be acted on
 QUICK_LEAD = 0.15  # a quick step's call ends this long before it (SPEC 10, rule 3)
-QUICK_EARLIEST = 0.15  # ... and starts no earlier than this before the previous landing
+QUICK_LEAD_RUN = 0.22  # ... or this long when the step after it is quick too
+QUICK_EARLIEST = 0.30  # ... and starts no earlier than this before the previous landing
 NAMED_AFTER = 0.10  # a named call starts at least this long after the previous landing
 
 
@@ -435,13 +436,19 @@ def compile_drill(
                 timings.append(chant)
             else:
                 # A quick step is called in the gap between the two landings, one step ahead of
-                # the feet (rule 3): it ends QUICK_LEAD before its step and may slide later down
-                # to its landing; the word on the count is the last resort.
+                # the feet (rule 3), in its short form only: it ends QUICK_LEAD before its step
+                # (QUICK_LEAD_RUN when another quick follows) and may slide later down to its
+                # landing; the word on the count is the last resort.
+                run = i + 1 < len(steps) and on_count[i + 1]
                 quick = {
                     "mode": "quick",
-                    "call_end": round(t - QUICK_LEAD, 4),
+                    "call_end": round(t - (QUICK_LEAD_RUN if run else QUICK_LEAD), 4),
                     "earliest": round(prev - QUICK_EARLIEST, 4),
                     "slot": round(t - (prev - QUICK_EARLIEST), 4),
+                    "only": {
+                        role: [f"{kind}|{role_texts(s, lib, role)[-1]}" for kind in CALL_KINDS]
+                        for role in ROLE_NAMES
+                    },
                 }
                 timings = [quick, chant]
             first = timings[0]
@@ -587,25 +594,38 @@ def compile_drill(
 
 
 def _warn_silent(timeline: dict) -> None:
-    """List every step the planner leaves silent at L1, per persona and role (SPEC section 10):
-    a slot check alone misses steps crowded out by the calls around them."""
+    """Check every persona with the planner itself (SPEC section 10): a persona that leaves more
+    than MAX_SILENT of the leader's steps silent at L1 is left out; every other silent step is
+    listed in ``warnings``. A slot check alone misses steps crowded out by the calls around
+    them, and overrates quick steps, whose calls take the short form only."""
     from .mix import plan  # mix imports this module
 
+    warnings = timeline["warnings"]
+    steps = [e for e in timeline["events"] if e["type"] == "step" and not e["padding"]]
+    keep = []
     for pid in timeline["personas"]:
+        silent = {}
         for role in ROLE_NAMES:
             called = {p.tag for p in plan(timeline, pid, "L1", role=role) if p.kind == "call"}
-            silent = [
-                e
-                for e in timeline["events"]
-                if e["type"] == "step"
-                and not e["padding"]
-                and f"step:{e['rep']}/{e['index']}" not in called
-            ]
-            if silent:
-                where = ", ".join(sorted({f"{e['cue'][role]} ({e['key']})" for e in silent}))
-                timeline["warnings"].append(
-                    f"{pid}, {role}, L1: {len(silent)} steps silent at playback: {where}"
+            silent[role] = [e for e in steps if f"step:{e['rep']}/{e['index']}" not in called]
+        if steps and len(silent["leader"]) > MAX_SILENT * len(steps):
+            warnings.append(
+                f"persona {pid} left out: {len(silent['leader'])} of {len(steps)} leader steps "
+                "would be silent at this tempo (try --half)"
+            )
+            continue
+        keep.append(pid)
+        for role in ROLE_NAMES:
+            if silent[role]:
+                where = ", ".join(sorted({f"{e['cue'][role]} ({e['key']})" for e in silent[role]}))
+                warnings.append(
+                    f"{pid}, {role}, L1: {len(silent[role])} steps silent at playback: {where}"
                 )
+    if not keep:
+        raise CompileError("no persona can keep up at this tempo:\n" + "\n".join(warnings))
+    timeline["personas"] = keep
+    for part in ("clips", "lines"):
+        timeline[part] = {p: v for p, v in timeline[part].items() if p in keep}
 
 
 MAX_SILENT = 1 / 3  # a persona that would leave more of the steps uncalled is left out

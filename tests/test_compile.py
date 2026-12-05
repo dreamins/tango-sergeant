@@ -221,14 +221,17 @@ def test_slow_steps_are_called_ahead_and_quick_steps_in_the_gap(lib):
         assert e["mode"] == "ahead" and e["lead"] == pytest.approx(0.4)
         assert e["call_end"] == pytest.approx(e["time"] - 0.4)
     assert steps[1]["call_slot"] == pytest.approx(1.0 - 0.4 - 0.05)
-    # the steps after a quick (closing: side, close) are called in the gap (rule 3): ending
-    # 0.15 s before the step, starting no earlier than 0.15 s before the previous landing
+    # the steps after a quick (closing: side, close) are called in the gap (rule 3), short form
+    # only: ending 0.22 s before the step when another quick follows, else 0.15 s; starting no
+    # earlier than 0.30 s before the previous landing
     side, close = steps[5], steps[6]
     assert side["mode"] == close["mode"] == "quick"
-    assert side["call_end"] == pytest.approx(side["time"] - 0.15)
-    assert side["timings"][0]["earliest"] == pytest.approx(steps[4]["time"] - 0.15)
-    assert side["call_slot"] == pytest.approx(0.5 + 0.15)  # the most room, sliding to lead 0
+    assert side["call_end"] == pytest.approx(side["time"] - 0.22)  # close is quick too
+    assert close["call_end"] == pytest.approx(close["time"] - 0.15)
+    assert side["timings"][0]["earliest"] == pytest.approx(steps[4]["time"] - 0.30)
+    assert side["call_slot"] == pytest.approx(0.5 + 0.30)  # the most room, sliding to lead 0
     assert [x["mode"] for x in side["timings"]] == ["quick", "chant"]
+    assert side["timings"][0]["only"]["leader"] == ["call_relaxed|Side", "call|Side"]
 
 
 def test_each_role_gets_its_own_calls_in_sentence_case(lib):

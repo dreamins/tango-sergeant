@@ -253,7 +253,8 @@ word every time for the same thing.
   use the same word.
 - **Length.** The planner takes the first form that fits every occurrence of that step position in
   the drill, so the wording never changes from one repetition to the next. The voice is never
-  sped up past its natural pace to make a call fit.
+  sped up past its natural pace to make a call fit. **[changed]** A quick step (section 10,
+  rule 3) is always called in the short form.
 - **[changed] Names.** A figure's L2 name uses the words of its calls: the walks are "WALKS IN"
   and "WALKS OUT" (not "WALK INSIDE"), so the outline, the announcements and the calls agree.
 - **Self-naming figures.** A figure whose steps all carry the same short word for the listening
@@ -500,20 +501,33 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
   the count proved too late to act on).
   1. **Call ahead.** A step that comes at least 0.8 s after the one before it is called early: the
      call ends 0.5 s before the step, or 40 % of the time since the previous step if that is less,
-     and never less than 0.35 s.
+     and never less than 0.35 s. **[changed]** It starts no sooner than 0.05 s after the
+     previous landing of the played role (0.10 s for a named call, rule 4). The 0.10 s is not
+     extended to plain calls: in half time "Right, back" after a rock has room for 0.05 s and a
+     0.35 s lead, not for 0.10 s, and the dancer needs the lead more than 50 ms of quiet after
+     the tick. A plain call cannot be mistaken for the step just landed; a name can.
   2. **No avoidable silence.** If no form of the call fits at that lead, the short form is tried
      with the lead cut to 0.35 s, then on the count (rule 3). Only then is the step silent.
   3. **[changed] Quick steps.** A step less than 0.8 s after the one before it (a quick, or the
      slow that ends a run of quicks) is called in the gap between the two landings, so the words
      run one step ahead of the feet, in rhythm: "Rock" (ahead), "back", "rock", then "Back"
      (ahead). Exactly:
-     - the call ends 0.15 s before its step (QUICK_LEAD);
-     - it starts no earlier than 0.15 s before the previous step lands, and no sooner than
-       0.05 s after the previous call ends; if either would be broken it slides later, at most
-       until it ends on its own landing (lead 0);
-     - forms are tried as for any call (the first that fits every occurrence; in practice the
-       short form);
-     - only if no form fits does the word start on its count, as before: it then gives way to
+     - the call ends 0.15 s before its step (QUICK_LEAD); **[changed]** when the step after
+       it is a quick step too (less than 0.8 s later), it ends 0.22 s before its step
+       (QUICK_LEAD_RUN), which leaves room for the next word;
+     - **[changed]** it starts no earlier than 0.30 s before the previous step lands
+       (QUICK_EARLIEST, was 0.15 s), and no sooner than 0.05 s after the previous call ends;
+       if either would be broken it slides later, at most until it ends on its own landing
+       (lead 0). 0.30 s is safe: the previous step was itself called at least 0.35 s before
+       its landing, so the foot is already travelling and the new word can only mean the step
+       after. (With 0.15 s, two words of 0.58 s could not follow steps 0.51 s apart: the
+       follower's third cadencia step was never called, and the leader's "rock" started on the
+       landing before it.)
+     - **[changed]** a quick call is always the short form, even where the long form would
+       fit. In a run of quicks the feet alternate and the pan carries the side (rule 9); the
+       foot word would only delay the word that matters and take the room of the next call;
+     - only if the short form does not fit does the word start on its count, as before: it
+       then gives way to
        the next call, the step is listed in `warnings`, and it is not spoken at all when the
        next spoken call is the same word ("BACK" on a landing followed by "BACK" ahead made the
        dancer step back twice).
@@ -523,7 +537,11 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
      collision with the next call, which left the third step of each cadencia and hesitation
      uncalled.) Target, leader, seq2, normal speed: "In, In, Rock, back, rock, Back, Rock, back,
      rock, Back, In, In, Rock, back, touch, Rock, back, touch, Forward, side, close", no step
-     silent.
+     silent. **[changed]** Target, follower, same build: each cadencia reads "back, Forward,
+     Back, Forward" (the first and last called ahead in whichever form fits, the two between
+     as quick calls), each hesitation "back, Forward, Touch", the resolution "Back, Side,
+     Close", no step silent. For both roles every quick call starts before the previous
+     landing and ends at least 0.05 s before its own.
   4. **[changed] Announcements at L1.** A self-naming figure (section 7) has none. Consecutive
      repetitions of a figure are announced once, before the first. For any other figure the
      first of these that works is used:
@@ -572,7 +590,8 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
      the foot that touches. About 70 %, not hard left/right. A step with no foot ("hold",
      "WAIT") is centred, as are announcements, previews, count-in words and persona lines. A
      setting, on by default. Panning never decides which form is spoken: the long form still
-     wins wherever it fits, because one earbud or a mono headset loses the side.
+     wins wherever it fits (quick calls apart, rule 3), because one earbud or a mono headset
+     loses the side.
   10. **Outline.** Before the first count-in of a run the voice says the sequence once, by its L2
       names ("Walks in, out, in. Resolution. Salida. Cruzada. Resolution."), and the speed
       ("Half time."). Skipped when every figure is L3.

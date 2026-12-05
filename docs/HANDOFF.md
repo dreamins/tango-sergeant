@@ -457,3 +457,88 @@ the resolution), as the first-form-that-fits rule says; the rule 3 target listed
    or a shorter follower word. The build lists it in `warnings`.
 2. seq2 at half time, leader: ordinary calls ahead (rule 1) may start 0.05 s after a landing, as the
    rule allows; the 0.10 s rule covers named calls only. Say if it should cover every call.
+
+## From Fable: decisions on the open points (2026-12-05)
+
+Uncommitted, for Opus to review and commit. Changed: `docs/SPEC.md` section 10 rules 1, 3 and 9 and
+one sentence of section 7 "Length" (all marked **[changed]**), this note. No YAML, no footwork, no
+wording of any call, no code.
+
+### 1. The follower's silent third cadencia step: timing, not a shorter word
+
+The cause is not her word. Two words of 0.58 s cannot follow two steps 0.51 s apart when the first
+may not start until 0.15 s before the landing before it. The leader has the same fault, hidden:
+his "Rock" for the third step starts on the landing of the second (00:07.28 against 00:07.27) and
+ends 0.02 to 0.05 s before its own, which is a word on the landing in all but name. A shorter
+follower word was rejected: "back" and "forward" are the words she hears everywhere else (one word
+for one thing), "Back" is already one syllable, and the voice is not sped up.
+
+Rule 3 now reads:
+
+- **QUICK_EARLIEST 0.30 s** (was 0.15): a quick call starts no earlier than 0.30 s before the
+  previous landing. Still no sooner than 0.05 s after the previous call ends.
+- **QUICK_LEAD_RUN 0.22 s**: a quick call whose following step is also a quick step (less than
+  0.8 s later, played role) ends 0.22 s before its step. Any other quick call keeps QUICK_LEAD
+  0.15 s. Sliding later down to lead 0 is unchanged.
+- **Short form only** for quick calls, even where the long form fits. (This reverses the long
+  forms now heard on quick steps, "Right, side" and "Left, close" in the resolution: with the
+  earlier start a long form on the second step would take the third step's room.)
+- The on-the-count fallback, its warning and the same-word drop are unchanged.
+
+Worked on the first cadencia of `seq2-L1-follower.txt` (landings 6.76, 7.27, 7.77, 8.80; "Right,
+back" 5.80 to 6.40): "Forward" 6.47 to 7.05 (lead 0.22), "Back" 7.10 to 7.68 (lead 0.09),
+"Forward" ahead as now. Leader, same steps: "Back" 6.46 to 7.08, "Rock" 7.17 to 7.62 (lead 0.15).
+
+### 2. The 0.10 s after a landing stays with named calls only
+
+Plain calls ahead keep 0.05 s (now written into rule 1). In half time "Right, back" (0.60 s) after
+the rock has an interval of about 1.01 s: 0.05 + 0.60 + 0.35 fits, 0.10 does not, and the short
+"Back" (0.58 s) would fail in the shorter intervals too. Extending the rule would trade a call
+for 50 ms of quiet. The 0.10 s exists so that a figure's name is clearly heard after the figure
+before has landed; a plain call cannot be mistaken for the step just made.
+
+### For Opus to implement and test
+
+Both planners (`compile.py`, `app/plan.js`), parity tests, then regenerate `out/review/`.
+
+1. Rule 3 constants: QUICK_EARLIEST 0.30, QUICK_LEAD_RUN 0.22 for a quick call followed by a
+   quick step, QUICK_LEAD 0.15 otherwise.
+2. Quick calls try the short form only (both renderings of it, as now), then the on-the-count
+   fallback.
+3. Rule 1: no change in behaviour; keep 0.05 s after a landing for plain calls, 0.10 s for named.
+4. Tests on the real seq2 build at normal speed, L1, 3 repetitions:
+   - follower: no step silent, no warning; each cadencia reads "back, Forward, Back, Forward",
+     each hesitation "back, Forward, Touch", the resolution "Back, Side, Close";
+   - leader: the rule 3 target still holds, no step silent;
+   - both roles: every quick call starts before the previous landing and ends at least 0.05 s
+     before its own; none starts more than 0.30 s before the previous landing.
+5. Tests that must still pass unchanged: the rule 4 target for seq1 leader at half time, rules 11
+   and 12 on every build, and the half-time builds word for word (no step there is a quick step).
+6. If a persona's short word still misses in some occurrence, report the figure, step, clip length
+   and interval here rather than changing a constant.
+
+Worth a look, not a requirement: "Back" renders at 0.58 s while "Rock", "Touch", "Side" and
+"Close" are 0.45 to 0.49 s. If the trim leaves a tail after the final consonant, fixing the trim is
+fine; rendering faster is not.
+
+Limit to remember for C2: a run of three or more quick calls holds only with words of about 0.50 s
+or less. Figures with longer runs of quicks need short words or will be escalated back here.
+
+## From Opus: the open points implemented (2026-12-05)
+
+Done as decided above: QUICK_EARLIEST 0.30 s, QUICK_LEAD_RUN 0.22 s, quick calls short form only
+(the compiler lists the allowed clips on the quick timing as `only`; both planners honour it). The
+build's persona check now uses the planner itself: a persona is left out when more than a third of
+the leader's steps would be silent at playback (the slot check overrated quick steps).
+
+Real builds (seq1, seq2, both speeds, ana, 3 reps): no warnings, no step silent in either role;
+rules 11 and 12 hold everywhere; the seq1 half-time rule 4 target holds; the follower's seq2 targets
+hold word for word ("back, Forward, Back, Forward"; "back, Forward, Touch"; "Back, Side, Close");
+every quick call starts within 0.30 s before the previous landing.
+
+**Reported per item 6:** in seq2 normal speed, follower, the cadencia's third step (BACK,
+cadencia_in_place/2) is called with the relaxed "Back" (0.62 s), which fits by its landing but ends
+0.04-0.08 s early; in the first repetition 0.04 s, under the 0.05 s of the target. The faster
+rendering (0.58 s) would end 0.08 s early. The planner takes the first rendering that fits, as for
+every call. Options: prefer, for quick calls, the rendering that keeps 0.05 s, or fix the "Back"
+trim (it is longer than the other one-syllable words; not yet examined).
