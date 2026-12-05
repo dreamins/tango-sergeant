@@ -191,11 +191,12 @@ def preview_text(lib: Library, figure: str, role: str) -> str:
 
 def l1_options(lib: Library, figure: str, role: str, preview: bool = True) -> list[str]:
     """L1 announcement options, preferred first: the rhythm preview (when ``preview`` and the
-    figure has quicks), then "NEXT: NAME", then the bare name. None for a self-naming figure."""
+    figure has quicks), then "NEXT: NAME". None for a self-naming figure. Never the bare name:
+    said inside the figure before, a bare name sounds like an order to do it now."""
     if self_naming(lib, figure, role):
         return []
     name = figure_name(lib, figure)
-    options = [f"NEXT: {name}", name]
+    options = [f"NEXT: {name}"]
     if preview and has_quick(lib, figure):
         options.insert(0, preview_text(lib, figure, role))
     return options
@@ -226,7 +227,7 @@ def needed_texts(steps: list[ExpandedStep], lib: Library, persona: Persona) -> s
             texts |= {(kind, text) for text in role_texts(s, lib, role) for kind in CALL_KINDS}
         if s.figure:
             name = figure_name(lib, s.figure)
-            texts.add(("announce", name))
+            texts |= {("announce", name), ("announce", f"NEXT: {name}")}
             for role in ROLE_NAMES:
                 texts |= {("announce", text) for text in l1_options(lib, s.figure, role)}
     for category in ("between_reps", "free"):
@@ -477,8 +478,9 @@ def compile_drill(
                             "after": round(window_start, 4),
                             "until": until,
                         },
+                        # L2 also says "NEXT": 4 counts ahead usually falls in the figure before.
                         "L2": {
-                            "text": name,
+                            "text": f"NEXT: {name}",
                             "at": round(max(window_start, time(max(0, pos - 4))), 4),
                             "until": until,
                         },

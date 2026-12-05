@@ -186,12 +186,11 @@ def test_announcements_name_the_next_figure_in_time(lib):
     assert ann["closing"]["L1"]["leader"] == [
         "CLOSING QUICK-QUICK-SLOW: forward, side, close.",
         "NEXT: CLOSING QUICK-QUICK-SLOW",
-        "CLOSING QUICK-QUICK-SLOW",
     ]
     assert ann["closing"]["L1"]["follower"][0] == "CLOSING QUICK-QUICK-SLOW: back, side, close."
     # a one-step figure names itself in its call: no L1 announcement
     assert ann["change"]["L1"]["leader"] == []
-    assert ann["change"]["L2"]["text"] == "WEIGHT CHANGE"
+    assert ann["change"]["L2"]["text"] == "NEXT: WEIGHT CHANGE"  # L2 also says NEXT
     # an announcement must end after the previous figure starts, so no other figure comes
     # between it and the figure it names
     first_count = events(tl, "count")[0]["at"]
@@ -258,7 +257,6 @@ def test_preview_only_where_a_step_is_said_on_its_count(lib):
     assert not closing["half"]["L1"]["preview"]
     assert closing["half"]["L1"]["leader"] == [
         "NEXT: CLOSING QUICK-QUICK-SLOW",
-        "CLOSING QUICK-QUICK-SLOW",
     ]
     assert all(e["mode"] == "ahead" for e in half["events"] if e["type"] == "step")
 

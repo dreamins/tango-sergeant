@@ -18,7 +18,7 @@ def timeline():
 def test_l1_has_calls_and_nothing_overlaps(timeline):
     placed = mix.plan(timeline, "fast", "L1")
     kinds = {p.kind for p in placed}
-    assert {"call", "announce"} <= kinds
+    assert "call" in kinds
     for a, b in zip(placed, placed[1:], strict=False):
         assert a.end <= b.start + 1e-9
 
@@ -149,8 +149,23 @@ def test_transcript_shows_voice_steps_and_silent_calls(timeline):
 
     lines = transcript(timeline, "fast", "L1")
     assert lines[0].startswith("# basic")
-    assert any("VOICE" in line and "announce" in line for line in lines)
+    assert any("VOICE" in line and "call" in line for line in lines)
+    l2 = transcript(timeline, "fast", "L2")
+    assert any("VOICE" in line and "NEXT:" in line for line in l2)
     steps = [line for line in lines if "STEP" in line]
     assert len(steps) == sum(1 for e in timeline["events"] if e["type"] == "step")
     l3 = transcript(timeline, "fast", "L3")
     assert all("(no call)" in line for line in l3 if "STEP" in line)  # L3: no step calls
+
+
+def test_half_time_l1_announces_the_next_figure_inside_the_one_before():
+    lib = choreo.load_library(FIXTURES)
+    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=1, half=True)
+    placed = mix.plan(tl, "fast", "L1")
+    announced = [p for p in placed if p.kind == "announce"]
+    assert [p.text for p in announced] == ["NEXT: CLOSING QUICK-QUICK-SLOW"]
+    closing = next(e for e in tl["events"] if e["type"] == "step" and e["figure"] == "closing")
+    walk = next(e for e in tl["events"] if e["type"] == "step" and e["figure"] == "walk_pair")
+    assert walk["time"] < announced[0].start and announced[0].end <= closing["time"]
+    for a, b in zip(placed, placed[1:], strict=False):
+        assert a.end <= b.start + 1e-9

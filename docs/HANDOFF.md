@@ -290,3 +290,38 @@ ahead ("forward, side, BACK"). New information beats confirmation, and L1 now st
 7. **Big screen cue:** already there (giant command). No more investment: the phone is in a pocket.
 
 Not recommended: speech recognition for ratings or WHAT? (unreliable over music, and not local).
+
+## For Fable: second beginner review, after the redesign (2026-12-05)
+
+A fresh Opus reviewer acting as a one- or two-class beginner read the regenerated transcripts
+(`out/review/`, now with the outline, ticks and panning). Verdict: half time L1 is usable for both
+roles ("one short call in the gap, foot named, panned to the right ear, then a tick on the
+landing"); normal L1 is not usable for a beginner; L2 was misleading. With speed stages, L1 now
+reaches normal speed only after two Clean runs at half time, which takes most of the sting out of
+the normal-L1 findings.
+
+Fixed in code (please ratify, SPEC sections 7 and 10):
+
+- **L2 says "NEXT: NAME"**, not the bare name. Four counts ahead usually falls inside the figure
+  before, so a bare name sounded like an order to do it now ("WALK OUTSIDE" on the first inside
+  walk, "SALIDA" as the resolution starts). L3 keeps the bare name, ending just before the figure.
+- **L1 has no bare-name fallback.** If neither the preview nor "NEXT: NAME" fits inside the figure
+  before, the figure is not announced (said late, the name named the wrong figure).
+
+Open, for you to decide (content or spec; nothing changed):
+
+1. **Weightless close.** seq2 follower half time 00:26.75 hears "close" (the resolution's word
+   for a close with weight), then "Right back": if she takes weight she cannot step back. The
+   leader hears "hold". Proposal: "touch" or "close, no weight" in both roles, never "close".
+2. **One grammar** for every step and round: "Left, in" for walks but bare "Forward / side /
+   close" in the resolution; lowercase follower words against capital leader cues; "Change,
+   right" for the leader but "change" for her. The outline says "Walk inside" while the calls say
+   "in".
+3. **Quick pairs at normal speed** as one call ahead ("forward-side", "rock-back") instead of
+   words on the count that give way to the next call. seq2 leader normal 00:07.27: "BACK" on the
+   landing, the rock forward uncalled, then "BACK" again: the dancer steps back twice.
+4. **Panning of short calls** by the stepping foot (rule 9 pans only calls that name a foot, so
+   normal speed, where calls are short, has no panning at all).
+5. **Speech walls** around figure changes in half time (leader seq1 about 23.9 to 26.3 s: call,
+   preview-free "NEXT", call with no break across a landing). A minimum gap after an announcement
+   before the next call, or announcing one step earlier, would help.
