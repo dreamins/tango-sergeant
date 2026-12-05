@@ -3,8 +3,8 @@
 Typical flow for a new recording:
 
   tango search "di sarli bahia blanca"   # pick a video id
-  tango track add <id>                    # download, build grid, write check.wav, register
-  (listen to out/<id>/check.wav; fix with `tango beats <id> --shift/--mode` if needed)
+  tango track add <id>                    # download, build grid, write check.mp3, register
+  (listen to out/<id>/check.mp3; fix with `tango beats <id> --shift/--mode` if needed)
   tango track approve <id>
 """
 
@@ -80,8 +80,11 @@ def _write_check(track_id: str) -> Path:
         signal, sr = audio.load(directory / beats_mod.SOURCE)
     except (ValueError, FileNotFoundError) as exc:
         raise _fail(str(exc)) from exc
-    target = directory / "check.wav"
-    sf.write(str(target), audio.render_check(signal, sr, grid.beats, grid.phrases), sr)
+    target = directory / "check.mp3"
+    # The clicks are mixed into the same file, so MP3 encoder delay cannot misalign them.
+    mix = audio.render_check(signal, sr, grid.beats, grid.phrases)
+    sf.write(str(target), mix, sr, format="MP3", subtype="MPEG_LAYER_III")
+    (directory / "check.wav").unlink(missing_ok=True)
     return target
 
 
@@ -134,7 +137,7 @@ def fetch_cmd(video_id: str) -> None:
 def beats(track_id: str, mode: ModeOption = None, shift: ShiftOption = None) -> None:
     """Detect the count grid, write beats.json and report its quality.
 
-    For a registered track this also rewrites check.wav and updates the registry.
+    For a registered track this also rewrites check.mp3 and updates the registry.
     """
     grid = _analyse(track_id, mode, shift)
     if _is_registered(track_id):
@@ -144,13 +147,13 @@ def beats(track_id: str, mode: ModeOption = None, shift: ShiftOption = None) -> 
 
 @app.command()
 def check(track_id: str) -> None:
-    """Write check.wav: the music with clicks on counts and phrase starts."""
+    """Write check.mp3: the music with clicks on counts and phrase starts."""
     typer.echo(f"wrote {_write_check(track_id).as_posix()}")
 
 
 @track_app.command("add")
 def track_add(video_id: str, mode: ModeOption = None, shift: ShiftOption = None) -> None:
-    """Download, analyse, write check.wav and register a track as pending."""
+    """Download, analyse, write check.mp3 and register a track as pending."""
     if not (track_dir(video_id) / beats_mod.SOURCE).exists():
         fetch_cmd(video_id)
     grid = _analyse(video_id, mode, shift)

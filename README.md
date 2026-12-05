@@ -30,7 +30,7 @@ Adding a new recording:
 
 ```sh
 uv run tango search "orchestra title"     # candidate links; nothing is downloaded
-uv run tango track add <video_id>         # download, build the count grid, write check.wav,
+uv run tango track add <video_id>         # download, build the count grid, write check.mp3,
                                           # register it in choreo/tracks.yaml as pending
 uv run tango track approve <video_id>     # after checking by ear (or: track reject)
 uv run tango track list                   # the registry, slow to fast
@@ -40,7 +40,7 @@ uv run tango track list                   # the registry, slow to fast
 with the phrases, where it repaired the grid (the tracker often follows the walking pulse through
 legato passages), and warnings with the times to listen to.
 
-Listen to `out/<id>/check.wav`: a low click marks every count, a high click marks the start of every
+Listen to `out/<id>/check.mp3`: a low click marks every count, a high click marks the start of every
 8-count phrase. If the grid is wrong, correct it; the check file and registry update automatically:
 
 ```sh
