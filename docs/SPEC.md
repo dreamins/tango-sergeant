@@ -214,18 +214,46 @@ timing change with it.
 |---|---|---|
 | **L0 "What is that?"** | No memory of the figure | Learn mode only, never thrown into a drill. Voice explains the figure in plain words (what it is, what she does, what I do, how I lead it, the common mistake). 3D couple and reference video at full speed, then half speed looped. Feet view steps one foot at a time, each step labelled ("her LF forward around you", "you pivot on RF"). Ends with 3 slow guided reps without music, then 3 with music at half speed. |
 | **L0 → drill** | Just learned it | Isolated loop of that figure only, with music: figure ×8, resolution, repeat. Every step called. Not inside sequences until promoted to L1. |
-| **L1 "Know it, forget details"** | Unsure of direction, starting foot or exit | Inside sequences. Announced one phrase ahead ("NEXT: MOLINETE **RIGHT**"), then every step called in rhythm. Direction arrow and starting foot stay on screen for the whole figure. |
+| **L1 "Know it, forget details"** | Unsure of direction, starting foot or exit | Inside sequences. **[changed]** Named while the figure before it is danced ("NEXT: MOLINETE **RIGHT**"), so "NEXT" always means the very next figure; then every step called, each call early enough to act on (cue rules, section 10). Starts at half time (speed stages, below). Direction arrow and starting foot stay on screen for the whole figure. |
 | **L2 "Know it"** | Intermediate | Name only, 4 counts ahead: "MOLINETE!" Nothing after. |
 | **L3 "Own it"** | Automatic | Name 1 count ahead, or nothing in Test mode. |
 
-**[changed] L1 call vocabulary.** A quick lasts about 0.5 s, so a call that ends 0.1–0.2 s before the
-count has room for one syllable. Full "foot + action + count" calls are used only on slows. On quicks the
-L1 call is one short word ("back", "side", "cross", "quick") and the foot is shown on screen. The compiler
-picks the longest call variant that fits each gap. **[changed]** If a persona has a step with no
-variant that fits at this track's tempo, that persona is left out of the timeline and the reason goes
-into the build's `warnings`; the app offers only the personas listed in the timeline. The build fails
-only when no persona fits. (The original failed the build on the first call that did not fit, which
-made one slow voice block a whole track.)
+**[changed] L1 call vocabulary.** The drill must work with the phone in a pocket: the voice carries
+everything, the screen is a bonus. A call says what to do, in the dancer's own terms, and is the same
+word every time for the same thing.
+
+- **Per role.** The app plays the calls of one role. The leader hears the figure's L1 script, or the
+  step's short cue where the script does not fit. The follower's calls are generated from her own
+  footwork ("Right back", short form "back"); she never hears the leader's feet. A follower's walking
+  step danced outside partner has the short form "out" (long form "Right back, out"), so both roles
+  hear IN/OUT where the couple's position changes. Where the roles do different things the cue names
+  the listener's own action (cruzada: leader "CLOSE", follower "cross").
+- **One word for one thing.** Stepping outside partner is "OUT" in every figure; in line is "IN".
+- **Length.** Each step has a long form (foot + action, "Left, in") and a short form (one word,
+  "IN"). The planner takes the first form that fits every occurrence of that step position in the
+  drill, so the wording never changes from one repetition to the next. The voice is never sped up
+  past its natural pace to make a call fit.
+- **Self-naming figures.** A figure whose steps all carry the same short word for the listening
+  role (walks: IN, IN; OUT, OUT; a weight change) is not announced at L1: its calls are its name.
+  The dancer hears "IN, IN, OUT, OUT, IN, IN", not a name followed by the same word.
+- **Personas that cannot keep up.** A step whose call fits in no form stays silent rather than being
+  hurried. A persona that would leave more than a third of the leader's steps silent at this tempo
+  is left out of the timeline, with the reason in the build's `warnings`; the app offers only the
+  personas listed. The build fails only when no persona fits. Every silent step is listed in
+  `warnings` for both roles.
+
+**[changed] Speed stages.** Speed belongs to the sequence, not to the figure, and it changes
+separately from the amount of voice, so the dancer never loses the calls and doubles the speed in the
+same run. The ladder for a figure is: L1 at half time → L1 at normal speed → L2 → L3.
+
+- A sequence plays at half time while its stage is `slow`, at normal speed when it is `normal`.
+- Start: `slow` if any figure in it is L0 or L1 when it is first played, otherwise `normal`.
+- `slow` → `normal` after 2 Clean runs in a row at half time.
+- `normal` → `slow` after 2 Lost runs in a row at normal speed, after a WHAT? press, or when a
+  figure in it drops to L0.
+- Settings can force half or normal; a forced speed changes no stage.
+- (This replaces "half time while any figure is L0 or L1": with that rule a figure could only reach
+  L2 without ever having been danced at speed.)
 
 Figure inventory (each gets `explain`, footwork for both roles, geometry, an L1 call script, an L2 name
 call and a reference clip):
@@ -244,14 +272,36 @@ Write one for every figure; all `verified: false`.
 
 - The quiz, the levels, the isolated L0 loop, the WHAT? button and the Glossary work for all 24.
 - Levels are stored per figure and per direction (molinete R and L are separate, as are cadencia L/R).
-- First run: a quick quiz (show the name, then "Remember it? No / Sort of / Yes / Asleep") sets levels.
-- Promotion: 3 Clean runs at that level → +1. Demotion: 1 Lost → −1.
+- First run: a quick quiz (show the name and the first sentence of `explain.what`, then "Remember it?
+  No / Sort of / Yes / Asleep") sets levels. **[changed]** It asks only about figures used by the
+  sequences that are built, asks once for figures that share an L2 name (the mirrored walks and
+  weight changes) and applies the answer to each. "Asleep" gives L2 with one Clean run to go: nobody
+  starts at L3 on their own word. Skipping the quiz leaves everything at L1.
+- **[changed]** Rating after a run: Clean / Sloppy / Lost.
+  - Clean counts for every figure in the drill. 3 Clean runs at a level → +1. A Clean run at half
+    time counts towards the speed stage only: L1 → L2 needs Clean runs at normal speed.
+  - Sloppy changes nothing (it neither counts nor resets).
+  - Lost asks "Where?" with the drill's figures in dance order, plus "Not sure". The named figure
+    drops one level and its Clean count is reset; the others keep theirs. "Not sure" changes no
+    level but resets every Clean count in the drill. Either way the run counts as Lost for the speed
+    stage. A WHAT? press during the run already names the figure: the run is Lost there and the
+    question is not asked.
+- An L0 figure is not drilled cold. Before a drill that contains one, the app offers its Learn card
+  (spoken explanation, then the steps one at a time). Finishing the card makes the figure L1. If the
+  dancer declines, the figure is called as L1 for that run and stays L0.
 - **WHAT? button** (huge, bottom of the screen; also a headset double-press via the Media Session
   `nexttrack` action): lets the current phrase finish, pauses, drops that figure to L1 (L0 on a second
-  press), replays its explanation, 3D demo and clip, then restarts the sequence from that figure.
+  press), speaks its short explanation (`what`, the listener's own `*_does`, and
+  `how_to_remember_direction`), shows the 3D demo and clip, then **[changed]** restarts the current
+  repetition from its count-in, at half time, with that figure at L1. (Restarting from the figure
+  itself would start the couple mid-sequence on a foot and position nobody has told them.) The press
+  refers to the figure being danced; within the first two counts of a figure it refers to the one
+  before, because confusion is noticed late. In a rest or count-in it refers to the next figure.
   Verify early that Chrome on Android delivers headset presses to a page whose sound comes from Web
   Audio; if not, keep a silent looping `<audio>` element alive to own the media session.
 - A drill mixes levels: more voice for weak figures, less for strong ones, within the same run.
+- **[changed]** Explanations are spoken, not only shown: `explain` texts are rendered as voice clips
+  (conversational prosody) by `tango voice render`, so WHAT?, Learn and the Glossary work eyes-free.
 - `explain` block per figure: `what`, `leader_does`, `follower_does`, `how_to_lead`, `common_mistakes`,
   `how_to_remember_direction`. Teaching texts are `verified: false` like the footwork.
 - Progress lives in the browser (localStorage or IndexedDB) with JSON export/import.
@@ -278,7 +328,8 @@ between-rep lines.
 Rule: whatever the persona, **step calls stay 1–2 words and identical in meaning**. Personality goes
 into announcements, corrections and between-rep lines.
 
-Cue types:
+Cue types (**[changed]** timing, placement and what gives way to what are now defined by the cue
+rules in section 10, which win wherever the bullets below differ):
 - **Count-in** on the 4 counts leading into the phrase: "FIVE, SIX, SEVEN, EIGHT". **[changed]** Each
   word starts on its count and must fit inside one count, so count words are rendered fast (rate 1.5
   by default, a per-persona prosody parameter; a persona whose count words still do not fit is left
@@ -419,6 +470,47 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
   nowhere on the track fails the build for that track.
 - Half speed: place steps on every other count (music unchanged). Optional later: a pitch-preserving
   0.75× render with a scaled grid.
+- **[changed] Cue rules.** These replace the timings in section 8 (calls ending 0.1–0.2 s before
+  the count proved too late to act on).
+  1. **Call ahead.** A step that comes at least 0.8 s after the one before it is called early: the
+     call ends 0.5 s before the step, or 40 % of the time since the previous step if that is less,
+     and never less than 0.35 s.
+  2. **No avoidable silence.** If no form of the call fits at that lead, the short form is tried
+     with the lead cut to 0.35 s, then on the count (rule 3). Only then is the step silent.
+  3. **On the count.** A step right after a quick has no room to be called ahead: its word starts
+     on its count, as a confirmation. It gives way to the next call ahead.
+  4. **Announcements** (L1 "NEXT: NAME", falling back to the bare name) are said inside the figure
+     before, or inside the count-in for the first figure, and may slide later within that window.
+     Self-naming figures (section 7) have none. Consecutive repetitions of a figure are announced
+     once. L2: the name, starting 4 counts before the figure. L3: the name, ending just before it.
+  5. **Rhythm preview** ("RESOLUTION: forward, side, close."): used in place of the L1 announcement
+     only when the build has a step of that figure that is said on the count or not at all (so
+     never where every step is called ahead, as in half time), and only where it fits without
+     displacing a call ahead. Otherwise the plain announcement is used.
+  6. **Priorities** when clips collide, highest first: call ahead > rhythm preview > word on the
+     count > announcement > a call that only repeats the one before it (IN after IN) > count-in
+     word > persona line. The loser slides later if it has a window, else is dropped. A call ahead
+     is never dropped for a preview or an announcement unless it is a repeat.
+  7. **Count-in words are filler.** They are spoken only where nothing else is, and never as a
+     stray word: a count word is spoken only if the next one is spoken too; "EIGHT" alone is
+     allowed when the first step has no call.
+  8. **Step tick.** A short, quiet, low click on every step landing of the played role (and on the
+     four count-in counts), under the voice and never ducking the music. It is what marks "now":
+     the call says what, the tick says when. Essential in half time, where the music gives no hint
+     which counts are steps. On by default at L0–L2, off at L3; a setting.
+  9. **Left and right in the ears.** Ticks, and calls that name one foot, are panned towards the
+     side of the foot that steps (about 70 %, not hard left/right). A setting, on by default; it
+     never replaces the spoken foot on the first step of a figure, because one earbud or a mono
+     headset loses it.
+  10. **Outline.** Before the first count-in of a run the voice says the sequence once, by its L2
+      names ("Walks in, out, in. Resolution. Salida. Cruzada. Resolution."), and the speed
+      ("Half time."). Skipped when every figure is L3.
+- **[changed] Rest.** One rest phrase between repetitions by default (in half time that is already
+  16 counts of music); `tango build --rest N` gives more room to walk back and settle.
+- **[changed] Pocket.** A run's audio is scheduled far enough ahead on the audio clock that it
+  survives the screen dimming, and the app has a pocket lock (a blank screen that ignores touches
+  until a long press). Headset: one press pauses or resumes at the start of the repetition, a
+  double press is WHAT?. The voice confirms each in a word or two.
 - Optional `tango export-mix` keeps the original ffmpeg sidechain mix for a fixed level set, for
   listening without the app.
 

@@ -94,8 +94,41 @@ export class Engine {
     }
     this.t0 = t0;
     this.offset = offset;
+    this.gain = gain;
     this.playing = true;
     return offset;
+  }
+
+  /**
+   * Fade the music out and stop everything at song time `songTime` (WHAT? pauses on a phrase
+   * boundary). Resolves true when stopped there, false if playback was stopped or replaced first.
+   */
+  stopAt(songTime, fade = 0.4) {
+    const ctx = this.ctx;
+    if (!ctx || !this.playing) return Promise.resolve(false);
+    const when = Math.max(ctx.currentTime + 0.05, this.t0 + songTime - this.offset);
+    this.gain.gain.cancelScheduledValues(Math.max(ctx.currentTime, when - fade));
+    this.gain.gain.setTargetAtTime(0, Math.max(ctx.currentTime, when - fade), fade / 3);
+    const music = this.music;
+    music.onended = null; // a pause is not the end of the drill
+    for (const s of this.sources) {
+      // voice clips that would start after the pause are not played
+      try {
+        s.stop(when);
+      } catch {
+        /* already stopped */
+      }
+    }
+    return new Promise((resolve) => {
+      setTimeout(
+        () => {
+          const same = this.music === music;
+          if (same) this.stop();
+          resolve(same);
+        },
+        (when - ctx.currentTime) * 1000 + 30,
+      );
+    });
   }
 
   /** Play voice clips one after another without music (explanations). Resolves when done. */

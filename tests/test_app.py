@@ -1,6 +1,7 @@
 """The app's timing logic (app/plan.js) against the Python reference, and the static server."""
 
 import json
+import re
 import shutil
 import subprocess
 import threading
@@ -128,6 +129,10 @@ def test_app_shell_files_exist():
     for name in (n.strip().strip('"') for n in listed.split(",") if n.strip()):
         if name != "./":
             assert (ROOT / "app" / name).exists(), name
+    # every module the app imports must be precached, or the app breaks offline
+    for js in (ROOT / "app").glob("*.js"):
+        for module in re.findall(r'from "\./([\w.]+)"', js.read_text(encoding="utf-8")):
+            assert f'"{module}"' in listed, f"{module} (imported by {js.name}) is not precached"
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")

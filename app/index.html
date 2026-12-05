@@ -15,11 +15,19 @@
       <h1>Tango Sergeant</h1>
       <label>Drill <select id="build"></select></label>
       <label>Voice <select id="persona"></select></label>
-      <label>Level
+      <label>Calls
         <select id="level">
+          <option value="mine">My levels · more help on weak figures</option>
           <option value="L1">L1 · every step called</option>
           <option value="L2">L2 · figure names, 4 counts ahead</option>
           <option value="L3">L3 · figure names, just in time</option>
+        </select>
+      </label>
+      <label>Speed
+        <select id="speed">
+          <option value="auto">Auto · half time while a figure is new</option>
+          <option value="normal">Normal</option>
+          <option value="half">Half time</option>
         </select>
       </label>
       <label>Role
@@ -28,15 +36,47 @@
           <option value="follower">Follower</option>
         </select>
       </label>
+      <p id="plan" class="hint"></p>
+      <button id="start" class="primary">Start</button>
+      <button id="open-figures">Figures and levels</button>
       <details>
         <summary>Settings</summary>
         <label>Screen timing <output id="calib-out"></output>
           <input id="calib" type="range" min="-300" max="300" step="5" />
         </label>
         <p class="hint">Move until the dots flash exactly with the music you hear (Bluetooth needs more).</p>
+        <button id="export">Export progress</button>
+        <label class="file">Import progress <input id="import" type="file" accept="application/json,.json" /></label>
+        <button id="redo-quiz">Redo the first-run quiz</button>
       </details>
-      <button id="start" class="primary">Start</button>
       <p id="status" class="hint"></p>
+    </main>
+
+    <main id="quiz" class="screen" hidden>
+      <p class="hint" id="quiz-count"></p>
+      <h2 id="quiz-name"></h2>
+      <p id="quiz-steps" class="steps"></p>
+      <p>Remember it?</p>
+      <div id="quiz-answers" class="choices"></div>
+      <button id="quiz-skip">Skip the rest</button>
+    </main>
+
+    <main id="figures" class="screen" hidden>
+      <h2>Figures</h2>
+      <p class="hint">L0: learn it first · L1: every step called · L2: name 4 counts ahead · L3: just in time</p>
+      <ul id="figure-list"></ul>
+      <button id="figures-back">Back</button>
+    </main>
+
+    <main id="explain" class="screen" hidden>
+      <p class="hint" id="explain-why"></p>
+      <h2 id="explain-name"></h2>
+      <p id="explain-level" class="hint"></p>
+      <div id="explain-text"></div>
+      <ol id="explain-steps" class="steps"></ol>
+      <p id="explain-unverified" class="hint">Footwork and teaching texts are not yet checked by a teacher.</p>
+      <button id="explain-go" class="primary">Resume</button>
+      <button id="explain-back">Back</button>
     </main>
 
     <main id="drill" class="screen" hidden>
@@ -48,7 +88,23 @@
       <div id="footwork"></div>
       <div id="next"></div>
       <div id="meta"><span id="rep"></span><span id="unverified" hidden>unverified footwork</span></div>
+      <button id="what" class="what">WHAT?</button>
       <button id="stop">Stop</button>
+    </main>
+
+    <main id="rate" class="screen" hidden>
+      <h2>How did it go?</h2>
+      <div id="rate-choices" class="choices">
+        <button data-rating="Clean">Clean</button>
+        <button data-rating="Sloppy">Sloppy</button>
+        <button data-rating="Lost">Lost</button>
+      </div>
+      <div id="lost" hidden>
+        <p>Where did you get lost?</p>
+        <div id="lost-choices" class="choices"></div>
+      </div>
+      <p id="rate-result"></p>
+      <button id="rate-skip">Skip</button>
     </main>
   </body>
 </html>

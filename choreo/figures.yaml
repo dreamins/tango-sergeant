@@ -449,7 +449,7 @@ figures:
       - count: S
         leader: {foot: RF, action: fwd, partner_side: outside-right}
         follower: {foot: LF, action: back, partner_side: outside-right}
-        cue: {short: "OUTSIDE", long: "Right foot forward outside partner, past her right hip"}
+        cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip"}
         note: "fwd. TEACHER: outside partner here, or in line?"
         verified: false
     explain:

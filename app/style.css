@@ -89,3 +89,25 @@ button:disabled { opacity: 0.5; }
 #next { font-size: clamp(1rem, 5vw, 1.8rem); color: var(--dim); min-height: 1.4em; }
 #meta { display: flex; justify-content: space-between; color: var(--dim); font-size: 1rem; }
 #unverified { color: var(--phrase); }
+
+/* WHAT?: huge and at the bottom, findable without looking. */
+button.what {
+  font-size: clamp(1.6rem, 8vw, 3rem);
+  font-weight: 900;
+  padding: 4vh 16px;
+  background: #2a1408;
+  border-color: var(--phrase);
+  color: var(--fg);
+}
+
+h2 { font-size: 1.4rem; margin: 6px 0; }
+h3 { font-size: 1rem; color: var(--accent); margin: 12px 0 4px; }
+#explain-text p { margin: 0; line-height: 1.45; }
+.steps { color: var(--fg); line-height: 1.6; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+#figure-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+#figure-list li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+#figure-list button { padding: 10px 12px; font-size: 1rem; }
+
+label.file input { color: var(--dim); }

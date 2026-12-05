@@ -166,3 +166,127 @@ Proposed next (eyes-free drilling, not built yet; owner feedback: hard to look a
   full-screen cue, haptics on step counts.
 - A Chatterbox worker voice (P11) for real shouting, and accent cloning from an owner-supplied
   reference clip.
+
+## From Fable: cue redesign verdict (2026-12-05)
+
+Uncommitted, for Opus to review and commit. Changed: `docs/SPEC.md` sections 7, 8 (one pointer line)
+and 10; `choreo/figures.yaml` (one cue word, below); this note. No code, no footwork.
+
+Judged on fresh transcripts (`tango transcript`, seq1, L1, both roles, normal and `--half`). The
+files in `out/review/` are older than the builds and still show the pre-redesign cues: regenerate
+them before anyone reads them.
+
+### Verdict
+
+| item | verdict |
+|---|---|
+| Per-role calls, app plays one role | Ratified. Add: a follower's walking step outside partner has the short form "out" (long "Right back, out"). Today she hears "back" six times and nothing tells her when she is outside. |
+| Call ahead (0.5 s, 40 %, floor 0.35 s) and word on the count after a quick | Ratified. Add the fallback chain in rule 2 below. |
+| "NEXT" is always the very next figure, said inside the figure before | Ratified. |
+| One wording per step position | Ratified. |
+| Rhythm preview | Demoted: see rule 3. As built it plays where it is not needed and is dropped where it is. |
+| Priorities | Corrected: call ahead > preview > word on the count > announcement > repeat > count-in > line. |
+| Count-in words as filler | Ratified, with the no-stray-word rule (rule 4). |
+| `--rest N` | Ratified, default 1. |
+| Auto half time while any figure is L0/L1 | Replaced by speed stages per sequence (SPEC section 7). |
+
+### Rules I want instead (SPEC section 10 "Cue rules" has the full list)
+
+1. **Self-naming figures are not announced at L1.** A figure whose steps all carry the same short
+   word for the listening role (walk_in, walk_out, the weight changes; for the follower after the
+   "out" change above, also her walks) gets no L1 announcement. Its calls are still subject to the
+   repeat priority against the *next* figure's announcement. Target, leader, normal speed:
+   "IN, IN, OUT, OUT, IN, RESOLUTION, forward, side". Half time: "Left, in. Right, in. Left, out.
+   Right, out. Left, in. Right, in. NEXT: RESOLUTION. Forward. Side. Close."
+2. **No avoidable silence.** When no form fits a step at the normal lead: try the short form with
+   the lead cut to MIN_LEAD (0.35 s); then say it on the count; only then silent. At 113/min this
+   recovers the follower's "back" (0.58 s against a 0.56 s slot; 0.63 s at the short lead) and
+   every case like it.
+3. **Preview only where it earns its place.** Use the rhythm preview instead of "NEXT: NAME" only
+   when the build has a step of that figure said on the count or not at all, and only where it fits
+   without displacing a call ahead. In half time every step is called ahead, so no previews there.
+   A call ahead outranks a preview.
+4. **No stray count word.** A count word is spoken only if the next one is spoken too; "EIGHT"
+   alone is allowed when the first step has no call.
+5. **Step tick** on every step landing of the played role and on the count-in counts; **panning**
+   of ticks and one-foot calls towards the stepping foot; **outline** of the sequence before the
+   first count-in. Details in SPEC section 10, rules 8 to 10.
+
+Content change made: the salida's third step short cue is now "OUT" (was "OUTSIDE"), so stepping
+outside partner is one word everywhere and it fits the slot at normal speed. Voice clips for seq1
+need re-rendering. The L1 script line "Right forward, outside" is unchanged.
+
+### The most harmful problems left in seq1 L1 (as a dancer)
+
+1. **Half time, both roles: the preview erases the step that is the figure.** "RESOLUTION: forward,
+   side, close." (2.2 s) starts on the first step of the cruzada and takes the room of the next
+   call, so the leader never hears "Close, she crosses" and the follower never hears "cross". The
+   same preview wipes the second "Right, in" before the first resolution. Then "Forward", "side",
+   "close" are each called anyway, so the preview said nothing new. Fix: rule 3.
+2. **Normal speed, follower: her walks are silent.** 14 of 54 steps: every "back" (walks, first
+   step of each resolution, the salida's third step, the cruzada's first). She hears only names
+   for the first six steps. The leader's outside step in the salida was silent the same way (fixed
+   by the "OUT" cue, but rule 2 is the real fix).
+3. **Walks are said twice or not at all.** Normal speed, leader: "WALK INSIDE, IN, WALK OUTSIDE,
+   OUT, WALK INSIDE, IN": one call per pair, the second lost to a name that says the same thing,
+   and each name lands exactly on a step. Half time: 2.7 s of unbroken speech ("Right, in. NEXT:
+   WALK OUTSIDE. Left, out."). "NEXT: CHANGE" before "Change, right" is the same fault. The owner
+   asked for "in, in, out, out". Fix: rule 1.
+4. **Half time has no "now".** The music runs at full tempo, steps fall on every second or fourth
+   count, and each call ends half a second early. Nothing audible marks the landing, so a dancer
+   who cannot count the music (the L1 dancer) steps on the word or guesses. Fix: step tick.
+5. **Stray count words.** Half time opens "NEXT: WALK INSIDE … SEVEN … Left, in"; the follower at
+   normal speed gets a lone "EIGHT". A single number means nothing. Fix: rule 4 (the tick on the
+   count-in counts carries the pulse instead).
+
+Accepted as is: at normal speed the resolution's "close" on the count gives way to the next call
+ahead ("forward, side, BACK"). New information beats confirmation, and L1 now starts at half time.
+
+### P9 pointers
+
+- **Speed stages** (SPEC section 7) replace `chooseBuild`'s "any weak figure" rule: stage per
+  sequence, `slow` or `normal`; 2 Clean in a row at half time → `normal`; 2 Lost in a row at
+  normal, a WHAT? press, or a figure reaching L0 → `slow`. Yes, L1 → L2 requires Clean runs at
+  normal speed: otherwise the dancer loses the calls and doubles the speed in one jump. Show the
+  ladder as "L1 slow → L1 → L2 → L3".
+- **Quiz:** only figures of built sequences; one question per L2 name (group the mirrored walks and
+  weight changes); show the name and the first sentence of `explain.what`; "Asleep" = L2 with a
+  Clean count of 2; skippable (everything L1). Four big buttons, one figure per screen, no scroll.
+- **Rating:** three big buttons when the last repetition ends, and the voice asks. Clean: +1 Clean
+  for every figure (at half time it only feeds the speed stage). Sloppy: no change (today it resets
+  the Clean count: remove that). Lost: "Where?" with the drill's figures in dance order, each once,
+  plus "Not sure". Named figure −1; "Not sure" changes no level, resets the drill's Clean counts.
+  If WHAT? was pressed in the run, treat the run as Lost at that figure and do not ask.
+- **WHAT?:** restart the current repetition from its count-in at half time, not from the figure
+  (`resumeTime` aims at the figure: the couple would start mid-sequence on an unknown foot). A press
+  within the first two counts of a figure means the figure before. Speak the short explanation:
+  `what`, then `leader_does` or `follower_does` by role, then `how_to_remember_direction`.
+- **L0:** offer the Learn card before a drill that contains an L0 figure; finishing it makes the
+  figure L1; declining drills it as L1 and leaves it L0.
+- **Learn / Glossary:** one card per figure: name, unverified badge, level chip (tap to change),
+  `what`, then the role's own `*_does`, `how_to_lead` (leader only), `common_mistakes`,
+  `how_to_remember_direction`; the partner's part collapsed under "What my partner does"; the steps
+  as a table (count, foot, action) for the role; a Listen button that plays the same texts. This
+  needs `explain` rendered to clips by `tango voice render` (conversational prosody, not shouted)
+  and carried in the library, not in each timeline. The follower-side texts are written in the
+  third person ("she"); show them as they are, I will write second-person follower texts in C2.
+- "Drill this one" needs single-figure builds; hide it until one exists.
+
+### Eyes-free, in priority order
+
+1. **Fix the five problems above.** Nothing else matters while steps are silent or erased.
+2. **Step tick**, panned to the stepping foot. Cheap (one short buffer, scheduled per step event),
+   and it gives back the pulse the count-in used to give without spending words on numbers.
+3. **Outline before the run** and spoken state changes ("Half time.", "Salida: level two.",
+   "Paused."). The owner's complaint was "I need to know what I am doing".
+4. **Pocket operation:** schedule the whole repetition ahead on the audio clock so a dimmed screen
+   does not starve the scheduler; a pocket lock against stray touches; headset single press =
+   pause/resume from the top of the repetition, double = WHAT?. Test on the phone early: this is
+   where a pocket drill actually breaks.
+5. **Stereo panning of calls.** Worth having with the tick; lets the short forms drop the foot.
+   Never the only carrier of left/right (one earbud, mono headsets, earbuds swapped).
+6. **Haptics: do not build yet.** `navigator.vibrate` is not on the audio clock (tens of ms of
+   jitter), stops when the page is hidden, and is hard to feel while moving. Try only after 2 to 4.
+7. **Big screen cue:** already there (giant command). No more investment: the phone is in a pocket.
+
+Not recommended: speech recognition for ratings or WHAT? (unreliable over music, and not local).
