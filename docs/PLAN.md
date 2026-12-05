@@ -1,4 +1,4 @@
-# Work plan: packages and which model does each
+﻿# Work plan: packages and which model does each
 
 Two models work on this project. **Fable** does design, dance-content reasoning and review. **Opus**
 does implementation. `docs/SPEC.md` is the product spec; `docs/SOLVER.md` is the motion solver design.
@@ -78,6 +78,6 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 |---|---|
 | D1 | done |
 | D2 | done |
-| P0 | done locally: scaffold reviewed and committed, 26 tests, lint, privacy checks (files, messages, commit metadata) pass; CI and GitHub repo pending the owner's go-ahead to push |
+| P0 | done: private GitHub repo, CI green (lint, 26 tests, privacy checks on files and commit metadata) |
 | P1 | draft: grid maths written and unit-tested; tracker and real audio never run |
 | all others | todo |
