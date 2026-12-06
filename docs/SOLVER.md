@@ -553,7 +553,7 @@ on the first step, which failed test 5b on the rig by a millimetre: hence 10° t
 the last one is for a figure that ends there, so two in a row will show a correction of a few
 centimetres on that step: report the number if it passes 2 cm and I add a continuing variant.
 
-### Zigzag: back ochos that travel **[C2; one rule to implement]**
+### Zigzag: back ochos that travel **[C2]**
 
 `travelling_back_ochos`: he walks forward stepping out to the left and the right
 (`place` (0.30, ±0.15), `chest` 10, −10, 10, 0); she pivots 45, −90, 90, −45 and steps back
@@ -565,7 +565,7 @@ step.
 - **Cause.** His weight shift starts 0.40 of the window before the landing; hers starts
   when her pivot ends (0.70 of the window), 0.10 later, and both arrive at the same time. He
   walks into her while she is still turning, and she then moves away faster than he comes.
-- **[to implement] He waits for her pivot.** On a step where her step carries a `pivot` and
+- **He waits for her pivot.** On a step where her step carries a `pivot` and
   his step travels (not a couple turn, which has its own timing), his weight shift starts
   when her pivot ends, like hers. It is also the lead: chest, her pivot, then the step, taken
   together. Tried by setting `weight.before` to 0.30 for the whole clip (which is the same
@@ -575,6 +575,50 @@ step.
   line then, so 5b does not apply).
 - **If it still fails at the last landing:** the way-out allowance of test 5b ends at her
   landing while her pelvis is still arriving; then let it run to that landing's `arrive`.
+
+### The pivot on two feet **[C2, to implement]**
+
+For the cadencia turn to the right as the owner dances it ("you put your left foot forward,
+then hook your right and rotate in place") and for his feet in the molinete ("I hook them,
+turn"). The hook is a `cross` behind with weight. Then he turns to the right with both feet on
+the floor, and the turn undoes the cross: after 180° the right foot is on the right again.
+
+- **Schema.** `pivot: {degrees: ..., feet: both}`, on an `action: pivot` step only, either
+  role. Without `feet` nothing changes.
+- **Rule.** Neither foot travels. Over the pivot interval both feet turn by the pivot's angle,
+  each about its own ball where it stands, both in contact, heels raised as in any pivot
+  (`pivot.heel_raise`). The hips turn with them. The pelvis stays where it is in the room.
+  The weight stays on the foot named by the step. Afterwards the foot without weight is
+  wherever the turn left it; the next step, or the solver's closing step at the end of a
+  clip (section 6, "Free foot left out"), takes it from there.
+- **Why it is needed and not only nicer.** Written with today's one-foot `pivot`, his free
+  left foot is carried round his standing ball and goes 5.3 cm into her right shoe at count
+  5.50 (test 7b; 9.0 cm with two pivots of 90°). That is the only failure: measured with the
+  rig's sizes, the draft below has corrections under 0.1 cm, chest fronts −1.5 cm throughout,
+  facing error 0, her hip drop 3.7 cm, fastest foot 3.3 m/s, loop 0.
+- **Couple turn.** His `pivot` and her `turn` of the same sign already make these steps couple
+  turns (she goes round him on the polar path); keep that for `feet: both`.
+- **Checks.** Test 2 (no sliding): both balls still, both yaws turning only in the interval.
+  Test 7b for his feet against hers and against each other. After the four pivots of the
+  draft his feet must be uncrossed: right ball to the right of the left in his own frame.
+- **The draft** (not in `figures.yaml` until the field exists, so main stays valid; her places
+  are worked out against the one-foot pivot and are mine to redo once this is in):
+
+```yaml
+# counts Q Q Q Q Q Q; start and end {leader: RF, follower: LF}
+1 leader {foot: LF, action: fwd, place: {x: 0.18, y: 0.0}}
+  follower {foot: RF, action: back, place: {x: -0.18, y: 0.0}}
+2 leader {foot: RF, action: cross, cross: behind}
+  follower {foot: LF, action: change, place: {x: 0.003, y: -0.207}}
+3 leader {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+  follower {foot: RF, action: cross, cross: front, turn: -45, place: {x: -0.069, y: 0.373}}
+4 leader {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+  follower {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.071, y: 0.132}}
+5 leader {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+  follower {foot: RF, action: cross, cross: behind, turn: -45, place: {x: -0.066, y: 0.371}}
+6 leader {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+  follower {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.073, y: 0.086}}
+```
 
 ### The couple turn **[C2]**
 

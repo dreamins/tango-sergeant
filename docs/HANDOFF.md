@@ -2200,3 +2200,29 @@ it. Voices and bakes are needed for the half turn.
 - Not in a drill yet: seq4 is "cadenzia (L) -> zigzag -> cadenzia (R) -> walk" and the
   cadencia to the right is the next figure I write (left foot forward, hook the right, rotate
   in place; needs the two-foot pivot, which I will spec with it).
+
+## From Fable: the cadencia turn to the right; the pivot on two feet (2026-12-06)
+
+- SOLVER "Zigzag": markers dropped (ba422d2 implements it; every figure passes on the rig).
+- The cadencia to the right is specified but **not yet in `figures.yaml`**: it needs one new
+  schema value, and a figure using it would not validate today. SOLVER, "The pivot on two
+  feet" (to implement), has the rule, the checks and the draft of the figure with measured
+  places.
+- The figure, as I read the owner ("you put your left foot forward, then hook your right and
+  rotate in place"; "it's the cadencia right turn, not the molinete, although the movement
+  is similar"): rock forward on the left; the right foot hooks behind the left and takes the
+  weight; then he turns half round to the right on both feet, which undoes the hook, while
+  she goes round him in four steps: across in front, side, across behind, side. Six quicks.
+  Guesses, all of them: her steps (the owner: "no idea"; the web has the grapevine for the
+  molinete, S12), the count, half a turn, four pivots of 45 degrees.
+- Measured with today's one-foot pivot on the rig: everything passes except his carried left
+  foot, 5.3 cm into her right shoe at count 5.50. With both his feet staying where they
+  stand, that foot does not travel. I have not been able to run the new rule; when it is in
+  I redo her places and add the figure, the calls and the cues.
+- After that: seq4 ("cadenzia (L) -> zigzag -> cadenzia (R) -> walk") can be written, and the
+  molinete right and left, which use the same hook and the same going round.
+
+For the owner, through the coordinator, when convenient (none blocks the solver work):
+1. Cadencia right: after the hook, how far round do you turn, and on what count?
+2. Does the weight go onto the hooked right foot, or stay between both feet as you turn?
+3. Half turn or quarter turn to the left: keep both figures, or only the half?
