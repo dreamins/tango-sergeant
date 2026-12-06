@@ -336,8 +336,20 @@ movement (rotate frame: "lower", "hold") has the word alone. Write one for every
 - A drill mixes levels: more voice for weak figures, less for strong ones, within the same run.
 - **[changed]** Explanations are spoken, not only shown: `explain` texts are rendered as voice clips
   (conversational prosody) by `tango voice render`, so WHAT?, Learn and the Glossary work eyes-free.
-- `explain` block per figure: `what`, `leader_does`, `follower_does`, `how_to_lead`, `common_mistakes`,
-  `how_to_remember_direction`. Teaching texts are `verified: false` like the footwork.
+- `explain` block per figure: `meaning`, `what`, `leader_does`, `follower_does`, `how_to_lead`,
+  `common_mistakes`, `how_to_remember_direction`. Teaching texts are `verified: false` like the footwork.
+- **[changed] What the name means.** `explain.meaning` is one or two plain sentences: the
+  translation of the name and why the figure is called that ("Salida: Spanish for exit or way out
+  ..."). Where the origin is uncertain or the name is only this class's, the text says so. Mirrored
+  figures carry the same text. Where it appears:
+  - *Learn card (L0) and Glossary card:* the first line under the name, and the first thing the
+    voice says after the name, before `what`. It is part of the card's Listen sequence, so it works
+    eyes-free. Rendered with the other `explain` clips (conversational prosody).
+  - *Quiz:* shown in small text under the name, with the first sentence of `what`. Not spoken.
+  - *WHAT? during a drill:* not spoken and not shown. The short explanation stays short; the
+    meaning does not help a dancer who is lost mid-sequence.
+  - Never in calls, announcements or the outline.
+  An empty `meaning` is skipped everywhere without a gap.
 - Progress lives in the browser (localStorage or IndexedDB) with JSON export/import.
 
 ## 8. Voice
@@ -635,7 +647,7 @@ for built tracks (service worker caches app, track files, clips and animation).
 - **WHAT?** button across the bottom.
 - **Settings:** persona, role, level overrides per figure, speed, audio latency calibration.
 - **Modes:**
-  0. *Glossary*: every figure as a card (3D loop, clip, explain text, level). "Drill this one" builds a
+  0. *Glossary*: every figure as a card (3D loop, clip, what the name means, explain text, level). "Drill this one" builds a
      mini-drill: that figure ×8 on a slow track.
   1. *Learn*: no music. Tap to step through; 3D and reference clip per step.
   2. *Drill*: music, voice and visuals.

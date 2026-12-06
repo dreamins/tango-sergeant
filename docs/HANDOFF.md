@@ -797,3 +797,41 @@ unchanged:
   correction moves her back. It is under the error limit (0.15). It would break the C1 limit of
   8.13 (0.02) if a C1 figure ever pivoted. Making the two equal needs a choice: the leader's
   required position allows for it, or the follower's nominal place shortens by `support_back`.
+
+## From Fable: what the figure names mean (2026-12-05)
+
+Owner's request: the app explains figure names. New package **P14** (Opus) in `docs/PLAN.md`; SPEC
+section 7 says where it appears (marked **[changed]**).
+
+**Field shape.** One optional string inside the figure's `explain` block:
+
+```yaml
+explain:
+  meaning: >-
+    Spanish for floor tile. The six steps draw a small square, and the saying is that it fits on
+    a single tile. English classes call it the box.
+  what: >-
+    ...
+```
+
+Schema: `Explain.meaning: str = ""` in `choreo/model.py`. Plain text, one or two sentences (three
+where a class name needs explaining), no markup, written to be read aloud. Empty means "say and
+show nothing". It is covered by the figure's `verified: false` like the other teaching texts.
+
+**The texts are written for all 14 figures in `choreo/figures.yaml`, but that file is NOT in my
+commit:** the schema rejects unknown keys, so the loader and the tests fail until the field exists.
+It is modified in the working tree. Add the field, check `uv run tango choreo check`, and commit
+the two together.
+
+**Where it is shown** (SPEC section 7):
+
+- Learn card (L0) and Glossary card: first line under the name; the voice says it right after the
+  name, before `what`, as part of Listen. Render it with the other `explain` clips.
+- Quiz: small text under the name. Not spoken.
+- WHAT? during a drill, calls, announcements, outline: never.
+- Footwork sheet: print it under the figure heading, so the teacher can correct it.
+
+**Honesty notes** (also for the teacher): "inside", "outside" and "hesitation" are English class
+names, and the texts say so; "TA" is given as "probably tango argentino", a guess; "cadencia" is
+used in more than one way by teachers; "salida" is given its usual explanation (the way out onto
+the floor, hence the start). Mirrored figures share one text; `resolution_touch` adds a sentence.

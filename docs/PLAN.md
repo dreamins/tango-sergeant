@@ -56,12 +56,13 @@ Status values: todo, draft (exists, unreviewed), done.
 | R2 | Motion review for the C2 figures (ochos, molinete, turns are the hard ones) | Fable | C2, P7 | tuned parameters | owner approves each figure |
 | P12 | Ghost and Test modes, feedback, track progression | Opus | P9 | `app/` | SPEC section 11 behaviours work |
 | P13 | Phase 2: camera recording and side-by-side playback | Opus | P12 | `app/` | recording plays back in sync with the 3D timeline |
+| P14 | Name meanings: `explain.meaning` in the schema and loader, rendered with the explain clips, carried in the library; shown and spoken on the Learn and Glossary cards, shown in the quiz (SPEC section 7); printed on the footwork sheet. The texts are content (Fable, with C1 and C2) | Opus | P9, C1 | `src/…/choreo/`, `app/` | every figure's card shows and speaks its meaning; an empty one leaves no gap |
 
 ## Order
 
 `P0 → P1 → P2 → C1 → P3, P4 → P5 → P6 → P7 → P8 → R1 → C2 → P9, P10 → C3, P11 → R2 → P12 → P13`
 
-P4 can run alongside P2 and C1. P6 can start as soon as C1 is in. The owner's teacher review of the
+P14 is small and can go in at any time after P9. P4 can run alongside P2 and C1. P6 can start as soon as C1 is in. The owner's teacher review of the
 footwork sheet can happen at any time after C1 and again after C2; corrections go back through Fable.
 
 ## Rules for every package
@@ -89,3 +90,4 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | P9 | built, awaiting acceptance on the phone: first-run quiz (one question per figure name in the built drills), levels per figure ("My levels"), speed stages per sequence (half time until 2 Clean runs in a row; back after 2 Lost, WHAT? or an L0 figure), Learn card before a drill with an L0 figure, WHAT? button and headset next-track (pauses at the phrase end, drops the figure, speaks the short explanation, restarts the repetition from its count-in), Clean / Sloppy / Lost with "where?", Figures screen with cards and Listen, progress export/import; logic in app/session.js and app/progress.js with Node tests. Not yet: single-figure L0 loop builds, 3D demo and reference clip in WHAT? (P8, P10) |
 | P6 | done: solver in `src/tango_sergeant/anim/` per SOLVER.md with the 2026-12-05 decisions; `tango anim solve` writes poses.json, steps.json and a floor-plan SVG, `tango anim check` runs every section 8 test and prints the tuning metrics; all 13 tests pass on every C1 figure (alone, with exits) and drill. Worst hip drop 0.039 m leader / 0.071 follower; pelvis 1.9 m/s, balls 3.6 m/s; follower corrections 0.000; loops 0.000. Body measurements are defaults until P7 measures the rig |
 | all others | todo |
+| P14 | todo: the texts for the 14 figures are written (`explain.meaning` in `choreo/figures.yaml`, uncommitted until the schema has the field) |
