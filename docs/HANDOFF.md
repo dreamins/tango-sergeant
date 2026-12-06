@@ -1321,3 +1321,54 @@ For Opus: `tango voice render` for the 28 changed explanation paragraphs (14 sho
 `meaning` lines. The follower's card needs `how_to_follow` in its order (P16 item 2) or she now
 reads less than before. Then P16 item 3; my expectation from the note above stands: the quick
 steps fall back to the foot form and nothing else does.
+
+## From Fable: two phones in sync (2026-12-05)
+
+The owner's feature: the leader and the follower each with a phone and their own earphones,
+the same music, each their own calls. Design: SPEC section 11 "Two phones in sync". Plan:
+**P18**, Opus, after P17 is accepted on one phone. No code or content changed.
+
+### Decided
+
+- **Pairing:** a QR code on the host, scanned by the joiner; a plain local socket over Wi-Fi;
+  a local-only hotspot opened by the host where there is no shared network. Not Bluetooth
+  (too coarse for the clock), not Wi-Fi Direct, no discovery list.
+- **One timeline, two voices:** track, drill, speed, repetitions and counts are shared and
+  fixed before the run; role, level, layer, persona and tips are each phone's own.
+- **Clock:** NTP-style exchange, native timestamps, the best 8 of 40; rate measured every 10 s
+  and corrected by a playback-rate trim of at most 0.1 %, re-anchored at repetition starts.
+  Within 5 ms clock to clock, 20 ms at the ears.
+- **Pair calibration:** the earphones' delay is the large error (100 to 300 ms with Bluetooth,
+  different per set). One dancer listens to both phones, one earpiece each, and slides the
+  clicks together; stored per pair of output devices; a paired run needs it.
+- **Two people:** the pair's speed is the slower of the two speed stages; level and layer are
+  each dancer's own. WHAT? belongs to the dancer who pressed; pause, resume, WHAT? and stop
+  act on both phones. One rating per dancer; no progress crosses the link.
+- **Lost link:** both keep playing; "Link lost" in the next rest; a pause is local until the
+  link returns; "Continue alone" if it does not.
+- Both phones need the same APK (version and content hash are compared). That puts the
+  recordings on the partner's phone as well: **the owner should confirm** this.
+
+### Guesses
+
+- The Bluetooth and Wi-Fi Direct judgements, and that a local-only hotspot can be opened and
+  joined from the app with one system prompt on both phones.
+- 5 ms clock to clock over a phone hotspot, and that the 8-of-40 filter is enough.
+- That an ear can fuse two clicks to within about 5 ms, and that 20 ms between two dancers
+  is not noticed.
+- That `getOutputTimestamp()` in the WebView is steady enough to tie the native clock to the
+  audio clock.
+
+### For Opus (P18)
+
+1. Spike on two real phones before any feature work: round trip and jitter of the socket on
+   the hotspot and on a home network; offset stability over five minutes; the hotspot join.
+   Report the numbers; escalate if 5 ms is out of reach.
+2. `tango sync check <recording>` and the click run, so the spike is measured by the pipeline
+   and not by ear.
+3. Pairing, the same-content check, start and shared controls; then the pair calibration; then
+   levels, ratings and the lost-link behaviour; then the SPEC acceptance with two dancers.
+4. `app/plan.js` must give both phones the same timeline from the same inputs: add a test
+   that the count instants do not depend on role, level, layer or persona.
+
+Not verified: nothing was built or measured.

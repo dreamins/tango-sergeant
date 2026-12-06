@@ -837,7 +837,8 @@ and the commit. Settings shows the version and build date. Android backup is off
 (`allowBackup="false"`); the backup of progress is the export.
 
 **Not for distribution.** The APK contains commercial recordings downloaded for personal
-practice. It goes on the owner's own phone only: no Play Store, no other store, no upload, no
+practice. It goes on the owner's own phone (and the practice partner's, for "Two phones in
+sync" below) and nowhere else: no Play Store, no other store, no upload, no
 release attachment, no sharing of the file. `out/` is gitignored and CI does not build the APK.
 
 **Progress.** Levels, ratings, speed stages, settings and the latency calibration live in the
@@ -874,6 +875,108 @@ build and the levels are still there; a full drill plays with the screen locked 
 lock and again with the screen turned off; one press pauses and resumes, two presses give
 WHAT?; a call arriving pauses the run; back never ends a run silently. The phone acceptance of
 the earlier stages (section 14) is done in this app, not in Chrome.
+
+### Two phones in sync **[new: owner's feature, 2026-12-05]**
+
+The leader and the follower each carry a phone and wear their own earphones. Both phones play
+the same music on the same counts; each speaks its own dancer's calls. No server, no internet,
+no computer: both phones have the same APK installed.
+
+**What is shared and what is not.** A run's timeline (track, drill, speed, repetitions, rests,
+free spans, the instant every count falls) is one thing, fixed before the run starts and the
+same on both phones. Everything spoken is each phone's own: role, level per figure, layer
+(steps or torso), persona, panning, tips, between-repetition lines. No audio and no progress
+crosses the link, only control messages and clock measurements.
+
+**Pairing: a QR code over Wi-Fi.** One phone hosts ("Dance together" shows a QR code), the
+other scans it. The code carries the host's address and port, a one-time session key and, when
+the phones are not already on one network, the name and password of a local-only hotspot that
+the host opens for the session (no internet behind it; Android asks the joiner once to
+connect). At home on one Wi-Fi the hotspot is not needed. The link is a plain local socket;
+every message is authenticated with the session key. Why this and not the others (my
+judgement, not measured): Bluetooth delivers in slots of 7.5 ms or more with jitter and both
+radios are already carrying the earphones, too coarse for the clock; Wi-Fi Direct pairing is
+unreliable between makes of phone; network discovery fails on guest networks and needs a
+"which phone?" list, where a QR code between two people standing together needs none and
+carries the key as well. If the hotspot route fails in the spike, Google's Nearby Connections
+is the fallback; the rest of this section does not depend on the transport.
+
+**Same content.** On connecting, the phones compare the app version and a hash of the packed
+content. If they differ, pairing is refused: "Install the same app file on both phones." (For
+this the APK also goes on the practice partner's phone, and nowhere else; see "Not for
+distribution". The owner should confirm that this is acceptable.)
+
+**Roles.** The host keeps its role setting and the joiner gets the other; "Swap roles" on
+either phone swaps both, between runs only. The host chooses drill, track and repetitions.
+
+**Clock.** The joiner measures the host's clock with an NTP-style exchange: 40 round trips at
+pairing, timestamps taken natively at the socket on a monotonic clock, offset from the 8 with
+the shortest round trip. Each phone relates that monotonic clock to its own audio clock
+(`AudioContext.getOutputTimestamp()`), and all scheduling stays on the audio clock as now.
+The exchange repeats every 10 s during a run to measure the rate difference between the two
+phones (tens of parts per million: up to about 10 ms over a three-minute run if ignored). The
+joiner corrects by trimming its playback rate by at most 0.1 %, and at a repetition's start by
+re-anchoring; never by a jump inside a repetition. Pairing fails with a plain message if the
+shortest round trip is over 30 ms or the 8 best disagree by more than 5 ms.
+
+**Tolerance.** Clock to clock: within 5 ms. At the ears: within 20 ms, which is below what two
+people stepping together can notice (my estimate). The two dancers do not hear each other's
+phone, so the music cannot phase; what matters is that they step on the same count.
+
+**Output latency: the pair calibration.** The clocks are the small error. The large one is the
+earphones: Bluetooth sets delay the sound by 100 to 300 ms, each by a different amount, and the
+phone cannot measure it reliably. So before the first paired run, and again whenever either
+phone's output device changes, the app asks for a calibration: both phones play the same click
+on the shared clock, one dancer puts one earpiece of each phone in each ear and moves a slider
+until the two clicks become one. The result is stored on the joiner per pair of output
+devices and applied to its scheduling. Each phone's own Screen timing setting still applies to
+its picture. A paired run does not start uncalibrated. (That an ear can match two clicks to
+within about 5 ms is my expectation; measure it.)
+
+**Speed, levels and layers for two different people.**
+
+- Speed is the pair's: half time if either dancer's speed stage for the drill is half time.
+- Level and layer are each dancer's own, on their own phone. Levels change what is spoken, not
+  when the counts fall, so two levels can share a run.
+- A dancer with an L0 figure in the drill gets its Learn card on their phone first; the other
+  phone says and shows "Partner is learning" and waits.
+- A run danced below a dancer's own speed stage changes that dancer's figure levels as usual
+  and leaves their speed stage alone.
+
+**Shared controls.** Pause, resume, WHAT? and stop on either phone (button or headset) act on
+both. A message carries the action and the shared-clock instant it takes effect.
+
+- Pause: both stop together. Resume: both restart the repetition from its count-in, at an
+  instant at least 2 s ahead.
+- WHAT? belongs to the dancer who pressed. That phone drops the figure a level and speaks the
+  explanation for its role; the other phone says "Partner asked. Wait." and changes no level.
+  Then both restart the repetition at half time together.
+- A run starts only when both phones have loaded and decoded their audio and reported ready.
+
+**Ratings and progress.** One rating per dancer, on their own phone, changing only their own
+levels and speed stage; "where?" is asked of each separately. Nothing is negotiated and no
+progress is merged. The next run can start when both have rated ("Waiting for your partner").
+
+**When the link drops in a run.** Both phones keep playing: the run is already scheduled and
+the clocks drift only a few milliseconds over what is left. Each phone retries quietly and says
+"Link lost" in the next rest phrase, never inside a figure. While the link is down a pause or
+WHAT? acts on that phone alone, which then stays paused: resuming together needs the link; if
+it does not return the phone offers "Continue alone". When the link returns the clocks are
+measured again, and a difference over 20 ms is corrected at the next repetition's start.
+Ratings are taken as usual. An unpaired phone behaves exactly as the single-phone app.
+
+**Not the target.** One shared loudspeaker, or two phones playing aloud in one room (the
+remaining offset would be heard as an echo). Each dancer wears their own earphones.
+
+**Measuring it.** Settings shows the link's round trip, offset and rate difference. For
+acceptance, both phones play a click run aloud next to one microphone and `tango sync check
+<recording>` reports the offset between the two click trains over the run.
+
+**Acceptance.** In flight mode with Wi-Fi on, away from any network: pairing by QR in under a
+minute; `tango sync check` within 10 ms over a three-minute run on the phones' own speakers;
+after the pair calibration two dancers step together on seq1 with each hearing only their own
+calls; pause and WHAT? from either headset act on both; walking out of range and back does not
+stop either phone.
 
 ## 12. Tracks and reference clips
 
