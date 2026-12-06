@@ -51,6 +51,7 @@ EPS = 1e-9
 # so the pelvis rides round with the foot; a larger one is danced on the ball (SOLVER section 5,
 # forward ochos).
 SMALL_PIVOT = math.radians(90.0)
+COUPLE_TURN_MIN = 20.0  # degrees, both roles' pivot or turn together
 # The leader's chest reaches a new `chest` over this part of the step's window (SOLVER 4.4,
 # embrace and dissociation, item 4): before her pivot (0.30 to 0.70) starts and ends.
 CHEST_LEAD = (0.10, 0.60)
@@ -342,6 +343,8 @@ class Shift:
     start: Vec
     end: Vec  # the new foot's support point at its landing
     to_foot: Foot
+    # A couple turn: she goes round this point (his pelvis) instead of straight (SOLVER 5).
+    centre: Callable[[float], Vec] | None = None
 
 
 @dataclass(frozen=True)
@@ -376,6 +379,34 @@ class Landing:
 Adjust = Callable[
     [int, float, float, Vec, float, bool, tuple[Vec, float] | None], tuple[Vec, float | None]
 ]
+
+
+def around(
+    centre: Callable[[float], Vec], t0: float, t1: float, a: Vec, b: Vec, s: float, u: float
+) -> Vec:
+    """From ``a`` (at t0) to ``b`` (at t1) round a moving centre: the distance and the bearing
+    from it interpolated separately, the bearing the short way (SOLVER 5, the couple turn)."""
+    ra, rb = sub(a, centre(t0)), sub(b, centre(t1))
+    da, db = math.hypot(*ra), math.hypot(*rb)
+    ba, bb = math.atan2(ra[1], ra[0]), math.atan2(rb[1], rb[0])
+    turn = (bb - ba + math.pi) % (2 * math.pi) - math.pi
+    r = da + (db - da) * s
+    bearing = ba + turn * s
+    return add(centre(u), (r * math.cos(bearing), r * math.sin(bearing)))
+
+
+def couple_turn(step: Step) -> bool:
+    """Both roles pivot or turn the same way, more than COUPLE_TURN_MIN together, and his chest
+    is not leading: the couple turns as one, she round him (SOLVER 5, "The couple turn")."""
+    lead, foll = step.leader, step.follower
+    if lead is None or foll is None or lead.chest is not None:
+        return False
+
+    def angle(rs: RoleStep) -> float:
+        return (rs.pivot.degrees if rs.pivot is not None else 0.0) + rs.turn
+
+    a, b = angle(lead), angle(foll)
+    return a * b > 0 and abs(a) + abs(b) > COUPLE_TURN_MIN
 
 
 def level_with(point: Vec, reference: Vec, heading: float) -> Vec:
@@ -419,6 +450,9 @@ class Dancer:
         self.shifts: list[Shift] = []
         self.turns: list[Turn] = []
         self.lowers: list[tuple[float, float, float, float]] = []
+        # Couple turns (SOLVER 5, "The couple turn"): the steps, and for her, his pelvis.
+        self.couple_turns: set[int] = set()
+        self.centre: Callable[[float], Vec] | None = None
         self.landings: list[Landing] = []
         self.problems: list[Problem] = []
         turnout = math.radians(motion.steps.turnout)
@@ -470,7 +504,10 @@ class Dancer:
         shift = self.shifts[k]
         if u < shift.t1:
             end = shift.end if u < shift.land else self.support(shift.to_foot, u)
-            return lerp(shift.start, end, smoothstep(shift.t0, shift.t1, u))
+            s = smoothstep(shift.t0, shift.t1, u)
+            if shift.centre is not None:
+                return around(shift.centre, shift.t0, shift.t1, shift.start, end, s, u)
+            return lerp(shift.start, end, s)
         return self.support(shift.to_foot, u)
 
     def yaw(self, u: float) -> float:
@@ -720,15 +757,24 @@ class Dancer:
             self.fixed[moving].append((land, math.inf, local))
         if transfers:
             t0 = land - m.weight.before * window
-            # Her pivot, then her step: the body leaves the standing foot only once the pivot
-            # on it is over, and a pivot just before stays still too (SOLVER section 5).
-            for t_end in (record.pivot[1] if record.pivot else None, self._pivot_end(standing)):
-                if t_end is not None and t_end < land:
-                    t0 = max(t0, t_end)
+            turning = index in self.couple_turns
+            if turning:
+                # A couple turn: the weight leaves as the pivot starts (SOLVER 5, rule 2).
+                t0 = min(t0, t_pivot[0])
+            else:
+                # Her pivot, then her step: the body leaves the standing foot only once the
+                # pivot on it is over, and a pivot just before stays still too (SOLVER 5).
+                for t_end in (
+                    record.pivot[1] if record.pivot else None,
+                    self._pivot_end(standing),
+                ):
+                    if t_end is not None and t_end < land:
+                        t0 = max(t0, t_end)
             t1 = land + m.weight.after * duration
             start = self.pelvis(t0)  # from where the body is, even if a shift is still running
             end = self.support(moving, land)
-            self.shifts.append(Shift(t0, t1, land, start, end, moving))
+            centre = self.centre if turning else None
+            self.shifts.append(Shift(t0, t1, land, start, end, moving, centre))
             self.weighted = moving
             record.support, record.arrive = end, t1
             self._rest_toes(moving, standing, t0, t1, rs, toe_rest, where)
@@ -1058,7 +1104,14 @@ def solve(
         offset = (cfg.distance, cfg.side[lane])
         # His chest for this step: reached before she lands, the next one starts after.
         frame = leader.yaw(t) + chest_at(chest, land)[0]
-        required = add(leader.pelvis(t), rotate(frame, offset))
+        centre = leader.pelvis(t)
+        if index + 1 in turning:
+            # Before a couple turn his next shift starts before this one ends: she meets him
+            # where this step brings him, his support point at the landing (SOLVER 5).
+            mine = next((r for r in leader.landings if r.index == index), None)
+            if mine is not None and mine.support is not None:
+                centre = mine.support
+        required = add(centre, rotate(frame, offset))
         # A foot that pivots next has its support point on the ball by then (SOLVER 4.2).
         back = 0.0 if pivots_next(index) else motion.weight.support_back
         if tight is not None:
@@ -1074,6 +1127,10 @@ def solve(
         aim = foot_yaw + turn_in_place_next(index)
         ball = (required[0] + back * math.cos(aim), required[1] + back * math.sin(aim))
         return ball, dist(ball, nominal)
+
+    turning = {i for i in real if couple_turn(all_steps[i].step)}
+    leader.couple_turns = follower.couple_turns = turning
+    follower.centre = leader.pelvis
 
     def run(dancer: Dancer, adjust: Adjust | None, lanes: dict[str, float] | None) -> dict:
         for i in real:

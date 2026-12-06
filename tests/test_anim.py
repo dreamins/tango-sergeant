@@ -16,8 +16,10 @@ from tango_sergeant.anim.solve import (
     ChestCue,
     Resting,
     SolveError,
+    around,
     chest_at,
     couple_scale,
+    couple_turn,
     pivots_out,
     solve_drill,
     solve_figure,
@@ -430,6 +432,79 @@ def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
     for dancer in (rock.leader, rock.follower):
         for foot in ("LF", "RF"):
             assert not any(isinstance(m, Resting) for m in dancer.tracks[foot])
+
+
+def half_turn() -> Figure:
+    """The reference-sized cadencia turn of SOLVER 5, "The couple turn": 60 degrees a change."""
+    p = {"degrees": 60}
+    return figure(
+        [
+            (
+                "Q",
+                {"foot": "LF", "action": "fwd", "place": {"x": 0.18, "y": 0.0}, "pivot": p},
+                {"foot": "RF", "action": "back", "place": {"x": -0.312, "y": -0.285}, "pivot": p},
+            ),
+            (
+                "Q",
+                {"foot": "RF", "action": "back", "place": {"x": -0.18, "y": -0.12}, "pivot": p},
+                {"foot": "LF", "action": "fwd", "place": {"x": 0.092, "y": -0.136}, "pivot": p},
+            ),
+            (
+                "S",
+                {"foot": "LF", "action": "fwd", "place": {"x": 0.18, "y": 0.0}, "pivot": p},
+                {"foot": "RF", "action": "back", "place": {"x": -0.274, "y": -0.205}, "pivot": p},
+            ),
+            ("S", {"foot": "RF", "action": "close"}, {"foot": "LF", "action": "close"}),
+        ]
+    )
+
+
+def test_a_couple_turn_is_both_turning_the_same_way_unled_by_his_chest():
+    steps = half_turn().steps
+    assert [couple_turn(s) for s in steps] == [True, True, True, False]
+    lead, foll = steps[0].leader, steps[0].follower
+    opposite = foll.model_copy(update={"pivot": foll.pivot.model_copy(update={"degrees": -60})})
+    assert not couple_turn(steps[0].model_copy(update={"follower": opposite}))
+    led = lead.model_copy(update={"chest": 10})
+    assert not couple_turn(steps[0].model_copy(update={"leader": led}))
+    small = foll.model_copy(update={"pivot": foll.pivot.model_copy(update={"degrees": 5})})
+    tiny = lead.model_copy(update={"pivot": lead.pivot.model_copy(update={"degrees": 5})})
+    assert not couple_turn(steps[0].model_copy(update={"leader": tiny, "follower": small}))
+
+
+def test_in_a_couple_turn_she_goes_round_him():
+    # SOLVER 5, the couple turn: her weight shifts start with the pivot and go round his pelvis,
+    # so her distance from him stays between its two ends; the chests stay in contact (5b).
+    couple = solve_figure(half_turn(), MOTION, strict=False)
+    lead, foll = couple.leader, couple.follower
+    pivots = {r.index: r.pivot for r in foll.landings if r.pivot is not None}
+    turning = [s for s in foll.shifts if s.centre is not None]
+    assert len(turning) == 3
+    for shift in turning:
+        assert any(abs(shift.t0 - a) < 1e-9 for a, _ in pivots.values())
+        ends = [
+            math.dist(shift.start, lead.pelvis(shift.t0)),
+            math.dist(foll.pelvis(shift.t1), lead.pelvis(shift.t1)),
+        ]
+        for u in np.linspace(shift.t0, shift.t1, 25):
+            gap = math.dist(foll.pelvis(float(u)), lead.pelvis(float(u)))
+            assert min(ends) - 1e-3 <= gap <= max(ends) + 1e-3
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert not [f for f in report.failures if f.startswith(("5 ", "5b", "7b", "13"))]
+    assert report.metrics["correction_max"] < 0.02
+
+
+def test_around_keeps_the_distance_and_turns_the_short_way():
+    still = lambda u: (0.0, 0.0)  # noqa: E731
+    a, b = (0.35, 0.0), (0.35 * math.cos(2.0), 0.35 * math.sin(2.0))
+    for s in np.linspace(0.0, 1.0, 11):
+        p = around(still, 0.0, 1.0, a, b, float(s), 0.5)
+        assert math.hypot(*p) == pytest.approx(0.35)
+    # From just below the x axis to just above the negative x axis: the short way is clockwise,
+    # half way straight down.
+    a, b = (0.35, -0.01), (-0.35, 0.01)
+    mid = around(still, 0.0, 1.0, a, b, 0.5, 0.5)
+    assert mid[1] < -0.34
 
 
 def test_5b_allows_her_turned_foot_before_a_turn_in_place():
