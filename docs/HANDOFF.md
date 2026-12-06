@@ -756,3 +756,44 @@ Changed: `docs/SOLVER.md` 4.2, 4.3, 4.4 (marked **[changed]**), `choreo/motion.y
 5. **`turn` or `pivot` on a hold: validation error.**
 
 `pivot.start` 0.30 is read as counts until the code changes; no C1 figure pivots.
+
+## From Opus: review fixes and the 2026-12-05 decisions on pivots, lower, holds, brush
+
+An independent review of P6 found problems in cases the C1 content does not use. All are fixed,
+each with a test in `tests/test_anim.py`; the C1 numbers above are unchanged.
+
+- Code fixes:
+  - A tight cross keeps its support point through a pivot, held in the foot's frame.
+  - In a pivot the free foot collects, then is carried round the ball (4.2).
+  - Foot yaw is no longer wrapped, so a turn over 180 deg turns the foot the way the hips go.
+  - A weight shift starts from where the pelvis is, so overlapping shifts no longer jump.
+  - A pivot keeps the heel-lowering pitch of the step before.
+  - Test 4 compares with the support point as it is then.
+  - The loop test also compares hip height and the yaws and pitches (as the distance they move a
+    point at half the hip width, or at the heel). A miss is now a failure.
+  - `tango anim check` also fails tests 12 and 13, applies the walk_in limit of test 11 and checks
+    determinism by solving twice.
+- Your decisions, as implemented:
+  - Height is `min(stand - lower, h_reach)`. `lower` is optional in the schema: a step without it
+    keeps the current value.
+  - Pivot interval as fractions of the window. The support point moves onto the ball from the
+    window start to the pivot start, and a follower landing that pivots next is placed with the
+    ball under the required pelvis.
+  - A hold mid-stride closes the free foot without weight on the hold's count. It never fires in
+    the C1 content.
+  - `turn`/`pivot` on a hold and `place` on a brush are schema errors (`RoleStep`).
+
+Two of your expected numbers are missed. Both are C2 cases only, and the limits and footwork are
+unchanged:
+
+- Pelvis over the ball through a pivot: 2.4 cm at the pivot start, not 1 cm. This is a slow step
+  then a pivot, leader or follower. The weight is 96% in at that point (smoothstep from L-0.8 to
+  L+0.8, evaluated at L+0.6), and the last 4% of a 0.51 m stride is 2.2 cm, plus the support
+  point still moving onto the ball. It is within 1 cm from the arrive time (L+0.8) on. A fix
+  would be either pivot.start ≥ weight.after (0.40 of the window for a slow), or accepting it.
+- Follower correction when she pivots next: 0.040 m larger than the same step without the pivot
+  (0.000 becomes 0.040). Her own footwork puts the ball where the plain step does. With her pelvis
+  on the ball instead of 4 cm behind it, she would stand 4 cm further from the leader, and the
+  correction moves her back. It is under the error limit (0.15). It would break the C1 limit of
+  8.13 (0.02) if a C1 figure ever pivoted. Making the two equal needs a choice: the leader's
+  required position allows for it, or the follower's nominal place shortens by `support_back`.

@@ -17,6 +17,8 @@ from .params import Motion
 from .pose import FEET, Poses
 from .solve import Couple
 
+WALK_FIGURES = {"walk_in"}  # SOLVER 8.11: the leader walking straight keeps his hips level
+
 
 @dataclass
 class Report:
@@ -99,15 +101,17 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
                     f"(leg {body.leg:.3f}) at {at(poses.u[k])}"
                 )
 
-        # 4. Weight: shortly after a landing the pelvis is over the new support point.
+        # 4. Weight: shortly after a landing the pelvis is over the new support point, where
+        # that point is then (a pivot may already be turning the foot).
         for rec in dancer.landings:
-            if not rec.transfers or rec.support is None or rec.arrive is None:
+            if not rec.transfers or rec.foot is None or rec.arrive is None:
                 continue
             u = rec.arrive
             k = poses.index(u)
             if k >= len(poses.u):
                 continue
-            off = math.hypot(d.pelvis[k, 0] - rec.support[0], d.pelvis[k, 1] - rec.support[1])
+            sx, sy = dancer.support(rec.foot, float(poses.u[k]))
+            off = math.hypot(d.pelvis[k, 0] - sx, d.pelvis[k, 1] - sy)
             if off > c.weight:
                 fail.append(f"4 weight: {role} pelvis {off * 100:.1f} cm from support at {at(u)}")
 
@@ -136,14 +140,18 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
                 f"(limit {c.max_foot_speed}) at {at(poses.u[k])}"
             )
 
-        # 11. Hip drop: below standing height, apart from an explicit lower.
+        # 11. Hip drop: below standing height, apart from an explicit lower. The leader
+        # walking straight (walk_in) has the tighter limit.
         drop = (d.stand - d.lower) - d.pelvis[:, 2]
         k = int(np.argmax(drop))
         metrics[f"{role}.hip_drop"] = float(drop[k])
-        if drop[k] > c.max_hip_drop:
+        limit = c.max_hip_drop
+        if role == "leader" and couple.name in WALK_FIGURES:
+            limit = c.max_hip_drop_walk
+        if drop[k] > limit:
             fail.append(
                 f"11 hip drop: {role} hips {drop[k] * 100:.1f} cm low "
-                f"(limit {c.max_hip_drop * 100:.0f}) at {at(poses.u[k])}"
+                f"(limit {limit * 100:.0f}) at {at(poses.u[k])}"
             )
         for side, err in d.frame_error.items():
             metrics[f"{role}.{side}_hand_short"] = float(err.max())
@@ -182,9 +190,20 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     if closest < c.clearance:
         warn.append(f"7 clearance: {closest * 100:.1f} cm, {where}")
 
+    # 13. Follower corrections stay small (the C1 limit; every library figure is C1 today).
     corrections = [r.correction for r in couple.follower.landings if r.correction is not None]
     metrics["correction_max"] = max(corrections, default=0.0)
+    if metrics["correction_max"] > c.max_c1_correction:
+        fail.append(
+            f"13 corrections: the follower is moved {metrics['correction_max'] * 100:.1f} cm "
+            f"to meet the leader (limit {c.max_c1_correction * 100:.0f})"
+        )
+    # 12. Loop: the last pose is the first, carried by the loop transform (see pose._loop).
     metrics["loop_error"] = poses.loop["error"]
+    if poses.loop["error"] > c.loop:
+        fail.append(
+            f"12 loop: the clip ends {poses.loop['error'] * 100:.1f} cm from its starting pose"
+        )
     for p in poses.problems:
         (fail if p.level == "error" else warn).append(f"{p.where}: {p.message}")
     return report

@@ -41,7 +41,6 @@ from .curves import (
     scale,
     smoothstep,
     sub,
-    wrap,
 )
 from .params import Body, Motion
 
@@ -134,6 +133,7 @@ class Pivoting:
     spin: Spin
     start: FootPose
     heel_pitch: float
+    prior: FootMotion  # the motion before: its pitch (a heel still lowering) carries on
 
     @property
     def t0(self) -> float:
@@ -150,21 +150,25 @@ class Pivoting:
             self.start.y,
             0.0,
             self.start.yaw + self.spin.angle(u),
-            self.start.pitch + self.heel_pitch * math.sin(math.pi * p),
+            self.prior.at(u).pitch + self.heel_pitch * math.sin(math.pi * p),
             True,
         )
 
 
 @dataclass(frozen=True)
 class Carried:
-    """The free foot carried around the standing ball during a pivot."""
+    """The free foot during a pivot: it collects and is carried around the standing ball
+    (SOLVER 4.2). ``collected`` and ``yaw_end`` are in the frame before the pivot."""
 
     spin: Spin
+    begin: float  # end of the release: the foot leaves the floor
     start: FootPose
+    collected: Vec
+    yaw_end: float
 
     @property
     def t0(self) -> float:
-        return self.spin.t0
+        return self.begin
 
     @property
     def t1(self) -> float:
@@ -172,9 +176,13 @@ class Carried:
 
     def at(self, u: float) -> FootPose:
         angle = self.spin.angle(u)
-        x, y = add(self.spin.center, rotate(angle, sub(self.start.xy, self.spin.center)))
-        contact = self.start.contact if u <= self.spin.t0 else u >= self.spin.t1
-        return FootPose(x, y, 0.0, self.start.yaw + angle, self.start.pitch, contact)
+        g = minjerk(progress(self.begin, self.spin.t1, u))
+        start = sub(self.start.xy, self.spin.center)
+        local = lerp(start, sub(self.collected, self.spin.center), g)
+        x, y = add(self.spin.center, rotate(angle, local))
+        yaw = self.start.yaw + (self.yaw_end - self.start.yaw) * g + angle
+        contact = self.start.contact if u <= self.begin else u >= self.spin.t1
+        return FootPose(x, y, 0.0, yaw, self.start.pitch * (1.0 - g), contact)
 
 
 @dataclass(frozen=True)
@@ -354,6 +362,8 @@ class Dancer:
         self.tracks: dict[Foot, list[FootMotion]] = {}
         self.starts: dict[Foot, list[float]] = {}
         self.fixed: dict[Foot, list[tuple[float, float, Vec]]] = {"LF": [], "RF": []}
+        # (from, fully on the ball, until): a pivoting foot's support point (SOLVER 4.2)
+        self.onball: dict[Foot, list[tuple[float, float, float]]] = {"LF": [], "RF": []}
         self.shifts: list[Shift] = []
         self.turns: list[Turn] = []
         self.lowers: list[tuple[float, float, float, float]] = []
@@ -376,16 +386,30 @@ class Dancer:
         k = bisect.bisect_right(self.starts[foot], u) - 1
         return self.tracks[foot][max(k, 0)].at(u)
 
-    def support_of(self, pose: FootPose) -> Vec:
-        back = self.motion.weight.support_back
+    def support_of(self, pose: FootPose, back: float | None = None) -> Vec:
+        if back is None:
+            back = self.motion.weight.support_back
         return (pose.x - back * math.cos(pose.yaw), pose.y - back * math.sin(pose.yaw))
 
-    def support(self, foot: Foot, u: float) -> Vec:
-        """Support point of a foot at ``u``; a tight cross keeps its own (SOLVER 5)."""
-        for t0, t1, point in self.fixed[foot]:
+    def _tight(self, foot: Foot, u: float, pose: FootPose) -> Vec | None:
+        for t0, t1, local in self.fixed[foot]:  # held in the foot's frame: turns in a pivot
             if t0 <= u < t1:
-                return point
-        return self.support_of(self.foot(foot, u))
+                return add(pose.xy, rotate(pose.yaw, local))
+        return None
+
+    def support(self, foot: Foot, u: float) -> Vec:
+        """Support point of a foot at ``u``: a tight cross keeps its own (SOLVER 5); a foot
+        about to pivot has it move onto the ball (SOLVER 4.2)."""
+        pose = self.foot(foot, u)
+        tight = self._tight(foot, u, pose)
+        if tight is not None:
+            return tight
+        back = self.motion.weight.support_back
+        for t0, t1, t_end in self.onball[foot]:
+            if t0 <= u < t_end:
+                back *= 1.0 - smoothstep(t0, t1, u)
+                break
+        return self.support_of(pose, back)
 
     def pelvis(self, u: float) -> Vec:
         k = bisect.bisect_right([s.t0 for s in self.shifts], u) - 1
@@ -418,15 +442,27 @@ class Dancer:
             )
         track.append(motion)
         self.starts[foot].append(motion.t0)
-        fixed = self.fixed[foot]
-        if fixed and fixed[-1][1] == math.inf:  # a tight cross ends when the foot moves
+        travels = not isinstance(motion, Pivoting)
+        # A tight cross, and the support on the ball of a pivot, end when the foot travels.
+        fixed, onball = self.fixed[foot], self.onball[foot]
+        if travels and fixed and fixed[-1][1] == math.inf:
             fixed[-1] = (fixed[-1][0], motion.t0, fixed[-1][2])
+        if travels and onball and onball[-1][2] == math.inf:
+            onball[-1] = (onball[-1][0], onball[-1][1], motion.t0)
+
+    def _on_ball(self, foot: Foot, t0: float, t1: float) -> None:
+        entries = self.onball[foot]
+        if entries and entries[-1][2] == math.inf:
+            return  # already on the ball since an earlier pivot
+        entries.append((t0, t1, math.inf))
 
     def reference(self, foot: Foot, u: float, pose: FootPose) -> Vec:
         """Where steps are measured from (SOLVER 4.1): the ball, or for a foot standing in a
         tight cross, the point level with the foot it crossed."""
-        shift = sub(self.support(foot, u), self.support_of(pose))
-        return add(pose.xy, shift)
+        tight = self._tight(foot, u, pose)
+        if tight is None:
+            return pose.xy
+        return add(pose.xy, sub(tight, self.support_of(pose)))
 
     def collected_xy(self, foot: Foot, u: float, moving: Foot, heading: float) -> Vec:
         offset = (0.0, sigma(moving) * self.motion.steps.collected)
@@ -459,15 +495,27 @@ class Dancer:
         lane_shift: dict[str, float] | None = None,
     ) -> Landing:
         record = Landing(index, self.role, land, None, "hold")
+        a = land - window
         if rs is None or rs.action == "hold":
+            if not self.free_collected(a):
+                # Mid-stride, the free foot closes without weight on the hold's count.
+                close = RoleStep(
+                    foot=other(self.weighted),
+                    action="close",
+                    weight="none",
+                    partner_side=self.lane,  # type: ignore[arg-type]
+                    lower=rs.lower if rs is not None else None,
+                )
+                return self.apply(index, land, window, count, close, where)
+            if rs is not None:
+                self._lower(a, land, rs.lower)
             self.lanes[index] = self.lane
             self.landings.append(record)
             return record
         m = self.motion
-        a = land - window
         duration = float(COUNTS[count])
         split = m.timing.slow if window >= 2 else m.timing.quick
-        t_pivot = (a + m.pivot.start, a + m.pivot.end * window)
+        t_pivot = (a + m.pivot.start * window, a + m.pivot.end * window)  # fractions
         heel_pitch = -math.asin(min(1.0, m.pivot.heel_raise / self.body.ball_to_heel))
         turn = math.radians(rs.turn)
         record.foot, record.action = rs.foot, rs.action
@@ -484,9 +532,14 @@ class Dancer:
             delta = math.radians(rs.pivot.degrees)  # type: ignore[union-attr]
             stand = self.foot(foot, t_pivot[0])
             spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta)
-            self._push(foot, Pivoting(spin, stand, heel_pitch), where)
+            self._push(foot, Pivoting(spin, stand, heel_pitch, self.tracks[foot][-1]), where)
+            self._on_ball(foot, a, t_pivot[0])
             free = other(foot)
-            self._push(free, Carried(spin, self.foot(free, t_pivot[0])), where)
+            begin = a + split.release * window
+            collected = self.collected_xy(foot, begin, free, self.heading)
+            yaw_end = self.heading + sigma(free) * math.radians(m.steps.turnout)
+            carry = Carried(spin, begin, self.foot(free, begin), collected, yaw_end)
+            self._push(free, carry, where)
             self.turns.append(Turn(t_pivot[0], t_pivot[1], delta))
             if turn:
                 self.turns.append(Turn(a, land, turn))
@@ -516,7 +569,9 @@ class Dancer:
             stand_time = t_pivot[0]
             stand = self.foot(standing, t_pivot[0])
             spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta)
-            self._push(standing, Pivoting(spin, stand, heel_pitch), where)
+            prior = self.tracks[standing][-1]
+            self._push(standing, Pivoting(spin, stand, heel_pitch, prior), where)
+            self._on_ball(standing, a, t_pivot[0])
             self.turns.append(Turn(t_pivot[0], t_pivot[1], delta))
             record.pivot = t_pivot
         if turn:
@@ -580,11 +635,12 @@ class Dancer:
         record.target = landed.xy if record.replace else target
         if tight is not None:
             point = level_with(self.support_of(landed), tight[0], heading)
-            self.fixed[moving].append((land, math.inf, point))
+            local = rotate(-landed.yaw, sub(point, landed.xy))
+            self.fixed[moving].append((land, math.inf, local))
         if transfers:
             t0 = land - m.weight.before * window
             t1 = land + m.weight.after * duration
-            start = self.support(standing, t0)
+            start = self.pelvis(t0)  # from where the body is, even if a shift is still running
             end = self.support(moving, land)
             self.shifts.append(Shift(t0, t1, land, start, end, moving))
             self.weighted = moving
@@ -661,7 +717,7 @@ class Dancer:
             lift1=lift1,
             lift2=lift2,
             yaw0=current.yaw,
-            dyaw=wrap(yaw_target - delta - current.yaw),
+            dyaw=yaw_target - delta - current.yaw,  # unwrapped: a long turn keeps its way
             pitch0=current.pitch,
             peel=math.radians(m.pitch.peel),
             rise_by=min(rise_by, 1.0 - m.pitch.flat_fraction),
@@ -670,8 +726,9 @@ class Dancer:
             contact0=current.contact,
         )
 
-    def _lower(self, t0: float, t1: float, value: float) -> None:
-        if value != self.lower:
+    def _lower(self, t0: float, t1: float, value: float | None) -> None:
+        """``lower`` is held until a step changes it (None: keep)."""
+        if value is not None and value != self.lower:
             self.lowers.append((t0, t1, self.lower, value))
             self.lower = value
 
@@ -833,6 +890,17 @@ def solve(
         k,
     )
 
+    def pivots_next(index: int) -> bool:
+        """Whether the follower's foot landing at ``index`` pivots in the next window."""
+        if index + 1 >= len(all_steps):
+            return False
+        now, nxt = all_steps[index].step.follower, all_steps[index + 1].step.follower
+        if now is None or nxt is None or now.foot is None or nxt.foot is None:
+            return False
+        if nxt.action == "pivot":
+            return nxt.foot == now.foot
+        return nxt.pivot is not None and other(nxt.foot) == now.foot
+
     def follower_adjust(
         index: int,
         land: float,
@@ -848,7 +916,8 @@ def solve(
         lane = leader.lanes.get(index, "inside")
         offset = (cfg.distance, cfg.side[lane])
         required = add(leader.pelvis(t), rotate(leader.yaw(t), offset))
-        back = motion.weight.support_back
+        # A foot that pivots next has its support point on the ball by then (SOLVER 4.2).
+        back = 0.0 if pivots_next(index) else motion.weight.support_back
         if tight is not None:
             # A tight cross: the crossed foot moves sideways only, keeping its forward offset.
             stand_support, heading = tight

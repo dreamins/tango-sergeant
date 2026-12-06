@@ -811,11 +811,15 @@ def anim_check(
 ) -> None:
     """Solve and run the section 8 checks; print the tuning metrics. Exits 1 on any failure.
 
+    Runs tests 1-8 and 11-13 (8 by solving twice); the golden cases (9) and inconsistent input
+    (10) are in the test suite.
+
     Per line: largest follower correction, hip drop (leader/follower), peak pelvis and ball
     speeds at the fastest track tempo, chest distance range, closest ball to a planted partner
     foot, and how far the clip is from repeating seamlessly.
     """
     from .anim.checks import check
+    from .anim.output import poses_json
 
     lib = _library()
     motion = _motion(rig)
@@ -823,6 +827,8 @@ def anim_check(
     for name in names or [*lib.sequences, *lib.figures]:
         couple, poses = _solve_one(lib, name, motion)
         report = check(couple, poses, motion)
+        if poses_json(poses) != poses_json(_solve_one(lib, name, motion)[1]):
+            report.failures.append("8 determinism: a second solve gives different poses")
         _print_report(report)
         failed += not report.ok
     if failed:

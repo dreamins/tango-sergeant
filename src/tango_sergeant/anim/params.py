@@ -54,8 +54,8 @@ class Pitch(_M):
 
 
 class PivotTiming(_M):
-    start: float = 0.20
-    end: float = 0.60
+    start: float = 0.30  # fraction of the preparation window
+    end: float = 0.70  # fraction of the preparation window
     heel_raise: float = 0.01
 
 

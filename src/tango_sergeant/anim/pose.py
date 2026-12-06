@@ -204,7 +204,7 @@ def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list
                 )
             )
         limit = ankle[foot][:, 2] + np.sqrt(np.clip(reach * reach - dxy * dxy, 0.0, None))
-        raw = np.minimum(raw, limit - lower)
+        raw = np.minimum(raw, limit)  # min(stand - lower, h_reach) (SOLVER 4.4)
     half = int(round(motion.hips.smooth / 2 * motion.samples_per_count))
     height = erode_smooth(raw, half)
     hip = {foot: np.column_stack([xy, height]) for foot, xy in hips_xy.items()}
@@ -374,18 +374,20 @@ def _loop(
     tx = float(p1[0] - (c * p0[0] - s * p0[1]))
     ty = float(p1[1] - (s * p0[0] + c * p0[1]))
     worst = 0.0
-    for d in (lead, foll):
+    for d, role in ((lead, "leader"), (foll, "follower")):
         for arr in [d.pelvis[:, :2]] + [d.ball[f][:, :2] for f in FEET]:
             a, b = arr[0], arr[-1]
             mapped = (c * a[0] - s * a[1] + tx, s * a[0] + c * a[1] + ty)
             worst = max(worst, math.hypot(b[0] - mapped[0], b[1] - mapped[1]))
-    if worst > motion.checks.loop:
-        problems.append(
-            Problem(
-                "warning",
-                where,
-                f"the clip does not end in its starting pose: off by {worst:.3f} m after the "
-                "loop transform",
-            )
-        )
+        # Heights, and angles as the distance they move a point at the body's own scale: yaws
+        # of the hips and chest at half the hip width, yaw and pitch of a foot at its heel.
+        body = motion.rig.body(role)  # type: ignore[arg-type]
+        worst = max(worst, abs(float(d.pelvis[-1, 2] - d.pelvis[0, 2])))
+        for arr, lever in [
+            (d.pelvis_yaw, body.hip_width / 2),
+            (d.chest_yaw, body.hip_width / 2),
+        ] + [(d.foot_yaw[f], body.ball_to_heel) for f in FEET]:
+            worst = max(worst, abs(float(arr[-1] - arr[0] - dyaw)) * lever)
+        for f in FEET:
+            worst = max(worst, abs(float(d.pitch[f][-1] - d.pitch[f][0])) * body.ball_to_heel)
     return {"dx": tx, "dy": ty, "dyaw": dyaw, "error": worst}

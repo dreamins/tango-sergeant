@@ -230,3 +230,150 @@ def test_heel_rises_behind_and_stays_flat_in_front():
     assert d.pitch["RF"][k] < -math.radians(15)
     assert d.pitch["LF"][k] == pytest.approx(0.0, abs=1e-9)
     assert d.contact["RF"][k]
+
+
+# -- Cases the C1 content does not use (review of P6; SOLVER 4.2-4.4 as of 2026-12-05) -------
+
+
+def speeds(poses, role: str) -> tuple[float, float]:
+    """Peak pelvis and ball speeds in m/s at the check tempo."""
+    d = poses.dancer(role)
+    dt = MOTION.checks.count_seconds / MOTION.samples_per_count
+    pelvis = np.linalg.norm(np.diff(d.pelvis[:, :2], axis=0), axis=1).max() / dt
+    feet = max(np.linalg.norm(np.diff(d.ball[f], axis=0), axis=1).max() for f in ("LF", "RF"))
+    return float(pelvis), float(feet / dt)
+
+
+def test_pivot_keeps_the_free_foot_collected():
+    # Step, then pivot half round on the new foot: the free foot collects and is carried round,
+    # and the pelvis stays over the ball (SOLVER 4.2).
+    fig = figure(
+        [
+            ("S", {"foot": "LF", "action": "fwd"}, {"foot": "RF", "action": "back"}),
+            ("S", {"foot": "LF", "action": "pivot", "pivot": {"degrees": 180}}, None),
+        ]
+    )
+    couple = solve_figure(fig, MOTION, strict=False)
+    poses = sample(couple, MOTION)
+    leader = couple.leader
+    t0, t1 = couple.leader.landings[1].pivot
+    assert leader.free_collected(t1)
+    assert speeds(poses, "leader")[1] <= MOTION.checks.max_foot_speed
+    ball = leader.foot("LF", t1).xy
+    arrive = leader.landings[0].arrive
+    for u in np.linspace(t0, t1, 9):
+        # The last of the weight is still arriving when the pivot starts (HANDOFF: 2.4 cm).
+        limit = 0.01 if u >= arrive else 0.03
+        assert math.dist(leader.pelvis(float(u)), ball) < limit
+
+
+def test_follower_pivot_stays_over_her_ball_without_extra_correction():
+    # The follower steps back and pivots on that foot: she is placed with the ball under the
+    # pelvis the leader needs (SOLVER 4.2). Her own footwork puts the ball where the plain step
+    # does, so the correction grows by support_back (reported in HANDOFF).
+    back = ("S", {"foot": "LF", "action": "fwd"}, {"foot": "RF", "action": "back"})
+    pivot = ("S", None, {"foot": "RF", "action": "pivot", "pivot": {"degrees": 180}})
+    plain = solve_figure(figure([back]), MOTION, strict=False)
+    turned = solve_figure(figure([back, pivot]), MOTION, strict=False)
+    assert turned.follower.landings[0].correction == pytest.approx(
+        plain.follower.landings[0].correction + MOTION.weight.support_back, abs=1e-6
+    )
+    t0, t1 = turned.follower.landings[1].pivot
+    ball = turned.follower.foot("RF", t1).xy
+    arrive = turned.follower.landings[0].arrive
+    for u in np.linspace(t0, t1, 9):
+        limit = 0.01 if u >= arrive else 0.03
+        assert math.dist(turned.follower.pelvis(float(u)), ball) < limit
+
+
+def test_pivot_on_a_tight_cross_keeps_its_support():
+    # The cross keeps its support point through a pivot: no jump of the pelvis.
+    fig = figure(
+        [
+            ("S", {"foot": "LF", "action": "cross", "cross": "front"}, None),
+            ("S", {"foot": "LF", "action": "pivot", "pivot": {"degrees": 90}}, None),
+        ]
+    )
+    couple = solve_figure(fig, MOTION, strict=False)
+    poses = sample(couple, MOTION)
+    assert couple.leader.landings[0].tight
+    assert speeds(poses, "leader")[0] <= MOTION.checks.max_body_speed
+
+
+def test_lower_is_held_and_counted_once():
+    walk = [
+        ("S", {"foot": "LF", "action": "fwd", "lower": 0.05}, {"foot": "RF", "action": "back"}),
+        ("S", {"foot": "RF", "action": "fwd"}, {"foot": "LF", "action": "back"}),
+        ("S", {"foot": "LF", "action": "fwd"}, {"foot": "RF", "action": "back"}),
+    ]
+    couple = solve_figure(figure(walk), MOTION, strict=False)
+    poses = sample(couple, MOTION)
+    leader = couple.leader
+    assert leader.lower_at(4.0) == pytest.approx(0.05)  # held, not reset by the next steps
+    d = poses.leader
+    k = poses.index(4.0)
+    drop = d.stand - d.pelvis[k, 2]
+    assert drop == pytest.approx(0.05, abs=MOTION.checks.max_hip_drop_walk)  # not 0.10
+
+
+def test_loop_check_sees_height():
+    # A lower that is never undone: the clip ends lower than it starts and does not loop.
+    fig = figure(
+        [
+            (
+                "S",
+                {"foot": "LF", "action": "change", "lower": 0.05},
+                {"foot": "RF", "action": "change"},
+            )
+        ]
+    )
+    couple = solve_figure(fig, MOTION, strict=False)
+    poses = sample(couple, MOTION)
+    assert poses.loop["error"] >= 0.04
+    assert any(f.startswith("12 loop") for f in check(couple, poses, MOTION).failures)
+
+
+def test_hold_mid_stride_closes_the_free_foot():
+    fig = figure(
+        [
+            ("S", {"foot": "LF", "action": "fwd"}, {"foot": "RF", "action": "back"}),
+            ("S", {"action": "hold"}, {"action": "hold"}),
+            ("S", {"foot": "RF", "action": "fwd"}, {"foot": "LF", "action": "back"}),
+        ]
+    )
+    couple = solve_figure(fig, MOTION)
+    poses = sample(couple, MOTION)
+    for dancer in (couple.leader, couple.follower):
+        assert dancer.free_collected(2.0)  # closed on the hold's count
+        assert (dancer.landings[1].action, dancer.landings[1].transfers) == ("close", False)
+    report = check(couple, poses, MOTION)
+    assert report.failures == []
+
+
+def test_a_long_turn_turns_the_foot_the_same_way():
+    fig = figure([("S", {"foot": "LF", "action": "fwd", "turn": 190}, None)])
+    couple = solve_figure(fig, MOTION, strict=False)
+    leader = couple.leader
+    u = np.linspace(-2.0, 0.0, 41)
+    yaw = np.array([leader.foot("LF", float(t)).yaw for t in u])
+    assert (np.diff(yaw) >= -1e-9).all()  # anticlockwise all the way, like the hips
+    assert yaw[-1] - yaw[0] == pytest.approx(math.radians(190), abs=math.radians(1))
+
+
+def test_overlapping_weight_shifts_do_not_jump():
+    # Tuned so that each shift starts before the last has ended: the body carries on smoothly.
+    slow = MOTION.model_copy(
+        update={"weight": MOTION.weight.model_copy(update={"before": 0.6, "after": 0.6})}
+    )
+    couple = solve_figure(figure(WALK + WALK), slow, strict=False)
+    poses = sample(couple, slow)
+    d = poses.leader
+    step = np.linalg.norm(np.diff(d.pelvis[:, :2], axis=0), axis=1)
+    assert step.max() < 0.02  # under 1.2 m/s at the check tempo; a jump was 4.5 cm
+
+
+def test_hold_cannot_turn_and_brush_has_no_place():
+    with pytest.raises(ValueError, match="a hold cannot turn"):
+        figure([("S", {"action": "hold", "turn": 90}, None)])
+    with pytest.raises(ValueError, match="a brush has no place"):
+        figure([("S", {"foot": "LF", "action": "brush", "place": {"x": 0.1, "y": 0.0}}, None)])

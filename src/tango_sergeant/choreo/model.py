@@ -55,7 +55,7 @@ class RoleStep(Strict):
     pivot: Pivot | None = None  # pivot on the standing foot before the step
     cross: Literal["front", "behind"] | None = None
     partner_side: PartnerSide = "inside"
-    lower: float = 0.0  # extra knee bend in metres, held until changed
+    lower: float | None = None  # extra knee bend in metres, held until changed (None: keep)
 
     @model_validator(mode="after")
     def _consistent(self) -> RoleStep:
@@ -65,6 +65,10 @@ class RoleStep(Strict):
             raise ValueError(f"action {self.action!r} cannot transfer weight")
         if self.action == "pivot" and self.pivot is None:
             raise ValueError("action 'pivot' needs pivot: {degrees: ...}")
+        if self.action == "hold" and (self.turn or self.pivot is not None):
+            raise ValueError("a hold cannot turn or pivot")
+        if self.action == "brush" and self.place is not None:
+            raise ValueError("a brush has no place: it goes to the collected position")
         if self.cross is not None and self.action != "cross":
             raise ValueError("'cross' (front/behind) only applies to action 'cross'")
         return self
