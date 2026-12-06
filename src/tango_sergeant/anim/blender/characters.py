@@ -103,6 +103,57 @@ def stand_on_soles(rig: bpy.types.Object, shoe: bpy.types.Object) -> dict:
     return {"heel_height": max(0.0, sole - tip.z), "heel_y": tip.y}
 
 
+def recolour_booties(shoe: bpy.types.Object) -> int:
+    """Black satin booties instead of red ones with a zebra-print cuff that reads as lace socks.
+
+    The pack's texture has four islands: the upper (dark red leather), the cuff (a zebra band
+    along the top), the sole (tan) and the heel (grey). Each keeps its grain and is darkened:
+    a black upper and cuff, a dark brown suede sole, a black heel. The new image is packed into
+    the .blend, so the model export carries it. Returns the number of images changed.
+    """
+    import numpy as np
+
+    changed = 0
+    for slot in shoe.material_slots:
+        if not slot.material or not slot.material.use_nodes:
+            continue
+        for node in slot.material.node_tree.nodes:
+            image = getattr(node, "image", None)
+            if node.type != "TEX_IMAGE" or image is None or "bootiesUV" not in image.name:
+                continue
+            w, h = image.size
+            px = np.empty(w * h * 4, dtype=np.float32)
+            image.pixels.foreach_get(px)
+            px = px.reshape(h, w, 4)  # row 0 is the bottom of the image
+            r, g, b = px[..., 0], px[..., 1], px[..., 2]
+            rows = np.arange(h)[:, None] / h
+            cols = np.arange(w)[None, :] / w
+            cuff = (rows > 0.90) & (rows < 0.985) & (cols > 0.35) & (cols < 0.985)
+            upper = (r > 0.15) & (r > 1.6 * g) & ~cuff
+            sole = (r > 0.35) & (g > 0.22) & (b < 0.75 * r) & ~upper & ~cuff
+            heel = (np.abs(r - g) < 0.04) & (r > 0.12) & (r < 0.45) & ~cuff & ~sole
+            lum = (r + g + b) / 3
+            for mask, colour in (
+                (upper, (0.075, 0.068, 0.070)),
+                (cuff, (0.06, 0.055, 0.058)),
+                (sole, (0.24, 0.165, 0.115)),
+                (heel, (0.08, 0.075, 0.075)),
+            ):
+                if not mask.any():
+                    continue
+                grain = lum[mask] / max(float(np.median(lum[mask])), 1e-3)
+                grain = np.clip(grain, 0.6, 1.4) if mask is not cuff else np.clip(grain, 0.85, 1.15)
+                for c in range(3):
+                    px[..., c][mask] = colour[c] * grain
+            new = image.copy()
+            new.name = "booties_black"
+            new.pixels.foreach_set(px.ravel())
+            new.pack()
+            node.image = new
+            changed += 1
+    return changed
+
+
 def metrics(rig: bpy.types.Object, heel: dict) -> tuple[dict, dict]:
     """Body measurements in the solver's terms (choreo/motion.yaml, rig section), and extras."""
     role = rig["tango_role"]
@@ -183,6 +234,8 @@ def main() -> None:
         rig = build(role)
         shoe = child_mesh(rig, DANCERS[role]["clothes"][-1].split("/")[0])
         heel = stand_on_soles(rig, shoe)
+        if "booties" in shoe.name and not recolour_booties(shoe):
+            raise RuntimeError(f"{role}: the booties' texture was not found to recolour")
         measured[role], extras[role] = metrics(rig, heel)
         rigs.append(rig)
     doc = {**measured, "measured": extras}

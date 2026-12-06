@@ -134,7 +134,7 @@ label.check input { width: 1.4rem; height: 1.4rem; }
 .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 55vh; max-width: calc(55vh * 4 / 3); margin: 0 0 .8em;
   border-radius: 8px; overflow: hidden; background: #2b2724; }
 #drill-3d { aspect-ratio: auto; height: 38vh; }
-.stage canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .couple-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap;
   justify-content: space-between; gap: 4px; padding: 6px; background: linear-gradient(transparent, #0008); }
 .couple-group { display: flex; gap: 2px; }

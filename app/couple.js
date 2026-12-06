@@ -279,10 +279,88 @@ export class CoupleView {
 
     this.camPos = null;
     this.camLook = null;
+    this.orbit = { yaw: 0, pitch: 0, zoom: 1 }; // the viewer's own turn of the camera
+    this.addOrbit();
     this.printMaterials = new Map();
     this.resize = new ResizeObserver(() => this.fit());
     this.resize.observe(container);
     this.fit();
+  }
+
+  /**
+   * Drag to turn the camera round the couple, wheel or pinch to zoom, double tap to reset. A
+   * drag is not a tap: the click that ends it is swallowed before the page's pause handler.
+   */
+  addOrbit() {
+    const el = this.renderer.domElement;
+    const pointers = new Map();
+    let pinch = 0;
+    this.dragged = false;
+    const redraw = () => this.last && this.update(...this.last);
+    el.addEventListener("pointerdown", (e) => {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+      el.setPointerCapture(e.pointerId);
+      if (pointers.size === 1) this.dragged = false;
+      pinch = 0;
+    });
+    el.addEventListener("pointermove", (e) => {
+      const p = pointers.get(e.pointerId);
+      if (!p) return;
+      const dx = e.clientX - p.x;
+      const dy = e.clientY - p.y;
+      p.x = e.clientX;
+      p.y = e.clientY;
+      if (Math.hypot(p.x - p.x0, p.y - p.y0) > 6) this.dragged = true;
+      if (!this.dragged) return;
+      if (pointers.size === 1) {
+        const k = (2 * Math.PI) / Math.max(el.clientHeight, 200);
+        this.orbit.yaw -= dx * k;
+        this.orbit.pitch -= dy * k * 0.6;
+      } else if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch) this.zoomBy(pinch / d);
+        pinch = d;
+      }
+      redraw();
+    });
+    const end = (e) => {
+      pointers.delete(e.pointerId);
+      pinch = 0;
+    };
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        this.zoomBy(Math.exp(e.deltaY * 0.001));
+        redraw();
+      },
+      { passive: false },
+    );
+    el.addEventListener("dblclick", () => {
+      this.resetOrbit();
+      redraw();
+    });
+    this.container.addEventListener(
+      "click",
+      (e) => {
+        if (this.dragged && e.target === el) {
+          e.stopPropagation();
+          this.dragged = false;
+        }
+      },
+      true,
+    );
+  }
+
+  zoomBy(factor) {
+    this.orbit.zoom = Math.min(Math.max(this.orbit.zoom * factor, 0.35), 3);
+  }
+
+  resetOrbit() {
+    this.orbit = { yaw: 0, pitch: 0, zoom: 1 };
   }
 
   addControls() {
@@ -370,6 +448,7 @@ export class CoupleView {
   setView(name) {
     this.viewName = name;
     this.camPos = null; // jump, do not glide, to a new view
+    this.resetOrbit();
     this.applyOpacity();
     if (this.last) this.update(...this.last);
   }
@@ -453,7 +532,6 @@ export class CoupleView {
     let look;
     const right = new THREE.Vector3(Math.sin(yaw), -Math.cos(yaw), 0);
     if (this.viewName === "behind") {
-      // Over my right shoulder, high enough to see the partner's feet past me.
       // Over my right shoulder and well up, so the partner shows past me, feet included.
       pos = new THREE.Vector3(mx, my, 2.35).addScaledVector(ahead, -2.3).addScaledVector(right, 0.8);
       look = new THREE.Vector3(mx, my, 0.6).addScaledVector(ahead, 0.5);
@@ -484,11 +562,18 @@ export class CoupleView {
       this.camPos.lerp(pos, 0.12); // glide, so a pivot does not whip the camera round
       this.camLook.lerp(look, 0.2);
     }
-    this.camera.position.copy(this.camPos);
+    // The viewer's turn on top of the view's camera: round the vertical through the look
+    // point, up and down (never under the floor), and nearer or further.
+    const offset = this.camPos.clone().sub(this.camLook);
+    const s = new THREE.Spherical().setFromVector3(offset);
+    s.theta += this.orbit.yaw;
+    s.phi = Math.min(Math.max(s.phi + this.orbit.pitch, 0.02), Math.PI / 2 - 0.04);
+    s.radius *= this.orbit.zoom;
+    this.camera.position.copy(this.camLook).add(offset.setFromSpherical(s));
     if (this.viewName === "floor") {
       // Straight down, with the line of dance up the screen when "me" faces it.
       const up = ahead.clone().transformDirection(toScene);
-      this.camera.up.copy(up);
+      this.camera.up.copy(up.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.orbit.yaw));
     } else {
       this.camera.up.set(0, 1, 0);
     }
