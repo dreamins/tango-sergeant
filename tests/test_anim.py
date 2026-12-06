@@ -14,7 +14,7 @@ from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
 from tango_sergeant.anim.solve import SolveError, couple_scale, solve_drill, solve_figure
 from tango_sergeant.choreo import load_library
-from tango_sergeant.choreo.model import Figure
+from tango_sergeant.choreo.model import Figure, Sequence
 
 LIB = load_library()
 MOTION = load_motion()
@@ -68,11 +68,29 @@ def test_rest_returns_to_neutral():
     rest = [s for s in seq2.steps if s.kind == "rest"][0]
     assert rest.step.leader is not None and rest.step.leader.action == "change"
     assert rest.land == seq2.content_counts
-    # seq1b ends with a walk, the free foot behind: it closes without weight on the first count
-    # after the walk, in the padding (SOLVER section 6).
+    # Walks that end on the foot the drill starts on, the free foot behind: it closes without
+    # weight on the first count after the last walk, in the padding (SOLVER section 6).
+    walks = Sequence.model_validate(
+        {
+            "name": "Walks",
+            "start": {"leader": "RF", "follower": "LF"},
+            "items": [{"figure": "walk_in"}],
+        }
+    )
+    drill = solve_drill(walks, LIB, MOTION)
+    last = [s for s in drill.steps if s.kind == "content" and s.step.leader][-1]
+    close = [s for s in drill.steps if s.step.leader and s.step.leader.weight == "none"][-1]
+    assert (close.kind, close.step.leader.action) == ("padding", "close")
+    assert close.land == last.land + 2
+    # seq1b ends on the other foot: its free foot is drawn in during the padding, not left out
+    # until the rest's change.
     seq1b = solve_drill(LIB.sequences["seq1b"], LIB, MOTION)
-    close = [s for s in seq1b.steps if s.step.leader and s.step.leader.weight == "none"][-1]
-    assert (close.kind, close.land, close.step.leader.action) == ("padding", 22.0, "close")
+    poses = sample(seq1b, MOTION)
+    rest = [s for s in seq1b.steps if s.kind == "rest"][0]
+    assert rest.step.leader is not None and rest.step.leader.action == "change"
+    k = poses.index(float(seq1b.content_counts) - 2)
+    feet = poses.leader.ball
+    assert np.linalg.norm(feet["LF"][k, :2] - feet["RF"][k, :2]) < 0.2
     # seq1 already ends in neutral.
     seq1 = solve_drill(LIB.sequences["seq1"], LIB, MOTION)
     rest = [s for s in seq1.steps if s.kind == "rest"][0]
@@ -127,10 +145,13 @@ def test_golden_pivot_turns_half_round_on_a_fixed_ball():
 
 
 def test_golden_baldosa_returns_to_its_start():
+    """The box ends where it began: both feet back on their marks (the close takes no
+    weight, so the pelvis stands over the other foot until the rest)."""
     couple, poses = solved(LIB.figures["baldosa"])
     end = poses.index(float(couple.content_counts))
     for d in (poses.leader, poses.follower):
-        assert np.linalg.norm(d.pelvis[end, :2] - d.pelvis[0, :2]) < 0.05
+        for foot in ("LF", "RF"):
+            assert np.linalg.norm(d.ball[foot][end, :2] - d.ball[foot][0, :2]) < 0.02
 
 
 def test_mismatched_footwork_is_a_validation_error():
