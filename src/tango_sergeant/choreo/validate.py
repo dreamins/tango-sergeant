@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from .load import Library
 from .model import (
     ROLES,
+    TIP_WORDS,
     Figure,
     FigureRef,
     Foot,
@@ -65,7 +66,31 @@ def apply_step(step: Step, weights: dict[Role, Foot], where: str) -> list[Proble
     return problems
 
 
-def check_figure(fig: Figure) -> list[Problem]:
+def check_torso(fig: Figure) -> list[Problem]:
+    """Torso cues and tips (SPEC section 5): both roles or neither on a step; tips short."""
+    problems = []
+    where = f"figure {fig.id}"
+    for i, step in enumerate(fig.steps, start=1):
+        if bool(step.lead) != bool(step.feel):
+            has = "lead" if step.lead else "feel"
+            problems.append(
+                Problem(
+                    "warning",
+                    f"{where} step {i}",
+                    f"torso cue {has!r} without the other role's "
+                    f"({'feel' if has == 'lead' else 'lead'})",
+                )
+            )
+    for role in ("leader", "follower"):
+        tip = fig.calls.tip.get(role)
+        if len(tip.split()) > TIP_WORDS:
+            problems.append(
+                Problem("warning", where, f"{role} tip over {TIP_WORDS} words: {tip!r}")
+            )
+    return problems
+
+
+def check_figure(fig: Figure, follow: bool = True) -> list[Problem]:
     where = f"figure {fig.id}"
     weights: dict[Role, Foot] = {"leader": fig.start.leader, "follower": fig.start.follower}
     problems: list[Problem] = []
@@ -108,7 +133,8 @@ def check_figure(fig: Figure) -> list[Problem]:
         problems.append(Problem("warning", where, "no L1 call script"))
     if not fig.calls.l2:
         problems.append(Problem("warning", where, "no L2 name call"))
-    missing = fig.explain.missing()
+    problems += check_torso(fig)
+    missing = fig.explain.missing(follow)
     if missing:
         problems.append(Problem("warning", where, f"explain text missing: {', '.join(missing)}"))
     if not fig.clips:
@@ -208,8 +234,10 @@ def check_rules(seq: Sequence, lib: Library) -> list[Problem]:
 
 def validate(lib: Library) -> list[Problem]:
     problems: list[Problem] = []
+    # how_to_follow is new: expected everywhere once any figure has it.
+    follow = any(fig.explain.how_to_follow.strip() for fig in lib.figures.values())
     for fig in lib.figures.values():
-        problems += check_figure(fig)
+        problems += check_figure(fig, follow)
     for rule in lib.rules:
         unknown = [f for f in [rule.figure, *rule.allowed] if f not in lib.figures]
         if unknown:

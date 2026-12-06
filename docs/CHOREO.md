@@ -24,6 +24,8 @@ figures:
         leader:   {foot: LF, action: fwd}
         follower: {foot: RF, action: back}
         cue: {short: "FORWARD", long: "Forward on the left"}   # short: 1-2 words
+        lead: {short: "Chest forward", long: "Your chest goes toward her first"}   # leader
+        feel: {short: "He comes, back", long: "His chest comes: reach back"}         # follower
         note: "QQS (TA basic)"     # the owner's wording this step came from
         verified: false
     explain:                       # teaching text for L0; all fields expected
@@ -31,14 +33,21 @@ figures:
       leader_does: ...
       follower_does: ...
       how_to_lead: ...
+      how_to_follow: ...           # expected on every figure once any figure has it
       common_mistakes: ...
       how_to_remember_direction: ...
     calls:
       l1: ["Forward...", "side...", "close: quick, quick, slow"]   # exactly one per step
       l2: "RESOLUTION"
+      tip: {leader: "Stop upright. That closes her.", follower: "Close when he stops."}
     clips:
       - {video_id: XXXXXXXXXXX, start: 12.0, end: 31.5, role_focus: leader}
 ```
+
+`lead` and `feel` are the torso cues (SPEC sections 5 and 7): what the leader's chest does that
+causes the step, and what the follower feels and answers. `short` is spoken in the torso layer
+(at most 3 words, an error otherwise), `long` is shown. Give both roles or neither (a warning).
+`calls.tip` is one sentence per role, said between repetitions (at most 8 words, a warning).
 
 Per-role step fields:
 

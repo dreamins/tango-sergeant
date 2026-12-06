@@ -26,6 +26,7 @@ th, td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-al
 th { background: #f2f2f2; font-weight: 600; }
 td.tick { width: 1.6em; }
 .note { color: #555; font-style: italic; }
+.torso { color: #333; font-size: 9pt; }
 .meaning { margin: -.6em 0 1em; }
 dl { margin: .4em 0 0; } dt { font-weight: 600; } dd { margin: 0 0 .3em 1em; }
 .fix { height: 1.6em; border-bottom: 1px solid #bbb; margin-top: .4em; }
@@ -54,12 +55,22 @@ def describe(rs: RoleStep | None) -> str:
     return " ".join(p for p in parts if p)
 
 
+def _torso(step: Step) -> str:
+    """The torso cues under a step, for the teacher to confirm with the footwork."""
+    lines = [
+        f'<div class="torso">{who}: <b>{escape(c.short)}</b> {escape(c.long)}</div>'
+        for who, c in (("lead", step.lead), ("feel", step.feel))
+        if c
+    ]
+    return "".join(lines)
+
+
 def _row(i: int, step: Step, call: str) -> str:
     note = f'<div class="note">notes: {escape(step.note)}</div>' if step.note else ""
     return (
         f"<tr><td>{i}</td><td>{step.count}</td>"
         f"<td>{escape(describe(step.leader))}</td><td>{escape(describe(step.follower))}</td>"
-        f"<td><b>{escape(step.cue.short)}</b> {escape(step.cue.long)}{note}</td>"
+        f"<td><b>{escape(step.cue.short)}</b> {escape(step.cue.long)}{_torso(step)}{note}</td>"
         f"<td>{escape(call)}</td><td class='tick'>☐</td></tr>"
     )
 

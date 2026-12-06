@@ -22,6 +22,7 @@ EXPLAIN_ORDER = (
     "leader_does",
     "follower_does",
     "how_to_lead",
+    "how_to_follow",
     "common_mistakes",
     "how_to_remember_direction",
 )
@@ -38,7 +39,11 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
             "verified": fig.verified,
             "counts": fig.counts,
             "explain": fig.explain.model_dump(),
-            "calls": {"l1": fig.calls.l1, "l2": fig.calls.l2 or fig.name.upper()},
+            "calls": {
+                "l1": fig.calls.l1,
+                "l2": fig.calls.l2 or fig.name.upper(),
+                "tip": fig.calls.tip.model_dump(),
+            },
             "clips": [c.model_dump() for c in fig.clips],
             "steps": [
                 {
@@ -46,6 +51,8 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
                     "counts": s.counts,
                     "cue": s.cue.short,
                     "text": s.cue.long or s.cue.short,
+                    "lead": s.lead.model_dump(),
+                    "feel": s.feel.model_dump(),
                     "leader": describe(s.leader),
                     "follower": describe(s.follower),
                     "verified": s.verified,

@@ -166,3 +166,44 @@ def test_l1_lines_off_the_call_grammar_are_warned():
     assert any("'Left... forward'" in p.message and "'Left, walk!'" in p.message for p in grammar)
     real = choreo.load_library(Path(__file__).parents[1] / "choreo")
     assert not [p for p in choreo.validate(real) if "call grammar" in p.message]
+
+
+def warnings_of(lib) -> list[str]:
+    return [f"{p.where}: {p.message}" for p in choreo.validate(lib) if p.level == "warning"]
+
+
+def test_torso_cues_and_tips(lib_dir: Path):
+    """SPEC 5: a torso cue's spoken form is at most 3 words (error); a step with one role's cue
+    and not the other's, and a tip over 8 words, are warned; how_to_follow is expected on every
+    figure once one figure has it."""
+
+    def add(d):
+        steps = d["figures"]["walk_pair"]["steps"]
+        steps[0]["lead"] = {"short": "Chest forward", "long": "Your chest goes first"}
+        steps[0]["feel"] = {"short": "He comes, back"}
+        steps[1]["lead"] = {"short": "Chest forward"}
+        calls = d["figures"]["walk_pair"].setdefault("calls", {})
+        calls["tip"] = {"leader": "Chest first, then the foot.", "follower": "x " * 9}
+        d["figures"]["walk_pair"].setdefault("explain", {})["how_to_follow"] = "Wait for him."
+
+    edit(lib_dir / "figures.yaml", add)
+    lib = choreo.load_library(lib_dir)
+    step = lib.figures["walk_pair"].steps[0]
+    assert step.torso("leader").short == "Chest forward"
+    assert step.torso("follower").short == "He comes, back"
+    msgs = warnings_of(lib)
+    assert any("walk_pair step 2" in m and "'lead' without" in m for m in msgs)
+    assert not any("walk_pair step 1" in m and "torso" in m for m in msgs)
+    assert any("follower tip over 8 words" in m for m in msgs)
+    assert any("figure closing" in m and "how_to_follow" in m for m in msgs)
+
+    edit(
+        lib_dir / "figures.yaml",
+        lambda d: d["figures"]["walk_pair"]["steps"][0]["lead"].update(short="a b c d"),
+    )
+    with pytest.raises(LoadError, match="at most 3 words"):
+        choreo.load_library(lib_dir)
+
+
+def test_how_to_follow_is_not_expected_before_any_figure_has_it(lib_dir: Path):
+    assert not any("how_to_follow" in m for m in warnings_of(choreo.load_library(lib_dir)))

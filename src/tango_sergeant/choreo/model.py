@@ -91,11 +91,35 @@ class Cue(Strict):
         return self
 
 
+TORSO_WORDS = 3  # a torso cue's spoken form
+TIP_WORDS = 8  # a tip between repetitions
+
+
+class TorsoCue(Strict):
+    """What the upper body does on a step (SPEC sections 5 and 7, torso cues): the leader's
+    `lead` (what his chest does that causes the step) or the follower's `feel` (what she feels,
+    then her answer)."""
+
+    short: str = ""  # spoken in the torso layer: at most 3 words
+    long: str = ""  # one sentence for the screen and the Learn card
+
+    @model_validator(mode="after")
+    def _short_is_short(self) -> TorsoCue:
+        if len(self.short.split()) > TORSO_WORDS:
+            raise ValueError(f"torso cue short must be at most {TORSO_WORDS} words: {self.short!r}")
+        return self
+
+    def __bool__(self) -> bool:
+        return bool(self.short or self.long)
+
+
 class Step(Strict):
     count: Literal["Q", "S"]
     leader: RoleStep | None = None  # None = stays still (hold)
     follower: RoleStep | None = None
     cue: Cue
+    lead: TorsoCue = TorsoCue()  # the leader's chest
+    feel: TorsoCue = TorsoCue()  # what the follower feels and answers
     verified: bool = False
     note: str = ""  # the owner's original wording, when this step came from notes
 
@@ -105,6 +129,9 @@ class Step(Strict):
 
     def role(self, role: Role) -> RoleStep | None:
         return self.leader if role == "leader" else self.follower
+
+    def torso(self, role: Role) -> TorsoCue:
+        return self.lead if role == "leader" else self.feel
 
 
 class Weights(Strict):
@@ -125,11 +152,28 @@ class Explain(Strict):
     leader_does: str = ""
     follower_does: str = ""
     how_to_lead: str = ""
+    how_to_follow: str = ""  # what she feels and how she answers (SPEC section 7)
     common_mistakes: str = ""
     how_to_remember_direction: str = ""
 
-    def missing(self) -> list[str]:
-        return [name for name, value in self.model_dump().items() if not value.strip()]
+    def missing(self, follow: bool = True) -> list[str]:
+        """Empty fields. ``follow=False`` leaves out how_to_follow, which the library expects
+        only once some figure has one (see validate)."""
+        return [
+            name
+            for name, value in self.model_dump().items()
+            if not value.strip() and (follow or name != "how_to_follow")
+        ]
+
+
+class Tip(Strict):
+    """One short sentence per role, said between repetitions (SPEC section 10, rule 14)."""
+
+    leader: str = ""
+    follower: str = ""
+
+    def get(self, role: Role) -> str:
+        return self.leader if role == "leader" else self.follower
 
 
 class Calls(Strict):
@@ -137,6 +181,7 @@ class Calls(Strict):
 
     l1: list[str] = Field(default_factory=list)  # one call per step, foot + action (+ count)
     l2: str = ""  # name only
+    tip: Tip = Tip()  # the torso, between repetitions
 
 
 class Clip(Strict):
