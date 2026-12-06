@@ -467,7 +467,7 @@ How the two figure families use it:
   the turn (the chest leads, the feet catch up). On her forward and back steps her hips are 90°
   to him: her chest is at its limit and the embrace is open. On her side steps it closes.
 
-### Forward ochos **[C2; one rule to implement, marked]**
+### Forward ochos **[C2]**
 
 The first figure that needs items 4 to 6 above. `forward_ochos` in `figures.yaml`: the leader
 stands on his right foot for five slows; she takes four forward steps across him (right, left,
@@ -587,8 +587,10 @@ glTF time uses 1 second per count at 30 fps; the app converts.
    inside), the gap between the two chest fronts (upper-spine distance minus both chest depths)
    stays between −0.02 and +0.01 m: touching, neither apart nor through each other. Elsewhere the
    gap is a metric.
-   **[changed, to implement] Before a turn in place.** From a landing that is aimed for after a
-   small turn in place (section 5, "Forward ochos") until that turn ends, the lower limit is
+   **[changed] Before a turn in place.** From the start of the weight shift onto a landing that
+   is aimed for after a small turn in place (section 5, "Forward ochos") until that turn ends
+   (her pelvis is already on its way to that point before the foot lands: −0.024 m at count
+   5.97, with the landing at 6; until the turn starts, `a` is the whole turn), the lower limit is
    `−0.02 − support_back · (1 − cos a)`, with `a` the angle she still has to turn: −0.04 m
    at 60°, back to −0.02 m when she faces him. Her ball is already on its final spot and her
    foot is still turned, so her pelvis is that much nearer to him than it will be; no place can

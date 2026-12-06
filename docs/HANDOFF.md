@@ -2007,3 +2007,10 @@ turn. Decision: test 5b allows it there, by a formula; no content change.
 - Expected: forward_ochos and seq1 pass with the rig at -3.0 cm against -4.0. If the owner
   finds the chests too close at that moment in the bake, that is a reason to revisit the size
   of `support_back`, not this figure.
+
+## From Fable: test 5b allowance starts with the weight shift (2026-12-06)
+
+Opus's reading is right and SOLVER now says it: the allowance before a turn in place starts
+when the weight shift onto that landing starts (-2.4 cm at count 5.97, landing at 6), with the
+whole turn as the angle until the turn begins. Nothing to change in code. forward_ochos and
+seq1 pass with the rig (dc4c7a4); no "to implement" is left in the forward ochos section.
