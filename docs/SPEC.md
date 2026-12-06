@@ -140,6 +140,19 @@ For the feet view and the 3D couple each step also needs geometry. Add, per role
   partner_side: inside | outside-right | outside-left
 ```
 
+**[new, torso]** A step also says what the upper bodies do, because that is what leads and
+follows it (section 7, "Torso cues"). Two optional blocks on the step, beside `cue`:
+
+```yaml
+  lead: {short: "Chest on her", long: "Your feet go outside; your chest keeps facing her"}   # leader
+  feel: {short: "Face him, back", long: "He is beside you: keep your chest to him, step straight back"}   # follower
+```
+
+`short` is spoken (at most 3 words), `long` is one sentence for the screen and the Learn card.
+Either may be empty. They carry `verified: false` with the step. A figure's `calls` gets
+`tip: {leader: "...", follower: "..."}` (one short sentence per role, said between repetitions),
+and `explain` gets `how_to_follow`. None of this changes footwork, counts or geometry.
+
 Sensible defaults per action (stride length, side-step width, cross offset) come from a small table so
 most steps need no explicit numbers. A validator checks that every figure is physically consistent:
 the foot that moves is free, weight alternates unless `weight: none`, the two roles end the figure in a
@@ -267,6 +280,64 @@ word every time for the same thing.
   personas listed. The build fails only when no persona fits. Every silent step is listed in
   `warnings` for both roles.
 
+**[new, torso] Torso cues.** Foot names are not enough. A leader who hears only "Left, forward.
+Right, side" learns a pattern of steps and never learns to lead it. A follower who hears her own
+feet named learns to step on her own, ahead of the lead, which is the one thing a follower must
+not do. In tango the follower responds to the leader's torso, not to step names; every step is
+caused by what his chest does. So every step carries, next to its footwork, a torso cue per role:
+
+- **`lead` (leader):** what his chest does that causes the step. One closed vocabulary, as for
+  the foot words: "Chest forward" (an in-line forward step), "Chest back", "Chest left" /
+  "Chest right" (a side step, the embrace moving as one block), "Chest on her" (any step outside
+  partner: the feet change lane, the chest keeps facing her), "Axis left" / "Axis right" (a
+  change of weight in place), "Upright, stop" (a close with weight), "Stay right" / "Stay left"
+  (a touch: the axis stays where it is), "Half way" (a rock: the chest stops before it passes
+  over the foot), "In front, stop" (the cruzada's close: the chest comes back square in front of
+  her and stops). C2 adds "Chest turns left/right" for led pivots.
+- **`feel` (follower):** what she feels and how she answers, in that order, so the call teaches
+  the cause with the step: "He comes, back", "He goes, forward", "With him, side", "Face him,
+  back" (outside partner: her upper body stays toward him, her feet go straight back), "He
+  shifts, shift", "He stops, close", "He stays, touch", "Half way, back" (a rock), "Let it
+  cross". A feel cue never names a figure and never orders a result she is supposed to be led
+  into: not "cross now", not "do the cruzada". The cross is the test case: her left foot crosses
+  in front because his chest has come back in front of her and stopped, and the foot cannot go
+  straight back any more.
+- **Pair or replace? Neither, in one run.** Measured with the five voices: "Left, out. Chest on
+  her." takes 1.3 to 2.2 s and "Right, close. Chest in front, stop." 2.1 to 2.6 s. The room
+  before a slow step is 1.49 s in half time and 0.56 s at normal speed (section 10, rule 1, at
+  0.51 s per count). A paired call does not fit even in half time; a torso cue alone (2 to 3
+  words, 0.7 to 1.2 s) fits in half time and never at normal speed. A foot word is the only
+  thing that fits at normal speed. So the two are **layers**, and a half-time run speaks one of
+  them:
+  - *steps layer:* the foot grammar above, for both roles, as built. It comes first: nobody can
+    attend to the chest while still searching for the foot.
+  - *torso layer:* each step's `lead.short` (leader) or `feel.short` (follower) in place of the
+    foot call. Where a step has none, or it fits in no voice, the step keeps its foot call
+    (forms in order: torso cue, "Foot, word", word). Quick steps therefore keep their foot word.
+    The tick and the panning (section 10, rules 8 and 9) still say when and which foot.
+  A torso call is a step call in every other respect: same timing rules, same priorities, named
+  form included ("Cruzada: chest on her"), one wording per step position for the whole drill.
+- **Where the layers sit on the ladder.** L1 at half time, steps layer → L1 at half time, torso
+  layer → L1 at normal speed (foot words; nothing else fits) → L2 → L3. A dancer does not reach
+  normal speed without one Clean run danced from the chest (speed stages, below).
+- **At normal speed and at L2** the torso is carried by the figure's **tip**, said between
+  repetitions (section 10, rule 14): "Cruzada: wait for her weight." At L3 nothing.
+- **The follower and names.** In a drill both dancers know the sequence, so "NEXT: CRUZADA" tells
+  her nothing she can misuse that the outline has not already told her; the announcements stay
+  the same for both roles. What changes for her is everything said *inside* the figure in the
+  torso layer, the tips, and the explanations: they describe waiting for a cause.
+- **Explanations.** `explain.how_to_follow` is the follower's counterpart of `how_to_lead`:
+  what she feels on each step and how she answers. The follower's card shows and speaks it where
+  the leader's has `how_to_lead` (order: `meaning`, `what`, own `*_does`, `how_to_lead` or
+  `how_to_follow`, `common_mistakes`, `how_to_remember_direction`); WHAT? stays short and
+  leaves both out. Until the field exists the follower's side is written into `follower_does`.
+- **The basic rule is taught once, first.** The walk's explanation carries it for both roles
+  ("she responds to your chest, not to step names"); every other figure applies it.
+- **Screen.** At L0 and L1 the drill screen shows the played role's torso `long` text under the
+  giant foot word, in both layers. The Learn card's step list shows both lines per step.
+- All torso texts are content, `verified: false`, and go to the teacher with the footwork sheet,
+  which prints `lead` and `feel` under each step.
+
 **[changed] Speed stages.** Speed belongs to the sequence, not to the figure, and it changes
 separately from the amount of voice, so the dancer never loses the calls and doubles the speed in the
 same run. The ladder for a figure is: L1 at half time → L1 at normal speed → L2 → L3.
@@ -274,6 +345,12 @@ same run. The ladder for a figure is: L1 at half time → L1 at normal speed →
 - A sequence plays at half time while its stage is `slow`, at normal speed when it is `normal`.
 - Start: `slow` if any figure in it is L0 or L1 when it is first played, otherwise `normal`.
 - `slow` → `normal` after 2 Clean runs in a row at half time.
+- **[new, torso]** Within `slow`, the first of those two runs speaks the steps layer and the
+  second the torso layer: after one Clean run at half time the next half-time run is a torso
+  run; a Lost run or a WHAT? press in a torso run goes back to the steps layer; Sloppy keeps
+  the layer. The outline says which it is ("Half time. By the chest."). A sequence with no torso
+  cue for the played role has no torso run and needs its 2 Clean runs as before. Settings:
+  half-time calls `auto` (this rule), `steps` or `chest`; a forced layer changes no stage.
 - `normal` → `slow` after 2 Lost runs in a row at normal speed, after a WHAT? press, or when a
   figure in it drops to L0.
 - Settings can force half or normal; a forced speed changes no stage.
@@ -480,6 +557,30 @@ verified flag.
 - Role toggle: leader / follower / both. The non-selected partner becomes semi-transparent.
 - Speed: half time in Learn mode; step-by-step scrubbing by tap.
 - Unverified figures show the badge on the 3D view too.
+- **[new, torso] Showing the lead.** The viewer must be able to see that the chest causes the
+  step. Feet alone show a pattern; the lead is in the upper bodies. Four things, in order of
+  value:
+  1. **The lead moment in step-by-step.** Tapping through a figure stops twice per step: first
+     at the lead moment (`lead_at` in `steps.json`, SOLVER 4.8: his upper body has begun to go,
+     her foot has not reached), with the played role's torso text as the caption ("Chest back in
+     front of her, and stop") and the partner's below it, smaller; then at the landing, with the
+     footwork caption as now. This is the picture of "she responds to the chest".
+  2. **Lead arrow.** On the floor under the leader's chest, in his colour: an arrow in the
+     direction his body is about to travel, its length in proportion to the distance (a full
+     stride 0.30 m, never under 0.10 m). It appears at the start of the step's lead window and is
+     gone at the landing, so it is always ahead of the feet. A step that leads by stopping (a
+     close, a touch, a hold, the cruzada's close) shows a short bar across his path instead of
+     an arrow. A led chest turn (C2, `chest`) shows a curved arrow.
+  3. **Chest bars.** A short bar on the floor under each dancer's chest, across the chest's
+     facing, in the dancer's colour. Outside partner the viewer sees his feet in the outside lane
+     and both bars still facing each other: "chest stays on her". In the cruzada the viewer sees
+     his bar come back square in front of hers and stop before her foot crosses.
+  4. **The bodies themselves** go a little before the feet (SOLVER 4.8, "intention"). It is
+     small on a phone; items 1 to 3 are what make it readable.
+  Items 2 and 3 are always on in the Floor view, and in the other views when "Show the lead" is
+  on: on by default in Learn mode and for figures at L0 and L1, off above; a setting. They are
+  drawn from the baked data (chest position and yaw per sample, lead window per step), never
+  animated by hand, so they cannot disagree with the motion.
 
 ### Quality gate
 
@@ -625,6 +726,16 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
       for the whole drill, like the wording of a call: a form is used only if it fits in every
       repetition. (A few milliseconds of tempo drift had "NEXT: CADENCIA" silent in the first
       repetition and spoken, over a walk's call, in the next two.)
+  13. **[new, torso] Torso layer.** `timeline.json` carries, per step and role, a second list of
+      call variants for the torso layer (section 7): the torso cue, then the foot forms. The app
+      plays one list for the whole run. Rules 1 to 4, 6, 9 and 12 apply unchanged; a torso cue
+      is never hurried and never said on the count: where it does not fit ahead, the foot form
+      is used. The build lists in `warnings` every torso cue that fits in no voice in half time.
+  14. **[new, torso] Tips.** In the rest phrase, the place of the between-rep line is taken
+      every other rest by a figure's tip for the played role, rendered as one sentence with the
+      name ("Cruzada: wait for her weight."), kind `line`. Figures are taken in turn, lowest
+      level first, L1 and L2 only, skipping figures without a tip; a tip that does not fit the
+      slot is skipped for the next. Tips are the only torso coaching at normal speed.
 - **[changed] Rest.** One rest phrase between repetitions by default (in half time that is already
   16 counts of music); `tango build --rest N` gives more room to walk back and settle.
 - **[changed] Pocket.** A run's audio is scheduled far enough ahead on the audio clock that it

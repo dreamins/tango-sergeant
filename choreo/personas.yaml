@@ -67,6 +67,9 @@ personas:
         - "Again. Like you mean it."
         - "Hips under you."
         - "Quiet feet."
+        - "Chest leads. Arms do nothing."
+        - "Wait for the weight. Then go."
+        - "Chest speaks. Feet answer."
       free:
         - "No counts. Just walk."
         - "Free. Walk to the music."
@@ -109,6 +112,8 @@ personas:
         - "Feet were fine. Everything else, no."
         - "Again, and this time listen."
         - "We do it until it is boring. Then it is right."
+        - "You led with the arms. The chest leads. Again."
+        - "You left before the weight arrived. Wait. Then go."
       praise:
         - "Good. Do not smile, it was not that good."
         - "Acceptable."
@@ -181,6 +186,9 @@ personas:
         - "Collect. Pause. Go."
         - "Do not drop your chest."
         - "Grace, please."
+        - "The chest leads. Not the arms."
+        - "Wait for the weight."
+        - "Chest first. The feet answer."
       free:
         - "Free. Keep your posture."
         - "No counts. Walk beautifully."
@@ -223,6 +231,8 @@ personas:
         - "Again, and think of the line."
         - "Balance first, then movement."
         - "Correct steps, ugly shape. Again."
+        - "The arms did the leading. The chest leads. Arms are frame."
+        - "You moved before the weight arrived. Finish, then continue."
       praise:
         - "Better. Now with music, not against it."
         - "Clean."
@@ -295,6 +305,9 @@ personas:
         - "Otra vez."
         - "Less steps, more tango."
         - "Bien. Again."
+        - "The chest talks. The feet listen."
+        - "Wait for the weight, tranquilo."
+        - "No arms. Only the chest."
       free:
         - "Free. Walk to the music, not to the count."
         - "Now just dance. Tranquilo."
@@ -337,6 +350,8 @@ personas:
         - "Sloppy, but with feeling. Now clean."
         - "Paciencia. Again, slower."
         - "Do not dance for the mirror. Dance for your partner."
+        - "You pushed with the arms, amigo. The chest invites."
+        - "You did not wait for the weight. Tango is waiting."
       praise:
         - "Eso. That is tango."
         - "Muy bien."
@@ -410,6 +425,9 @@ personas:
         - "Trust the music."
         - "Lovely. Again."
         - "Steady."
+        - "The chest leads, the feet answer."
+        - "Wait for the weight to arrive."
+        - "Soft arms. Let the chest lead."
       free:
         - "Free section. Just walk to the music."
         - "No counts now. Enjoy walking."
@@ -452,6 +470,8 @@ personas:
         - "It's harder than it looks. Again, gently."
         - "Lead with your intention, not your arms."
         - "Let's try it again and feel the floor."
+        - "The arms were doing the work. Let your chest lead instead."
+        - "That was a little early. Wait for the weight, then go."
       praise:
         - "Nice. Let's do that once more, a little slower in your head."
         - "Lovely. That was clean."
@@ -524,6 +544,9 @@ personas:
         - "DO IT RIGHT!"
         - "THAT'S AN ORDER!"
         - "LOCK IT IN!"
+        - "CHEST LEADS! ARMS DO NOTHING!"
+        - "WAIT FOR THE WEIGHT!"
+        - "CHEST TALKS, FEET ANSWER!"
       free:
         - "FREE SECTION! WALK, PRIVATE!"
         - "NO COUNTS! JUST WALK!"
@@ -566,6 +589,8 @@ personas:
         - "AGAIN! AND THIS TIME, WITH THE MUSIC!"
         - "I'VE SEEN BETTER WALKING IN A SUPERMARKET!"
         - "THAT WAS ALMOST A STEP! AGAIN!"
+        - "ARMS ARE NOT A STEERING WHEEL! LEAD WITH THE CHEST!"
+        - "YOU LEFT BEFORE THE WEIGHT LANDED! WAIT FOR IT!"
       praise:
         - "OUTSTANDING!"
         - "NOT BAD, PRIVATE!"

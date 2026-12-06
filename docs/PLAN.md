@@ -58,12 +58,14 @@ Status values: todo, draft (exists, unreviewed), done.
 | P13 | Phase 2: camera recording and side-by-side playback | Opus | P12 | `app/` | recording plays back in sync with the 3D timeline |
 | P15 | Milonga mode (later, not scheduled; the owner's idea): a crowded floor with other couples travelling the line of dance, tables around it with people talking and drinking wine; floor craft and collisions between couples matter. Needs a spec section first | Fable (spec), then Opus | P8, R2 | SPEC section, then `app/` | owner approves the spec |
 | P14 | Name meanings: `explain.meaning` in the schema and loader, rendered with the explain clips, carried in the library; shown and spoken on the Learn and Glossary cards, shown in the quiz (SPEC section 7); printed on the footwork sheet. The texts are content (Fable, with C1 and C2) | Opus | P9, C1 | `src/…/choreo/`, `app/` | every figure's card shows and speaks its meaning; an empty one leaves no gap |
+| P16 | Torso cues (SPEC section 7 "Torso cues", section 9 "Showing the lead", section 10 rules 13 and 14; SOLVER 4.8): `lead` and `feel` on a step, `calls.tip`, `explain.how_to_follow` in the schema, validator and footwork sheet; torso layer and tips in compile and the app; the steps/torso layer in the speed stage; lead window, intention and test 14 in the solver; lead arrow, chest bars and the two-stop step-by-step in the viewer | Opus | P9, P8, C1 | `src/…`, `app/` | a half-time torso run of seq1 plays for both roles with no step silent; the cruzada's close shows the bar before her foot crosses |
+| C4 | Torso content: `lead`, `feel`, `tip` and `how_to_follow` for the 14 C1 figures, from the table in docs/HANDOFF.md, then for C2 as it is written | Fable | P16 (schema) | `choreo/figures.yaml` | validator passes; everything `verified: false`; the owner has heard a torso run |
 
 ## Order
 
 `P0 → P1 → P2 → C1 → P3, P4 → P5 → P6 → P7 → P8 → R1 → C2 → P9, P10 → C3, P11 → R2 → P12 → P13`
 
-P14 is small and can go in at any time after P9. P4 can run alongside P2 and C1. P6 can start as soon as C1 is in. The owner's teacher review of the
+P14 is small and can go in at any time after P9. P16 and C4 follow R1's solver items (the lean first); the schema part of P16 can go in at once, and C4 follows it. P4 can run alongside P2 and C1. P6 can start as soon as C1 is in. The owner's teacher review of the
 footwork sheet can happen at any time after C1 and again after C2; corrections go back through Fable.
 
 ## Rules for every package
@@ -94,3 +96,5 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | P8 | built, awaiting the phone test: `tango anim model` (couple.glb, 72k triangles, WebP, 3.6 MB), `<name>.anim.json` from every bake, three.js player on the figure card (looping, half time in Learn) and the drill screen (beat-grid sync, loop transform per repetition), four cameras, role toggle, floor footprints, unverified badge. Open: tap-to-step, phone fps (HANDOFF) |
 | all others | todo |
 | P14 | built, awaiting acceptance on the phone: `explain.meaning` in the schema, exported and rendered as a voice clip first in the card order; Learn and Glossary cards show it under the name and Listen speaks it first; the quiz shows it under the name; WHAT? leaves it out; the footwork sheet prints it under the figure heading. Texts for all 14 figures in `choreo/figures.yaml` |
+| P16 | todo: designed in SPEC and SOLVER, to-do list and the cue table in docs/HANDOFF.md |
+| C4 | waiting for the P16 schema. Done so far within the present schema: the torso written into every C1 figure's `follower_does`, the cruzada's explanations and screen texts, the basic rule in the walk, general lines in the persona banks |

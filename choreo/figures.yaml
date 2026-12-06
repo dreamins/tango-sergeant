@@ -57,10 +57,13 @@ figures:
         ankle, lands on the count, and the body arrives over it.
       follower_does: >-
         Right foot back, then left foot back, reaching from the hip with the chest staying
-        toward the leader.
+        toward the leader. She goes when his chest comes toward her, not before. She answers
+        his body, not the name of a step.
       how_to_lead: >-
         Send the chest forward first and let the foot follow the body. She feels the chest
-        coming and extends her free leg back before your foot arrives.
+        coming and extends her free leg back before your foot arrives. This is the rule for
+        every figure: she responds to your chest, not to step names. Whatever you want from
+        her, your chest has to say it.
       common_mistakes: >-
         Stepping with the foot before the chest moves, so she gets no warning; bouncing;
         walking with the feet wide apart instead of passing the ankles; looking down.
@@ -104,7 +107,8 @@ figures:
       leader_does: >-
         Right foot forward, then left foot forward, passing the ankles and landing on the count.
       follower_does: >-
-        Left foot back, then right foot back, chest toward the leader.
+        Left foot back, then right foot back, chest toward the leader. She waits for his
+        chest before each step. She does not walk on her own.
       how_to_lead: >-
         Exactly as the normal walk: chest first, foot second. Make sure your weight is fully on
         the left before you start, so she is clearly on her right.
@@ -142,7 +146,7 @@ figures:
       - count: S
         leader: {foot: RF, action: fwd, partner_side: outside-right}
         follower: {foot: LF, action: back, partner_side: outside-right}
-        cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip"}
+        cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip. Chest stays on her"}
         note: "walks: out (S)"
         verified: false
     explain:
@@ -157,7 +161,8 @@ figures:
         her, right hip toward right hip. The chest keeps facing her; only the feet change lane.
       follower_does: >-
         Right foot back, then left foot back, in a straight line as in a normal walk. She does not
-        step aside; her chest stays toward the leader.
+        step aside. He is now beside her right side, so her upper body turns a little toward
+        him to stay with his chest. Her feet keep going straight back.
       how_to_lead: >-
         Keep the embrace and turn your chest a little to the right toward her as your feet move
         left. The chest stays with her, the hips and feet go outside.
@@ -199,7 +204,8 @@ figures:
         Moves his weight from the right foot fully onto the left, feet side by side, knees soft,
         without swaying the shoulders.
       follower_does: >-
-        Mirrors it: her weight goes from her left foot onto her right.
+        Mirrors it: her weight goes from her left foot onto her right. She changes because
+        she feels his axis move, and at the same moment.
       how_to_lead: >-
         Shift your whole body over the new foot inside the embrace, a small clear movement
         from the floor up. She feels your axis move and changes with you.
@@ -238,7 +244,8 @@ figures:
       leader_does: >-
         Moves his weight from the left foot fully onto the right, feet side by side, knees soft.
       follower_does: >-
-        Mirrors it: her weight goes from her right foot onto her left.
+        Mirrors it: her weight goes from her right foot onto her left. She feels his body
+        settle over the other foot and settles with it.
       how_to_lead: >-
         Shift your whole axis over the right foot inside the embrace; she follows the movement
         of your body, not your feet.
@@ -281,6 +288,7 @@ figures:
         comes in beside it without weight.
       follower_does: >-
         Right foot to her right, the same size as the leader's step, then collects her left.
+        She travels as far as his chest carries her, and no further.
       how_to_lead: >-
         Move your chest sideways with the embrace as one block. The size of your body movement
         sets the size of her step.
@@ -321,6 +329,7 @@ figures:
         collects beside it without weight.
       follower_does: >-
         Left foot to her left, the same size as the leader's step, then collects her right.
+        She travels as far as his chest carries her, and no further.
       how_to_lead: >-
         Move your chest sideways with the embrace as one block; do not pull with the arms.
       common_mistakes: >-
@@ -383,7 +392,8 @@ figures:
         right and takes the weight (slow). The right foot is then free.
       follower_does: >-
         Right foot back (quick), left foot to her left side (quick), right foot closes to the left
-        and takes the weight (slow). Her left foot is then free.
+        and takes the weight (slow). Her left foot is then free. She closes because his chest
+        comes upright and stops, not because she knows the pattern.
       how_to_lead: >-
         Lead the forward step with the chest, change the chest's direction to the side for the
         second step, then bring your axis upright over the left foot and stop. The stop is the
@@ -450,7 +460,8 @@ figures:
         to the right and keeps the weight on the right (slow).
       follower_does: >-
         Right foot back (quick), left foot to her side (quick), then draws her right foot in and
-        keeps her weight on the left, so her right foot stays free.
+        keeps her weight on the left, so her right foot stays free. She feels that his weight
+        has not moved over the closing foot, so hers does not move either.
       how_to_lead: >-
         After the side step keep your axis over the right foot and stay there: do not move over
         the closing foot. She feels that you have not changed weight and does not change either.
@@ -494,7 +505,7 @@ figures:
       - count: S
         leader: {foot: RF, action: fwd, partner_side: outside-right}
         follower: {foot: LF, action: back, partner_side: outside-right}
-        cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip"}
+        cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip. Chest stays on her"}
         note: "fwd. TEACHER: outside partner here, or in line?"
         verified: false
     explain:
@@ -508,7 +519,9 @@ figures:
         Right foot back (small), left foot to the left side, right foot forward outside her right
         side.
       follower_does: >-
-        Left foot forward, right foot to her right side, left foot back.
+        Left foot forward, right foot to her right side, left foot back. She steps forward
+        because his chest moves away and she stays with it. On the last step he is beside her
+        right side: she keeps her chest toward him and steps straight back.
       how_to_lead: >-
         Take the chest back to invite her forward, move it sideways for the side step, and make
         that side step a little longer than hers so your right foot has a free lane outside her.
@@ -541,13 +554,13 @@ figures:
       - count: S
         leader: {foot: LF, action: fwd, partner_side: outside-right}
         follower: {foot: RF, action: back, partner_side: outside-right}
-        cue: {short: "OUT", long: "Left foot forward, still outside her"}
+        cue: {short: "OUT", long: "Left foot forward, still outside her. Chest stays on her"}
         note: "fwd (to the cross)"
         verified: false
       - count: S
         leader: {foot: RF, action: close}
         follower: {foot: LF, action: cross, cross: front}
-        cue: {short: "CLOSE", long: "Close right beside left; she crosses left over right"}
+        cue: {short: "CLOSE", long: "Close right beside left: chest back in front of her, and stop. She crosses. Wait for her weight"}
         note: "cross. TEACHER: leader closes while she crosses?"
         verified: false
     explain:
@@ -555,21 +568,31 @@ figures:
         Spanish for crossed, from cruzar, to cross. It is named for the follower's feet, which
         end crossed, left in front of right. Also called the cruce, the cross.
       what: >-
-        The follower's cross: after the leader has walked outside her, he comes back in front of
-        her as he closes his feet, and she crosses her left foot in front of her right.
+        The follower's cross. She does not do it because it has a name. It happens to her
+        because of where the leader's chest goes. He walks outside her, then comes back square
+        in front of her and stops. Her left foot lands crossed in front of her right.
       leader_does: >-
-        Left foot forward, still outside, then the right foot closes beside the left with weight
-        while the chest turns back square to her.
+        Left foot forward, still outside her, with the chest facing her. Then the right foot
+        closes beside the left and takes the weight. As it closes, the chest comes back square
+        in front of her, and you stop travelling.
       follower_does: >-
-        Right foot back, then draws her left foot back and across in front of the right and puts
-        her weight on it. Her right foot is then free.
+        Right foot back, with her upper body turned a little to stay facing his chest. Then his
+        chest comes back in front of her and stops. Her free left foot cannot go straight back
+        any more, so it lands crossed in front of her right, and her weight goes onto it. Her
+        right foot is then free. She does not decide to cross. She follows the chest, and the
+        cross is what is left.
       how_to_lead: >-
-        On the closing step bring your chest back in front of her and stop travelling. Because
-        you were outside, that small return turns her hips and the cross happens. Wait until
-        her weight is on the crossed foot before leading anything else.
+        Lead it with your chest, never with your arms. Walking outside, keep your chest on her.
+        On the close, bring your chest back square in front of her and stop travelling. She was
+        walking backward. Now her left foot cannot go straight back, so it crosses. Then wait:
+        her weight must land on the crossed foot before you lead the next step. Ask a follower
+        to lead you through it once. Feeling it from her side is when it clicks.
       common_mistakes: >-
-        Forcing the cross with the arms; leaving before she has changed weight; walking outside
-        with the chest turned away so there is nothing to bring back.
+        For the leader: pushing her into the cross with the arms. Walking outside with the
+        chest turned away, so there is nothing to bring back. Travelling on through the close
+        instead of stopping. Leading the next step before her weight is on the crossed foot.
+        For the follower: crossing because she knows it is coming, before his chest has come
+        back and stopped. Crossing without putting her weight on the foot.
       how_to_remember_direction: >-
         She always crosses LEFT over RIGHT, and it only works with you on her right side. You
         do not cross: your right foot simply closes.
@@ -642,7 +665,8 @@ figures:
         side, right foot forward. The left foot is free again at the end.
       follower_does: >-
         Right foot back, left foot side, right foot closes; then left foot forward, right foot
-        side, left foot back.
+        side, left foot back. Each step answers a new direction of his chest. She waits for
+        each one, even when she knows the square.
       how_to_lead: >-
         Each side of the square is one clear change of direction of the chest: forward, side,
         stop, back, side, forward. Keep every step small and the embrace square to her.
@@ -711,7 +735,8 @@ figures:
         again and back onto the right. After the first step the feet do not move.
       follower_does: >-
         The mirror: a small step back onto her right, weight forward onto her left, back onto
-        the right, forward onto the left.
+        the right, forward onto the left. She goes back only as far as his chest comes, then
+        returns with it.
       how_to_lead: >-
         Stop your chest half way through the forward step instead of passing over the foot, then
         bring it back. The embrace carries the rebound to her. Keep it small and soft, from the
@@ -771,7 +796,8 @@ figures:
         in beside the right without weight and holds.
       follower_does: >-
         A small step back onto her right, weight forward onto her left, then draws her right foot
-        in without weight and holds.
+        in without weight and holds. She holds because he is still. She goes on when his chest
+        does.
       how_to_lead: >-
         Stop the chest half way into the forward step, bring it back over the right foot and
         stay there, upright and still. The stillness is the lead for the hold.

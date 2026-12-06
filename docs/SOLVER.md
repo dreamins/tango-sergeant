@@ -301,6 +301,36 @@ there is no circularity):
 The ball does not move, so test 2 (no sliding) is untouched. The rule is continuous in time: it
 carries from the standing foot into the release and the travel with no handover.
 
+### 4.8 The lead comes first **[new, to implement]**
+
+The picture has to show what the calls now say (SPEC section 7, "Torso cues"): the upper bodies
+go, then the feet. In the solver both dancers have had the same timing, so nothing leads. Two
+additions; neither moves a foot, a pelvis or a landing, so tests 1 to 13 are untouched.
+
+- **Lead window.** For step i, `lead_from = L[i] − 0.70·w` and `lead_at = L[i] − 0.50·w` (w is
+  the preparation window, as in 4.3). At `lead_at` the moving foot has covered about 40% of its
+  path (4.3) and the pelvis has not started its transfer (4.4 starts it at `L − 0.40·w`). Both go into `steps.json` (section 7).
+- **Lead vector.** `d[i]` = the leader's new support point minus his old one, in the room. The
+  step **travels** when `|d| ≥ 0.03` and the step transfers weight; otherwise it **stops** (a
+  touch, a hold, a replace). A close or a change of weight travels (its `d` is the few
+  centimetres between collected feet) but is marked `settle`: it follows a travelling step and
+  ends the travel. With `chest` on the step (section 5) the lead also has a `turn` in degrees.
+  `steps.json` gets, per step: `lead: {from, at, kind: travel | settle | stop, dx, dy, turn}`.
+- **Intention.** On a travelling step both torsos incline, above the hip joints only, in the
+  room direction of `d`, by `intent(u) = lead.intent · rise · fall`, with
+  `rise = smoothstep(lead_from, lead_at, u)` and `fall = 1 − smoothstep(lead_at, L[i], u)`;
+  `lead.intent` = 2.5° (about 2 cm at chest height), in `motion.yaml`. It is added to the lean of
+  4.5 as a vector: for a forward step his torso inclines further toward her and hers gives by
+  the same amount, at the same time, so the chests stay in contact and test 5b holds. It is the
+  couple's upper bodies that go first, together; what follows them is the feet, hers included.
+  The heads stay level. `settle` and `stop` steps have no intention: the body arriving and
+  staying upright is their lead, and the absence of the incline is what the eye reads as a stop.
+- **Not done on purpose:** delaying the follower's foot or weight behind the leader's. Her
+  release 0.05 of the window later costs about 1 cm of hip drop (section 10, sensitivity), buys
+  50 ms that nobody can see, and both must land on the count anyway. If the renders show her
+  foot visibly leaving before the incline, shorten `lead_from` to `L − 0.80·w` before touching
+  her timing.
+
 ## 5. Solving the couple
 
 Solving each dancer alone lets small errors accumulate until the embrace breaks. So:
@@ -464,7 +494,10 @@ pivot interval (she turns on the ball: test 2 already checks the foot).
 head yaw; both feet (ball position, yaw, pitch, contact); both hand targets and elbow poles.
 
 `<name>.steps.json`: per step: landing time `u`, figure id, kind (content, padding, exit, rest), role
-footwork, `verified` flag, and the follower correction size.
+footwork, `verified` flag, and the follower correction size. **[new, to implement]** Also the
+step's `lead` block (4.8). `poses.json` and the app's `anim.json` carry, per sample and dancer, the
+upper-spine point on the floor plane and the chest yaw (the chest bars and the lead arrow of SPEC
+section 9 are drawn from them), and the intention incline as part of the lean.
 
 glTF time uses 1 second per count at 30 fps; the app converts.
 
@@ -513,6 +546,13 @@ glTF time uses 1 second per count at 30 fps; the app converts.
     drill ends in its starting pose within 1 cm after the loop transform.
 13. **Corrections [changed, new]:** with the couple's stride and the tight-cross rule, the largest
     follower correction in the C1 content is at most 0.02 m.
+
+14. **The lead comes first [new, to implement with 4.8]:** for every travelling content step, at
+    `lead_at` the leader's upper-spine point is displaced from where the lean alone puts it by
+    `sin(lead.intent) · torso` (within 10%) in the direction of `d`; his pelvis has covered less
+    than 5% of its transfer; and the follower's moving ball has covered less than half of its path. With `lead.intent` 0 every pose is identical to the solve without
+    4.8 (the feet and pelvis always are). Every step has a `lead` block whose `kind` matches the
+    rule of 4.8; in the cruzada the close is `settle` and nothing in the figure is `stop`.
 
 ## 9. Known limits and tuning order
 
@@ -599,3 +639,4 @@ Still to do, in this order:
 5. **Lean** (4.5) with `chest_depth` and `torso` in `rig_metrics.json`, and test 5b.
 6. **Contra-body twist** (4.4).
 7. **`chest` on a leader step and the chest frame** (section 5), with the C2 figures.
+8. **The lead comes first** (4.8) and test 14. It builds on the lean (item 5): do it after.

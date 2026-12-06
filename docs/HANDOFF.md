@@ -1057,3 +1057,129 @@ Other numbers: hip drop at most 0.038 / 0.050 leader and 0.071 / 0.061 follower,
 
 Not verified: any render. All of this was judged on the solver's numbers; the look of the wider
 stance (12.5 cm between the balls when collected) needs the owner's eye.
+
+## From Fable: the torso leads, in the texts, the calls and the picture (2026-12-05)
+
+The owner's point: "how would an L1 follower know what to do, and how to lead? Steps are
+insufficient, torso is important." And the owner's own account of the cruzada: she does not
+"know" it; it happens to her because of where his chest goes. Followers respond to the leader's
+torso, not to step names. Design: SPEC section 5 (fields), section 7 "Torso cues" and the speed
+stages, section 9 "Showing the lead", section 10 rules 13 and 14; SOLVER 4.8, section 7, test 14.
+Plan: P16 (Opus) and C4 (Fable).
+
+### Decided
+
+- **Every step has a torso cue per role**: `lead` (what his chest does that causes the step) and
+  `feel` (what she feels, then her answer). Closed vocabularies, like the foot words.
+- **Pair or replace: neither.** Measured: foot + torso in one call is 1.3 to 2.2 s ("Left, out.
+  Chest on her.") and up to 2.6 s; the room before a slow step is 1.49 s in half time and 0.56 s
+  at normal speed. A torso cue alone (0.7 to 1.2 s for 2 or 3 words) fits in half time only. So
+  they are two **layers**, and a half-time run speaks one: steps first, then the torso. The two
+  Clean half-time runs that open normal speed become one of each. At normal speed only the foot
+  word fits; there the torso is carried by a **tip** between repetitions.
+- **The follower** hears her feet in the steps layer (she must know them) and, in the torso
+  layer, cues that describe a cause and an answer ("He comes, back", "Let it cross"), never an
+  order to produce a figure. Announcements stay the same for both roles.
+- **The picture**: a lead window per step from the solver; the upper bodies incline a little
+  before the feet go; the viewer stops at the lead moment in step-by-step and draws a lead arrow
+  and chest bars on the floor.
+- **No new fields were put in the YAML.** The schema needs four: `Step.lead`, `Step.feel`,
+  `Calls.tip`, `Explain.how_to_follow`.
+
+### Done now, inside the present schema (no footwork, count or action changed)
+
+- `choreo/figures.yaml`, cruzada: `what`, `leader_does`, `follower_does`, `how_to_lead` and
+  `common_mistakes` rewritten around the chest, with the follower's side and her mistakes; the
+  two steps' `cue.long` carry "Chest stays on her" and "chest back in front of her, and stop.
+  She crosses. Wait for her weight".
+- The basic rule is in `walk_in` (`how_to_lead` and `follower_does`).
+- Every C1 figure's `follower_does` now ends with what she feels and answers (this moves to
+  `how_to_follow` in C4). `walk_out` and the salida's third step: `cue.long` says "Chest stays
+  on her".
+- `choreo/personas.yaml`: three between-rep lines and two corrections per persona on the chest
+  leading and waiting for the weight. General technique, usable for both roles, no footwork.
+- Call scripts (`calls.l1`, `calls.l2`) are unchanged: the grammar of SPEC section 7 stands.
+- Everything stays `verified: false`. The cruzada text is the owner's understanding, not yet
+  the teacher's.
+
+### For Opus (P16), in this order
+
+1. **Now: re-render.** `uv run tango export` (19 changed explanation paragraphs; the cache
+   is by content). `uv run tango voice render` and rebuild the drills if the new persona lines
+   should be heard. No call clip changed.
+2. **Schema** (`choreo/model.py`, loader, validator, `docs/CHOREO.md`, footwork sheet, export):
+   - `Step.lead` and `Step.feel`: `{short: str = "", long: str = ""}`; `short` at most 3 words
+     (error); warn when a step of a figure has one role's cue and not the other's.
+   - `Calls.tip`: `{leader: str = "", follower: str = ""}`, at most 8 words each (warning).
+   - `Explain.how_to_follow`; the follower's card order per SPEC section 7. `missing()` should
+     expect it only once C4 has filled it, or every figure warns in the meantime.
+   - Sheet: `lead` and `feel` under each step. Export: both in `figures.json` steps, `tip` in
+     `calls`.
+   Tell me when it is in: C4 is entering the table below.
+3. **Compile and app**: the torso layer (rule 13) as a second variant list per step and role,
+   spoken sentence case, panned like any call; the named form with the torso cue; the build
+   warning for a cue that fits in no voice; tips in the rest phrase (rule 14); the layer in the
+   speed stage and the outline ("Half time. By the chest."); the setting; the torso `long` under
+   the giant word at L0 and L1. `tango transcript --layer torso` so I can read a run.
+4. **Solver** (after the lean): 4.8 and test 14; `lead` in `steps.json`; upper-spine point and
+   chest yaw in `anim.json`.
+5. **Viewer**: the two-stop step-by-step, lead arrow, chest bars, "Show the lead" (SPEC 9).
+6. Report back: a half-time torso run of seq1 for both roles as a transcript, with any cue that
+   fell back to its foot form. I expect the quick steps to fall back and nothing else; if
+   "In front, stop" does not fit a voice, tell me the room it had.
+
+### The torso cues for C1 (content for C4; drafts, `verified: false`)
+
+Spoken `short` per step, leader `lead` / follower `feel`. Mirrored figures mirror left and right.
+
+| Figure | Step: lead / feel |
+|---|---|
+| walk_in, walk_in_right | 1, 2: Chest forward / He comes, back |
+| walk_out | 1, 2: Chest on her / Face him, back |
+| weight_change_left (right) | 1: Axis left (right) / He shifts, shift |
+| side_step_left (right) | 1: Chest left (right) / With him, side |
+| resolution | 1: Chest forward / He comes, back · 2: Chest right / With him, side · 3: Upright, stop / He stops, close |
+| resolution_touch | 1, 2 as the resolution · 3: Stay right / He stays, touch |
+| salida | 1: Chest back / He goes, forward · 2: Chest left / With him, side · 3: Chest on her / Face him, back |
+| cruzada | 1: Chest on her / Face him, back · 2: In front, stop / Let it cross |
+| baldosa | 1: Chest forward / He comes, back · 2: Chest right / With him, side · 3: Upright, stop / He stops, close · 4: Chest back / He goes, forward · 5: Chest left / With him, side · 6: Chest forward / He comes, back |
+| cadencia_in_place | 1, 3: Half way / Half way, back · 2, 4: Chest back / He goes, forward |
+| hesitation | 1: Half way / Half way, back · 2: Chest back / He goes, forward · 3: Stay right / He stays, touch |
+
+What each word means (the `long` texts are written from these):
+
+| Leader | His chest | Follower | She feels, she answers |
+|---|---|---|---|
+| Chest forward | goes toward her before the foot moves | He comes, back | his chest comes; her free leg reaches back |
+| Chest back | goes away from her; the foot follows | He goes, forward | his chest leaves; she stays with it |
+| Chest left / right | moves sideways with the embrace as one block | With him, side | she travels as far as it carries her |
+| Chest on her | keeps facing her while his feet go outside | Face him, back | he is beside her; chest to him, feet straight back |
+| Axis left / right | his whole body settles over that foot | He shifts, shift | she changes at the same moment |
+| Upright, stop | comes upright over the closing foot and stops | He stops, close | she closes and takes the weight |
+| Stay right / left | stays over the standing foot | He stays, touch | his weight has not moved; hers does not |
+| Half way | stops before it passes over the front foot | Half way, back | a small step: he only comes half way |
+| In front, stop | comes back square in front of her and stops | Let it cross | the left foot cannot go straight back, so it crosses; weight onto it |
+
+Tips (`calls.tip`), leader / follower:
+
+| Figure | Leader | Follower |
+|---|---|---|
+| walks in | Chest first, then the foot. | Go when his chest comes. |
+| walks out | Feet outside, chest on her. | Feet straight back, chest to him. |
+| weight change | Move your axis, not your feet. | Change when his axis changes. |
+| side step | Carry her with your chest. | Go as far as he carries you. |
+| resolution | Stop upright. That closes her. | Close when he stops. |
+| resolution, touch | Stay over the right foot. | No weight until he changes. |
+| salida | Longer side step, chest on her. | Follow his chest, not the pattern. |
+| cruzada | Wait for her weight. | Cross when you cannot go back. |
+| baldosa | One chest direction per side. | Wait for each new direction. |
+| cadencia | Stop your chest half way. | He comes half way. Small steps. |
+| hesitation | Come back and be still. | He is still. Wait with him. |
+
+### Not verified
+
+No build, preview or render was made for this: no call text changed, and the torso layer does
+not exist yet. The slot and clip lengths above were measured with `tango voice say` (the slowest
+and the default voice) against the registered tracks' tempo, not in a compiled drill. All torso
+wording is my reading of the owner's account and of ordinary tango teaching; the teacher has
+confirmed none of it.
