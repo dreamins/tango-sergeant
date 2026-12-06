@@ -28,6 +28,7 @@ def _dancer(d: DancerPoses) -> dict:
         "feet": {
             f: {
                 "ball": _r(d.ball[f]),
+                "ankle": _r(d.ankle[f]),
                 "yaw": _r(d.foot_yaw[f]),
                 "pitch": _r(d.pitch[f]),
                 "contact": d.contact[f].astype(int).tolist(),

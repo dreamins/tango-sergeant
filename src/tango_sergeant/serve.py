@@ -27,6 +27,7 @@ TYPES = {
     ".json": "application/json",
     ".webmanifest": "application/manifest+json",
     ".glb": "model/gltf-binary",
+    ".mp4": "video/mp4",
     ".svg": "image/svg+xml",
 }
 

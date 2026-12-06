@@ -149,8 +149,21 @@ The privacy check fails if files, commit messages or commit metadata contain hom
 email addresses other than noreply and example addresses, or any term listed in `local/denylist.txt`
 (one per line, case-insensitive; the file itself is never committed).
 
-The 3D motion (in progress): `uv run tango anim check` solves every figure and drill and runs the motion
-tests; `uv run tango anim solve <name>` writes the poses and a floor plan to `out/anim/`.
+### The 3D couple
+
+```sh
+uv run tango anim check                   # solve every figure and drill, run the motion tests
+uv run tango anim solve <name>            # poses, steps and a floor plan in out/anim/
+uv run tango anim setup                   # portable Blender, MPFB2 and the character assets (~1.3 GB)
+uv run tango anim characters --still      # build both dancers and measure them for the solver
+uv run tango anim render                  # a preview video of every figure (out/anim/<name>.mp4)
+uv run tango anim render seq1 --glb       # a drill, also exported as glTF for the app
+uv run tango anim licences                # authors and licences of every asset the dancers use
+```
+
+`setup` downloads from blender.org, extensions.blender.org and makehumancommunity.org into
+`local/tools/`, checks every file against a pinned SHA-256 and installs nothing system-wide. The
+dancers' look (body sliders, hair, clothes, shoes) is in `src/tango_sergeant/anim/blender/dancers.json`.
 
 | Path | Contents | Committed |
 |---|---|---|

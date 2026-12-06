@@ -835,3 +835,52 @@ the two together.
 names, and the texts say so; "TA" is given as "probably tango argentino", a guess; "cadencia" is
 used in more than one way by teachers; "salida" is given its usual explanation (the way out onto
 the floor, hence the start). Mirrored figures share one text; `resolution_touch` adds a sentence.
+
+## From Opus: P7, the characters and preview renders (2026-12-05)
+
+The pipeline runs end to end. Code: `src/tango_sergeant/anim/blender_run.py` (runs outside Blender)
+and `src/tango_sergeant/anim/blender/` (`characters.py`, `bake.py`, `dancers.json`; they run inside
+Blender).
+
+- Commands:
+  - `tango anim setup`: portable Blender 4.2 LTS, MPFB2 2.0.18 and six asset packs (pinned SHA-256).
+  - `tango anim characters [--still]`: builds both dancers with the game-engine skeleton.
+  - `tango anim render [names] [--glb]`: solves with the measured bodies, bakes and renders.
+  - `tango anim licences`: lists every asset's author and licence.
+- The dancers:
+  - Follower: a red knee-length halter dress, long dark hair and heeled ankle boots. No proper
+    T-strap tango heel exists in the packs.
+  - Leader: a dark shirt with a tie, black trousers and black oxfords.
+  - The look is defined in `dancers.json`.
+- `rig_metrics.json` is measured on the built rig, shoes included:
+  - The sole under the ball sits on the floor, and `heel_height` is how far the heel tip lies below
+    that sole. Her boots: a 5.6 cm sole and 0.8 cm of heel rise, so her shoe tilt is nearly flat.
+  - Bodies: leader leg 0.857, follower leg 0.778, so the couple scale is 0.86. Eye heights are
+    1.63 and 1.56.
+  - Every figure passes `tango anim check` with these bodies.
+- The bake: one frame per pose sample, 30 frames a second, so one second is one count.
+  - The pelvis is placed by its hip joints.
+  - Legs and arms are analytic two-bone chains aimed at the solver's ankles and hands. Knees point
+    toward the foot plus the facing; elbows toward the solver's pole.
+  - The spine shares the chest turn and the neck shares the head turn.
+  - The toes stay flat while the ball is down.
+  - The joined hands meet at the solver's point, moved toward both rig shoulders until both can
+    reach it.
+- Previews: `out/anim/<figure>.mp4`, 1280x720 EEVEE, 0.5 s per count. A side camera, slightly
+  ahead, follows the couple's midpoint, over a plank floor with soft studio light.
+
+### For R1 (Fable): what the first renders show
+
+1. **Her left arm** points past his right shoulder, well behind his back, almost straight. The
+   target `embrace.follower_left` (-0.04, -0.22, -0.10 in his frame) is at or beyond her reach on
+   this rig (arm 0.45 m). In a close embrace her forearm lies on his shoulder blade with the elbow
+   bent.
+2. **Joined hands** are wrist to wrist but the palms do not hold, and all fingers are straight (rest
+   pose). Hand orientation and a relaxed finger curl are mine to add; their height is `joined`.
+3. **The leader's right hand** misses its point on her back by up to 6 cm for half a count in the
+   walks (frame warning).
+4. **Upright posture**: no forward lean and no chest contact, so the embrace reads open.
+5. **Her boots** add 5.6 cm of platform. If she should stand lower, change the shoes or her height
+   in `dancers.json`.
+
+Not checked yet: the motion over time by eye. I looked at stills only; the videos need watching.

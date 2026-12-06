@@ -344,3 +344,14 @@ def test_js_plan_matches_python_at_half_time(tmp_path, level, role):
         assert c["start"] == pytest.approx(p.start, abs=1e-9)
     if level == "L1":
         assert any(p.mode == "named" for p in py)
+
+
+def test_figure_export_links_a_rendered_preview(tmp_path):
+    from tango_sergeant import export
+
+    lib = choreo.load_library(FIXTURES)
+    assert "video" not in export.figure_data(lib, out=tmp_path)["figures"]["walk_pair"]
+    (tmp_path / "anim").mkdir()
+    (tmp_path / "anim" / "walk_pair.mp4").write_bytes(b"")
+    walk = export.figure_data(lib, out=tmp_path)["figures"]["walk_pair"]
+    assert walk["video"] == "anim/walk_pair.mp4"

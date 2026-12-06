@@ -59,6 +59,7 @@ function status(text) {
 
 function show(screen) {
   for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== screen;
+  if (screen !== "explain") $("explain-video")?.pause(); // never plays behind another screen
   window.scrollTo(0, 0);
 }
 
@@ -503,6 +504,16 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
     const d = el("details");
     d.append(el("summary", "What my partner does"), el("p", fig.explain[partner]));
     text.append(d);
+  }
+  const video = $("explain-video");
+  if (fig?.video) {
+    video.src = `${OUT}${fig.video}`;
+    video.hidden = false;
+    video.play().catch(() => {}); // muted, so it may start by itself; else the controls do
+  } else {
+    video.pause();
+    video.removeAttribute("src");
+    video.hidden = true;
   }
   $("explain-steps").replaceChildren(
     ...(fig?.steps || []).map((s) => el("li", `${s.count === "Q" ? "quick" : "slow"} · ${s[role()]}`)),

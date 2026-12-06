@@ -1,0 +1,277 @@
+"""Blender tooling for the 3D couple (package P7): install, build the characters, bake, render.
+
+Blender and MPFB2 (MakeHuman for Blender) are downloaded from their official sites into
+``local/tools/`` (gitignored), checked against pinned SHA-256 sums, and Blender runs in portable
+mode so that nothing is installed system-wide. The scripts that run inside Blender are in
+``anim/blender/``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import shutil
+import subprocess
+import urllib.request
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+
+from ..paths import out_dir
+
+BLENDER_VERSION = "4.2.23"
+
+
+@dataclass(frozen=True)
+class Download:
+    url: str
+    sha256: str
+    name: str
+
+
+BLENDER = Download(
+    f"https://download.blender.org/release/Blender4.2/blender-{BLENDER_VERSION}-windows-x64.zip",
+    "82e791475779a7342424a480bdde9a20b43710da9264c60346125aa16cd910cb",
+    f"blender-{BLENDER_VERSION}-windows-x64.zip",
+)
+MPFB = Download(
+    "https://extensions.blender.org/download/"
+    "sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/"
+    "add-on-mpfb-v2.0.18.zip?repository=%2Fapi%2Fv1%2Fextensions%2F&blender_version_min=4.2.0",
+    "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+    "add-on-mpfb-v2.0.18.zip",
+)
+_PACKS = "https://files.makehumancommunity.org/asset_packs/"
+# Only the packs the two dancers use (anim/blender/characters.py); CC0 or CC-BY.
+PACKS = [
+    Download(
+        _PACKS + "makehuman_system_assets/makehuman_system_assets_cc0.zip",
+        "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+        "makehuman_system_assets_cc0.zip",
+    ),
+    Download(
+        _PACKS + "dress01/dress01_cc0.zip",
+        "f49ba54a3c93acd3c3307cc5a96cfc65daf8abfed9212a7e580791d821c9e93a",
+        "dress01_cc0.zip",
+    ),
+    Download(
+        _PACKS + "shoes01/shoes01_cc0.zip",
+        "ded3f70428505eabbf1f6d7b5f61196a7366ef20757103d276ad0ed336c35ada",
+        "shoes01_cc0.zip",
+    ),
+    Download(
+        _PACKS + "shoes02/shoes02_ccby.zip",
+        "1b544d87dd8b3d3a9c8317e4f059be456491be979cbc9984fc53f403046f5061",
+        "shoes02_ccby.zip",
+    ),
+    Download(
+        _PACKS + "shirts02/shirts02_ccby.zip",
+        "d711ca9f73212de855257ac08422e1e0ccb802e5231315c2a360d0fcfea5033e",
+        "shirts02_ccby.zip",
+    ),
+    Download(
+        _PACKS + "pants02/pants02_ccby.zip",
+        "9dbcd65e03ab100977079b6960e91c334bed92e948aeda5423f11997a133904a",
+        "pants02_ccby.zip",
+    ),
+]
+
+
+class BlenderError(RuntimeError):
+    pass
+
+
+def tools_dir() -> Path:
+    return Path(os.environ.get("TANGO_TOOLS", "local/tools")).resolve()
+
+
+def scripts_dir() -> Path:
+    return Path(__file__).parent / "blender"
+
+
+def anim_out() -> Path:
+    return (out_dir() / "anim").resolve()
+
+
+def characters_dir() -> Path:
+    return anim_out() / "characters"
+
+
+def blender_home() -> Path:
+    return tools_dir() / f"blender-{BLENDER_VERSION}-windows-x64"
+
+
+def find_blender() -> Path:
+    """``TANGO_BLENDER``, else the portable Blender that ``tango anim setup`` installed."""
+    env = os.environ.get("TANGO_BLENDER")
+    if env:
+        return Path(env)
+    exe = blender_home() / "blender.exe"
+    if exe.exists():
+        return exe
+    raise BlenderError("Blender is not installed: run `tango anim setup`")
+
+
+def mpfb_user_data(home: Path) -> Path:
+    return home / "portable" / "extensions" / ".user" / "user_default" / "mpfb" / "data"
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def fetch(item: Download, into: Path, log) -> Path:
+    """Download ``item`` unless a file with the right checksum is already there."""
+    into.mkdir(parents=True, exist_ok=True)
+    path = into / item.name
+    if path.exists() and sha256(path) == item.sha256:
+        return path
+    log(f"downloading {item.name}")
+    tmp = path.with_suffix(".part")
+    with urllib.request.urlopen(item.url) as r, tmp.open("wb") as f:  # noqa: S310 (pinned https)
+        shutil.copyfileobj(r, f)
+    got = sha256(tmp)
+    if got != item.sha256:
+        tmp.unlink()
+        raise BlenderError(f"{item.name}: checksum {got} does not match the pinned {item.sha256}")
+    tmp.replace(path)
+    return path
+
+
+def setup(log=print) -> Path:
+    """Install portable Blender, MPFB2 and the asset packs; returns the Blender executable."""
+    tools = tools_dir()
+    home = blender_home()
+    zip_path = fetch(BLENDER, tools, log)
+    if not (home / "blender.exe").exists():
+        log(f"unpacking {zip_path.name}")
+        with zipfile.ZipFile(zip_path) as z:
+            z.extractall(tools)
+    (home / "portable").mkdir(exist_ok=True)  # settings and extensions stay in this folder
+    exe = home / "blender.exe"
+    mpfb_zip = fetch(MPFB, tools, log)
+    if not (home / "portable" / "extensions" / "user_default" / "mpfb").exists():
+        log("installing MPFB2")
+        _run(
+            exe,
+            ["--command", "extension", "install-file", "-r", "user_default", "-e", str(mpfb_zip)],
+        )
+    data = mpfb_user_data(home)
+    data.mkdir(parents=True, exist_ok=True)
+    for pack in PACKS:
+        path = fetch(pack, tools / "packs", log)
+        marker = data / "packs" / (pack.name.rsplit("_", 1)[0] + ".installed")
+        if not marker.exists():
+            log(f"installing {pack.name}")
+            with zipfile.ZipFile(path) as z:
+                z.extractall(data)
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_text(pack.sha256)
+    return exe
+
+
+def _run(exe: Path, args: list[str], timeout: int = 3600) -> str:
+    proc = subprocess.run(
+        [str(exe), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+    )
+    if proc.returncode != 0 or "Traceback (most recent call last)" in proc.stdout + proc.stderr:
+        tail = "\n".join((proc.stdout + proc.stderr).splitlines()[-25:])
+        raise BlenderError(f"Blender failed:\n{tail}")
+    return proc.stdout
+
+
+def build_characters(still: bool = False) -> Path:
+    """Build both dancers; returns the folder with characters.blend and rig_metrics.json."""
+    target = characters_dir()
+    args = ["-b", "--python", str(scripts_dir() / "characters.py"), "--", str(target)]
+    _run(find_blender(), args + (["--still"] if still else []))
+    return target
+
+
+def rig_metrics() -> Path | None:
+    path = characters_dir() / "rig_metrics.json"
+    return path if path.exists() else None
+
+
+def bake(poses: Path, stem: Path, mp4: bool = True, glb: bool = False) -> list[Path]:
+    """Bake ``poses`` onto the characters; returns the files written."""
+    blend = characters_dir() / "characters.blend"
+    if not blend.exists():
+        raise BlenderError("no characters yet: run `tango anim characters`")
+    flags = (["--mp4"] if mp4 else []) + (["--glb"] if glb else [])
+    script = str(scripts_dir() / "bake.py")
+    args = ["-b", str(blend), "--python", script, "--", str(poses.resolve()), str(stem.resolve())]
+    _run(find_blender(), [*args, *flags])
+    return [stem.with_suffix(s) for s, on in ((".mp4", mp4), (".glb", glb)) if on]
+
+
+# -- asset licences -------------------------------------------------------------------------
+
+ASSET_DIRS = {
+    "skin": "skins",
+    "hair": "hair",
+    "eyebrows": "eyebrows",
+    "eyelashes": "eyelashes",
+    "clothes": "clothes",
+}
+
+
+def dancers() -> dict:
+    import json
+
+    return json.loads((scripts_dir() / "dancers.json").read_text(encoding="utf-8"))
+
+
+def _licence(path: Path) -> tuple[str, str]:
+    """(author, licence) from an MPFB asset file's header comments."""
+    author, licence = "", ""
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines()[:40]:
+        text = line.lstrip("# ").strip()
+        low = text.lower()
+        if low.startswith("author "):
+            author = text[7:].strip()
+        elif low.startswith("license "):
+            licence = text[8:].strip()
+        elif "released as cc0" in low:
+            licence = "CC0"
+        elif low.startswith("copyright (c)") and not author:
+            author = text[13:].strip()
+    licence = {"cc_by": "CC BY", "cc-by": "CC BY"}.get(licence.lower(), licence)
+    return author, licence
+
+
+def licences() -> str:
+    """Markdown list of every asset the two dancers use, with author and licence."""
+    data = mpfb_user_data(blender_home())
+    rows = [
+        "# Licences of the 3D couple's assets",
+        "",
+        "Built with MPFB2 (MakeHuman for Blender). The MakeHuman base mesh, its targets, the",
+        "game-engine skeleton, the eyes and the system skins and hair are CC0. Clothes and shoes:",
+        "",
+        "| Role | Asset | Author | Licence |",
+        "|---|---|---|---|",
+    ]
+    for role, spec in dancers().items():
+        items = [(k, spec[k]) for k in ("skin", "hair", "eyebrows", "eyelashes")]
+        items += [("clothes", c) for c in spec["clothes"]]
+        for kind, rel in items:
+            path = data / ASSET_DIRS[kind] / rel
+            author, licence = _licence(path) if path.exists() else ("?", "not installed")
+            rows.append(f"| {role} | {rel.split('/')[0]} | {author} | {licence} |")
+    rows += [
+        "",
+        "CC BY assets: https://creativecommons.org/licenses/by/4.0/ ; CC0:",
+        "https://creativecommons.org/publicdomain/zero/1.0/ . Sources:",
+        "https://static.makehumancommunity.org/assets/assetpacks.html",
+    ]
+    return "\n".join(rows) + "\n"

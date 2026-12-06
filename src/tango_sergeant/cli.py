@@ -786,6 +786,93 @@ def anim_solve(
         raise typer.Exit(1)
 
 
+@anim_app.command("setup")
+def anim_setup() -> None:
+    """Install portable Blender, MPFB2 and the character asset packs into local/tools/.
+
+    Downloads from blender.org, extensions.blender.org and makehumancommunity.org (about 1.3 GB),
+    each checked against a pinned SHA-256. Nothing is installed system-wide. Safe to re-run.
+    """
+    from .anim.blender_run import BlenderError, setup
+
+    try:
+        exe = setup(log=typer.echo)
+    except BlenderError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"ready: {exe}")
+
+
+@anim_app.command("characters")
+def anim_characters(
+    still: Annotated[bool, typer.Option(help="Also render a still of both dancers.")] = False,
+) -> None:
+    """Build the two dancers (out/anim/characters/) and measure their bodies for the solver."""
+    from .anim.blender_run import BlenderError, build_characters
+
+    try:
+        target = build_characters(still=still)
+    except BlenderError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"wrote {target.as_posix()}/characters.blend and rig_metrics.json")
+    if still:
+        typer.echo(f"still: {target.as_posix()}/characters.png")
+
+
+@anim_app.command("licences")
+def anim_licences(
+    out: Annotated[Path, typer.Option(help="Where to write the list.")] = Path(
+        "out/anim/LICENSES.md"
+    ),
+) -> None:
+    """List every asset the dancers use with its author and licence (CC BY needs attribution)."""
+    from .anim.blender_run import licences
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(licences(), encoding="utf-8")
+    typer.echo(f"wrote {out.as_posix()}")
+
+
+@anim_app.command("render")
+def anim_render(
+    names: Annotated[
+        list[str] | None, typer.Argument(help="Sequences or figures; default: every figure.")
+    ] = None,
+    mp4: Annotated[bool, typer.Option(help="Render a preview video (0.5 s per count).")] = True,
+    glb: Annotated[bool, typer.Option(help="Export the baked couple as glTF for the app.")] = False,
+) -> None:
+    """Solve with the characters' measurements, bake onto them and render out/anim/<name>.mp4."""
+    from .anim.blender_run import BlenderError, anim_out, bake, rig_metrics
+    from .anim.checks import check
+    from .anim.output import poses_json, steps_json
+
+    metrics = rig_metrics()
+    if metrics is None:
+        raise _fail("no characters yet: run `tango anim characters`")
+    lib = _library()
+    motion = _motion(metrics)
+    out = anim_out()
+    out.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for name in names or list(lib.figures):
+        couple, poses = _solve_one(lib, name, motion)
+        report = check(couple, poses, motion)
+        _print_report(report)
+        if not report.ok:
+            failed += 1
+            continue
+        poses_path = out / f"{name}.poses.json"
+        poses_path.write_text(poses_json(poses), encoding="utf-8")
+        (out / f"{name}.steps.json").write_text(steps_json(couple), encoding="utf-8")
+        try:
+            files = bake(poses_path, out / name, mp4=mp4, glb=glb)
+        except BlenderError as exc:
+            raise _fail(f"{name}: {exc}") from exc
+        typer.echo(f"wrote {', '.join(f.as_posix() for f in files)}")
+    if failed:
+        typer.secho(f"{failed} not rendered: the motion checks failed", fg=typer.colors.RED)
+        raise typer.Exit(1)
+
+
 def _print_report(report) -> None:
     m = report.metrics
     typer.echo(

@@ -26,7 +26,8 @@ EXPLAIN_ORDER = (
 )
 
 
-def figure_data(lib: Library) -> dict:
+def figure_data(lib: Library, out: Path | None = None) -> dict:
+    anim = (out or out_dir()) / "anim"
     figures = {}
     for fid, fig in lib.figures.items():
         figures[fid] = {
@@ -53,6 +54,10 @@ def figure_data(lib: Library) -> dict:
             ],
             "explain_clips": {},
         }
+        # The rendered preview of the 3D couple (tango anim render), until P8 plays the
+        # couple live.
+        if (anim / f"{fid}.mp4").exists():
+            figures[fid]["video"] = f"anim/{fid}.mp4"
     sequences = {
         sid: {
             "id": sid,
