@@ -114,8 +114,21 @@ does not move until its own next step.
 ### 4.2 Standing foot
 
 Fixed position of the ball, always. Yaw is fixed except during a pivot, when it rotates by the pivot
-angle with a smoothstep over the pivot interval `[L[i−1] + 0.20, L[i−1] + 0.60·w]`, heel raised 1 cm.
+angle with a smoothstep over the pivot interval, heel raised 1 cm.
 The free foot stays collected and is carried around the standing ball during the pivot.
+
+**[changed] Pivot interval** = `[L[i−1] + 0.30·w, L[i−1] + 0.70·w]`, both ends fractions of the
+window (was `L[i−1] + 0.20` counts to `0.60·w`, which began turning the foot while the body was
+still arriving on it). The body arrives at `0.40·w` and leaves at `0.60·w` (4.4), so the pivot
+starts with 96% of the weight in and ends with 4% gone; a quick still has 0.4 counts to turn.
+
+**[changed] A pivot is danced on the ball.** The support point of a pivoting foot moves from 4 cm
+behind the ball onto the ball itself, with a smoothstep from the start of the window to the start of
+the pivot interval, and stays on the ball until that foot next lands. The pelvis then does not swing
+round the ball as the foot turns, and the embrace target does not depend on which way the foot
+faces: a follower landing that pivots in the next window is placed with its ball under the required
+pelvis position (section 5), not 4 cm ahead of it. (With the offset kept, a 180° pivot moved her
+8 cm off the target unseen.) A tight-cross support point (section 5) is not changed by this.
 **[changed]** The heel of a planted foot rises when the hips leave it behind (4.7); the ball stays.
 
 ### 4.3 Moving foot
@@ -137,7 +150,18 @@ slow and after a quick:
   a foot left planted until the body has fully arrived is what stretched the legs.
 - `cross` skips the collect waypoint and curves directly around the standing foot.
 - `close` and `change` end at the collected position.
-- `brush` goes to the collected position, touches, and returns or continues with no weight.
+- **[changed]** `brush` is, for now, exactly this: the free foot travels to the collected position
+  with the ball on the floor (no lift), heel carried as in a normal travel, arrives on the count,
+  takes no weight and stays there; the next step starts from collected. From collected it does
+  nothing. `place` on a brush is an error. A brush that goes out and comes back (the side brush of
+  C2) will be defined with that figure, not guessed here.
+- **[changed] Hold with the free foot out.** A dancer does not wait in an open stride. When a
+  dancer's step is a `hold` (a hold step, a `hold:` item, or no step for that role) and the free foot
+  is not collected, the foot closes without weight in that hold's window, landing on the hold's
+  count. This is the same weightless close as at the end of the content (section 6) and is not a
+  called step. A pose held with the leg out would need a field of its own; none exists yet.
+- **[changed]** `turn` and `pivot` on a `hold` are validation errors. A pivot has its own action,
+  and turning the hips over two planted feet is not defined: say so here when a figure needs it.
 - Height: the ball lifts at most 2 cm in each segment and touches down at the collected position
   (tango keeps the feet near the floor); 0 for brush.
 - **[changed] Pitch of a carried foot:** the heel rises to `peel` (20°) by the time the foot reaches
@@ -155,8 +179,8 @@ slow and after a quick:
 
 ### 4.4 Hips (pelvis)
 
-- Support point of a foot = its ball moved 4 cm back along the foot, using the foot's current yaw
-  (it turns with the foot in a pivot). **[changed]** Exception: a tight cross, section 5.
+- Support point of a foot = its ball moved 4 cm back along the foot, using the foot's current yaw.
+  **[changed]** Exceptions: a pivoting foot (4.2: the ball itself) and a tight cross (section 5).
 - **[changed]** Horizontal position = blend from the old support point to the new one with weight
   `ω(u) = smoothstep(L[i] − 0.40·w, L[i] + 0.40·c[i], u)`: the transfer starts 40% of the preparation
   window before the landing and ends 40% of the step's own duration after it. A slow after a slow
@@ -164,9 +188,11 @@ slow and after a quick:
   counts between steps. (Was `L − 0.35·w` to `L + 0.20`: the body was 87% across before the new foot
   touched the floor, which no leg can follow, and crossed in 0.55 counts.)
 - `weight: none` steps leave ω at 0.
-- Height = `min(stand, h_reach) − lower`, where `stand` = ankle height at rest + 0.96 · leg and
-  `h_reach` is the greatest height at which both hip-to-ankle distances stay within 0.995 · leg, with
-  the ankles where 4.6 and 4.7 put them. Smooth it with a 0.15-count low-pass that never rises above
+- **[changed]** Height = `min(stand − lower, h_reach)` (was written `min(stand, h_reach) − lower`,
+  which subtracted `lower` twice once the heel rise of 4.7 aimed at `stand − lower`). `stand` = ankle
+  height at rest + 0.96 · leg; `lower` is held until a step changes it; `h_reach` is the greatest
+  height at which both hip-to-ankle distances stay within 0.995 · leg, with the ankles where 4.6 and
+  4.7 put them. Smooth it with a 0.15-count low-pass that never rises above
   its input.
 - Yaw = θh(u): the step's `turn` is applied with a smoothstep across the whole window; pivots as in 4.2.
 

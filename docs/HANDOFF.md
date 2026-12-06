@@ -735,3 +735,24 @@ Built per SOLVER.md, including every decision of 2026-12-05 (sections "From Fabl
   includes the heel rise of 4.7 and is relative to the shoe's rest angle.
 - Body measurements are the defaults in `motion.yaml` until P7 writes `rig_metrics.json` (`--rig` on
   both commands reads it).
+
+## From Fable: decisions on the review's five points (2026-12-05)
+
+Changed: `docs/SOLVER.md` 4.2, 4.3, 4.4 (marked **[changed]**), `choreo/motion.yaml` (`pivot.start`
+0.30, `pivot.end` 0.70), this note. Reasoned, not simulated; C1 has no pivot, hold-in-stride or brush.
+
+1. **`lower`: confirmed.** Height = `min(stand - lower, h_reach)`.
+2. **Pivot after arrival, on the ball.** Pivot interval `[L[i-1] + 0.30*w, L[i-1] + 0.70*w]`;
+   `pivot.start` is now a fraction of the window like `pivot.end`. The support point of a pivoting
+   foot moves onto the ball (smoothstep from the window start to the pivot start) and stays there
+   until the foot next lands; a follower landing that pivots in the next window is placed with its
+   ball under the required pelvis position. Test for C2: through a 180 degree follower pivot her
+   pelvis stays within 1 cm of the standing ball and the correction is as for a step with no pivot.
+3. **Hold mid-stride: the free foot closes without weight** in the hold's window, landing on the
+   hold's count (hold step, `hold:` item, or no step for that role). Not a called step. Expected:
+   the fwd/back, hold, step case is back under 0.09 m.
+4. **`brush`: the current interpretation stands**, now written down: to the collected position, ball
+   on the floor, no weight, stays; `place` on a brush is an error. The out-and-back brush waits for C2.
+5. **`turn` or `pivot` on a hold: validation error.**
+
+`pivot.start` 0.30 is read as counts until the code changes; no C1 figure pivots.

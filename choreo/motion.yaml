@@ -35,8 +35,8 @@ pitch:
   carry_from_collected: 0.30 # decided: a foot that starts collected raises its heel over this part of the travel
 
 pivot:                       # SOLVER 4.2
-  start: 0.20                # counts after the window opens
-  end: 0.60                  # fraction of the window
+  start: 0.30                # decided: fraction of the window
+  end: 0.70                  # decided: fraction of the window
   heel_raise: 0.01
 
 weight:                      # SOLVER 4.4
