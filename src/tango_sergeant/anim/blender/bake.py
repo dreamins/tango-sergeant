@@ -267,6 +267,23 @@ class Probe:
             return math.inf
         return dist if (q - loc).dot(normal) >= 0 else -dist
 
+    def inside(self, posed: dict[str, Matrix], point: Vector) -> bool:
+        """Whether ``point`` is inside the surface by the parity of ray crossings, in three
+        directions, the majority deciding. The surface has holes where the arms are left out,
+        so the sign of ``signed`` alone is not to be trusted far from it."""
+        q = self._frame(posed, point).inverted() @ point
+        votes = 0
+        for direction in (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))):
+            crossings, origin = 0, q.copy()
+            for _ in range(64):
+                loc, *_ = self.tree.ray_cast(origin, direction, 4.0)
+                if loc is None:
+                    break
+                crossings += 1
+                origin = loc + direction * 1e-4
+            votes += crossings % 2
+        return votes >= 2
+
     def hit(
         self, posed: dict[str, Matrix], origin: Vector, direction: Vector, near: Vector
     ) -> tuple[Vector, Vector] | None:
@@ -963,7 +980,10 @@ def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
             for obj, idx in heads[role]:
                 co = coords[obj.name] if obj.name in coords else _coords(obj, depsgraph)
                 for q in co[idx]:
-                    depth = -other.probe.signed(theirs, Vector(q))
+                    point = Vector(q)
+                    depth = -other.probe.signed(theirs, point)
+                    if depth > 0 and not other.probe.inside(theirs, point):
+                        continue  # near a hole of the surface (the arms are left out)
                     if depth > head_into[role][0]:
                         head_into[role] = (depth, count)
             eye, look = d.gaze(posed[role])
