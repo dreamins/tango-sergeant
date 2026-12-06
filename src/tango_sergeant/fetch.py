@@ -92,3 +92,40 @@ def download(video_id: str, directory: Path) -> dict:
     }
     (directory / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     return meta
+
+
+VIDEO = "video.mp4"
+
+
+def download_video(video_id: str, directory: Path, height: int = 480) -> dict:
+    """Download a reference video (a dance lesson to study, never a track) as ``video.mp4``,
+    at most ``height`` pixels high, and write ``meta.json``."""
+    if not is_video_id(video_id):
+        raise ValueError(f"not a valid video id: {video_id!r}")
+    directory.mkdir(parents=True, exist_ok=True)
+    result = _yt_dlp(
+        "--no-playlist",
+        "--no-progress",
+        "--print-json",
+        "-f",
+        f"best[height<={height}][ext=mp4]/bestvideo[height<={height}][ext=mp4]",
+        "-o",
+        str(directory / VIDEO),
+        "--force-overwrites",
+        f"https://www.youtube.com/watch?v={video_id}",
+    )
+    target = directory / VIDEO
+    if not target.exists() or target.stat().st_size == 0:
+        raise RuntimeError(f"no video downloaded for {video_id}")
+    info = json.loads(result.stdout.strip().splitlines()[-1])
+    meta = {
+        "id": info["id"],
+        "title": info.get("title", ""),
+        "channel": info.get("channel"),
+        "duration": info.get("duration"),
+        "height": info.get("height"),
+        "fps": info.get("fps"),
+        "bytes": target.stat().st_size,
+    }
+    (directory / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    return meta

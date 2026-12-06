@@ -221,6 +221,57 @@ def fetch_cmd(video_id: str) -> None:
     typer.echo(f"{meta['id']}  {meta['title']}  ({meta['duration']} s)")
 
 
+ref_app = typer.Typer(
+    no_args_is_help=True,
+    help="Study a dance lesson video: download it, then read it as timestamped contact sheets.",
+)
+app.add_typer(ref_app, name="ref")
+
+
+@ref_app.command("fetch")
+def ref_fetch(
+    video_id: str,
+    height: Annotated[int, typer.Option(help="Highest resolution, pixels.")] = 480,
+) -> None:
+    """Download a lesson video into out/ref/<id>/ (count it with `tango fetch` and `tango
+    beats` on the same id)."""
+    from .reference import ref_dir
+
+    try:
+        meta = fetch.download_video(video_id, ref_dir(video_id), height)
+    except (ValueError, RuntimeError) as exc:
+        raise _fail(str(exc)) from exc
+    except subprocess.CalledProcessError as exc:
+        raise _fail(f"download failed: {exc.stderr.strip()[-500:]}") from exc
+    typer.echo(
+        f"{meta['id']}  {meta['title']}  [{meta['channel']}]  {meta['duration']} s, "
+        f"{meta['height']}p {meta['fps']} fps, {meta['bytes'] / 1e6:.1f} MB"
+    )
+
+
+@ref_app.command("sheet")
+def ref_sheet(
+    video_id: str,
+    start: Annotated[float, typer.Option(help="Seconds into the video.")] = 0.0,
+    duration: Annotated[float, typer.Option(help="Seconds.")] = 6.0,
+    fps: Annotated[float, typer.Option(help="Frames a second.")] = 2.0,
+    feet: Annotated[bool, typer.Option(help="The lower half of the frame, unscaled.")] = False,
+    columns: Annotated[int, typer.Option(help="Frames across a sheet.")] = 4,
+    rows: Annotated[int, typer.Option(help="Frames down a sheet.")] = 3,
+) -> None:
+    """Write timestamped contact sheets to out/ref/<id>/sheets/."""
+    from .reference import contact_sheet
+
+    try:
+        sheets = contact_sheet(video_id, start, duration, fps, feet, columns, rows)
+    except (ValueError, RuntimeError) as exc:
+        raise _fail(str(exc)) from exc
+    except subprocess.CalledProcessError as exc:
+        raise _fail(f"ffmpeg failed: {exc.stderr.strip()[-500:]}") from exc
+    for sheet in sheets:
+        typer.echo(sheet)
+
+
 @app.command()
 def beats(
     track_id: str,
