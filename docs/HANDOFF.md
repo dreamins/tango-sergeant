@@ -2014,3 +2014,69 @@ Opus's reading is right and SOLVER now says it: the allowance before a turn in p
 when the weight shift onto that landing starts (-2.4 cm at count 5.97, landing at 6), with the
 whole turn as the angle until the turn begins. Nothing to change in code. forward_ochos and
 seq1 pass with the rig (dc4c7a4); no "to implement" is left in the forward ochos section.
+
+## From Fable: the owner's answers to questions 1 to 14; cadencia left turn; his feet in the ochos (2026-12-06)
+
+**The owner's answers, as relayed (2026-12-06).**
+- Q2, his feet in forward ochos: "both: I stand and pretty much change weight, and my foot that
+  doesn't have the weight lifts a bit with the tips touching. As well as bringing foot in."
+- Q1, Q3: no answer; the assumptions stay.
+- Q5, his feet in the molinete: "I hook them, turn, then:" if he hooked the right foot he
+  steps about 30 degrees out to give her space, then collects; if he hooked the left he just
+  continues and collects, that foot does not step out.
+- Q4, Q6, her steps and the count in the molinete: "no idea", "can't recall the counts".
+- Q7, cadencia turns: "can be a quarter, can be 90, can be 180, as much as you want; you keep
+  changing weight until you're there."
+- Q11, the right turn: "I guess it's the cadencia right turn, not the molinete, although the
+  movement is similar." Q8 to Q10: nothing beyond "left foot forward, hook the right, rotate
+  in place".
+- Q12, zigzag: "I step out: L step left, then right, not straight forward."
+- Q13, Q14: "don't remember".
+
+Web, relayed by the coordinator, not a teacher's check: S10 fredosaurus.com/tango/turns/ (rock
+turn: about 90 degrees counterclockwise from a rock on his left, up to 180); a Wikipedia page
+on tango figures (the molinete as her grapevine round him); S12
+tangostudent.blogspot.com/2012/05/universal-tango-technique-for-both.html (forward, side,
+back, side).
+
+**Done now (`choreo/figures.yaml`, all `verified: false`).**
+1. `forward_ochos`, his feet: hold on the right (her first step, to his right), `change` onto
+   the left with her second, `change` onto the right with her third, then he stays. Not a
+   change on her first step: his weight is already on that side, and a change there would
+   take him away from her (measured: her first step shrinks to 1 cm). His chest is now 15
+   degrees, her places are new, L1 is "ocho / Left, ocho / Right, ocho / ocho / face".
+   Measured: corrections 0.1 cm, shoe gap 1.5 cm, facing 31, loop 0; seq1 passes.
+2. `cadencia_left_turn` (new): rock and five changes, 15 degrees each, QQS QQS, a quarter turn;
+   twice for a half. L1 "Left, rock / Right, turn / Left, turn / ...", L2 "CADENCIA LEFT".
+   It passes every check with the code as it is. In-line feet or bigger turns per change put
+   the shoes into each other (22.5 degrees per change: 3.1 cm overlap), hence 18 cm rocks and
+   his right foot 6 cm out. Not in a drill yet: seq4 and seq5 need the other figures.
+
+**For Opus.**
+- `test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis` fails on "his pelvis does
+  not move": he now changes weight. The new statement is in SOLVER: his balls do not move and
+  his hips do not turn. It is the only red test (295 pass).
+- Toe rest: yes. SOLVER, "Forward ochos", "The foot without the weight rests on its toe", for
+  every `change` in place.
+- New words for voices: cue TURN; lead "Axis back, turning", "Axis forward, turning"; feel
+  "He turns, shift". Re-render calls for forward_ochos (two L1 lines changed) and the new
+  figure; re-bake forward_ochos, seq1, cadencia_left_turn; rebuild the app.
+
+**Order.** Yours, with one swap: 1 cadencia left (done), 2 the ochos' change (done), 3 back
+ochos in place (the forward ones mirrored, no new solver work expected), 4 zigzag
+(`travelling_back_ochos`, his diagonal steps), 5 cadencia right, 6 molinete right and left.
+The molinete is last because her count and his steps are both unknown.
+
+**What each will need from the solver, as far as I can see before writing them.**
+- Back ochos: her back step after a large pivot; nothing else new.
+- Zigzag: his `side`/`fwd` steps with a `place` on a diagonal while his chest leads her pivot;
+  her required point then moves with him, which the frame already does.
+- Cadencia right ("left foot forward, hook the right, rotate in place"): his `cross` behind
+  with weight on both feet, then a pivot on two feet that unwinds the cross. The two-foot
+  pivot is new: it needs an action or a flag, and I will spec it with the figure.
+- Molinete: his pivot on one foot through more than 90 degrees per step of hers while she
+  steps forward, side, back, side round him; her required point on a circle (item 5 already);
+  his 30-degree step out after a right hook.
+
+**Still open with the owner or teacher.** Counts of everything in C2; where the cadencia turn
+starts; her steps in the molinete; the baldosa's close.

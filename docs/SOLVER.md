@@ -470,16 +470,24 @@ How the two figure families use it:
 ### Forward ochos **[C2]**
 
 The first figure that needs items 4 to 6 above. `forward_ochos` in `figures.yaml`: the leader
-stands on his right foot for five slows; she takes four forward steps across him (right, left,
+stays on his spot for five slows, his weight going to the side she steps to; she takes four forward steps across him (right, left,
 right, left) and then turns to face him.
 
 - **Input.** `chest` (section 3) goes into the schema, leader only, allowed on a `hold`
-  (a `hold` still takes no `turn` and no `pivot`). The figure's leader steps are
-  `{action: hold, chest: -20}`, `{action: hold, chest: 20}`, `{action: hold, chest: -20}`,
-  `{action: hold, chest: 0}`, `{action: hold}`.
+  (a `hold` still takes no `turn` and no `pivot`). **[changed, owner's answer]** The figure's
+  leader steps are `{action: hold, chest: -15}`, `{foot: LF, action: change, chest: 15}`,
+  `{foot: RF, action: change, chest: -15}`, `{action: hold, chest: 0}`, `{action: hold}`: his
+  weight is on the side she steps to. `chest` on a `change` needed no new code.
+- **[to implement] The foot without the weight rests on its toe.** Owner: "my foot that doesn't
+  have the weight lifts a bit with the tips touching". After a `change` in place (feet
+  collected), the freed foot's heel rises to half of `pitch.peel` over the weight shift, the
+  ball staying on the floor where it is, and lowers again as that foot next takes weight or
+  moves. For every `change` in place, in every figure; the neutral start and a `close` stay
+  flat. Judge it in the bake.
 - **Where she lands.** Her required pelvis position (item 5) is `leader pelvis + R(hips yaw +
-  chest) · (0.35, 0)`: 0.120 m to his right and 0.329 m in front for −20°, mirrored for +20°,
-  straight in front for 0. Her `place` values are worked out for exactly these points with the
+  chest) · (0.35, 0)`: 0.091 m to his right and 0.338 m in front for −15°, mirrored for +15°,
+  straight in front for 0, from where his pelvis then is (it moves 0.125 m with each change of
+  weight). Her `place` values are worked out for exactly these points with the
   pivoting foot's ball under the pelvis (4.2); the fourth is worked out for the ball spot she
   started on. Corrections must be under 2 cm (measured: 0.5 cm for the first three). If they
   are not, report the four numbers: the places are mine to fix, the rule is not to be bent.
@@ -490,7 +498,9 @@ right, left) and then turns to face him.
   40° at 20°. That moment is the lead and stays. At 25° her right foot, carried collected round
   her left ball in the second pivot, also overlapped his free left foot by 1.3 cm (test 7b); at
   20° the gap is 0.6 cm. The 25° of item 3 stays the aim for R2, and needs either a chest lead
-  that ends as her pivot ends or his free foot drawn back.
+  that ends as her pivot ends or his free foot drawn back. **[changed]** With his changes of
+  weight it is 15°: at 20° his freed right foot and her left are 0.1 cm apart at count 1.20
+  (test 7b fails), at 15° 1.5 cm, and the facing error is 31°.
 - **[changed] A small pivot turns the support point with the foot.** A pivot of
   90° or less does not move the support point onto the ball (4.2). The ball stays where it is
   and the foot turns about it; the support point stays `support_back` behind the ball along the
@@ -511,16 +521,26 @@ right, left) and then turns to face him.
 - **His chest, her pivot, her step: in that order.** His chest reaches its offset over
   `[L[i−1] + 0.10·w, L[i−1] + 0.60·w]`, her pivot runs over 0.30 to 0.70 of the window, her foot
   lands on the count. Her next weight shift starts when the pivot ends, and her arrival over a
-  foot ends when the next pivot starts (both as implemented). His hips, feet and pelvis do not
-  move at all in this figure.
+  foot ends when the next pivot starts (both as implemented). His hips do not turn and his
+  balls do not move in this figure; his pelvis goes from foot to foot.
 - **Her free leg** is carried collected round the standing ball during the pivot (4.2) and
   then reaches: no fan, no lift. Her step is a front cross (it lands across the line of her
   standing foot); the shoe-overlap test 7b applies to her own feet as to the partners'.
 - **Checks for this figure:** corrections under 2 cm; test 5 holds; during a small pivot her
   ball does not move and her pelvis stays `support_back` from it; during a larger one her
-  pelvis does not move; the leader's balls and pelvis do not move from the first count to
+  pelvis does not move; the leader's balls do not move and his hips do not turn from the first count to
   the last; alone, the clip loops within 1 cm; in seq1, the resolution's first step after it
   has a correction under 2 cm.
+
+### Cadencia turn to the left **[C2]**
+
+`cadencia_left_turn`: the cadencia with `turn: 15` on each of six steps, both roles. It solves
+with the code as it is: `turn` on a step turns the hips over the window, and the foot taking
+the weight lands at its `place` in the new heading, up to 11 cm from where it stood, so these
+`change` steps are not replaces. The standing foot keeps its yaw (no pivot under 15°).
+Measured: corrections 0.1 cm, shoe gap 5 cm, no failures. Her places are worked out from his;
+the last one is for a figure that ends there, so two in a row will show a correction of a few
+centimetres on that step: report the number if it passes 2 cm and I add a continuing variant.
 
 Tests to add with these figures: the twist never exceeds `chest.limit`; the facing error of
 test 5 holds; test 5b (chest gap) holds wherever `open` is 1; her pelvis does not move during a

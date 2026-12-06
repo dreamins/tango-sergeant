@@ -967,10 +967,14 @@ figures:
       left foot; four forward steps across in front of him, right, left, right, left, each
       after a pivot on the foot she stands on (her hips turn 60 degrees to either side of
       facing him, so 120 between steps); then a last turn to face him again, which is how
-      "4.5" is read. The places are worked out for his chest turning 20 degrees to each side
-      (his `chest` values; 25 put her carried foot into his free foot and turned his chest 50
-      degrees off her before each pivot, so 20 is the size the checks allow). He stands on his
-      right foot and leads every pivot by turning his chest; his feet do not move. She ends
+      "4.5" is read. Owner, 2026-12-06, on his feet: "both: I stand and pretty much change
+      weight, and my foot that doesn't have the weight lifts a bit with the tips touching. As
+      well as bringing foot in." Written as: he leads every pivot by turning his chest and
+      his weight goes to the side she steps to. He is on his right for her first step (to his
+      right), changes onto his left for her second, back onto his right for her third, and
+      stays there. The places are worked out for his chest turning 15 degrees to each side
+      plus that change of weight (his `chest` values; more than 15 with the change of weight
+      puts his freed foot into hers, solver check 7b). She ends
       on her left with the right free, he on his right with the left free, ready for the
       resolution. Everything here is a guess from the notes and from web pages (HANDOFF, C2
       web research): the leader's feet, the count (one slow per ocho step and a slow for the
@@ -986,32 +990,32 @@ figures:
     end: {leader: RF, follower: LF}
     steps:
       - count: S
-        leader: {action: hold, chest: -20}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 60}, place: {x: 0.096, y: 0.202}}
-        cue: {short: "OCHO", long: "Turn your chest to the right: she pivots and steps across you to your right. Your feet stay"}
+        leader: {action: hold, chest: -15}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 60}, place: {x: 0.061, y: 0.193}}
+        cue: {short: "OCHO", long: "Turn your chest to the right: she pivots and steps across you to your right. You stay on your right foot"}
         lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
         note: "fwd ochos x4: first. TEACHER: toward his right first? leader's feet?"
         verified: false
       - count: S
-        leader: {action: hold, chest: 20}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -120}, place: {x: 0.207, y: -0.245}}
-        cue: {short: "OCHO", long: "Turn your chest to the left: she pivots and steps across you to your left"}
+        leader: {foot: LF, action: change, chest: 15}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -120}, place: {x: 0.259, y: -0.275}}
+        cue: {short: "OCHO", long: "Turn your chest to the left and go onto your left foot with her: she pivots and steps across you to your left"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
         note: "fwd ochos x4: second"
         verified: false
       - count: S
-        leader: {action: hold, chest: -20}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 120}, place: {x: 0.207, y: 0.245}}
-        cue: {short: "OCHO", long: "Chest to the right again: she pivots and steps across to your right"}
+        leader: {foot: RF, action: change, chest: -15}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 120}, place: {x: 0.259, y: 0.275}}
+        cue: {short: "OCHO", long: "Chest to the right again and back onto your right foot: she pivots and steps across to your right"}
         lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
         note: "fwd ochos x4: third"
         verified: false
       - count: S
         leader: {action: hold, chest: 0}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -120}, place: {x: 0.115, y: -0.170}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -120}, place: {x: 0.089, y: -0.144}}
         cue: {short: "OCHO", long: "Chest back to the front: she pivots and steps in front of you"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
@@ -1032,11 +1036,13 @@ figures:
       what: >-
         The follower walks a figure eight in front of the leader. She steps forward across
         him, turns on the foot she stands on, and steps forward across him the other way. Here
-        there are four steps, started from the cross. The leader stays where he is.
+        there are four steps, started from the cross. The leader stays on his spot.
       leader_does: >-
-        His feet do not move: he stands on his right foot with the left free. His chest turns
-        to the right, to the left, to the right, and back to the front. At the end he is square
-        to her and still.
+        His chest turns to the right, to the left, to the right, and back to the front. His
+        feet stay together and his weight goes with her: on his right foot for her first step,
+        onto his left for her second, back onto his right for her third, and it stays there.
+        The foot without the weight rests on its toe beside the other. At the end he is square
+        to her and still, left foot free.
       follower_does: >-
         From her crossed left foot her hips turn to her left and she steps forward on her
         right, across him. She turns on the right foot and steps forward on her left, across
@@ -1062,7 +1068,113 @@ figures:
         your right. After that she alternates. Four steps end on her left foot in front of you,
         which leaves her right foot free for the resolution, and yours is the left.
     calls:
-      l1: ["ocho", "ocho", "ocho", "ocho", "face"]
+      l1: ["ocho", "Left, ocho", "Right, ocho", "ocho", "face"]
       l2: "FORWARD OCHOS"
       tip: {leader: "Turn your chest. Then wait.", follower: "Arrive. Then turn. Then step."}
+    clips: []
+
+  cadencia_left_turn:
+    name: Cadencia turn to the left (a quarter)
+    verified: false
+    aliases: [cadencia left, rock turn, cadencia turn, cadencia giro]
+    note: >-
+      The notes: "cadenzia (L) -> zigzag -> cadenzia (R) -> walk" (seq4) and "cadenzia (L)" in
+      seq5. Owner, 2026-12-06: "can be a quarter, can be 90, can be 180, as much as you want;
+      you keep changing weight until you're there." Written as the cadencia with every change
+      of weight turning the couple a little to the left: one small step forward onto the left,
+      then five changes of weight, 15 degrees each, a quarter turn in all, on quick quick slow,
+      quick quick slow. A half turn is this figure twice. Each foot is set down again a few
+      centimetres round as it takes the weight (11 cm at most), which is why the steps have a
+      `place` that is not where the foot stood. My choices, all guesses: the amount per change;
+      the count; the rock is shorter than in the cadencia in place (18 cm, not 25) and his
+      right foot comes down 6 cm to his right, because with longer or in-line feet the
+      couple's shoes meet as they turn (solver check 7b); that the first step turns too.
+      Web (HANDOFF, C2): one page has the rock turn start with a rock onto his left and turn
+      about 90 degrees counterclockwise, up to 180. Not a teacher's check.
+      OWNER / TEACHER: (1) the count; (2) does the turn start on the first step or after it;
+      (3) how far round on each change.
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd, turn: 15, place: {x: 0.18, y: 0.0}}
+        follower: {foot: RF, action: back, turn: 15, place: {x: -0.188, y: -0.102}}
+        cue: {short: "ROCK", long: "Rock forward onto the left, a small step, already turning a little to the left"}
+        lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
+        feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
+        note: "TEACHER: does the turn start here or on the next change?"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: change, turn: 15, place: {x: -0.18, y: -0.06}}
+        follower: {foot: LF, action: change, turn: 15, place: {x: 0.179, y: -0.011}}
+        cue: {short: "TURN", long: "Weight back onto the right, turning left: the foot comes down a little round to your right"}
+        lead: {short: "Axis back, turning", long: "Bring your body back over the back foot while your chest turns left; the foot comes round under you"}
+        feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}
+        note: "owner: you keep changing weight until you're there"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: change, turn: 15, place: {x: 0.18, y: 0.0}}
+        follower: {foot: RF, action: change, turn: 15, place: {x: -0.181, y: -0.071}}
+        cue: {short: "TURN", long: "Weight forward onto the left, turning left, slowly"}
+        lead: {short: "Axis forward, turning", long: "Take your body over the front foot while your chest turns left; the foot comes round under you"}
+        feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}
+        note: "count is a guess"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: change, turn: 15, place: {x: -0.18, y: -0.06}}
+        follower: {foot: LF, action: change, turn: 15, place: {x: 0.179, y: -0.011}}
+        cue: {short: "TURN", long: "Weight back onto the right, turning left"}
+        lead: {short: "Axis back, turning", long: "Bring your body back over the back foot while your chest turns left; the foot comes round under you"}
+        feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}
+        note: "count is a guess"
+        verified: false
+      - count: Q
+        leader: {foot: LF, action: change, turn: 15, place: {x: 0.18, y: 0.0}}
+        follower: {foot: RF, action: change, turn: 15, place: {x: -0.181, y: -0.071}}
+        cue: {short: "TURN", long: "Weight forward onto the left, turning left"}
+        lead: {short: "Axis forward, turning", long: "Take your body over the front foot while your chest turns left; the foot comes round under you"}
+        feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}
+        note: "count is a guess"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: change, turn: 15, place: {x: -0.18, y: -0.06}}
+        follower: {foot: LF, action: change, turn: 15, place: {x: 0.178, y: 0.022}}
+        cue: {short: "TURN", long: "Weight back onto the right, slowly: the quarter turn is done and the left foot is free in front"}
+        lead: {short: "Axis back, turning", long: "Bring your body back over the back foot while your chest turns left; the foot comes round under you"}
+        feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}
+        note: "a quarter turn in all; for a half, the figure again"
+        verified: false
+    explain:
+      meaning: >-
+        Cadencia is Spanish for cadence: the weight swinging forward and back in time. Here the
+        swing turns. English-speaking teachers call it a rock turn.
+      what: >-
+        The cadencia, turning. The couple rocks forward and back on the spot and turns a little
+        to the leader's left with every change of weight, a quarter of a turn in all. Do it
+        again for a half turn.
+      leader_does: >-
+        A small step forward onto the left. Then the weight goes back onto the right, forward
+        onto the left, and so on, five more times. Each time the foot taking the weight is set
+        down a little further round to the left, and the body turns with it. The left foot
+        stays in front. He does not travel.
+      follower_does: >-
+        The mirror: a small step back onto her right, then her weight forward onto her left,
+        back onto her right, and so on. Her feet come round with his, a little each time. She
+        stays in front of him.
+      how_to_lead: >-
+        Turn the chest and the weight together, a little on every change, and keep her in front
+        of you. Small feet: the turn comes from the body, not from stepping round her. Decide
+        how far you are going and keep changing weight until you are there.
+      how_to_follow: >-
+        She goes with his chest: back when it comes, forward when it goes, round as it turns.
+        She does not decide how far the turn goes.
+      common_mistakes: >-
+        Turning the shoulders and leaving the feet behind; big steps, so the couple travels;
+        turning it all in one change; pulling her round with the arms; bouncing.
+      how_to_remember_direction: >-
+        Left foot forward, turn to the left. The left foot stays in front all the way round.
+    calls:
+      l1: ["Left, rock", "Right, turn", "Left, turn", "Right, turn", "Left, turn", "Right, turn"]
+      l2: "CADENCIA LEFT"
+      tip: {leader: "Small feet. The body turns.", follower: "Go with his chest, round too."}
     clips: []
