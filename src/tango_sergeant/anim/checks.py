@@ -282,8 +282,9 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     if closest < c.clearance:
         warn.append(f"7 clearance: {closest * 100:.1f} cm, {where}")
 
-    # 7b. Shoes: no shoe overlaps a partner's shoe while both are near the floor (warning until
-    # the design decides). Test 7 looks at the balls only; a shoe reaches 20 cm behind its ball.
+    # 7b. Shoes: no shoe overlaps a partner's shoe while both are near the floor (a failure since
+    # the salida's side step was fixed). Test 7 looks at the balls only; a shoe reaches 20 cm
+    # behind its ball.
     gap, where = _shoe_gap(lead, foll, motion)
     metrics["shoe_gap_min"] = gap
     # A dancer's own shoes: a metric, not a test (crossed feet nearly touch by design).
@@ -291,7 +292,7 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
         metrics[f"own_shoe_gap_min_{role}"] = _own_shoe_gap(d, role, motion)
     if gap < c.shoe_gap:
         k, text = where
-        warn.append(f"7b shoes: {-gap * 100:.1f} cm overlap, {text} at {at(poses.u[k])}")
+        fail.append(f"7b shoes: {-gap * 100:.1f} cm overlap, {text} at {at(poses.u[k])}")
 
     # 13. Follower corrections stay small (the C1 limit; every library figure is C1 today).
     corrections = [r.correction for r in couple.follower.landings if r.correction is not None]
