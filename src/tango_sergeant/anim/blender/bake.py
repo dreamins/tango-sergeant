@@ -37,9 +37,14 @@ FINGERS = ("index", "middle", "ring", "pinky")
 # Finger curl per joint in degrees: nearly flat on the partner's back (it curves away), and only
 # a little round the joined hand, whose palm faces the partner's palm.
 CURL_BACK = (8.0, 10.0, 6.0)
-CURL_JOINED = (6.0, 8.0, 5.0)
+# The joined hands: her hand rests in his, her fingers over the web between his thumb and index
+# finger, his fingers closed softly round the back of her hand. Palm to palm with both hands'
+# fingers straight up was a high five, and curled it was a claw (the owner).
+CURL_GRIP_HIS = (10.0, 20.0, 15.0)
+CURL_GRIP_HERS = (5.0, 10.0, 5.0)
+GRIP_HERS_TILT = math.radians(50)  # her fingers lean from upright toward his thumb
 THUMB_CURL = (0.0, 12.0, 12.0)
-FINGER_CLOSE = 0.7  # how much of the rest spread between the fingers is closed
+FINGER_CLOSE = 1.0  # how much of the rest spread between the fingers is closed
 HAND_DEPTH = 0.02  # the wrist bone sits this far off the partner's back when the palm is on it
 WRIST_BEND = math.radians(55)  # the most the hand bends away from the forearm
 # Out of reach (outside partner), his right hand slides along her back toward her left side, at
@@ -63,7 +68,9 @@ CLEAR_SMOOTH = 0.25  # counts: corrections ease in and out over this much
 # His right hand: on her back, the wrist just to her left of the spine at the shoulder-blade tips,
 # the fingers across toward her right shoulder blade; the elbow rounds past her left flank.
 LEAD_HAND_LEFT = 0.08  # on her left shoulder blade, fingers to the spine
-LEAD_HAND_UP = 0.02
+LEAD_HAND_UP = (
+    0.16  # above her upper spine joint: at 0.02 the hand sat on her lower back (the owner)
+)
 LEAD_ELBOW_OUT = 0.07  # past her flank
 LEAD_ELBOW_DOWN = 0.0  # level with the hand: the arm rounds, it does not hang
 # Her left arm: over his right shoulder, the elbow resting on its front, the hand on his shoulder
@@ -82,6 +89,10 @@ JOINED_ELBOW_OUT = 0.12
 JOINED_ELBOW_DOWN = 0.30
 JOINED_ELBOW_BACK = 0.05
 CHECK_COUNT_SECONDS = 0.5
+# The heads look past each other, each over the partner's right shoulder: the partner's eyes at
+# least this far to the right of the line of sight (the owner: no staring into the face).
+LOOK_PAST = math.radians(35)
+HEAD_LIMIT = math.radians(75)  # the most a head turns from its chest
 # The layout of <name>.anim.json. Raise it with every change to the document, together with
 # MOTION_FORMAT in app/motion.js: a page still running older code then reloads instead of
 # drawing the new files wrongly.
@@ -98,7 +109,16 @@ VIEWS = {
     "behind_follower": ((-0.5, 3.8, 0.9), 40, 1.0),
     "feet": ((1.7, 0.6, 0.25), 38, 0.15),  # low and close: steps, heels, crossings
     "feet_other": ((-1.7, -0.6, 0.25), 38, 0.15),
+    "faces": ((1.1, 0.5, 0.0), 85, 1.55),  # head height, close: faces, eyes and where they look
+    "faces_other": ((-1.1, -0.5, 0.0), 85, 1.55),
+    # His right hand on her back, close, from behind her; her hair is hidden for it.
+    "hand": ((0.35, 1.2, 0.05), 60, 1.2),
+    # The joined hands, close, from outside them: the grip in front, the faces behind it.
+    "grip": ((0.05, 0.75, 0.05), 50, None),
 }
+# Views that follow a point in the leader's chest frame (offset x forward, y left) instead of
+# the midpoint in world axes: the joined hands, wherever the couple faces.
+FOLLOW = {"grip": ("leader", "left")}
 
 
 def rot_z(angle: float) -> Matrix:
@@ -295,6 +315,9 @@ class Dancer:
                 (across.cross(knuckles) * sign).normalized(),
             )
         self.back_depth = self._back_depth()
+        eyes = [o for o in rig.children if o.type == "MESH" and "high-poly" in o.name]
+        pts = [o.matrix_world @ v.co for o in eyes for v in o.data.vertices]
+        self.eyes_rest = sum(pts, Vector()) / len(pts) if pts else self.head_rest("head")
         self.probe = Probe(self)
         for pb in rig.pose.bones:
             pb.rotation_mode = "QUATERNION"
@@ -419,6 +442,18 @@ class Dancer:
                 toes.translation = t
             posed[f"ball_{s}"] = toes
         return posed, fwd
+
+    def gaze(self, posed: dict[str, Matrix]) -> tuple[Vector, Vector]:
+        """Between the eyes, and the line of sight (the face looks along -Y at rest)."""
+        delta = posed["head"] @ self.rest["head"].inverted()
+        return delta @ self.eyes_rest, (delta.to_3x3() @ self.forward).normalized()
+
+    def turn_head(self, posed: dict[str, Matrix], angle: float) -> None:
+        """Turn the head further about the vertical, shared by the neck and the head."""
+        neck, head = NECK
+        old = posed[neck]
+        posed[neck] = twist(old, angle / 2)
+        posed[head] = twist(posed[neck] @ old.inverted() @ posed[head], angle / 2)
 
     def shoulder(self, side: str, posed: dict[str, Matrix]) -> Vector:
         return self.carried(f"upperarm_{ARMS[side]}", posed).translation.copy()
@@ -642,7 +677,7 @@ class Recorder:
         }
 
 
-def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> int:
+def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[int, dict]:
     scene = bpy.context.scene
     spc = poses["samples_per_count"]
     scene.render.fps = spc
@@ -701,6 +736,7 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> int:
         fp, ff = foll.pose_body(k)
         joined = Vector(lead.data["hands"]["left"][k])
         adjust = {key_: smooth[key_][k] for key_ in keys}
+        look_past(lead, lp, foll, fp)
         lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, adjust)
         lead.pose_arms(lp, lf, lt, le)
         foll.pose_arms(fp, ff, ft, fe)
@@ -749,7 +785,216 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> int:
         f"{short.get('need_leader', 0):.3f} m; upper spines up to "
         f"{short.get('chest_gap', 0):.3f} m apart"
     )
-    return n
+    return n, dancers
+
+
+# What a person sees at once, measured on the baked frames (the owner's review, 2026-12-06: a
+# pinched elbow, the hand on her lower back, fingers off it, eyes staring into the partner's).
+# A pinched joint: its ring of skin (vertices weighted to both bones) drawn in toward the joint,
+# on average, below this share of its rest distance. A fold inside a bent joint does not do that.
+# Measured: the squashed elbow of the owner's review 45 %; good bends 80 % and up, her left arm
+# folded over his shoulder 53 %. The shoulder ring does not tell them apart (the squashed arm
+# 67 %, her raised one 50 %, both looking as they should at the shoulder): printed, not judged.
+PINCH = {"elbow": 0.5, "wrist": 0.6, "knee": 0.6, "ankle": 0.6}
+JOINTS = {  # the ring of a joint: weighted to both bones; the joint is the second bone's head
+    "elbow": ("upperarm", "lowerarm"),
+    "wrist": ("lowerarm", "hand"),
+    "knee": ("thigh", "calf"),
+    "ankle": ("calf", "foot"),
+    "shoulder": ("clavicle", "upperarm"),
+}
+RING_WEIGHT = 0.25  # a vertex belongs to a ring with at least this weight on each bone
+FINGER_OFF = 0.03  # a fingertip of a hand on the partner's back further off it than this, m
+GAZE_PITCH = (-12.0, 6.0)  # the line of sight, degrees from level
+GAZE_CHEST = 30.0  # the least angle between the line of sight and the partner's chest, degrees
+GAZE_HEAD = 30.0  # ...and the partner's eyes: looking past them (LOOK_PAST, less slack)
+QUALITY_EVERY = 3  # every third sample is measured
+
+
+def _coords(obj, depsgraph):
+    import numpy as np
+
+    ev = obj.evaluated_get(depsgraph)
+    mesh = ev.to_mesh()
+    co = np.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("co", co)
+    ev.to_mesh_clear()
+    mw = np.array(obj.matrix_world)
+    co = co.reshape(-1, 3)
+    return co @ mw[:3, :3].T + mw[:3, 3]
+
+
+def quality(dancers: dict, poses: dict) -> list[str]:
+    """Measure the baked motion as it looks: pinched skin at the joints, the fingertips of the
+    hand on the partner's back, and where each dancer looks. Prints a NOTE per measure; returns
+    the warnings (also printed, as "NOTE warn: ...")."""
+    frames = list(range(0, poses["samples"], QUALITY_EVERY))
+    body, rings = {}, {}
+    for d in dancers.values():
+        d.rig.data.pose_position = "REST"
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    depsgraph.update()
+    for role, d in dancers.items():
+        # Skin and clothes: the body is masked under the clothes, so a sleeve carries the elbow.
+        body[role] = [
+            o
+            for o in d.rig.children
+            if o.type == "MESH" and o.get("MhObjectType") in ("Basemesh", "Clothes")
+        ]
+        rings[role] = []
+        for obj in body[role]:
+            rings[role] += _rings(d, obj, depsgraph)
+    for d in dancers.values():
+        d.rig.data.pose_position = "POSE"
+    return _quality_frames(dancers, poses, frames, body, rings)
+
+
+def _rings(d, obj, depsgraph) -> list:
+    """Each joint's ring of vertices on one mesh: (name, joint bone, mesh, indices, rest
+    distance)."""
+    import numpy as np
+
+    co = _coords(obj, depsgraph)
+    groups = {g.name: g.index for g in obj.vertex_groups}
+    ev = obj.evaluated_get(depsgraph)  # the helpers are masked out: index as drawn
+    mesh = ev.to_mesh()
+    weights = [{g.group: g.weight for g in v.groups} for v in mesh.vertices]
+    ev.to_mesh_clear()
+    out = []
+    for joint, (a, b) in JOINTS.items():
+        for s, side in (("l", "left"), ("r", "right")):
+            ga, gb = groups.get(f"{a}_{s}"), groups.get(f"{b}_{s}")
+            if ga is None or gb is None:
+                continue
+            idx = np.array(
+                [
+                    i
+                    for i, w in enumerate(weights)
+                    if w.get(ga, 0.0) >= RING_WEIGHT and w.get(gb, 0.0) >= RING_WEIGHT
+                ],
+                dtype=np.int64,
+            )
+            if len(idx) < 6:
+                continue
+            centre = np.array(d.rest[f"{b}_{s}"].translation)
+            rest_r = float(np.linalg.norm(co[idx] - centre, axis=1).mean())
+            out.append((f"{side} {joint}", f"{b}_{s}", obj, idx, rest_r))
+    return out
+
+
+def _quality_frames(dancers, poses, frames, body, rings) -> list[str]:
+    import numpy as np
+
+    scene = bpy.context.scene
+    spc = poses["samples_per_count"]
+    pinch = {role: {} for role in dancers}  # ring -> (share of rest, count)
+    finger = {role: (-math.inf, "-", 0.0) for role in dancers}
+    pitch = {role: [math.inf, -math.inf] for role in dancers}
+    chest = {role: (180.0, 0.0) for role in dancers}
+    face = {role: (180.0, 0.0) for role in dancers}
+    back_hand = {"leader": "r", "follower": "l"}
+    partner = {"leader": "follower", "follower": "leader"}
+    for k in frames:
+        scene.frame_set(k)
+        count = poses["u0"] + k / spc
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        posed = {
+            role: {pb.name: d.rig.matrix_world @ pb.matrix for pb in d.rig.pose.bones}
+            for role, d in dancers.items()
+        }
+        for role, d in dancers.items():
+            coords = {o.name: _coords(o, depsgraph) for o in body[role]}
+            for name, bone, obj, idx, rest_r in rings[role]:
+                co = coords[obj.name]
+                centre = np.array(posed[role][bone].translation)
+                share = float(np.linalg.norm(co[idx] - centre, axis=1).mean()) / rest_r
+                if share < pinch[role].get(name, (math.inf,))[0]:
+                    pinch[role][name] = (share, count)
+            other = dancers[partner[role]]
+            s = back_hand[role]
+            for f in FINGERS:
+                tip = d.rig.matrix_world @ d.rig.pose.bones[f"{f}_03_{s}"].tail
+                off = other.probe.signed(posed[partner[role]], tip)
+                if off > finger[role][0]:
+                    finger[role] = (off, f, count)
+            eye, look = d.gaze(posed[role])
+            deg = math.degrees(math.asin(max(-1.0, min(1.0, look.z))))
+            pitch[role] = [min(pitch[role][0], deg), max(pitch[role][1], deg)]
+            o_chest = posed[partner[role]]["spine_03"].translation
+            o_eyes = other.gaze(posed[partner[role]])[0]
+            a_chest = math.degrees(look.angle(o_chest - eye, 0.0))
+            a_face = math.degrees(look.angle(o_eyes - eye, 0.0))
+            if a_chest < chest[role][0]:
+                chest[role] = (a_chest, count)
+            if a_face < face[role][0]:
+                face[role] = (a_face, count)
+
+    warnings = []
+    for role in dancers:
+        worst = pinch[role]
+        print(
+            f"NOTE {role} joints, skin ring at its closest (share of rest): "
+            + ", ".join(f"{name} {v[0] * 100:.0f} %" for name, v in sorted(worst.items()))
+        )
+        for name, (share, c) in sorted(worst.items()):
+            limit = PINCH.get(name.split()[-1])
+            if limit is not None and share < limit:
+                warnings.append(
+                    f"{role}: pinched {name} at count {c:.2f}: its skin {share * 100:.0f} % of "
+                    f"its rest distance from the joint (under {limit * 100:.0f} %)"
+                )
+        off, f, c = finger[role]
+        print(
+            f"NOTE {role} hand on the back: fingertip furthest off it {off * 100:.1f} cm "
+            f"({f}, count {c:.2f})"
+        )
+        if off > FINGER_OFF:
+            warnings.append(
+                f"{role}: {f} fingertip {off * 100:.1f} cm off the partner's back at count "
+                f"{c:.2f} (over {FINGER_OFF * 100:.0f} cm)"
+            )
+        lo, hi = pitch[role]
+        (a_chest, c_chest), (a_eyes, c_eyes) = chest[role], face[role]
+        print(
+            f"NOTE {role} gaze: {lo:.0f} to {hi:.0f} degrees from level; nearest the partner's "
+            f"chest {a_chest:.0f} degrees (count {c_chest:.2f}), eyes {a_eyes:.0f} degrees "
+            f"(count {c_eyes:.2f})"
+        )
+        if lo < GAZE_PITCH[0] or hi > GAZE_PITCH[1]:
+            warnings.append(
+                f"{role}: looks {lo:.0f} to {hi:.0f} degrees from level (allowed "
+                f"{GAZE_PITCH[0]:.0f} to {GAZE_PITCH[1]:.0f})"
+            )
+        if a_chest < GAZE_CHEST:
+            warnings.append(
+                f"{role}: looks within {a_chest:.0f} degrees of the partner's chest at count "
+                f"{c_chest:.2f} (at least {GAZE_CHEST:.0f})"
+            )
+        if a_eyes < GAZE_HEAD:
+            warnings.append(
+                f"{role}: looks into the partner's eyes ({a_eyes:.0f} degrees) at count "
+                f"{c_eyes:.2f} (at least {GAZE_HEAD:.0f})"
+            )
+    for w in warnings:
+        print(f"NOTE warn: {w}")
+    return warnings
+
+
+def look_past(a: Dancer, ap: dict, b: Dancer, bp: dict) -> None:
+    """Each head turned, if it must, so the partner's eyes lie at least LOOK_PAST to the right of
+    its line of sight: both look over the partner's right shoulder, never into the face."""
+    turns = []
+    for me, mine, other, theirs in ((a, ap, b, bp), (b, bp, a, ap)):
+        eye, look = me.gaze(mine)
+        them = other.gaze(theirs)[0]
+        need = signed_angle(look, them - eye, UP) + LOOK_PAST  # positive: turn left
+        if need > 0:
+            chest = mine["spine_03"].to_3x3() @ me.rest["spine_03"].to_3x3().inverted() @ me.forward
+            now = signed_angle(chest, look, UP)
+            need = min(need, max(0.0, HEAD_LIMIT - now))
+        turns.append(max(0.0, need))
+    a.turn_head(ap, turns[0])
+    b.turn_head(bp, turns[1])
 
 
 def settle(values: list[float], w: int) -> list[float]:
@@ -912,9 +1157,14 @@ def embrace(
     across = across.normalized() if across.length > 1e-6 else lfwd.copy()
     drop = UP * JOINED_WRIST_DROP
     lt["left"] = grip - across * (JOINED_GAP / 2) - drop
-    ft["right"] = grip + across * (JOINED_GAP / 2) - drop + UP * JOINED_HERS_UP
-    lt["hold"]["left"] = (across.copy(), UP.copy(), CURL_JOINED)
-    ft["hold"]["right"] = (-across, UP.copy(), CURL_JOINED)
+    # Her fingers lean toward his thumb (below), her palm staying on his: she turns her hand
+    # about the palm, not the wrist.
+    hers = UP * math.cos(GRIP_HERS_TILT) + lright * math.sin(GRIP_HERS_TILT)
+    hers = (hers - across * hers.dot(across)).normalized()
+    ft["right"] = grip + across * (JOINED_GAP / 2) + UP * JOINED_HERS_UP - hers * JOINED_WRIST_DROP
+    lt["hold"]["left"] = (across.copy(), UP.copy(), CURL_GRIP_HIS)
+    # His thumb is on the inside (his right) of his upturned left hand.
+    ft["hold"]["right"] = (-across, hers, CURL_GRIP_HERS)
     le["left"] = (
         lead_shoulder
         - lright * JOINED_ELBOW_OUT
@@ -1019,13 +1269,22 @@ def stage(poses: dict, view: str = "side") -> None:
             (Vector((0, 0, 1.0)) - light.location).to_track_quat("-Z", "Y").to_euler()
         )
 
-    # Camera: following the midpoint between the pelvises, from the chosen view.
+    # Camera: following the midpoint between the pelvises, from the chosen view, or a hand in
+    # the leader's chest frame.
     offset, lens, height = VIEWS[view]
     target = bpy.data.objects.new("couple", None)
     scene.collection.objects.link(target)
     lead, foll = poses["leader"]["pelvis"], poses["follower"]["pelvis"]
     for k in range(poses["samples"]):
-        target.location = ((lead[k][0] + foll[k][0]) / 2, (lead[k][1] + foll[k][1]) / 2, height)
+        if view in FOLLOW:
+            role, side = FOLLOW[view]
+            target.location = poses[role]["hands"][side][k]
+            # Offsets are (forward, left): x of the target frame along the chest, minus 90 deg.
+            target.rotation_euler = (0.0, 0.0, poses[role]["chest_yaw"][k] - math.pi / 2)
+            target.keyframe_insert("rotation_euler", frame=k)
+        else:
+            mid = ((lead[k][0] + foll[k][0]) / 2, (lead[k][1] + foll[k][1]) / 2, height)
+            target.location = mid
         target.keyframe_insert("location", frame=k)
     bpy.ops.object.camera_add()
     cam = bpy.context.object
@@ -1096,8 +1355,9 @@ def main() -> None:
     stem = Path(argv[1]).resolve()
     metrics = json.loads((Path(bpy.data.filepath).parent / "rig_metrics.json").read_text())
     recorder = Recorder()
-    n = bake(poses, metrics, recorder)
+    n, dancers = bake(poses, metrics, recorder)
     print("BAKED", n, "frames")
+    quality(dancers, poses)
     anim = stem.with_suffix(".anim.json")
     anim.write_text(json.dumps(recorder.document(poses), separators=(",", ":")), encoding="utf-8")
     print("ANIM", anim)
@@ -1108,6 +1368,10 @@ def main() -> None:
         counts = [float(c) for c in argv[argv.index("--stills") + 1].split(",")]
         view = argv[argv.index("--view") + 1] if "--view" in argv else "side"
         stage(poses, view)
+        if view == "hand":  # her hair covers his hand
+            for obj in bpy.data.objects:
+                if obj.name.startswith("follower.") and obj.get("MhObjectType") == "Hair":
+                    obj.hide_render = True
         for path in render_stills(stem, counts, poses, view):
             print("PNG", path)
     if "--mp4" in argv:

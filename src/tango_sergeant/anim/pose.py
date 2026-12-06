@@ -15,7 +15,7 @@ import numpy as np
 from ..choreo.model import Role
 from .curves import erode_smooth, smoothstep, wrap
 from .params import Body, Motion
-from .solve import Couple, Dancer, Problem
+from .solve import Couple, Dancer, Problem, chest_at
 
 FEET = ("LF", "RF")
 SIDES = {"left": 1.0, "right": -1.0}
@@ -341,6 +341,13 @@ def sample(couple: Couple, motion: Motion) -> Poses:
     for role, partner in (("leader", "follower"), ("follower", "leader")):
         r, p = raw[role], raw[partner]
         r["chest_yaw"] = _chest(r["heading"], r["pelvis_xy"], p["pelvis_xy"], limit)
+        if role == "leader" and couple.chest:
+            # His led chest (SOLVER 4.4, item 4): his hips plus the offset, blended in from
+            # the aiming rule as far as it is led.
+            led = np.array([chest_at(couple.chest, float(x)) for x in u])
+            scripted = r["heading"] + led[:, 0]
+            gap = np.arctan2(np.sin(scripted - r["chest_yaw"]), np.cos(scripted - r["chest_yaw"]))
+            r["chest_yaw"] = r["chest_yaw"] + led[:, 1] * gap
         r["head_yaw"] = r["chest_yaw"] + math.radians(motion.head[role])
     _lean(raw["leader"], raw["follower"], motion)
     for role in ("leader", "follower"):

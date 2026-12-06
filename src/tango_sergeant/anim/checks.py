@@ -15,7 +15,7 @@ from ..choreo.model import Foot, other
 from .curves import wrap
 from .params import Motion
 from .pose import FEET, DancerPoses, Poses, embrace_open, facing_errors
-from .solve import Couple
+from .solve import Couple, turns_in_place
 
 WALK_FIGURES = {"walk_in"}  # SOLVER 8.11: the leader walking straight keeps his hips level
 
@@ -25,6 +25,7 @@ class Report:
     name: str
     failures: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
     metrics: dict[str, float] = field(default_factory=dict)
 
     @property
@@ -123,6 +124,7 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     c = motion.checks
     report = Report(couple.name)
     fail, warn, metrics = report.failures, report.warnings, report.metrics
+    notes = report.notes
     dt = c.count_seconds / poses.samples_per_count
 
     def at(u: float) -> str:
@@ -256,14 +258,33 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
         metrics[f"{role}.lean_deg"] = float(np.degrees(d.lean.max()))
     opened = embrace_open(facing_errors(lead, foll))
     in_line = (opened >= 1.0 - 1e-9) & (pelvis_gap(lead, foll) < motion.couple.distance + 0.03)
+    e5 = motion.checks.chest_gap
+    # Before a turn in place her ball is on its final spot and her foot still turned: her pelvis
+    # is support_back (1 - cos a) nearer to him, a still to turn (SOLVER 8, 5b). It starts with
+    # the weight shift onto that landing, at the angle she lands with.
+    lower = np.full(len(poses.u), e5[0])
+    turning = np.zeros(len(poses.u), dtype=bool)
+    for t0, land, t1, foot in turns_in_place(couple):
+        end_yaw = couple.follower.foot(foot, t1).yaw
+        for k in np.flatnonzero((poses.u >= t0) & (poses.u <= t1)):
+            now = max(float(poses.u[k]), land)
+            a = abs(wrap(end_yaw - couple.follower.foot(foot, now).yaw))
+            lower[k] = e5[0] - motion.weight.support_back * (1.0 - math.cos(a))
+            turning[k] = True
     if in_line.any():
         g = chest_gap[in_line]
         metrics["chest_gap_min"], metrics["chest_gap_max"] = float(g.min()), float(g.max())
-        e5 = motion.checks.chest_gap
-        if g.min() < e5[0] or g.max() > e5[1]:
-            k = int(np.flatnonzero(in_line)[np.argmax(np.abs(g - sum(e5) / 2))])
+        miss = np.maximum(lower[in_line] - g, g - e5[1])
+        if miss.max() > 0.0:
+            k = int(np.flatnonzero(in_line)[np.argmax(miss)])
             fail.append(
                 f"5b embrace: chest fronts {chest_gap[k] * 100:.1f} cm apart at {at(poses.u[k])}"
+            )
+        if (in_line & turning).any():
+            k = int(np.flatnonzero(in_line & turning)[np.argmin(chest_gap[in_line & turning])])
+            notes.append(
+                f"5b before a turn in place: chest fronts {chest_gap[k] * 100:.1f} cm apart at "
+                f"{at(poses.u[k])} (allowed {lower[k] * 100:.1f})"
             )
 
     # 7. Clearance: no ball near a planted foot of the partner (warning).

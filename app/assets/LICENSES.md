@@ -13,7 +13,7 @@ game-engine skeleton, the eyes and the system skins and hair are CC0. Clothes an
 | leader | elvs_male_trouser | Elvaerwyn | CC BY |
 | leader | mindfront_shoes_oxford_male | Mindfront (Sweden) | CC BY 4.0 |
 | follower | young_caucasian_female | 2020 Data Collection AB, https://www.datacollection.se | CC0 |
-| follower | long01 | 2020 Data Collection AB, https://www.datacollection.se | CC0 |
+| follower | elvs_50s_updo | Elvaerwyn | CC BY |
 | follower | eyebrow010 | 2020 Data Collection AB, https://www.datacollection.se | CC0 |
 | follower | eyelashes02 | 2020 Data Collection AB, https://www.datacollection.se | CC0 |
 | follower | toigo_halter_dress_knee_length | MRT | CC0 |

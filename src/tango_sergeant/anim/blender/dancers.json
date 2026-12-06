@@ -23,7 +23,13 @@
       "elvs_male_shirt_tie_tucked1/elvs_male_shirt_tie_tucked1.mhclo",
       "elvs_male_trouser/elvs_male_trouser.mhclo",
       "mindfront_shoes_oxford_male/mindfront_shoes_oxford_male.mhclo"
-    ]
+    ],
+    "eyes": "brownlight",
+    "face": {
+      "mouth-corner-puller": 0.45,
+      "eye-left-slit": 0.12,
+      "eye-right-slit": 0.12
+    }
   },
   "follower": {
     "phenotype": {
@@ -41,13 +47,19 @@
         "caucasian": 1.0
       }
     },
-    "skin": "young_caucasian_female/young_caucasian_female.mhmat",
-    "hair": "long01/long01.mhclo",
+    "skin": "young_caucasian_female2/young_caucasian_female2.mhmat",
+    "hair": "elvs_50s_updo/elvs_50s_updo.mhclo",
     "eyebrows": "eyebrow010/eyebrow010.mhclo",
     "eyelashes": "eyelashes02/eyelashes02.mhclo",
     "clothes": [
       "toigo_halter_dress_knee_length/toigo_halter_dress_knee_length.mhclo",
       "toigo_stiletto_booties/toigo_stiletto_booties.mhclo"
-    ]
+    ],
+    "eyes": "brown",
+    "face": {
+      "mouth-corner-puller": 0.55,
+      "eye-left-slit": 0.12,
+      "eye-right-slit": 0.12
+    }
   }
 }

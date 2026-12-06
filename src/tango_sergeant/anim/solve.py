@@ -9,6 +9,7 @@ moved to where her body must be for the embrace, and the size of that correction
 from __future__ import annotations
 
 import bisect
+import dataclasses
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -46,6 +47,37 @@ from .params import Body, Motion
 
 LANE_ACTIONS = frozenset({"fwd", "back", "side"})  # SOLVER 5: the leader's travelling steps
 EPS = 1e-9
+# A pivot this small turns the foot about its ball with the support point still behind the ball,
+# so the pelvis rides round with the foot; a larger one is danced on the ball (SOLVER section 5,
+# forward ochos).
+SMALL_PIVOT = math.radians(90.0)
+# The leader's chest reaches a new `chest` over this part of the step's window (SOLVER 4.4,
+# embrace and dissociation, item 4): before her pivot (0.30 to 0.70) starts and ends.
+CHEST_LEAD = (0.10, 0.60)
+
+
+@dataclass
+class ChestCue:
+    """A leader's `chest` taking effect: from ``t0`` to ``t1`` his chest goes to ``offset``
+    (radians from his hips; 0 hands it back to aiming at her)."""
+
+    t0: float
+    t1: float
+    offset: float
+
+
+def chest_at(cues: list[ChestCue], u: float) -> tuple[float, float]:
+    """The leader's chest at ``u``: (offset from his hips, how much it is led, 0 to 1)."""
+    offset, led = 0.0, 0.0
+    for c in cues:
+        if u <= c.t0:
+            break
+        k = 1.0 if u >= c.t1 else smoothstep(c.t0, c.t1, u)
+        offset += (c.offset - offset) * k
+        led += ((1.0 if c.offset else 0.0) - led) * k
+        if u < c.t1:
+            break
+    return offset, led
 
 
 class SolveError(Exception):
@@ -454,6 +486,24 @@ class Dancer:
         if travels and onball and onball[-1][2] == math.inf:
             onball[-1] = (onball[-1][0], onball[-1][1], motion.t0)
 
+    def _pivot_support(self, foot: Foot, a: float, t0: float, delta: float) -> None:
+        """Where a pivoting foot carries the body: a small pivot keeps the support point behind
+        the ball, turning with the foot; a larger one moves it onto the ball (SOLVER 4.2, 5).
+        Call before the pivot's motion is pushed."""
+        # The body has arrived on the foot before it pivots: an arrival still running is ended
+        # at the pivot's start (the pelvis is still through a pivot, SOLVER section 5).
+        if self.shifts:
+            last = self.shifts[-1]
+            if last.to_foot == foot and last.land <= t0 < last.t1:
+                self.shifts[-1] = dataclasses.replace(last, t1=t0)
+        if abs(delta) > SMALL_PIVOT + EPS:
+            self._on_ball(foot, a, t0)
+
+    def _pivot_end(self, foot: Foot) -> float | None:
+        """When the last pivot on ``foot`` ends, if that is its last motion."""
+        last = self.tracks[foot][-1]
+        return last.t1 if isinstance(last, Pivoting) else None
+
     def _on_ball(self, foot: Foot, t0: float, t1: float) -> None:
         entries = self.onball[foot]
         if entries and entries[-1][2] == math.inf:
@@ -536,8 +586,8 @@ class Dancer:
             delta = math.radians(rs.pivot.degrees)  # type: ignore[union-attr]
             stand = self.foot(foot, t_pivot[0])
             spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta)
+            self._pivot_support(foot, a, t_pivot[0], delta)
             self._push(foot, Pivoting(spin, stand, heel_pitch, self.tracks[foot][-1]), where)
-            self._on_ball(foot, a, t_pivot[0])
             free = other(foot)
             begin = a + split.release * window
             collected = self.collected_xy(foot, begin, free, self.heading)
@@ -574,8 +624,8 @@ class Dancer:
             stand = self.foot(standing, t_pivot[0])
             spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta)
             prior = self.tracks[standing][-1]
+            self._pivot_support(standing, a, t_pivot[0], delta)
             self._push(standing, Pivoting(spin, stand, heel_pitch, prior), where)
-            self._on_ball(standing, a, t_pivot[0])
             self.turns.append(Turn(t_pivot[0], t_pivot[1], delta))
             record.pivot = t_pivot
         if turn:
@@ -649,6 +699,11 @@ class Dancer:
             self.fixed[moving].append((land, math.inf, local))
         if transfers:
             t0 = land - m.weight.before * window
+            # Her pivot, then her step: the body leaves the standing foot only once the pivot
+            # on it is over, and a pivot just before stays still too (SOLVER section 5).
+            for t_end in (record.pivot[1] if record.pivot else None, self._pivot_end(standing)):
+                if t_end is not None and t_end < land:
+                    t0 = max(t0, t_end)
             t1 = land + m.weight.after * duration
             start = self.pelvis(t0)  # from where the body is, even if a shift is still running
             end = self.support(moving, land)
@@ -794,6 +849,7 @@ class Couple:
     total_counts: int
     first_window: int
     problems: list[Problem] = field(default_factory=list)
+    chest: list[ChestCue] = field(default_factory=list)  # the leader's led chest
 
     def dancer(self, role: Role) -> Dancer:
         return self.leader if role == "leader" else self.follower
@@ -914,9 +970,33 @@ def solve(
         now, nxt = all_steps[index].step.follower, all_steps[index + 1].step.follower
         if now is None or nxt is None or now.foot is None or nxt.foot is None:
             return False
+        if nxt.pivot is None or abs(math.radians(nxt.pivot.degrees)) <= SMALL_PIVOT + EPS:
+            return False  # a small pivot keeps the support point: placed as any landing
         if nxt.action == "pivot":
             return nxt.foot == now.foot
-        return nxt.pivot is not None and other(nxt.foot) == now.foot
+        return other(nxt.foot) == now.foot
+
+    def turn_in_place_next(index: int) -> float:
+        """The small `action: pivot` on the foot landing at ``index`` that comes next, radians
+        (0 if none): that landing is aimed for after the turn (SOLVER section 5)."""
+        if index + 1 >= len(all_steps):
+            return 0.0
+        now, nxt = all_steps[index].step.follower, all_steps[index + 1].step.follower
+        if now is None or nxt is None or nxt.action != "pivot" or nxt.foot != now.foot:
+            return 0.0
+        delta = math.radians(nxt.pivot.degrees)  # type: ignore[union-attr]
+        return delta if abs(delta) <= SMALL_PIVOT + EPS else 0.0
+
+    # The leader's `chest`: the couple frame is his chest (SOLVER 4.4, item 5).
+    chest = [
+        ChestCue(
+            s.land - wins[i] + CHEST_LEAD[0] * wins[i],
+            s.land - wins[i] + CHEST_LEAD[1] * wins[i],
+            math.radians(s.step.leader.chest),
+        )
+        for i, s in enumerate(all_steps)
+        if s.step.leader is not None and s.step.leader.chest is not None
+    ]
 
     def follower_adjust(
         index: int,
@@ -932,7 +1012,9 @@ def solve(
         t = land + motion.weight.after * duration
         lane = leader.lanes.get(index, "inside")
         offset = (cfg.distance, cfg.side[lane])
-        required = add(leader.pelvis(t), rotate(leader.yaw(t), offset))
+        # His chest for this step: reached before she lands, the next one starts after.
+        frame = leader.yaw(t) + chest_at(chest, land)[0]
+        required = add(leader.pelvis(t), rotate(frame, offset))
         # A foot that pivots next has its support point on the ball by then (SOLVER 4.2).
         back = 0.0 if pivots_next(index) else motion.weight.support_back
         if tight is not None:
@@ -944,7 +1026,9 @@ def solve(
             left = (-math.sin(heading), math.cos(heading))
             sideways = miss[0] * left[0] + miss[1] * left[1]
             return add(nominal, scale(left, sideways)), math.hypot(*miss)
-        ball = (required[0] + back * math.cos(foot_yaw), required[1] + back * math.sin(foot_yaw))
+        # Before a small turn in place, the support point meets the required point after it.
+        aim = foot_yaw + turn_in_place_next(index)
+        ball = (required[0] + back * math.cos(aim), required[1] + back * math.sin(aim))
         return ball, dist(ball, nominal)
 
     def run(dancer: Dancer, adjust: Adjust | None, lanes: dict[str, float] | None) -> dict:
@@ -985,7 +1069,9 @@ def solve(
             land=s.land, step=step, figure=s.figure, rep=s.rep, verified=True, kind=s.kind
         )
 
-    couple = Couple(name, all_steps, leader, follower, content, total, motion.first_window)
+    couple = Couple(
+        name, all_steps, leader, follower, content, total, motion.first_window, chest=chest
+    )
     problems = leader.problems + follower.problems
     for s in all_steps:
         lead, foll = s.step.leader, s.step.follower
@@ -1014,6 +1100,28 @@ def solve(
     if strict and errors:
         raise SolveError("\n".join(str(p) for p in errors))
     return couple
+
+
+def turns_in_place(couple: Couple) -> list[tuple[float, float, float, Foot]]:
+    """The follower's small turns in place and the landings aimed for after them (SOLVER 5):
+    (start of the weight shift onto the landing, landing, end of the turn, foot)."""
+    out = []
+    by_index = {rec.index: rec for rec in couple.follower.landings}
+    for i in range(len(couple.steps) - 1):
+        now, nxt = couple.steps[i].step.follower, couple.steps[i + 1].step.follower
+        if now is None or nxt is None or nxt.action != "pivot" or nxt.foot != now.foot:
+            continue
+        if abs(math.radians(nxt.pivot.degrees)) > SMALL_PIVOT + EPS:  # type: ignore[union-attr]
+            continue
+        turn = by_index.get(i + 1)
+        if turn is not None and turn.pivot is not None and now.transfers:
+            land = couple.steps[i].land
+            shift = next(
+                (s for s in couple.follower.shifts if s.land == land and s.to_foot == now.foot),
+                None,
+            )
+            out.append((shift.t0 if shift else land, land, turn.pivot[1], now.foot))
+    return out
 
 
 def solve_drill(sequence: Sequence, lib: Library, motion: Motion, strict: bool = True) -> Couple:

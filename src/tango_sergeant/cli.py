@@ -882,9 +882,16 @@ def anim_render(
         str,
         typer.Option(
             help="Camera for the stills: side, other, embrace, embrace_other, top, "
-            "behind_leader, behind_follower, feet or feet_other."
+            "behind_leader, behind_follower, feet, feet_other, faces, faces_other, hand or grip."
         ),
     ] = "side",
+    despite_checks: Annotated[
+        bool,
+        typer.Option(
+            help="Bake a clip whose motion checks fail, to look at it: the failures are still "
+            "printed and the command still exits 1."
+        ),
+    ] = False,
 ) -> None:
     """Solve with the characters' measurements, bake onto them and render out/anim/<name>.mp4."""
     from .anim.blender_run import BlenderError, anim_out, bake, rig_metrics
@@ -901,6 +908,10 @@ def anim_render(
         "behind_follower",
         "feet",
         "feet_other",
+        "faces",
+        "faces_other",
+        "hand",
+        "grip",
     )
     if view not in views:
         raise _fail(f"unknown view {view!r}: one of {', '.join(views)}")
@@ -918,7 +929,8 @@ def anim_render(
         _print_report(report)
         if not report.ok:
             failed += 1
-            continue
+            if not despite_checks:
+                continue
         poses_path = out / f"{name}.poses.json"
         poses_path.write_text(poses_json(poses), encoding="utf-8")
         (out / f"{name}.steps.json").write_text(steps_json(couple), encoding="utf-8")
@@ -930,7 +942,8 @@ def anim_render(
             raise _fail(f"{name}: {exc}") from exc
         typer.echo(f"wrote {', '.join(f.as_posix() for f in files)}")
     if failed:
-        typer.secho(f"{failed} not rendered: the motion checks failed", fg=typer.colors.RED)
+        done = "rendered anyway" if despite_checks else "not rendered"
+        typer.secho(f"{failed} {done}: the motion checks failed", fg=typer.colors.RED)
         raise typer.Exit(1)
 
 
@@ -954,6 +967,8 @@ def _print_report(report) -> None:
         typer.secho(f"  FAIL {line}", fg=typer.colors.RED)
     for line in report.warnings:
         typer.secho(f"  warn {line}", fg=typer.colors.YELLOW)
+    for line in report.notes:
+        typer.echo(f"  note {line}")
 
 
 @anim_app.command("check")

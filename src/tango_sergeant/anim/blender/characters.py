@@ -27,8 +27,25 @@ from mathutils import Vector
 mpfb = importlib.import_module("bl_ext.user_default.mpfb.services")
 HumanService = mpfb.HumanService
 AssetService = mpfb.AssetService
+TargetService = mpfb.TargetService
+LocationService = mpfb.LocationService
 
 RIG = "game_engine"
+EXPRESSION_UNITS = "expression/units/caucasian"  # under MPFB's targets: a face's muscles, 0..1
+
+_find_target = TargetService.target_full_path
+
+
+def _target_path(name: str):
+    """MPFB finds a target by its file name, the first of several with that name (the expression
+    units exist once per ethnicity); a name with a folder is taken from that folder."""
+    if "/" in name:
+        path = Path(LocationService.get_mpfb_data("targets")) / f"{name}.target.gz"
+        return str(path) if path.exists() else None
+    return _find_target(name)
+
+
+TargetService.target_full_path = _target_path
 
 # The dancers' look: MakeHuman macro sliders (0..1) and MPFB asset paths, shoes last.
 DANCERS = json.loads((Path(__file__).parent / "dancers.json").read_text(encoding="utf-8"))
@@ -43,7 +60,9 @@ def human_info(role: str, spec: dict) -> dict:
         "skin_material_type": "ENHANCED_SSS",
         "skin_material_settings": {},
         "eyes": "high-poly/high-poly.mhclo",
-        "eyes_material_type": "PROCEDURAL_EYES",
+        # Textured, not MPFB's procedural shader: the app's glTF copy keeps a texture, and a
+        # procedural eye arrives there as a plain white ball (the owner's "zombie" eyes).
+        "eyes_material_type": "MAKESKIN",
         "eyes_material_settings": {},
         "eyebrows": spec["eyebrows"],
         "eyelashes": spec["eyelashes"],
@@ -53,7 +72,11 @@ def human_info(role: str, spec: dict) -> dict:
         "proxy": "",
         "clothes": spec["clothes"],
         "clothes_material_type": "MAKESKIN",
-        "targets": [],
+        # A soft smile and relaxed eyes (the owner: "pretty, happy, smiling and natural").
+        "targets": [
+            {"target": f"{EXPRESSION_UNITS}/{unit}", "value": value}
+            for unit, value in spec.get("face", {}).items()
+        ],
         "expressions": [],
         "makeup": [],
         "color_adjustments": {},
@@ -68,7 +91,33 @@ def build(role: str) -> bpy.types.Object:
     assert rig is not None and rig.type == "ARMATURE", f"{role}: no rig"
     rig.name = f"{role}.rig"
     rig["tango_role"] = role
+    missing = [
+        u for u in DANCERS[role].get("face", {}) if not _target_path(f"{EXPRESSION_UNITS}/{u}")
+    ]
+    if missing:
+        raise RuntimeError(f"{role}: no expression unit {missing}")
+    eyes_colour(rig, DANCERS[role].get("eyes", "brown"))
     return rig
+
+
+def eyes_colour(rig: bpy.types.Object, colour: str) -> None:
+    """Put the iris texture ``<colour>_eye.png`` (MakeHuman's eye materials) on the eyes."""
+    eyes = child_mesh(rig, "high-poly")
+    images = [
+        n.image
+        for slot in eyes.material_slots
+        if slot.material and slot.material.use_nodes
+        for n in slot.material.node_tree.nodes
+        if n.type == "TEX_IMAGE" and n.image and n.image.filepath.endswith("_eye.png")
+    ]
+    if not images:
+        raise RuntimeError(f"{rig.name}: the eyes have no iris texture")
+    for image in images:
+        wanted = Path(bpy.path.abspath(image.filepath)).with_name(f"{colour}_eye.png")
+        if not wanted.exists():
+            raise RuntimeError(f"{rig.name}: no eye texture {wanted.name}")
+        image.filepath = str(wanted)
+        image.reload()
 
 
 def head(rig: bpy.types.Object, name: str) -> Vector:

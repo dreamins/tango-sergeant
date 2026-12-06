@@ -56,6 +56,9 @@ class RoleStep(Strict):
     cross: Literal["front", "behind"] | None = None
     partner_side: PartnerSide = "inside"
     lower: float | None = None  # extra knee bend in metres, held until changed (None: keep)
+    # Leader only: his chest turned from his hips, degrees, positive = left, held until changed;
+    # 0 gives the chest back to aiming at her (SOLVER 4.4, embrace and dissociation, item 4).
+    chest: float | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> RoleStep:
@@ -126,6 +129,12 @@ class Step(Strict):
     @property
     def counts(self) -> int:
         return COUNTS[self.count]
+
+    @model_validator(mode="after")
+    def _chest_is_his(self) -> Step:
+        if self.follower is not None and self.follower.chest is not None:
+            raise ValueError("only the leader's step takes 'chest': her chest aims at him")
+        return self
 
     def role(self, role: Role) -> RoleStep | None:
         return self.leader if role == "leader" else self.follower

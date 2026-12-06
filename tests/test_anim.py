@@ -12,7 +12,14 @@ from tango_sergeant.anim.curves import erode_smooth
 from tango_sergeant.anim.output import plan_svg, poses_json, steps_json
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
-from tango_sergeant.anim.solve import SolveError, couple_scale, solve_drill, solve_figure
+from tango_sergeant.anim.solve import (
+    ChestCue,
+    SolveError,
+    chest_at,
+    couple_scale,
+    solve_drill,
+    solve_figure,
+)
 from tango_sergeant.choreo import load_library
 from tango_sergeant.choreo.model import Figure, Sequence
 
@@ -307,6 +314,94 @@ def test_follower_pivot_stays_over_her_ball_without_extra_correction():
     for u in np.linspace(t0, t1, 9):
         limit = 0.01 if u >= arrive else 0.03
         assert math.dist(turned.follower.pelvis(float(u)), ball) < limit
+
+
+def test_a_small_pivot_turns_the_support_point_with_the_foot():
+    # SOLVER 5, forward ochos: a pivot of 90 degrees or less turns the foot about its ball, the
+    # support point support_back behind the ball along the foot. A landing before a small turn
+    # in place is aimed for after it: the turn brings the pelvis onto the required point.
+    back = ("S", {"foot": "LF", "action": "fwd"}, {"foot": "RF", "action": "back"})
+    pivot = ("S", None, {"foot": "RF", "action": "pivot", "pivot": {"degrees": 60}})
+    plain = solve_figure(figure([back]), MOTION, strict=False)
+    turned = solve_figure(figure([back, pivot]), MOTION, strict=False)
+    f, rec = turned.follower, turned.follower.landings[1]
+    t0, t1 = rec.pivot
+    ball = f.foot("RF", t0).xy
+    for u in np.linspace(t0, t1, 9):
+        pose = f.foot("RF", float(u))
+        assert math.dist(pose.xy, ball) < 1e-9
+        assert math.dist(f.pelvis(float(u)), f.support_of(pose)) < 1e-9
+    # After the turn the pelvis is where the plain step's partner frame wants it.
+    lead = turned.leader
+    at = turned.follower.landings[0].land + MOTION.weight.after * 2  # her arrival, a slow
+    want = (
+        lead.pelvis(at)[0] + MOTION.couple.distance * math.cos(lead.yaw(at)),
+        lead.pelvis(at)[1] + MOTION.couple.distance * math.sin(lead.yaw(at)),
+    )
+    assert math.dist(f.pelvis(t1), want) < 1e-6
+    assert plain.follower.landings[0].correction is not None
+
+
+def test_only_the_leader_takes_chest():
+    with pytest.raises(ValueError, match="chest"):
+        figure([("S", None, {"foot": "RF", "action": "back", "chest": 20})])
+    figure([("S", {"action": "hold", "chest": 20}, None)])  # a hold may carry it
+
+
+def test_chest_is_reached_before_her_pivot_and_held():
+    cues = [ChestCue(0.2, 1.2, math.radians(25)), ChestCue(2.2, 3.2, 0.0)]
+    assert chest_at(cues, 0.0) == (0.0, 0.0)
+    assert chest_at(cues, 1.5) == pytest.approx((math.radians(25), 1.0))
+    off, led = chest_at(cues, 0.7)
+    assert 0.0 < off < math.radians(25) and 0.0 < led < 1.0
+    assert chest_at(cues, 4.0) == pytest.approx((0.0, 0.0))  # 0 gives it back to the aim
+
+
+def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
+    couple = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
+    poses = sample(couple, MOTION)
+    spc = MOTION.samples_per_count
+    u = -MOTION.first_window + np.arange(len(poses.leader.chest_yaw)) / spc
+    # His feet and pelvis do not move.
+    lead = poses.leader.pelvis[:, :2]
+    assert np.abs(lead - lead[0]).max() < 1e-6
+    # Her pelvis is still through every pivot over 90 degrees; through a small one it stays
+    # support_back from the still ball.
+    for i, rec in enumerate(couple.follower.landings):
+        if rec.pivot is None:
+            continue
+        a, b = rec.pivot
+        degrees = couple.steps[i].step.follower.pivot.degrees
+        inside = (u >= a) & (u <= b)
+        hers = poses.follower.pelvis[inside, :2]
+        if abs(degrees) > 90:
+            assert np.abs(hers - hers[0]).max() < 1e-6
+        else:
+            rs = couple.steps[i].step.follower
+            foot = rs.foot if rs.action == "pivot" else ("LF" if rs.foot == "RF" else "RF")
+            for x in np.linspace(a, b, 5):
+                ball = couple.follower.foot(foot, float(x)).xy
+                gap = math.dist(couple.follower.pelvis(float(x)), ball)
+                assert gap == pytest.approx(MOTION.weight.support_back, abs=1e-6)
+    # His chest: his hips plus the step's `chest` once reached, before she lands.
+    for i in range(3):
+        offset = couple.steps[i].step.leader.chest
+        k = int(round((couple.steps[i].land - 0.2 + MOTION.first_window) * spc))
+        twist = poses.leader.chest_yaw[k] - couple.leader.yaw(float(u[k]))
+        assert math.degrees(twist) == pytest.approx(offset, abs=0.5)
+    # She lands where his chest puts her, every ocho within 1 cm.
+    for rec in couple.follower.landings[:4]:
+        assert rec.correction < 0.01
+
+
+def test_5b_allows_her_turned_foot_before_a_turn_in_place():
+    # SOLVER 8, 5b: from the landing aimed for after a small turn in place until the turn ends,
+    # the lower limit drops by support_back (1 - cos a); the check reports it as a note.
+    couple = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert any(n.startswith("5b before a turn in place") for n in report.notes)
+    walk = solve_figure(LIB.figures["walk_in"], MOTION, lib=LIB)
+    assert check(walk, sample(walk, MOTION), MOTION).notes == []
 
 
 def test_pivot_on_a_tight_cross_keeps_its_support():
