@@ -1074,7 +1074,7 @@ figures:
     clips: []
 
   cadencia_left_turn:
-    name: Cadencia turn to the left (a quarter)
+    name: Cadencia turn to the left (a quarter, the easy one)
     verified: false
     aliases: [cadencia left, rock turn, cadencia turn, cadencia giro]
     note: >-
@@ -1083,7 +1083,9 @@ figures:
       you keep changing weight until you're there." Written as the cadencia with every change
       of weight turning the couple a little to the left: one small step forward onto the left,
       then five changes of weight, 10 degrees on the step and 16 on each change, a quarter turn in all, on quick quick slow,
-      quick quick slow. A half turn is this figure twice. Each foot is set down again a few
+      quick quick slow. Owner, 2026-12-06, asked whether to keep this beside the half turn
+      (cadencia_left_half_turn): "Keep both I guess". This is the easier of the two: nobody
+      turns on a foot and nobody steps round. Each foot is set down again a few
       centimetres round as it takes the weight (11 cm at most), which is why the steps have a
       `place` that is not where the foot stood. My choices, all guesses: the amount per change;
       the count; the rock is shorter than in the cadencia in place (18 cm, not 25) and his
@@ -1153,7 +1155,8 @@ figures:
       what: >-
         The cadencia, turning. The couple rocks forward and back on the spot and turns a little
         to the leader's left with every change of weight, a quarter of a turn in all. Do it
-        again for a half turn.
+        again for a half turn. This is the easy version: small feet, no turning on one foot. The
+        half turn in one go is its own figure.
       leader_does: >-
         A small step forward onto the left. Then the weight goes back onto the right, forward
         onto the left, and so on, five more times. Each time the foot taking the weight is set
@@ -1305,7 +1308,8 @@ figures:
       round him and takes real steps; he stays close to his spot. His right foot comes down
       12 cm to his right of the line, to keep the shoes apart. All of it a guess from the
       video and the owner's words: the split of the turn, the count, the close with weight.
-      The quarter turn (cadencia_left_turn) is the same idea with small feet.
+      The quarter turn (cadencia_left_turn) is the same idea with small feet and is the
+      easier one; owner, 2026-12-06, on keeping both figures: "Keep both I guess".
       OWNER / TEACHER: (1) the count; (2) does it end closed with the weight on the right?
       (3) is a pause danced after it, as in the video (about four counts)?
     start: {leader: RF, follower: LF}

@@ -2226,3 +2226,11 @@ For the owner, through the coordinator, when convenient (none blocks the solver 
 1. Cadencia right: after the hook, how far round do you turn, and on what count?
 2. Does the weight go onto the hooked right foot, or stay between both feet as you turn?
 3. Half turn or quarter turn to the left: keep both figures, or only the half?
+
+## From Fable: both cadencia turns to the left stay (2026-12-06)
+
+Owner, asked whether the quarter should stay beside the half: "Keep both I guess".
+`cadencia_left_turn` (a quarter) and `cadencia_left_half_turn` stay as separate figures. The
+quarter is now named "Cadencia turn to the left (a quarter, the easy one)" and its `what` text
+says so; both notes carry the owner's words. The figure's name changed, so figures.json and
+the app need a rebuild; no footwork, call or cue changed, so no bake and no voices.
