@@ -1221,3 +1221,80 @@ is now 0.10 m in both. Nothing else moved: leader hip drop 0.021, corrections 0.
 
 For Opus: R1 item 3 is unblocked (7b can become a failure). Re-bake `salida` and `seq1` so the
 owner sees it in the app. Not verified: any render of the new side step.
+
+## From Fable: a real Android app, an APK with the drills inside (2026-12-05)
+
+The owner does not want a web app served from the computer. Chosen: an APK that carries the
+drills. Design: SPEC section 11 "The Android app" (also sections 0, 1, 3, 7 WHAT?, 15). Plan:
+**P17**, Opus, next in the order. No code or content changed here.
+
+### Decided
+
+- **Capacitor**, as you recommended; `app/` stays plain web files with no build step. The
+  wrapper project lives in `mobile/` (committed); everything that differs from a browser goes
+  through one module, `app/native.js`, with the web API as the fallback so `tango serve` still
+  previews the app on the computer.
+- `tango apk setup` (portable JDK, Node, Android SDK tools in `local/tools/`, pinned checksums,
+  SDK licence shown to the owner, not accepted silently; signing key in `local/keys/`) and
+  `tango apk [--install]` (output `out/apk/tango-sergeant.apk`).
+- Content: every approved track with built drills and every persona built for it, by default;
+  `--track`, `--drill`, `--persona` narrow it. Same relative paths as `tango serve`. A file
+  named by `library.json` and missing from the pack fails the build.
+- Audio stays Opus. About 45 MB today (measured from `out/`); 100 to 150 MB with everything is
+  my guess. Warn above 200 MB.
+- Application id `app.tangosergeant`, fixed; a local signing key, not the debug key; version
+  code from the build time; `allowBackup` off. Progress stays in `localStorage` and must survive
+  an install over the old build.
+- Never distributed: the APK holds the recordings. No store, no upload, not built in CI.
+- The service worker and the web manifest are not packed and not registered in the app; they
+  stay for the browser preview and get no further work.
+- Native behaviour required (table in SPEC 11): media session for the headset, screen awake,
+  foreground playback service, audio focus, back button, no second tap for sound, progress
+  export through the share sheet or Downloads, cards without network.
+
+### Guesses, to check on the phone early
+
+- That the WebView delivers nothing useful from `navigator.mediaSession` and `navigator.wakeLock`.
+  I have specified native replacements either way; if the web APIs do work there, the native
+  ones are still the requirement for the screen-off case.
+- That Web Audio keeps its schedule with the screen off once a media-playback foreground
+  service runs. If it does not, tell me what you measured: the fallback is a design question
+  (native playback of a pre-mixed run), not a patch.
+- Opus decoding by `decodeAudioData` and 30 fps in the WebView: expected, since it is the same
+  engine as Chrome, but untested.
+- The size forecast and the id. Tell me before the first install if you want another id; after
+  it, the id cannot change without losing progress.
+
+### For Opus (P17), in this order
+
+1. A spike before anything else: an empty Capacitor app that plays one built drill from bundled
+   files on the owner's phone, screen off, headset press pausing it. This settles the three
+   guesses above. Escalate if any fails.
+2. `tango apk setup`, `tango apk`, `mobile/`, `app/native.js`; the pack manifest logic (what
+   goes in, the missing-file failure, the size report) in pure Python with tests, so CI covers
+   it without the Android toolchain.
+3. The native behaviours of the SPEC table, then the section 11 acceptance with the owner.
+4. **README.md** (I did not edit it):
+   - "Getting it on your phone": replace "runs in Chrome on Android, served from your own
+     computer" and the "open the link ... Add to home screen ... works offline" sentences with:
+     the agent builds an Android app file (APK) with your music and drills inside; you install
+     it over USB or by copying the file to the phone; it then needs neither the computer nor a
+     network; new music or drills mean a new APK, and your levels are kept.
+   - "Good to know": add that the APK contains the recordings and is for your own phone only.
+   - "Building drills and serving the app": rename to "Building drills and the app"; replace
+     the `tailscale serve` line with `uv run tango apk setup` (once) and `uv run tango apk
+     --install`; keep `tango serve` with the comment "preview in a browser on the computer".
+   - The paths table: `app/` is "The app's web files"; add `mobile/` ("The Android wrapper",
+     committed); `out/` also holds the APK; `local/` also holds the build tools and the signing
+     key. Say to keep a copy of `local/keys/`.
+   - The screenshots stay valid (same UI); `tango screenshots` still uses the browser preview.
+5. **docs/SETUP.md**: section 6 "Serve it to the phone" becomes "Build the app and install
+   it": `tango apk setup` (**ask** before the SDK licence and before the roughly 1 GB download,
+   a guess), `tango apk --install` with USB debugging, or tell the person where the APK is and
+   to copy it over. Remove Tailscale, HTTPS, "Add to home screen" and "start a drill once while
+   online". Section 7 "Report": the APK path and size instead of the URL. Add: never upload or
+   share the APK.
+6. `docs/PLAN.md`: P5's text still says PWA and `serve`; leave the history, set P17's status.
+
+Not verified: nothing was built or installed. The plugin choice, versions and the Android
+project are yours.

@@ -14,7 +14,7 @@ Sections marked **[changed]** differ from the original; the reason is given each
 3. **The owner's real sequences and figure inventory (sections 6 and 7) ARE committed.** They are the
    product's content and contain no names. Do not replace them with invented examples.
 4. **Never committed:** downloaded audio, rendered voice clips, voice-cloning reference clips, the privacy
-   denylist, per-user progress. These live in `out/` and `local/`, both gitignored.
+   denylist, per-user progress, the APK, its signing key. These live in `out/` and `local/`, both gitignored.
 5. **GitHub:** private repository first. Ask the owner before the first push and before making it public.
    Before going public, run the privacy check over the whole history.
 6. **Footwork honesty.** All footwork, teaching text and call scripts start `verified: false` and are
@@ -23,8 +23,10 @@ Sections marked **[changed]** differ from the original; the reason is given each
 
 ## 1. Goal
 
-A phone app (Android, Chrome, installed as a PWA) that drills the owner's Argentine tango sequences to
-real tango recordings. For a chosen YouTube track the system:
+A phone app (a real Android app, installed from an APK that carries the drills inside it; section 11
+"The Android app") that drills the owner's Argentine tango sequences to real tango recordings. The
+computer prepares the content and packs the APK; nothing is served and nothing keeps running. For a
+chosen YouTube track the system:
 
 1. downloads the audio and finds counts, 8-count phrases and sections;
 2. fits a sequence onto the counts;
@@ -32,8 +34,9 @@ real tango recordings. For a chosen YouTube track the system:
 4. shows what to do: a **3D animated couple** dancing the figure in time with the music, a feet view,
    and a real teaching video for the figure.
 
-Constraints: personal use; downloaded audio stays on the owner's machine or a private deployment.
-Screen stays awake (Wake Lock API). **[changed]** Android only; iOS is out of scope.
+Constraints: personal use; downloaded audio stays on the owner's machine and the owner's phone. The
+APK contains the recordings, so it is never distributed, uploaded or committed.
+Screen stays awake during a run. **[changed]** Android only; iOS is out of scope.
 
 ## 2. Counting **[changed]**
 
@@ -59,17 +62,19 @@ src/tango_sergeant/
   compile.py    # drill + grid → timeline.json
   voice/        # TTS backends, prosody chain, clip cache
   anim/         # Blender-side motion solver and export (section 9)
-  serve.py      # static server for app + out
+  serve.py      # static server for app + out (preview on the computer)
+  apk.py        # collect the content, build and install the APK (section 11)
 choreo/
   figures.yaml  # 24 figures: footwork both roles, explain text, call scripts, reference clips
   drills.yaml   # the owner's sequences (section 6)
   personas.yaml # voices, prosody, line banks
   tracks.yaml   # approved tracks: video id, title, measured tempo
-app/            # static PWA (no framework required; three.js is the one runtime dependency)
+app/            # the app: static web files (no framework, no build step; three.js is the one runtime dependency)
+mobile/         # the Android wrapper: Capacitor config, lockfile, the android/ Gradle project (section 11)
 tests/, scripts/check_private.py, .githooks/pre-commit
 docs/SPEC.md
-out/            # gitignored: per-track audio and grids, voice clips, baked animation
-local/          # gitignored: denylist, voice reference clips, exported progress
+out/            # gitignored: per-track audio and grids, voice clips, baked animation, the APK
+local/          # gitignored: denylist, voice reference clips, exported progress, build tools, signing key
 ```
 
 Python is pinned to 3.12 (the TTS dependency does not support 3.14). The development machine is Windows
@@ -88,7 +93,9 @@ tango voice render [--persona X]       # render/cached clips for everything the 
 tango anim bake [--figure X | --drill Y]   # Blender headless → glTF
 tango anim preview <figure>            # Blender render → mp4 for review
 tango footwork-sheet                   # printable checklist of every unverified item
-tango serve                            # app + out over HTTPS on the tailnet
+tango serve                            # preview in a browser on the computer (development only)
+tango apk setup                        # build tools into local/tools/, signing key into local/keys/
+tango apk [--install]                  # pack the built content into out/apk/tango-sergeant.apk
 ```
 
 ## 4. Audio and count grid
@@ -408,8 +415,8 @@ movement (rotate frame: "lower", "hold") has the word alone. Write one for every
   itself would start the couple mid-sequence on a foot and position nobody has told them.) The press
   refers to the figure being danced; within the first two counts of a figure it refers to the one
   before, because confusion is noticed late. In a rest or count-in it refers to the next figure.
-  Verify early that Chrome on Android delivers headset presses to a page whose sound comes from Web
-  Audio; if not, keep a silent looping `<audio>` element alive to own the media session.
+  In the Android app the presses come from a native media session (section 11 "What the WebView
+  does not give"), which calls the same handlers; in the browser preview the Media Session API stays.
 - A drill mixes levels: more voice for weak figures, less for strong ones, within the same run.
 - **[changed]** Explanations are spoken, not only shown: `explain` texts are rendered as voice clips
   (conversational prosody) by `tango voice render`, so WHAT?, Learn and the Glossary work eyes-free.
@@ -747,8 +754,9 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
 
 ## 11. App
 
-Single page, dark, huge type, readable from 2 m with the phone on a chair. Installed PWA, offline-capable
-for built tracks (service worker caches app, track files, clips and animation).
+Single page, dark, huge type, readable from 2 m with the phone on a chair. A real Android app with
+every built track, clip and animation inside it ("The Android app" below): it works with no network
+and no computer.
 
 - **Top:** current command in giant letters, a count indicator (8 dots pulsing on the real counts), next
   step in smaller text.
@@ -770,9 +778,102 @@ for built tracks (service worker caches app, track files, clips and animation).
   couple on the same timeline, scrubbable by step. Optional later: MediaPipe Pose foot timing against
   the grid (ms early/late per step).
 
-Serving: `tango serve` runs a static server and the owner exposes it with `tailscale serve`, which
-provides a real HTTPS certificate with nothing to install on the phone (**[changed]** from mkcert).
-Alternative: a private Cloudflare Pages project behind Cloudflare Access.
+### The Android app **[changed: owner decision, 2026-12-05]**
+
+The owner wants an Android app, not a web page served from the computer. Decision: **an APK with
+the drills inside.** The computer prepares content (tracks, count grids, voices, drills, 3D motion,
+the model) and packs it into the APK. The phone needs no server, no network and no computer.
+Adding music, drills or figures means building and installing a new APK. Serving over the tailnet
+and "Add to home screen" are gone.
+
+**Wrapper.** Capacitor: the files of `app/` and the content are bundled as local assets and shown
+in the system WebView from a fixed local origin, so ES modules, `fetch`, Web Audio and
+`localStorage` work as they do in the browser. `app/` stays plain web files with no build step.
+What differs between the APK and a browser goes through one small module (`app/native.js`) that
+uses the native side when present and the web API otherwise, so the app code does not branch
+elsewhere. `mobile/` holds the Capacitor config, `package.json` with its lockfile and the
+`android/` Gradle project, all committed; copied web assets and build outputs are gitignored.
+If Capacitor cannot meet a requirement below, a hand-written WebView activity is an acceptable
+substitute: the requirements stand, the wrapper is replaceable.
+
+**Commands.**
+
+- `tango apk setup` installs the toolchain portably into `local/tools/`, like `tango anim setup`:
+  a JDK, Node, the Android SDK command-line tools, one platform and one build-tools version.
+  Every downloaded archive is pinned by version and SHA-256; npm packages by the lockfile; the
+  Gradle distribution by the wrapper's checksum. Nothing is installed system-wide and nothing
+  goes on PATH. The Android SDK licence is shown and the owner accepts it once; the command does
+  not accept it silently. It also creates the signing key (below). Exact versions are Opus's
+  choice: the current stable Capacitor and what it requires.
+- `tango apk` collects the content, builds, signs and writes `out/apk/tango-sergeant.apk`, then
+  prints its size and what is in it (tracks, drills, personas, figures). `--install` runs
+  `adb install -r` when a phone is attached by USB with debugging on. Without a cable the owner
+  copies the file to the phone and opens it (Android asks once to allow installing from that
+  source).
+- `tango serve` stays, as the preview in a browser on the computer during development. It is not
+  how the app reaches the phone.
+
+**What goes in.** `app/`, `library.json`, `figures.json`, and for each chosen track its
+`music.opus`, `beats.json` and built drills; every voice clip those drills and the figure cards
+refer to; every `*.anim.json`; `couple.glb`. Laid out under the same relative paths `tango serve`
+serves, so the app's fetches do not change. Default: every track in `choreo/tracks.yaml` that is
+approved and has built drills, with every persona built for it. `--track`, `--drill` and
+`--persona` (each repeatable) narrow it. Never packed: source WAVs, check renders, preview
+videos, poses, TTS models, anything in `local/`. A file that `library.json` names and the pack
+lacks fails the build; the app must never meet a missing file.
+
+**Size.** Audio stays Opus (music and clips); the WebView decodes it like Chrome does. Already
+compressed files (`.opus`, `.glb`) are stored uncompressed in the APK. Measured from today's
+`out/`: about 2.2 MB per track, 25 MB of clips for the present personas and drills, 3.6 MB model,
+under 4 MB of motion, 2.3 MB app: roughly 45 MB. With all 24 figures and seven tracks my guess is
+100 to 150 MB. The command warns above 200 MB; there is no hard limit for a side-loaded APK.
+
+**Identity, signing, updates.** One application id, fixed for good (`app.tangosergeant`; changing
+it later makes a second app with empty progress). Signed with a local key that `tango apk setup`
+generates once into `local/keys/` (gitignored, never committed). Not the Android debug key: that
+one lives in the home directory and differs per machine. The version code is taken from the
+build time so that every build installs over the previous one; the version name carries the date
+and the commit. Settings shows the version and build date. Android backup is off
+(`allowBackup="false"`); the backup of progress is the export.
+
+**Not for distribution.** The APK contains commercial recordings downloaded for personal
+practice. It goes on the owner's own phone only: no Play Store, no other store, no upload, no
+release attachment, no sharing of the file. `out/` is gitignored and CI does not build the APK.
+
+**Progress.** Levels, ratings, speed stages, settings and the latency calibration live in the
+app's own storage on the phone (`localStorage` of the WebView), as now. Installing a new APK over
+the old one **must keep them**: this holds when the application id and the signing key are
+unchanged, which is why both are fixed. They are lost on uninstall, on "Clear storage", and if
+the key is lost (Android then refuses the update and the app must be uninstalled first). So:
+`tango apk` reminds the owner to export when it sees the key is new; the owner keeps a copy of
+`local/keys/`. Export and import stay. In the WebView a download link does nothing, so export
+goes through the Android share sheet or "save to Downloads" as `tango-progress.json`; import
+uses the system file picker. Progress for a figure or drill that the new APK no longer contains
+is kept, not deleted.
+
+**What the WebView does not give.** Each needs a plugin or a few lines of native code; Opus
+picks. Required behaviour:
+
+| Need | Required behaviour |
+|---|---|
+| Headset buttons | A native media session, active from the start of a run to its end. One press (play/pause) pauses, the next resumes at the start of the repetition; a double press (Android delivers it as "next") is WHAT?. Both call the handlers the app already has (section 10 "Pocket"). Works with wired and Bluetooth headsets, with the pocket lock on and with the screen off. |
+| Screen awake | The screen does not time out while a run or a Learn card is active, pocket lock included (the pocket screen is black, not off). Released on stop, on the rating screen and on the home screen. A native keep-screen-on flag; the Wake Lock API is not relied on. |
+| Audio with the screen off or the app in the background | The run plays on to its end: voice, music and ducking, on time. A foreground service of the media-playback kind with a notification (title of the drill, pause) while a run is active, so Android neither suspends the WebView nor kills the app. The service ends with the run. |
+| Audio focus | Request focus when a run starts: other players stop. A phone call or any lasting loss pauses the run exactly as one headset press does; it never resumes by itself. A short "may duck" loss (a notification sound) changes nothing. Unplugging or disconnecting the headset pauses. Focus is given up when the run ends. |
+| Back button | On Figures, a card, Settings or My levels: back to the previous screen. During a run: pause and ask "Stop the drill?" (Stop / Continue); never a silent exit. On the rating screen: nothing (a rating is asked for). In pocket lock: ignored. On the home screen: leaves the app without closing it. |
+| Sound without a second tap | Web Audio starts from the tap that starts the run; nothing may ask for another gesture after a pause, a WHAT? or a return from the background. |
+| Progress export | As under "Progress" above. |
+| Reference videos | The YouTube clips are the only thing that needs the network (and the internet permission). With no network the card shows the 3D couple and no video, with no error. |
+
+**The service worker.** Not needed in the APK: every file is local. `app/native.js` skips its
+registration in the app, and `sw.js` and `manifest.webmanifest` are not packed. They stay in
+`app/` for the browser preview only; no new work goes into them.
+
+**Acceptance.** With the phone in flight mode and the computer off: install over the previous
+build and the levels are still there; a full drill plays with the screen locked by the pocket
+lock and again with the screen turned off; one press pauses and resumes, two presses give
+WHAT?; a call arriving pauses the run; back never ends a run silently. The phone acceptance of
+the earlier stages (section 14) is done in this app, not in Chrome.
 
 ## 12. Tracks and reference clips
 
@@ -835,7 +936,9 @@ Per figure store `{video_id, start, end, role_focus}`; the owner tunes start/end
 
 - Counts of the cadencia line in seq2 (marked VERIFY in the notes).
 - All footwork, geometry, teaching texts and mnemonics (teacher review via the footwork sheet).
-- Headset double-press reaching the page on Android Chrome.
+- Headset single and double press reaching the app through the native media session, with the
+  sound coming from Web Audio; audio continuing with the screen off (section 11).
+- Opus decoding and the 3D frame rate in the phone's WebView (the same engine as Chrome, but test it).
 - Chatterbox and F5-TTS licences and status; cloned-voice quality on CPU.
 - MPFB2 asset licences for every mesh, clothing item and texture used.
 - Phone frame rate with two characters and shadows.
