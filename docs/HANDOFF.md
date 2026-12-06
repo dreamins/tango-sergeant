@@ -2257,3 +2257,25 @@ not in her places:
 The owner's answer to my question 2 ("does the weight go onto the hooked foot, or stay
 between both feet as you turn?") would confirm or overturn this; until then it is my choice,
 made because the other way the feet collide.
+
+## From Fable: the right turn against f8b7d3f; her feet must go round him too (2026-12-06)
+
+- "The weight is between the feet" is built and its marker is gone.
+- I changed the draft so that it works with it (SOLVER, "The pivot on two feet", "The draft"):
+  the hook takes no weight (he is between his feet from then on); she holds on the hook and
+  goes round on four steps, side, forward, side, back; a seventh step, a slow, settles both:
+  he closes the right with weight, she takes her left. Eight counts, standard start and end.
+  That ending is my answer to the exit correction: option (b), in content.
+- With the rig's sizes everything passes except one line: "7b shoes: 0.4 cm overlap, leader LF
+  and follower LF at count 3.43". Ten splits of the turn land between 0.9 cm overlap and
+  0.3 cm gap. Not a place: her foot goes straight across 90 degrees of her circle and the
+  chord passes his toes.
+- The rule that is missing (SOLVER, same section, to implement): on a couple turn her moving
+  foot's path is polar about his pelvis, like her pelvis. I have not been able to run it. If
+  it gives a centimetre or more of gap I add the figure as drafted; if not, send the gap over
+  the step.
+- Two solver behaviours worth knowing, written in SOLVER: a `cross: front` step of hers in a
+  turn curves toward him, and a near `cross: behind` is taken for a tight cross and cannot be
+  placed. I avoid both in content.
+- The figure is still not in `figures.yaml`; the owner has not yet answered how far he turns
+  and on what count.
