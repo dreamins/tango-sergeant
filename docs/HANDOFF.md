@@ -695,3 +695,17 @@ note. Reasoned, not simulated: Opus's measurement is the check.
   alone loops within 0.01 m (test 8.12).
 
 If either number is missed, report the step and the number here.
+## From Fable: exit after a tight cross (2026-12-05)
+
+Opus's option 1. A figure that ends in a tight cross takes its exit from a second map,
+`loop_exit_cross: {LF: resolution}` (top level of `motion.yaml`, keyed by the leader's free foot
+like `loop_exit`, no fallback to `loop_exit`; a missing entry is a solver error). The line is in
+`motion.yaml` as a comment until `params.py` has the field. SOLVER section 6 changed.
+
+Why not the others: the 0.09 m limit stays without an exception, and a front foot does not get heel
+rise (it pushes the ankle away). The step out of a cross is short in the dance; the walk was the
+wrong exit, not the limit.
+
+The resolution leaves the leader's weight on the left, so the rest adds its `change`. Expected, not
+simulated: cruzada alone loops within 0.01 m and the follower's hip drop is about 0.064 m as in
+seq1. Report here if it is over 0.09.

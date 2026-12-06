@@ -288,6 +288,10 @@ it can and the frame error is logged; over 5 cm for more than 0.25 counts is a v
   named in `loop_exit` for the leader's free foot (`LF: walk_in`, `RF: walk_in_right`), whose first
   step brings the leader back in line as in a drill. Exit steps are solved like any others, carry
   kind `exit` in `steps.json`, and the app shows them as what comes next, not as part of the figure.
+  **[changed]** A figure that ends in a tight cross takes its exit from `loop_exit_cross` instead
+  (`LF: resolution`): the step out of a cross is short, as in the content, where the cruzada is
+  followed by the resolution's quick step. A slow walk out of the cross stretched the follower's
+  crossed leg (hip drop 0.118 m). There is no fallback from `loop_exit_cross` to `loop_exit`.
   A figure that needs an exit and has none that fits its free foot is a solver error.
 - **[changed] Clip range.** The clip is sampled from `u = −2` (the first step's preparation) to
   `u = total − 2`, where `total` = padded content (plus exit) + rest: 8 counts of rest for drills, 4
