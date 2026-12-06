@@ -2177,3 +2177,26 @@ the same way.
 
 Still to settle with the owner: keep the quarter as an easier figure beside the half, or drop
 it. Voices and bakes are needed for the half turn.
+
+## From Fable: the zigzag (2026-12-06)
+
+- SOLVER, "The couple turn", rule 1 now says what was built: the far end of her arc is
+  measured from his support point at the landing (5b83c60).
+- `travelling_back_ochos` (new, `verified: false`), the zigzag: he walks forward stepping out
+  left, right, left, right (30 cm forward, 15 cm out, a slow each; chest 10, -10, 10, 0); she
+  pivots 45, -90, 90, -45 and steps back after each, ending facing him. L1 "Left, ocho /
+  Right, ocho / Left, ocho / Right, ocho", L2 "ZIGZAG". No new words.
+- **It fails one check on the rig until one solver rule is in**, and passes `tango anim check`
+  and pytest (generic sizes): "FAIL 5b embrace: chest fronts -4.0 cm apart at count 6.03".
+  Between landings the pelvis gap swings 0.319 to 0.375 m. Cause: his weight shift starts
+  0.10 of the window before hers (hers waits for her pivot to end), so he walks into her.
+- The rule, SOLVER "Zigzag", to implement: on a step where she pivots and he travels, his
+  weight shift starts when her pivot ends. Tried by setting `weight.before` to 0.30 for this
+  clip only, in a script: no failure; lowest pelvis gap 0.339 m (first pivot, allowed);
+  0.353 m at the last landing; the gap opens to 0.384 m just after each landing while her
+  hips are turned. Places do not change with the rule.
+- If the owner finds the 3 cm opening after each landing too much in the bake, tell me: the
+  remedy is in her places (a shorter back step), not in the rule.
+- Not in a drill yet: seq4 is "cadenzia (L) -> zigzag -> cadenzia (R) -> walk" and the
+  cadencia to the right is the next figure I write (left foot forward, hook the right, rotate
+  in place; needs the two-foot pivot, which I will spec with it).

@@ -553,6 +553,29 @@ on the first step, which failed test 5b on the rig by a millimetre: hence 10° t
 the last one is for a figure that ends there, so two in a row will show a correction of a few
 centimetres on that step: report the number if it passes 2 cm and I add a continuing variant.
 
+### Zigzag: back ochos that travel **[C2; one rule to implement]**
+
+`travelling_back_ochos`: he walks forward stepping out to the left and the right
+(`place` (0.30, ±0.15), `chest` 10, −10, 10, 0); she pivots 45, −90, 90, −45 and steps back
+after each. Measured with the rig's sizes, as the code is: corrections under 0.1 cm, shoe gap
+3.3 cm, facing error 14°, her hip drop 5.9 cm, loop 0, and one failure, test 5b: chest fronts
+−4.0 cm at count 6.03. Between landings the pelvis gap swings from 0.319 to 0.375 m on every
+step.
+
+- **Cause.** His weight shift starts 0.40 of the window before the landing; hers starts
+  when her pivot ends (0.70 of the window), 0.10 later, and both arrive at the same time. He
+  walks into her while she is still turning, and she then moves away faster than he comes.
+- **[to implement] He waits for her pivot.** On a step where her step carries a `pivot` and
+  his step travels (not a couple turn, which has its own timing), his weight shift starts
+  when her pivot ends, like hers. It is also the lead: chest, her pivot, then the step, taken
+  together. Tried by setting `weight.before` to 0.30 for the whole clip (which is the same
+  thing for this figure): no failure, the dips go (lowest pelvis gap 0.339 m, in the first
+  pivot, inside its allowance), the last landing reads 0.353 m, and the gap opens to 0.384 m
+  just after each landing while her hips are turned (the embrace opens 3 cm; she is not in
+  line then, so 5b does not apply).
+- **If it still fails at the last landing:** the way-out allowance of test 5b ends at her
+  landing while her pelvis is still arriving; then let it run to that landing's `arrive`.
+
 ### The couple turn **[C2]**
 
 For the cadencia turns at the size a reference video shows (HANDOFF: about 180° in three
@@ -575,7 +598,8 @@ changes of weight, 60° each), and the base of the molinete. Today's quarter tur
   carry a `pivot` (or a `turn`) of the same sign and more than 20° in sum, and his step has no
   `chest`. On such a step her pelvis, during her weight shift `[t0, t1]`, does not go straight
   from A (where it is at `t0`) to B (where it arrives): it is
-  `leader pelvis(u) + polar(A − leader pelvis(t0), B − leader pelvis(t1), s(u))`, where
+  `leader pelvis(u) + polar(A − leader pelvis(t0), B − his support point at the landing, s(u))`
+  (as built: by `t1` his pelvis is already moving on to the next step), where
   `polar` interpolates the distance and the bearing separately (the bearing the short way
   round) and `s` is the shift's own time profile. If both ends are at the embrace distance,
   so is everything between.

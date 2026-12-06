@@ -1378,3 +1378,91 @@ figures:
       l2: "CADENCIA HALF LEFT"
       tip: {leader: "You are the centre. Small steps.", follower: "Stay in front of his chest."}
     clips: []
+
+  travelling_back_ochos:
+    name: Zigzag (back ochos, travelling)
+    verified: false
+    aliases: [zigzag, zig zag, travelling back ochos, back ochos]
+    note: >-
+      The notes: "cadenzia (L) -> zigzag -> cadenzia (R) -> walk" (seq4). Owner, 2026-12-06:
+      "both ochos. forward backward, in zigzag in place, left right", and on his own feet in
+      the zigzag: "I step out: L step left, then right, not straight forward." Written as: he
+      walks forward on a zigzag, left foot forward and out to the left, right foot forward
+      and out to the right, four steps, a slow each; she does back ochos in front of him,
+      turning on the foot she stands on and stepping back, right, left, right, left. His chest
+      turns a little toward the side he steps to and leads her pivot. Her hips turn 45
+      degrees to either side; her last step is straight back, so that she ends facing him.
+      Guesses: four steps; the count; how far out he steps (15 cm to each side of his line,
+      30 cm forward); that she starts on her right to his left. Owner on the count and the
+      number of steps: "don't remember".
+      OWNER / TEACHER: (1) how many steps, and the count; (2) how far out to the side;
+      (3) how the zigzag ends: collected, or straight into the next figure?
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        leader: {foot: LF, action: fwd, chest: 10, place: {x: 0.30, y: 0.15}}
+        follower: {foot: RF, action: back, pivot: {degrees: 45}, place: {x: -0.432, y: 0.123}}
+        cue: {short: "OCHO", long: "Left foot forward and out to the left, chest turning left: she pivots and steps back"}
+        lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
+        feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
+        note: "owner: I step out, L step left. TEACHER: how far out?"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: fwd, chest: -10, place: {x: 0.30, y: -0.15}}
+        follower: {foot: LF, action: back, pivot: {degrees: -90}, place: {x: -0.451, y: -0.098}}
+        cue: {short: "OCHO", long: "Right foot forward and out to the right, chest turning right: she pivots and steps back"}
+        lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
+        feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
+        note: "owner: then right, not straight forward"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: fwd, chest: 10, place: {x: 0.30, y: 0.15}}
+        follower: {foot: RF, action: back, pivot: {degrees: 90}, place: {x: -0.451, y: 0.098}}
+        cue: {short: "OCHO", long: "Left foot forward and out to the left again, chest turning left"}
+        lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
+        feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
+        note: "the number of steps is a guess"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: fwd, chest: 0, place: {x: 0.30, y: -0.15}}
+        follower: {foot: LF, action: back, pivot: {degrees: -45}, place: {x: -0.296, y: 0.182}}
+        cue: {short: "OCHO", long: "Right foot forward and out to the right, chest back to the front: she turns to face you as she steps back"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
+        note: "my ending: she faces him again. TEACHER: how does it end?"
+        verified: false
+    explain:
+      meaning: >-
+        English, for the path the leader walks. For the follower these are back ochos (ocho,
+        eight; atras, backward) that travel instead of staying on the spot.
+      what: >-
+        The couple travels along the line of dance. The leader walks forward stepping out to
+        the left and to the right in turn. The follower goes backward in front of him, turning
+        a little before each step.
+      leader_does: >-
+        Left foot forward and out to the left, right foot forward and out to the right, and
+        the same again. His chest turns a little toward the side he is stepping to, and comes
+        back to the front on the last step.
+      follower_does: >-
+        Before each step her hips turn on the foot she stands on, away from the foot that is
+        about to go, and she steps back: right, left, right, left. Her chest stays toward
+        him. On the last step she turns only half as far and ends facing him.
+      how_to_lead: >-
+        Turn your chest first and let her finish turning; then step, out to that side. If you
+        step before she has turned you walk into her. Keep the steps small.
+      how_to_follow: >-
+        She waits on the foot, turns when his chest turns, and then reaches back. She does not
+        hurry backward to make room.
+      common_mistakes: >-
+        For the leader: stepping straight forward, into her; stepping before her pivot is
+        done; big steps. For the follower: stepping back without turning; turning the
+        shoulders with the hips; running away from him.
+      how_to_remember_direction: >-
+        Your left foot is free, so the first step is the left and goes out to the left. She
+        starts with her right, back.
+    calls:
+      l1: ["Left, ocho", "Right, ocho", "Left, ocho", "Right, ocho"]
+      l2: "ZIGZAG"
+      tip: {leader: "Chest first. Wait. Then step out.", follower: "Turn. Then reach back."}
+    clips: []
