@@ -91,10 +91,10 @@ export class Progress {
    * - Lost at `lostIn`: that figure one level down. Lost with no figure ("Not sure"): no level
    *   changes, the drill's Clean counts restart.
    * - Speed stage: 2 Clean in a row at half time -> normal; 2 Lost in a row at normal -> slow;
-   *   a figure reaching L0 -> slow. With torso cues (`torso`), the first of the two half-time
-   *   runs is danced in the steps layer and the second in the torso layer: Clean in steps moves
-   *   to torso, Lost goes back to steps, Sloppy keeps the layer. A forced layer (`forced`)
-   *   changes no half-time stage.
+   *   a figure reaching L0 -> slow. Sloppy neither counts nor breaks a row. With torso cues
+   *   (`torso`), the first Clean half-time run moves the next ones to the torso layer; Lost (or
+   *   WHAT?) starts the count again in the steps layer. A forced layer (`forced`) changes no
+   *   half-time stage.
    * `demote: false` records a Lost run whose level was already lowered (by WHAT?).
    * Returns the level changes and the new stage.
    */
@@ -151,17 +151,13 @@ export class Progress {
 
     const st = this.data.stages[sequence] ?? { stage: this.stage(sequence, unique), clean: 0, lost: 0 };
     st.layer ??= "steps";
-    if (half && forced) {
-      // a forced layer changes no stage
+    if ((half && forced) || rating === "Sloppy") {
+      // a forced layer changes no stage; Sloppy neither counts nor breaks a row (SPEC 7)
     } else if (half && rating === "Clean") {
       st.clean += 1;
       st.lost = 0;
-      if (torso && st.layer === "steps") Object.assign(st, { clean: 1, layer: "torso" });
-      else if (st.clean >= STAGE_RUNS) Object.assign(st, { stage: "normal", clean: 0, layer: "steps" });
-    } else if (half && rating === "Sloppy" && torso && st.layer === "torso") {
-      // Sloppy keeps the torso layer but breaks the 2 Clean runs in a row
-      st.clean = 0;
-      st.lost = 0;
+      if (st.clean >= STAGE_RUNS) Object.assign(st, { stage: "normal", clean: 0, layer: "steps" });
+      else if (torso) st.layer = "torso";
     } else if (!half && rating === "Lost") {
       st.lost += 1;
       st.clean = 0;

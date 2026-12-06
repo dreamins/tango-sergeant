@@ -135,11 +135,35 @@ function planOnce(timeline, persona, levelOf, seed, role, skip, layer = "steps")
     pan,
   });
 
+  // Start of clip k as e's quick call when the previous call ends at `after`; null if it cannot
+  // end before e's landing.
+  const quickFit = (e, x, k, after) => {
+    const d = clips[k].duration;
+    if (d > x.slot || !allowed(e, x, k)) return null;
+    const s = Math.max(x.call_end - d, x.earliest, after + GAP);
+    return s + d <= e.time + 1e-9 ? s : null;
+  };
+
+  // Rule 3: whether the step after steps[i] can still be called as a quick call, in some
+  // rendering, when steps[i]'s call ends at `end`. True when that step has no quick call.
+  const nextQuickFits = (i, end, level) => {
+    if (i + 1 >= steps.length) return true;
+    const n = steps[i + 1];
+    if (n.figure) level = levelOf(n.figure);
+    const namedNext = Boolean(namedOf(n)?.[role]?.length) && (named.get(n.place) ?? null) !== null;
+    if (level !== "L1" || namedNext || (wording[n.key] ?? null) === null) return true;
+    const quick = n.timings.filter((x) => x.mode === "quick");
+    return (
+      !quick.length ||
+      quick.some((x) => x.only[role].some((k) => clips[k] && quickFit(n, x, k, end) !== null))
+    );
+  };
+
   const modes = new Map(); // "rep/index" -> how the step is called (null: not at all)
   let current = levelOf(null);
   let previousText = null;
   let lastEnd = -1e9;
-  for (const e of steps) {
+  for (const [i, e] of steps.entries()) {
     if (e.figure) current = levelOf(e.figure);
     const rep = e.rep ?? 0;
     const index = e.index ?? e.key;
@@ -161,17 +185,23 @@ function planOnce(timeline, persona, levelOf, seed, role, skip, layer = "steps")
       mode = "named";
     } else {
       outer: for (const x of e.timings) {
-        for (const k of x.only ? x.only[role].filter((v) => clips[v]) : same) {
+        const keys = x.only ? x.only[role].filter((v) => clips[v]) : same;
+        if (x.mode === "quick") {
+          // Rule 3: the relaxed rendering only if the next quick call still fits after it;
+          // otherwise the fastest rendering that fits.
+          const fitting = keys.map((k) => [k, quickFit(e, x, k, lastEnd)]).filter(([, s]) => s !== null);
+          if (!fitting.length) continue;
+          const pick =
+            fitting.find(([k, s]) => nextQuickFits(i, s + clips[k].duration, current)) ??
+            fitting.reduce((a, b) => (clips[b[0]].duration < clips[a[0]].duration ? b : a));
+          [key, start] = pick;
+          mode = "quick";
+          break;
+        }
+        for (const k of keys) {
           const dk = clips[k].duration;
           if (dk > x.slot || !allowed(e, x, k)) continue;
-          let s;
-          if (x.mode === "quick") {
-            s = Math.max(x.call_end - dk, x.earliest, lastEnd + GAP);
-            if (s + dk > e.time + 1e-9) continue;
-          } else {
-            s = x.mode === "chant" ? x.call_start : x.call_end - dk;
-          }
-          start = s;
+          start = x.mode === "chant" ? x.call_start : x.call_end - dk;
           mode = x.mode;
           key = k;
           break outer;
@@ -187,7 +217,10 @@ function planOnce(timeline, persona, levelOf, seed, role, skip, layer = "steps")
       previousText = text;
       continue;
     }
-    const kind = text === previousText ? "repeat" : mode === "chant" ? "chant" : "call";
+    // Rule 6: a repeat is the same word again in a self-naming figure (IN after IN); in any other
+    // figure the same word is a new step (the cadencia's change, change).
+    const again = text === previousText && (e.self_naming?.[role] ?? true);
+    const kind = again ? "repeat" : mode === "chant" ? "chant" : "call";
     previousText = text;
     lastEnd = start + d;
     wanted.push(cue(start, c, "call", text, null, PRIORITY[kind], `step:${rep}/${index}`, mode, panOfFoot(e[role] || "")));

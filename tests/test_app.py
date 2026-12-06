@@ -437,3 +437,82 @@ def test_the_app_reads_the_motion_format_the_bake_writes():
     written = re.search(r"^ANIM_FORMAT = (\d+)$", bake, re.M)
     read = re.search(r"^export const MOTION_FORMAT = (\d+);$", motion, re.M)
     assert written and read and written.group(1) == read.group(1)
+
+
+def _quick_run(second_landing: float) -> dict:
+    """A slow ROCK at 1.0, then two quick CHANGE steps at 1.5 and `second_landing`, with a
+    relaxed (0.71 s) and a fast (0.595 s) rendering of "Change" (SPEC 10, rule 3)."""
+    clips = {
+        "call|Rock": {"duration": 0.4, "file": "rock.wav"},
+        "call_relaxed|Change": {"duration": 0.71, "file": "change-relaxed.wav"},
+        "call|Change": {"duration": 0.595, "file": "change.wav"},
+    }
+    change = ["call_relaxed|Change", "call|Change"]
+
+    def quick(i: int, time: float, previous: float, lead: float) -> dict:
+        x = {
+            "mode": "quick",
+            "call_end": time - lead,
+            "earliest": previous - 0.30,
+            "slot": time - (previous - 0.30),
+            "only": {"leader": change, "follower": change},
+        }
+        return {
+            "type": "step",
+            "key": f"cadencia/{i}",
+            "figure": "cadencia",
+            "place": 0,
+            "rep": 0,
+            "index": i,
+            "time": time,
+            "leader": "RF change",
+            "follower": "LF change",
+            "calls": {"leader": change, "follower": change},
+            "timings": [x],
+            "self_naming": {"leader": False, "follower": False},
+        }
+
+    rock = {
+        "type": "step",
+        "key": "cadencia/0",
+        "figure": "cadencia",
+        "place": 0,
+        "rep": 0,
+        "index": 0,
+        "time": 1.0,
+        "leader": "LF fwd",
+        "follower": "RF back",
+        "calls": {"leader": ["call|Rock"], "follower": ["call|Rock"]},
+        "timings": [{"mode": "ahead", "call_end": 0.6, "slot": 0.5}],
+        "self_naming": {"leader": False, "follower": False},
+    }
+    return {
+        "personas": ["fast"],
+        "clips": {"fast": clips},
+        "events": [rock, quick(1, 1.5, 1.0, 0.22), quick(2, second_landing, 1.5, 0.15)],
+    }
+
+
+@pytest.mark.parametrize(
+    ("second_landing", "expected"),
+    [
+        # the relaxed "Change" would leave no room for the next quick call: both hurried
+        (2.0, ["Rock", "change.wav", "change.wav"]),
+        # room enough after the relaxed one: the voice is not hurried
+        (2.2, ["Rock", "change-relaxed.wav", "change-relaxed.wav"]),
+    ],
+)
+def test_a_run_of_quick_calls_is_hurried_only_where_the_next_needs_it(
+    tmp_path, second_landing, expected
+):
+    """SPEC 10 rule 3; the same word again outside a self-naming figure is a call (rule 6)."""
+    tl = _quick_run(second_landing)
+    placed = [p for p in mix.plan(tl, "fast", "L1") if p.kind == "call"]
+    got = ["Rock" if p.text == "Rock" else p.file for p in placed]
+    assert got == expected
+    assert all(p.priority == mix.PRIORITY["call"] for p in placed)
+    if NODE is not None:
+        cues = [c for c in run_js(tl, tmp_path, "L1")["cues"] if c["kind"] == "call"]
+        assert [(c["file"], round(c["start"], 6)) for c in cues] == [
+            (p.file, round(p.start, 6)) for p in placed
+        ]

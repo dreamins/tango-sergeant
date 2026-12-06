@@ -58,14 +58,23 @@ test("with torso cues the second half-time run is by the chest", () => {
   half("Lost"); // Lost in a torso run: back to the steps layer
   assert.equal(p.layer("s", true), "steps");
   half("Clean");
-  half("Sloppy"); // Sloppy keeps the layer, but the Clean runs start again
+  half("Sloppy"); // Sloppy neither counts nor breaks the row: still by the chest
   assert.equal(p.layer("s", true), "torso");
   assert.equal(p.stage("s", ["a"]), "slow");
-  half("Clean");
-  assert.equal(p.stage("s", ["a"]), "slow");
-  half("Clean");
+  half("Clean"); // Clean (steps), Sloppy (chest), Clean (chest): normal speed
   assert.equal(p.stage("s", ["a"]), "normal");
   assert.equal(p.data.runs.at(-1).layer, "torso");
+});
+
+test("Sloppy at normal speed does not break a row of Lost runs", () => {
+  const p = new Progress(new Memory());
+  run(p, "Clean", ["a"], { half: true });
+  run(p, "Clean", ["a"], { half: true });
+  assert.equal(p.stage("s", ["a"]), "normal");
+  run(p, "Lost", ["a"]);
+  run(p, "Sloppy", ["a"]);
+  run(p, "Lost", ["a"]);
+  assert.equal(p.stage("s", ["a"]), "slow");
 });
 
 test("a forced layer changes no half-time stage; WHAT? goes back to steps", () => {

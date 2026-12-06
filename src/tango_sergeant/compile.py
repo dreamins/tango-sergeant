@@ -555,6 +555,11 @@ def compile_drill(
                     "torso_text": {
                         role: "" if s.padding else s.step.torso(role).long for role in ROLE_NAMES
                     },
+                    # Rule 6: the same word twice is a repeat only in a self-naming figure.
+                    "self_naming": {
+                        role: bool(s.figure) and self_naming(lib, s.figure, role)
+                        for role in ROLE_NAMES
+                    },
                 }
             )
             # Announce each figure once per run of repetitions, inside the previous figure (or

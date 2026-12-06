@@ -211,12 +211,40 @@ def _plan_once(
         if chosen is not None:
             named[place] = chosen
 
+    def quick_fit(e: dict, x: dict, k: str, after: float) -> float | None:
+        """Start of clip k as e's quick call when the previous call ends at `after`; None if it
+        cannot end before e's landing."""
+        d = clips[k]["duration"]
+        if d > x["slot"] or not allowed(e, x, k):
+            return None
+        s = max(x["call_end"] - d, x["earliest"], after + GAP)
+        return s if s + d <= e["time"] + 1e-9 else None
+
+    def next_quick_fits(i: int, end: float, level: str) -> bool:
+        """Rule 3: whether the step after steps[i] can still be called as a quick call, in some
+        rendering, when steps[i]'s call ends at `end`. True when that step has no quick call."""
+        if i + 1 >= len(steps):
+            return True
+        n = steps[i + 1]
+        if n.get("figure"):
+            level = level_of(n["figure"])
+        named_next = n.get(named_of, {}).get(role) and named.get(n.get("place")) is not None
+        if level != "L1" or named_next or wording.get(n["key"]) is None:
+            return True
+        quick = [x for x in n["timings"] if x["mode"] == "quick"]
+        return not quick or any(
+            quick_fit(n, x, k, end) is not None
+            for x in quick
+            for k in x["only"][role]
+            if k in clips
+        )
+
     wanted: list[Placed] = []
     modes: dict[tuple[int, int], str | None] = {}  # (rep, index) -> how the step is called
     current = level_of(None)
     previous_text = None
     last_end = -1e9
-    for e in steps:
+    for i, e in enumerate(steps):
         if e.get("figure"):
             current = level_of(e["figure"])
         rep, index = e.get("rep", 0), e.get("index", e["key"])
@@ -239,16 +267,30 @@ def _plan_once(
             start, mode = e["named_end"] - clips[key]["duration"], "named"
         else:
             for x in e["timings"]:
-                for k in same if "only" not in x else [v for v in x["only"][role] if v in clips]:
+                keys = same if "only" not in x else [v for v in x["only"][role] if v in clips]
+                if x["mode"] == "quick":
+                    # Rule 3: the relaxed rendering only if the next quick call still fits
+                    # after it; otherwise the fastest rendering that fits.
+                    fitting = [
+                        (k, s) for k in keys if (s := quick_fit(e, x, k, last_end)) is not None
+                    ]
+                    if fitting:
+                        key, start = next(
+                            (
+                                (k, s)
+                                for k, s in fitting
+                                if next_quick_fits(i, s + clips[k]["duration"], current)
+                            ),
+                            min(fitting, key=lambda f: clips[f[0]]["duration"]),
+                        )
+                        mode = "quick"
+                        break
+                    continue
+                for k in keys:
                     d = clips[k]["duration"]
                     if d > x["slot"] or not allowed(e, x, k):
                         continue
-                    if x["mode"] == "quick":
-                        s = max(x["call_end"] - d, x["earliest"], last_end + GAP)
-                        if s + d > e["time"] + 1e-9:
-                            continue
-                    else:
-                        s = x["call_start"] if x["mode"] == "chant" else x["call_end"] - d
+                    s = x["call_start"] if x["mode"] == "chant" else x["call_end"] - d
                     start, mode, key = s, x["mode"], k
                     break
                 if start is not None:
@@ -260,7 +302,10 @@ def _plan_once(
         if start is None:  # no room even on its count
             previous_text = text
             continue
-        kind = "repeat" if text == previous_text else "chant" if mode == "chant" else "call"
+        # Rule 6: a repeat is the same word again in a self-naming figure (IN after IN); in any
+        # other figure the same word is a new step (the cadencia's change, change).
+        again = text == previous_text and e.get("self_naming", {}).get(role, True)
+        kind = "repeat" if again else "chant" if mode == "chant" else "call"
         previous_text = text
         last_end = start + d
         wanted.append(
