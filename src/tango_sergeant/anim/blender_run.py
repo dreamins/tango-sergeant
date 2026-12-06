@@ -291,3 +291,18 @@ def licences() -> str:
         "https://static.makehumancommunity.org/assets/assetpacks.html",
     ]
     return "\n".join(rows) + "\n"
+
+
+def export_model(out: Path, triangles: int = 50_000, texture: int = 1024, log=print) -> Path:
+    """The two dancers in their rest pose as one glTF for the app, fitted to a phone's budget."""
+    blend = characters_dir() / "characters.blend"
+    if not blend.exists():
+        raise BlenderError("no characters yet: run `tango anim characters`")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    script = str(scripts_dir() / "model.py")
+    args = ["-b", str(blend), "--python", script, "--", str(out.resolve())]
+    args += ["--triangles", str(triangles), "--texture", str(texture)]
+    for line in _run(find_blender(), args).splitlines():
+        if line.startswith("NOTE "):
+            log(f"  {line[5:]}")
+    return out

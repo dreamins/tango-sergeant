@@ -3,7 +3,7 @@
 Run by ``tango anim bake``; not imported by the package (it needs ``bpy``). Usage:
 
     blender -b <characters.blend> --python bake.py -- <poses.json> <out_stem> [--mp4] [--glb]
-        [--stills COUNTS [--view side|other|embrace|embrace_other]]
+        [--stills COUNTS [--view NAME]]
 
 One frame per pose sample: at ``samples_per_count`` frames a second, one second of animation is one
 count (SPEC section 9: "one unit of animation time per count"). ``--mp4`` renders a preview at the
@@ -17,6 +17,7 @@ share the chest and head turns, and the toes stay flat on the floor while the he
 
 from __future__ import annotations
 
+import base64
 import json
 import math
 import sys
@@ -30,21 +31,54 @@ SPINE = ("spine_01", "spine_02", "spine_03")
 NECK = ("neck_01", "head")
 LEGS = {"LF": "l", "RF": "r"}
 ARMS = {"left": "l", "right": "r"}
+ARMS_BY_SIDE = {s: side for side, s in ARMS.items()}
 FINGERS = ("index", "middle", "ring", "pinky")
-# Finger curl per joint in degrees: relaxed on the partner's back, wrapped round the joined hand.
-CURL_BACK = (12.0, 18.0, 12.0)
-CURL_JOINED = (35.0, 40.0, 25.0)
+# Finger curl per joint in degrees: nearly flat on the partner's back (it curves away), and only
+# a little round the joined hand, whose palm faces the partner's palm.
+CURL_BACK = (8.0, 10.0, 6.0)
+CURL_JOINED = (6.0, 8.0, 5.0)
 THUMB_CURL = (0.0, 12.0, 12.0)
-PALM_GAP = 0.015  # half the thickness of two joined hands, m
 HAND_DEPTH = 0.02  # the wrist bone sits this far off the partner's back when the palm is on it
-JOINED_WRIST_DROP = 0.04  # joined fingers point up: the wrists sit this far under the grip, m
+WRIST_BEND = math.radians(55)  # the most the hand bends away from the forearm
+PROTRACT = 0.06  # how far a shoulder can come forward with its shoulder blade, m
+
+# The embrace, built on the bodies (SPEC section 9: arms held to contact points on the partner).
+# Every point is placed in the partner's chest frame (the upper spine's position and facing), so
+# the frame turns with the chest, as it must in ochos and molinetes. Metres.
+# His right hand: on her back, the wrist just to her left of the spine at the shoulder-blade tips,
+# the fingers across toward her right shoulder blade; the elbow rounds past her left flank.
+LEAD_HAND_LEFT = 0.08  # on her left shoulder blade, fingers to the spine
+LEAD_HAND_UP = 0.02
+LEAD_ELBOW_OUT = 0.07  # past her flank
+LEAD_ELBOW_DOWN = 0.0  # level with the hand: the arm rounds, it does not hang
+# Her left arm: over his right shoulder, the elbow resting on its front, the hand on his shoulder
+# blade, the fingers toward his spine.
+FOLL_HAND_RIGHT = 0.08
+FOLL_HAND_BELOW_SHOULDER = 0.05
+FOLL_ELBOW_UP = 0.07
+FOLL_ELBOW_FRONT = 0.07
+# The joined hands, palm to palm with the fingers up: palm centres this far apart (two hands'
+# half thickness each), the wrists this far under the grip; hers sits a little higher.
+JOINED_GAP = 0.045
+JOINED_WRIST_DROP = 0.05
+JOINED_HERS_UP = 0.02
+# Their elbows hang down and out, a little behind the shoulder.
+JOINED_ELBOW_OUT = 0.12
+JOINED_ELBOW_DOWN = 0.30
+JOINED_ELBOW_BACK = 0.05
 CHECK_COUNT_SECONDS = 0.5
+ANIM_STEP = 2  # the app's motion keeps every second sample: 15 a count, interpolated between
 # Camera views: offset from the couple's midpoint (m), lens (mm), height looked at (m).
 VIEWS = {
     "side": ((3.9, 1.3, 0.55), 38, 0.9),  # a little ahead: both dancers' feet show
     "other": ((-3.9, -1.3, 0.55), 38, 0.9),  # the same from the other side
     "embrace": ((1.2, 1.0, 0.1), 45, 1.3),  # arms and hands, close
     "embrace_other": ((-1.2, -1.0, 0.1), 45, 1.3),
+    "top": ((0.0, -0.3, 3.6), 35, 0.0),  # straight down: arms, frame and feet at once
+    "behind_leader": ((0.5, -3.4, 0.9), 40, 1.0),  # world axes: for a couple facing +Y
+    "behind_follower": ((-0.5, 3.8, 0.9), 40, 1.0),
+    "feet": ((1.7, 0.6, 0.25), 38, 0.15),  # low and close: steps, heels, crossings
+    "feet_other": ((-1.7, -0.6, 0.25), 38, 0.15),
 }
 
 
@@ -166,12 +200,19 @@ class Dancer:
             ev.to_mesh_clear()
         return depth
 
-    def on_back(self, target: Vector, posed: dict[str, Matrix], fwd: Vector) -> Vector:
-        """``target`` moved straight back out of this dancer's torso until a hand lies on it."""
-        spine = posed["spine_03"].translation
-        back = Vector((-fwd.x, -fwd.y, 0.0)).normalized()
-        short = self.back_depth + HAND_DEPTH - (target - spine).dot(back)
-        return target + back * short if short > 0 else target
+    def chest(self, posed: dict[str, Matrix]) -> tuple[Vector, Vector, Vector]:
+        """The upper spine's position, facing and right, level with the floor."""
+        name = "spine_03"
+        turn = posed[name].to_3x3() @ self.rest[name].to_3x3().inverted()
+        fwd = turn @ self.forward
+        fwd.z = 0.0
+        fwd.normalize()
+        return posed[name].translation.copy(), fwd, fwd.cross(UP)
+
+    @property
+    def half_width(self) -> float:
+        """Half the width of the ribcage, from the shoulder joints."""
+        return 0.4 * (self.head_rest("upperarm_l") - self.head_rest("upperarm_r")).length
 
     def head_rest(self, name: str) -> Vector:
         return self.rest[name].translation.copy()
@@ -270,11 +311,11 @@ class Dancer:
         side: str,
         posed: dict[str, Matrix],
         palm: Vector,
-        fingers_up: float,
+        fingers: Vector,
         curl: tuple[float, float, float],
     ) -> None:
-        """Turn the hand so its palm faces ``palm``, sharing the turn with the forearm, and curl
-        the fingers. ``fingers_up`` (0..1) bends the wrist so the fingers point up."""
+        """Turn the hand so its palm faces ``palm``, sharing the turn with the forearm, point the
+        fingers along ``fingers`` as far as the wrist bends, and curl them."""
         s = ARMS[side]
         lower, hand = f"lowerarm_{s}", f"hand_{s}"
         knuckles0, palm0 = self.hand_rest[s]
@@ -287,7 +328,10 @@ class Dancer:
         posed[lower] = rotate_about(posed[lower], axis, roll / 2)
         carried = self.carried(hand, posed)
         turn = carried.to_3x3() @ self.rest[hand].to_3x3().inverted()
-        point = (axis * (1.0 - fingers_up) + UP * fingers_up).normalized()
+        point = fingers.normalized()
+        bend = axis.angle(point, 0.0)
+        if bend > WRIST_BEND:
+            point = axis.slerp(point, WRIST_BEND / bend)
         posed[hand] = aim(carried, turn @ knuckles0, turn @ palm0, point, palm)
         palm = self.palm(side, posed)  # as placed, made square to the fingers
         for finger in FINGERS:
@@ -303,13 +347,42 @@ class Dancer:
         bend = along.cross(palm)  # turning about it moves the tip toward the palm
         posed[name] = rotate_about(m, bend, math.radians(degrees)) if bend.length > 1e-9 else m
 
+    def protract(self, s: str, posed: dict[str, Matrix], target: Vector) -> None:
+        """Bring the shoulder toward a wrist target out of the arm's reach, turning the clavicle
+        (the shoulder blade comes forward in an embrace), by at most PROTRACT."""
+        name = f"clavicle_{s}"
+        reach = self.reach(ARMS_BY_SIDE[s])
+        clav = posed[name] if name in posed else self.carried(name, posed)
+        head = clav.translation.copy()
+        shoulder = self.carried(f"upperarm_{s}", {**posed, name: clav}).translation
+        if (target - shoulder).length <= reach:
+            return
+        arm = shoulder - head
+        axis = arm.cross(target - head)
+        if axis.length < 1e-9 or arm.length < 1e-6:
+            return
+        best = clav
+        for i in range(1, 9):
+            angle = 2 * math.asin(min(1.0, PROTRACT * i / 8 / (2 * arm.length)))
+            turned = rotate_about(clav, axis, angle)
+            best = turned
+            moved = self.carried(f"upperarm_{s}", {**posed, name: turned}).translation
+            if (target - moved).length <= reach:
+                break
+        posed[name] = best
+
     def pose_arms(
-        self, k: int, posed: dict[str, Matrix], fwd: Vector, targets: dict[str, Vector]
+        self,
+        posed: dict[str, Matrix],
+        fwd: Vector,
+        targets: dict[str, Vector],
+        elbows: dict[str, Vector],
     ) -> None:
-        d = self.data
+        """Both arms as two-bone chains: the wrist on its target, the elbow toward its point."""
         for side, s in ARMS.items():
             target = targets[side]
-            pole_point = Vector(d["elbows"][side][k])
+            pole_point = elbows[side]
+            self.protract(s, posed, target)
             upper = self.carried(f"upperarm_{s}", posed)
             shoulder = upper.translation.copy()
             l1, l2 = self.lengths[f"arm_{s}"]
@@ -352,7 +425,71 @@ def rest_angle(body: dict) -> float:
     return math.asin(min(1.0, body["heel_height"] / body["ball_to_heel"]))
 
 
-def bake(poses: dict, metrics: dict) -> int:
+class Recorder:
+    """The baked motion for the app (``<name>.anim.json``): every ANIM_STEP-th sample, each posed
+    bone's world rotation relative to its rest (a quaternion in Blender's Z-up world) and the
+    pelvis position. The app turns these into local rotations on its own copy of the rigs, so it
+    does not depend on how the exporter orients bones."""
+
+    def __init__(self) -> None:
+        self.bones: dict[str, list[str]] = {}
+        self.rot: dict[str, list[int]] = {}
+        self.pelvis: dict[str, list[float]] = {}
+        self.last: dict[tuple[str, str], Quaternion] = {}
+
+    def add(self, role: str, dancer: Dancer, posed: dict[str, Matrix]) -> None:
+        names = self.bones.setdefault(role, list(posed))
+        if list(posed) != names:
+            raise RuntimeError(f"{role}: the posed bones changed between samples")
+        rot = self.rot.setdefault(role, [])
+        for name in names:
+            now = posed[name].to_3x3().normalized()
+            rest = dancer.rest[name].to_3x3().normalized()
+            q = (now @ rest.inverted()).to_quaternion()
+            last = self.last.get((role, name))
+            if last is not None and q.dot(last) < 0:
+                q.negate()  # the same hemisphere as the sample before: interpolation stays short
+            self.last[(role, name)] = q
+            rot += [round(max(-1.0, min(1.0, c)) * 32767) for c in (q.w, q.x, q.y, q.z)]
+        self.pelvis.setdefault(role, []).extend(posed["pelvis"].translation)
+
+    def document(self, poses: dict) -> dict:
+        import array
+
+        def b64(kind: str, values: list) -> str:
+            return base64.b64encode(array.array(kind, values).tobytes()).decode("ascii")
+
+        frames = len(self.pelvis["leader"]) // 3
+        feet = {}
+        for role in ("leader", "follower"):
+            feet[role] = {}
+            for foot, f in poses[role]["feet"].items():
+                rows = range(0, poses["samples"], ANIM_STEP)
+                flat = []
+                for k in rows:
+                    flat += [f["ball"][k][0], f["ball"][k][1], f["yaw"][k], float(f["contact"][k])]
+                feet[role][foot] = b64("f", flat)
+        return {
+            "format": 1,
+            "units": "Blender world: metres, Z up, line of dance +Y; rotations w,x,y,z int16/32767",
+            "samples_per_count": poses["samples_per_count"] / ANIM_STEP,
+            "u0": poses["u0"],
+            "frames": frames,
+            "loop": poses["loop"],
+            "roles": {
+                role: {
+                    "bones": self.bones[role],
+                    "rot": b64("h", self.rot[role]),
+                    "pelvis": b64("f", self.pelvis[role]),
+                    "feet": feet[role],
+                    "yaw": b64("f", poses[role]["pelvis_yaw"][::ANIM_STEP]),
+                }
+                for role in ("leader", "follower")
+            },
+        }
+
+
+def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> int:
     scene = bpy.context.scene
     spc = poses["samples_per_count"]
     scene.render.fps = spc
@@ -367,44 +504,122 @@ def bake(poses: dict, metrics: dict) -> int:
             dancers[role] = Dancer(obj, data)
     lead, foll = dancers["leader"], dancers["follower"]
     print(f"NOTE back depth leader {lead.back_depth:.3f} m, follower {foll.back_depth:.3f} m")
-    moved = {"leader": 0.0, "follower": 0.0}
+    short = {"leader": 0.0, "follower": 0.0}
     for k in range(n):
         lp, lf = lead.pose_body(k)
         fp, ff = foll.pose_body(k)
-        lt = {side: Vector(lead.data["hands"][side][k]) for side in ARMS}
-        ft = {side: Vector(foll.data["hands"][side][k]) for side in ARMS}
-        # A hand on the partner's back lies on it, not inside: the solver knows no torso depth.
-        on = foll.on_back(lt["right"], fp, ff)
-        moved["leader"] = max(moved["leader"], (on - lt["right"]).length)
-        lt["right"] = on
-        on = lead.on_back(ft["left"], lp, lf)
-        moved["follower"] = max(moved["follower"], (on - ft["left"]).length)
-        ft["left"] = on
-        lead_shoulder, foll_shoulder = lead.shoulder("left", lp), foll.shoulder("right", fp)
-        joined = joined_point(
-            lt["left"], (lead_shoulder, lead.reach("left")), (foll_shoulder, foll.reach("right"))
-        )
-        # The palms meet at the grip, facing each other across the line between the shoulders.
-        across = foll_shoulder - lead_shoulder
-        across.z = 0.0
-        across = across.normalized() if across.length > 1e-6 else lf
-        drop = UP * JOINED_WRIST_DROP
-        lt["left"] = joined - across * PALM_GAP - drop
-        ft["right"] = joined + across * PALM_GAP - drop
-        lead.pose_arms(k, lp, lf, lt)
-        foll.pose_arms(k, fp, ff, ft)
-        # The other hands lie on the partner's back, palm to the body.
-        lead.pose_hand("right", lp, fp["spine_03"].translation - lt["right"], 0.0, CURL_BACK)
-        foll.pose_hand("left", fp, lp["spine_03"].translation - ft["left"], 0.0, CURL_BACK)
-        lead.pose_hand("left", lp, across, 0.6, CURL_JOINED)
-        foll.pose_hand("right", fp, -across, 0.6, CURL_JOINED)
+        lt, le, ft, fe = embrace(lead, lp, foll, fp, short, Vector(lead.data["hands"]["left"][k]))
+        lead.pose_arms(lp, lf, lt, le)
+        foll.pose_arms(fp, ff, ft, fe)
+        for side, dancer, posed, hand in (
+            ("right", lead, lp, lt),
+            ("left", foll, fp, ft),
+            ("left", lead, lp, lt),
+            ("right", foll, fp, ft),
+        ):
+            palm, fingers, curl = hand["hold"][side]
+            dancer.pose_hand(side, posed, palm, fingers, curl)
         lead.key(lp, k)
         foll.key(fp, k)
+        if recorder is not None and k % ANIM_STEP == 0:
+            recorder.add("leader", lead, lp)
+            recorder.add("follower", foll, fp)
     print(
-        f"NOTE hands moved out onto the back by up to {moved['leader']:.3f} m (leader's right), "
-        f"{moved['follower']:.3f} m (follower's left)"
+        f"NOTE embrace hands moved to stay in reach by up to {short['leader']:.3f} m (his right), "
+        f"{short['follower']:.3f} m (her left)"
+    )
+    print(
+        f"NOTE his right arm reaches {lead.reach('right'):.3f} m; her back needs up to "
+        f"{short.get('need_leader', 0):.3f} m; upper spines up to "
+        f"{short.get('chest_gap', 0):.3f} m apart"
     )
     return n
+
+
+def within(target: Vector, shoulder: Vector, reach: float, toward: Vector) -> Vector:
+    """``target`` moved along the way to ``toward`` until the arm reaches it."""
+    if (target - shoulder).length <= reach:
+        return target
+    lo, hi = 0.0, 1.0
+    for _ in range(20):
+        mid = (lo + hi) / 2
+        if (target.lerp(toward, mid) - shoulder).length <= reach:
+            hi = mid
+        else:
+            lo = mid
+    return target.lerp(toward, hi)
+
+
+def embrace(
+    lead: Dancer,
+    lp: dict[str, Matrix],
+    foll: Dancer,
+    fp: dict[str, Matrix],
+    short: dict[str, float],
+    joined_target: Vector,
+) -> tuple[dict, dict, dict, dict]:
+    """Wrist targets, elbow points and hand holds for both dancers at one sample.
+
+    Returns (leader wrists, leader elbows, follower wrists, follower elbows); each wrists dict
+    also carries "hold": side -> (palm normal, finger direction, curl).
+    """
+    lo, lfwd, lright = lead.chest(lp)
+    fo, ffwd, fright = foll.chest(fp)
+    lt: dict = {"hold": {}}
+    ft: dict = {"hold": {}}
+    le: dict = {}
+    fe: dict = {}
+
+    # His right hand on her back.
+    wrist = fo - ffwd * (foll.back_depth + HAND_DEPTH) - fright * LEAD_HAND_LEFT + UP * LEAD_HAND_UP
+    le["right"] = fo - fright * (foll.half_width + LEAD_ELBOW_OUT) - UP * LEAD_ELBOW_DOWN
+    shoulder = lead.shoulder("right", lp)
+    short["need_leader"] = max(short.get("need_leader", 0.0), (wrist - shoulder).length)
+    short["chest_gap"] = max(short.get("chest_gap", 0.0), (fo - lo).length)
+    lt["right"] = within(wrist, shoulder, lead.reach("right") + PROTRACT, le["right"])
+    short["leader"] = max(short["leader"], (lt["right"] - wrist).length)
+    lt["hold"]["right"] = (ffwd.copy(), (fright - UP * 0.25).normalized(), CURL_BACK)
+
+    # Her left arm over his right shoulder, the hand on his shoulder blade.
+    his_shoulder = lead.shoulder("right", lp)
+    wrist = (
+        lo
+        - lfwd * (lead.back_depth + HAND_DEPTH)
+        + lright * FOLL_HAND_RIGHT
+        + UP * (his_shoulder.z - lo.z - FOLL_HAND_BELOW_SHOULDER)
+    )
+    fe["left"] = his_shoulder + UP * FOLL_ELBOW_UP + lfwd * FOLL_ELBOW_FRONT
+    shoulder = foll.shoulder("left", fp)
+    ft["left"] = within(wrist, shoulder, foll.reach("left") + PROTRACT, fe["left"])
+    short["follower"] = max(short["follower"], (ft["left"] - wrist).length)
+    ft["hold"]["left"] = (lfwd.copy(), (-lright - UP * 0.6).normalized(), CURL_BACK)
+
+    # The joined hands: the solver's grip, kept within both arms' reach.
+    lead_shoulder, foll_shoulder = lead.shoulder("left", lp), foll.shoulder("right", fp)
+    grip = joined_point(
+        joined_target, (lead_shoulder, lead.reach("left")), (foll_shoulder, foll.reach("right"))
+    )
+    across = foll_shoulder - lead_shoulder  # from his hand toward hers
+    across.z = 0.0
+    across = across.normalized() if across.length > 1e-6 else lfwd.copy()
+    drop = UP * JOINED_WRIST_DROP
+    lt["left"] = grip - across * (JOINED_GAP / 2) - drop
+    ft["right"] = grip + across * (JOINED_GAP / 2) - drop + UP * JOINED_HERS_UP
+    lt["hold"]["left"] = (across.copy(), UP.copy(), CURL_JOINED)
+    ft["hold"]["right"] = (-across, UP.copy(), CURL_JOINED)
+    le["left"] = (
+        lead_shoulder
+        - lright * JOINED_ELBOW_OUT
+        - UP * JOINED_ELBOW_DOWN
+        - lfwd * JOINED_ELBOW_BACK
+    )
+    fe["right"] = (
+        foll_shoulder
+        + fright * JOINED_ELBOW_OUT
+        - UP * JOINED_ELBOW_DOWN
+        - ffwd * JOINED_ELBOW_BACK
+    )
+    return lt, le, ft, fe
 
 
 def joined_point(target: Vector, a: tuple[Vector, float], b: tuple[Vector, float]) -> Vector:
@@ -443,7 +658,7 @@ def stage(poses: dict, view: str = "side") -> None:
     world.node_tree.nodes["Background"].inputs[1].default_value = 0.5
     scene.world = world
 
-    bpy.ops.mesh.primitive_plane_add(size=40)
+    bpy.ops.mesh.primitive_plane_add(size=2000)  # the boards are procedural: as far as it goes
     floor = bpy.context.object
     floor.name = "floor"
     mat = bpy.data.materials.new("wood")
@@ -572,8 +787,12 @@ def main() -> None:
     poses = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
     stem = Path(argv[1]).resolve()
     metrics = json.loads((Path(bpy.data.filepath).parent / "rig_metrics.json").read_text())
-    n = bake(poses, metrics)
+    recorder = Recorder()
+    n = bake(poses, metrics, recorder)
     print("BAKED", n, "frames")
+    anim = stem.with_suffix(".anim.json")
+    anim.write_text(json.dumps(recorder.document(poses), separators=(",", ":")), encoding="utf-8")
+    print("ANIM", anim)
     if "--glb" in argv:
         export_glb(stem.with_suffix(".glb"))
         print("GLB", stem.with_suffix(".glb"))

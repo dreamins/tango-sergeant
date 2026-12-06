@@ -15,6 +15,7 @@ from .choreo.sheet import describe
 from .paths import out_dir
 
 FIGURES = "figures.json"
+MODEL = "couple.glb"
 EXPLAIN_ORDER = (
     "meaning",  # what the name means (SPEC 7)
     "what",
@@ -54,10 +55,9 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
             ],
             "explain_clips": {},
         }
-        # The rendered preview of the 3D couple (tango anim render), until P8 plays the
-        # couple live.
-        if (anim / f"{fid}.mp4").exists():
-            figures[fid]["video"] = f"anim/{fid}.mp4"
+        # The 3D couple (tango anim render): the motion the app plays live, and the rendered
+        # preview, shown where the live view cannot run.
+        figures[fid].update(_anim_files(anim, fid))
     sequences = {
         sid: {
             "id": sid,
@@ -69,7 +69,22 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
         }
         for sid, seq in lib.sequences.items()
     }
-    return {"version": 1, "figures": figures, "sequences": sequences}
+    for sid in sequences:
+        sequences[sid].update(_anim_files(anim, sid))
+    data = {"version": 1, "figures": figures, "sequences": sequences}
+    if (anim / MODEL).exists():
+        data["model"] = f"anim/{MODEL}"  # tango anim model
+    return data
+
+
+def _anim_files(anim: Path, name: str) -> dict[str, str]:
+    files = {}
+    if (anim / f"{name}.anim.json").exists() and (anim / f"{name}.steps.json").exists():
+        files["anim"] = f"anim/{name}.anim.json"
+        files["anim_steps"] = f"anim/{name}.steps.json"
+    if (anim / f"{name}.mp4").exists():
+        files["video"] = f"anim/{name}.mp4"
+    return files
 
 
 def add_explain_clips(data: dict, store, persona) -> int:

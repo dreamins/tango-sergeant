@@ -890,3 +890,85 @@ Blender).
 
 To look closely: `tango anim render <name> --no-mp4 --still 1 --still 3 --view embrace` writes
 stills (views: side, other, embrace, embrace_other). Not checked yet: the motion over time by eye.
+
+## From Opus: P8, the couple in the app (2026-12-05)
+
+- **Model:** `tango anim model` exports both dancers in their rest pose as `out/anim/couple.glb`.
+  - Meshes are decimated to a 50k-triangle budget per dancer; in practice only her boots needed
+    it, 44.7k down to 8.8k. The couple has 72k triangles in all.
+  - Textures are at most 1024 px, as WebP. The file is 3.6 MB.
+  - Deviation from SPEC section 9: WebP rather than KTX2, and no Draco or meshopt. Both need
+    extra tools and decoders, and 3.6 MB loads once and is then cached offline. Revisit if
+    phones struggle.
+- **Motion:** every bake also writes `<name>.anim.json`.
+  - Content: 15 samples a count; each posed bone's world rotation from rest, as int16 quaternions
+    in Blender's Z-up world; the pelvis position and heading; both feet (ball, yaw, contact).
+  - The app derives local rotations on its own copy of the rigs, so it does not depend on how the
+    glTF exporter orients bones. A figure's file is about 120 kB.
+- **Player:**
+  - `app/motion.js` does decoding, sampling and the time mapping, with Node tests in
+    `tests/js/motion.test.mjs`. `app/couple.js` is the three.js scene. three.js 0.187 (MIT) is
+    vendored in `app/vendor/three/` and loaded only when a couple is first shown.
+  - The drill screen maps song time to animation time on the beat grid: u = count index past the
+    repetition's first landing, halved in half time. It applies the loop transform once per
+    repetition. `engine.songTime` already includes output latency and calibration, so the picture
+    follows the recording's real tempo with the ear.
+  - Cameras: Behind me (over the right shoulder), Couple, Feet, Floor. Floor shows the phrase's
+    footprints and both dancers' feet now; a weighted foot is filled, a free one outlined. Both
+    dancers fade there so the prints show.
+  - Role toggle Leader / Follower / Both: the partner not selected is faded. An unverified badge
+    shows on the view.
+  - The figure card loops the figure at 0.6 s a count, 1 s in Learn mode. A tap pauses. The
+    rendered mp4 remains the fallback where there is no WebGL or no model.
+  - Settings has "Show the 3D couple during drills" (on). The view stops drawing under the pocket
+    lock.
+- **Measured:** our per-frame work is 2.4 ms on the desktop. Phone frame rate is not yet measured,
+  and the owner will try it.
+- **Open:**
+  - Step-by-step scrubbing by tap (SPEC section 9): a tap only pauses for now.
+  - Footprints mark every landing; a pivot or hold adds none.
+  - The faded partner is drawn without depth sorting, so it can look odd where both overlap.
+
+## From Opus: the embrace rebuilt on the bodies, and shoes that collide (2026-12-05)
+
+The owner, on the first renders: hands that do not touch the partner's back, straight arms
+"pointing forward like dolls", joined wrists through each other, feet in each other. All true.
+
+- **The bake now builds the embrace on the bodies** (`embrace()` in `anim/blender/bake.py`); the
+  solver's hand targets are no longer used except for the joined grip's height.
+  - Every point sits in the partner's chest frame (upper spine position and facing), so the
+    frame turns with the chest, which ochos and molinetes depend on.
+  - His right wrist sits on her back 8 cm left of her spine at the shoulder-blade tips, the
+    fingers across toward her right. His elbow rounds past her left flank, level with the hand.
+  - Her left elbow rests on the front of his right shoulder, her hand on his shoulder blade, the
+    fingers toward his spine.
+  - The joined hands meet palm to palm with fingers up, palm centres 4.5 cm apart, her hand 2 cm
+    higher. Both elbows hang down and out.
+  - A shoulder comes forward (clavicle) up to 6 cm when a wrist is out of reach. Past that, the
+    hand slides toward the elbow point.
+  - Measured on walk_in: the upper spines are up to 0.39 m apart, and his right arm (0.485 m)
+    needs up to 0.538 m to reach her back. Protraction covers it, but the chests do not touch:
+    **for R1, a close embrace wants the partners closer** (`embrace` distance, chests 0.35 m
+    pelvis to pelvis today).
+  - New still views to judge it: `--view top`, `behind_leader`, `behind_follower`, `feet`,
+    `feet_other`.
+- **Test 7b, shoes (new, a warning).** Test 7 measured ball to ball only; a shoe reaches 20 cm
+  behind its ball. 7b treats each shoe as a capsule in plan, heel to toe (toe 6 cm ahead of the
+  ball, 4.5 cm half width). Two shoes count when both are below 8 cm. It reports the least gap
+  between partners' shoes. Overlaps found:
+
+  | Figure | Feet | Overlap | When |
+  |---|---|---|---|
+  | salida and seq1 | his RF, her RF | 8.3 cm | count 3.3 |
+  | cruzada | his LF, her RF | 6.8 cm | 2.97 |
+  | baldosa, seq1b | his LF, her LF | 3.0 cm | 4.0 |
+  | walks, seq2 | his LF, her LF | 2.5 cm | on the landings |
+  | resolution | | 0.5 cm | |
+
+  Footwork and lanes are Fable's: I have changed neither. Fable should decide whether 7b becomes
+  a failure, at what gap, and with what shoe sizes.
+- **App:**
+  - All MPFB materials were exported as alpha-blended, which left the leader see-through. Solid
+    dancers now render opaque with alpha cut-outs, and the faded partner keeps a cut-off scaled
+    by its opacity.
+  - The floor is endless: it follows the couple in whole tiles. The Blender floor is 2 km.

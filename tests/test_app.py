@@ -355,3 +355,22 @@ def test_figure_export_links_a_rendered_preview(tmp_path):
     (tmp_path / "anim" / "walk_pair.mp4").write_bytes(b"")
     walk = export.figure_data(lib, out=tmp_path)["figures"]["walk_pair"]
     assert walk["video"] == "anim/walk_pair.mp4"
+
+
+def test_figure_export_links_the_live_couple(tmp_path):
+    from tango_sergeant import export
+
+    lib = choreo.load_library(FIXTURES)
+    anim = tmp_path / "anim"
+    anim.mkdir()
+    (anim / "walk_pair.anim.json").write_text("{}")
+    data = export.figure_data(lib, out=tmp_path)
+    assert "anim" not in data["figures"]["walk_pair"]  # no steps file: not playable
+    assert "model" not in data
+    (anim / "walk_pair.steps.json").write_text("{}")
+    (anim / "couple.glb").write_bytes(b"")
+    data = export.figure_data(lib, out=tmp_path)
+    walk = data["figures"]["walk_pair"]
+    assert walk["anim"] == "anim/walk_pair.anim.json"
+    assert walk["anim_steps"] == "anim/walk_pair.steps.json"
+    assert data["model"] == "anim/couple.glb"

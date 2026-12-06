@@ -377,3 +377,16 @@ def test_hold_cannot_turn_and_brush_has_no_place():
         figure([("S", {"action": "hold", "turn": 90}, None)])
     with pytest.raises(ValueError, match="a brush has no place"):
         figure([("S", {"foot": "LF", "action": "brush", "place": {"x": 0.1, "y": 0.0}}, None)])
+
+
+def test_shoe_segments_measure_their_gap():
+    from tango_sergeant.anim.checks import segment_distance
+
+    a = np.array([[0.0, 0.0], [0.0, 0.0]])
+    b = np.array([[1.0, 0.0], [1.0, 0.0]])
+    # parallel 10 cm apart, and crossing
+    c = np.array([[0.0, 0.1], [0.5, -0.5]])
+    d = np.array([[1.0, 0.1], [0.5, 0.5]])
+    gap = segment_distance(a, b, c, d)
+    assert abs(gap[0] - 0.1) < 1e-12
+    assert gap[1] == 0.0

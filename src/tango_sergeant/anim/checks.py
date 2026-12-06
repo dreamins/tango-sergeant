@@ -14,7 +14,7 @@ import numpy as np
 from ..choreo.model import Foot, other
 from .curves import wrap
 from .params import Motion
-from .pose import FEET, Poses
+from .pose import FEET, DancerPoses, Poses
 from .solve import Couple
 
 WALK_FIGURES = {"walk_in"}  # SOLVER 8.11: the leader walking straight keeps his hips level
@@ -42,6 +42,58 @@ def _pivot_samples(couple: Couple, poses: Poses, role: str) -> dict[Foot, np.nda
         a, b = poses.index(rec.pivot[0]), poses.index(rec.pivot[1])
         flags[foot][max(a - 1, 0) : b + 1] = True
     return flags  # type: ignore[return-value]
+
+
+def _shoe(d: DancerPoses, foot: str, body, c) -> tuple[np.ndarray, np.ndarray]:
+    """Heel and toe of a shoe in plan, per sample: the heel's reach shortens as it rises."""
+    yaw = d.foot_yaw[foot]
+    direction = np.stack([np.cos(yaw), np.sin(yaw)], axis=1)
+    ball = d.ball[foot][:, :2]
+    heel = ball - direction * (body.ball_to_heel * np.cos(d.pitch[foot]))[:, None]
+    return heel, ball + direction * c.shoe_toe
+
+
+def _point_segment(p: np.ndarray, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    ab = b - a
+    t = np.clip(np.sum((p - a) * ab, axis=1) / np.maximum(np.sum(ab * ab, axis=1), 1e-12), 0, 1)
+    return np.linalg.norm(p - (a + ab * t[:, None]), axis=1)
+
+
+def segment_distance(a1, b1, a2, b2) -> np.ndarray:
+    """Distance between two plan segments per sample (zero where they cross)."""
+    d = np.minimum.reduce(
+        [
+            _point_segment(a1, a2, b2),
+            _point_segment(b1, a2, b2),
+            _point_segment(a2, a1, b1),
+            _point_segment(b2, a1, b1),
+        ]
+    )
+
+    def side(p, a, b):
+        return np.sign(
+            (b[:, 0] - a[:, 0]) * (p[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (p[:, 0] - a[:, 0])
+        )
+
+    crossing = (side(a2, a1, b1) * side(b2, a1, b1) < 0) & (side(a1, a2, b2) * side(b1, a2, b2) < 0)
+    return np.where(crossing, 0.0, d)
+
+
+def _shoe_gap(lead: DancerPoses, foll: DancerPoses, motion: Motion) -> tuple[float, tuple]:
+    """The least gap between a leader's shoe and a follower's shoe that are both low."""
+    c = motion.checks
+    best, where = math.inf, (0, "")
+    for lf in FEET:
+        a1, b1 = _shoe(lead, lf, motion.rig.body("leader"), c)
+        for ff in FEET:
+            a2, b2 = _shoe(foll, ff, motion.rig.body("follower"), c)
+            gap = segment_distance(a1, b1, a2, b2) - 2 * c.shoe_half_width
+            low = (lead.ball[lf][:, 2] < c.shoe_low) & (foll.ball[ff][:, 2] < c.shoe_low)
+            gap = np.where(low, gap, np.inf)
+            k = int(np.argmin(gap))
+            if gap[k] < best:
+                best, where = float(gap[k]), (k, f"leader {lf} and follower {ff}")
+    return best, where
 
 
 def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
@@ -189,6 +241,14 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     metrics["clearance_min"] = closest
     if closest < c.clearance:
         warn.append(f"7 clearance: {closest * 100:.1f} cm, {where}")
+
+    # 7b. Shoes: no shoe overlaps a partner's shoe while both are near the floor (warning until
+    # the design decides). Test 7 looks at the balls only; a shoe reaches 20 cm behind its ball.
+    gap, where = _shoe_gap(lead, foll, motion)
+    metrics["shoe_gap_min"] = gap
+    if gap < c.shoe_gap:
+        k, text = where
+        warn.append(f"7b shoes: {-gap * 100:.1f} cm overlap, {text} at {at(poses.u[k])}")
 
     # 13. Follower corrections stay small (the C1 limit; every library figure is C1 today).
     corrections = [r.correction for r in couple.follower.landings if r.correction is not None]

@@ -158,6 +158,13 @@ class Checks(_M):
     max_hip_drop_walk: float = 0.02
     max_c1_correction: float = 0.02
     clearance: float = 0.06
+    # 7b. Shoes: each shoe is a capsule in plan from heel to toe; partners' shoes that are
+    # both near the floor must not overlap. Geometry, not a limit: toe ahead of the
+    # ball, half the shoe's width, and the height under which a shoe counts as low.
+    shoe_toe: float = 0.06
+    shoe_half_width: float = 0.045
+    shoe_low: float = 0.08
+    shoe_gap: float = 0.0  # the least gap allowed between partners' shoes, m
     landing: float = 0.001
     sliding: float = 0.001
     weight: float = 0.03

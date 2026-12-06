@@ -8,6 +8,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
+    <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js" } }</script>
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -47,6 +48,7 @@
         <p class="hint">Move until the dots flash exactly with the music you hear (Bluetooth needs more).</p>
         <label class="check"><input id="tick" type="checkbox" /> Step tick: a soft click on every step (not at L3)</label>
         <label class="check"><input id="pan" type="checkbox" /> Left and right in the ears: ticks and foot calls lean to the stepping foot</label>
+        <label class="check"><input id="show-couple" type="checkbox" /> Show the 3D couple during drills (uses more battery)</label>
         <button id="export">Export progress</button>
         <label class="file">Import progress <input id="import" type="file" accept="application/json,.json" /></label>
         <button id="redo-quiz">Redo the first-run quiz</button>
@@ -75,6 +77,7 @@
       <p class="hint" id="explain-why"></p>
       <h2 id="explain-name"></h2>
       <p id="explain-level" class="hint"></p>
+      <div id="explain-3d" class="stage" hidden></div>
       <video id="explain-video" loop muted playsinline controls preload="metadata" hidden></video>
       <div id="explain-text"></div>
       <ol id="explain-steps" class="steps"></ol>
@@ -93,6 +96,7 @@
       <div id="footwork"></div>
       <div id="next"></div>
       <div id="meta"><span id="rep"></span><span id="unverified" hidden>unverified footwork</span></div>
+      <div id="drill-3d" class="stage" hidden></div>
       <button id="what" class="what">WHAT?</button>
       <div class="row"><button id="lock">Pocket lock</button><button id="stop">Stop</button></div>
       <div id="pocket" hidden><p>Locked. Hold for a second to unlock.<br />Headset: one press pauses, two presses is WHAT?</p></div>

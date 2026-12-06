@@ -818,6 +818,21 @@ def anim_characters(
         typer.echo(f"still: {target.as_posix()}/characters.png")
 
 
+@anim_app.command("model")
+def anim_model(
+    triangles: Annotated[int, typer.Option(help="Triangle budget per dancer.")] = 50_000,
+    texture: Annotated[int, typer.Option(help="Largest texture side, pixels.")] = 1024,
+) -> None:
+    """Export both dancers as out/anim/couple.glb for the app's 3D view (after each build)."""
+    from .anim.blender_run import BlenderError, anim_out, export_model
+
+    try:
+        path = export_model(anim_out() / "couple.glb", triangles, texture, log=typer.echo)
+    except BlenderError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"wrote {path.as_posix()} ({path.stat().st_size / 1e6:.1f} MB)")
+
+
 @anim_app.command("licences")
 def anim_licences(
     out: Annotated[Path, typer.Option(help="Where to write the list.")] = Path(
@@ -844,7 +859,11 @@ def anim_render(
         typer.Option(help="Also render a still at this count (repeatable): <name>.c<count>.png."),
     ] = None,
     view: Annotated[
-        str, typer.Option(help="Camera for the stills: side, other, embrace or embrace_other.")
+        str,
+        typer.Option(
+            help="Camera for the stills: side, other, embrace, embrace_other, top, "
+            "behind_leader, behind_follower, feet or feet_other."
+        ),
     ] = "side",
 ) -> None:
     """Solve with the characters' measurements, bake onto them and render out/anim/<name>.mp4."""
@@ -852,7 +871,17 @@ def anim_render(
     from .anim.checks import check
     from .anim.output import poses_json, steps_json
 
-    views = ("side", "other", "embrace", "embrace_other")
+    views = (
+        "side",
+        "other",
+        "embrace",
+        "embrace_other",
+        "top",
+        "behind_leader",
+        "behind_follower",
+        "feet",
+        "feet_other",
+    )
     if view not in views:
         raise _fail(f"unknown view {view!r}: one of {', '.join(views)}")
     metrics = rig_metrics()

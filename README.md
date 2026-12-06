@@ -50,9 +50,10 @@ timing** in Settings.
 - **Ready, being tried out:** the music, counting, voice calls, levels, WHAT? and pocket use.
 - **Drafts:** the footwork of every figure is written down but not yet checked by a teacher; such figures
   are marked as unverified in the app.
-- **Coming:** a 3D couple dancing each figure in time with the music, viewed from behind you, from the
-  side, at the feet or from above, so you can see a figure as well as hear it. The motion is worked out;
-  the characters and videos are being built now.
+- **New, being polished:** a 3D couple dances each figure on its card, and the drill on the drill
+  screen in time with the music. Watch from behind you, from the side, at the feet, or from above with
+  footprints, and fade out the partner. Arms and posture are still being tuned; turn the couple off in
+  Settings to save battery.
 
 Details: [product spec](docs/SPEC.md) and [plan and status](docs/PLAN.md).
 
@@ -157,9 +158,13 @@ uv run tango anim solve <name>            # poses, steps and a floor plan in out
 uv run tango anim setup                   # portable Blender, MPFB2 and the character assets (~1.3 GB)
 uv run tango anim characters --still      # build both dancers and measure them for the solver
 uv run tango anim render                  # a preview video of every figure (out/anim/<name>.mp4)
-uv run tango anim render seq1 --glb       # a drill, also exported as glTF for the app
+uv run tango anim render seq1 --no-mp4     # a drill's motion for the app, without the video
+uv run tango anim model                   # out/anim/couple.glb: both dancers for the app's 3D view
 uv run tango anim licences                # app/assets/LICENSES.md: every asset's author and licence
 ```
+
+Render every figure and every drill's sequence, run `tango anim model` once, then `tango export`:
+the cards and the drill screen then show the live couple (three.js, vendored in `app/vendor/`).
 
 `setup` downloads from blender.org, extensions.blender.org and makehumancommunity.org into
 `local/tools/`, checks every file against a pinned SHA-256 and installs nothing system-wide. The

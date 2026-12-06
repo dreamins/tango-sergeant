@@ -2,6 +2,7 @@
 // levels per figure, first-run quiz, WHAT?, figures and explanations (SPEC sections 7 and 10).
 
 import { Engine } from "./engine.js";
+import { decodeAnim, drillU, loopU } from "./motion.js";
 import { screenAt } from "./plan.js";
 import { LEVELS, Progress, QUIZ_ANSWERS, RATINGS } from "./progress.js";
 import {
@@ -59,7 +60,10 @@ function status(text) {
 
 function show(screen) {
   for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== screen;
-  if (screen !== "explain") $("explain-video")?.pause(); // never plays behind another screen
+  if (screen !== "explain") {
+    $("explain-video")?.pause(); // never plays behind another screen
+    cancelAnimationFrame(cardLoop);
+  }
   window.scrollTo(0, 0);
 }
 
@@ -144,6 +148,7 @@ function restoreSettings() {
   $("calib").value = settings.calibration ?? 0;
   $("tick").checked = settings.tick ?? true;
   $("pan").checked = settings.pan ?? true;
+  $("show-couple").checked = settings.couple ?? true;
   applyAudioOptions();
   showCalibration();
 }
@@ -283,6 +288,7 @@ async function play(build, from = null, { outline = from === null } = {}) {
   status(persona === settings.persona ? "" : `${settings.persona} cannot keep up here: ${persona} speaks.`);
   Object.assign(session, { build, timeline, persona, pending: null, paused: null });
   show("drill");
+  showDrillCouple(build, timeline);
   $("what").textContent = "WHAT?";
   await keepAwake();
   const levels = Object.values(session.levels());
@@ -505,16 +511,7 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
     d.append(el("summary", "What my partner does"), el("p", fig.explain[partner]));
     text.append(d);
   }
-  const video = $("explain-video");
-  if (fig?.video) {
-    video.src = `${OUT}${fig.video}`;
-    video.hidden = false;
-    video.play().catch(() => {}); // muted, so it may start by itself; else the controls do
-  } else {
-    video.pause();
-    video.removeAttribute("src");
-    video.hidden = true;
-  }
+  showCardCouple(figure, fig, learn);
   $("explain-steps").replaceChildren(
     ...(fig?.steps || []).map((s) => el("li", `${s.count === "Q" ? "quick" : "slow"} · ${s[role()]}`)),
   );
@@ -534,6 +531,88 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
       if (finished && explainMode === "resume" && !$("explain").hidden) resume();
     });
   }
+}
+
+// ---------- the 3D couple (SPEC section 9) ----------
+
+const stages = {}; // container id -> { view, anim, key }
+let cardLoop = 0;
+let drillStage = null;
+
+/**
+ * The 3D couple in container `id`, loaded with `files.anim` (a figure's or a sequence's motion),
+ * or null where it cannot run: no model or motion exported, or no WebGL. three.js is loaded only
+ * when the couple is first shown.
+ */
+async function coupleStage(id, files, verified = true) {
+  const box = $(id);
+  if (!figureData.model || !files?.anim) return null;
+  try {
+    const { CoupleView } = await import("./couple.js");
+    let st = stages[id];
+    if (!st) st = stages[id] = { view: new CoupleView(box, { role: role() }), key: null };
+    box.hidden = false;
+    if (st.key !== files.anim) {
+      st.key = null;
+      const [doc, steps] = await Promise.all([fetchJSON(files.anim), fetchJSON(files.anim_steps)]);
+      st.anim = decodeAnim(doc);
+      await st.view.load(`${OUT}${figureData.model}`, st.anim, steps.steps);
+      st.key = files.anim;
+    }
+    st.view.setBadge(!verified);
+    return st;
+  } catch (err) {
+    console.warn("3D couple unavailable:", err);
+    box.hidden = true;
+    return null;
+  }
+}
+
+/** The figure looping on its own: half time when learning it; tap the picture to pause. */
+async function showCardCouple(figure, fig, learn) {
+  cancelAnimationFrame(cardLoop);
+  const video = $("explain-video");
+  video.pause();
+  video.hidden = true;
+  $("explain-3d").hidden = true;
+  const st = fig ? await coupleStage("explain-3d", fig, fig.verified) : null;
+  if (explainFigure !== figure || $("explain").hidden) return; // moved on meanwhile
+  if (!st) {
+    $("explain-3d").hidden = true;
+    if (fig?.video) {
+      video.src = `${OUT}${fig.video}`;
+      video.hidden = false;
+      video.play().catch(() => {}); // muted, so it may start by itself; else the controls do
+    } else video.removeAttribute("src");
+    return;
+  }
+  const secondsPerCount = learn ? 1.0 : 0.6;
+  let start = performance.now();
+  let paused = null;
+  st.view.renderer.domElement.onclick = () => {
+    if (paused === null) paused = performance.now();
+    else {
+      start += performance.now() - paused;
+      paused = null;
+    }
+  };
+  const tick = (now) => {
+    cardLoop = requestAnimationFrame(tick);
+    const { u, rep } = loopU(st.anim, ((paused ?? now) - start) / 1000, secondsPerCount);
+    st.view.update(u, rep);
+  };
+  cardLoop = requestAnimationFrame(tick);
+}
+
+function showDrillCouple(build, timeline) {
+  drillStage = null;
+  $("drill-3d").hidden = true;
+  if (!(settings.couple ?? true)) return;
+  const seq = figureData.sequences[timeline.drill.sequence];
+  coupleStage("drill-3d", seq).then((st) => {
+    if (session?.build === build && (settings.couple ?? true)) drillStage = st;
+    else $("drill-3d").hidden = true;
+  });
 }
 
 let explainMode = "card";
@@ -707,6 +786,13 @@ function draw() {
     $("unverified").hidden = !(s.step && !s.step.verified);
   }
 
+  if (drillStage && $("pocket").hidden) {
+    // The picture follows the music, delayed with it by the output latency (songTime).
+    const { u, rep } = drillU(timeline, t);
+    drillStage.view.update(u, rep);
+    drillStage.view.setBadge(Boolean(s.step && !s.step.verified));
+  }
+
   const lit = s.beatTime !== null && t - s.beatTime < 0.15 ? s.dot : -1;
   dots.forEach((d, i) => d.classList.toggle("now", i === lit));
   $("dots").classList.toggle("free", s.mode === "free");
@@ -724,6 +810,14 @@ $("calib").addEventListener("input", () => {
   settings.calibration = Number($("calib").value);
   showCalibration();
   save();
+});
+$("show-couple").addEventListener("change", () => {
+  settings.couple = $("show-couple").checked;
+  save();
+  if (!settings.couple) {
+    drillStage = null;
+    $("drill-3d").hidden = true;
+  }
 });
 for (const id of ["tick", "pan"]) {
   $(id).addEventListener("change", () => {
