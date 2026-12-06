@@ -9,6 +9,11 @@ not on a screen.
 
 It works for leaders and followers. Each hears their own steps.
 
+| | | | |
+|---|---|---|---|
+| ![The walk, seen from behind you](docs/img/card-behind.png) | ![The cruzada from the side](docs/img/card-couple.png) | ![Her feet in the cross](docs/img/card-feet.png) | ![The salida from above, with footprints](docs/img/card-floor.png) |
+| The walk, from behind you | The cruzada, from the side | Her feet in the cross | The salida from above |
+
 ## Who it is for
 
 Beginners and improvers who have learned some figures in class and want to drill them at home or at a
@@ -38,9 +43,20 @@ listen to.
 
 ## Getting it on your phone
 
-The app runs in Chrome on Android. Someone with a computer prepares the music and drills once (see
-[Preparing music and drills](#preparing-music-and-drills)) and serves them; you open the link on the phone
-and choose "Add to home screen". After that, a drill you have played once also works offline.
+The app runs in Chrome on Android, served from your own computer. The quickest way to set it up is
+to let a coding agent do it. Clone this repository, open your agent in it (Claude Code, for
+example) and say:
+
+> Set up Tango Sergeant for me, following docs/SETUP.md.
+
+The agent installs the tools, renders the voices, downloads a recording you choose and finds its
+counts, builds a drill and serves it. It stops to ask you what only you can decide: which music,
+which voice, whether the clicks sit on the beat (you listen to a check file), and whether to download
+the 3D couple. Then you open the link on the phone and choose "Add to home screen". After that, a
+drill you have played once also works offline.
+
+Prefer to do it yourself? The same steps are in [docs/SETUP.md](docs/SETUP.md), and every command is
+in [Preparing music and drills](#preparing-music-and-drills) below.
 
 If the steps feel early or late against the music (common with Bluetooth earphones), adjust **Screen
 timing** in Settings.
@@ -66,8 +82,8 @@ Details: [product spec](docs/SPEC.md) and [plan and status](docs/PLAN.md).
 
 ## Preparing music and drills
 
-This part is for whoever sets the app up. It needs a computer with [uv](https://docs.astral.sh/uv/),
-`ffmpeg` and `yt-dlp` on the PATH (uv installs Python 3.12 itself).
+The commands behind [docs/SETUP.md](docs/SETUP.md), for doing it by hand. It needs a computer with
+[uv](https://docs.astral.sh/uv/), `ffmpeg` and `yt-dlp` on the PATH (uv installs Python 3.12 itself).
 
 ```sh
 uv sync --extra analysis --extra voice    # the tool, the beat tracker and the local voice
@@ -161,6 +177,7 @@ uv run tango anim render                  # a preview video of every figure (out
 uv run tango anim render seq1 --no-mp4     # a drill's motion for the app, without the video
 uv run tango anim model                   # out/anim/couple.glb: both dancers for the app's 3D view
 uv run tango anim licences                # app/assets/LICENSES.md: every asset's author and licence
+uv run tango screenshots                  # docs/img/: the README's pictures (headless Chrome)
 ```
 
 Render every figure and every drill's sequence, run `tango anim model` once, then `tango export`:

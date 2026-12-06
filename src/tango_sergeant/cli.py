@@ -719,6 +719,17 @@ def serve(
         server.server_close()
 
 
+@app.command()
+def screenshots(
+    dest: Annotated[Path, typer.Option(help="Where the PNGs go.")] = Path("docs/img"),
+) -> None:
+    """Screenshots of the app's figure cards for the README (headless Chrome; after `export`)."""
+    from .screenshots import SHOTS, capture
+
+    for path, shot in zip(capture(dest), SHOTS, strict=True):
+        typer.echo(f"wrote {path.as_posix()}  ({shot.caption})")
+
+
 anim_app = typer.Typer(
     no_args_is_help=True,
     help="Motion solver (docs/SOLVER.md): footwork to poses for the couple, choreo/motion.yaml.",

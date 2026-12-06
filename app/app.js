@@ -100,7 +100,24 @@ async function loadLibrary() {
   if (!groups.length) status("No drills built yet: run `tango build`, then reload.");
   if (groups.some((g) => g.id === settings.group)) $("build").value = settings.group;
   fillPersonas();
+  if (openLink()) return;
   if (!progress.data.quizDone && Object.keys(figureData.figures).length) startQuiz();
+}
+
+/**
+ * A link straight to a figure's card: #card=<figure>&view=behind|couple|feet|floor&role=leader|
+ * follower|both&at=<count>. `at` holds the couple still at that count. For sharing a figure and
+ * for the README's screenshots (`tango screenshots`). Returns whether it opened something.
+ */
+let link = null;
+function openLink() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const id = p.get("card");
+  if (!id || !figureData.figures?.[id]) return false;
+  const at = p.get("at");
+  link = { view: p.get("view"), role: p.get("role"), at: at === null ? null : Number(at) };
+  showExplain(id);
+  return true;
 }
 
 function currentGroup() {
@@ -586,6 +603,12 @@ async function showCardCouple(figure, fig, learn) {
     } else video.removeAttribute("src");
     return;
   }
+  const box = $("explain-3d");
+  for (const pick of [link?.view, link?.role].filter(Boolean)) {
+    box.querySelector(`.couple-group button[data-id="${CSS.escape(pick)}"]`)?.click();
+  }
+  const hold = link?.at ?? null;
+  link = null;
   const secondsPerCount = learn ? 1.0 : 0.6;
   let start = performance.now();
   let paused = null;
@@ -601,7 +624,8 @@ async function showCardCouple(figure, fig, learn) {
   const tick = (now) => {
     cardLoop = requestAnimationFrame(tick);
     const { u, rep } = loopU(st.anim, ((paused ?? now) - start) / 1000, secondsPerCount);
-    st.view.update(u, rep);
+    if (hold === null) st.view.update(u, rep);
+    else st.view.update(hold, 0);
   };
   cardLoop = requestAnimationFrame(tick);
 }

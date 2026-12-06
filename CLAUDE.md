@@ -1,5 +1,8 @@
 # Tango Sergeant
 
+Asked only to set the app up on this machine, not to work on it? Follow `docs/SETUP.md` and skip the
+rest of this file.
+
 Read `docs/PLAN.md` before doing anything. It assigns every work package to a model.
 
 **Model check, every session:** find the package your task belongs to, compare its owner (Fable or Opus)
