@@ -821,7 +821,7 @@ def anim_characters(
 @anim_app.command("licences")
 def anim_licences(
     out: Annotated[Path, typer.Option(help="Where to write the list.")] = Path(
-        "out/anim/LICENSES.md"
+        "app/assets/LICENSES.md"
     ),
 ) -> None:
     """List every asset the dancers use with its author and licence (CC BY needs attribution)."""

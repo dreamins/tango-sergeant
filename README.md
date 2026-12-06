@@ -158,7 +158,7 @@ uv run tango anim setup                   # portable Blender, MPFB2 and the char
 uv run tango anim characters --still      # build both dancers and measure them for the solver
 uv run tango anim render                  # a preview video of every figure (out/anim/<name>.mp4)
 uv run tango anim render seq1 --glb       # a drill, also exported as glTF for the app
-uv run tango anim licences                # authors and licences of every asset the dancers use
+uv run tango anim licences                # app/assets/LICENSES.md: every asset's author and licence
 ```
 
 `setup` downloads from blender.org, extensions.blender.org and makehumancommunity.org into
