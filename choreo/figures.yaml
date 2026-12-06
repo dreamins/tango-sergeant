@@ -680,67 +680,76 @@ figures:
     clips: []
 
   baldosa:
-    name: Baldosa box (left foot lead)
+    name: Baldosa box
     verified: false
     aliases: [box, baldosa box]
     note: >-
-      Added in C1 because seq1b needs it. The standard baldosa is back, side, forward, forward,
-      side, close, starting with the leader's right foot back. The notes head this sequence "LF
-      lead", so the same six steps are written here starting from the left-foot forward step:
-      forward, side, close (quick quick slow, a resolution), then back, side, forward on slows.
-      Step lengths are set so the box returns to where it started. TEACHER: (1) does the box
-      start with the left foot forward, with the left foot to the side (no back step), or with
-      the right foot back? (2) the count; (3) does the box stay on the spot or travel?
-    start: {leader: RF, follower: LF}
+      Owner, 2026-12-05, first: "Baldosa starts with right foot back in my class", then the
+      whole figure: "Right back, apertura (left long step), right forward outside, left
+      outside, apertura and close". Six steps for the leader: right foot back, left foot a
+      long step to the side, right foot forward outside partner, left foot forward outside,
+      right foot to the side, left foot closes. This is the order most web pages give (back,
+      side, forward, forward, side, close; HANDOFF, web research). It replaces the earlier
+      version, which started with the left foot forward.
+      Chosen here, not said by the owner: (1) "left outside" is written as the left foot
+      forward with the leader still on her right side, where the step before put him, as in
+      step 4 of the eight-count basic; the side step after it brings him back in front of
+      her. (2) The count, S S S Q Q S: he gave none. (3) The close takes no weight, so that
+      the left foot is free for the resolutions that follow in seq1b, whose notes say "LF
+      lead"; a box that repeats would close with weight. (4) Step lengths, set so the box
+      returns to where it started. The follower's part is derived, not given: she mirrors
+      him, and her side steps are short where his are long, which is what puts him outside.
+      TEACHER: confirm the count, the weight on the close, and which side "left outside" is.
+    start: {leader: LF, follower: RF}
     end: {leader: RF, follower: LF}
     steps:
-      - count: Q
-        leader: {foot: LF, action: fwd, place: {x: 0.30, y: 0.0}}
-        follower: {foot: RF, action: back, place: {x: -0.30, y: 0.0}}
-        cue: {short: "FORWARD", long: "Left foot forward, a small step"}
-        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
-        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
-        note: "baldosa box, LF lead. TEACHER: which step does the box start with?"
-        verified: false
-      - count: Q
-        leader: {foot: RF, action: side, dir: R}
-        follower: {foot: LF, action: side, dir: L}
-        cue: {short: "SIDE", long: "Right foot to the side"}
-        lead: {short: "Chest right", long: "Move your chest to the right, with the embrace as one block"}
-        feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
-        note: "baldosa box"
-        verified: false
-      - count: S
-        leader: {foot: LF, action: close}
-        follower: {foot: RF, action: close}
-        cue: {short: "CLOSE", long: "Close left to right, weight on the left"}
-        lead: {short: "Upright, stop", long: "Come upright over the closing foot and stop"}
-        feel: {short: "He stops, close", long: "He comes upright and stops: close and take the weight"}
-        note: "baldosa box"
-        verified: false
       - count: S
         leader: {foot: RF, action: back, place: {x: -0.55, y: 0.0}}
         follower: {foot: LF, action: fwd, place: {x: 0.55, y: 0.0}}
         cue: {short: "BACK", long: "Right foot back: look first, there may be a couple behind"}
         lead: {short: "Chest back", long: "Your chest goes away from her; the foot follows"}
         feel: {short: "He goes, forward", long: "His chest goes away: stay with it, forward"}
-        note: "baldosa box. TEACHER: slows here?"
+        note: "Owner: right back. Count chosen here, not his"
         verified: false
       - count: S
-        leader: {foot: LF, action: side, dir: L}
-        follower: {foot: RF, action: side, dir: R}
-        cue: {short: "SIDE", long: "Left foot to the side"}
+        leader: {foot: LF, action: side, dir: L, partner_side: outside-right, place: {x: 0.0, y: 0.47}}
+        follower: {foot: RF, action: side, dir: R, partner_side: outside-right, place: {x: 0.0, y: -0.22}}
+        cue: {short: "SIDE", long: "Left foot to the side, a long step: further than she goes"}
         lead: {short: "Chest left", long: "Move your chest to the left, with the embrace as one block"}
         feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
-        note: "baldosa box"
+        note: "Owner: apertura (left long step)"
         verified: false
       - count: S
-        leader: {foot: RF, action: fwd, place: {x: 0.25, y: 0.0}}
-        follower: {foot: LF, action: back, place: {x: -0.25, y: 0.0}}
-        cue: {short: "FORWARD", long: "Right foot forward, a small step, in line with her"}
-        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
-        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
-        note: "baldosa box. TEACHER: in line or outside partner?"
+        leader: {foot: RF, action: fwd, partner_side: outside-right, place: {x: 0.25, y: 0.0}}
+        follower: {foot: LF, action: back, partner_side: outside-right, place: {x: -0.25, y: 0.0}}
+        cue: {short: "OUT", long: "Right foot forward, outside her right side"}
+        lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
+        feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
+        note: "Owner: right forward outside"
+        verified: false
+      - count: Q
+        leader: {foot: LF, action: fwd, partner_side: outside-right, place: {x: 0.30, y: 0.0}}
+        follower: {foot: RF, action: back, partner_side: outside-right, place: {x: -0.30, y: 0.0}}
+        cue: {short: "OUT", long: "Left foot forward, still on her right side"}
+        lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
+        feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
+        note: "Owner: left outside. Which side is chosen here: still on her right. TEACHER: confirm"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: side, dir: R, place: {x: 0.0, y: -0.47}}
+        follower: {foot: LF, action: side, dir: L, place: {x: 0.0, y: 0.22}}
+        cue: {short: "SIDE", long: "Right foot to the side, a long step: back in front of her"}
+        lead: {short: "Chest right", long: "Move your chest to the right, with the embrace as one block"}
+        feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
+        note: "Owner: apertura"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: close, weight: none}
+        follower: {foot: RF, action: close, weight: none}
+        cue: {short: "TOUCH", long: "Draw the left foot in beside the right, no weight"}
+        lead: {short: "Stay right", long: "Stay over the right foot; do not move over the closing foot"}
+        feel: {short: "He stays, touch", long: "His weight has not moved: draw the foot in, no weight"}
+        note: "Owner: close. No weight is chosen here, for seq1b. TEACHER: with weight?"
         verified: false
     explain:
       meaning: >-
@@ -751,25 +760,32 @@ figures:
         small square and ends where it began. On a crowded floor it lets you keep dancing
         without travelling.
       leader_does: >-
-        Left foot forward, right foot side, left foot closes; then right foot back, left foot
-        side, right foot forward. The left foot is free again at the end.
+        Right foot back; left foot a long step to the side, which puts him on her right side;
+        right foot forward outside her; left foot forward, still outside; right foot to the
+        side, back in front of her; and the left foot is drawn in beside the right without
+        weight. The left foot is free at the end.
       follower_does: >-
-        Right foot back, left foot side, right foot closes; then left foot forward, right foot
-        side, left foot back.
+        Left foot forward; right foot a short step to the side; left foot back, right foot
+        back, both straight behind her; left foot a short step to the side; and her right foot
+        is drawn in beside the left without weight.
       how_to_lead: >-
-        Each side of the square is one clear change of direction of the chest: forward, side,
-        stop, back, side, forward. Keep every step small and the embrace square to her.
+        Each side of the square is one clear change of direction of the chest: back, side,
+        forward, forward, side, and stay. On the two forward steps your feet walk beside her
+        while your chest keeps facing her. Keep the back and forward steps small.
       how_to_follow: >-
         Each step answers a new direction of his chest. She waits for each one, even when she
-        knows the square.
+        knows the square. When he walks beside her she keeps her upper body toward him and
+        her feet go straight back.
       common_mistakes: >-
         A long back step into the couple behind; letting the box creep along the floor; making
-        the forward steps bigger than the back step; turning the shoulders on the side steps.
+        the forward steps bigger than the back step; a first side step so short that he is
+        still in front of her and has no room to walk outside; turning the chest away from her
+        on the outside steps; putting weight on the left foot when it closes.
       how_to_remember_direction: >-
-        It starts like a resolution: forward left, side right, close. Then the same shape in
-        reverse on the other foot: back right, side left, forward right.
+        It starts exactly like the salida: back right, side left, forward right outside. Then
+        one more step outside on the left, and a side step right and a close bring you home.
     calls:
-      l1: ["Left, forward", "Right, side", "Left, close", "Right, back", "Left, side", "Right, forward"]
+      l1: ["Right, back", "Left, side", "Right, out", "Left, out", "Right, side", "Left, touch"]
       l2: "BALDOSA"
       tip: {leader: "One chest direction per side.", follower: "Wait for each new direction."}
     clips: []

@@ -86,7 +86,7 @@ sequences:
   seq1b:
     name: Floorcraft
     verified: false
-    start: {leader: RF, follower: LF}
+    start: {leader: LF, follower: RF}
     notes:
       - "LF lead: (1) baldosa box (2) repeating resolutions (3) walks"
       - "baldosa"
@@ -95,9 +95,11 @@ sequences:
     items:
       - figure: baldosa
         note: >-
-          "(1) baldosa box", started with the left foot ("LF lead"). TEACHER: are (1), (2), (3)
-          danced one after another as here, or are they three separate choices for a crowded
-          floor?
+          "(1) baldosa box". It starts with the leader's right foot back (owner, 2026-12-05), so
+          the sequence starts with his weight on the left. "LF lead" is read as what the box
+          leaves: its close takes no weight, and the resolutions and walks after it all start
+          on the left foot. TEACHER: are (1), (2), (3) danced one after another as here, or are
+          they three separate choices for a crowded floor?
       - figure: resolution_touch
         reps: 2
         note: >-

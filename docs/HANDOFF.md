@@ -1639,3 +1639,79 @@ Checked for the hesitation change: `pytest` 282 passed, `ruff` clean, `tango cho
 --warnings` 0 errors and the same 14 warnings, `tango anim check` exit 0 with the hesitation
 and seq2 lines as before (correction 0.000, loop 0.000). Not verified: any bake, render or
 audio.
+
+## From Fable: baldosa as the owner dances it (2026-12-05)
+
+The owner, first: "Baldosa starts with right foot back in my class." Then the whole figure:
+"Right back, apertura (left long step), right forward outside, left outside, apertura and
+close." This replaces the old figure, which started with the left foot forward. It stays
+`verified: false`: his account, not the teacher's.
+
+| step | count | leader | follower (derived) | cue |
+|---|---|---|---|---|
+| 1 | S | RF back, place x -0.55 | LF fwd, x 0.55 | BACK |
+| 2 | S | LF side, long, y 0.47, to outside-right | RF side, short, y -0.22 | SIDE |
+| 3 | S | RF fwd outside-right, x 0.25 | LF back, x -0.25 | OUT |
+| 4 | Q | LF fwd outside-right, x 0.30 | RF back, x -0.30 | OUT |
+| 5 | Q | RF side, long, y -0.47, back in line | LF side, short, y 0.22 | SIDE |
+| 6 | S | LF close, no weight | RF close, no weight | TOUCH |
+
+Before: LF fwd, RF side, LF close (Q Q S), RF back, LF side, RF fwd (S S S), all in line.
+
+**My choices, not the owner's** (each is in the figure's note):
+- "Left outside" (step 4): the left foot goes forward with the leader still on her right
+  side, where step 3 put him. That is step 4 of the eight-count basic (escuelatangoba page in
+  the web research: "forward with your right, stepping outside your partner", then "left
+  forward") and what our cruzada's first step already is. Nothing I read has the leader cross
+  to her other side for one step.
+- Counts S S S Q Q S (10, as the old figure): he gave none. The start is the salida's three
+  slows, the end the resolution's quick quick slow.
+- The close takes no weight. He said "close"; seq1b's notes say "LF lead" and go on with
+  resolutions and walks on the left foot, which needs the left foot free. With weight, the
+  drill would need a change of weight nobody wrote. Open for the teacher.
+- The follower: she mirrors, and her two side steps are short (0.22) where his are long
+  (0.47), exactly as in the salida, so on steps 3 and 4 her feet are off his line. Steps 3
+  and 4 are the salida's and the cruzada's outside steps for her (back, back).
+- Step lengths: the feet return to where they started (leader's right ball x 0.122 before
+  and after, left -0.003).
+
+Words: name "Baldosa box"; `calls.l1` "Right, back", "Left, side", "Right, out", "Left,
+out", "Right, side", "Left, touch"; the follower's generated words are forward, side, out,
+out, side, touch. Torso cues from the closed vocabulary, no new words: Chest back, Chest
+left, Chest on her (twice), Chest right, Stay right, with their feel cues. `leader_does`,
+`follower_does`, `how_to_lead`, `how_to_follow`, `common_mistakes` and
+`how_to_remember_direction` are rewritten; `meaning`, `what` and the tips still hold.
+
+`seq1b` now starts `{leader: LF, follower: RF}`. After the baldosa everything is as it was
+and starts on the left foot: resolution_touch twice, walk_in. Content still ends at count 22
+with two counts of padding.
+
+Checked: `tango choreo check --warnings` 0 errors, the same 14 warnings; `ruff` clean;
+`tango anim check` exit 0, no shoe overlap: baldosa correction 0.000, hip drop 0.034/0.050,
+chests 0.35 to 0.43, clearance 0.10, loop 0.000; seq1b the same with hip drop 0.034/0.067.
+`pytest`: 280 passed, **2 failed**, both tests that describe the old content, not the
+motion. I did not touch them or bend the footwork to them:
+
+1. `test_golden_baldosa_returns_to_its_start` compares the pelvis at the end with the
+   start: 0.059 m apart, limit 0.05. The feet are back exactly; the pelvis is over the other
+   foot because the figure now starts with the weight on the left and ends on the right.
+   Compare the feet, or the pelvis after the rest's change.
+2. `test_rest_returns_to_neutral` uses seq1b as its example of a weightless close in the
+   padding at count 22. seq1b now ends with the weight on the right and has to start on the
+   left, so the solver adds a `change` at count 24 instead (as for seq2) and lists no close.
+   Check that the leader's left foot, left behind by the walk, is drawn in during the padding
+   (SOLVER 4.3, hold with the free foot out) and is not standing out until 24; if it is,
+   tell me, that is a rule to add, not a content fix. Then give the test another example.
+
+**For Opus:**
+1. The two tests above.
+2. Re-bake `baldosa` and `seq1b`, re-export. Look at steps 3 and 4 from the orbit angles:
+   his feet beside hers, chests still together.
+3. `tango voice render`: six rewritten baldosa paragraphs, and any call or cue missing for a
+   persona (all the words exist in other figures).
+4. `tango build` seq1b at both speeds for every track that has it; report the `warnings`.
+   The quicks are now at the end of the figure (out, side, touch after three slows), "out,
+   out" is the same word twice in a figure that is not self-naming, and the named first call
+   is now "Baldosa: right, back".
+5. Footwork sheet, screenshots and README pictures if they show the baldosa. SOLVER.md's
+   baldosa numbers (sections 8 and 10) were measured on the old order: re-measure.
