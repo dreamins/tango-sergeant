@@ -2100,3 +2100,25 @@ cadencia_left_turn -2.1 cm at count -0.20 (limit -2).
   plus 0.5 cm. With it I expect both to pass; I cannot run that part, it is code.
 - My own check habit is corrected: for a new or changed figure I run the rig check above, not
   only `tango anim check`.
+
+## From Fable: back ochos in place (2026-12-06)
+
+- `back_ochos` (new, `verified: false`): forward_ochos mirrored. Her pivots -60, +120, -120,
+  +120 with a back step after each, and -60 to face him; his steps as in the forward ochos
+  (hold, change left, change right, hold, hold); his chest 10 degrees. Five slows. L1 "ocho /
+  Left, ocho / Right, ocho / ocho / face", L2 "BACK OCHOS". New feel word "He turns, back"
+  (in SPEC).
+- No solver work. With default sizes: corrections 0.1 cm, loop 0, facing 26, shoe gap 1.6 cm.
+  With the rig (`tango anim render back_ochos --no-mp4 --still 99`): passes; chest fronts
+  -3.6 cm before the closing turn (allowed -4.5), -3.0 out of the first pivot (allowed -4.5).
+- Why 10 degrees and not 15: at 15 her left foot going back to the middle on step 4 overlaps
+  his standing right foot by 1.2 cm at count 4.90.
+- Bake warnings on the rig, the same kind as in the forward ochos, not content: her left arm
+  3.6 cm into him (count 3.10), his right arm 4.2 cm into her (count 5.40), two pinched
+  elbows, fingertips 5 to 6 cm off the back.
+- SOLVER: the two "to implement" markers (toe rest, 5b on the way out) are gone; a short
+  "Back ochos" section is added.
+- Not in a drill: no note of the owner's puts back ochos in place into a sequence. Voices for
+  the new figure and a bake are needed before the owner can see it in the app.
+- Next from me: the zigzag (`travelling_back_ochos`), his diagonal steps left and right with
+  her back ochos.

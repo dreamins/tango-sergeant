@@ -478,7 +478,7 @@ right, left) and then turns to face him.
   leader steps are `{action: hold, chest: -15}`, `{foot: LF, action: change, chest: 15}`,
   `{foot: RF, action: change, chest: -15}`, `{action: hold, chest: 0}`, `{action: hold}`: his
   weight is on the side she steps to. `chest` on a `change` needed no new code.
-- **[to implement] The foot without the weight rests on its toe.** Owner: "my foot that doesn't
+- **The foot without the weight rests on its toe.** Owner: "my foot that doesn't
   have the weight lifts a bit with the tips touching". After a `change` in place (feet
   collected), the freed foot's heel rises to half of `pitch.peel` over the weight shift, the
   ball staying on the floor where it is, and lowers again as that foot next takes weight or
@@ -531,6 +531,14 @@ right, left) and then turns to face him.
   pelvis does not move; the leader's balls do not move and his hips do not turn from the first count to
   the last; alone, the clip loops within 1 cm; in seq1, the resolution's first step after it
   has a correction under 2 cm.
+
+### Back ochos **[C2]**
+
+`back_ochos`: the forward ochos with `back` steps and the pivots the other way round (−60, +120,
+−120, +120, and −60 to face him). His steps are the same, his chest 10°. No new solver work:
+measured corrections 0.1 cm, loop 0, facing error 26°, shoe gap 1.6 cm. At 15° her left foot,
+going back to the middle on the fourth step, overlaps his standing right by 1.2 cm at count
+4.90 (test 7b).
 
 ### Cadencia turn to the left **[C2]**
 
@@ -619,7 +627,7 @@ glTF time uses 1 second per count at 30 fps; the app converts.
    foot is still turned, so her pelvis is that much nearer to him than it will be; no place can
    change it without breaking the loop. Measured with the rig: −0.030 m at count 6.60 of
    `forward_ochos`. The check prints the lowest gap in such an interval as a note.
-   **[changed, to implement] The same on the way out.** A small pivot on the foot she stands
+   **[changed] The same on the way out.** A small pivot on the foot she stands
    on does the same in reverse (the first pivot of the forward ochos, out of neutral or the
    cross): the ball stays, the support point turns with the foot, and she comes nearer as she
    turns. From the start of such a pivot until she next lands on the other foot, and in the
