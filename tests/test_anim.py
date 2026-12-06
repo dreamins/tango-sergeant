@@ -163,9 +163,11 @@ def test_lane_change_moves_the_leader_not_the_follower():
     first = couple.follower.landings[0]
     assert first.correction is not None and first.correction < 0.05
     lead = couple.leader.landings[0]
-    # The leader's first step lands 0.20 m further left (-x when facing +Y) than a straight walk.
+    # The leader's first step lands the outside offset further left (-x when facing +Y) than a
+    # straight walk.
     straight_x = couple.leader.foot("RF", -1.0).x - MOTION.steps.collected
-    assert lead.target[0] == pytest.approx(straight_x - 0.20, abs=0.01)
+    offset = abs(MOTION.couple.side["outside-right"])
+    assert lead.target[0] == pytest.approx(straight_x - offset, abs=0.01)
 
 
 def test_hip_height_filter_never_rises_above_its_input():
