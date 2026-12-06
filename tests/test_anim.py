@@ -586,7 +586,16 @@ def test_on_a_pivot_on_both_feet_neither_foot_travels_and_the_body_stays():
         assert max(math.dist(p.xy, poses[0].xy) for p in poses) < 1e-9
         turned = poses[-1].yaw - poses[0].yaw
         assert math.isclose(turned, math.radians(-180), abs_tol=1e-6)
-    assert max(math.dist(lead.pelvis(u), lead.pelvis(t0)) for u in us) < 1e-9
+    # The body goes between the feet over the first pivot, then holds still.
+    first_end = pivots[0][1]
+    middle = [
+        (lead.foot("LF", t0).x + lead.foot("RF", t0).x) / 2,
+        (lead.foot("LF", t0).y + lead.foot("RF", t0).y) / 2,
+    ]
+    held = lead.pelvis(first_end)
+    assert math.dist(held, middle) < MOTION.weight.support_back + 1e-6
+    later = np.linspace(first_end, t1, 40)
+    assert max(math.dist(lead.pelvis(u), held) for u in later) < 1e-9
     after = t1 + 0.01
     right = rotate(-lead.yaw(after), sub(lead.foot("RF", after).xy, lead.foot("LF", after).xy))
     assert right[1] < 0  # the right foot is on his right again: uncrossed

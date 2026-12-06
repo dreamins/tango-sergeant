@@ -449,9 +449,13 @@ class Dancer:
         self.fixed: dict[Foot, list[tuple[float, float, Vec]]] = {"LF": [], "RF": []}
         # (from, fully on the ball, until): a pivoting foot's support point (SOLVER 4.2)
         self.onball: dict[Foot, list[tuple[float, float, float]]] = {"LF": [], "RF": []}
-        # (from, until, point): the support held still in the room through a pivot on both
-        # feet, until the foot travels (SOLVER 5, "The pivot on two feet")
-        self.planted: dict[Foot, list[tuple[float, float, Vec]]] = {"LF": [], "RF": []}
+        # (from, arrived, until, start, point): through a pivot on both feet the body goes to
+        # the point between the feet and is held there until the foot travels (SOLVER 5, "The
+        # pivot on two feet")
+        self.planted: dict[Foot, list[tuple[float, float, float, Vec, Vec]]] = {
+            "LF": [],
+            "RF": [],
+        }
         self.shifts: list[Shift] = []
         self.turns: list[Turn] = []
         self.lowers: list[tuple[float, float, float, float]] = []
@@ -504,9 +508,9 @@ class Dancer:
         """Support point of a foot at ``u``: a tight cross keeps its own (SOLVER 5); a foot
         about to pivot has it move onto the ball (SOLVER 4.2); a pivot on both feet holds it
         where it was (SOLVER 5)."""
-        for t0, t1, point in self.planted[foot]:
-            if t0 <= u < t1:
-                return point
+        for t0, t1, t_end, start, point in self.planted[foot]:
+            if t0 <= u < t_end:
+                return lerp(start, point, smoothstep(t0, t1, u))
         pose = self.foot(foot, u)
         tight = self._tight(foot, u, pose)
         if tight is not None:
@@ -557,8 +561,8 @@ class Dancer:
         travels = not isinstance(motion, (Pivoting, Resting))
         # A tight cross, and the support on the ball of a pivot, end when the foot travels.
         fixed, onball, planted = self.fixed[foot], self.onball[foot], self.planted[foot]
-        if travels and planted and planted[-1][1] == math.inf:
-            planted[-1] = (planted[-1][0], motion.t0, planted[-1][2])
+        if travels and planted and planted[-1][2] == math.inf:
+            planted[-1] = (*planted[-1][:2], motion.t0, *planted[-1][3:])
         if travels and fixed and fixed[-1][1] == math.inf:
             fixed[-1] = (fixed[-1][0], motion.t0, fixed[-1][2])
         if travels and onball and onball[-1][2] == math.inf:
@@ -672,10 +676,15 @@ class Dancer:
                 # Neither foot travels: each turns on its own ball, and the body stays where
                 # it is in the room (SOLVER 5, "The pivot on two feet").
                 planted = self.planted[foot]
-                if not (planted and planted[-1][1] == math.inf):
+                if not (planted and planted[-1][2] == math.inf):
+                    # The weight goes between the feet over the first pivot, from where the
+                    # body is when it starts.
                     here = self.pelvis(t_pivot[0])
                     self._pivot_support(foot, a, t_pivot[0], 0.0)
-                    planted.append((t_pivot[0], math.inf, here))
+                    between = lerp(
+                        self.support_of(stand), self.support_of(self.foot(free, t_pivot[0])), 0.5
+                    )
+                    planted.append((t_pivot[0], t_pivot[1], math.inf, here, between))
                 self._push(foot, Pivoting(spin, stand, heel_pitch, self.tracks[foot][-1]), where)
                 other_stand = self.foot(free, t_pivot[0])
                 other_spin = Spin(t_pivot[0], t_pivot[1], other_stand.xy, delta)
