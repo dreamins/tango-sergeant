@@ -116,7 +116,12 @@ def test_server_maps_app_and_out(tmp_path):
             assert r.read().endswith(b"app")
         with urllib.request.urlopen(base + "/out/voice/p/k.opus") as r:
             assert r.headers["Content-Type"] == "audio/ogg"
-            assert r.headers["Cache-Control"] == "no-cache"
+            assert r.headers["Cache-Control"] == "no-store"
+        with urllib.request.urlopen(base + "/stamp") as r:
+            first = json.loads(r.read())["stamp"]
+        (out / "figures.json").write_text("{}", encoding="utf-8")  # an export
+        with urllib.request.urlopen(base + "/stamp") as r:
+            assert json.loads(r.read())["stamp"] != first
         for bad in ("/../secret.txt", "/out/../secret.txt", "/icons/"):
             with pytest.raises(urllib.error.HTTPError):
                 urllib.request.urlopen(base + bad)
@@ -125,16 +130,17 @@ def test_server_maps_app_and_out(tmp_path):
         server.server_close()
 
 
-def test_app_shell_files_exist():
+def test_the_app_keeps_no_cache_and_reloads_when_rebuilt():
+    """A page left open showed old drills and texts after a rebuild, twice. Nothing is cached
+    any more; the old service worker only removes itself; the page polls the stamp."""
     sw = (ROOT / "app" / "sw.js").read_text(encoding="utf-8")
-    listed = sw.split("SHELL_FILES = [", 1)[1].split("]", 1)[0]
-    for name in (n.strip().strip('"') for n in listed.split(",") if n.strip()):
-        if name != "./":
-            assert (ROOT / "app" / name).exists(), name
-    # every module the app imports must be precached, or the app breaks offline
+    assert "caches.open" not in sw and "unregister()" in sw and '"fetch"' not in sw
+    app = (ROOT / "app" / "app.js").read_text(encoding="utf-8")
+    assert "serviceWorker.register" not in app and 'fetch("stamp"' in app
+    assert serve.STAMP == "/stamp"
     for js in (ROOT / "app").glob("*.js"):
         for module in re.findall(r'from "\./([\w.]+)"', js.read_text(encoding="utf-8")):
-            assert f'"{module}"' in listed, f"{module} (imported by {js.name}) is not precached"
+            assert (ROOT / "app" / module).exists(), f"{module} (imported by {js.name})"
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")

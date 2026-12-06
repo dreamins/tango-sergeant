@@ -129,6 +129,10 @@ function decodeOrReload(doc) {
 let link = null;
 function openLink() {
   const p = new URLSearchParams(location.hash.slice(1));
+  if (p.has("figures")) {
+    showFigures();
+    return true;
+  }
   const id = p.get("card");
   if (!id || !figureData.figures?.[id]) return false;
   const at = p.get("at");
@@ -528,9 +532,9 @@ const EXPLAIN = {
  * Paragraphs of the dancer's own card, in order; the partner's part is shown collapsed. The name's
  * meaning comes first, under the name and without a heading (SPEC section 7).
  */
-function cardFields() {
-  const own = role() === "leader" ? "leader_does" : "follower_does";
-  const how = role() === "leader" ? "how_to_lead" : "how_to_follow";
+function cardFields(r = role()) {
+  const own = r === "leader" ? "leader_does" : "follower_does";
+  const how = r === "leader" ? "how_to_lead" : "how_to_follow";
   return ["meaning", "what", own, how, "common_mistakes", "how_to_remember_direction"];
 }
 
@@ -553,30 +557,38 @@ function clipUrls(fig, fields) {
  * One figure's card. Modes: `resume` (after WHAT?: speaks the short explanation, then carries
  * on by itself), `learn` (before a drill with an L0 figure), or plain (Figures screen).
  */
+let cardRole = null; // the Figures screen's own leader/follower switch; drills use the setting
+
 function showExplain(figure, { why = "", resume: canResume = false, learn = false } = {}) {
   const fig = figureData.figures[figure];
+  // Before or inside a drill the card is the dancer's own; from the Figures screen either side.
+  const plain = !(canResume || learn);
+  if (plain && ["leader", "follower"].includes(link?.role)) cardRole = link.role;
+  const r = plain ? (cardRole ||= role()) : role();
+  $("explain-role").hidden = !plain;
+  for (const b of $("explain-role").children) b.classList.toggle("on", b.dataset.role === r);
   $("explain-why").textContent = why;
   $("explain-name").textContent = figureName(figure);
   $("explain-level").textContent = `Your level: ${progress.level(figure)}`;
   const text = $("explain-text");
   text.replaceChildren();
   if (!fig) text.append(el("p", "No explanation exported for this figure yet (run `tango export`)."));
-  for (const k of fig ? cardFields().filter((f) => has(fig, f)) : []) {
+  for (const k of fig ? cardFields(r).filter((f) => has(fig, f)) : []) {
     if (k === "meaning") text.append(el("p", fig.explain[k], { class: "meaning" }));
     else text.append(el("h3", EXPLAIN[k]), el("p", fig.explain[k]));
   }
-  const partner = role() === "leader" ? "follower_does" : "leader_does";
+  const partner = r === "leader" ? "follower_does" : "leader_does";
   if (has(fig, partner)) {
     const d = el("details");
     d.append(el("summary", "What my partner does"), el("p", fig.explain[partner]));
     text.append(d);
   }
-  showCardCouple(figure, fig, learn);
+  showCardCouple(figure, fig, learn, r);
   // Each step: the foot line, and under it the chest's part when it has one (SPEC 7, torso cues).
-  const cue = role() === "leader" ? "lead" : "feel";
+  const cue = r === "leader" ? "lead" : "feel";
   $("explain-steps").replaceChildren(
     ...(fig?.steps || []).map((s) => {
-      const li = el("li", `${s.count === "Q" ? "quick" : "slow"} · ${s[role()]}`);
+      const li = el("li", `${s.count === "Q" ? "quick" : "slow"} · ${s[r]}`);
       const torso = s[cue]?.long || s[cue]?.short;
       if (torso) li.append(el("div", torso));
       li.lastChild.className = torso ? "torso" : "";
@@ -586,7 +598,7 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
   $("explain-unverified").hidden = !fig || fig.verified;
   $("explain-go").hidden = !(canResume || learn);
   $("explain-go").textContent = learn ? "Got it: drill" : "Resume";
-  $("explain-listen").hidden = canResume || !clipUrls(fig, cardFields()).length;
+  $("explain-listen").hidden = canResume || !clipUrls(fig, cardFields(r)).length;
   $("explain-back").textContent = canResume ? "Stop the drill" : learn ? "Drill it anyway" : "Back";
   explainMode = canResume ? "resume" : learn ? "learn" : "card";
   explainFigure = figure;
@@ -637,7 +649,7 @@ async function coupleStage(id, files, verified = true) {
 }
 
 /** The figure looping on its own: half time when learning it; tap the picture to pause. */
-async function showCardCouple(figure, fig, learn) {
+async function showCardCouple(figure, fig, learn, r = role()) {
   cancelAnimationFrame(cardLoop);
   const video = $("explain-video");
   video.pause();
@@ -655,7 +667,7 @@ async function showCardCouple(figure, fig, learn) {
     return;
   }
   const box = $("explain-3d");
-  for (const pick of [link?.view, link?.role].filter(Boolean)) {
+  for (const pick of [link?.view, link?.role || r].filter(Boolean)) {
     box.querySelector(`.couple-group button[data-id="${CSS.escape(pick)}"]`)?.click();
   }
   const hold = link?.at ?? null;
@@ -935,9 +947,17 @@ $("explain-go").addEventListener("click", explainGo);
 $("explain-back").addEventListener("click", explainBack);
 $("explain-listen").addEventListener("click", () => {
   const fig = figureData.figures[explainFigure];
-  const partner = role() === "leader" ? "follower_does" : "leader_does";
-  engine.playClips(clipUrls(fig, [...cardFields(), partner]));
+  const r = cardRole || role();
+  const partner = r === "leader" ? "follower_does" : "leader_does";
+  engine.playClips(clipUrls(fig, [...cardFields(r), partner]));
 });
+for (const b of $("explain-role").children) {
+  b.addEventListener("click", () => {
+    engine.stop();
+    cardRole = b.dataset.role;
+    showExplain(explainFigure);
+  });
+}
 $("open-figures").addEventListener("click", showFigures);
 $("figures-back").addEventListener("click", () => {
   describePlan();
@@ -990,6 +1010,51 @@ $("import").addEventListener("change", async (ev) => {
 restoreSettings();
 loadLibrary();
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+// ---------- never an out-of-date page ----------
+// Nothing is cached. The server fingerprints every file the app shows (`/stamp`); the page
+// shows its fingerprint as a watermark and reloads itself, where it stands, as soon as the
+// server's differs: after a build, an export, a bake or a code change. Never during a drill,
+// the quiz or a rating; there it waits for the next safe screen. Without a server (the
+// installed app) there is no stamp and nothing to check.
+
+let loadedStamp = null;
+
+async function serverStamp() {
+  try {
+    const r = await fetch("stamp", { cache: "no-store" });
+    return r.ok ? (await r.json()).stamp : null;
+  } catch {
+    return null;
+  }
 }
+
+/** Where the page stands, as a link that reopens it there after the reload. */
+function placeLink() {
+  if (!$("figures").hidden) return "#figures";
+  if (!$("explain").hidden && explainMode === "card") {
+    return `#card=${encodeURIComponent(explainFigure)}&role=${cardRole || role()}`;
+  }
+  return $("setup").hidden ? null : "#";
+}
+
+async function reloadIfStale() {
+  if (!loadedStamp) return;
+  const now = await serverStamp();
+  if (!now || now === loadedStamp) return;
+  $("watermark").textContent = `build ${loadedStamp} · ${now} on the server`;
+  const place = placeLink();
+  if (place === null) return; // in a drill, the quiz or a rating: wait
+  history.replaceState(null, "", place === "#" ? location.pathname : place);
+  location.reload();
+}
+
+(async () => {
+  // A service worker from before the cache was removed: take it and its caches away.
+  for (const reg of (await navigator.serviceWorker?.getRegistrations?.()) || []) await reg.unregister();
+  for (const key of (await globalThis.caches?.keys?.()) || []) await caches.delete(key);
+  loadedStamp = await serverStamp();
+  $("watermark").textContent = loadedStamp ? `build ${loadedStamp}` : "";
+  if (!loadedStamp) return;
+  setInterval(reloadIfStale, 2000);
+  document.addEventListener("visibilitychange", () => document.hidden || reloadIfStale());
+})();

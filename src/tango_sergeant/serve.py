@@ -1,12 +1,13 @@
 """Static server for the app and the built output, plus the build index the app reads.
 
 ``/`` serves ``app/``; ``/out/`` serves the output directory. The server binds
-to localhost by default; expose it to the phone with ``tailscale serve``
-(real HTTPS, which the PWA, wake lock and service worker need).
+to localhost by default. It is the browser preview on the computer: nothing is cached, and
+``/stamp`` lets the open page reload itself when anything it shows is rebuilt.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import mimetypes
 import os
@@ -81,6 +82,26 @@ def write_index(out: Path | None = None) -> Path:
     return target
 
 
+STAMP = "/stamp"  # what the open page polls to know it is out of date
+WATCHED = ("*.json", "*/*.json", "*/drills/*.json", "anim/**/*.json", "models/**/*")
+
+
+def stamp(app: Path, out: Path) -> str:
+    """A fingerprint of everything the open app shows: its own files (the three.js copy apart)
+    and the built JSON and models. It changes whenever a build, export or bake rewrites one."""
+    files = [p for p in app.rglob("*") if "vendor" not in p.relative_to(app).parts]
+    files += [p for pattern in WATCHED for p in out.glob(pattern)]
+    h = hashlib.sha1()
+    for p in sorted(set(files)):
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        if p.is_file():
+            h.update(f"{p}|{st.st_mtime_ns}|{st.st_size}\n".encode())
+    return h.hexdigest()[:16]
+
+
 class Handler(SimpleHTTPRequestHandler):
     """Serves ``app`` at ``/`` and ``out`` at ``/out/``; never lists directories."""
 
@@ -101,6 +122,17 @@ class Handler(SimpleHTTPRequestHandler):
             target = target / "index.html"
         return str(target)
 
+    def do_GET(self) -> None:
+        if self.path.split("?", 1)[0] == STAMP:
+            body = json.dumps({"stamp": stamp(self.app_root, self.out_root)}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
     def list_directory(self, path):  # noqa: ARG002 - signature from the base class
         self.send_error(404)
         return None
@@ -113,8 +145,8 @@ class Handler(SimpleHTTPRequestHandler):
         )
 
     def end_headers(self) -> None:
-        # The service worker decides what is cached; the browser revalidates every time.
-        self.send_header("Cache-Control", "no-cache")
+        # Nothing is kept: a reload always shows the files as they are now.
+        self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002
