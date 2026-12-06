@@ -457,11 +457,14 @@ const EXPLAIN = {
   how_to_remember_direction: "Remembering the direction",
 };
 
-/** Paragraphs of the dancer's own card, in order; the partner's part is shown collapsed. */
+/**
+ * Paragraphs of the dancer's own card, in order; the partner's part is shown collapsed. The name's
+ * meaning comes first, under the name and without a heading (SPEC section 7).
+ */
 function cardFields() {
   const own = role() === "leader" ? "leader_does" : "follower_does";
   const lead = role() === "leader" ? ["how_to_lead"] : [];
-  return ["what", own, ...lead, "common_mistakes", "how_to_remember_direction"];
+  return ["meaning", "what", own, ...lead, "common_mistakes", "how_to_remember_direction"];
 }
 
 /** What WHAT? speaks: short, to get back on the floor (SPEC section 7, WHAT?). */
@@ -492,7 +495,8 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
   text.replaceChildren();
   if (!fig) text.append(el("p", "No explanation exported for this figure yet (run `tango export`)."));
   for (const k of fig ? cardFields().filter((f) => has(fig, f)) : []) {
-    text.append(el("h3", EXPLAIN[k]), el("p", fig.explain[k]));
+    if (k === "meaning") text.append(el("p", fig.explain[k], { class: "meaning" }));
+    else text.append(el("h3", EXPLAIN[k]), el("p", fig.explain[k]));
   }
   const partner = role() === "leader" ? "follower_does" : "leader_does";
   if (has(fig, partner)) {
@@ -612,6 +616,9 @@ function quizStep() {
   const fig = figureData.figures[quiz.questions[quiz.i][0]];
   $("quiz-count").textContent = `Figure ${quiz.i + 1} of ${quiz.questions.length}`;
   $("quiz-name").textContent = fig.name;
+  const meaning = (fig.explain?.meaning || "").trim();
+  $("quiz-meaning").textContent = meaning;
+  $("quiz-meaning").hidden = !meaning;
   const what = (fig.explain?.what || "").trim();
   $("quiz-steps").textContent = what.split(/(?<=[.!?])\s/)[0] || fig.steps.map((s) => s[role()]).join(" · ");
 }

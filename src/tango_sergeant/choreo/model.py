@@ -120,6 +120,7 @@ class Weights(Strict):
 class Explain(Strict):
     """Teaching text for L0 (SPEC section 7). All of it starts unverified."""
 
+    meaning: str = ""  # what the name means and why the figure is called that
     what: str = ""
     leader_does: str = ""
     follower_does: str = ""

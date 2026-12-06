@@ -16,6 +16,7 @@ from .paths import out_dir
 
 FIGURES = "figures.json"
 EXPLAIN_ORDER = (
+    "meaning",  # what the name means (SPEC 7)
     "what",
     "leader_does",
     "follower_does",

@@ -46,6 +46,9 @@ figures:
         note: "walks: in (S)"
         verified: false
     explain:
+      meaning: >-
+        An English class name. "Inside" means in line with your partner, straight in front of
+        her, as opposed to outside. The walk itself is the caminata, from caminar, to walk.
       what: >-
         Two plain walking steps along the line of dance, in line with the partner: your feet
         travel on the same tracks as hers. One step on each slow.
@@ -92,6 +95,9 @@ figures:
         note: "2 walks (other direction)"
         verified: false
     explain:
+      meaning: >-
+        An English class name. "Inside" means in line with your partner, straight in front of
+        her, as opposed to outside. The walk itself is the caminata, from caminar, to walk.
       what: >-
         The same two walking steps in line with the partner, started with the leader's right
         foot. Used when the previous figure left the weight on the left.
@@ -140,6 +146,9 @@ figures:
         note: "walks: out (S)"
         verified: false
     explain:
+      meaning: >-
+        An English class name, short for outside partner: you step beside her, past her hip,
+        instead of straight toward her. In Spanish, por fuera, on the outside.
       what: >-
         Two walking steps with the leader travelling beside the follower instead of in front of
         her: he has moved slightly to his left, so his right foot passes outside her right foot.
@@ -180,6 +189,9 @@ figures:
         note: "in place / weight changes. TEACHER: one change per slow?"
         verified: false
     explain:
+      meaning: >-
+        A plain description, in Spanish cambio de peso: the weight changes from one foot to the
+        other and nothing travels. It is how dancers swap the free foot.
       what: >-
         A change of weight from one foot to the other without travelling, feet together. It
         changes which foot is free and is how the couple finds the beat before walking.
@@ -217,6 +229,9 @@ figures:
         note: "in place / weight changes"
         verified: false
     explain:
+      meaning: >-
+        A plain description, in Spanish cambio de peso: the weight changes from one foot to the
+        other and nothing travels. It is how dancers swap the free foot.
       what: >-
         A change of weight in place onto the leader's right foot, feet together. It frees the
         left foot, which is the foot most figures start with.
@@ -255,6 +270,9 @@ figures:
         note: "side step. TEACHER: slow?"
         verified: false
     explain:
+      meaning: >-
+        A plain description. In Spanish it is often called an apertura, an opening, because the
+        feet open to the side.
       what: >-
         One step sideways to the leader's left, the couple moving together and staying square to
         each other.
@@ -293,6 +311,9 @@ figures:
         note: "side step (other direction)"
         verified: false
     explain:
+      meaning: >-
+        A plain description. In Spanish it is often called an apertura, an opening, because the
+        feet open to the side.
       what: >-
         One step sideways to the leader's right, the couple moving together and staying square.
       leader_does: >-
@@ -350,6 +371,10 @@ figures:
         note: "QQS (TA basic / TA close). TEACHER: does the close take weight?"
         verified: false
     explain:
+      meaning: >-
+        From the Spanish resolución: the ending that resolves a phrase, as a chord resolves in
+        music. It is the last three steps of the eight-count basic. "TA close" is this class's
+        name for it; TA probably stands for tango argentino, and close is the feet closing.
       what: >-
         The ending of a tango phrase: forward, side, close, counted quick, quick, slow. It
         brings the couple back to collected feet.
@@ -411,6 +436,11 @@ figures:
         note: "LF free, left side. TEACHER: no weight on the close? What does 'left side' mean?"
         verified: false
     explain:
+      meaning: >-
+        From the Spanish resolución: the ending that resolves a phrase, as a chord resolves in
+        music. It is the last three steps of the eight-count basic. "TA close" is this class's
+        name for it; TA probably stands for tango argentino, and close is the feet closing.
+        Touch: the closing foot only touches the floor and stays free.
       what: >-
         The resolution (tango close) ended with the leader's left foot free: forward, side, then
         the left foot is drawn in beside the right without taking weight. Whatever comes next
@@ -468,6 +498,9 @@ figures:
         note: "fwd. TEACHER: outside partner here, or in line?"
         verified: false
     explain:
+      meaning: >-
+        Spanish for exit or way out, from salir, to go out. It is the way out onto the floor, so
+        in tango it means the start: the opening steps of the basic.
       what: >-
         The opening of the basic: back, side, forward. It takes the couple out onto the floor and
         puts the leader outside the follower, ready to walk her to the cross.
@@ -518,6 +551,9 @@ figures:
         note: "cross. TEACHER: leader closes while she crosses?"
         verified: false
     explain:
+      meaning: >-
+        Spanish for crossed, from cruzar, to cross. It is named for the follower's feet, which
+        end crossed, left in front of right. Also called the cruce, the cross.
       what: >-
         The follower's cross: after the leader has walked outside her, he comes back in front of
         her as he closes his feet, and she crosses her left foot in front of her right.
@@ -594,6 +630,9 @@ figures:
         note: "baldosa box. TEACHER: in line or outside partner?"
         verified: false
     explain:
+      meaning: >-
+        Spanish for floor tile. The six steps draw a small square, and the saying is that it
+        fits on a single tile. English classes call it the box.
       what: >-
         A six-step box (baldosa means floor tile): the couple steps around the four sides of a
         small square and ends where it began. On a crowded floor it lets you keep dancing
@@ -659,6 +698,10 @@ figures:
         note: "QQS S? TEACHER: is the last slow a step or a pause?"
         verified: false
     explain:
+      meaning: >-
+        Spanish for cadence: rhythm, or a swaying way of moving. Here it names the rock step,
+        the weight swinging forward and back in time without travelling. Teachers use the word
+        in more than one way.
       what: >-
         A rocking of the couple's weight forward and back on the spot, in time with the music.
         The feet stay split, one ahead of the other, and the weight swings between them. It is
@@ -717,6 +760,9 @@ figures:
         note: "hesitation (QQS). TEACHER: hold without weight, or close with weight?"
         verified: false
     explain:
+      meaning: >-
+        An English class name: the step hesitates. It starts forward, comes back and waits.
+        There is no settled Spanish name for it.
       what: >-
         A check in the walk: the couple starts forward, comes back, and waits with the feet
         together for a slow before going on.

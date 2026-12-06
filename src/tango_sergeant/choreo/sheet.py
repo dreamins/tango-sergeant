@@ -26,6 +26,7 @@ th, td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-al
 th { background: #f2f2f2; font-weight: 600; }
 td.tick { width: 1.6em; }
 .note { color: #555; font-style: italic; }
+.meaning { margin: -.6em 0 1em; }
 dl { margin: .4em 0 0; } dt { font-weight: 600; } dd { margin: 0 0 .3em 1em; }
 .fix { height: 1.6em; border-bottom: 1px solid #bbb; margin-top: .4em; }
 @media print { body { margin: 1cm; } a { color: inherit; text-decoration: none; } }
@@ -75,13 +76,15 @@ def _figure(fig: Figure) -> str:
     explain = "".join(
         f"<dt>{escape(k.replace('_', ' '))}</dt><dd>{escape(v)}</dd>"
         for k, v in fig.explain.model_dump().items()
-        if v.strip()
+        if v.strip() and k != "meaning"  # the meaning goes under the heading
     )
+    meaning = fig.explain.meaning.strip()
     aliases = f" · also called {escape(', '.join(fig.aliases))}" if fig.aliases else ""
     return (
         f"<h2>{escape(fig.name)} {badge}</h2>"
         f'<div class="meta">{escape(fig.id)} · {fig.counts} counts · {escape(start)}{aliases}</div>'
-        "<table><tr><th>#</th><th>Count</th><th>Leader</th><th>Follower</th><th>Cue</th>"
+        + (f'<p class="meaning">{escape(meaning)}</p>' if meaning else "")
+        + "<table><tr><th>#</th><th>Count</th><th>Leader</th><th>Follower</th><th>Cue</th>"
         f"<th>L1 call</th><th>OK</th></tr>{rows}</table>"
         + (f"<dl>{explain}</dl>" if explain else "")
         + '<div class="fix">Corrections:</div>'
