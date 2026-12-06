@@ -553,6 +553,44 @@ on the first step, which failed test 5b on the rig by a millimetre: hence 10° t
 the last one is for a figure that ends there, so two in a row will show a correction of a few
 centimetres on that step: report the number if it passes 2 cm and I add a continuing variant.
 
+### The couple turn **[C2, to implement]**
+
+For the cadencia turns at the size a reference video shows (HANDOFF: about 180° in three
+changes of weight, 60° each), and the base of the molinete. Today's quarter turn
+(`turn: 16` per change) stays as it is until this exists.
+
+- **What is already there.** The feet need nothing new: a step with the same `pivot` in both
+  roles turns each standing foot on its ball and lands the other foot in the new heading.
+  Measured with the rig's sizes for rock left, back right, forward left, close (pivots 60, 60,
+  60, 0; his places (0.18, 0), (−0.18, −0.12), (0.18, 0); hers worked out as (−0.312,
+  −0.285), (0.092, −0.136), (−0.274, −0.205)): corrections 0.1 cm, shoe gap 4.2 cm, facing
+  error 2°, her hip drop 5.9 cm, loop 0.
+- **What fails.** Between landings the chest fronts go −6.8 to −7.2 cm through each other
+  (test 5b; the pelvis gap falls to 0.293 m), and on the quick her left foot reaches 4.04 m/s
+  (limit 4.0). With `turn` instead of `pivot` it is worse: −9.9 cm, and the shoes overlap by
+  2.6 cm. The cause is the path, not the places: each pelvis goes straight from one support
+  point to the next while the frame turns, and the chord of a 60° arc of radius 0.35 m passes
+  4.7 cm inside the arc.
+- **Rule 1: in a turn she goes round him.** A step is a *couple turn* when both roles' steps
+  carry a `pivot` (or a `turn`) of the same sign and more than 20° in sum, and his step has no
+  `chest`. On such a step her pelvis, during her weight shift `[t0, t1]`, does not go straight
+  from A (where it is at `t0`) to B (where it arrives): it is
+  `leader pelvis(u) + polar(A − leader pelvis(t0), B − leader pelvis(t1), s(u))`, where
+  `polar` interpolates the distance and the bearing separately (the bearing the short way
+  round) and `s` is the shift's own time profile. If both ends are at the embrace distance,
+  so is everything between.
+- **Rule 2: she travels while she turns.** On a couple turn her weight shift and his start
+  with the pivot (0.30 of the window), not when it ends: the pivot finishes as the weight
+  leaves the foot. This is the exception to item 6 above ("while she pivots, she stays on
+  her own axis"), which holds for a pivot led by his chest. Her free foot starts its travel
+  at the same time, which is also what should bring the foot speed down.
+- **Rule 3: his path.** His pelvis keeps its own straight path between his support points:
+  he is the centre.
+- **Checks.** Test 5b with no new allowance beyond those for a small pivot; test 5; hip drop;
+  foot speed; test 7b. Report the numbers for the figure above (I will put it in the YAML
+  under the name the coordinator and I agree, replacing the measured places if they move).
+  If 5b still fails, send the pelvis gap over the step: the places are mine.
+
 Tests to add with these figures: the twist never exceeds `chest.limit`; the facing error of
 test 5 holds; test 5b (chest gap) holds wherever `open` is 1; her pelvis does not move during a
 pivot of more than 90° (she turns on the ball: test 2 already checks the foot).

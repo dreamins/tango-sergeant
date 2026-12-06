@@ -2122,3 +2122,30 @@ cadencia_left_turn -2.1 cm at count -0.20 (limit -2).
   the new figure and a bake are needed before the owner can see it in the app.
 - Next from me: the zigzag (`travelling_back_ochos`), his diagonal steps left and right with
   her back ochos.
+
+## From Fable: the cadencia turn against a reference video; the couple turn (2026-12-06)
+
+Opus analysed a teaching video of the rock turn to the left (YouTube id Hc-UMQ_k-Fk, fetched
+with `tango ref fetch`; sheets in out/ref/): about 180 degrees in three changes of weight,
+forward left, back right, forward left and collect, then about four counts of pause; four
+repetitions. A web source, not the teacher's check.
+
+What I take from it, and what I do not:
+- Our figure (a quarter in six changes, 10 + 5 x 16 degrees) is far smaller per change than
+  the reference. The owner's "quarter, half, as much as you want" covers both, so it is not
+  wrong, but the reference size is what he will expect to see.
+- Planned figure, to write when the solver can do it: rock forward left (Q), back onto the
+  right (Q), forward onto the left (S), close the right with weight (S): the owner's cadencia
+  count, QQ S S. Pivots 60, 60, 60, 0: a half turn. The close with weight is my reading of
+  "collect": the next cadencia starts on the left again, so the weight has to end on the right.
+- I measured it with the rig's sizes. Writing it with `pivot` on both roles' steps already
+  gives good feet (corrections 0.1 cm, shoes 4.2 cm apart). It fails on the bodies: chest
+  fronts 7 cm through each other between landings, and one foot at 4.04 m/s on the quick.
+  So the missing rule is not a pivoting `change`: `pivot` plus a step does that today. It is
+  her path: she must go round him, not along the chord.
+- SOLVER, "The couple turn" (to implement): three rules (her pelvis on a polar path about
+  his; the weight shifts start with the pivot; his path unchanged) and the numbers to report.
+- `cadencia_left_turn` stays the passing quarter turn until then, so main stays green.
+
+For the coordinator to settle with the owner, one question: once the half turn works, should
+the quarter turn stay as a second, easier figure, or go?
