@@ -1082,13 +1082,15 @@ figures:
       seq5. Owner, 2026-12-06: "can be a quarter, can be 90, can be 180, as much as you want;
       you keep changing weight until you're there." Written as the cadencia with every change
       of weight turning the couple a little to the left: one small step forward onto the left,
-      then five changes of weight, 15 degrees each, a quarter turn in all, on quick quick slow,
+      then five changes of weight, 10 degrees on the step and 16 on each change, a quarter turn in all, on quick quick slow,
       quick quick slow. A half turn is this figure twice. Each foot is set down again a few
       centimetres round as it takes the weight (11 cm at most), which is why the steps have a
       `place` that is not where the foot stood. My choices, all guesses: the amount per change;
       the count; the rock is shorter than in the cadencia in place (18 cm, not 25) and his
       right foot comes down 6 cm to his right, because with longer or in-line feet the
-      couple's shoes meet as they turn (solver check 7b); that the first step turns too.
+      couple's shoes meet as they turn (solver check 7b); that the first step turns too, and
+      less than the changes (at 15 the chests press 1 mm past the limit of check 5b on the
+      rig).
       Web (HANDOFF, C2): one page has the rock turn start with a rock onto his left and turn
       about 90 degrees counterclockwise, up to 180. Not a teacher's check.
       OWNER / TEACHER: (1) the count; (2) does the turn start on the first step or after it;
@@ -1097,48 +1099,48 @@ figures:
     end: {leader: RF, follower: LF}
     steps:
       - count: Q
-        leader: {foot: LF, action: fwd, turn: 15, place: {x: 0.18, y: 0.0}}
-        follower: {foot: RF, action: back, turn: 15, place: {x: -0.188, y: -0.102}}
+        leader: {foot: LF, action: fwd, turn: 10, place: {x: 0.18, y: 0.0}}
+        follower: {foot: RF, action: back, turn: 10, place: {x: -0.182, y: -0.081}}
         cue: {short: "ROCK", long: "Rock forward onto the left, a small step, already turning a little to the left"}
         lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
         feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
         note: "TEACHER: does the turn start here or on the next change?"
         verified: false
       - count: Q
-        leader: {foot: RF, action: change, turn: 15, place: {x: -0.18, y: -0.06}}
-        follower: {foot: LF, action: change, turn: 15, place: {x: 0.179, y: -0.011}}
+        leader: {foot: RF, action: change, turn: 16, place: {x: -0.18, y: -0.06}}
+        follower: {foot: LF, action: change, turn: 16, place: {x: 0.179, y: -0.015}}
         cue: {short: "TURN", long: "Weight back onto the right, turning left: the foot comes down a little round to your right"}
         lead: {short: "Axis back, turning", long: "Bring your body back over the back foot while your chest turns left; the foot comes round under you"}
         feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}
         note: "owner: you keep changing weight until you're there"
         verified: false
       - count: S
-        leader: {foot: LF, action: change, turn: 15, place: {x: 0.18, y: 0.0}}
-        follower: {foot: RF, action: change, turn: 15, place: {x: -0.181, y: -0.071}}
+        leader: {foot: LF, action: change, turn: 16, place: {x: 0.18, y: 0.0}}
+        follower: {foot: RF, action: change, turn: 16, place: {x: -0.181, y: -0.075}}
         cue: {short: "TURN", long: "Weight forward onto the left, turning left, slowly"}
         lead: {short: "Axis forward, turning", long: "Take your body over the front foot while your chest turns left; the foot comes round under you"}
         feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}
         note: "count is a guess"
         verified: false
       - count: Q
-        leader: {foot: RF, action: change, turn: 15, place: {x: -0.18, y: -0.06}}
-        follower: {foot: LF, action: change, turn: 15, place: {x: 0.179, y: -0.011}}
+        leader: {foot: RF, action: change, turn: 16, place: {x: -0.18, y: -0.06}}
+        follower: {foot: LF, action: change, turn: 16, place: {x: 0.179, y: -0.015}}
         cue: {short: "TURN", long: "Weight back onto the right, turning left"}
         lead: {short: "Axis back, turning", long: "Bring your body back over the back foot while your chest turns left; the foot comes round under you"}
         feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}
         note: "count is a guess"
         verified: false
       - count: Q
-        leader: {foot: LF, action: change, turn: 15, place: {x: 0.18, y: 0.0}}
-        follower: {foot: RF, action: change, turn: 15, place: {x: -0.181, y: -0.071}}
+        leader: {foot: LF, action: change, turn: 16, place: {x: 0.18, y: 0.0}}
+        follower: {foot: RF, action: change, turn: 16, place: {x: -0.181, y: -0.075}}
         cue: {short: "TURN", long: "Weight forward onto the left, turning left"}
         lead: {short: "Axis forward, turning", long: "Take your body over the front foot while your chest turns left; the foot comes round under you"}
         feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}
         note: "count is a guess"
         verified: false
       - count: S
-        leader: {foot: RF, action: change, turn: 15, place: {x: -0.18, y: -0.06}}
-        follower: {foot: LF, action: change, turn: 15, place: {x: 0.178, y: 0.022}}
+        leader: {foot: RF, action: change, turn: 16, place: {x: -0.18, y: -0.06}}
+        follower: {foot: LF, action: change, turn: 16, place: {x: 0.177, y: 0.019}}
         cue: {short: "TURN", long: "Weight back onto the right, slowly: the quarter turn is done and the left foot is free in front"}
         lead: {short: "Axis back, turning", long: "Bring your body back over the back foot while your chest turns left; the foot comes round under you"}
         feel: {short: "He turns, shift", long: "His chest turns as it comes or goes: your weight goes with it and your foot comes round a little; no real step"}

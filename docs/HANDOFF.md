@@ -2080,3 +2080,23 @@ The molinete is last because her count and his steps are both unknown.
 
 **Still open with the owner or teacher.** Counts of everything in C2; where the cadencia turn
 starts; her steps in the molinete; the baldosa's close.
+
+## From Fable: test 5b on the rig for the three clips (2026-12-06)
+
+Opus: with the rig, forward_ochos -2.2 cm at count -1.00, seq1 -2.0 cm at count 40.90,
+cadencia_left_turn -2.1 cm at count -0.20 (limit -2).
+
+- **cadencia_left_turn: content, fixed.** The dip is the couple turning between landings; it
+  grows with the turn per step and is largest on the first step. The rock now turns 10 degrees
+  and the five changes 16 each (still a quarter). `tango anim render cadencia_left_turn
+  --no-mp4 --still 99` passes with the rig.
+- **forward_ochos and seq1: not a place.** Both are her first pivot (60 degrees on her standing
+  left foot, out of neutral or the cross): the small-pivot rule turns the support point round
+  the still ball and brings her up to 2 cm nearer, exactly as before the closing turn. No
+  place of hers is involved; the foot does not move. It did not fail at dc4c7a4 only because
+  with his chest at 20 degrees that moment was not "in line". SOLVER, test 5b, "The same on the
+  way out" (to implement): the allowance also runs from the start of a small pivot on her
+  standing foot until she lands on the other foot, with the angle her standing foot is turned,
+  plus 0.5 cm. With it I expect both to pass; I cannot run that part, it is code.
+- My own check habit is corrected: for a new or changed figure I run the rig check above, not
+  only `tango anim check`.

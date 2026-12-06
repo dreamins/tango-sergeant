@@ -534,11 +534,14 @@ right, left) and then turns to face him.
 
 ### Cadencia turn to the left **[C2]**
 
-`cadencia_left_turn`: the cadencia with `turn: 15` on each of six steps, both roles. It solves
+`cadencia_left_turn`: the cadencia with `turn: 10` on the rock and `turn: 16` on each of five
+changes, both roles. It solves
 with the code as it is: `turn` on a step turns the hips over the window, and the foot taking
 the weight lands at its `place` in the new heading, up to 11 cm from where it stood, so these
 `change` steps are not replaces. The standing foot keeps its yaw (no pivot under 15°).
-Measured: corrections 0.1 cm, shoe gap 5 cm, no failures. Her places are worked out from his;
+Measured: corrections 0.1 cm, shoe gap 4.9 cm, no failures, also with the rig. Between landings
+the two pelvises come up to 0.35 cm nearer than 0.35 m as the couple turns (0.55 cm with 15°
+on the first step, which failed test 5b on the rig by a millimetre: hence 10° there). Her places are worked out from his;
 the last one is for a figure that ends there, so two in a row will show a correction of a few
 centimetres on that step: report the number if it passes 2 cm and I add a continuing variant.
 
@@ -616,6 +619,18 @@ glTF time uses 1 second per count at 30 fps; the app converts.
    foot is still turned, so her pelvis is that much nearer to him than it will be; no place can
    change it without breaking the loop. Measured with the rig: −0.030 m at count 6.60 of
    `forward_ochos`. The check prints the lowest gap in such an interval as a note.
+   **[changed, to implement] The same on the way out.** A small pivot on the foot she stands
+   on does the same in reverse (the first pivot of the forward ochos, out of neutral or the
+   cross): the ball stays, the support point turns with the foot, and she comes nearer as she
+   turns. From the start of such a pivot until she next lands on the other foot, and in the
+   interval above, the lower limit is `−0.02 − support_back · (1 − cos a) − 0.005`, with `a`
+   the angle her standing foot is then turned from where it stood when she faced him. The
+   0.005 is for the weight still settling: the pelvis gap measured is 0.343 m at 30° (the
+   arc alone gives 0.345) and 0.329 m at 60° (0.332). With the rig the first pivot read
+   −0.022 m at count −1.00 of `forward_ochos` and −0.020 m at count 40.90 of seq1, both
+   failing by a millimetre or two; the pivot is the same since the rule of the small pivot
+   went in, and only showed when his chest went from 20° to 15° and that moment began to count
+   as in line. One note line per interval.
 6. **Smoothness:** **[changed]** at 0.5 s per count (the fastest registered track) the pelvis and
    chest never exceed 2.5 m/s and the balls of the feet never exceed 4.0 m/s. (One limit of 3 m/s for
    everything was wrong: a foot covers two strides while the body covers one.)
