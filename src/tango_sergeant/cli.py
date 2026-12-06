@@ -839,12 +839,22 @@ def anim_render(
     ] = None,
     mp4: Annotated[bool, typer.Option(help="Render a preview video (0.5 s per count).")] = True,
     glb: Annotated[bool, typer.Option(help="Export the baked couple as glTF for the app.")] = False,
+    still: Annotated[
+        list[float] | None,
+        typer.Option(help="Also render a still at this count (repeatable): <name>.c<count>.png."),
+    ] = None,
+    view: Annotated[
+        str, typer.Option(help="Camera for the stills: side, other, embrace or embrace_other.")
+    ] = "side",
 ) -> None:
     """Solve with the characters' measurements, bake onto them and render out/anim/<name>.mp4."""
     from .anim.blender_run import BlenderError, anim_out, bake, rig_metrics
     from .anim.checks import check
     from .anim.output import poses_json, steps_json
 
+    views = ("side", "other", "embrace", "embrace_other")
+    if view not in views:
+        raise _fail(f"unknown view {view!r}: one of {', '.join(views)}")
     metrics = rig_metrics()
     if metrics is None:
         raise _fail("no characters yet: run `tango anim characters`")
@@ -864,7 +874,9 @@ def anim_render(
         poses_path.write_text(poses_json(poses), encoding="utf-8")
         (out / f"{name}.steps.json").write_text(steps_json(couple), encoding="utf-8")
         try:
-            files = bake(poses_path, out / name, mp4=mp4, glb=glb)
+            files = bake(
+                poses_path, out / name, mp4=mp4, glb=glb, stills=still, view=view, log=typer.echo
+            )
         except BlenderError as exc:
             raise _fail(f"{name}: {exc}") from exc
         typer.echo(f"wrote {', '.join(f.as_posix() for f in files)}")

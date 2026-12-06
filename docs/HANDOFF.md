@@ -875,12 +875,18 @@ Blender).
    target `embrace.follower_left` (-0.04, -0.22, -0.10 in his frame) is at or beyond her reach on
    this rig (arm 0.45 m). In a close embrace her forearm lies on his shoulder blade with the elbow
    bent.
-2. **Joined hands** are wrist to wrist but the palms do not hold, and all fingers are straight (rest
-   pose). Hand orientation and a relaxed finger curl are mine to add; their height is `joined`.
-3. **The leader's right hand** misses its point on her back by up to 6 cm for half a count in the
-   walks (frame warning).
+2. **Hands (done by Opus, same day):** the joined hands meet palm to palm across the line between
+   the two shoulders, wrists 4 cm under the grip, fingers up and curled; the forearm takes half of
+   the hand's turn. Hands on a back lie palm to the body with relaxed fingers.
+3. **Back hands were inside the torso.** `embrace.leader_right` and `follower_left` sit 4 to 8 cm
+   behind the shoulder line, which is inside these bodies. The bake measures each torso's depth
+   behind the upper spine (leader 6.8 cm, follower 7.4 cm, clothes included) and moves the hand
+   straight back onto it, by up to 7 cm (`tango anim render` prints how far). If the targets are
+   tuned, put them on the back surface. The leader's right hand also misses its point by up to
+   6 cm for half a count in the walks (frame warning).
 4. **Upright posture**: no forward lean and no chest contact, so the embrace reads open.
 5. **Her boots** add 5.6 cm of platform. If she should stand lower, change the shoes or her height
    in `dancers.json`.
 
-Not checked yet: the motion over time by eye. I looked at stills only; the videos need watching.
+To look closely: `tango anim render <name> --no-mp4 --still 1 --still 3 --view embrace` writes
+stills (views: side, other, embrace, embrace_other). Not checked yet: the motion over time by eye.

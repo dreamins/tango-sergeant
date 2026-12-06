@@ -202,16 +202,32 @@ def rig_metrics() -> Path | None:
     return path if path.exists() else None
 
 
-def bake(poses: Path, stem: Path, mp4: bool = True, glb: bool = False) -> list[Path]:
-    """Bake ``poses`` onto the characters; returns the files written."""
+def bake(
+    poses: Path,
+    stem: Path,
+    mp4: bool = True,
+    glb: bool = False,
+    stills: list[float] | None = None,
+    view: str = "side",
+    log=print,
+) -> list[Path]:
+    """Bake ``poses`` onto the characters; returns the files written. ``stills``: counts at
+    which to render a still picture (``<stem>.c<count>.png``)."""
     blend = characters_dir() / "characters.blend"
     if not blend.exists():
         raise BlenderError("no characters yet: run `tango anim characters`")
     flags = (["--mp4"] if mp4 else []) + (["--glb"] if glb else [])
+    if stills:
+        flags += ["--stills", ",".join(f"{c:g}" for c in stills), "--view", view]
     script = str(scripts_dir() / "bake.py")
     args = ["-b", str(blend), "--python", script, "--", str(poses.resolve()), str(stem.resolve())]
-    _run(find_blender(), [*args, *flags])
-    return [stem.with_suffix(s) for s, on in ((".mp4", mp4), (".glb", glb)) if on]
+    out = _run(find_blender(), [*args, *flags])
+    for line in out.splitlines():
+        if line.startswith("NOTE "):
+            log(f"  {line[5:]}")
+    files = [stem.with_suffix(s) for s, on in ((".mp4", mp4), (".glb", glb)) if on]
+    tag = "" if view == "side" else f".{view}"
+    return files + [stem.with_name(f"{stem.name}{tag}.c{c:g}.png") for c in stills or []]
 
 
 # -- asset licences -------------------------------------------------------------------------

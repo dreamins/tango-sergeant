@@ -3,6 +3,7 @@
 Run by ``tango anim bake``; not imported by the package (it needs ``bpy``). Usage:
 
     blender -b <characters.blend> --python bake.py -- <poses.json> <out_stem> [--mp4] [--glb]
+        [--stills COUNTS [--view side|other|embrace|embrace_other]]
 
 One frame per pose sample: at ``samples_per_count`` frames a second, one second of animation is one
 count (SPEC section 9: "one unit of animation time per count"). ``--mp4`` renders a preview at the
@@ -29,7 +30,22 @@ SPINE = ("spine_01", "spine_02", "spine_03")
 NECK = ("neck_01", "head")
 LEGS = {"LF": "l", "RF": "r"}
 ARMS = {"left": "l", "right": "r"}
+FINGERS = ("index", "middle", "ring", "pinky")
+# Finger curl per joint in degrees: relaxed on the partner's back, wrapped round the joined hand.
+CURL_BACK = (12.0, 18.0, 12.0)
+CURL_JOINED = (35.0, 40.0, 25.0)
+THUMB_CURL = (0.0, 12.0, 12.0)
+PALM_GAP = 0.015  # half the thickness of two joined hands, m
+HAND_DEPTH = 0.02  # the wrist bone sits this far off the partner's back when the palm is on it
+JOINED_WRIST_DROP = 0.04  # joined fingers point up: the wrists sit this far under the grip, m
 CHECK_COUNT_SECONDS = 0.5
+# Camera views: offset from the couple's midpoint (m), lens (mm), height looked at (m).
+VIEWS = {
+    "side": ((3.9, 1.3, 0.55), 38, 0.9),  # a little ahead: both dancers' feet show
+    "other": ((-3.9, -1.3, 0.55), 38, 0.9),  # the same from the other side
+    "embrace": ((1.2, 1.0, 0.1), 45, 1.3),  # arms and hands, close
+    "embrace_other": ((-1.2, -1.0, 0.1), 45, 1.3),
+}
 
 
 def rot_z(angle: float) -> Matrix:
@@ -71,6 +87,23 @@ def knee_point(hip: Vector, target: Vector, l1: float, l2: float, pole: Vector) 
     return hip + d * a + side.normalized() * h
 
 
+def rotate_about(m: Matrix, axis: Vector, angle: float) -> Matrix:
+    """Turn ``m`` about ``axis`` through its head."""
+    head = m.translation.copy()
+    turn = Matrix.Rotation(angle, 4, axis.normalized())
+    return Matrix.Translation(head) @ turn @ Matrix.Translation(-head) @ m
+
+
+def signed_angle(a: Vector, b: Vector, axis: Vector) -> float:
+    """Angle from ``a`` to ``b`` about ``axis``, both projected onto the plane across it."""
+    axis = axis.normalized()
+    a = a - axis * a.dot(axis)
+    b = b - axis * b.dot(axis)
+    if a.length < 1e-6 or b.length < 1e-6:
+        return 0.0
+    return math.atan2(axis.dot(a.cross(b)), a.dot(b))
+
+
 def wrap(a: float) -> float:
     return (a + math.pi) % (2 * math.pi) - math.pi
 
@@ -96,9 +129,49 @@ class Dancer:
                 (h(f"lowerarm_{s}") - h(f"upperarm_{s}")).length,
                 (h(f"hand_{s}") - h(f"lowerarm_{s}")).length,
             )
+        self.tail = {b.name: rig.matrix_world @ b.tail_local for b in rig.data.bones}
+        # The hand at rest: toward the knuckles, and out of the palm (index to pinky across the
+        # knuckles, crossed with the fingers; a mirror image for the right hand).
+        self.hand_rest = {}
+        for s, sign in (("l", 1.0), ("r", -1.0)):
+            wrist = h(f"hand_{s}")
+            knuckles = h(f"middle_01_{s}") - wrist
+            across = h(f"pinky_01_{s}") - h(f"index_01_{s}")
+            self.hand_rest[s] = (
+                knuckles.normalized(),
+                (across.cross(knuckles) * sign).normalized(),
+            )
+        self.back_depth = self._back_depth()
         for pb in rig.pose.bones:
             pb.rotation_mode = "QUATERNION"
         self.last_q: dict[str, Quaternion] = {}
+
+    def _back_depth(self) -> float:
+        """How far the back of the torso (skin or clothes, not hair) lies behind the upper spine
+        at rest, measured near the middle of the back, where the partner's hand goes."""
+        spine = self.head_rest("spine_03")
+        back = -self.forward
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        depth = 0.0
+        for obj in self.rig.children:
+            if obj.type != "MESH" or obj.get("MhObjectType") not in ("Basemesh", "Clothes"):
+                continue
+            ev = obj.evaluated_get(depsgraph)
+            mesh = ev.to_mesh()
+            mw = ev.matrix_world
+            for v in mesh.vertices:
+                p = mw @ v.co - spine
+                if abs(p.x) < 0.08 and -0.15 < p.z < 0.08:
+                    depth = max(depth, p.dot(back))
+            ev.to_mesh_clear()
+        return depth
+
+    def on_back(self, target: Vector, posed: dict[str, Matrix], fwd: Vector) -> Vector:
+        """``target`` moved straight back out of this dancer's torso until a hand lies on it."""
+        spine = posed["spine_03"].translation
+        back = Vector((-fwd.x, -fwd.y, 0.0)).normalized()
+        short = self.back_depth + HAND_DEPTH - (target - spine).dot(back)
+        return target + back * short if short > 0 else target
 
     def head_rest(self, name: str) -> Vector:
         return self.rest[name].translation.copy()
@@ -185,6 +258,51 @@ class Dancer:
     def reach(self, side: str) -> float:
         return 0.97 * sum(self.lengths[f"arm_{ARMS[side]}"])
 
+    def palm(self, side: str, posed: dict[str, Matrix]) -> Vector:
+        """The posed hand's palm normal (out of the palm)."""
+        s = ARMS[side]
+        name = f"hand_{s}"
+        turn = posed[name].to_3x3() @ self.rest[name].to_3x3().inverted()
+        return turn @ self.hand_rest[s][1]
+
+    def pose_hand(
+        self,
+        side: str,
+        posed: dict[str, Matrix],
+        palm: Vector,
+        fingers_up: float,
+        curl: tuple[float, float, float],
+    ) -> None:
+        """Turn the hand so its palm faces ``palm``, sharing the turn with the forearm, and curl
+        the fingers. ``fingers_up`` (0..1) bends the wrist so the fingers point up."""
+        s = ARMS[side]
+        lower, hand = f"lowerarm_{s}", f"hand_{s}"
+        knuckles0, palm0 = self.hand_rest[s]
+        elbow = posed[lower].translation
+        carried = self.carried(hand, posed)
+        axis = (carried.translation - elbow).normalized()
+        turn = carried.to_3x3() @ self.rest[hand].to_3x3().inverted()
+        roll = signed_angle(turn @ palm0, palm, axis)
+        # Half the turn in the forearm, so the wrist does not wring.
+        posed[lower] = rotate_about(posed[lower], axis, roll / 2)
+        carried = self.carried(hand, posed)
+        turn = carried.to_3x3() @ self.rest[hand].to_3x3().inverted()
+        point = (axis * (1.0 - fingers_up) + UP * fingers_up).normalized()
+        posed[hand] = aim(carried, turn @ knuckles0, turn @ palm0, point, palm)
+        palm = self.palm(side, posed)  # as placed, made square to the fingers
+        for finger in FINGERS:
+            for j, angle in enumerate(curl, start=1):
+                self._curl(f"{finger}_0{j}_{s}", posed, palm, angle)
+        for j, angle in enumerate(THUMB_CURL, start=1):
+            self._curl(f"thumb_0{j}_{s}", posed, palm, angle)
+
+    def _curl(self, name: str, posed: dict[str, Matrix], palm: Vector, degrees: float) -> None:
+        m = self.carried(name, posed)
+        turn = m.to_3x3() @ self.rest[name].to_3x3().inverted()
+        along = turn @ (self.tail[name] - self.rest[name].translation)
+        bend = along.cross(palm)  # turning about it moves the tip toward the palm
+        posed[name] = rotate_about(m, bend, math.radians(degrees)) if bend.length > 1e-9 else m
+
     def pose_arms(
         self, k: int, posed: dict[str, Matrix], fwd: Vector, targets: dict[str, Vector]
     ) -> None:
@@ -248,21 +366,44 @@ def bake(poses: dict, metrics: dict) -> int:
             data["rest_angle"] = rest_angle(metrics[role])
             dancers[role] = Dancer(obj, data)
     lead, foll = dancers["leader"], dancers["follower"]
+    print(f"NOTE back depth leader {lead.back_depth:.3f} m, follower {foll.back_depth:.3f} m")
+    moved = {"leader": 0.0, "follower": 0.0}
     for k in range(n):
         lp, lf = lead.pose_body(k)
         fp, ff = foll.pose_body(k)
         lt = {side: Vector(lead.data["hands"][side][k]) for side in ARMS}
         ft = {side: Vector(foll.data["hands"][side][k]) for side in ARMS}
+        # A hand on the partner's back lies on it, not inside: the solver knows no torso depth.
+        on = foll.on_back(lt["right"], fp, ff)
+        moved["leader"] = max(moved["leader"], (on - lt["right"]).length)
+        lt["right"] = on
+        on = lead.on_back(ft["left"], lp, lf)
+        moved["follower"] = max(moved["follower"], (on - ft["left"]).length)
+        ft["left"] = on
+        lead_shoulder, foll_shoulder = lead.shoulder("left", lp), foll.shoulder("right", fp)
         joined = joined_point(
-            lt["left"],
-            (lead.shoulder("left", lp), lead.reach("left")),
-            (foll.shoulder("right", fp), foll.reach("right")),
+            lt["left"], (lead_shoulder, lead.reach("left")), (foll_shoulder, foll.reach("right"))
         )
-        lt["left"] = ft["right"] = joined
+        # The palms meet at the grip, facing each other across the line between the shoulders.
+        across = foll_shoulder - lead_shoulder
+        across.z = 0.0
+        across = across.normalized() if across.length > 1e-6 else lf
+        drop = UP * JOINED_WRIST_DROP
+        lt["left"] = joined - across * PALM_GAP - drop
+        ft["right"] = joined + across * PALM_GAP - drop
         lead.pose_arms(k, lp, lf, lt)
         foll.pose_arms(k, fp, ff, ft)
+        # The other hands lie on the partner's back, palm to the body.
+        lead.pose_hand("right", lp, fp["spine_03"].translation - lt["right"], 0.0, CURL_BACK)
+        foll.pose_hand("left", fp, lp["spine_03"].translation - ft["left"], 0.0, CURL_BACK)
+        lead.pose_hand("left", lp, across, 0.6, CURL_JOINED)
+        foll.pose_hand("right", fp, -across, 0.6, CURL_JOINED)
         lead.key(lp, k)
         foll.key(fp, k)
+    print(
+        f"NOTE hands moved out onto the back by up to {moved['leader']:.3f} m (leader's right), "
+        f"{moved['follower']:.3f} m (follower's left)"
+    )
     return n
 
 
@@ -289,7 +430,7 @@ def joined_point(target: Vector, a: tuple[Vector, float], b: tuple[Vector, float
     return target.lerp(middle, hi)
 
 
-def stage(poses: dict) -> None:
+def stage(poses: dict, view: str = "side") -> None:
     """Studio: warm wooden floor, soft key/fill/rim light, a three-quarter camera on the couple."""
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT"
@@ -355,18 +496,19 @@ def stage(poses: dict) -> None:
             (Vector((0, 0, 1.0)) - light.location).to_track_quat("-Z", "Y").to_euler()
         )
 
-    # Camera: three-quarter view of the couple, following the midpoint between the pelvises.
+    # Camera: following the midpoint between the pelvises, from the chosen view.
+    offset, lens, height = VIEWS[view]
     target = bpy.data.objects.new("couple", None)
     scene.collection.objects.link(target)
     lead, foll = poses["leader"]["pelvis"], poses["follower"]["pelvis"]
     for k in range(poses["samples"]):
-        target.location = ((lead[k][0] + foll[k][0]) / 2, (lead[k][1] + foll[k][1]) / 2, 0.9)
+        target.location = ((lead[k][0] + foll[k][0]) / 2, (lead[k][1] + foll[k][1]) / 2, height)
         target.keyframe_insert("location", frame=k)
     bpy.ops.object.camera_add()
     cam = bpy.context.object
-    cam.data.lens = 38
+    cam.data.lens = lens
     cam.parent = target
-    cam.location = (3.9, 1.3, 0.55)  # from the side, a little ahead: both dancers' feet show
+    cam.location = offset
     track = cam.constraints.new("TRACK_TO")
     track.target = target
     track.track_axis = "TRACK_NEGATIVE_Z"
@@ -388,6 +530,26 @@ def render_mp4(path: Path, poses: dict) -> None:
     scene.render.ffmpeg.constant_rate_factor = "HIGH"
     scene.render.filepath = str(path)
     bpy.ops.render.render(animation=True)
+
+
+def still_path(stem: Path, count: float, view: str) -> Path:
+    tag = "" if view == "side" else f".{view}"
+    return stem.with_name(f"{stem.name}{tag}.c{count:g}.png")
+
+
+def render_stills(stem: Path, counts: list[float], poses: dict, view: str) -> list[Path]:
+    """One PNG per count: ``<stem>[.<view>].c<count>.png``."""
+    scene = bpy.context.scene
+    scene.render.resolution_x, scene.render.resolution_y = 1920, 1080  # crisp enough to crop
+    scene.render.image_settings.file_format = "PNG"
+    paths = []
+    for count in counts:
+        scene.frame_set(min(scene.frame_end, max(0, round(count * poses["samples_per_count"]))))
+        path = still_path(stem, count, view)
+        scene.render.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+        paths.append(path)
+    return paths
 
 
 def export_glb(path: Path) -> None:
@@ -415,6 +577,12 @@ def main() -> None:
     if "--glb" in argv:
         export_glb(stem.with_suffix(".glb"))
         print("GLB", stem.with_suffix(".glb"))
+    if "--stills" in argv:
+        counts = [float(c) for c in argv[argv.index("--stills") + 1].split(",")]
+        view = argv[argv.index("--view") + 1] if "--view" in argv else "side"
+        stage(poses, view)
+        for path in render_stills(stem, counts, poses, view):
+            print("PNG", path)
     if "--mp4" in argv:
         stage(poses)
         render_mp4(stem.with_suffix(".mp4"), poses)
