@@ -199,8 +199,11 @@ slow and after a quick:
 - **Replace (added with C1).** When a step's target is within 3 cm of where the moving foot already
   stands, the foot does not release or travel: it stays planted (contact stays true) and only
   the weight moves, as in 4.4. This is how rock steps are written (cadencia, hesitation): the rock is a
-  short `fwd` with an explicit `place`, and the step back onto the other foot is a `back` whose `place`
-  is the same length with the opposite sign.
+  short `fwd` with an explicit `place`, and the transfer back onto the other foot has a `place` of the
+  same length with the opposite sign. Its action is `change` (cadencia, since the owner's correction
+  of 2026-12-05: the foot does not step back, and nothing shown or spoken may say it does) or `back`
+  (hesitation, the older form, until its open question is answered). The rule looks only at the
+  target, so both solve to the same feet.
 
 ### 4.4 Hips (pelvis)
 
@@ -230,6 +233,10 @@ slow and after a quick:
   and should take 1 to 2 cm off the follower's hip drop). ψ does not enter θh: foot targets,
   turnout, the couple frame of section 5 and the chest yaw are computed without it. The chest
   keeps aiming at the partner, so the spine shows the twist. Pivots and turns are unaffected.
+  **[to implement] A replace keeps the twist.** At a landing that is a replace (4.3) no leg has
+  reached anywhere, so ψ keeps the value of the landing before it, whatever the action. (Since
+  the cadencia writes its changes of weight as `change`, ψ went from −6° to 0 at count 1 and stayed
+  0 while the feet were still split; with `back` and `fwd` it had held −6° through the rock.)
 
 ### 4.5 Chest, head
 

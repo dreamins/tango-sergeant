@@ -10,9 +10,11 @@
 # - Left/right in figure ids and names are the LEADER's left/right. The follower mirrors.
 # - "Outside partner" is always on the leader's right side here (`outside-right`): the leader has
 #   moved to his left, so his right foot passes outside her right foot, right hip to right hip.
-# - Rock steps (cadencia, hesitation): the "replace" step is written as a back/forward step whose
-#   `place` puts the foot exactly where it already stands, so only the weight moves
-#   (docs/SOLVER.md section 4.3, "Replace").
+# - Rock steps (cadencia, hesitation): a transfer of weight onto a foot that does not move has a
+#   `place` that puts the foot exactly where it already stands, so only the weight moves
+#   (docs/SOLVER.md section 4.3, "Replace"). The cadencia writes it as `change`, so that no card
+#   or call says "back" for a foot that stays (owner's correction, 2026-12-05); the hesitation
+#   still has the older `back` form until the owner answers the question in its note.
 # - L1 calls: one grammar for every step: "Foot, word" ("Left, in", "Right, close"), where the
 #   word is the step's short cue and the foot is the one that moves (for a change of weight, the
 #   one that takes it). The planner falls back to the short cue alone where the line does not
@@ -779,47 +781,51 @@ figures:
     aliases: [cadencia, rock step]
     note: >-
       The notes read "2 cadencias (QQS S? → written QQ S S, QQ S S)" and mark the counts VERIFY.
-      Written here as four rocking weight changes on quick, quick, slow, slow: forward onto the
-      left, back onto the right, forward onto the left, back onto the right, without travelling.
-      The feet stay where they are after the first step; only the weight moves. Four changes
-      leave the left foot free, so the second cadencia and the walks after it start on the left.
+      Owner, 2026-12-05, speaking as a leader: "cadencia you don't step back, your foot stays
+      forward". Written accordingly as one step and three changes of weight on quick, quick,
+      slow, slow: the left foot steps forward once and stays in front; then the weight goes back
+      onto the right foot where it stands, forward onto the left, back onto the right. No foot
+      moves after the first step, which is why steps 2 to 4 are `change` with a `place` that is
+      where the foot already stands (not `back` and `fwd`). Four transfers leave the left foot
+      free and in front, so the second cadencia starts with the weight going onto it where it
+      is, and the walks after it start on the left.
       TEACHER: (1) is the count quick quick slow slow, or quick quick slow plus a pause?
-      (2) are the two slows a second rock (as written), or a close and a change of weight in
-      place? (3) does the leader rock forward on the left, or start another way?
+      (2) are the two slows two more changes of weight (as written), or does the weight stay
+      forward on the left? (3) does the leader step forward on the left, or start another way?
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
       - count: Q
         leader: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
         follower: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
-        cue: {short: "ROCK", long: "Rock forward onto the left: a small step"}
+        cue: {short: "ROCK", long: "Rock forward onto the left: a small step, and the foot stays there"}
         lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
         feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
-        note: "QQ S S (VERIFY counts). TEACHER: rock forward on the left?"
+        note: "QQ S S (VERIFY counts). TEACHER: step forward on the left?"
         verified: false
       - count: Q
-        leader: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
-        follower: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
-        cue: {short: "BACK", long: "Weight back onto the right: the foot stays where it is"}
-        lead: {short: "Chest back", long: "Your chest goes away from her; the foot follows"}
-        feel: {short: "He goes, forward", long: "His chest goes away: stay with it, forward"}
-        note: "QQ S S (VERIFY counts)"
+        leader: {foot: RF, action: change, place: {x: -0.25, y: 0.0}}
+        follower: {foot: LF, action: change, place: {x: 0.25, y: 0.0}}
+        cue: {short: "CHANGE", long: "Weight back onto the right foot where it stands: no step back"}
+        lead: {short: "Axis back", long: "Bring your whole body back over the back foot; no foot moves"}
+        feel: {short: "He goes, shift", long: "His chest goes away: your weight goes with it onto your front foot; no step"}
+        note: "QQ S S (VERIFY counts). Owner: you don't step back, the foot stays forward"
         verified: false
       - count: S
-        leader: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
-        follower: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
-        cue: {short: "ROCK", long: "Forward onto the left again, slowly: the foot is already there"}
-        lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
-        feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
-        note: "QQ S S (VERIFY counts). TEACHER: second rock, or close?"
+        leader: {foot: LF, action: change, place: {x: 0.25, y: 0.0}}
+        follower: {foot: RF, action: change, place: {x: -0.25, y: 0.0}}
+        cue: {short: "CHANGE", long: "Weight forward onto the left again, slowly: the foot is already there"}
+        lead: {short: "Axis forward", long: "Take your whole body over the front foot again and no further; no foot moves"}
+        feel: {short: "He comes, shift", long: "His chest comes again: your weight goes onto your back foot; no step"}
+        note: "QQ S S (VERIFY counts). TEACHER: weight forward again, or stay?"
         verified: false
       - count: S
-        leader: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
-        follower: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
-        cue: {short: "BACK", long: "Weight back onto the right, slowly: the left stays free"}
-        lead: {short: "Chest back", long: "Your chest goes away from her; the foot follows"}
-        feel: {short: "He goes, forward", long: "His chest goes away: stay with it, forward"}
-        note: "QQS S? TEACHER: is the last slow a step or a pause?"
+        leader: {foot: RF, action: change, place: {x: -0.25, y: 0.0}}
+        follower: {foot: LF, action: change, place: {x: 0.25, y: 0.0}}
+        cue: {short: "CHANGE", long: "Weight back onto the right, slowly: the left foot stays in front"}
+        lead: {short: "Axis back", long: "Bring your whole body back over the back foot; no foot moves"}
+        feel: {short: "He goes, shift", long: "His chest goes away: your weight goes with it onto your front foot; no step"}
+        note: "QQS S? TEACHER: is the last slow a change of weight or a pause?"
         verified: false
     explain:
       meaning: >-
@@ -828,31 +834,35 @@ figures:
         in more than one way.
       what: >-
         A rocking of the couple's weight forward and back on the spot, in time with the music.
-        The feet stay split, one ahead of the other, and the weight swings between them. It is
-        the base of the cadencia turns.
+        One step opens the feet; after it they stay split, one ahead of the other, and only the
+        weight swings between them. It is the base of the cadencia turns.
       leader_does: >-
-        A small step forward onto the left, weight back onto the right, forward onto the left
-        again and back onto the right. After the first step the feet do not move.
+        A small step forward onto the left. Then no foot moves: the weight goes back onto the
+        right foot where it stands, forward onto the left again, and back onto the right. The
+        left foot stays in front the whole time. He never steps back.
       follower_does: >-
-        The mirror: a small step back onto her right, weight forward onto her left, back onto
-        the right, forward onto the left.
+        The mirror: a small step back onto her right. Then no foot moves: her weight comes
+        forward onto her left foot where it stands, back onto the right, forward onto the left.
+        Her right foot stays behind her the whole time.
       how_to_lead: >-
-        Stop your chest half way through the forward step instead of passing over the foot, then
-        bring it back. The embrace carries the rebound to her. Keep it small and soft, from the
-        knees, without pushing with the arms.
+        Stop your chest half way through the forward step instead of passing over the foot.
+        Then bring your whole body back over the back foot, forward over the front foot, and
+        back again, without moving a foot. The embrace carries each change to her. Keep it
+        small and soft, from the knees, without pushing with the arms.
       how_to_follow: >-
-        He comes only half way, so her step back is small. She goes back only as far as his
-        chest comes, then returns with it.
+        He comes only half way, so her step back is small. After that she takes no step: her
+        weight goes with his chest, forward when it goes away, back when it comes again.
       common_mistakes: >-
-        A full walking step instead of a small rock, so she is sent travelling; collecting the
-        feet between rocks; bouncing up and down; rushing the two slows.
+        Stepping back with the right foot instead of leaving it where it stands; drawing the
+        left foot in between rocks; a full walking step instead of a small one, so she is sent
+        travelling; bouncing up and down; rushing the two slows.
       how_to_remember_direction: >-
-        The left foot is the front foot the whole time and the right is the back foot. Forward
-        means onto the left, back means onto the right.
+        The left foot goes forward once and stays in front; the right foot never moves. Forward
+        means weight onto the left, back means weight onto the right.
     calls:
-      l1: ["Left, rock", "Right, back", "Left, rock", "Right, back"]
+      l1: ["Left, rock", "Right, change", "Left, change", "Right, change"]
       l2: "CADENCIA"
-      tip: {leader: "Stop your chest half way.", follower: "He comes half way. Small steps."}
+      tip: {leader: "One step forward. Then only your weight.", follower: "One step back. Then only your weight."}
     clips: []
 
   hesitation:

@@ -1372,3 +1372,101 @@ the same music, each their own calls. Design: SPEC section 11 "Two phones in syn
    that the count instants do not depend on role, level, layer or persona.
 
 Not verified: nothing was built or measured.
+
+## From Fable: cadencia corrected (2026-12-05)
+
+The owner, watching the app, in three messages: "I THINK hesitation and caadenzia are
+inverted?", then "cadenzia you don't step back your foot stays forward", then "as a leader".
+
+### What was wrong, measured
+
+Not the geometry. Before this change the solved cadencia already kept both feet where they
+were: leader's right ball at y = 0.040 in every sample, left ball at 0.290 from count 0 until
+after count 4 (`tango anim solve cadencia_in_place`). The steps were written `back` and `fwd`
+with a `place` equal to where the foot stood, which the solver treats as a replace (SOLVER 4.3).
+What said "step back" was everything made from the action and the cue: the screen word BACK,
+the calls "Right, back" (twice), the card and footwork sheet "RF back", the follower's
+"Left, forward", and the torso text "Your chest goes away from her; the foot follows".
+
+### Before and after (`choreo/figures.yaml`, `cadencia_in_place`, still `verified: false`)
+
+| step | count | leader before | leader after | follower before | follower after | cue before | cue after |
+|---|---|---|---|---|---|---|---|
+| 1 | Q | LF fwd, place x 0.25 | same | RF back, place x -0.25 | same | ROCK | ROCK |
+| 2 | Q | RF back, place x -0.25 | RF change, place x -0.25 | LF fwd, place x 0.25 | LF change, place x 0.25 | BACK | CHANGE |
+| 3 | S | LF fwd, place x 0.25 | LF change, place x 0.25 | RF back, place x -0.25 | RF change, place x -0.25 | ROCK | CHANGE |
+| 4 | S | RF back, place x -0.25 | RF change, place x -0.25 | LF fwd, place x 0.25 | LF change, place x 0.25 | BACK | CHANGE |
+
+One step, then three changes of weight between split feet. Counts stay QQ S S (the notes; the
+owner's account does not contradict them). Start and end weights are unchanged, so seq2 chains
+as before.
+
+- `calls.l1`: "Left, rock", "Right, change", "Left, change", "Right, change". The follower's
+  generated words become "Right, back", "Left, change", "Right, change", "Left, change".
+- Torso: step 1 keeps "Half way" / "Half way, back". Steps 2 and 4: lead "Axis back", feel "He
+  goes, shift". Step 3: lead "Axis forward", feel "He comes, shift". These four are new words in
+  the closed vocabulary (SPEC section 7); "Chest back" and "He goes, forward" were wrong here
+  because their one `long` says a foot follows.
+- Tips: "One step forward. Then only your weight." / "One step back. Then only your weight."
+- `explain`: `what`, `leader_does`, `follower_does`, `how_to_lead`, `how_to_follow`,
+  `common_mistakes`, `how_to_remember_direction` rewritten to say the foot stays in front and
+  nobody steps back. `meaning` unchanged.
+- Docs: CHOREO.md (how a rock is written), SOLVER.md 4.3 and 4.4, SPEC section 7 (the words)
+  and section 10 rule 3 (the seq2 target strings).
+
+### "Inverted": no swap
+
+The two figures are not swapped, and I did not touch the hesitation. Two things rule a swap
+out. The owner's second message says the cadencia is the one where the foot stays forward:
+that is the figure already called cadencia, and in the hesitation the left foot comes home.
+And the notes fix the counts: cadencias QQ S S, hesitations QQS, which is how they are
+written. My reading is that the cadencia read as a hesitation because it said "back" twice
+and, in the card's loop, draws the left foot in during the rest, as the hesitation does on
+its third step. That is a reading, not something the owner said.
+
+**Question for the owner** (the hesitation was guessed from "QQS" alone): after the re-bake,
+which of these is the hesitation, as a leader?
+
+- (a) As the app shows it: left foot a small step forward, weight back onto the right, left
+  foot drawn in beside the right with no weight, wait. The foot comes home.
+- (b) Left foot forward, weight back onto the right, then the left foot steps back behind
+  the right and takes the weight.
+- (c) Left foot forward and it stays there, as in the cadencia: weight back onto the right
+  and wait with the left foot out in front.
+
+Until the answer, the hesitation's second step keeps `back` and the word BACK. It is the same
+weight transfer as the cadencia's step 2, so under (a) or (c) it becomes `change` / CHANGE
+too; under (b) nothing in the cadencia changes.
+
+### For Opus
+
+1. **Re-bake** `cadencia_in_place` and `seq2` (and re-export) so the owner judges it in the
+   app. The feet are identical to before; what he will see differ is the words and the pelvis
+   (item 3).
+2. **Voice:** `tango voice render` for whatever is new among the call texts, the four new
+   torso cues, the two tips and the seven rewritten explanation paragraphs; then `tango build`
+   for seq2. Not run here: nothing was built or heard.
+3. **Solver gap, contra twist at a replace** (SOLVER 4.4, new rule, to implement): with
+   `change` the pelvis twist goes from -6.0 to 0.0 degrees at count 1 and stays 0 through
+   counts 2 to 4 while the feet are still split; with `back`/`fwd` it held -6.0. Rule: a
+   replace landing keeps the twist of the landing before it. Side effect today: the planted
+   right foot's pitch differs by at most 0.022 rad (leader, u = 2.8) and 0.028 rad (follower,
+   u = 1.4), ankle by 3 to 4 mm. No check fails.
+4. **Repeated word.** "change" now follows "change". `mix.py` gives a call whose text equals
+   the previous one the kind `repeat` (priority 3, below announcements), and SPEC 10 rule 3
+   drops an on-count word when the next call is the same word. Both were meant for IN after
+   IN. Here each "change" is a new transfer and must be spoken: check the seq2 build's
+   `warnings` for both roles at normal speed and tell me what is silent; do not reword the
+   content to get round it.
+5. **The card's loop** still draws the left foot in during the rest (counts 4 to 6, SOLVER 6,
+   "Free foot left out"), because a single figure has to return to neutral. In seq2 the foot
+   stays in front through both cadencias and goes straight into the walk (left ball at
+   y = 1.317 at every landing from count 4 to count 14, 1.580 after the walk's step at 16). If the owner still sees a step back on the card, that
+   is this close, and the decision is mine (a design question), not a content fix.
+6. `tests/test_anim.py::test_rock_steps_replace_without_lifting_the_foot` still passes
+   unchanged (three replaces).
+
+Checked: `uv run pytest -q` 278 passed; `ruff check .` clean; `tango choreo check --warnings`
+0 errors, the same 14 warnings (no reference clip); `tango anim check` exit 0, cadencia and
+seq2 lines identical to before (correction 0.000, hip drop 0.000/0.000 and 0.000/0.059, loop
+0.000). Not verified: any render, bake or audio of the corrected figure.

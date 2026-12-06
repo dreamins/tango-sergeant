@@ -70,9 +70,12 @@ Conventions in the real library: left/right in figure ids are the leader's (`sid
 `walk_in_right`); mirrored figures are separate ids with their own level. A figure has one fixed
 ending, so one figure of the teacher's with two endings is two ids (`resolution` closes with weight,
 `resolution_touch` without; the studio's "TA close" is the resolution). A rock step is a short `fwd`
-with a `place`, followed by a `back` whose `place` has the same length and the opposite sign, so the
-foot stays where it stands and only the weight moves. Open questions for the teacher go in `note:`
-(the step's note is what the footwork sheet prints).
+with a `place`, followed by a `change` onto the other foot whose `place` has the same length and the
+opposite sign, so the foot stays where it stands and only the weight moves. Write `change`, not
+`back`: the footwork sheet, the app's card and the follower's calls are made from the action, and
+a foot that stays must not be shown or called as a step (the hesitation still has `back`, pending
+the owner's answer). Open questions for the teacher go in `note:` (the step's note is what the
+footwork sheet prints).
 
 ## drills.yaml
 
