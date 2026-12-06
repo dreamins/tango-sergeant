@@ -709,3 +709,29 @@ wrong exit, not the limit.
 The resolution leaves the leader's weight on the left, so the rest adds its `change`. Expected, not
 simulated: cruzada alone loops within 0.01 m and the follower's hip drop is about 0.064 m as in
 seq1. Report here if it is over 0.09.
+
+## From Opus: P6, the motion solver (2026-12-05)
+
+Built per SOLVER.md, including every decision of 2026-12-05 (sections "From Fable: solver decisions",
+"after the tight cross" and "exit after a tight cross"). Code: `src/tango_sergeant/anim/`
+(`params.py`, `curves.py`, `solve.py`, `pose.py`, `checks.py`, `output.py`); tests:
+`tests/test_anim.py` (section 8 tests 1 to 13 on every C1 figure and drill, plus golden cases).
+
+- `tango anim solve <sequence|figure>` writes `out/anim/<name>.poses.json`, `.steps.json` and
+  `.plan.svg` (top view: pelvis and ball paths, numbered footprints; filled = weight taken).
+- `tango anim check [names]` solves everything, runs the section 8 tests and prints per line: largest
+  follower correction, hip drop per role, peak pelvis and ball speeds at 0.5 s per count, chest
+  distance range, closest ball to a planted partner foot, loop error. This is the R1 tuning view.
+- Measured with the shipped code (default bodies): leader hip drop 0.000 in walk_in, worst 0.039
+  (baldosa, seq1b); follower worst 0.071 (walks, salida, seq1b); pelvis at most 1.9 m/s, balls 3.6;
+  every follower correction 0.000; every clip loops (0.000), walk_out and salida with walk_in as
+  exit, the cruzada with the resolution (cruzada follower drop 0.064, as expected).
+- The one warning left is the design's own clearance warning: in the salida's outside step (seq1
+  count 19.4, salida alone 3.4) the leader's right ball passes 3.2 cm from the follower's planted
+  right foot. The outside lane is 0.20 m; R1 may want 0.25 to 0.30.
+- `poses.json`: columnar arrays per dancer (`pelvis` [x, y, hip height], `pelvis_yaw`, `chest_yaw`,
+  `head_yaw`, `feet.LF|RF.ball|yaw|pitch|contact`, `hands`, `elbows`); sample k is at
+  `u = u0 + k / samples_per_count` with `u0 = -2`; `loop` holds the per-repeat root transform. Pitch
+  includes the heel rise of 4.7 and is relative to the shoe's rest angle.
+- Body measurements are the defaults in `motion.yaml` until P7 writes `rig_metrics.json` (`--rig` on
+  both commands reads it).

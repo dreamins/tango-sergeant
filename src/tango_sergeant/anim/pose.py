@@ -1,0 +1,391 @@
+"""Sample a solved couple into pose arrays (SOLVER sections 4.4-4.7, 5 and 7).
+
+Everything is sampled at ``samples_per_count`` from ``u = -first_window`` (the first step's
+preparation) to ``u = total - first_window``, so one clip holds one repetition plus its rest and
+repeats seamlessly: the next repetition's first preparation is the end of this clip's rest.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from ..choreo.model import Role
+from .curves import erode_smooth, smoothstep, wrap
+from .params import Body, Motion
+from .solve import Couple, Dancer, Problem
+
+FEET = ("LF", "RF")
+SIDES = {"left": 1.0, "right": -1.0}
+RISE_STEP = math.radians(0.5)  # grid for the heel-rise search, refined by bisection
+
+
+@dataclass
+class DancerPoses:
+    pelvis: np.ndarray  # (n, 3): x, y, hip-joint height
+    pelvis_yaw: np.ndarray
+    chest_yaw: np.ndarray
+    head_yaw: np.ndarray
+    ball: dict[str, np.ndarray]  # foot -> (n, 3)
+    foot_yaw: dict[str, np.ndarray]
+    pitch: dict[str, np.ndarray]  # with the heel rise of SOLVER 4.7
+    contact: dict[str, np.ndarray]  # bool
+    ankle: dict[str, np.ndarray]  # (n, 3)
+    hip: dict[str, np.ndarray]  # hip joints (n, 3)
+    shoulder: dict[str, np.ndarray]  # "left"/"right" -> (n, 3)
+    hand: dict[str, np.ndarray]  # IK targets, clamped to arm's reach
+    elbow: dict[str, np.ndarray]  # elbow pole targets
+    frame_error: dict[str, np.ndarray]  # how far each hand falls short of its target
+    stand: float  # standing hip height
+    lower: np.ndarray  # explicit knee bend (step `lower`)
+
+
+@dataclass
+class Poses:
+    name: str
+    u: np.ndarray
+    samples_per_count: int
+    content_counts: int
+    total_counts: int
+    leader: DancerPoses
+    follower: DancerPoses
+    loop: dict[str, float]
+    problems: list[Problem] = field(default_factory=list)
+
+    def dancer(self, role: Role) -> DancerPoses:
+        return self.leader if role == "leader" else self.follower
+
+    def index(self, u: float) -> int:
+        return int(round((u - self.u[0]) * self.samples_per_count))
+
+
+def rest_angle(body: Body) -> float:
+    """The shoe's tilt: the heel already raises the foot's rear."""
+    return math.asin(min(1.0, body.heel_height / body.ball_to_heel))
+
+
+def ankle_offset(body: Body, pitch: float) -> tuple[float, float]:
+    """Ankle relative to the ball in the foot's vertical plane (forward, up), SOLVER 4.6.
+
+    As the heel rises the ankle moves up and forward over the ball.
+    """
+    alpha = rest_angle(body) - pitch  # pitch is negative when the heel rises
+    d, a = body.ball_to_ankle, body.ankle_height
+    return (-d * math.cos(alpha) + a * math.sin(alpha), d * math.sin(alpha) + a * math.cos(alpha))
+
+
+def standing_height(body: Body, motion: Motion) -> float:
+    return ankle_offset(body, 0.0)[1] + motion.hips.stand * body.leg
+
+
+def _ankles(body: Body, ball: np.ndarray, yaw: np.ndarray, pitch: np.ndarray) -> np.ndarray:
+    alpha = rest_angle(body) - pitch
+    d, a = body.ball_to_ankle, body.ankle_height
+    fwd = -d * np.cos(alpha) + a * np.sin(alpha)
+    up = d * np.sin(alpha) + a * np.cos(alpha)
+    return np.column_stack(
+        [ball[:, 0] + fwd * np.cos(yaw), ball[:, 1] + fwd * np.sin(yaw), ball[:, 2] + up]
+    )
+
+
+def _hip_joints(pelvis_xy: np.ndarray, yaw: np.ndarray, half: float) -> dict[str, np.ndarray]:
+    out = {}
+    for foot, side in (("LF", 1.0), ("RF", -1.0)):
+        out[foot] = np.column_stack(
+            [
+                pelvis_xy[:, 0] - side * half * np.sin(yaw),
+                pelvis_xy[:, 1] + side * half * np.cos(yaw),
+            ]
+        )
+    return out
+
+
+def _reach_height(
+    body: Body,
+    reach: float,
+    hip_xy: np.ndarray,
+    ball: np.ndarray,
+    yaw: np.ndarray,
+    rise: np.ndarray,
+) -> np.ndarray:
+    """Greatest hip height at which the leg reaches the ankle, per sample (heel rise ``rise``)."""
+    ankle = _ankles(body, ball, yaw, -rise)
+    dxy = np.hypot(hip_xy[:, 0] - ankle[:, 0], hip_xy[:, 1] - ankle[:, 1])
+    return ankle[:, 2] + np.sqrt(np.clip(reach * reach - dxy * dxy, 0.0, None))
+
+
+def heel_rise(
+    body: Body,
+    motion: Motion,
+    hip_xy: np.ndarray,
+    ball: np.ndarray,
+    yaw: np.ndarray,
+    scripted_pitch: np.ndarray,
+    wanted: np.ndarray,
+) -> np.ndarray:
+    """SOLVER 4.7: the heel rise each sample needs for the hips to stay at ``wanted``.
+
+    The smallest rise in ``[scripted, max(scripted, allowed)]`` that lets the leg reach with the
+    hips at ``wanted``; if none does, the rise in that range that allows the greatest height.
+    """
+    reach = motion.hips.reach * body.leg
+    scripted = np.maximum(0.0, -scripted_pitch)
+    max_rise = max(0.0, math.radians(motion.pitch.max_sole) - rest_angle(body))
+    flat = ankle_offset(body, 0.0)[0]
+    flat_x = ball[:, 0] + flat * np.cos(yaw)
+    flat_y = ball[:, 1] + flat * np.sin(yaw)
+    behind = -((flat_x - hip_xy[:, 0]) * np.cos(yaw) + (flat_y - hip_xy[:, 1]) * np.sin(yaw))
+    fade = np.array([smoothstep(0.0, motion.pitch.rise_fade, b) for b in behind])
+    upper = np.maximum(scripted, max_rise * fade)
+    rise = scripted.copy()
+    need = _reach_height(body, reach, hip_xy, ball, yaw, scripted) < wanted - 1e-12
+    grid = np.arange(0.0, max_rise + RISE_STEP / 2, RISE_STEP)
+    for k in np.nonzero(need & (upper > scripted + 1e-12))[0]:
+        lo, hi = float(scripted[k]), float(upper[k])
+        cands = np.concatenate([[lo], grid[(grid > lo) & (grid < hi)], [hi]])
+        heights = _reach_height(
+            body,
+            reach,
+            np.repeat(hip_xy[k : k + 1], len(cands), axis=0),
+            np.repeat(ball[k : k + 1], len(cands), axis=0),
+            np.repeat(yaw[k : k + 1], len(cands)),
+            cands,
+        )
+        fits = np.nonzero(heights >= wanted[k])[0]
+        if len(fits) == 0:
+            rise[k] = cands[int(np.argmax(heights))]
+            continue
+        j = int(fits[0])
+        a, b = float(cands[j - 1]), float(cands[j])  # j > 0: the scripted rise does not fit
+        one = (hip_xy[k : k + 1], ball[k : k + 1], yaw[k : k + 1])
+        for _ in range(30):
+            mid = (a + b) / 2
+            if _reach_height(body, reach, *one, np.array([mid]))[0] >= wanted[k]:
+                b = mid
+            else:
+                a = mid
+        rise[k] = b
+    return rise
+
+
+def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list[Problem]) -> dict:
+    body = d.body
+    pelvis_xy = np.array([d.pelvis(float(t)) for t in u])
+    pelvis_yaw = np.array([d.yaw(float(t)) for t in u])
+    lower = np.array([d.lower_at(float(t)) for t in u])
+    stand = standing_height(body, motion)
+    wanted = stand - lower
+    hips_xy = _hip_joints(pelvis_xy, pelvis_yaw, body.hip_width / 2)
+    reach = motion.hips.reach * body.leg
+    ball, foot_yaw, pitch, contact, ankle = {}, {}, {}, {}, {}
+    raw = wanted.copy()
+    for foot in FEET:
+        poses = [d.foot(foot, float(t)) for t in u]  # type: ignore[arg-type]
+        ball[foot] = np.array([(p.x, p.y, p.z) for p in poses])
+        foot_yaw[foot] = np.array([p.yaw for p in poses])
+        scripted = np.array([p.pitch for p in poses])
+        contact[foot] = np.array([p.contact for p in poses], dtype=bool)
+        rise = heel_rise(body, motion, hips_xy[foot], ball[foot], foot_yaw[foot], scripted, wanted)
+        pitch[foot] = np.minimum(scripted, -rise)
+        ankle[foot] = _ankles(body, ball[foot], foot_yaw[foot], pitch[foot])
+        dxy = np.hypot(
+            hips_xy[foot][:, 0] - ankle[foot][:, 0], hips_xy[foot][:, 1] - ankle[foot][:, 1]
+        )
+        if np.any(dxy >= reach):
+            k = int(np.argmax(dxy))
+            problems.append(
+                Problem(
+                    "error",
+                    where,
+                    f"{d.role} {foot}: hip to ankle {dxy[k]:.2f} m along the floor exceeds the "
+                    f"leg ({reach:.2f} m) at count {u[k]:.2f}",
+                )
+            )
+        limit = ankle[foot][:, 2] + np.sqrt(np.clip(reach * reach - dxy * dxy, 0.0, None))
+        raw = np.minimum(raw, limit - lower)
+    half = int(round(motion.hips.smooth / 2 * motion.samples_per_count))
+    height = erode_smooth(raw, half)
+    hip = {foot: np.column_stack([xy, height]) for foot, xy in hips_xy.items()}
+    return dict(
+        dancer=d,
+        pelvis_xy=pelvis_xy,
+        pelvis_yaw=pelvis_yaw,
+        height=height,
+        stand=stand,
+        lower=lower,
+        drop=stand - height,
+        ball=ball,
+        foot_yaw=foot_yaw,
+        pitch=pitch,
+        contact=contact,
+        ankle=ankle,
+        hip=hip,
+    )
+
+
+def _chest(
+    pelvis_yaw: np.ndarray, own: np.ndarray, partner: np.ndarray, limit: float
+) -> np.ndarray:
+    aim = np.arctan2(partner[:, 1] - own[:, 1], partner[:, 0] - own[:, 0])
+    rel = np.array([wrap(a - h) for a, h in zip(aim, pelvis_yaw, strict=True)])
+    return pelvis_yaw + np.clip(rel, -limit, limit)
+
+
+def _frame_point(
+    origin: np.ndarray, yaw: np.ndarray, x: float, y: float, z: np.ndarray
+) -> np.ndarray:
+    c, s = np.cos(yaw), np.sin(yaw)
+    return np.column_stack([origin[:, 0] + c * x - s * y, origin[:, 1] + s * x + c * y, z])
+
+
+def sample(couple: Couple, motion: Motion) -> Poses:
+    spc = motion.samples_per_count
+    n = couple.total_counts * spc + 1
+    u = -float(couple.first_window) + np.arange(n) / spc
+    problems = list(couple.problems)
+    raw = {
+        role: _dancer(couple.dancer(role), motion, u, couple.name, problems)  # type: ignore[arg-type]
+        for role in ("leader", "follower")
+    }
+    limit = math.radians(motion.chest.limit)
+    for role, partner in (("leader", "follower"), ("follower", "leader")):
+        r, p = raw[role], raw[partner]
+        r["chest_yaw"] = _chest(r["pelvis_yaw"], r["pelvis_xy"], p["pelvis_xy"], limit)
+        r["head_yaw"] = r["chest_yaw"] + math.radians(motion.head[role])
+    for role in ("leader", "follower"):
+        r = raw[role]
+        body: Body = r["dancer"].body
+        z = body.shoulder_height - r["drop"]
+        r["shoulder"] = {
+            side: _frame_point(r["pelvis_xy"], r["chest_yaw"], 0.0, k * body.shoulder_width / 2, z)
+            for side, k in SIDES.items()
+        }
+    lead, foll = raw["leader"], raw["follower"]
+    emb = motion.embrace
+    lead_body, foll_body = lead["dancer"].body, foll["dancer"].body
+    targets = {
+        ("leader", "right"): _frame_point(
+            foll["pelvis_xy"],
+            foll["chest_yaw"],
+            emb.leader_right[0],
+            emb.leader_right[1],
+            foll_body.shoulder_height - foll["drop"] + emb.leader_right[2],
+        ),
+        ("follower", "left"): _frame_point(
+            lead["pelvis_xy"],
+            lead["chest_yaw"],
+            emb.follower_left[0],
+            emb.follower_left[1],
+            lead_body.shoulder_height - lead["drop"] + emb.follower_left[2],
+        ),
+    }
+    joined = _frame_point(
+        lead["pelvis_xy"],
+        lead["chest_yaw"],
+        emb.joined[0],
+        emb.joined[1],
+        foll_body.eye_height - foll["drop"] + emb.joined[2],
+    )
+    targets[("leader", "left")] = joined
+    targets[("follower", "right")] = joined
+    for role in ("leader", "follower"):
+        r = raw[role]
+        body = r["dancer"].body
+        r["hand"], r["elbow"], r["frame_error"] = {}, {}, {}
+        for side, k in SIDES.items():
+            shoulder = r["shoulder"][side]
+            vec = targets[(role, side)] - shoulder
+            length = np.linalg.norm(vec, axis=1)
+            short = np.clip(length - body.arm_length, 0.0, None)
+            factor = np.where(
+                length > body.arm_length, body.arm_length / np.maximum(length, 1e-9), 1.0
+            )
+            r["hand"][side] = shoulder + vec * factor[:, None]
+            r["frame_error"][side] = short
+            px, py, pz = emb.elbow_pole
+            r["elbow"][side] = _frame_point(
+                shoulder, r["chest_yaw"], px, k * py, shoulder[:, 2] + pz
+            )
+            _frame_warning(short, motion, spc, couple.name, f"{role} {side} hand", problems)
+
+    dancers = {}
+    for role in ("leader", "follower"):
+        r = raw[role]
+        dancers[role] = DancerPoses(
+            pelvis=np.column_stack([r["pelvis_xy"], r["height"]]),
+            pelvis_yaw=r["pelvis_yaw"],
+            chest_yaw=r["chest_yaw"],
+            head_yaw=r["head_yaw"],
+            ball=r["ball"],
+            foot_yaw=r["foot_yaw"],
+            pitch=r["pitch"],
+            contact=r["contact"],
+            ankle=r["ankle"],
+            hip=r["hip"],
+            shoulder=r["shoulder"],
+            hand=r["hand"],
+            elbow=r["elbow"],
+            frame_error=r["frame_error"],
+            stand=r["stand"],
+            lower=r["lower"],
+        )
+    loop = _loop(dancers["leader"], dancers["follower"], motion, couple.name, problems)
+    return Poses(
+        couple.name,
+        u,
+        spc,
+        couple.content_counts,
+        couple.total_counts,
+        dancers["leader"],
+        dancers["follower"],
+        loop,
+        problems,
+    )
+
+
+def _frame_warning(
+    short: np.ndarray, motion: Motion, spc: int, where: str, what: str, problems: list[Problem]
+) -> None:
+    over = short > motion.embrace.max_frame_error
+    longest = run = 0
+    for flag in over:
+        run = run + 1 if flag else 0
+        longest = max(longest, run)
+    if longest / spc > motion.embrace.frame_error_counts:
+        problems.append(
+            Problem(
+                "warning",
+                where,
+                f"{what} misses its embrace point by up to {short.max():.2f} m for "
+                f"{longest / spc:.2f} counts",
+            )
+        )
+
+
+def _loop(
+    lead: DancerPoses, foll: DancerPoses, motion: Motion, where: str, problems: list[Problem]
+) -> dict[str, float]:
+    """The rigid transform that carries the first sample onto the last (applied per repeat)."""
+    dyaw = float(lead.pelvis_yaw[-1] - lead.pelvis_yaw[0])
+    c, s = math.cos(dyaw), math.sin(dyaw)
+    p0, p1 = lead.pelvis[0, :2], lead.pelvis[-1, :2]
+    tx = float(p1[0] - (c * p0[0] - s * p0[1]))
+    ty = float(p1[1] - (s * p0[0] + c * p0[1]))
+    worst = 0.0
+    for d in (lead, foll):
+        for arr in [d.pelvis[:, :2]] + [d.ball[f][:, :2] for f in FEET]:
+            a, b = arr[0], arr[-1]
+            mapped = (c * a[0] - s * a[1] + tx, s * a[0] + c * a[1] + ty)
+            worst = max(worst, math.hypot(b[0] - mapped[0], b[1] - mapped[1]))
+    if worst > motion.checks.loop:
+        problems.append(
+            Problem(
+                "warning",
+                where,
+                f"the clip does not end in its starting pose: off by {worst:.3f} m after the "
+                "loop transform",
+            )
+        )
+    return {"dx": tx, "dy": ty, "dyaw": dyaw, "error": worst}

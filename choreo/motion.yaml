@@ -4,6 +4,9 @@
 # Values changed on 2026-12-05 are marked "decided"; see SOLVER.md, lines marked [changed].
 
 samples_per_count: 30
+first_window: 2              # decided: preparation window of the first step, counts (SOLVER 2)
+loop_exit: {LF: walk_in, RF: walk_in_right}   # decided: exit figure by the leader's free foot (SOLVER 6)
+loop_exit_cross: {LF: resolution}     # decided: exit for a figure that ends in a tight cross, same keying; no fallback
 
 steps:                       # SOLVER section 3
   stride: {S: 0.55, Q: 0.40} # fwd and back; decided: scaled by the couple scale,
@@ -15,18 +18,21 @@ steps:                       # SOLVER section 3
   replace_within: 0.03       # a target this close to where the foot stands: the foot stays planted
   lift: 0.02                 # highest the ball rises in a segment
   cross_clearance: 0.14      # a crossing foot curves this far in front of (or behind) the standing ball
+  tight_cross: 0.20          # decided: a cross landing this close to the standing ball moves the pelvis sideways only
 
 timing:                      # SOLVER 4.3, as fractions of the preparation window
-  # decided: release 0.10 for both; the foot then travels through the collected position in one
-  # motion, so `collect` is no longer used (kept until params.py drops the field).
-  slow: {release: 0.10, collect: 0.60}    # window of 2 counts (after a slow, and the first step)
-  quick: {release: 0.10, collect: 0.50}   # window of 1 count (after a quick)
+  # decided: release 0.10 for both; the foot then travels through the collected position in one motion
+  slow: {release: 0.10}      # window of 2 counts (after a slow, and the first step)
+  quick: {release: 0.10}     # window of 1 count (after a quick)
 
 pitch:
   peel: 20                   # decided: heel rise of a carried foot, reached at the collected position
   back_reach: 10             # back steps reach toe first
   flat_fraction: 0.20        # the foot returns to its landing pitch over this last part of the travel
   heel_lower: 0.20           # counts after landing for the heel of a back step to lower
+  max_sole: 75               # decided: heel rise stops when the sole is this steep to the floor (SOLVER 4.7)
+  rise_fade: 0.10            # decided: heel rise is fully allowed once the flat ankle is this far behind the hip
+  carry_from_collected: 0.30 # decided: a foot that starts collected raises its heel over this part of the travel
 
 pivot:                       # SOLVER 4.2
   start: 0.20                # counts after the window opens
@@ -35,8 +41,7 @@ pivot:                       # SOLVER 4.2
 
 weight:                      # SOLVER 4.4
   before: 0.40               # decided: the shift starts this fraction of the window before the landing
-  after: 0.40                # decided: and ends this FRACTION OF THE STEP'S OWN DURATION after it
-                             #   (was 0.20 counts: until the code changes, 0.40 is read as counts)
+  after: 0.40                # decided: and ends this fraction of the step's own duration after it
   support_back: 0.04         # support point: the ball moved this far back along the foot
 
 hips:
@@ -102,19 +107,6 @@ checks:                      # SOLVER section 8
   weight: 0.03
   embrace: {min: 0.25, max: 0.50, facing: 45}
   loop: 0.01
-
-# Decided on 2026-12-05, waiting for fields in params.py (unknown keys are rejected today).
-# Move each line to its section, uncommented, when the code reads it.
-#
-# first_window: 2            # top level: preparation window of the first step, counts (SOLVER 2)
-# pitch:
-#   max_sole: 75             # heel rise stops when the sole is this steep to the floor (SOLVER 4.7)
-#   rise_fade: 0.10          # heel rise is fully allowed once the flat ankle is this far behind the hip
-#   carry_from_collected: 0.30   # a foot that starts collected raises its heel over this part of the travel
-# steps:
-#   tight_cross: 0.20        # a cross landing this close to the standing ball moves the pelvis sideways only
-# loop_exit: {LF: walk_in, RF: walk_in_right}   # top level: exit figure by the leader's free foot (SOLVER 6)
-# checks:
-#   max_hip_drop: 0.09       # either role, every C1 figure and drill (SOLVER 8.11)
-#   max_hip_drop_walk: 0.02  # the leader in walk_in
-#   max_c1_correction: 0.02  # largest follower correction in the C1 content (SOLVER 8.13)
+  max_hip_drop: 0.09         # decided: either role, every C1 figure and drill (SOLVER 8.11)
+  max_hip_drop_walk: 0.02    # decided: the leader in walk_in
+  max_c1_correction: 0.02    # decided: largest follower correction in the C1 content (SOLVER 8.13)

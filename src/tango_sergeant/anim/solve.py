@@ -1,0 +1,979 @@
+"""Motion solver (docs/SOLVER.md sections 2-6): where the couple's feet, hips and chests are.
+
+Each dancer is solved step by step into piecewise motions that can be evaluated at any animation
+time ``u`` (in counts). The leader is solved first and is authoritative; each follower landing is
+moved to where her body must be for the embrace, and the size of that correction is checked.
+``anim.pose.sample`` turns the result into arrays (and adds the heel rise of SOLVER 4.7).
+"""
+
+from __future__ import annotations
+
+import bisect
+import math
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+from ..choreo.expand import ExpandedStep, expand_sequence, pad_to_phrase
+from ..choreo.load import Library
+from ..choreo.model import (
+    COUNTS,
+    Cue,
+    Figure,
+    Foot,
+    Role,
+    RoleStep,
+    Sequence,
+    Step,
+    Weights,
+    other,
+)
+from ..choreo.validate import end_weights
+from .curves import (
+    Vec,
+    add,
+    bezier2,
+    dist,
+    hermite,
+    lerp,
+    minjerk,
+    progress,
+    rotate,
+    scale,
+    smoothstep,
+    sub,
+    wrap,
+)
+from .params import Body, Motion
+
+LANE_ACTIONS = frozenset({"fwd", "back", "side"})  # SOLVER 5: the leader's travelling steps
+EPS = 1e-9
+
+
+class SolveError(Exception):
+    """The footwork cannot be solved, or the two roles describe different movements."""
+
+
+@dataclass(frozen=True)
+class Problem:
+    level: str  # "error" | "warning"
+    where: str
+    message: str
+
+    def __str__(self) -> str:
+        return f"{self.level}: {self.where}: {self.message}"
+
+
+def sigma(foot: Foot) -> int:
+    """Side sign: +1 for a left foot, -1 for a right foot."""
+    return 1 if foot == "LF" else -1
+
+
+def couple_scale(motion: Motion) -> float:
+    """Step lengths for both dancers, set by the shorter legs (SOLVER section 2)."""
+    rig = motion.rig
+    return min(rig.leader.leg, rig.follower.leg) / motion.steps.reference_leg
+
+
+def minjerk_inverse(g: float) -> float:
+    """The progress q at which ``minjerk(q) == g``."""
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if minjerk(mid) < g:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+@dataclass(frozen=True)
+class FootPose:
+    x: float
+    y: float
+    z: float
+    yaw: float
+    pitch: float  # radians from the shoe's rest angle; negative raises the heel
+    contact: bool
+
+    @property
+    def xy(self) -> Vec:
+        return (self.x, self.y)
+
+
+# ---------------------------------------------------------------------------------------------
+# Motions of one foot
+
+
+@dataclass(frozen=True)
+class Spin:
+    """A rotation about a fixed point (the standing ball) over ``[t0, t1]``."""
+
+    t0: float
+    t1: float
+    center: Vec
+    delta: float
+
+    def angle(self, u: float) -> float:
+        return self.delta * smoothstep(self.t0, self.t1, u)
+
+
+@dataclass(frozen=True)
+class Still:
+    pose: FootPose
+    t0: float = -math.inf
+    t1: float = -math.inf
+
+    def at(self, u: float) -> FootPose:
+        return self.pose
+
+
+@dataclass(frozen=True)
+class Pivoting:
+    """The standing foot turns on its ball, heel raised a little (SOLVER 4.2)."""
+
+    spin: Spin
+    start: FootPose
+    heel_pitch: float
+
+    @property
+    def t0(self) -> float:
+        return self.spin.t0
+
+    @property
+    def t1(self) -> float:
+        return self.spin.t1
+
+    def at(self, u: float) -> FootPose:
+        p = progress(self.spin.t0, self.spin.t1, u)
+        return FootPose(
+            self.start.x,
+            self.start.y,
+            0.0,
+            self.start.yaw + self.spin.angle(u),
+            self.start.pitch + self.heel_pitch * math.sin(math.pi * p),
+            True,
+        )
+
+
+@dataclass(frozen=True)
+class Carried:
+    """The free foot carried around the standing ball during a pivot."""
+
+    spin: Spin
+    start: FootPose
+
+    @property
+    def t0(self) -> float:
+        return self.spin.t0
+
+    @property
+    def t1(self) -> float:
+        return self.spin.t1
+
+    def at(self, u: float) -> FootPose:
+        angle = self.spin.angle(u)
+        x, y = add(self.spin.center, rotate(angle, sub(self.start.xy, self.spin.center)))
+        contact = self.start.contact if u <= self.spin.t0 else u >= self.spin.t1
+        return FootPose(x, y, 0.0, self.start.yaw + angle, self.start.pitch, contact)
+
+
+@dataclass(frozen=True)
+class Moving:
+    """Release, then one motion through the collected position to the landing (SOLVER 4.3).
+
+    Positions ``p0`` (start), ``p1`` (collected), ``p2`` (target) and the cross control point are
+    relative to the standing ball in the frame before any pivot of this step; the pivot's rotation
+    is applied on top. ``mode``: "path" (through p1), "line" (straight p0 -> p2) or "cross".
+    """
+
+    a: float  # window start
+    t_r: float  # end of the release
+    land: float
+    settle: float  # back steps: the heel has lowered
+    center: Vec
+    spin: Spin | None
+    mode: str
+    p0: Vec
+    p1: Vec
+    p2: Vec
+    split: float  # share of the path length before the collected position
+    m0: Vec
+    m1a: Vec  # tangent arriving at p1
+    m1b: Vec  # tangent leaving p1
+    m2: Vec
+    control: Vec
+    lift1: float
+    lift2: float
+    yaw0: float
+    dyaw: float
+    pitch0: float
+    peel: float
+    rise_by: float  # travel progress by which the carried heel has risen to ``peel``
+    end_pitch: float
+    flat: float
+    contact0: bool
+
+    @property
+    def t0(self) -> float:
+        return self.a
+
+    @property
+    def t1(self) -> float:
+        return self.land
+
+    @property
+    def target(self) -> Vec:
+        delta = self.spin.delta if self.spin else 0.0
+        return add(self.center, rotate(delta, self.p2))
+
+    @property
+    def yaw_end(self) -> float:
+        return self.yaw0 + self.dyaw + (self.spin.delta if self.spin else 0.0)
+
+    def at(self, u: float) -> FootPose:
+        if u >= self.land:
+            x, y = self.target
+            pitch = self.end_pitch * (1.0 - smoothstep(self.land, self.settle, u))
+            return FootPose(x, y, 0.0, self.yaw_end, pitch, True)
+        phi = self.spin.angle(u) if self.spin else 0.0
+        if u < self.t_r:
+            local = self.p0
+            z = 0.0
+            yaw = self.yaw0
+            pitch = self.pitch0 * (1.0 - smoothstep(self.a, self.t_r, u))
+            contact = self.contact0 and (self.spin is None or u <= self.spin.t0)
+        else:
+            contact = False
+            q = progress(self.t_r, self.land, u)
+            g = minjerk(q)
+            yaw = self.yaw0 + self.dyaw * g
+            if self.mode == "path":
+                if g < self.split:
+                    tau = g / self.split
+                    local = hermite(self.p0, self.p1, self.m0, self.m1a, tau)
+                    z = self.lift1 * math.sin(math.pi * tau)
+                else:
+                    tau = (g - self.split) / (1.0 - self.split)
+                    local = hermite(self.p1, self.p2, self.m1b, self.m2, tau)
+                    z = self.lift2 * math.sin(math.pi * tau)
+            elif self.mode == "cross":
+                local = bezier2(self.p0, self.control, self.p2, g)
+                z = self.lift2 * math.sin(math.pi * g)
+            else:
+                local = lerp(self.p0, self.p2, g)
+                z = self.lift2 * math.sin(math.pi * g)
+            arrive = smoothstep(1.0 - self.flat, 1.0, q)
+            rise = smoothstep(0.0, self.rise_by, q)
+            pitch = -self.peel * rise * (1.0 - arrive) + self.end_pitch * arrive
+        x, y = add(self.center, rotate(phi, local))
+        return FootPose(x, y, z, yaw + phi, pitch, contact)
+
+
+FootMotion = Still | Pivoting | Carried | Moving
+
+
+@dataclass(frozen=True)
+class Shift:
+    """Weight moving from one support point to another (SOLVER 4.4)."""
+
+    t0: float
+    t1: float
+    land: float
+    start: Vec
+    end: Vec  # the new foot's support point at its landing
+    to_foot: Foot
+
+
+@dataclass(frozen=True)
+class Turn:
+    t0: float
+    t1: float
+    delta: float
+
+
+@dataclass
+class Landing:
+    """What one role did on one step, for steps.json and the checks."""
+
+    index: int
+    role: Role
+    land: float
+    foot: Foot | None
+    action: str
+    target: Vec | None = None
+    nominal: Vec | None = None
+    correction: float | None = None
+    replace: bool = False
+    transfers: bool = False
+    support: Vec | None = None
+    arrive: float | None = None  # when the body is over the new support point
+    tight: bool = False
+    pivot: tuple[float, float] | None = None  # interval of a pivot on the standing foot
+
+
+# (index, landing time, step duration, nominal ball, foot yaw, transfers, tight cross) ->
+# (ball, correction). ``tight`` is (standing support point, hips heading) for a tight cross.
+Adjust = Callable[
+    [int, float, float, Vec, float, bool, tuple[Vec, float] | None], tuple[Vec, float | None]
+]
+
+
+def level_with(point: Vec, reference: Vec, heading: float) -> Vec:
+    """Move ``point`` along ``heading`` until it is level with ``reference`` (tight cross)."""
+    h = (math.cos(heading), math.sin(heading))
+    k = (reference[0] - point[0]) * h[0] + (reference[1] - point[1]) * h[1]
+    return add(point, scale(h, k))
+
+
+# ---------------------------------------------------------------------------------------------
+# One dancer
+
+
+class Dancer:
+    def __init__(
+        self,
+        role: Role,
+        motion: Motion,
+        body: Body,
+        pelvis: Vec,
+        heading: float,
+        weighted: Foot,
+        step_scale: float,
+    ) -> None:
+        self.role = role
+        self.motion = motion
+        self.body = body
+        self.step_scale = step_scale
+        self.heading0 = heading
+        self.heading = heading
+        self.start_weighted = weighted
+        self.weighted = weighted
+        self.lane = "inside"
+        self.lanes: dict[int, str] = {}
+        self.lower = 0.0
+        self.tracks: dict[Foot, list[FootMotion]] = {}
+        self.starts: dict[Foot, list[float]] = {}
+        self.fixed: dict[Foot, list[tuple[float, float, Vec]]] = {"LF": [], "RF": []}
+        self.shifts: list[Shift] = []
+        self.turns: list[Turn] = []
+        self.lowers: list[tuple[float, float, float, float]] = []
+        self.landings: list[Landing] = []
+        self.problems: list[Problem] = []
+        turnout = math.radians(motion.steps.turnout)
+        back = motion.weight.support_back
+        free = other(weighted)
+        w_yaw = heading + sigma(weighted) * turnout
+        ball = add(pelvis, (back * math.cos(w_yaw), back * math.sin(w_yaw)))
+        f_ball = add(ball, rotate(heading, (0.0, sigma(free) * motion.steps.collected)))
+        f_yaw = heading + sigma(free) * turnout
+        for foot, xy, yaw in ((weighted, ball, w_yaw), (free, f_ball, f_yaw)):
+            self.tracks[foot] = [Still(FootPose(xy[0], xy[1], 0.0, yaw, 0.0, True))]
+            self.starts[foot] = [-math.inf]
+
+    # -- evaluation ---------------------------------------------------------------------------
+
+    def foot(self, foot: Foot, u: float) -> FootPose:
+        k = bisect.bisect_right(self.starts[foot], u) - 1
+        return self.tracks[foot][max(k, 0)].at(u)
+
+    def support_of(self, pose: FootPose) -> Vec:
+        back = self.motion.weight.support_back
+        return (pose.x - back * math.cos(pose.yaw), pose.y - back * math.sin(pose.yaw))
+
+    def support(self, foot: Foot, u: float) -> Vec:
+        """Support point of a foot at ``u``; a tight cross keeps its own (SOLVER 5)."""
+        for t0, t1, point in self.fixed[foot]:
+            if t0 <= u < t1:
+                return point
+        return self.support_of(self.foot(foot, u))
+
+    def pelvis(self, u: float) -> Vec:
+        k = bisect.bisect_right([s.t0 for s in self.shifts], u) - 1
+        if k < 0:
+            return self.support(self.start_weighted, u)
+        shift = self.shifts[k]
+        if u < shift.t1:
+            end = shift.end if u < shift.land else self.support(shift.to_foot, u)
+            return lerp(shift.start, end, smoothstep(shift.t0, shift.t1, u))
+        return self.support(shift.to_foot, u)
+
+    def yaw(self, u: float) -> float:
+        return self.heading0 + sum(t.delta * smoothstep(t.t0, t.t1, u) for t in self.turns)
+
+    def lower_at(self, u: float) -> float:
+        value = 0.0
+        for t0, t1, before, after in self.lowers:
+            if u < t0:
+                break
+            value = before + (after - before) * smoothstep(t0, t1, u)
+        return value
+
+    # -- building -----------------------------------------------------------------------------
+
+    def _push(self, foot: Foot, motion: FootMotion, where: str) -> None:
+        track = self.tracks[foot]
+        if motion.t0 < track[-1].t1 - EPS:
+            self.problems.append(
+                Problem("error", where, f"{self.role} {foot} starts moving before it has landed")
+            )
+        track.append(motion)
+        self.starts[foot].append(motion.t0)
+        fixed = self.fixed[foot]
+        if fixed and fixed[-1][1] == math.inf:  # a tight cross ends when the foot moves
+            fixed[-1] = (fixed[-1][0], motion.t0, fixed[-1][2])
+
+    def reference(self, foot: Foot, u: float, pose: FootPose) -> Vec:
+        """Where steps are measured from (SOLVER 4.1): the ball, or for a foot standing in a
+        tight cross, the point level with the foot it crossed."""
+        shift = sub(self.support(foot, u), self.support_of(pose))
+        return add(pose.xy, shift)
+
+    def collected_xy(self, foot: Foot, u: float, moving: Foot, heading: float) -> Vec:
+        offset = (0.0, sigma(moving) * self.motion.steps.collected)
+        return add(self.reference(foot, u, self.foot(foot, u)), rotate(heading, offset))
+
+    def default_place(self, rs: RoleStep, count: str) -> Vec:
+        st = self.motion.steps
+        k = self.step_scale
+        s = sigma(rs.foot)  # type: ignore[arg-type]
+        if rs.action == "fwd":
+            return (st.stride[count] * k, 0.0)
+        if rs.action == "back":
+            return (-st.stride[count] * k, 0.0)
+        if rs.action == "side":
+            return (0.0, s * st.side * k)
+        if rs.action == "cross":
+            x = st.cross["x"] if rs.cross != "behind" else -st.cross["x"]
+            return (x, -s * st.cross["y"])
+        return (0.0, 0.0)  # close, change, brush
+
+    def apply(
+        self,
+        index: int,
+        land: float,
+        window: float,
+        count: str,
+        rs: RoleStep | None,
+        where: str,
+        adjust: Adjust | None = None,
+        lane_shift: dict[str, float] | None = None,
+    ) -> Landing:
+        record = Landing(index, self.role, land, None, "hold")
+        if rs is None or rs.action == "hold":
+            self.lanes[index] = self.lane
+            self.landings.append(record)
+            return record
+        m = self.motion
+        a = land - window
+        duration = float(COUNTS[count])
+        split = m.timing.slow if window >= 2 else m.timing.quick
+        t_pivot = (a + m.pivot.start, a + m.pivot.end * window)
+        heel_pitch = -math.asin(min(1.0, m.pivot.heel_raise / self.body.ball_to_heel))
+        turn = math.radians(rs.turn)
+        record.foot, record.action = rs.foot, rs.action
+
+        if rs.action == "pivot":
+            foot = rs.foot
+            assert foot is not None
+            if foot != self.weighted:
+                self.problems.append(
+                    Problem("error", where, f"{self.role} pivots on {foot}, weight is on the other")
+                )
+                self.landings.append(record)
+                return record
+            delta = math.radians(rs.pivot.degrees)  # type: ignore[union-attr]
+            stand = self.foot(foot, t_pivot[0])
+            spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta)
+            self._push(foot, Pivoting(spin, stand, heel_pitch), where)
+            free = other(foot)
+            self._push(free, Carried(spin, self.foot(free, t_pivot[0])), where)
+            self.turns.append(Turn(t_pivot[0], t_pivot[1], delta))
+            if turn:
+                self.turns.append(Turn(a, land, turn))
+            self.heading += delta + turn
+            self._lower(a, land, rs.lower)
+            record.pivot = t_pivot
+            self.lanes[index] = self.lane
+            self.landings.append(record)
+            return record
+
+        moving = rs.foot
+        assert moving is not None
+        standing = other(moving)
+        if moving == self.weighted:
+            self.problems.append(
+                Problem(
+                    "error", where, f"{self.role} moves {moving} ({rs.action}) while standing on it"
+                )
+            )
+            self.landings.append(record)
+            return record
+        stand_time = a
+        stand = self.foot(standing, a)
+        delta = math.radians(rs.pivot.degrees) if rs.pivot else 0.0
+        spin = None
+        if rs.pivot:
+            stand_time = t_pivot[0]
+            stand = self.foot(standing, t_pivot[0])
+            spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta)
+            self._push(standing, Pivoting(spin, stand, heel_pitch), where)
+            self.turns.append(Turn(t_pivot[0], t_pivot[1], delta))
+            record.pivot = t_pivot
+        if turn:
+            self.turns.append(Turn(a, land, turn))
+        heading = self.heading + delta + turn
+
+        # Lane changes belong to the leader, on travelling steps (SOLVER section 5).
+        extra = 0.0
+        new_lane = rs.partner_side
+        if (
+            lane_shift is not None
+            and new_lane != self.lane
+            and rs.place is None
+            and rs.action in LANE_ACTIONS
+        ):
+            extra = -(lane_shift[new_lane] - lane_shift[self.lane])
+        self.lane = new_lane
+        self.lanes[index] = new_lane
+
+        place = (rs.place.x, rs.place.y) if rs.place else self.default_place(rs, count)
+        s = sigma(moving)
+        offset = (place[0], place[1] + s * m.steps.collected + extra)
+        ref = self.reference(standing, stand_time, stand)
+        nominal = add(ref, rotate(heading, offset))
+        yaw_target = heading + s * math.radians(m.steps.turnout)
+        transfers = rs.transfers
+        stand_landed = FootPose(stand.x, stand.y, 0.0, stand.yaw + delta, 0.0, True)
+        tight = None
+        if rs.action == "cross" and dist(nominal, stand.xy) < m.steps.tight_cross:
+            tight = (self.support_of(stand_landed), heading)
+            record.tight = True
+        target, correction = nominal, None
+        if adjust is not None:
+            target, correction = adjust(
+                index, land, duration, nominal, yaw_target, transfers, tight
+            )
+        record.nominal, record.correction, record.transfers = nominal, correction, transfers
+
+        current = self.foot(moving, a)
+        if spin is None and dist(target, current.xy) < m.steps.replace_within:
+            record.replace = True
+            landed = current
+        else:
+            motion = self._moving(
+                rs,
+                a,
+                land,
+                window,
+                split.release,
+                stand,
+                ref,
+                spin,
+                delta,
+                heading,
+                current,
+                target,
+                yaw_target,
+            )
+            self._push(moving, motion, where)
+            landed = motion.at(land)
+        record.target = landed.xy if record.replace else target
+        if tight is not None:
+            point = level_with(self.support_of(landed), tight[0], heading)
+            self.fixed[moving].append((land, math.inf, point))
+        if transfers:
+            t0 = land - m.weight.before * window
+            t1 = land + m.weight.after * duration
+            start = self.support(standing, t0)
+            end = self.support(moving, land)
+            self.shifts.append(Shift(t0, t1, land, start, end, moving))
+            self.weighted = moving
+            record.support, record.arrive = end, t1
+        self.heading = heading
+        self._lower(a, land, rs.lower)
+        self.landings.append(record)
+        return record
+
+    def _moving(
+        self,
+        rs: RoleStep,
+        a: float,
+        land: float,
+        window: float,
+        release: float,
+        stand: FootPose,
+        ref: Vec,
+        spin: Spin | None,
+        delta: float,
+        heading: float,
+        current: FootPose,
+        target: Vec,
+        yaw_target: float,
+    ) -> Moving:
+        m = self.motion
+        s = sigma(rs.foot)  # type: ignore[arg-type]
+        center = stand.xy
+        p0 = sub(current.xy, center)
+        collected = add(ref, rotate(heading, (0.0, s * m.steps.collected)))
+        p1 = rotate(-delta, sub(collected, center))
+        p2 = rotate(-delta, sub(target, center))
+        l1, l2 = dist(p0, p1), dist(p1, p2)
+        if rs.action == "cross":
+            mode = "cross"
+        elif l1 < 0.01 or l2 < 0.01:
+            mode = "line"  # starts collected, or ends collected (close, change)
+        else:
+            mode = "path"
+        split = l1 / (l1 + l2) if mode == "path" else 0.0
+        chord = sub(p2, p0)
+        m0 = sub(p1, p0)
+        m1a = scale(chord, split)  # equal velocity on both sides of p1 (chord-length speed)
+        m1b = scale(chord, 1.0 - split)
+        m2 = sub(p2, p1)
+        ahead = m.steps.cross_clearance * (-1.0 if rs.cross == "behind" else 1.0)
+        control = rotate(-delta, rotate(heading, (ahead, 0.0)))
+        lift = 0.0 if rs.action == "brush" else m.steps.lift
+        if mode == "path":
+            lift1 = lift
+            lift2 = lift
+            rise_by = max(minjerk_inverse(split), m.pitch.carry_from_collected)
+        else:
+            lift1 = 0.0
+            lift2 = lift if dist(p0, p2) > 0.01 else 0.0
+            rise_by = m.pitch.carry_from_collected
+        return Moving(
+            a=a,
+            t_r=a + release * window,
+            land=land,
+            settle=land + m.pitch.heel_lower,
+            center=center,
+            spin=spin,
+            mode=mode,
+            p0=p0,
+            p1=p1,
+            p2=p2,
+            split=split,
+            m0=m0,
+            m1a=m1a,
+            m1b=m1b,
+            m2=m2,
+            control=control,
+            lift1=lift1,
+            lift2=lift2,
+            yaw0=current.yaw,
+            dyaw=wrap(yaw_target - delta - current.yaw),
+            pitch0=current.pitch,
+            peel=math.radians(m.pitch.peel),
+            rise_by=min(rise_by, 1.0 - m.pitch.flat_fraction),
+            end_pitch=-math.radians(m.pitch.back_reach) if rs.action == "back" else 0.0,
+            flat=m.pitch.flat_fraction,
+            contact0=current.contact,
+        )
+
+    def _lower(self, t0: float, t1: float, value: float) -> None:
+        if value != self.lower:
+            self.lowers.append((t0, t1, self.lower, value))
+            self.lower = value
+
+    def free_collected(self, u: float) -> bool:
+        free = other(self.weighted)
+        want = self.collected_xy(self.weighted, u, free, self.heading)
+        return dist(self.foot(free, u).xy, want) < self.motion.steps.replace_within
+
+
+# ---------------------------------------------------------------------------------------------
+# The couple
+
+
+@dataclass(frozen=True)
+class SolveStep:
+    """One counted step as the solver sees it."""
+
+    land: float
+    step: Step
+    figure: str | None = None
+    rep: int = 0
+    step_in_figure: int = 0
+    verified: bool = False
+    kind: str = "content"  # content | padding | exit | rest
+
+    @property
+    def counts(self) -> int:
+        return self.step.counts
+
+    def where(self, name: str) -> str:
+        if self.figure:
+            rep = f" rep {self.rep + 1}" if self.rep else ""
+            return (
+                f"{name}: {self.figure}{rep} step {self.step_in_figure + 1} (count {self.land:g})"
+            )
+        return f"{name}: {self.kind} step (count {self.land:g})"
+
+
+@dataclass
+class Couple:
+    name: str
+    steps: list[SolveStep]
+    leader: Dancer
+    follower: Dancer
+    content_counts: int
+    total_counts: int
+    first_window: int
+    problems: list[Problem] = field(default_factory=list)
+
+    def dancer(self, role: Role) -> Dancer:
+        return self.leader if role == "leader" else self.follower
+
+
+def _from_expanded(steps: list[ExpandedStep]) -> list[SolveStep]:
+    return [
+        SolveStep(
+            land=float(s.start),
+            step=s.step,
+            figure=s.figure,
+            rep=s.rep,
+            step_in_figure=s.step_in_figure,
+            verified=s.verified,
+            kind="padding" if s.padding else "content",
+        )
+        for s in steps
+    ]
+
+
+def drill_steps(sequence: Sequence, lib: Library) -> list[SolveStep]:
+    """The sequence as the app plays it: expanded and padded to a phrase."""
+    return _from_expanded(pad_to_phrase(expand_sequence(sequence, lib.figures)))
+
+
+def figure_steps(figure: Figure, start: float = 0.0, kind: str = "content") -> list[SolveStep]:
+    out, at = [], start
+    for i, step in enumerate(figure.steps):
+        out.append(
+            SolveStep(
+                land=float(at),
+                step=step,
+                figure=figure.id,
+                step_in_figure=i,
+                verified=figure.verified or step.verified,
+                kind=kind,
+            )
+        )
+        at += step.counts
+    return out
+
+
+REST_CUE = Cue(short="REST", long="Back to neutral before the repeat")
+WAIT_CUE = Cue(short="WAIT", long="Rest")
+
+
+def _windows(steps: list[SolveStep], first: float) -> list[float]:
+    return [first if i == 0 else float(steps[i - 1].counts) for i in range(len(steps))]
+
+
+def solve(
+    name: str,
+    steps: list[SolveStep],
+    start: Weights,
+    motion: Motion,
+    rest_counts: int,
+    strict: bool = True,
+) -> Couple:
+    """Solve the couple through ``steps`` plus a rest that returns both dancers to neutral.
+
+    ``steps`` may end with padding (kind "padding"). Raises ``SolveError`` on error-level
+    problems when ``strict``.
+    """
+    if not steps:
+        raise SolveError(f"{name}: no steps")
+    first = float(motion.first_window)
+    if rest_counts < motion.first_window + 2:
+        raise SolveError(f"{name}: the rest must be at least {motion.first_window + 2} counts")
+    content = int(steps[-1].land + steps[-1].counts)
+    real = [i for i, s in enumerate(steps) if s.kind != "padding"]
+    if not real or real[-1] != len(real) - 1:
+        raise SolveError(f"{name}: padding must come after the steps")
+    real_end = steps[real[-1]].land + steps[real[-1]].counts
+
+    # The tail: padding, then one slow of rest and waiting. Steps the solver adds to bring a
+    # dancer back to neutral go into it (SOLVER section 6).
+    tail = list(steps[len(real) :])
+    rest_index = len(steps)
+    tail.append(
+        SolveStep(
+            land=float(content),
+            step=Step(count="S", cue=REST_CUE, verified=True),
+            verified=True,
+            kind="rest",
+        )
+    )
+    at = content + 2
+    while at < content + rest_counts:
+        tail.append(
+            SolveStep(
+                land=float(at),
+                step=Step(count="Q", cue=WAIT_CUE, verified=True),
+                verified=True,
+                kind="rest",
+            )
+        )
+        at += 1
+    total = content + rest_counts
+    all_steps = list(steps[: len(real)]) + tail
+    wins = _windows(all_steps, first)
+    cfg = motion.couple
+    k = couple_scale(motion)
+    leader = Dancer("leader", motion, motion.rig.leader, (0.0, 0.0), math.pi / 2, start.leader, k)
+    follower = Dancer(
+        "follower",
+        motion,
+        motion.rig.follower,
+        (0.0, cfg.distance),
+        -math.pi / 2,
+        start.follower,
+        k,
+    )
+
+    def follower_adjust(
+        index: int,
+        land: float,
+        duration: float,
+        nominal: Vec,
+        foot_yaw: float,
+        transfers: bool,
+        tight: tuple[Vec, float] | None,
+    ) -> tuple[Vec, float | None]:
+        if not transfers:
+            return nominal, None
+        t = land + motion.weight.after * duration
+        lane = leader.lanes.get(index, "inside")
+        offset = (cfg.distance, cfg.side[lane])
+        required = add(leader.pelvis(t), rotate(leader.yaw(t), offset))
+        back = motion.weight.support_back
+        if tight is not None:
+            # A tight cross: the crossed foot moves sideways only, keeping its forward offset.
+            stand_support, heading = tight
+            usual = (nominal[0] - back * math.cos(foot_yaw), nominal[1] - back * math.sin(foot_yaw))
+            support = level_with(usual, stand_support, heading)
+            miss = sub(required, support)
+            left = (-math.sin(heading), math.cos(heading))
+            sideways = miss[0] * left[0] + miss[1] * left[1]
+            return add(nominal, scale(left, sideways)), math.hypot(*miss)
+        ball = (required[0] + back * math.cos(foot_yaw), required[1] + back * math.sin(foot_yaw))
+        return ball, dist(ball, nominal)
+
+    def run(dancer: Dancer, adjust: Adjust | None, lanes: dict[str, float] | None) -> dict:
+        for i in real:
+            s = all_steps[i]
+            role = s.step.leader if dancer.role == "leader" else s.step.follower
+            dancer.apply(i, s.land, wins[i], s.step.count, role, s.where(name), adjust, lanes)
+        extra: dict[int, RoleStep] = {}
+        start_foot = dancer.start_weighted
+        lane = dancer.lane  # the solver's own steps never change lanes
+        if dancer.weighted != start_foot:
+            extra[rest_index] = RoleStep(foot=start_foot, action="change", partner_side=lane)
+        elif not dancer.free_collected(real_end):
+            at_end = next(
+                i for i in range(len(real), len(all_steps)) if all_steps[i].land >= real_end
+            )
+            extra[at_end] = RoleStep(
+                foot=other(start_foot), action="close", weight="none", partner_side=lane
+            )
+        for i in range(len(real), len(all_steps)):
+            s = all_steps[i]
+            role = s.step.leader if dancer.role == "leader" else s.step.follower
+            role = extra.get(i, role)
+            dancer.apply(i, s.land, wins[i], s.step.count, role, s.where(name), adjust, lanes)
+        return extra
+
+    lead_extra = run(leader, None, cfg.side)
+    foll_extra = run(follower, follower_adjust, None)
+    for i in sorted(set(lead_extra) | set(foll_extra)):
+        s = all_steps[i]
+        step = s.step.model_copy(
+            update={
+                "leader": lead_extra.get(i, s.step.leader),
+                "follower": foll_extra.get(i, s.step.follower),
+            }
+        )
+        all_steps[i] = SolveStep(
+            land=s.land, step=step, figure=s.figure, rep=s.rep, verified=True, kind=s.kind
+        )
+
+    couple = Couple(name, all_steps, leader, follower, content, total, motion.first_window)
+    problems = leader.problems + follower.problems
+    for s in all_steps:
+        lead, foll = s.step.leader, s.step.follower
+        if lead and foll and lead.partner_side != foll.partner_side:
+            problems.append(
+                Problem(
+                    "warning",
+                    s.where(name),
+                    f"partner_side differs: leader {lead.partner_side}, "
+                    f"follower {foll.partner_side}",
+                )
+            )
+    for rec in follower.landings:
+        if rec.correction is not None and rec.correction > cfg.max_correction:
+            problems.append(
+                Problem(
+                    "error",
+                    all_steps[rec.index].where(name),
+                    f"follower lands {rec.correction:.2f} m from where her own footwork puts her "
+                    f"(limit {cfg.max_correction:.2f}): the two roles' footwork does not "
+                    "describe the same movement",
+                )
+            )
+    couple.problems = problems
+    errors = [p for p in problems if p.level == "error"]
+    if strict and errors:
+        raise SolveError("\n".join(str(p) for p in errors))
+    return couple
+
+
+def solve_drill(sequence: Sequence, lib: Library, motion: Motion, strict: bool = True) -> Couple:
+    return solve(
+        sequence.id,
+        drill_steps(sequence, lib),
+        sequence.start,
+        motion,
+        motion.rest_counts.drill,
+        strict,
+    )
+
+
+def end_lane(figure: Figure) -> str:
+    lane = "inside"
+    for step in figure.steps:
+        if step.leader is not None and step.leader.action not in ("hold", "pivot"):
+            lane = step.leader.partner_side
+    return lane
+
+
+def solve_figure(
+    figure: Figure, motion: Motion, strict: bool = True, lib: Library | None = None
+) -> Couple:
+    """Solve one figure from neutral, as a loop (SOLVER section 6).
+
+    A figure that ends outside partner, or with a dancer standing in a tight cross, is followed
+    by an exit figure so that the clip can repeat.
+    """
+    steps = figure_steps(figure)
+    first = solve(figure.id, steps, figure.start, motion, motion.rest_counts.figure, False)
+    content_end = float(figure.counts)
+    crossed = any(
+        entry[0] <= content_end < entry[1]
+        for d in (first.leader, first.follower)
+        for entry in d.fixed["LF"] + d.fixed["RF"]
+    )
+    if end_lane(figure) != "inside" or crossed:
+        free = other(end_weights(figure)["leader"])
+        # A tight cross is undone by the content's own continuation, not a walk; no fallback.
+        exit_id = (motion.loop_exit_cross if crossed else motion.loop_exit).get(free)
+        exit_fig = lib.figures.get(exit_id) if (lib and exit_id) else None
+        if exit_fig is None or exit_fig.start.leader != end_weights(figure)["leader"]:
+            raise SolveError(
+                f"{figure.id}: ends outside partner or crossed and has no exit for the "
+                f"leader's free {free} (motion.yaml loop_exit)"
+            )
+        steps += figure_steps(exit_fig, float(figure.counts), kind="exit")
+    return solve(figure.id, steps, figure.start, motion, motion.rest_counts.figure, strict)

@@ -719,5 +719,116 @@ def serve(
         server.server_close()
 
 
+anim_app = typer.Typer(
+    no_args_is_help=True,
+    help="Motion solver (docs/SOLVER.md): footwork to poses for the couple, choreo/motion.yaml.",
+)
+app.add_typer(anim_app, name="anim")
+
+
+def _solve_one(lib: choreo.Library, name: str, motion):
+    """Solve a sequence or a figure by id, without stopping on errors (they are reported)."""
+    from .anim.pose import sample
+    from .anim.solve import SolveError, solve_drill, solve_figure
+
+    try:
+        if name in lib.sequences:
+            couple = solve_drill(lib.sequences[name], lib, motion, strict=False)
+        elif name in lib.figures:
+            couple = solve_figure(lib.figures[name], motion, strict=False, lib=lib)
+        else:
+            known = ", ".join([*lib.sequences, *lib.figures])
+            raise _fail(f"unknown sequence or figure {name!r}; known: {known}")
+    except SolveError as exc:
+        raise _fail(str(exc)) from exc
+    return couple, sample(couple, motion)
+
+
+def _motion(rig_metrics: Path | None):
+    from .anim.params import load_motion
+
+    try:
+        return load_motion(rig_metrics=rig_metrics)
+    except Exception as exc:  # pydantic or YAML error: say which file
+        raise _fail(f"choreo/motion.yaml: {exc}") from exc
+
+
+RigOption = Annotated[
+    Path | None, typer.Option(help="rig_metrics.json measured from the rig (P7).")
+]
+
+
+@anim_app.command("solve")
+def anim_solve(
+    name: str,
+    out: Annotated[Path, typer.Option(help="Output directory.")] = Path("out/anim"),
+    rig: RigOption = None,
+) -> None:
+    """Write <name>.poses.json, <name>.steps.json and <name>.plan.svg for a sequence or figure."""
+    from .anim.checks import check
+    from .anim.output import plan_svg, poses_json, steps_json
+
+    lib = _library()
+    motion = _motion(rig)
+    couple, poses = _solve_one(lib, name, motion)
+    report = check(couple, poses, motion)
+    out.mkdir(parents=True, exist_ok=True)
+    files = {
+        f"{name}.poses.json": poses_json(poses),
+        f"{name}.steps.json": steps_json(couple),
+        f"{name}.plan.svg": plan_svg(couple, poses),
+    }
+    for filename, text in files.items():
+        (out / filename).write_text(text, encoding="utf-8")
+    _print_report(report)
+    typer.echo(f"wrote {', '.join((out / f).as_posix() for f in files)}")
+    if not report.ok:
+        raise typer.Exit(1)
+
+
+def _print_report(report) -> None:
+    m = report.metrics
+    typer.echo(
+        f"{report.name}: correction {m['correction_max']:.3f} m, hip drop "
+        f"{m['leader.hip_drop']:.3f}/{m['follower.hip_drop']:.3f} m, pelvis "
+        f"{m['leader.pelvis_speed']:.1f}/{m['follower.pelvis_speed']:.1f} m/s, feet "
+        f"{m['leader.foot_speed']:.1f}/{m['follower.foot_speed']:.1f} m/s, chests "
+        f"{m['chest_distance_min']:.2f}-{m['chest_distance_max']:.2f} m, clearance "
+        f"{m['clearance_min']:.2f} m, loop {m['loop_error']:.3f} m"
+    )
+    for line in report.failures:
+        typer.secho(f"  FAIL {line}", fg=typer.colors.RED)
+    for line in report.warnings:
+        typer.secho(f"  warn {line}", fg=typer.colors.YELLOW)
+
+
+@anim_app.command("check")
+def anim_check(
+    names: Annotated[
+        list[str] | None, typer.Argument(help="Sequences or figures; default: all of them.")
+    ] = None,
+    rig: RigOption = None,
+) -> None:
+    """Solve and run the section 8 checks; print the tuning metrics. Exits 1 on any failure.
+
+    Per line: largest follower correction, hip drop (leader/follower), peak pelvis and ball
+    speeds at the fastest track tempo, chest distance range, closest ball to a planted partner
+    foot, and how far the clip is from repeating seamlessly.
+    """
+    from .anim.checks import check
+
+    lib = _library()
+    motion = _motion(rig)
+    failed = 0
+    for name in names or [*lib.sequences, *lib.figures]:
+        couple, poses = _solve_one(lib, name, motion)
+        report = check(couple, poses, motion)
+        _print_report(report)
+        failed += not report.ok
+    if failed:
+        typer.secho(f"{failed} failed", fg=typer.colors.RED)
+        raise typer.Exit(1)
+
+
 if __name__ == "__main__":
     app()

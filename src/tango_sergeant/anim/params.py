@@ -1,0 +1,203 @@
+"""Motion parameters (``choreo/motion.yaml``) and body measurements.
+
+Every field has a default here, so the YAML file only needs the values being tuned. Body
+measurements come from ``rig_metrics.json`` once P7 measures the rig; until then from ``rig``.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+from ..paths import choreo_dir
+
+MOTION = "motion.yaml"
+
+
+class _M(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+
+
+class Steps(_M):
+    stride: dict[str, float] = Field(default_factory=lambda: {"S": 0.55, "Q": 0.40})
+    reference_leg: float = 0.90
+    side: float = 0.45
+    cross: dict[str, float] = Field(default_factory=lambda: {"x": 0.10, "y": 0.20})
+    collected: float = 0.10
+    turnout: float = 8.0
+    replace_within: float = 0.03
+    lift: float = 0.02
+    cross_clearance: float = 0.14
+    tight_cross: float = 0.20
+
+
+class Split(_M):
+    release: float  # fraction of the preparation window
+
+
+class Timing(_M):
+    slow: Split = Split(release=0.10)
+    quick: Split = Split(release=0.10)
+
+
+class Pitch(_M):
+    peel: float = 20.0
+    back_reach: float = 10.0
+    flat_fraction: float = 0.20
+    heel_lower: float = 0.20
+    max_sole: float = 75.0
+    rise_fade: float = 0.10
+    carry_from_collected: float = 0.30
+
+
+class PivotTiming(_M):
+    start: float = 0.20
+    end: float = 0.60
+    heel_raise: float = 0.01
+
+
+class Weight(_M):
+    before: float = 0.40  # fraction of the preparation window before the landing
+    after: float = 0.40  # fraction of the step's own duration after it
+    support_back: float = 0.04
+
+
+class Hips(_M):
+    stand: float = 0.96
+    reach: float = 0.995
+    smooth: float = 0.15
+
+
+class Chest(_M):
+    limit: float = 45.0
+
+
+class Couple(_M):
+    distance: float = 0.35
+    side: dict[str, float] = Field(
+        default_factory=lambda: {"inside": 0.0, "outside-right": -0.20, "outside-left": 0.20}
+    )
+    max_correction: float = 0.15
+
+
+class Embrace(_M):
+    leader_right: tuple[float, float, float] = (-0.08, -0.06, -0.12)
+    follower_left: tuple[float, float, float] = (-0.04, -0.22, -0.10)
+    joined: tuple[float, float, float] = (0.25, 0.45, -0.10)
+    elbow_pole: tuple[float, float, float] = (-0.10, 0.35, -0.25)
+    max_frame_error: float = 0.05
+    frame_error_counts: float = 0.25
+
+
+class RestCounts(_M):
+    drill: int = 8
+    figure: int = 4
+
+
+class Body(_M):
+    leg: float
+    hip_width: float
+    ball_to_heel: float
+    ball_to_ankle: float
+    ankle_height: float
+    heel_height: float
+    shoulder_height: float
+    shoulder_width: float
+    arm_length: float
+    eye_height: float
+
+
+LEADER_BODY = Body(
+    leg=0.90,
+    hip_width=0.18,
+    ball_to_heel=0.19,
+    ball_to_ankle=0.15,
+    ankle_height=0.08,
+    heel_height=0.025,
+    shoulder_height=1.45,
+    shoulder_width=0.40,
+    arm_length=0.62,
+    eye_height=1.68,
+)
+FOLLOWER_BODY = Body(
+    leg=0.84,
+    hip_width=0.17,
+    ball_to_heel=0.17,
+    ball_to_ankle=0.13,
+    ankle_height=0.07,
+    heel_height=0.07,
+    shoulder_height=1.33,
+    shoulder_width=0.36,
+    arm_length=0.56,
+    eye_height=1.55,
+)
+
+
+class Rig(_M):
+    leader: Body = LEADER_BODY
+    follower: Body = FOLLOWER_BODY
+
+    def body(self, role: str) -> Body:
+        return self.leader if role == "leader" else self.follower
+
+
+class EmbraceCheck(_M):
+    min: float = 0.25
+    max: float = 0.50
+    facing: float = 45.0
+
+
+class Checks(_M):
+    count_seconds: float = 0.5
+    max_body_speed: float = 2.5
+    max_foot_speed: float = 4.0
+    max_hip_drop: float = 0.09
+    max_hip_drop_walk: float = 0.02
+    max_c1_correction: float = 0.02
+    clearance: float = 0.06
+    landing: float = 0.001
+    sliding: float = 0.001
+    weight: float = 0.03
+    embrace: EmbraceCheck = EmbraceCheck()
+    loop: float = 0.01
+
+
+class Motion(_M):
+    samples_per_count: int = 30
+    first_window: int = 2
+    loop_exit: dict[str, str] = Field(
+        default_factory=lambda: {"LF": "walk_in", "RF": "walk_in_right"}
+    )
+    loop_exit_cross: dict[str, str] = Field(default_factory=lambda: {"LF": "resolution"})
+    steps: Steps = Steps()
+    timing: Timing = Timing()
+    pitch: Pitch = Pitch()
+    pivot: PivotTiming = PivotTiming()
+    weight: Weight = Weight()
+    hips: Hips = Hips()
+    chest: Chest = Chest()
+    head: dict[str, float] = Field(default_factory=lambda: {"leader": 20.0, "follower": -25.0})
+    couple: Couple = Couple()
+    embrace: Embrace = Embrace()
+    rest_counts: RestCounts = RestCounts()
+    rig: Rig = Rig()
+    checks: Checks = Checks()
+
+
+def load_motion(directory: Path | None = None, rig_metrics: Path | None = None) -> Motion:
+    """Read ``motion.yaml`` (defaults for anything missing) and, if given, ``rig_metrics.json``."""
+    path = (directory or choreo_dir()) / MOTION
+    data = {}
+    if path.exists():
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    motion = Motion.model_validate(data)
+    if rig_metrics is not None and rig_metrics.exists():
+        measured = json.loads(rig_metrics.read_text(encoding="utf-8"))
+        rig = motion.rig.model_dump()
+        for role in ("leader", "follower"):
+            rig[role].update(measured.get(role, {}))
+        motion = motion.model_copy(update={"rig": Rig.model_validate(rig)})
+    return motion
