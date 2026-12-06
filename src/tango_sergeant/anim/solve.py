@@ -185,6 +185,10 @@ class Carried:
         return FootPose(x, y, 0.0, yaw, self.start.pitch * (1.0 - g), contact)
 
 
+# Steps that keep their own path when they start from a tight cross (SOLVER 4.3).
+OUT_OF_CROSS_EXCEPT = ("cross", "close", "change")
+
+
 @dataclass(frozen=True)
 class Moving:
     """Release, then one motion through the collected position to the landing (SOLVER 4.3).
@@ -611,6 +615,11 @@ class Dancer:
         record.nominal, record.correction, record.transfers = nominal, correction, transfers
 
         current = self.foot(moving, a)
+        # Out of a tight cross the free foot does not collect (SOLVER 4.3, R1).
+        out_of_cross = (
+            rs.action not in OUT_OF_CROSS_EXCEPT
+            and self._tight(standing, stand_time, stand) is not None
+        )
         if spin is None and dist(target, current.xy) < m.steps.replace_within:
             record.replace = True
             landed = current
@@ -629,6 +638,7 @@ class Dancer:
                 current,
                 target,
                 yaw_target,
+                out_of_cross,
             )
             self._push(moving, motion, where)
             landed = motion.at(land)
@@ -665,6 +675,7 @@ class Dancer:
         current: FootPose,
         target: Vec,
         yaw_target: float,
+        out_of_cross: bool = False,
     ) -> Moving:
         m = self.motion
         s = sigma(rs.foot)  # type: ignore[arg-type]
@@ -674,8 +685,8 @@ class Dancer:
         p1 = rotate(-delta, sub(collected, center))
         p2 = rotate(-delta, sub(target, center))
         l1, l2 = dist(p0, p1), dist(p1, p2)
-        if rs.action == "cross":
-            mode = "cross"
+        if rs.action == "cross" or out_of_cross:
+            mode = "cross"  # a quadratic curve, no collect waypoint
         elif l1 < 0.01 or l2 < 0.01:
             mode = "line"  # starts collected, or ends collected (close, change)
         else:
@@ -688,6 +699,12 @@ class Dancer:
         m2 = sub(p2, p1)
         ahead = m.steps.cross_clearance * (-1.0 if rs.cross == "behind" else 1.0)
         control = rotate(-delta, rotate(heading, (ahead, 0.0)))
+        if out_of_cross:
+            # Along the hips heading first, sideways last: the control point is the start moved
+            # by the forward (or backward) part of the whole displacement.
+            along = rotate(-delta, rotate(heading, (1.0, 0.0)))
+            forward = chord[0] * along[0] + chord[1] * along[1]
+            control = add(p0, scale(along, forward))
         lift = 0.0 if rs.action == "brush" else m.steps.lift
         if mode == "path":
             lift1 = lift

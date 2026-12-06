@@ -25,12 +25,12 @@ class Steps(_M):
     stride: dict[str, float] = Field(default_factory=lambda: {"S": 0.55, "Q": 0.40})
     reference_leg: float = 0.90
     side: float = 0.45
-    cross: dict[str, float] = Field(default_factory=lambda: {"x": 0.10, "y": 0.20})
-    collected: float = 0.10
-    turnout: float = 8.0
+    cross: dict[str, float] = Field(default_factory=lambda: {"x": 0.07, "y": 0.25})
+    collected: float = 0.125
+    turnout: float = 5.0
     replace_within: float = 0.03
     lift: float = 0.02
-    cross_clearance: float = 0.14
+    cross_clearance: float = 0.25
     tight_cross: float = 0.20
 
 
@@ -78,7 +78,7 @@ class Chest(_M):
 class Couple(_M):
     distance: float = 0.35
     side: dict[str, float] = Field(
-        default_factory=lambda: {"inside": 0.0, "outside-right": -0.20, "outside-left": 0.20}
+        default_factory=lambda: {"inside": 0.0, "outside-right": -0.25, "outside-left": 0.25}
     )
     max_correction: float = 0.15
 
@@ -86,7 +86,7 @@ class Couple(_M):
 class Embrace(_M):
     leader_right: tuple[float, float, float] = (-0.08, -0.06, -0.12)
     follower_left: tuple[float, float, float] = (-0.04, -0.22, -0.10)
-    joined: tuple[float, float, float] = (0.25, 0.45, -0.10)
+    joined: tuple[float, float, float] = (0.25, 0.45, -0.17)
     elbow_pole: tuple[float, float, float] = (-0.10, 0.35, -0.25)
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25
@@ -161,10 +161,10 @@ class Checks(_M):
     # 7b. Shoes: each shoe is a capsule in plan from heel to toe; partners' shoes that are
     # both near the floor must not overlap. Geometry, not a limit: toe ahead of the
     # ball, half the shoe's width, and the height under which a shoe counts as low.
-    shoe_toe: float = 0.06
+    shoe_toe: float = 0.05
     shoe_half_width: float = 0.045
     shoe_low: float = 0.08
-    shoe_gap: float = 0.0  # the least gap allowed between partners' shoes, m
+    shoe_gap: float = 0.005  # the least gap allowed between partners' shoes, m
     landing: float = 0.001
     sliding: float = 0.001
     weight: float = 0.03

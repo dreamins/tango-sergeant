@@ -392,3 +392,12 @@ def test_shoe_segments_measure_their_gap():
     gap = segment_distance(a, b, c, d)
     assert abs(gap[0] - 0.1) < 1e-12
     assert gap[1] == 0.0
+
+
+def test_the_step_out_of_the_cruzada_does_not_collect_into_his_foot():
+    # SOLVER 4.3 (R1): out of a tight cross the free foot goes along the hips first; through the
+    # collected position her right foot met his left foot coming forward.
+    couple, poses = solved(LIB.figures["cruzada"])
+    report = check(couple, poses, MOTION)
+    assert report.metrics["shoe_gap_min"] >= MOTION.checks.shoe_gap
+    assert "own_shoe_gap_min_follower" in report.metrics

@@ -96,6 +96,18 @@ def _shoe_gap(lead: DancerPoses, foll: DancerPoses, motion: Motion) -> tuple[flo
     return best, where
 
 
+def _own_shoe_gap(d: DancerPoses, role: str, motion: Motion) -> float:
+    """The least gap between a dancer's two shoes while both are low."""
+    c = motion.checks
+    body = motion.rig.body(role)
+    a1, b1 = _shoe(d, "LF", body, c)
+    a2, b2 = _shoe(d, "RF", body, c)
+    gap = segment_distance(a1, b1, a2, b2) - 2 * c.shoe_half_width
+    low = (d.ball["LF"][:, 2] < c.shoe_low) & (d.ball["RF"][:, 2] < c.shoe_low)
+    gap = np.where(low, gap, np.inf)
+    return float(gap.min()) if gap.size else math.inf
+
+
 def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     c = motion.checks
     report = Report(couple.name)
@@ -246,6 +258,9 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     # the design decides). Test 7 looks at the balls only; a shoe reaches 20 cm behind its ball.
     gap, where = _shoe_gap(lead, foll, motion)
     metrics["shoe_gap_min"] = gap
+    # A dancer's own shoes: a metric, not a test (crossed feet nearly touch by design).
+    for d, role in ((lead, "leader"), (foll, "follower")):
+        metrics[f"own_shoe_gap_min_{role}"] = _own_shoe_gap(d, role, motion)
     if gap < c.shoe_gap:
         k, text = where
         warn.append(f"7b shoes: {-gap * 100:.1f} cm overlap, {text} at {at(poses.u[k])}")
