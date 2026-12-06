@@ -42,8 +42,11 @@ def _pivot_samples(couple: Couple, poses: Poses, role: str) -> dict[Foot, np.nda
         if rec.pivot is None or rec.foot is None:
             continue
         foot = rec.foot if rec.action == "pivot" else other(rec.foot)
+        rs = getattr(couple.steps[rec.index].step, role)
+        both = rs is not None and rs.pivot is not None and rs.pivot.feet == "both"
         a, b = poses.index(rec.pivot[0]), poses.index(rec.pivot[1])
-        flags[foot][max(a - 1, 0) : b + 1] = True
+        for f in FEET if both else (foot,):  # a pivot on both feet turns both (SOLVER 5)
+            flags[f][max(a - 1, 0) : b + 1] = True
     return flags  # type: ignore[return-value]
 
 

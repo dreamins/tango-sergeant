@@ -41,6 +41,8 @@ class Place(Strict):
 
 class Pivot(Strict):
     degrees: float  # positive = counter-clockwise (to the left), seen from above
+    # both: neither foot travels, each turns on its own ball (SOLVER 5, "The pivot on two feet")
+    feet: Literal["both"] | None = None
 
 
 class RoleStep(Strict):
@@ -68,6 +70,8 @@ class RoleStep(Strict):
             raise ValueError(f"action {self.action!r} cannot transfer weight")
         if self.action == "pivot" and self.pivot is None:
             raise ValueError("action 'pivot' needs pivot: {degrees: ...}")
+        if self.pivot is not None and self.pivot.feet == "both" and self.action != "pivot":
+            raise ValueError("pivot on both feet only applies to action 'pivot'")
         if self.action == "hold" and (self.turn or self.pivot is not None):
             raise ValueError("a hold cannot turn or pivot")
         if self.action == "brush" and self.place is not None:

@@ -58,7 +58,7 @@ Per-role step fields:
 | `weight` | `transfer`, `none` | default: `transfer`, except `hold`, `pivot`, `brush` |
 | `dir` | `L R fwd back diag-L diag-R` | optional |
 | `cross` | `front`, `behind` | only with `action: cross` |
-| `pivot` | `{degrees: 180}` | positive = counter-clockwise; required with `action: pivot` |
+| `pivot` | `{degrees: 180}`, `{degrees: -45, feet: both}` | positive = counter-clockwise; required with `action: pivot`; `feet: both` (with `action: pivot` only): neither foot travels, each turns on its own ball, the body stays put (SOLVER 5) |
 | `turn` | degrees | hip rotation during the step, positive = left |
 | `partner_side` | `inside outside-right outside-left` | default `inside` |
 | `place` | `{x: , y: }` | landing point in metres, mover's frame; omit for the default |

@@ -6,9 +6,10 @@ import math
 
 import numpy as np
 import pytest
+from pydantic import ValidationError
 
 from tango_sergeant.anim.checks import check
-from tango_sergeant.anim.curves import erode_smooth
+from tango_sergeant.anim.curves import erode_smooth, rotate, sub
 from tango_sergeant.anim.output import plan_svg, poses_json, steps_json
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
@@ -496,6 +497,103 @@ def test_in_a_couple_turn_she_goes_round_him():
     report = check(couple, sample(couple, MOTION), MOTION)
     assert not [f for f in report.failures if f.startswith(("5 ", "5b", "7b", "13"))]
     assert report.metrics["correction_max"] < 0.02
+
+
+def right_turn() -> Figure:
+    """The draft cadencia turn to the right of SOLVER 5, "The pivot on two feet": he rocks,
+    hooks his right foot behind and turns half round on both feet while she goes round him."""
+    both = {"degrees": -45, "feet": "both"}
+    pivot = {"foot": "RF", "action": "pivot", "pivot": both}
+    return figure(
+        [
+            (
+                "Q",
+                {"foot": "LF", "action": "fwd", "place": {"x": 0.18, "y": 0.0}},
+                {"foot": "RF", "action": "back", "place": {"x": -0.18, "y": 0.0}},
+            ),
+            (
+                "Q",
+                {"foot": "RF", "action": "cross", "cross": "behind"},
+                {"foot": "LF", "action": "change", "place": {"x": 0.003, "y": -0.207}},
+            ),
+            (
+                "Q",
+                pivot,
+                {
+                    "foot": "RF",
+                    "action": "cross",
+                    "cross": "front",
+                    "turn": -45,
+                    "place": {"x": -0.069, "y": 0.373},
+                },
+            ),
+            (
+                "Q",
+                pivot,
+                {
+                    "foot": "LF",
+                    "action": "side",
+                    "dir": "L",
+                    "turn": -45,
+                    "place": {"x": -0.071, "y": 0.132},
+                },
+            ),
+            (
+                "Q",
+                pivot,
+                {
+                    "foot": "RF",
+                    "action": "cross",
+                    "cross": "behind",
+                    "turn": -45,
+                    "place": {"x": -0.066, "y": 0.371},
+                },
+            ),
+            (
+                "Q",
+                pivot,
+                {
+                    "foot": "LF",
+                    "action": "side",
+                    "dir": "L",
+                    "turn": -45,
+                    "place": {"x": -0.073, "y": 0.086},
+                },
+            ),
+        ]
+    )
+
+
+def test_a_pivot_on_both_feet_needs_action_pivot():
+    with pytest.raises(ValidationError):
+        figure(
+            [("Q", {"foot": "LF", "action": "fwd", "pivot": {"degrees": 45, "feet": "both"}}, None)]
+        )
+
+
+def test_on_a_pivot_on_both_feet_neither_foot_travels_and_the_body_stays():
+    # SOLVER 5, "The pivot on two feet": both feet turn on their own balls, in contact; the
+    # pelvis stays where it is; after half a turn the hook is undone.
+    couple = solve_figure(right_turn(), MOTION, lib=LIB)
+    lead = couple.leader
+    pivots = [r.pivot for r in lead.landings if r.pivot is not None]
+    assert len(pivots) == 4
+    t0, t1 = pivots[0][0], pivots[-1][1]
+    us = np.linspace(t0, t1, 60)
+    for foot in ("LF", "RF"):
+        poses = [lead.foot(foot, u) for u in us]
+        assert all(p.contact for p in poses)
+        assert max(math.dist(p.xy, poses[0].xy) for p in poses) < 1e-9
+        turned = poses[-1].yaw - poses[0].yaw
+        assert math.isclose(turned, math.radians(-180), abs_tol=1e-6)
+    assert max(math.dist(lead.pelvis(u), lead.pelvis(t0)) for u in us) < 1e-9
+    after = t1 + 0.01
+    right = rotate(-lead.yaw(after), sub(lead.foot("RF", after).xy, lead.foot("LF", after).xy))
+    assert right[1] < 0  # the right foot is on his right again: uncrossed
+    # Test 2 knows both feet turn. Her places in the draft were measured against the one-foot
+    # pivot and are Fable's to redo, so the other checks are not asked of it here.
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert not [f for f in report.failures if f.startswith("2 ")]
 
 
 def test_in_the_zigzag_he_waits_for_her_pivot():

@@ -449,6 +449,9 @@ class Dancer:
         self.fixed: dict[Foot, list[tuple[float, float, Vec]]] = {"LF": [], "RF": []}
         # (from, fully on the ball, until): a pivoting foot's support point (SOLVER 4.2)
         self.onball: dict[Foot, list[tuple[float, float, float]]] = {"LF": [], "RF": []}
+        # (from, until, point): the support held still in the room through a pivot on both
+        # feet, until the foot travels (SOLVER 5, "The pivot on two feet")
+        self.planted: dict[Foot, list[tuple[float, float, Vec]]] = {"LF": [], "RF": []}
         self.shifts: list[Shift] = []
         self.turns: list[Turn] = []
         self.lowers: list[tuple[float, float, float, float]] = []
@@ -499,7 +502,11 @@ class Dancer:
 
     def support(self, foot: Foot, u: float) -> Vec:
         """Support point of a foot at ``u``: a tight cross keeps its own (SOLVER 5); a foot
-        about to pivot has it move onto the ball (SOLVER 4.2)."""
+        about to pivot has it move onto the ball (SOLVER 4.2); a pivot on both feet holds it
+        where it was (SOLVER 5)."""
+        for t0, t1, point in self.planted[foot]:
+            if t0 <= u < t1:
+                return point
         pose = self.foot(foot, u)
         tight = self._tight(foot, u, pose)
         if tight is not None:
@@ -549,7 +556,9 @@ class Dancer:
         self.starts[foot].append(motion.t0)
         travels = not isinstance(motion, (Pivoting, Resting))
         # A tight cross, and the support on the ball of a pivot, end when the foot travels.
-        fixed, onball = self.fixed[foot], self.onball[foot]
+        fixed, onball, planted = self.fixed[foot], self.onball[foot], self.planted[foot]
+        if travels and planted and planted[-1][1] == math.inf:
+            planted[-1] = (planted[-1][0], motion.t0, planted[-1][2])
         if travels and fixed and fixed[-1][1] == math.inf:
             fixed[-1] = (fixed[-1][0], motion.t0, fixed[-1][2])
         if travels and onball and onball[-1][2] == math.inf:
@@ -658,14 +667,28 @@ class Dancer:
             delta = math.radians(rs.pivot.degrees)  # type: ignore[union-attr]
             stand = self.foot(foot, t_pivot[0])
             spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta)
-            self._pivot_support(foot, a, t_pivot[0], delta)
-            self._push(foot, Pivoting(spin, stand, heel_pitch, self.tracks[foot][-1]), where)
             free = other(foot)
-            begin = a + split.release * window
-            collected = self.collected_xy(foot, begin, free, self.heading)
-            yaw_end = self.heading + sigma(free) * math.radians(m.steps.turnout)
-            carry = Carried(spin, begin, self.foot(free, begin), collected, yaw_end)
-            self._push(free, carry, where)
+            if rs.pivot.feet == "both":  # type: ignore[union-attr]
+                # Neither foot travels: each turns on its own ball, and the body stays where
+                # it is in the room (SOLVER 5, "The pivot on two feet").
+                planted = self.planted[foot]
+                if not (planted and planted[-1][1] == math.inf):
+                    here = self.pelvis(t_pivot[0])
+                    self._pivot_support(foot, a, t_pivot[0], 0.0)
+                    planted.append((t_pivot[0], math.inf, here))
+                self._push(foot, Pivoting(spin, stand, heel_pitch, self.tracks[foot][-1]), where)
+                other_stand = self.foot(free, t_pivot[0])
+                other_spin = Spin(t_pivot[0], t_pivot[1], other_stand.xy, delta)
+                prior = self.tracks[free][-1]
+                self._push(free, Pivoting(other_spin, other_stand, heel_pitch, prior), where)
+            else:
+                self._pivot_support(foot, a, t_pivot[0], delta)
+                self._push(foot, Pivoting(spin, stand, heel_pitch, self.tracks[foot][-1]), where)
+                begin = a + split.release * window
+                collected = self.collected_xy(foot, begin, free, self.heading)
+                yaw_end = self.heading + sigma(free) * math.radians(m.steps.turnout)
+                carry = Carried(spin, begin, self.foot(free, begin), collected, yaw_end)
+                self._push(free, carry, where)
             self.turns.append(Turn(t_pivot[0], t_pivot[1], delta))
             if turn:
                 self.turns.append(Turn(a, land, turn))
