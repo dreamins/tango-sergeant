@@ -497,8 +497,8 @@ figures:
         note: "Bk. TEACHER: right foot? slow?"
         verified: false
       - count: S
-        leader: {foot: LF, action: side, dir: L}
-        follower: {foot: RF, action: side, dir: R}
+        leader: {foot: LF, action: side, dir: L, partner_side: outside-right, place: {x: 0.0, y: 0.47}}
+        follower: {foot: RF, action: side, dir: R, partner_side: outside-right, place: {x: 0.0, y: -0.22}}
         cue: {short: "SIDE", long: "Left foot to the side"}
         note: "side"
         verified: false

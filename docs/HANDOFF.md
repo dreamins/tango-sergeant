@@ -1200,3 +1200,24 @@ confirmed none of it.
   you want a minimum lean for the look.
 - **Test 5b** fails outside [-2, +1] cm chest-front gap while in line and facing
   (`checks.chest_gap`); the check line prints the lean and the chest-front range.
+
+## From Fable: salida step 2 applied
+
+The owner approved R1 item 2, and it is in `choreo/figures.yaml` as proposed: on the salida's
+side step (step 2) both roles have `partner_side: outside-right`, the leader `place: {x: 0.0,
+y: 0.47}`, the follower `place: {x: 0.0, y: -0.22}`. Feet, actions and counts are unchanged and
+the figure stays `verified: false`.
+
+`shoe_gap_min` (default bodies; negative is an overlap, the limit is 0.5 cm):
+
+| | before | after |
+|---|---|---|
+| salida | -8.4 cm | 0.8 cm |
+| seq1 | -8.4 cm | 0.8 cm |
+
+Test 7b no longer warns anywhere, and warning 7 (ball clearance, 3.2 cm) went with it: clearance
+is now 0.10 m in both. Nothing else moved: leader hip drop 0.021, corrections 0.000, cruzada
+1.1 cm. The leader's own shoes in the salida: -9.0 cm before, -7.3 cm after (a metric, not a test).
+
+For Opus: R1 item 3 is unblocked (7b can become a failure). Re-bake `salida` and `seq1` so the
+owner sees it in the app. Not verified: any render of the new side step.
