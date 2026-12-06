@@ -1755,3 +1755,138 @@ drill: slide 0.000 m, off her back 0.000 m. The bake's arm (reach 0.485 m plus 0
 shoulder) already reaches her back, which needs up to 0.509 m. The 0.10 to 0.12 m warnings came
 from the solver's simpler arm model, which now warns only beyond the slide. Everything re-baked
 and exported.
+
+## From Fable: C2 starts, forward ochos first (2026-12-06)
+
+The owner: "the drill had rotations and molinete? where are my ochos and molinetes?" and "I
+want molinettes cadenzia left turns and proper right turns when you put your left foot
+forward, then hook your right and rotate in place". Order: forward ochos (seq1 needs them),
+back and travelling ochos, molinete R/L, cadencia left turn, the right turn with the hook,
+rotate frame, side brush; then seq3 to seq5.
+
+### Handed over now
+
+- `choreo/figures.yaml`: **`forward_ochos`**, `verified: false`. Four forward steps for her
+  from the cross (right, left, right, left), each after a pivot on her standing foot, then a
+  last turn to face him; one slow each, 10 counts. He stands on his right foot and leads with
+  his chest. Calls: leader "ocho" four times and "face"; she hears her own "Right, forward",
+  "Left, forward" and "Pivot". New torso words: lead "Chest turns right" / "Chest turns left"
+  (announced in SPEC for C2), feel "He turns, pivot" and "He stops, face".
+- `choreo/drills.yaml`: **seq1 is expanded in full**: after the third line's resolution, two
+  counts of stillness, then salida, cruzada, forward_ochos, resolution_touch (6 + 4 + 10 + 4 =
+  24 counts). 56 counts in all. The filler change of weight is gone. Two rules are now live:
+  forward ochos are preceded by the cruzada and followed by resolution_touch.
+- `docs/SOLVER.md`, new section **"Forward ochos"** after "Embrace and dissociation": the
+  `chest` values for the five leader steps (-25, 25, -25, 0, none), where she lands, why her
+  hips turn 60 and not 90 degrees, the new rule that a pivot of 90 degrees or less keeps the
+  pelvis still, the order chest, pivot, step, and the checks.
+
+**Red until the solver has `chest`:** `tango choreo check` 0 errors (15 warnings: the 15th is
+the new figure's missing clip); `tango anim check` fails for `forward_ochos` and `seq1` only:
+the follower is moved 0.298 m on ocho steps 2 and 3 (limit 0.15, test 13 limit 0.02) and the
+figure alone ends 4.0 cm from its start (the pivot foot's support point; the small-pivot rule
+is meant to close it). `pytest`: 276 passed, 11 failed, all in `tests/test_anim.py` and all
+because those two names do not solve: the parametrised section 8, hips, loop, correction and
+repeat tests for `seq1` and `forward_ochos`, and `test_rest_returns_to_neutral` and
+`test_output_is_deterministic`, which solve seq1. Nothing else moved. (`ruff` reports only an
+uncommitted `bake.py` in the tree, not these files.) I did not shape the footwork to get past this: with
+his chest still, her ochos have nowhere to go.
+
+### What the solver needs
+
+For the forward ochos, now:
+1. `chest` in the schema (leader only, allowed on `hold`), the lead interval of section 5
+   item 4, the couple frame of item 5, her pelvis still over her foot during a pivot (item 6).
+2. Small pivots keep the pelvis still (new, SOLVER "Forward ochos").
+3. Then put the five leader steps into the YAML (or tell me and I will), measure her four
+   corrections and the facing error, and report them. The validator's call grammar wants a
+   word alone in lower case ("ocho"), which is how SPEC writes it; the planner should still
+   speak it as "Ocho".
+
+For the figures that follow (not specified yet; this is the list you asked for, so you can
+see what is coming before I write the sections):
+4. **The leader pivoting on one foot over several of her steps** (molinete, the right turn):
+   one `pivot` step per step of hers, his free foot carried collected, his hips yaw driving
+   the couple frame, so she is carried round at 0.35 m.
+5. **Her travelling round a still leader:** forward, side, back, side on an arc, pivoting
+   between; her heading follows the tangent, her chest is at its limit on the forward and back
+   steps and the embrace opens (item 3 of the dissociation list); the loop transform carries
+   the turn (`dyaw`).
+6. **Crossed feet for the leader** (the hook): a `cross behind` without weight, then a pivot
+   with the free foot held crossed and unwinding, not collected. If the owner says the weight
+   goes onto both feet, a turn over two planted feet has to be defined: today it is an error.
+7. **A rock that turns** (cadencia turn): a `turn` on a replace step. Both feet stay on the
+   floor while the hips turn, so each planted foot has to swivel on its ball; today a planted
+   foot's yaw is fixed outside a pivot.
+8. Back ochos: `chest` again, her back steps after a pivot; travelling ochos add his side or
+   forward steps under the same rule.
+
+### Questions for the owner (feet only, as a leader unless it says "her")
+
+Forward ochos:
+1. In "Bk, side, side, fwd ochos", before her ochos: (a) right back, left side, right forward
+   outside, left forward, right closes while she crosses, and the ochos start from her cross
+   (written now, because the rule says "start going to the cross"); or (b) right back, left
+   side, and her ochos start straight from that side step, with no cross. If (b): what is the
+   second "side"?
+2. Your feet while she does her ochos: (a) you stand on one foot and only your chest turns
+   (written now); (b) you change weight in place with each of her steps; (c) you take small
+   side steps with her.
+3. "x4 (4.5)": four forward steps for her and then a turn to face you (written now)? If not,
+   what is the half? And is each of her steps one slow?
+
+Molinete (seq5: "Fwd ochos, molinete (R), fwd ochos, TA close" and "molinete (L), TA close"):
+4. Her steps round you: forward, side, back, side? Which comes first after a forward ocho, and
+   how many steps make your molinete?
+5. Your feet during it: (a) you turn on the spot on one foot; (b) you step round in place,
+   changing feet.
+6. The count: all slows, or slow slow quick quick?
+
+Cadencia left turn:
+7. Is it the cadencia as now (left forward once, then only the weight goes back and forward)
+   with the couple turning to the left as it rocks? About how far per cadencia: an eighth of
+   a turn, a quarter? Still quick quick slow slow?
+
+The right turn with the hook ("left foot forward, then hook your right and rotate in place"):
+8. Left foot forward: does it take your weight? Then the right foot hooks (a) behind the left
+   or (b) in front of it? Does the right foot take weight, or does it only touch while you
+   turn on the left?
+9. How far do you turn: half round, all the way?
+10. Her feet while you turn: (a) she walks round you, forward, side, back, side; (b) she
+    pivots on the spot with you; (c) something else.
+11. Is this turn the "molinete (R)" or the "Cadencia R turn" of your notes, or a third figure?
+    And its count.
+
+### Web check for these figures
+
+Not a teacher's check; same limits as the first research note (extracts through a fetch
+tool; re-read the page before relying on a word). Sources: [S4] Wikipedia, Figures of
+Argentine tango; [S3] rounddancing.net tangoArg; [S10] fredosaurus.com/tango/front-ocho/;
+[S11] sites.google.com/a/malevos-tango.com/home/tangobasics/lesson-3-pivot-ocho.
+
+- **Forward ochos, agrees with what is written:** S4 "Feet tracing a figure 'eight' on the
+  floor by the follower's feet when she walks forward", "Two forward cross steps". S11 "Step
+  Forward with the first foot", "Pivot Forward on the first foot", "Step Forward with the 2nd
+  foot". S10 (extract, not a quote): a front cross step across the line between the partners,
+  then a half-turn pivot; entries from the open side step or from the cross; a last pivot of a
+  quarter instead of a half leaves her facing him; on his open (left) side her right foot is
+  then free and he steps forward on his left into the resolution. That last point fits the
+  rule's "LF free, left side". S3 has her first step "forward R", then "forward L".
+- **Forward ochos, differs:** S10 says the leader usually does side-to-side touches; ours
+  stands still (question 2). S11: "we should pivot more than 180 degrees so 2 steps paths
+  becomes a X"; ours turns her hips 120 degrees between steps (a solver limit on her twist,
+  SOLVER "Forward ochos"). S3 times its ocho ss; qqqq and has the man swivel an eighth each
+  way; ours is all slows. S10 says more than three in a row would be unusual; the notes
+  say x4.
+- **Not found:** the count for a social forward ocho; "Bk, side, side"; "4.5".
+- **Molinete:** S4 "Giro is a turning step of the follower around the leader's axis", "One of
+  the most common variants is composed of 4 steps (forward step, open step, back step, open
+  step)", "In the molinete, the leader pivots on ball of their foot". S3 times it qqqq.
+- **A right turn with a crossed foot:** S3 "Giro", right turn (extract): the man crosses his
+  right in front of his left without weight, then takes weight on it, while the woman goes
+  forward right turning, side left, back right, side left, and her walk unwinds his cross.
+  That is close to the owner's words except that he says "hook" after "left foot forward";
+  whether behind or in front is question 8.
+- **A rock that turns left:** S3 "Gaucho Turn", also called Rock Turn, qqqq: "rock fwd L
+  turning 1/8 LF (woman bk R), recover R turning, fwd L turning, back R turning". An eighth
+  of a turn to the left per rock is the candidate for the cadencia left turn (question 7).

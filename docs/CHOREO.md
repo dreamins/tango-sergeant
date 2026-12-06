@@ -63,6 +63,7 @@ Per-role step fields:
 | `partner_side` | `inside outside-right outside-left` | default `inside` |
 | `place` | `{x: , y: }` | landing point in metres, mover's frame; omit for the default |
 | `lower` | metres | extra knee bend, held until changed |
+| `chest` | degrees | leader only, to come with C2: his chest turned from his hips, positive = left, held until changed |
 
 A role set to null (or omitted) stays still for that step.
 

@@ -954,3 +954,106 @@ figures:
       l2: "HESITATION"
       tip: {leader: "Come back and be still.", follower: "He is still. Wait with him."}
     clips: []
+
+  forward_ochos:
+    name: Forward ochos (four, from the cross)
+    verified: false
+    aliases: [fwd ochos, ochos adelante, front ochos]
+    note: >-
+      The notes: "Bk, side, side, fwd ochos x4 (4.5) -> resolution (QQS)" (seq1), "fwd ochos ->
+      resolution" (seq3), "Fwd ochos -> molinete (R) -> fwd ochos -> TA close" (seq5), and the
+      starred rule "start going to the cross; end with TA close (LF free, left side)".
+      Written here as the standard forward ocho led from the cross: she stands on her crossed
+      left foot; four forward steps across in front of him, right, left, right, left, each
+      after a pivot on the foot she stands on (her hips turn 60 degrees to either side of
+      facing him, so 120 between steps); then a last turn to face him again, which is how
+      "4.5" is read. The places are worked out for his chest turning 25 degrees to each side
+      (the `chest` values are in HANDOFF until the schema has the field). He stands on his
+      right foot and leads every pivot by turning his chest; his feet do not move. She ends
+      on her left with the right free, he on his right with the left free, ready for the
+      resolution. Everything here is a guess from the notes and from web pages (HANDOFF, C2
+      web research): the leader's feet, the count (one slow per ocho step and a slow for the
+      last turn), the size of the steps and which side she starts toward.
+      OWNER / TEACHER: (1) "Bk, side, side": is the third step a second side step, and does she
+      go to the cross before the ochos or start them from the side step? (2) what do the
+      leader's feet do during her ochos: stand, change weight, or step side to side?
+      (3) "x4 (4.5)": four steps of hers, and what is the half? (4) the count.
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: S
+        follower: {foot: RF, action: fwd, pivot: {degrees: 60}, place: {x: 0.12, y: 0.20}}
+        cue: {short: "OCHO", long: "Turn your chest to the right: she pivots and steps across you to your right. Your feet stay"}
+        lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
+        feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
+        note: "fwd ochos x4: first. TEACHER: toward his right first? leader's feet?"
+        verified: false
+      - count: S
+        follower: {foot: LF, action: fwd, pivot: {degrees: -120}, place: {x: 0.26, y: -0.27}}
+        cue: {short: "OCHO", long: "Turn your chest to the left: she pivots and steps across you to your left"}
+        lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
+        feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
+        note: "fwd ochos x4: second"
+        verified: false
+      - count: S
+        follower: {foot: RF, action: fwd, pivot: {degrees: 120}, place: {x: 0.26, y: 0.27}}
+        cue: {short: "OCHO", long: "Chest to the right again: she pivots and steps across to your right"}
+        lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
+        feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
+        note: "fwd ochos x4: third"
+        verified: false
+      - count: S
+        follower: {foot: LF, action: fwd, pivot: {degrees: -120}, place: {x: 0.13, y: -0.19}}
+        cue: {short: "OCHO", long: "Chest back to the front: she pivots and steps in front of you"}
+        lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
+        feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
+        note: "fwd ochos x4: fourth. Ends in front of him"
+        verified: false
+      - count: S
+        follower: {foot: LF, action: pivot, pivot: {degrees: 60}}
+        cue: {short: "FACE", long: "Chest square to her and still: she turns to face you. Your left foot is free"}
+        lead: {short: "Upright, stop", long: "Come upright over the closing foot and stop"}
+        feel: {short: "He stops, face", long: "His chest is square and still: turn to face him, feet together, and wait"}
+        note: "(4.5): read as the last quarter turn to face him. TEACHER: what is the half?"
+        verified: false
+    explain:
+      meaning: >-
+        Spanish for eight. Her feet draw a figure eight on the floor: a step across, a turn, a
+        step back across, a turn. Forward, adelante, because she steps forward into each one.
+      what: >-
+        The follower walks a figure eight in front of the leader. She steps forward across
+        him, turns on the foot she stands on, and steps forward across him the other way. Here
+        there are four steps, started from the cross. The leader stays where he is.
+      leader_does: >-
+        His feet do not move: he stands on his right foot with the left free. His chest turns
+        to the right, to the left, to the right, and back to the front. At the end he is square
+        to her and still.
+      follower_does: >-
+        From her crossed left foot her hips turn to her left and she steps forward on her
+        right, across him. She turns on the right foot and steps forward on her left, across
+        him the other way. The same again, right and then left. Then she turns to face him,
+        with her right foot free beside the left.
+      how_to_lead: >-
+        Turn your chest, not your arms, and only a little. Wait until her weight is on the
+        new foot, turn your chest, and let her finish the pivot before the next step goes
+        anywhere. One thing at a time: turn, then step. Stay over your own foot, or you pull
+        her off hers.
+      how_to_follow: >-
+        She steps, arrives on the foot, and waits. When his chest turns, her hips turn under
+        her to keep her chest facing his, and only then does she step. Her upper body stays
+        with him the whole time. The turning is below the waist.
+      common_mistakes: >-
+        For the leader: turning her with the arms. Leading the next turn before her weight has
+        arrived. Leaning toward her as she passes. For the follower: turning by herself
+        because she knows an ocho is coming. Stepping and turning at once. Swinging the free
+        leg wide instead of bringing the feet together as she turns. Turning the shoulders
+        away from him.
+      how_to_remember_direction: >-
+        From the cross her right foot is free, so the first step is on her right and goes to
+        your right. After that she alternates. Four steps end on her left foot in front of you,
+        which leaves her right foot free for the resolution, and yours is the left.
+    calls:
+      l1: ["ocho", "ocho", "ocho", "ocho", "face"]
+      l2: "FORWARD OCHOS"
+      tip: {leader: "Turn your chest. Then wait.", follower: "Arrive. Then turn. Then step."}
+    clips: []

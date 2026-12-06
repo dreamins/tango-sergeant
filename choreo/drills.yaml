@@ -4,9 +4,7 @@
 # each line was read and what the teacher should confirm. Sequences start from neutral: leader's
 # weight on RF (left foot free), follower's on LF.
 #
-# Not expanded yet (they need figures from package C2):
-# - seq1_basics, last line: "Bk, side, side, fwd ochos ×4 (4.5) → resolution (QQS)"
-# - seq3, seq4, seq5.
+# Not expanded yet (they need figures from package C2): seq3, seq4, seq5.
 
 sequences:
 
@@ -58,7 +56,7 @@ sequences:
       - "walks: [in, in, out, out, in, in]   # 6 × S"
       - "resolution   # QQS (TA basic)"
       - "Bk, side, fwd cross (salida) → resolution"
-      - "Bk, side, side, fwd ochos ×4 (4.5) → resolution (QQS)"   # not expanded yet: needs forward ochos (C2)
+      - "Bk, side, side, fwd ochos ×4 (4.5) → resolution (QQS)"
     items:
       - figure: walk_in
         note: "walks: in, in"
@@ -78,10 +76,27 @@ sequences:
           crosses). TEACHER: is "fwd cross" one step or two, and are these all slows?
       - figure: resolution
         note: "→ resolution"
-      - figure: weight_change_right
+      - hold: 2
         note: >-
-          Not in the notes. Fills the last two counts of the phrase and returns the weight to the
-          starting foot so the sequence can repeat (SPEC section 5, SOLVER section 6).
+          Not in the notes. Two counts of stillness fill the phrase, so the last line starts on
+          a phrase like the others. (A change of weight stood here before the last line was
+          expanded; it cannot stay, because the salida needs the right foot free.)
+      - figure: salida
+        note: >-
+          "Bk, side, side, fwd ochos": the starred rule says forward ochos "start going to the
+          cross", so the line is read as the walk to the cross again: back, side, forward
+          outside. The notes' second "side" is not explained by this reading. OWNER: what are the
+          three steps before the ochos, and does she go to the cross first?
+      - figure: cruzada
+        note: "going to the cross (the rule; not written in this line)"
+      - figure: forward_ochos
+        note: >-
+          "fwd ochos ×4 (4.5)": four forward steps for her and a last turn to face him, one slow
+          each. 6 + 4 + 10 + 4 = 24 counts, three phrases, with the resolution below.
+      - figure: resolution_touch
+        note: >-
+          "→ resolution (QQS)", with the rule's ending: "end with TA close (LF free, left side)".
+          The left-foot-free close also leaves the weight where the sequence started.
 
   seq1b:
     name: Floorcraft
@@ -148,10 +163,17 @@ rules:
     role: leader
     foot: LF
     text: "end with TA close (LF free, left side)"
+  # Forward ochos. The notes also write "fwd ochos → resolution" (seq1, seq3) and "fwd ochos →
+  # TA close" (seq5): the same ending under both names, taken as the left-foot-free form the
+  # rule gives. seq5 follows forward ochos with a molinete, so `followed_by` gains that figure
+  # when it is written. TEACHER: are all of these the left-foot-free close?
+  - kind: preceded_by
+    figure: forward_ochos
+    allowed: [cruzada]
+    text: "start going to the cross"
+  - kind: followed_by
+    figure: forward_ochos
+    allowed: [resolution_touch]
+    text: "end with TA close (LF free, left side)"
   # To add with the C2 figures:
-  # - fwd ochos: "start going to the cross; end with TA close (LF free, left side)"
-  #   (followed_by forward_ochos -> resolution_touch; preceded_by forward_ochos -> cruzada)
-  #   The notes also write "fwd ochos → resolution" (seq1, seq3) and "fwd ochos → TA close"
-  #   (seq5): the same ending under both names. Whether all of them are the left-foot-free
-  #   form, as the rule says, is a TEACHER question to settle before allowing `resolution` too.
   # - bk ochos: "start QQ on the diagonal (LF); end with check, RF outside partner, to cross"
