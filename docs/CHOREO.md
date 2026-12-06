@@ -73,8 +73,7 @@ ending, so one figure of the teacher's with two endings is two ids (`resolution`
 with a `place`, followed by a `change` onto the other foot whose `place` has the same length and the
 opposite sign, so the foot stays where it stands and only the weight moves. Write `change`, not
 `back`: the footwork sheet, the app's card and the follower's calls are made from the action, and
-a foot that stays must not be shown or called as a step (the hesitation still has `back`, pending
-the owner's answer). Open questions for the teacher go in `note:` (the step's note is what the
+a foot that stays must not be shown or called as a step. Open questions for the teacher go in `note:` (the step's note is what the
 footwork sheet prints).
 
 ## drills.yaml

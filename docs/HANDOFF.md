@@ -1511,3 +1511,131 @@ follower's older silent BACK steps are gone too: they were the cadencia's first 
 the walk's "Back", ranked as a repeat, which rule 6 no longer does outside a self-naming figure.
 Transcripts (sergei, normal speed) match the SPEC 10 rule 3 targets for both roles; every quick
 call ends at least 0.05 s before its landing. seq1 rebuilt at both speeds, no warnings.
+
+## From Fable: hesitation step 2 is a change; what the web says about the 14 figures (2026-12-05)
+
+### Hesitation (owner's answer)
+
+The owner answered the a/b/c question with (a), as a leader: the left foot takes a small step
+forward, the weight goes back onto the right, the left foot is drawn in beside the right with
+no weight, then a wait. That is the footwork already written, so only step 2's form changes,
+as in the cadencia. `verified: false` stays: it is the owner's account, not the teacher's.
+
+| step | count | leader before | leader after | follower before | follower after | cue |
+|---|---|---|---|---|---|---|
+| 1 | Q | LF fwd, place x 0.25 | same | RF back, place x -0.25 | same | ROCK |
+| 2 | Q | RF back, place x -0.25 | RF change, place x -0.25 | LF fwd, place x 0.25 | LF change, place x 0.25 | BACK → CHANGE |
+| 3 | S | LF close, no weight | same | RF close, no weight | same | TOUCH |
+
+- `calls.l1`: "Left, rock", "Right, change", "Left, touch". Follower, generated: "Right, back",
+  "Left, change", "Right, touch".
+- Torso, step 2: lead "Axis back", feel "He goes, shift" (the cadencia's words and `long`s).
+  Steps 1 and 3 unchanged. Tips unchanged.
+- `explain`: `leader_does`, `follower_does`, `how_to_lead`, `how_to_follow`, `common_mistakes`
+  now say the right foot does not move. Notes carry the owner's answer.
+- Docs: the "hesitation still has `back`" remarks are gone from CHOREO.md, SOLVER.md 4.3 and
+  SPEC section 7; SPEC's hesitation script and the seq2 target strings say "change".
+
+**For Opus, in this order:** (1) re-bake `hesitation` and `seq2`, re-export (the feet solve to
+the same place; with "a replace keeps the twist" the pelvis should not differ either: say so
+if it does); (2) `tango voice render` for the five rewritten hesitation paragraphs and any call
+or torso clip that is new for a persona ("Right, change", "Left, change", "Axis back", "He
+goes, shift" exist from the cadencia); (3) `tango build` seq2 at both speeds for every track
+that has it, and report the `warnings`: the hesitation's quick word is now "change" (longer
+than "back" in every voice) followed by "touch"; (4) the footwork sheet and screenshots if they
+are kept current. No solver or planner change is asked for.
+
+### Web research: how teaching pages describe our figures
+
+The owner asked for it. **None of this is a teacher's check and nothing was changed because of
+it; every figure stays `verified: false`.** Limits: pages were read through a fetch tool that
+returns extracts, so the quotes below are as that tool gave them and should be re-read on the
+page before anyone relies on a word; one glossary (tejastango.com) refused the connection and
+is known only from a search summary; no video was watched. Our studio's English names (TA
+basic, TA close, hesitation) are ballroom-flavoured, so American-tango and round-dance pages
+were read as well as Argentine ones.
+
+Sources:
+- [S1] escuelatangoba.com/marcelosolis/how-to-dance-argentine-tango-salida-basica/ (the
+  eight-count basic, both roles)
+- [S2] rounddancing.net/dance/figures/tangoAm.html (round dance, American tango figures)
+- [S3] rounddancing.net/dance/figures/tangoArg.html (round dance, "Argentine" figures)
+- [S4] en.wikipedia.org/wiki/Figures_of_Argentine_tango
+- [S5] ballroomdancers.com/Dances/info.asp?sid=243 (Progressive Rocks) and sid=240 (basic,
+  right side position)
+- [S6] mailman.mit.edu/pipermail/tango-l/2007-July/004480.html (rock step)
+- [S7] mailman.mit.edu/pipermail/tango-l/2011-April/012563.html (cadencia vs rock step)
+- [S8] mailman.mit.edu/pipermail/tango-l/2008-June/008513.html (8-, 6-, 4-step basics)
+- [S9] en.wikipedia.org/wiki/Glossary_of_partner_dance_terms
+
+**1. Matches** (feet, direction and weight; the count only where stated)
+
+- `walk_in`: S2 "Walk Two", timing ss: "step forward L (woman bk R) ... -, fwd R, -". Feet
+  and S S match. `walk_in_right` is its mirror; not described anywhere on its own.
+- `resolution`: S1 counts 6 to 8, leader "forward with your left", "side step with your
+  right", "feet together"; follower "backward with your right", "side step with your left",
+  "feet together"; S1 calls them "tan-go-close", which fits the owner's "tango close is
+  resolution". S2 "Tango Close", timing qqs: "step fwd L (W bk R), sd R ... draw L to R and
+  change weight". Feet, weight and QQS match.
+- `resolution_touch`: S2 "Tango Draw", qqs: "... draw L to R no wt". Matches.
+- `salida`: S1 counts 1 to 3, leader "step backward with your right", "step to the side with
+  your left", "forward with your right, stepping outside your partner"; follower "step
+  forward with your left", "step to the side with your right", "backward with your left".
+  Matches, including outside partner on the leader's right foot. No count given.
+- `cruzada`: S1 counts 4 and 5, leader "left forward", "feet together"; follower "right
+  backward", "cross your left foot in front of your right foot". Matches. No count given.
+- `side_step_left` / `side_step_right`: S1 counts 2 and 7, S4 positions 2 and 7 ("Side
+  step, open step"). Match. No count given.
+- `weight_change_left` / `weight_change_right`: S4, "Weight change in place", position 8 of
+  the basic. Matches. No count given.
+- `walk_out`, the outside step only: S1 "forward with your right, stepping outside your
+  partner"; S5 has the second walk outside partner with the man on the lady's right. Our
+  right foot outside her right side agrees.
+
+**2. Differs** (source, and the part that differs)
+
+- `baldosa`. S4: "the leader starts with their right foot, then steps back, side, forward,
+  forward, side, feet together". Ours is the same six steps started at the fourth: forward
+  left, side right, close left, then back right, side left, forward right. The owner's notes
+  say "LF lead", which is why. Also S8: the baldosa "is made up (in 8CB terms) of steps 2-3
+  and 6-7", four steps, and the six-step figure is called the 6-step basic there, with a
+  version where the leader's right foot goes outside and one where it does not. Ours is in
+  line. Our QQS S S S is in no source.
+- `hesitation`. S2 "Hesitation Step", timing ss; qqs: "step fwd L (W bk R), -, rock back R,
+  -; recover L, fwd & sd R, draw L to R no wt". That is five steps: forward, weight back,
+  weight forward again, then a tango draw. Ours is three: forward, weight back, draw in. The
+  nearest three-step figure is S5 "Progressive Rocks", quick quick slow: "the man stepping
+  forward on the left foot, replacing weight back to the right foot", then a forward walk
+  where ours draws the foot in. No Argentine source uses the word. The owner chose our
+  version himself, so I propose nothing.
+- `cadencia_in_place`, against S3 "Cadencia", timing qqs: "step in place L (W in place R),
+  step R, small side L". Three steps in place and to the side, no rock. See list 3.
+
+**3. Not found, or the sources disagree**
+
+- `cadencia_in_place`: the sources disagree on what the word names. S4: "Weight change in
+  place. Used, for example, in Position 8 of the basic step." S3 as quoted above. S7: "it is
+  misleading to associate the notion of cadencia with the rock step". The tejastango glossary
+  (not read; search summary only) is said to define it as a check and replace led by the man
+  stepping forward on the left, which is ours. Our footwork under the name "rock step" is S6:
+  "Your feet are aligned Lt. front rt. back ... start rocking between the two feet", the
+  lady "rt. back and left front", "normally used to turn left", which also fits the notes'
+  cadencia turns. So: the feet agree with the rock step, the name is contested, and the
+  owner's own correction is the better evidence. QQ S S is in no source.
+- `walk_out`, first step (left foot forward and to the left to change lane): not described
+  anywhere I read.
+- Counts: S S S for the salida, S S for the cruzada, one slow per side step and per weight
+  change, QQS S S S for the baldosa: none stated in an Argentine source. S1 gives numbers 1
+  to 8 without slows and quicks. QQS for the resolution comes from S2, a round-dance page.
+- `walk_in_right`: only as the mirror of the walk.
+
+**Proposals and questions for the owner.** Nothing in the sources clearly contradicts our
+footwork, so I propose no change. Two things only the owner or the teacher can settle, both
+already open in the figure notes: (1) baldosa: does the class start it forward on the left,
+as written, and is the last forward step in line with her or outside? (2) the counts above,
+which the web does not give.
+
+Checked for the hesitation change: `pytest` 282 passed, `ruff` clean, `tango choreo check
+--warnings` 0 errors and the same 14 warnings, `tango anim check` exit 0 with the hesitation
+and seq2 lines as before (correction 0.000, loop 0.000). Not verified: any bake, render or
+audio.

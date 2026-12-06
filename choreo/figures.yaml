@@ -12,9 +12,8 @@
 #   moved to his left, so his right foot passes outside her right foot, right hip to right hip.
 # - Rock steps (cadencia, hesitation): a transfer of weight onto a foot that does not move has a
 #   `place` that puts the foot exactly where it already stands, so only the weight moves
-#   (docs/SOLVER.md section 4.3, "Replace"). The cadencia writes it as `change`, so that no card
-#   or call says "back" for a foot that stays (owner's correction, 2026-12-05); the hesitation
-#   still has the older `back` form until the owner answers the question in its note.
+#   (docs/SOLVER.md section 4.3, "Replace"). It is written as `change`, so that no card or call
+#   says "back" for a foot that stays (owner's correction, 2026-12-05).
 # - L1 calls: one grammar for every step: "Foot, word" ("Left, in", "Right, close"), where the
 #   word is the step's short cue and the foot is the one that moves (for a change of weight, the
 #   one that takes it). The planner falls back to the short cue alone where the line does not
@@ -870,12 +869,14 @@ figures:
     verified: false
     aliases: [QQS]
     note: >-
-      The notes give only "2 hesitations (QQS, QQS)". Written here as a rock forward onto the
-      left, weight back onto the right, then the left foot is drawn in beside the right without
-      weight and held for the slow. That leaves the left foot free, so two hesitations in a row
-      and the resolution after them all start on the left. TEACHER: confirm the three actions,
-      and whether the slow is a hold without weight (as written) or a close with weight (the
-      second hesitation would then start with the right foot).
+      The notes give only "2 hesitations (QQS, QQS)". Owner, 2026-12-05, asked which of three
+      readings is his as a leader, chose this one: the left foot takes a small step forward,
+      the weight goes back onto the right, the left foot is drawn in beside the right with no
+      weight, then a wait. The right foot does not move, so step 2 is a `change` with the
+      `place` where it stands, as in the cadencia. The left foot ends free, so two hesitations
+      in a row and the resolution after them all start on the left. The owner's answer is his
+      own account, not the teacher's. TEACHER: confirm the three actions and that the slow
+      takes no weight.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
@@ -885,15 +886,15 @@ figures:
         cue: {short: "ROCK", long: "Rock forward onto the left: a small step"}
         lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
         feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
-        note: "hesitation (QQS). TEACHER: which three actions?"
+        note: "hesitation (QQS). Owner: a small step forward on the left. TEACHER: confirm"
         verified: false
       - count: Q
-        leader: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
-        follower: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
-        cue: {short: "BACK", long: "Weight back onto the right: the foot stays where it is"}
-        lead: {short: "Chest back", long: "Your chest goes away from her; the foot follows"}
-        feel: {short: "He goes, forward", long: "His chest goes away: stay with it, forward"}
-        note: "hesitation (QQS)"
+        leader: {foot: RF, action: change, place: {x: -0.25, y: 0.0}}
+        follower: {foot: LF, action: change, place: {x: 0.25, y: 0.0}}
+        cue: {short: "CHANGE", long: "Weight back onto the right foot where it stands: no step back"}
+        lead: {short: "Axis back", long: "Bring your whole body back over the back foot; no foot moves"}
+        feel: {short: "He goes, shift", long: "His chest goes away: your weight goes with it onto your front foot; no step"}
+        note: "hesitation (QQS). Owner: the weight goes back onto the right. TEACHER: confirm"
         verified: false
       - count: S
         leader: {foot: LF, action: close, weight: none}
@@ -901,7 +902,7 @@ figures:
         cue: {short: "TOUCH", long: "Draw the left foot in, no weight, and wait"}
         lead: {short: "Stay right", long: "Stay over the right foot; do not move over the closing foot"}
         feel: {short: "He stays, touch", long: "His weight has not moved: draw the foot in, no weight"}
-        note: "hesitation (QQS). TEACHER: hold without weight, or close with weight?"
+        note: "hesitation (QQS). Owner: drawn in with no weight, then a wait. TEACHER: confirm"
         verified: false
     explain:
       meaning: >-
@@ -912,25 +913,28 @@ figures:
         A check in the walk: the couple starts forward, comes back, and waits with the feet
         together for a slow before going on.
       leader_does: >-
-        A small step forward onto the left, weight back onto the right, then draws the left foot
-        in beside the right without weight and holds.
+        A small step forward onto the left. The weight goes back onto the right foot where it
+        stands: the right foot does not move. Then he draws the left foot in beside the right
+        without weight and waits.
       follower_does: >-
-        A small step back onto her right, weight forward onto her left, then draws her right
-        foot in without weight and holds.
+        A small step back onto her right. Her weight comes forward onto her left foot where it
+        stands. Then she draws her right foot in beside the left without weight and waits.
       how_to_lead: >-
-        Stop the chest half way into the forward step, bring it back over the right foot and
-        stay there, upright and still. The stillness is the lead for the hold.
+        Stop the chest half way into the forward step, bring your whole body back over the
+        right foot without moving it, and stay there, upright and still. The stillness is the
+        lead for the wait.
       how_to_follow: >-
-        He comes only half way, so her step back is small, and she returns with his chest. She
-        holds because he is still. She goes on when his chest does.
+        He comes only half way, so her step back is small. Her weight returns with his chest,
+        without a step. She waits because he is still. She goes on when his chest does.
       common_mistakes: >-
-        Putting weight on the left when it closes (the next step then has no free foot);
-        fidgeting during the hold instead of waiting; a rock so big that she steps away.
+        Stepping back with the right foot instead of leaving it where it stands; putting
+        weight on the left when it closes (the next step then has no free foot); fidgeting
+        during the wait; a rock so big that she steps away.
       how_to_remember_direction: >-
         Left foot goes out and comes home empty. The weight ends on the right, where it started,
         so the left foot leads again.
     calls:
-      l1: ["Left, rock", "Right, back", "Left, touch"]
+      l1: ["Left, rock", "Right, change", "Left, touch"]
       l2: "HESITATION"
       tip: {leader: "Come back and be still.", follower: "He is still. Wait with him."}
     clips: []

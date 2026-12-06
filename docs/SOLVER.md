@@ -200,10 +200,9 @@ slow and after a quick:
   stands, the foot does not release or travel: it stays planted (contact stays true) and only
   the weight moves, as in 4.4. This is how rock steps are written (cadencia, hesitation): the rock is a
   short `fwd` with an explicit `place`, and the transfer back onto the other foot has a `place` of the
-  same length with the opposite sign. Its action is `change` (cadencia, since the owner's correction
-  of 2026-12-05: the foot does not step back, and nothing shown or spoken may say it does) or `back`
-  (hesitation, the older form, until its open question is answered). The rule looks only at the
-  target, so both solve to the same feet.
+  same length with the opposite sign. Its action is `change` (since the owner's correction of 2026-12-05:
+  the foot does not step back, and nothing shown or spoken may say it does). The rule looks only at
+  the target, so a `back` with the same `place` solves to the same feet.
 
 ### 4.4 Hips (pelvis)
 
