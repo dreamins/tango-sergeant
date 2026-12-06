@@ -273,10 +273,22 @@ class Moving:
     end_pitch: float
     flat: float
     contact0: bool
+    # A couple turn: the ground path goes round this point (his pelvis) once the foot leaves
+    # the floor (SOLVER 5, "In a couple turn her feet go round him too").
+    orbit: Callable[[float], Vec] | None = None
 
     @property
     def t0(self) -> float:
         return self.a
+
+    def _orbits(self) -> bool:
+        if self.orbit is None:
+            return False
+        phi = self.spin.angle(self.t_r) if self.spin else 0.0
+        start = add(self.center, rotate(phi, self.p0))
+        return min(dist(start, self.orbit(self.t_r)), dist(self.target, self.orbit(self.land))) > (
+            ORBIT_MIN
+        )
 
     @property
     def t1(self) -> float:
@@ -326,11 +338,25 @@ class Moving:
             arrive = smoothstep(1.0 - self.flat, 1.0, q)
             rise = smoothstep(0.0, self.rise_by, q)
             pitch = -self.peel * rise * (1.0 - arrive) + self.end_pitch * arrive
+            if self.orbit is not None and self._orbits():
+                # Never nearer him than the arc from its start to its landing: the path is
+                # pushed out along its own bearing where it would cut inside the arc.
+                phi_r = self.spin.angle(self.t_r) if self.spin else 0.0
+                start = add(self.center, rotate(phi_r, self.p0))
+                rb = sub(self.target, self.orbit(self.land))
+                centre = self.orbit(u)
+                arc = dist(around(self.orbit, self.t_r, start, rb, g, u), centre)
+                here = sub(add(self.center, rotate(phi, local)), centre)
+                r = math.hypot(*here)
+                if 1e-9 < r < arc:
+                    x, y = add(centre, scale(here, arc / r))
+                    return FootPose(x, y, z, yaw + phi, pitch, contact)
         x, y = add(self.center, rotate(phi, local))
         return FootPose(x, y, z, yaw + phi, pitch, contact)
 
 
 FootMotion = Still | Pivoting | Carried | Moving | Resting
+ORBIT_MIN = 0.15  # m: a foot nearer his pelvis than this at either end goes straight (SOLVER 5)
 
 
 @dataclass(frozen=True)
@@ -794,6 +820,8 @@ class Dancer:
                 yaw_target,
                 out_of_cross,
             )
+            if index in self.couple_turns and self.centre is not None:
+                motion = dataclasses.replace(motion, orbit=self.centre)
             self._push(moving, motion, where)
             landed = motion.at(land)
         record.target = landed.xy if record.replace else target

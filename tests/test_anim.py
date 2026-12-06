@@ -15,6 +15,7 @@ from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
 from tango_sergeant.anim.solve import (
     ChestCue,
+    Moving,
     Resting,
     SolveError,
     around,
@@ -501,9 +502,13 @@ def test_in_a_couple_turn_she_goes_round_him():
 
 def right_turn() -> Figure:
     """The draft cadencia turn to the right of SOLVER 5, "The pivot on two feet": he rocks,
-    hooks his right foot behind and turns half round on both feet while she goes round him."""
-    both = {"degrees": -45, "feet": "both"}
-    pivot = {"foot": "RF", "action": "pivot", "pivot": both}
+    hooks his right foot behind without weight and turns half round on both feet while she
+    goes round him; then both settle over one foot."""
+    pivot = {"foot": "LF", "action": "pivot", "pivot": {"degrees": -45, "feet": "both"}}
+
+    def hers(foot, action, x, y, **extra):
+        return {"foot": foot, "action": action, "turn": -45, "place": {"x": x, "y": y}, **extra}
+
     return figure(
         [
             (
@@ -513,52 +518,17 @@ def right_turn() -> Figure:
             ),
             (
                 "Q",
-                {"foot": "RF", "action": "cross", "cross": "behind"},
-                {"foot": "LF", "action": "change", "place": {"x": 0.003, "y": -0.207}},
+                {"foot": "RF", "action": "cross", "cross": "behind", "weight": "none"},
+                {"action": "hold"},
             ),
+            ("Q", pivot, hers("LF", "side", -0.019, 0.121, dir="L")),
+            ("Q", pivot, hers("RF", "fwd", -0.057, 0.349)),
+            ("Q", pivot, hers("LF", "side", -0.062, 0.111, dir="L")),
+            ("Q", pivot, hers("RF", "back", -0.06, 0.306)),
             (
-                "Q",
-                pivot,
-                {
-                    "foot": "RF",
-                    "action": "cross",
-                    "cross": "front",
-                    "turn": -45,
-                    "place": {"x": -0.069, "y": 0.373},
-                },
-            ),
-            (
-                "Q",
-                pivot,
-                {
-                    "foot": "LF",
-                    "action": "side",
-                    "dir": "L",
-                    "turn": -45,
-                    "place": {"x": -0.071, "y": 0.132},
-                },
-            ),
-            (
-                "Q",
-                pivot,
-                {
-                    "foot": "RF",
-                    "action": "cross",
-                    "cross": "behind",
-                    "turn": -45,
-                    "place": {"x": -0.066, "y": 0.371},
-                },
-            ),
-            (
-                "Q",
-                pivot,
-                {
-                    "foot": "LF",
-                    "action": "side",
-                    "dir": "L",
-                    "turn": -45,
-                    "place": {"x": -0.073, "y": 0.086},
-                },
+                "S",
+                {"foot": "RF", "action": "close"},
+                {"foot": "LF", "action": "change", "place": {"x": 0.115, "y": -0.059}},
             ),
         ]
     )
@@ -599,10 +569,29 @@ def test_on_a_pivot_on_both_feet_neither_foot_travels_and_the_body_stays():
     after = t1 + 0.01
     right = rotate(-lead.yaw(after), sub(lead.foot("RF", after).xy, lead.foot("LF", after).xy))
     assert right[1] < 0  # the right foot is on his right again: uncrossed
-    # Test 2 knows both feet turn. Her places in the draft were measured against the one-foot
-    # pivot and are Fable's to redo, so the other checks are not asked of it here.
+    # Test 2 knows both feet turn; her feet go round him (SOLVER 5), clear of his shoes.
     report = check(couple, sample(couple, MOTION), MOTION)
-    assert not [f for f in report.failures if f.startswith("2 ")]
+    assert report.failures == []
+
+
+def test_in_a_couple_turn_her_moving_foot_never_cuts_inside_the_arc():
+    # SOLVER 5, "In a couple turn her feet go round him too": once in the air, her foot is
+    # never nearer his pelvis than the arc from where it left to where it lands.
+    couple = solve_figure(right_turn(), MOTION, lib=LIB)
+    lead, foll = couple.leader, couple.follower
+    moves = [
+        mo
+        for foot in ("LF", "RF")
+        for mo in foll.tracks[foot]
+        if isinstance(mo, Moving) and mo.orbit is not None and mo._orbits()
+    ]
+    assert moves
+    for mo in moves:
+        start = mo.at(mo.t_r).xy
+        r0 = math.dist(start, lead.pelvis(mo.t_r))
+        r1 = math.dist(mo.target, lead.pelvis(mo.land))
+        for u in np.linspace(mo.t_r, mo.land, 30, endpoint=False):
+            assert math.dist(mo.at(u).xy, lead.pelvis(u)) >= min(r0, r1) - 1e-6
 
 
 def test_in_the_zigzag_he_waits_for_her_pivot():
