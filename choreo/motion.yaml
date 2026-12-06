@@ -12,9 +12,11 @@ steps:                       # SOLVER section 3
   stride: {S: 0.55, Q: 0.40} # fwd and back; decided: scaled by the couple scale,
   reference_leg: 0.90        #   min(leader leg, follower leg) / reference_leg, for both dancers
   side: 0.45                 # decided: scaled by the couple scale too
-  cross: {x: 0.10, y: 0.20}  # decided: x stays; a tight cross moves the pelvis sideways only
-  collected: 0.10            # collected position: this far beside the standing ball
-  turnout: 8                 # foot yaw away from the hips heading, toward the foot's own side
+  # R1, shoes (SOLVER 5, "Tracks"): the couple walks on shared tracks `collected` apart, so
+  # collected, cross.y and couple.side belong together: cross.y = |couple.side| = 2 * collected.
+  cross: {x: 0.07, y: 0.25}  # R1: x was 0.10, which put her crossed toe into his; y = 2 * collected
+  collected: 0.125           # R1: was 0.10, less than a shoe is wide (collected: beside the standing ball)
+  turnout: 5                 # R1: was 8; heels turned in reach into the partner's track
   replace_within: 0.03       # a target this close to where the foot stands: the foot stays planted
   lift: 0.02                 # highest the ball rises in a segment
   cross_clearance: 0.14      # a crossing foot curves this far in front of (or behind) the standing ball
@@ -55,8 +57,10 @@ chest:
 head: {leader: 20, follower: -25}
 
 couple:                      # SOLVER section 5; the frame is the leader's hips
-  distance: 0.35             # chest to chest
-  side: {inside: 0.0, outside-right: -0.20, outside-left: 0.20}
+  # R1: distance is pelvis to pelvis and stays 0.35: the feet need it (toes 8 cm apart standing,
+  # 1 cm at the cross). The close embrace comes from the lean (SOLVER 4.5), not from here.
+  distance: 0.35
+  side: {inside: 0.0, outside-right: -0.25, outside-left: 0.25}   # R1: 2 * steps.collected
   max_correction: 0.15       # a larger follower correction is an error: the roles disagree
 
 embrace:                     # hand targets, x forward, y left, in the frame named
@@ -102,6 +106,13 @@ checks:                      # SOLVER section 8
   max_body_speed: 2.5        # decided: pelvis and chest
   max_foot_speed: 4.0        # decided: balls of the feet, once the foot no longer stops when collected
   clearance: 0.06
+  # R1, test 7b: a shoe in plan is a capsule from the heel (rig ball_to_heel behind the ball) to
+  # shoe_toe ahead of it, shoe_half_width around. Sized on the leader's oxford (30 cm long,
+  # 9 to 10 cm wide); the follower's boot is smaller, so the test is a little strict for her.
+  shoe_toe: 0.05             # R1: was 0.06, which made a 31 cm shoe
+  shoe_half_width: 0.045
+  shoe_low: 0.08             # a shoe counts while its ball is below this
+  shoe_gap: 0.005            # R1: partners' shoes stay this far apart; less is a failure
   landing: 0.001
   sliding: 0.001
   weight: 0.03

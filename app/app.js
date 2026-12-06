@@ -595,7 +595,9 @@ async function showCardCouple(figure, fig, learn) {
       start += performance.now() - paused;
       paused = null;
     }
+    st.view.setPaused(paused !== null);
   };
+  st.view.setPaused(false);
   const tick = (now) => {
     cardLoop = requestAnimationFrame(tick);
     const { u, rep } = loopU(st.anim, ((paused ?? now) - start) / 1000, secondsPerCount);

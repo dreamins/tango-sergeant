@@ -11,12 +11,17 @@
 import * as THREE from "three";
 import { GLTFLoader } from "./vendor/three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "./vendor/three/examples/jsm/utils/SkeletonUtils.js";
+import { RoomEnvironment } from "./vendor/three/examples/jsm/environments/RoomEnvironment.js";
 import { boneRotation, footprints, frameAt, loopPower, pelvisAt, yawAt } from "./motion.js";
 
 export const VIEWS = { behind: "Behind me", couple: "Couple", feet: "Feet", floor: "Floor" };
 export const ROLES = { leader: "Leader", follower: "Follower", both: "Both" };
 const COLOURS = { leader: 0x2f6fd6, follower: 0xd6336c };
 const FADED = 0.45; // opacity of the partner not selected
+const BACKGROUND = 0x2b2724;
+const FLOOR_SIZE = 200; // m: far past the fog, so the floor never shows an edge
+const TILE = [2, 40 / 36]; // one plank-texture tile on the floor, m
+const CARDS = /short\d|long\d|eyebrow|eyelash/i; // hair cards: alpha cut-outs
 
 let modelPromise = null;
 
@@ -36,24 +41,35 @@ function plankTexture() {
   c.height = 512;
   const g = c.getContext("2d");
   const rows = 8;
+  // Each row's boards fill exactly one texture width from a staggered start, and a board that
+  // runs off the right edge is drawn again off the left: the tile repeats without a seam.
   for (let r = 0; r < rows; r++) {
-    let x = -((r * 379) % 700);
-    while (x < c.width) {
-      const w = 600 + ((r * 211 + x * 3) % 400);
-      const tone = 0.88 + (((r * 31 + x * 7) % 17) / 17) * 0.12;
-      g.fillStyle = `rgb(${Math.round(118 * tone)},${Math.round(76 * tone)},${Math.round(45 * tone)})`;
-      g.fillRect(x, r * 64, w - 2, 63);
-      g.fillStyle = "rgba(40,22,10,0.35)";
-      g.fillRect(x + w - 2, r * 64, 2, 64);
-      x += w;
+    const start = (r * 379) % c.width;
+    const widths = [];
+    let total = 0;
+    while (c.width - total > 0) {
+      const w = 360 + ((r * 211 + total * 3) % 300);
+      widths.push(c.width - total - w < 200 ? c.width - total : w); // no sliver at the end
+      total += widths.at(-1);
     }
+    let x = start;
+    widths.forEach((w, k) => {
+      const tone = 0.93 + (((r * 31 + k * 7) % 17) / 17) * 0.07;
+      for (const dx of [0, -c.width]) {
+        g.fillStyle = `rgb(${Math.round(112 * tone)},${Math.round(74 * tone)},${Math.round(46 * tone)})`;
+        g.fillRect(x + dx, r * 64, w - 2, 63);
+        g.fillStyle = "rgba(40,22,10,0.18)";
+        g.fillRect(x + dx + w - 2, r * 64, 2, 64);
+      }
+      x += w;
+    });
   }
-  g.fillStyle = "rgba(40,22,10,0.35)";
+  g.fillStyle = "rgba(40,22,10,0.18)";
   for (let r = 0; r <= rows; r++) g.fillRect(0, r * 64 - 1, c.width, 1);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(20, 36);
+  t.repeat.set(FLOOR_SIZE / TILE[0], FLOOR_SIZE / TILE[1]);
   t.anisotropy = 8;
   return t;
 }
@@ -70,12 +86,43 @@ function soleShape() {
   return s;
 }
 
+/**
+ * A depth-only twin of a mesh, drawn just before the faded dancer: it keeps only the ghost's
+ * front surface, so neither the body under the clothes nor the eyes inside the head show through.
+ * It shares the mesh's geometry and skeleton, and is kept on the mesh for the next figure.
+ */
+function depthProxy(mesh) {
+  if (mesh.userData.proxy) return mesh.userData.proxy;
+  const one = (mat) => {
+    const d = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true });
+    if (CARDS.test(mat.name) && mat.map) {
+      d.map = mat.map;
+      d.alphaTest = 0.5;
+    }
+    // A hair behind the drawn surface, so the ghost's own pass meets it and draws.
+    d.polygonOffset = true;
+    d.polygonOffsetFactor = 1;
+    d.polygonOffsetUnits = 1;
+    return d;
+  };
+  const proxy = mesh.clone(false); // a skinned clone keeps the skeleton
+  proxy.material = Array.isArray(mesh.material) ? mesh.material.map(one) : one(mesh.material);
+  proxy.userData = { depthProxy: true };
+  proxy.castShadow = proxy.receiveShadow = false;
+  proxy.frustumCulled = false;
+  proxy.renderOrder = 1; // after everything solid, before the ghost's colour (2)
+  proxy.visible = false;
+  mesh.parent.add(proxy);
+  mesh.userData.proxy = proxy;
+  return proxy;
+}
+
 class Rig {
   constructor(root, names) {
     this.root = root;
     this.meshes = [];
     root.traverse((o) => {
-      if (o.isMesh) this.meshes.push(o);
+      if (o.isMesh && !o.userData.depthProxy) this.meshes.push(o);
     });
     const wanted = new Set(names);
     const found = new Map();
@@ -128,7 +175,7 @@ class Rig {
     const solid = alpha >= 1;
     for (const m of this.meshes) {
       for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
-        const cards = /short\d|long\d|eyebrow|eyelash/i.test(mat.name);
+        const cards = CARDS.test(mat.name);
         mat.transparent = !solid;
         mat.opacity = alpha;
         mat.depthWrite = solid;
@@ -137,6 +184,8 @@ class Rig {
         mat.needsUpdate = true; // transparency is compiled into the shader
       }
       m.castShadow = solid;
+      m.renderOrder = solid ? 0 : 2;
+      depthProxy(m).visible = !solid;
     }
   }
 }
@@ -160,8 +209,12 @@ export class CoupleView {
     container.append(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x2b2724);
-    scene.fog = new THREE.Fog(0x2b2724, 9, 22);
+    scene.background = new THREE.Color(BACKGROUND);
+    scene.fog = new THREE.Fog(BACKGROUND, 6, 16);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.35;
+    pmrem.dispose();
     this.scene = scene;
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
 
@@ -173,8 +226,8 @@ export class CoupleView {
     this.world.add(this.travel);
 
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(40, 40),
-      new THREE.MeshStandardMaterial({ map: plankTexture(), roughness: 0.55, metalness: 0 }),
+      new THREE.PlaneGeometry(FLOOR_SIZE, FLOOR_SIZE),
+      new THREE.MeshStandardMaterial({ map: plankTexture(), roughness: 0.6, metalness: 0 }),
     );
     floor.receiveShadow = true;
     this.world.add(floor);
@@ -191,8 +244,8 @@ export class CoupleView {
     this.world.add(lod);
     this.lod = lod;
 
-    scene.add(new THREE.HemisphereLight(0xfff2e0, 0x3a2a1e, 1.1));
-    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    scene.add(new THREE.HemisphereLight(0xfff2e0, 0x3a2a1e, 0.8));
+    const key = new THREE.DirectionalLight(0xfff4e6, 2.0);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.left = key.shadow.camera.bottom = -2.5;
@@ -203,6 +256,9 @@ export class CoupleView {
     key.shadow.radius = 4;
     scene.add(key, key.target);
     this.key = key;
+    const rim = new THREE.DirectionalLight(0xdfe8ff, 0.9); // from behind, to lift the silhouettes
+    rim.position.set(-3, 4, -4);
+    scene.add(rim);
 
     this.prints = new THREE.Group();
     this.travel.add(this.prints);
@@ -214,6 +270,11 @@ export class CoupleView {
     this.badge.textContent = "not checked by a teacher";
     this.badge.hidden = true;
     container.append(this.badge);
+    this.pauseNote = document.createElement("div");
+    this.pauseNote.className = "couple-paused";
+    this.pauseNote.textContent = "\u275a\u275a paused \u00b7 tap to play";
+    this.pauseNote.hidden = true;
+    container.append(this.pauseNote);
     if (controls) this.addControls();
 
     this.camPos = null;
@@ -269,7 +330,12 @@ export class CoupleView {
       this.travel.add(this.model);
       this.model.traverse((o) => {
         if (o.isMesh) {
-          o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+          const own = (m) => {
+            const c = m.clone();
+            if (!/skin|eye|teeth|tongue/i.test(c.name) && "roughness" in c) c.roughness = Math.max(c.roughness, 0.75);
+            return c;
+          };
+          o.material = Array.isArray(o.material) ? o.material.map(own) : own(o.material);
           o.castShadow = true;
           o.frustumCulled = false; // skinned: the bind-pose bounds do not follow the dance
         }
@@ -292,7 +358,7 @@ export class CoupleView {
     }
     // Skinned meshes may sit beside the armature rather than in it: they go with their skeleton.
     this.model.traverse((o) => {
-      if (!o.isSkinnedMesh) return;
+      if (!o.isSkinnedMesh || o.userData.depthProxy) return;
       for (const rig of Object.values(this.rigs)) {
         if (rig.order.includes(o.skeleton.bones[0]) && !rig.meshes.includes(o)) rig.meshes.push(o);
       }
@@ -310,6 +376,7 @@ export class CoupleView {
 
   setRole(role) {
     this.role = role;
+    this.camPos = null;
     this.applyOpacity();
     if (this.last) this.update(...this.last);
   }
@@ -319,13 +386,17 @@ export class CoupleView {
     if (!this.rigs) return;
     for (const r of ["leader", "follower"]) {
       const mine = this.role === "both" || this.role === r;
-      const alpha = this.viewName === "floor" ? (mine ? 0.4 : 0.2) : mine ? 1 : FADED;
+      const alpha = this.viewName === "floor" ? (mine ? 0.55 : 0.3) : mine ? 1 : FADED;
       this.rigs[r].setOpacity(alpha);
     }
   }
 
   setBadge(show) {
     this.badge.hidden = !show;
+  }
+
+  setPaused(paused) {
+    this.pauseNote.hidden = !paused;
   }
 
   pose(role, i, f) {
@@ -383,24 +454,26 @@ export class CoupleView {
     const right = new THREE.Vector3(Math.sin(yaw), -Math.cos(yaw), 0);
     if (this.viewName === "behind") {
       // Over my right shoulder, high enough to see the partner's feet past me.
-      pos = new THREE.Vector3(mx, my, 2.0).addScaledVector(ahead, -2.0).addScaledVector(right, 0.45);
-      look = new THREE.Vector3(mx, my, 0.7).addScaledVector(ahead, 0.55);
+      // Over my right shoulder and well up, so the partner shows past me, feet included.
+      pos = new THREE.Vector3(mx, my, 2.35).addScaledVector(ahead, -2.3).addScaledVector(right, 0.8);
+      look = new THREE.Vector3(mx, my, 0.6).addScaledVector(ahead, 0.5);
     } else if (this.viewName === "feet") {
-      pos = mid.clone().addScaledVector(right, 1.5).addScaledVector(ahead, 0.4).setZ(0.35);
-      look = mid.clone().setZ(0.12);
+      // Low at the side: from the floor to the knees fills the frame.
+      pos = mid.clone().addScaledVector(right, 1.6).addScaledVector(ahead, 0.3).setZ(0.45);
+      look = mid.clone().setZ(0.22);
     } else if (this.viewName === "floor") {
-      pos = mid.clone().addScaledVector(ahead, -0.01).setZ(4.2);
+      pos = mid.clone().addScaledVector(ahead, -0.01).setZ(3.2);
       look = mid.clone();
     } else {
       pos = mid.clone().addScaledVector(right, 3.2).addScaledVector(ahead, 1.4).setZ(1.5);
       look = mid.clone().setZ(0.9);
     }
     const toScene = this.travel.matrixWorld;
-    // An endless floor: the plane moves with the couple in whole texture tiles (2 m along X,
-    // 40/36 m along Y), so the boards stay put under the dancers; the arrows in whole 2 m.
+    // An endless floor: the plane moves with the couple in whole texture tiles, so the boards
+    // stay put under the dancers; the arrows in whole 2 m.
     const here = mid.clone().applyMatrix4(this.travel.matrix);
     const snap = (v, step) => Math.round(v / step) * step;
-    this.floor.position.set(snap(here.x, 2), snap(here.y, 40 / 36), 0);
+    this.floor.position.set(snap(here.x, TILE[0]), snap(here.y, TILE[1]), 0);
     this.lod.position.y = snap(here.y, 2);
     pos.applyMatrix4(toScene);
     look.applyMatrix4(toScene);

@@ -2,7 +2,7 @@
 // are played. Indexes and timelines are network-first so new builds show up; audio, voice clips
 // (content-addressed) and animation are cache-first.
 
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL = `shell-${VERSION}`;
 const DATA = "data";
 const SHELL_FILES = [
@@ -21,6 +21,7 @@ const SHELL_FILES = [
   "vendor/three/examples/jsm/loaders/GLTFLoader.js",
   "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
   "vendor/three/examples/jsm/utils/SkeletonUtils.js",
+  "vendor/three/examples/jsm/environments/RoomEnvironment.js",
   "manifest.webmanifest",
   "icons/icon.svg",
   "icons/icon-192.png",
