@@ -217,6 +217,22 @@ class Carried:
         return FootPose(x, y, 0.0, yaw, self.start.pitch * (1.0 - g), contact)
 
 
+@dataclass(frozen=True)
+class Resting:
+    """A foot that stays where it is while its heel rises or lowers on the ball: the freed foot
+    after a change of weight in place rests on its toe (SOLVER, Forward ochos)."""
+
+    start: FootPose
+    t0: float
+    t1: float
+    pitch: float  # the pitch reached at t1
+
+    def at(self, u: float) -> FootPose:
+        g = smoothstep(self.t0, self.t1, u)
+        p = self.start.pitch + (self.pitch - self.start.pitch) * g
+        return FootPose(self.start.x, self.start.y, 0.0, self.start.yaw, p, True)
+
+
 # Steps that keep their own path when they start from a tight cross (SOLVER 4.3).
 OUT_OF_CROSS_EXCEPT = ("cross", "close", "change")
 
@@ -313,7 +329,7 @@ class Moving:
         return FootPose(x, y, z, yaw + phi, pitch, contact)
 
 
-FootMotion = Still | Pivoting | Carried | Moving
+FootMotion = Still | Pivoting | Carried | Moving | Resting
 
 
 @dataclass(frozen=True)
@@ -472,13 +488,15 @@ class Dancer:
 
     def _push(self, foot: Foot, motion: FootMotion, where: str) -> None:
         track = self.tracks[foot]
-        if motion.t0 < track[-1].t1 - EPS:
+        # A foot resting on its toe may set off before its heel is all the way up.
+        landed = track[-1].t0 if isinstance(track[-1], Resting) else track[-1].t1
+        if motion.t0 < landed - EPS:
             self.problems.append(
                 Problem("error", where, f"{self.role} {foot} starts moving before it has landed")
             )
         track.append(motion)
         self.starts[foot].append(motion.t0)
-        travels = not isinstance(motion, Pivoting)
+        travels = not isinstance(motion, (Pivoting, Resting))
         # A tight cross, and the support on the ball of a pivot, end when the foot travels.
         fixed, onball = self.fixed[foot], self.onball[foot]
         if travels and fixed and fixed[-1][1] == math.inf:
@@ -547,6 +565,7 @@ class Dancer:
         where: str,
         adjust: Adjust | None = None,
         lane_shift: dict[str, float] | None = None,
+        toe_rest: bool = True,
     ) -> Landing:
         record = Landing(index, self.role, land, None, "hold")
         a = land - window
@@ -561,6 +580,8 @@ class Dancer:
                     lower=rs.lower if rs is not None else None,
                 )
                 return self.apply(index, land, window, count, close, where)
+            if not toe_rest:
+                self._settle_free(a, land, where)
             if rs is not None:
                 self._lower(a, land, rs.lower)
             self.lanes[index] = self.lane
@@ -710,6 +731,7 @@ class Dancer:
             self.shifts.append(Shift(t0, t1, land, start, end, moving))
             self.weighted = moving
             record.support, record.arrive = end, t1
+            self._rest_toes(moving, standing, t0, t1, rs, toe_rest, where)
         self.heading = heading
         self._lower(a, land, rs.lower)
         self.landings.append(record)
@@ -797,6 +819,28 @@ class Dancer:
             flat=m.pitch.flat_fraction,
             contact0=current.contact,
         )
+
+    def _rest_toes(
+        self, moving: Foot, freed: Foot, t0: float, t1: float, rs: RoleStep, rest: bool, where: str
+    ) -> None:
+        """Over a weight shift: a foot taking weight where it stands puts its heel down, and the
+        foot freed by a change in place, feet collected, rests on its toe (SOLVER, Forward
+        ochos). The solver's own steps back to neutral (``rest`` False) stay flat."""
+        taking = self.foot(moving, t0)
+        if taking.pitch != 0.0 and isinstance(self.tracks[moving][-1], (Still, Resting)):
+            self._push(moving, Resting(taking, t0, t1, 0.0), where)
+        if rest and rs.action == "change" and self.free_collected(t1):
+            peel = -0.5 * math.radians(self.motion.pitch.peel)
+            self._push(freed, Resting(self.foot(freed, t0), t0, t1, peel), where)
+
+    def _settle_free(self, a: float, land: float, where: str) -> None:
+        """Back to neutral: a free foot resting on its toe puts its heel down."""
+        free = other(self.weighted)
+        last = self.tracks[free][-1]
+        if isinstance(last, Resting) and last.pitch != 0.0:
+            t0 = max(a, last.t1)
+            t1 = land if land > t0 + EPS else t0 + 0.5
+            self._push(free, Resting(self.foot(free, t0), t0, t1, 0.0), where)
 
     def _lower(self, t0: float, t1: float, value: float | None) -> None:
         """``lower`` is held until a step changes it (None: keep)."""
@@ -1052,7 +1096,9 @@ def solve(
             s = all_steps[i]
             role = s.step.leader if dancer.role == "leader" else s.step.follower
             role = extra.get(i, role)
-            dancer.apply(i, s.land, wins[i], s.step.count, role, s.where(name), adjust, lanes)
+            dancer.apply(
+                i, s.land, wins[i], s.step.count, role, s.where(name), adjust, lanes, False
+            )
         return extra
 
     lead_extra = run(leader, None, cfg.side)
@@ -1121,6 +1167,30 @@ def turns_in_place(couple: Couple) -> list[tuple[float, float, float, Foot]]:
                 None,
             )
             out.append((shift.t0 if shift else land, land, turn.pivot[1], now.foot))
+    return out
+
+
+def pivots_out(couple: Couple) -> list[tuple[float, float, Foot]]:
+    """The follower's small pivots on the foot she stands on, other than a turn in place (SOLVER
+    8, 5b, "the same on the way out"): (start of the pivot, her next landing on the other foot,
+    the pivoting foot)."""
+    in_place = {t1 for _, _, t1, _ in turns_in_place(couple)}
+    landings = couple.follower.landings
+    out = []
+    for n, rec in enumerate(landings):
+        if rec.pivot is None or rec.pivot[1] in in_place:
+            continue
+        rs = couple.steps[rec.index].step.follower
+        if rs is None or rs.pivot is None:
+            continue
+        if abs(math.radians(rs.pivot.degrees)) > SMALL_PIVOT + EPS:
+            continue
+        foot = rs.foot if rs.action == "pivot" else other(rs.foot)  # type: ignore[arg-type]
+        end = next(
+            (r.land for r in landings[n:] if r.transfers and r.foot == other(foot)),
+            couple.total_counts,
+        )
+        out.append((rec.pivot[0], end, foot))  # type: ignore[arg-type]
     return out
 
 

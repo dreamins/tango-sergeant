@@ -40,7 +40,7 @@ CURL_BACK = (8.0, 10.0, 6.0)
 # The joined hands: her hand rests in his, her fingers over the web between his thumb and index
 # finger, his fingers closed softly round the back of her hand. Palm to palm with both hands'
 # fingers straight up was a high five, and curled it was a claw (the owner).
-CURL_GRIP_HIS = (10.0, 20.0, 15.0)
+CURL_GRIP_HIS = (35.0, 50.0, 30.0)
 CURL_GRIP_HERS = (5.0, 10.0, 5.0)
 GRIP_HERS_TILT = math.radians(50)  # her fingers lean from upright toward his thumb
 THUMB_CURL = (0.0, 12.0, 12.0)

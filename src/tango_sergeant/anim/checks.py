@@ -15,8 +15,10 @@ from ..choreo.model import Foot, other
 from .curves import wrap
 from .params import Motion
 from .pose import FEET, DancerPoses, Poses, embrace_open, facing_errors
-from .solve import Couple, turns_in_place
+from .solve import Couple, pivots_out, turns_in_place
 
+# 5b: her weight still settling on a foot turned on its still ball (SOLVER 8, 5b).
+SETTLING = 0.005
 WALK_FIGURES = {"walk_in"}  # SOLVER 8.11: the leader walking straight keeps his hips level
 
 
@@ -259,18 +261,39 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     opened = embrace_open(facing_errors(lead, foll))
     in_line = (opened >= 1.0 - 1e-9) & (pelvis_gap(lead, foll) < motion.couple.distance + 0.03)
     e5 = motion.checks.chest_gap
-    # Before a turn in place her ball is on its final spot and her foot still turned: her pelvis
-    # is support_back (1 - cos a) nearer to him, a still to turn (SOLVER 8, 5b). It starts with
-    # the weight shift onto that landing, at the angle she lands with.
+    # Her foot turned on a still ball brings her pelvis support_back (1 - cos a) nearer to him,
+    # plus SETTLING while her weight settles (SOLVER 8, 5b). Before a turn in place, from the
+    # weight shift onto its landing, ``a`` is the turn still to come (at least the one she lands
+    # with); out of a small pivot on her standing foot until she lands on the other, it is the
+    # turn made so far.
     lower = np.full(len(poses.u), e5[0])
-    turning = np.zeros(len(poses.u), dtype=bool)
+    intervals: list[tuple[str, np.ndarray]] = []
+    back = motion.weight.support_back
+
+    def allow(t0: float, t1: float, angle, label: str) -> None:
+        ks = np.flatnonzero((poses.u >= t0) & (poses.u <= t1))
+        for k in ks:
+            a = angle(float(poses.u[k]))
+            limit = e5[0] - back * (1.0 - math.cos(a)) - SETTLING
+            lower[k] = min(lower[k], limit)
+        mask = np.zeros(len(poses.u), dtype=bool)
+        mask[ks] = True
+        intervals.append((label, mask))
+
     for t0, land, t1, foot in turns_in_place(couple):
         end_yaw = couple.follower.foot(foot, t1).yaw
-        for k in np.flatnonzero((poses.u >= t0) & (poses.u <= t1)):
-            now = max(float(poses.u[k]), land)
-            a = abs(wrap(end_yaw - couple.follower.foot(foot, now).yaw))
-            lower[k] = e5[0] - motion.weight.support_back * (1.0 - math.cos(a))
-            turning[k] = True
+
+        def still_to_turn(u: float, foot=foot, land=land, end_yaw=end_yaw) -> float:
+            return abs(wrap(end_yaw - couple.follower.foot(foot, max(u, land)).yaw))
+
+        allow(t0, t1, still_to_turn, "before a turn in place")
+    for t0, t1, foot in pivots_out(couple):
+        start_yaw = couple.follower.foot(foot, t0).yaw
+
+        def turned(u: float, foot=foot, start_yaw=start_yaw) -> float:
+            return abs(wrap(couple.follower.foot(foot, u).yaw - start_yaw))
+
+        allow(t0, t1, turned, "out of a small pivot")
     if in_line.any():
         g = chest_gap[in_line]
         metrics["chest_gap_min"], metrics["chest_gap_max"] = float(g.min()), float(g.max())
@@ -280,10 +303,12 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
             fail.append(
                 f"5b embrace: chest fronts {chest_gap[k] * 100:.1f} cm apart at {at(poses.u[k])}"
             )
-        if (in_line & turning).any():
-            k = int(np.flatnonzero(in_line & turning)[np.argmin(chest_gap[in_line & turning])])
+        for label, mask in intervals:
+            if not (in_line & mask).any():
+                continue
+            k = int(np.flatnonzero(in_line & mask)[np.argmin(chest_gap[in_line & mask])])
             notes.append(
-                f"5b before a turn in place: chest fronts {chest_gap[k] * 100:.1f} cm apart at "
+                f"5b {label}: chest fronts {chest_gap[k] * 100:.1f} cm apart at "
                 f"{at(poses.u[k])} (allowed {lower[k] * 100:.1f})"
             )
 

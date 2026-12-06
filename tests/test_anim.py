@@ -14,11 +14,14 @@ from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
 from tango_sergeant.anim.solve import (
     ChestCue,
+    Resting,
     SolveError,
     chest_at,
     couple_scale,
+    pivots_out,
     solve_drill,
     solve_figure,
+    turns_in_place,
 )
 from tango_sergeant.choreo import load_library
 from tango_sergeant.choreo.model import Figure, Sequence
@@ -362,9 +365,16 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
     poses = sample(couple, MOTION)
     spc = MOTION.samples_per_count
     u = -MOTION.first_window + np.arange(len(poses.leader.chest_yaw)) / spc
-    # His feet and pelvis do not move.
-    lead = poses.leader.pelvis[:, :2]
-    assert np.abs(lead - lead[0]).max() < 1e-6
+    # His balls do not move and his hips do not turn: he only changes weight (SOLVER, Forward
+    # ochos); his pelvis goes to the side she steps to.
+    for foot in ("LF", "RF"):
+        balls = np.array([couple.leader.foot(foot, float(x)).xy for x in u])
+        assert np.abs(balls - balls[0]).max() < 1e-6
+    hips = np.array([couple.leader.yaw(float(x)) for x in u])
+    assert np.abs(hips - hips[0]).max() < 1e-6
+    leads = [s.step.leader for s in couple.steps if s.step.leader is not None]
+    changes = [rs for rs in leads if rs.action == "change"]
+    assert [rs.foot for rs in changes] == ["LF", "RF"]
     # Her pelvis is still through every pivot over 90 degrees; through a small one it stays
     # support_back from the still ball.
     for i, rec in enumerate(couple.follower.landings):
@@ -394,12 +404,46 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
         assert rec.correction < 0.01
 
 
+def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
+    # SOLVER, Forward ochos: after a change in place, feet collected, the freed foot's heel rises
+    # to half of pitch.peel with the ball where it is; it lowers as the foot takes weight again,
+    # and back at neutral. A rock with the feet apart (cadencia) stays flat.
+    half = -0.5 * math.radians(MOTION.pitch.peel)
+    couple = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
+    lead = couple.leader
+    changes = [
+        (s.land, s.step.leader.foot)
+        for s in couple.steps
+        if s.step.leader is not None and s.step.leader.action == "change" and s.kind == "content"
+    ]
+    assert len(changes) == 2
+    for land, foot in changes:
+        freed = "LF" if foot == "RF" else "RF"
+        before, after = lead.foot(freed, land - 1.0), lead.foot(freed, land + 0.9)
+        assert after.pitch == pytest.approx(half, abs=1e-6)
+        assert after.xy == pytest.approx(before.xy, abs=1e-9)
+        assert after.contact
+        assert lead.foot(foot, land + 0.9).pitch == pytest.approx(0.0, abs=1e-6)
+    end = couple.total_counts - 1e-6
+    assert lead.foot("LF", end).pitch == 0.0 and lead.foot("RF", end).pitch == 0.0
+    rock = solve_figure(LIB.figures["cadencia_in_place"], MOTION, lib=LIB)
+    for dancer in (rock.leader, rock.follower):
+        for foot in ("LF", "RF"):
+            assert not any(isinstance(m, Resting) for m in dancer.tracks[foot])
+
+
 def test_5b_allows_her_turned_foot_before_a_turn_in_place():
     # SOLVER 8, 5b: from the landing aimed for after a small turn in place until the turn ends,
     # the lower limit drops by support_back (1 - cos a); the check reports it as a note.
     couple = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
     report = check(couple, sample(couple, MOTION), MOTION)
     assert any(n.startswith("5b before a turn in place") for n in report.notes)
+    # The same on the way out: her first pivot, out of neutral, until she lands on the other foot.
+    out = pivots_out(couple)
+    first = next(r for r in couple.follower.landings if r.pivot is not None)
+    assert out and out[0][0] == first.pivot[0] and out[0][1] == first.land
+    assert all(t1 not in {e for _, _, e, _ in turns_in_place(couple)} for _, t1, _ in out)
+    assert any(n.startswith("5b out of a small pivot") for n in report.notes)
     walk = solve_figure(LIB.figures["walk_in"], MOTION, lib=LIB)
     assert check(walk, sample(walk, MOTION), MOTION).notes == []
 
