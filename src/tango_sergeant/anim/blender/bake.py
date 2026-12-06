@@ -50,6 +50,7 @@ SKIN_GAP = 0.004
 ARM_BONE = re.compile(r"^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)")
 CLEAR_STEP = 0.01  # each try moves the hand or elbow this far, m
 CLEAR_TRIES = 14
+CLEAR_SLACK = 0.005  # the least correction within this of the best gap is kept
 CLEAR_SMOOTH = 0.25  # counts: corrections ease in and out over this much
 
 # The embrace, built on the bodies (SPEC section 9: arms held to contact points on the partner).
@@ -644,19 +645,28 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> int:
         fp0, ff = foll.pose_body(k)
         joined = Vector(lead.data["hands"]["left"][k])
         adjust = dict.fromkeys(keys, 0.0)
-        for _ in range(CLEAR_TRIES):
-            lp, fp = dict(lp0), dict(fp0)
-            lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, adjust)
-            lead.pose_arms(lp, lf, lt, le)
-            foll.pose_arms(fp, ff, ft, fe)
-            her = clearance(foll.arm_points("l", fp), lead.probe, lp)
-            his = clearance(lead.arm_points("r", lp), foll.probe, fp)
-            if her[0] >= 0 and his[0] >= 0:
-                break
-            if her[0] < 0:
-                adjust["lift" if her[1] != "upper" else "front"] += CLEAR_STEP
-            if his[0] < 0:
-                adjust["out"] += CLEAR_STEP
+        # Every amount is tried, and the least that comes within CLEAR_SLACK of the best is
+        # kept: the probe's last centimetres need not clear, and moving a hand or an elbow further
+        # than that buys nothing but a strange hold. Her hand rises; his elbow goes out.
+        for key_, arm in (("lift", "her"), ("out", "his")):
+            tried = []
+            for i in range(CLEAR_TRIES + 1):
+                trial = {**adjust, key_: i * CLEAR_STEP}
+                lp, fp = dict(lp0), dict(fp0)
+                lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, trial)
+                lead.pose_arms(lp, lf, lt, le)
+                foll.pose_arms(fp, ff, ft, fe)
+                if arm == "her":
+                    gap = clearance(foll.arm_points("l", fp), lead.probe, lp)[0]
+                else:
+                    gap = clearance(lead.arm_points("r", lp), foll.probe, fp)[0]
+                tried.append(gap)
+                if gap >= 0:
+                    break
+            best = max(tried)
+            adjust[key_] = (
+                next(i for i, g in enumerate(tried) if g >= best - CLEAR_SLACK) * CLEAR_STEP
+            )
         for key_ in keys:
             need[key_][k] = adjust[key_]
     # In time: never less than a frame needs, without steps (a 1 cm step a frame is a jump).
