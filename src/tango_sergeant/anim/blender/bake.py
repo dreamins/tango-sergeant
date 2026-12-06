@@ -113,6 +113,14 @@ def aim(posed: Matrix, rest_dir: Vector, rest_n: Vector, new_dir: Vector, new_n:
     return out
 
 
+def tilt(m: Matrix, axis: Vector, angle: float) -> Matrix:
+    """Turn ``m`` about ``axis`` through its head."""
+    head = m.translation.copy()
+    return (
+        Matrix.Translation(head) @ Matrix.Rotation(angle, 4, axis) @ Matrix.Translation(-head) @ m
+    )
+
+
 def twist(m: Matrix, angle: float) -> Matrix:
     """Turn ``m`` about the vertical through its head."""
     head = m.translation.copy()
@@ -345,11 +353,18 @@ class Dancer:
         fwd = (body @ self.forward.to_4d()).to_3d()
 
         chest = wrap(d["chest_yaw"][k] - yaw)
+        # The lean (SOLVER 4.5): the torso inclines toward its chest yaw above the hip joints,
+        # spread over the spine; the neck takes it back so the head stays level.
+        lean = d["lean"][k] if "lean" in d else 0.0
+        cy = d["chest_yaw"][k]
+        axis = UP.cross(Vector((math.cos(cy), math.sin(cy), 0.0)))
         for name in SPINE:
-            posed[name] = twist(self.carried(name, posed), chest / len(SPINE))
+            m = twist(self.carried(name, posed), chest / len(SPINE))
+            posed[name] = tilt(m, axis, lean / len(SPINE))
         head = wrap(d["head_yaw"][k] - d["chest_yaw"][k])
         for name in NECK:
-            posed[name] = twist(self.carried(name, posed), head / len(NECK))
+            m = twist(self.carried(name, posed), head / len(NECK))
+            posed[name] = tilt(m, axis, -lean / len(NECK))
         for side in "lr":
             posed[f"clavicle_{side}"] = self.carried(f"clavicle_{side}", posed)
 
@@ -612,7 +627,7 @@ class Recorder:
                     "rot": b64("h", self.rot[role]),
                     "pelvis": b64("f", self.pelvis[role]),
                     "feet": feet[role],
-                    "yaw": b64("f", poses[role]["pelvis_yaw"][::ANIM_STEP]),
+                    "yaw": b64("f", poses[role]["heading"][::ANIM_STEP]),
                 }
                 for role in ("leader", "follower")
             },

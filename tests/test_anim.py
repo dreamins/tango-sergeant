@@ -401,3 +401,36 @@ def test_the_step_out_of_the_cruzada_does_not_collect_into_his_foot():
     report = check(couple, poses, MOTION)
     assert report.metrics["shoe_gap_min"] >= MOTION.checks.shoe_gap
     assert "own_shoe_gap_min_follower" in report.metrics
+
+
+def test_the_hips_twist_with_the_stepping_leg_and_the_chest_does_not():
+    """SOLVER 4.4 contra-body: at a forward landing the pelvis is turned -sigma * contra from
+    the heading; the chest yaw ignores the twist; the twist loops with the clip."""
+    couple = solve_figure(LIB.figures["walk_in"], MOTION, lib=LIB)
+    poses = sample(couple, MOTION)
+    lead = poses.leader
+    twist = lead.pelvis_yaw - lead.heading
+    contra = math.radians(MOTION.hips.contra)
+    for r in couple.leader.landings:
+        if r.action != "fwd" or r.foot is None:
+            continue
+        k = int(np.argmin(np.abs(poses.u - r.land)))
+        sigma = 1.0 if r.foot == "LF" else -1.0
+        assert twist[k] == pytest.approx(-sigma * contra, abs=1e-6)
+    assert twist[0] == pytest.approx(twist[-1], abs=1e-9)
+    no_twist = MOTION.model_copy(update={"hips": MOTION.hips.model_copy(update={"contra": 0.0})})
+    plain = sample(solve_figure(LIB.figures["walk_in"], no_twist, lib=LIB), no_twist)
+    assert np.allclose(plain.leader.chest_yaw, lead.chest_yaw)
+
+
+def test_the_lean_brings_the_chests_together_and_stops_at_its_limit():
+    """SOLVER 4.5 and test 5b: in line the chest fronts end `press` into each other; with the
+    hips further apart the lean stops at max_lean."""
+    couple = solve_figure(LIB.figures["walk_in"], MOTION, lib=LIB)
+    poses = sample(couple, MOTION)
+    report = check(couple, poses, MOTION)
+    assert report.metrics["chest_gap_min"] == pytest.approx(-MOTION.chest.press, abs=1e-6)
+    assert not [f for f in report.failures if f.startswith("5b")]
+    apart = MOTION.model_copy(update={"couple": MOTION.couple.model_copy(update={"distance": 0.6})})
+    wide = sample(solve_figure(LIB.figures["walk_in"], apart, lib=LIB), apart)
+    assert np.degrees(wide.leader.lean.max()) == pytest.approx(MOTION.chest.max_lean)

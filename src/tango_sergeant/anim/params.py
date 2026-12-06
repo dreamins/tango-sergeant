@@ -69,10 +69,13 @@ class Hips(_M):
     stand: float = 0.96
     reach: float = 0.995
     smooth: float = 0.15
+    contra: float = 6.0  # degrees: the pelvis turns with the stepping leg (SOLVER 4.4)
 
 
 class Chest(_M):
     limit: float = 45.0
+    max_lean: float = 7.0  # degrees: the torso leans toward the partner (SOLVER 4.5)
+    press: float = 0.01  # m: how far the chests press into each other at the lean
 
 
 class Couple(_M):
@@ -108,6 +111,10 @@ class Body(_M):
     shoulder_width: float
     arm_length: float
     eye_height: float
+    # SOLVER 4.5: the front of the chest ahead of the upper-spine joint, and that joint's
+    # height above the hip joints. Measured on the rig; these until it is.
+    chest_depth: float = 0.14
+    torso: float = 0.45
 
 
 LEADER_BODY = Body(
@@ -165,6 +172,7 @@ class Checks(_M):
     shoe_half_width: float = 0.045
     shoe_low: float = 0.08
     shoe_gap: float = 0.005  # the least gap allowed between partners' shoes, m
+    chest_gap: tuple[float, float] = (-0.02, 0.01)  # 5b: chest fronts in line, m
     landing: float = 0.001
     sliding: float = 0.001
     weight: float = 0.03

@@ -1183,3 +1183,20 @@ not exist yet. The slot and clip lengths above were measured with `tango voice s
 and the default voice) against the registered tracks' tempo, not in a compiled drill. All torso
 wording is my reading of the owner's account and of ordinary tango teaching; the teacher has
 confirmed none of it.
+
+## From Opus: R1 items 6 and 7 built (lean, contra-body twist)
+
+- **Twist (4.4):** `hips.contra` 6. The pelvis turns -sigma*contra at a `fwd` landing, +sigma*contra
+  at a `back` one, 0 at anything else and on a pivot, eased between landings and across the loop
+  seam. Chest yaw, foot targets and the couple frame use the untwisted heading, which poses.json
+  now carries as `heading`; anim.json's `yaw` (the app camera) is the heading too. It took 0.4 cm
+  off the follower's hip drop in walk_in, not the 1 to 2 cm expected.
+- **Lean (4.5):** `chest.max_lean` 7, `chest.press` 0.01, `open` from the facing error. poses.json
+  carries `lean`; the bake inclines spine_01..03 toward the chest yaw and the neck takes it back.
+- **Measured on the rig** (spine_03, rest pose): chest_depth leader 0.215, follower 0.150; torso
+  (spine_03 above the hip joints) 0.224 / 0.215. So contact = 0.355 > 0.35: in line the chests
+  already meet without leaning, and the lean is 0. It works where the hips are further apart
+  (outside partner). The design's 0.28 contact assumed slimmer bodies; nothing to change unless
+  you want a minimum lean for the look.
+- **Test 5b** fails outside [-2, +1] cm chest-front gap while in line and facing
+  (`checks.chest_gap`); the check line prints the lean and the chest-front range.

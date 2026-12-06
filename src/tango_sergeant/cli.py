@@ -922,7 +922,13 @@ def _print_report(report) -> None:
         f"{m['leader.pelvis_speed']:.1f}/{m['follower.pelvis_speed']:.1f} m/s, feet "
         f"{m['leader.foot_speed']:.1f}/{m['follower.foot_speed']:.1f} m/s, chests "
         f"{m['chest_distance_min']:.2f}-{m['chest_distance_max']:.2f} m, clearance "
-        f"{m['clearance_min']:.2f} m, loop {m['loop_error']:.3f} m"
+        f"{m['clearance_min']:.2f} m, loop {m['loop_error']:.3f} m, lean "
+        f"{m['leader.lean_deg']:.1f}/{m['follower.lean_deg']:.1f} deg"
+        + (
+            f", chest fronts {m['chest_gap_min'] * 100:.1f} to {m['chest_gap_max'] * 100:.1f} cm"
+            if "chest_gap_min" in m
+            else ""
+        )
     )
     for line in report.failures:
         typer.secho(f"  FAIL {line}", fg=typer.colors.RED)

@@ -25,7 +25,7 @@ RISE_STEP = math.radians(0.5)  # grid for the heel-rise search, refined by bisec
 @dataclass
 class DancerPoses:
     pelvis: np.ndarray  # (n, 3): x, y, hip-joint height
-    pelvis_yaw: np.ndarray
+    pelvis_yaw: np.ndarray  # the hips, with the contra-body twist
     chest_yaw: np.ndarray
     head_yaw: np.ndarray
     ball: dict[str, np.ndarray]  # foot -> (n, 3)
@@ -40,6 +40,8 @@ class DancerPoses:
     frame_error: dict[str, np.ndarray]  # how far each hand falls short of its target
     stand: float  # standing hip height
     lower: np.ndarray  # explicit knee bend (step `lower`)
+    heading: np.ndarray  # the hips heading without the twist: frames, loops, cameras
+    lean: np.ndarray  # radians, toward the chest yaw, above the hip joints (SOLVER 4.5)
 
 
 @dataclass
@@ -170,10 +172,48 @@ def heel_rise(
     return rise
 
 
+def _ease(t0: float, t1: float, u: np.ndarray) -> np.ndarray:
+    """smoothstep(t0, t1, u) for an array."""
+    if t1 <= t0:
+        return (u >= t1).astype(float)
+    x = np.clip((u - t0) / (t1 - t0), 0.0, 1.0)
+    return x * x * (3.0 - 2.0 * x)
+
+
+def contra_twist(d: Dancer, u: np.ndarray, degrees: float) -> np.ndarray:
+    """The pelvis's twist on top of the heading (SOLVER 4.4, R1): at the landing of a forward
+    step the hip of the reaching leg has gone with it, -sigma * contra; at a back step +sigma *
+    contra; at anything else, and on a pivot, 0. Eased from one landing to the next, and from the
+    last round to the first, since a clip loops."""
+    c = math.radians(degrees)
+    keys: list[tuple[float, float]] = []
+    for r in sorted(d.landings, key=lambda r: r.land):
+        if r.foot is None or (keys and r.land <= keys[-1][0]):
+            continue
+        s = 1.0 if r.foot == "LF" else -1.0
+        value = 0.0
+        if r.pivot is None and r.action == "fwd":
+            value = -s * c
+        elif r.pivot is None and r.action == "back":
+            value = s * c
+        keys.append((r.land, value))
+    if not keys:
+        return np.zeros_like(u)
+    period = float(u[-1] - u[0])
+    keys = [(keys[-1][0] - period, keys[-1][1]), *keys, (keys[0][0] + period, keys[0][1])]
+    psi = np.zeros_like(u)
+    for (t0, v0), (t1, v1) in zip(keys, keys[1:], strict=False):
+        inside = (u >= t0) & (u < t1)
+        psi[inside] = v0 + (v1 - v0) * _ease(t0, t1, u[inside])
+    psi[u >= keys[-1][0]] = keys[-1][1]
+    return psi
+
+
 def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list[Problem]) -> dict:
     body = d.body
     pelvis_xy = np.array([d.pelvis(float(t)) for t in u])
-    pelvis_yaw = np.array([d.yaw(float(t)) for t in u])
+    heading = np.array([d.yaw(float(t)) for t in u])
+    pelvis_yaw = heading + contra_twist(d, u, motion.hips.contra)
     lower = np.array([d.lower_at(float(t)) for t in u])
     stand = standing_height(body, motion)
     wanted = stand - lower
@@ -212,6 +252,7 @@ def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list
         dancer=d,
         pelvis_xy=pelvis_xy,
         pelvis_yaw=pelvis_yaw,
+        heading=heading,
         height=height,
         stand=stand,
         lower=lower,
@@ -233,6 +274,44 @@ def _chest(
     return pelvis_yaw + np.clip(rel, -limit, limit)
 
 
+def facing_errors(lead: dict | DancerPoses, foll: dict | DancerPoses) -> np.ndarray:
+    """Per sample, the larger of the two chests' angles away from the partner (test 5)."""
+
+    def get(d, key):
+        return d[key] if isinstance(d, dict) else getattr(d, key)
+
+    worst = np.zeros(len(get(lead, "chest_yaw")))
+    for d, p in ((lead, foll), (foll, lead)):
+        own = get(d, "pelvis_xy") if isinstance(d, dict) else d.pelvis[:, :2]
+        other = get(p, "pelvis_xy") if isinstance(p, dict) else p.pelvis[:, :2]
+        aim = np.arctan2(other[:, 1] - own[:, 1], other[:, 0] - own[:, 0])
+        off = np.abs(
+            np.arctan2(np.sin(aim - get(d, "chest_yaw")), np.cos(aim - get(d, "chest_yaw")))
+        )
+        worst = np.maximum(worst, off)
+    return worst
+
+
+def embrace_open(errors: np.ndarray) -> np.ndarray:
+    """1 while the chests face each other, falling to 0 as they turn away (SOLVER 4.5)."""
+    return 1.0 - _ease(math.radians(15.0), math.radians(45.0), errors)
+
+
+def _lean(lead: dict, foll: dict, motion: Motion) -> None:
+    """Each torso inclines toward its chest yaw, above the hip joints, until the chests touch
+    (SOLVER 4.5, R1): reach = (D - contact) / 2, lean = min(asin(reach / torso), max_lean)."""
+    lb, fb = lead["dancer"].body, foll["dancer"].body
+    gap = lead["pelvis_xy"] - foll["pelvis_xy"]
+    distance = np.hypot(gap[:, 0], gap[:, 1])
+    contact = lb.chest_depth + fb.chest_depth - motion.chest.press
+    reach = np.clip((distance - contact) / 2.0, 0.0, None)
+    opened = embrace_open(facing_errors(lead, foll))
+    top = math.radians(motion.chest.max_lean)
+    for r, body in ((lead, lb), (foll, fb)):
+        angle = np.arcsin(np.clip(reach / body.torso, 0.0, 1.0))
+        r["lean"] = np.minimum(angle, top) * opened
+
+
 def _frame_point(
     origin: np.ndarray, yaw: np.ndarray, x: float, y: float, z: np.ndarray
 ) -> np.ndarray:
@@ -252,8 +331,9 @@ def sample(couple: Couple, motion: Motion) -> Poses:
     limit = math.radians(motion.chest.limit)
     for role, partner in (("leader", "follower"), ("follower", "leader")):
         r, p = raw[role], raw[partner]
-        r["chest_yaw"] = _chest(r["pelvis_yaw"], r["pelvis_xy"], p["pelvis_xy"], limit)
+        r["chest_yaw"] = _chest(r["heading"], r["pelvis_xy"], p["pelvis_xy"], limit)
         r["head_yaw"] = r["chest_yaw"] + math.radians(motion.head[role])
+    _lean(raw["leader"], raw["follower"], motion)
     for role in ("leader", "follower"):
         r = raw[role]
         body: Body = r["dancer"].body
@@ -330,6 +410,8 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             frame_error=r["frame_error"],
             stand=r["stand"],
             lower=r["lower"],
+            heading=r["heading"],
+            lean=r["lean"],
         )
     loop = _loop(dancers["leader"], dancers["follower"], motion, couple.name, problems)
     return Poses(
@@ -368,7 +450,7 @@ def _loop(
     lead: DancerPoses, foll: DancerPoses, motion: Motion, where: str, problems: list[Problem]
 ) -> dict[str, float]:
     """The rigid transform that carries the first sample onto the last (applied per repeat)."""
-    dyaw = float(lead.pelvis_yaw[-1] - lead.pelvis_yaw[0])
+    dyaw = float(lead.heading[-1] - lead.heading[0])
     c, s = math.cos(dyaw), math.sin(dyaw)
     p0, p1 = lead.pelvis[0, :2], lead.pelvis[-1, :2]
     tx = float(p1[0] - (c * p0[0] - s * p0[1]))

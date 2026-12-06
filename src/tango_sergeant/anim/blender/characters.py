@@ -154,6 +154,27 @@ def recolour_booties(shoe: bpy.types.Object) -> int:
     return changed
 
 
+def chest_measure(rig: bpy.types.Object, hips_z: float) -> dict:
+    """SOLVER 4.5: how far the front of the chest (skin or clothes) lies ahead of the upper
+    spine joint where two chests meet, and that joint's height above the hip joints. The rest
+    pose faces -Y; the arms hang clear of the chest."""
+    spine = head(rig, "spine_03")
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    depth = 0.0
+    for obj in rig.children:
+        if obj.type != "MESH" or obj.get("MhObjectType") not in ("Basemesh", "Clothes"):
+            continue
+        ev = obj.evaluated_get(depsgraph)
+        mesh = ev.to_mesh()
+        mw = ev.matrix_world
+        for v in mesh.vertices:
+            p = mw @ v.co - spine
+            if abs(p.x) < 0.12 and -0.12 < p.z < 0.08:
+                depth = max(depth, -p.y)
+        ev.to_mesh_clear()
+    return {"chest_depth": depth, "torso": spine.z - hips_z}
+
+
 def metrics(rig: bpy.types.Object, heel: dict) -> tuple[dict, dict]:
     """Body measurements in the solver's terms (choreo/motion.yaml, rig section), and extras."""
     role = rig["tango_role"]
@@ -173,6 +194,7 @@ def metrics(rig: bpy.types.Object, heel: dict) -> tuple[dict, dict]:
         "shoulder_width": (shoulder_l - shoulder_r).length,
         "arm_length": (shoulder_l - elbow).length + (elbow - wrist).length,
         "eye_height": sum(v.z for v in eyes) / len(eyes),
+        **chest_measure(rig, (hip_l.z + hip_r.z) / 2),
     }
     extra = {
         "role": role,

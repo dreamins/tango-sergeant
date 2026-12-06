@@ -24,6 +24,8 @@ def _dancer(d: DancerPoses) -> dict:
         "pelvis": _r(d.pelvis),
         "pelvis_yaw": _r(d.pelvis_yaw),
         "chest_yaw": _r(d.chest_yaw),
+        "heading": _r(d.heading),
+        "lean": _r(d.lean),
         "head_yaw": _r(d.head_yaw),
         "feet": {
             f: {

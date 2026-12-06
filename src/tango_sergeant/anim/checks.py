@@ -14,7 +14,7 @@ import numpy as np
 from ..choreo.model import Foot, other
 from .curves import wrap
 from .params import Motion
-from .pose import FEET, DancerPoses, Poses
+from .pose import FEET, DancerPoses, Poses, embrace_open, facing_errors
 from .solve import Couple
 
 WALK_FIGURES = {"walk_in"}  # SOLVER 8.11: the leader walking straight keeps his hips level
@@ -106,6 +106,17 @@ def _own_shoe_gap(d: DancerPoses, role: str, motion: Motion) -> float:
     low = (d.ball["LF"][:, 2] < c.shoe_low) & (d.ball["RF"][:, 2] < c.shoe_low)
     gap = np.where(low, gap, np.inf)
     return float(gap.min()) if gap.size else math.inf
+
+
+def pelvis_gap(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
+    return np.linalg.norm(lead.pelvis[:, :2] - foll.pelvis[:, :2], axis=1)
+
+
+def chest_front_gap(lead: DancerPoses, foll: DancerPoses, lb, fb) -> np.ndarray:
+    """Between the two chest fronts, along the floor: the pelvis gap less what each lean
+    carries the upper spine forward, less both chest depths (SOLVER 8, test 5b)."""
+    forward = lb.torso * np.sin(lead.lean) + fb.torso * np.sin(foll.lean)
+    return pelvis_gap(lead, foll) - forward - lb.chest_depth - fb.chest_depth
 
 
 def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
@@ -237,6 +248,23 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     metrics["facing_error_deg"] = worst
     if worst > e.facing:
         fail.append(f"5 embrace: a chest turns {worst:.0f} deg away from the partner")
+
+    # 5b. In line and facing, the chest fronts touch: neither apart nor through each other.
+    lb, fb = motion.rig.body("leader"), motion.rig.body("follower")
+    chest_gap = chest_front_gap(lead, foll, lb, fb)
+    for d, role in ((lead, "leader"), (foll, "follower")):
+        metrics[f"{role}.lean_deg"] = float(np.degrees(d.lean.max()))
+    opened = embrace_open(facing_errors(lead, foll))
+    in_line = (opened >= 1.0 - 1e-9) & (pelvis_gap(lead, foll) < motion.couple.distance + 0.03)
+    if in_line.any():
+        g = chest_gap[in_line]
+        metrics["chest_gap_min"], metrics["chest_gap_max"] = float(g.min()), float(g.max())
+        e5 = motion.checks.chest_gap
+        if g.min() < e5[0] or g.max() > e5[1]:
+            k = int(np.flatnonzero(in_line)[np.argmax(np.abs(g - sum(e5) / 2))])
+            fail.append(
+                f"5b embrace: chest fronts {chest_gap[k] * 100:.1f} cm apart at {at(poses.u[k])}"
+            )
 
     # 7. Clearance: no ball near a planted foot of the partner (warning).
     closest = math.inf
