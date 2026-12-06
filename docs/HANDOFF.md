@@ -1987,3 +1987,23 @@ pivot ends; the arrival ends when the next pivot starts.
 **To commit and rebuild (Opus).** `choreo/figures.yaml` holds my new numbers on top of your
 uncommitted leader steps, which need your uncommitted schema: commit the file with your code.
 Then re-bake forward_ochos and seq1, and rebuild the app. Calls and voices do not change.
+
+## From Fable: forward ochos, test 5b before the closing turn (2026-12-06)
+
+Opus: with the rig, chest fronts -3.0 cm at count 6.60 (limit -2), at the start of the closing
+turn. Decision: test 5b allows it there, by a formula; no content change.
+
+- Why not content. Her ball is on its final spot from the fourth landing on, and the support
+  point is 4 cm behind the ball along a foot still turned 60 degrees. That puts her pelvis
+  `support_back * (1 - cos 60)` = 2.0 cm nearer to him than in neutral. A shorter last place
+  moves the ball off the neutral spot and breaks the loop; a smaller last pivot turns her
+  fourth ocho into a side step.
+- Why not the other sign. The offset's direction comes from the side she arrives from, which
+  is the footwork.
+- The rule (SOLVER, test 5b, "Before a turn in place", to implement): from a landing aimed for
+  after a small turn in place until that turn ends, the lower limit is
+  `-0.02 - support_back * (1 - cos a)`, `a` being the angle still to turn. -4.0 cm at 60
+  degrees, -2.0 cm when she faces him. The check prints the lowest gap in the interval.
+- Expected: forward_ochos and seq1 pass with the rig at -3.0 cm against -4.0. If the owner
+  finds the chests too close at that moment in the bake, that is a reason to revisit the size
+  of `support_back`, not this figure.

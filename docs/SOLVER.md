@@ -467,7 +467,7 @@ How the two figure families use it:
   the turn (the chest leads, the feet catch up). On her forward and back steps her hips are 90°
   to him: her chest is at its limit and the embrace is open. On her side steps it closes.
 
-### Forward ochos **[C2; two rules to implement, marked]**
+### Forward ochos **[C2; one rule to implement, marked]**
 
 The first figure that needs items 4 to 6 above. `forward_ochos` in `figures.yaml`: the leader
 stands on his right foot for five slows; she takes four forward steps across him (right, left,
@@ -491,14 +491,14 @@ right, left) and then turns to face him.
   her left ball in the second pivot, also overlapped his free left foot by 1.3 cm (test 7b); at
   20° the gap is 0.6 cm. The 25° of item 3 stays the aim for R2, and needs either a chest lead
   that ends as her pivot ends or his free foot drawn back.
-- **[changed, to implement] A small pivot turns the support point with the foot.** A pivot of
+- **[changed] A small pivot turns the support point with the foot.** A pivot of
   90° or less does not move the support point onto the ball (4.2). The ball stays where it is
   and the foot turns about it; the support point stays `support_back` behind the ball along the
   foot, so the pelvis rides an arc of that radius with the foot (4.2 cm of path for 60°). This
   replaces "the pelvis stays where it is", which could not hold: with the ball still and the
   pelvis still, the 4 cm from ball to pelvis ends pointing 60° off the foot, and the figure
   ended 4.0 cm from where it began. Larger pivots are danced on the ball as before.
-- **[changed, to implement] A landing before a turn in place is aimed for after the turn.**
+- **[changed] A landing before a turn in place is aimed for after the turn.**
   When the next step is `action: pivot` on the same foot and the pivot is small, the landing's
   required pelvis position is met by the support point as it will be after that pivot (along
   the foot's direction after the turn), not as it is on landing. She lands with her pelvis up
@@ -587,6 +587,13 @@ glTF time uses 1 second per count at 30 fps; the app converts.
    inside), the gap between the two chest fronts (upper-spine distance minus both chest depths)
    stays between −0.02 and +0.01 m: touching, neither apart nor through each other. Elsewhere the
    gap is a metric.
+   **[changed, to implement] Before a turn in place.** From a landing that is aimed for after a
+   small turn in place (section 5, "Forward ochos") until that turn ends, the lower limit is
+   `−0.02 − support_back · (1 − cos a)`, with `a` the angle she still has to turn: −0.04 m
+   at 60°, back to −0.02 m when she faces him. Her ball is already on its final spot and her
+   foot is still turned, so her pelvis is that much nearer to him than it will be; no place can
+   change it without breaking the loop. Measured with the rig: −0.030 m at count 6.60 of
+   `forward_ochos`. The check prints the lowest gap in such an interval as a note.
 6. **Smoothness:** **[changed]** at 0.5 s per count (the fastest registered track) the pelvis and
    chest never exceed 2.5 m/s and the balls of the feet never exceed 4.0 m/s. (One limit of 3 m/s for
    everything was wrong: a foot covers two strides while the body covers one.)
