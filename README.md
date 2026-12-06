@@ -1,128 +1,141 @@
 # Tango Sergeant
 
-Drill Argentine tango sequences to real recordings, eyes-free, with the phone in a pocket. The pipeline
-finds the count grid of a track, fits a sequence onto it and has a voice tell each dancer (leader or
-follower) what comes next, early enough to act on, with a soft tick on every step. How much it says
-depends on how well you know each figure. A 3D couple dancing the figure in time with the music is
-planned. The app runs in Chrome on an Android phone.
+A practice partner for Argentine tango that you listen to instead of look at.
 
-Everything runs locally on CPU. No paid APIs.
+You put the phone in your pocket, put in your earphones and dance. Real tango music plays, and a voice
+tells you what comes next, just early enough to do it: "Forward... side... close." There is a soft tick
+on every step, so you always know where the count is. You keep your eyes on the floor and your partner,
+not on a screen.
 
-- Product spec: [`docs/SPEC.md`](docs/SPEC.md)
-- Motion solver design: [`docs/SOLVER.md`](docs/SOLVER.md)
-- Work plan and status: [`docs/PLAN.md`](docs/PLAN.md)
+It works for leaders and followers. Each hears their own steps.
 
-## Status
+## Who it is for
 
-Working on real recordings: count grids, voice, drill builds, and the app with levels, WHAT? and the
-eyes-free cues. Not yet accepted on the phone. The 3D couple and reference clips are not built yet. See
-[`docs/PLAN.md`](docs/PLAN.md).
+Beginners and improvers who have learned some figures in class and want to drill them at home or at a
+practica until they come without thinking: the walk, the salida, the cruzada, the resolution, and so on.
 
-## Install
+## How a practice session goes
 
-Requires [uv](https://docs.astral.sh/uv/), `ffmpeg` and `yt-dlp` on your PATH. Python 3.12 is installed
-by uv automatically.
+1. **Pick a drill.** A drill is a short sequence of figures, set to a real recording.
+2. **Tell it what you know.** The first time, it asks how well you know each figure. A figure you don't
+   know yet is explained before you start.
+3. **Dance.** Figures you are still learning are called step by step; figures you know are called only by
+   name. New sequences start at half speed and speed up once you dance them cleanly twice in a row.
+4. **Rate the run** as Clean, Sloppy or Lost. The app adjusts how much it says and how fast it goes.
+
+### While you dance, without looking
+
+- **Lost?** Say so with **WHAT?** (or double-press your headset button). At the end of the phrase the
+  music pauses, the figure is explained, and the repetition starts again.
+- **Pause and resume** with a single headset press.
+- **Pocket lock** ignores accidental touches; hold for a second to unlock.
+
+### Voices
+
+Five coaches with different personalities: a hard drill master, a precise ballet mistress, a warm
+Argentine milonguero, a calm encouraging coach and a loud, comic drill sergeant. Pick the one you like to
+listen to.
+
+## Getting it on your phone
+
+The app runs in Chrome on Android. Someone with a computer prepares the music and drills once (see
+[Preparing music and drills](#preparing-music-and-drills)) and serves them; you open the link on the phone
+and choose "Add to home screen". After that, a drill you have played once also works offline.
+
+If the steps feel early or late against the music (common with Bluetooth earphones), adjust **Screen
+timing** in Settings.
+
+## What is ready and what is coming
+
+- **Ready, being tried out:** the music, counting, voice calls, levels, WHAT? and pocket use.
+- **Drafts:** the footwork of every figure is written down but not yet checked by a teacher; such figures
+  are marked as unverified in the app.
+- **Coming:** a 3D couple dancing each figure in time with the music, viewed from behind you, from the
+  side, at the feet or from above, so you can see a figure as well as hear it. The motion is worked out;
+  the characters and videos are being built now.
+
+Details: [product spec](docs/SPEC.md) and [plan and status](docs/PLAN.md).
+
+## Good to know
+
+- Everything runs on your own computer and phone. No accounts, no paid services, nothing uploaded.
+- Recordings are downloaded for your personal practice only. Don't share them.
+
+---
+
+## Preparing music and drills
+
+This part is for whoever sets the app up. It needs a computer with [uv](https://docs.astral.sh/uv/),
+`ffmpeg` and `yt-dlp` on the PATH (uv installs Python 3.12 itself).
 
 ```sh
-uv sync                     # tool and dev dependencies
-uv sync --extra analysis    # adds PyTorch and the beat tracker
+uv sync --extra analysis --extra voice    # the tool, the beat tracker and the local voice
 ```
 
-## Use
+### One count, explained
 
-Adding a new recording:
+One **count** is one quick step (roughly 100-140 a minute). A slow step takes two counts, one walking
+pulse. A phrase is 8 counts.
+
+### Adding a recording
 
 ```sh
 uv run tango search "orchestra title"     # candidate links; nothing is downloaded
-uv run tango track add <video_id>         # download, build the count grid, write check.mp3
-                                          # and music.opus, register it in choreo/tracks.yaml
+uv run tango track add <video_id>         # download, find the counts, write a check file
 uv run tango track approve <video_id>     # after checking by ear (or: track reject)
-uv run tango track list                   # the registry, slow to fast
+uv run tango track list                   # every track, slow to fast
 ```
 
-`track add` prints a quality report: how steady the grid is, how well the tracker's bar starts agree
-with the phrases, where it repaired the grid (the tracker often follows the walking pulse through
-legato passages), and warnings with the times to listen to.
-
-Listen to `out/<id>/check.mp3`: a low click marks every count, a high click marks the start of every
-8-count phrase. If the grid is wrong, correct it; the check file and registry update automatically:
+Listen to `out/<id>/check.mp3`: a low click on every count, a high click at the start of every phrase.
+`track add` prints a report with any places worth listening to and rates the track `good`, `check` or
+`avoid` for drilling. Passages where the music stops keeping a steady count are found and left silent;
+the drill pauses through them. If the counting is off, correct it:
 
 ```sh
-uv run tango beats <video_id> --mode double   # tracker locked onto the walking pulse
-uv run tango beats <video_id> --mode half     # tracker locked onto double time
+uv run tango beats <video_id> --mode double   # it followed the walking pulse: count twice as fast
+uv run tango beats <video_id> --mode half     # it counted twice too fast
 uv run tango beats <video_id> --shift 2       # phrases start 2 counts later
-uv run tango beats <video_id> --free 60-75    # passage flows off the count: drill pauses there
-uv run tango beats <video_id> --phrase-at 32.5  # you hear a phrase start ("ONE") at 32.5 s
-uv run tango inspect <video_id> --at 88       # counts, tracker beats and phrase marks around 88 s
+uv run tango beats <video_id> --free 60-75    # the music flows freely there: pause the drill
+uv run tango beats <video_id> --phrase-at 32.5  # a phrase starts ("ONE") at 32.5 s
+uv run tango inspect <video_id> --at 88       # what was found around 88 s
 ```
 
-Corrections are saved per track and tracker output is cached, so re-running is instant.
-
-Passages where the music leaves a steady count (rubato) are detected and saved as **free spans** of whole
-phrases: the check file goes silent there, with a falling tone where a span starts and a rising tone where
-drilling resumes. The quality report rates each track `good`, `check` or `avoid` for drilling.
-
-`music.opus` is the clean music the app plays. Every encode is decoded again and cross-correlated with the
-source; an offset above 5 ms against the grid is an error.
-
-### Counts
-
-One **count** is one quick step (roughly 100-140 per minute). A slow is two counts, which is one walking
-pulse. A phrase is 8 counts.
-
-### Choreography and voice
+### Building drills and serving the app
 
 ```sh
-uv run tango choreo check --warnings      # validate figures, sequences and the teacher's rules
+uv run tango voice render                 # the voice clips (cached; models download on first use)
+uv run tango build --track <video_id> --drill seq1 --reps 3          # normal speed
+uv run tango build --track <video_id> --drill seq1 --reps 3 --half   # half speed (build both)
+uv run tango export                       # figures and their explanations for the app
+uv run tango serve                        # http://127.0.0.1:8765/
+tailscale serve --bg 8765                 # HTTPS on your tailnet; open the printed URL on the phone
+```
+
+To hear or read a drill on the computer first:
+
+```sh
+uv run tango preview --track <video_id> --drill seq1 --persona ana --level L1 --half   # an MP3
+uv run tango transcript --track <video_id> --drill seq1 --level L1 --role follower     # as text
+uv run tango voice sample                 # one demo per voice in out/voice/samples/
+```
+
+### Figures and sequences
+
+Figures, drills and voices are plain YAML files in `choreo/`; the formats are in
+[`docs/CHOREO.md`](docs/CHOREO.md).
+
+```sh
+uv run tango choreo check --warnings      # check figures, sequences and the teacher's rules
 uv run tango choreo show seq2             # a sequence's steps on their counts
-uv run tango footwork-sheet               # printable checklist for the teacher (out/footwork-sheet.html)
-
-uv sync --extra voice                     # local text-to-speech (Kokoro, CPU); models download on first use
-uv run tango voice sample                 # one demo MP3 per persona in out/voice/samples/
-uv run tango voice render                 # every clip the drills need, cached by content
-uv run tango voice say "BACK!" --persona sarge --kind call
-
-uv run tango build --track yh1uOMeyijA --drill seq1 --reps 3          # timeline for the app
-uv run tango build --track yh1uOMeyijA --drill seq1 --reps 3 --half   # the half-time version
-uv run tango preview --track yh1uOMeyijA --drill seq1 --persona ana --level L1 --half   # hear it (MP3)
-uv run tango transcript --track yh1uOMeyijA --drill seq1 --level L1 --role follower  # read it
-uv run tango export                       # figures, explanations and their voice for the app
+uv run tango footwork-sheet               # a printable checklist for a teacher to review
 ```
 
-### The app on the phone
+---
 
-```sh
-uv run tango serve                 # app + built drills on http://127.0.0.1:8765/
-tailscale serve --bg 8765          # HTTPS on the tailnet; open the printed URL in Chrome on the phone
-```
+## For developers
 
-In Chrome, use "Add to home screen" to install it. A drill plays offline once it has been played
-online. If the dots look early or late against the music, adjust "Screen timing" in Settings.
-
-Build both speeds of a drill. The first run asks how well you know each figure. A figure you do not
-know is explained before the drill. A sequence plays at half time until two Clean runs in a row; every
-step of a weak figure is called, a known one only by name. While dancing: **WHAT?** (or a headset
-double press) pauses at the end of the phrase, explains the figure and restarts the repetition; a
-single headset press pauses and resumes; **Pocket lock** ignores touches until a one-second press.
-After a run, rate it Clean, Sloppy or Lost.
-
-File formats: [`docs/CHOREO.md`](docs/CHOREO.md). Personas, voices and prosody: `choreo/personas.yaml`.
-
-## Data layout
-
-| Path | Contents | Committed |
-|---|---|---|
-| `src/`, `tests/`, `scripts/` | The tool | yes |
-| `choreo/` | Figures, sequences, personas, approved tracks | yes |
-| `docs/` | Spec, solver design, plan | yes |
-| `out/` | Downloaded audio, grids, check files, voice clips, baked animation | no |
-| `local/` | Privacy denylist, voice reference clips, exported progress | no |
-
-Set `TANGO_OUT` to move the output directory.
-
-Downloaded recordings are for personal practice only. Do not publish `out/`.
-
-## Development
+Design documents: [spec](docs/SPEC.md), [motion solver](docs/SOLVER.md), [plan](docs/PLAN.md),
+[handoff notes](docs/HANDOFF.md).
 
 ```sh
 uv sync
@@ -135,6 +148,21 @@ uv run python scripts/check_private.py
 The privacy check fails if files, commit messages or commit metadata contain home-directory paths,
 email addresses other than noreply and example addresses, or any term listed in `local/denylist.txt`
 (one per line, case-insensitive; the file itself is never committed).
+
+The 3D motion (in progress): `uv run tango anim check` solves every figure and drill and runs the motion
+tests; `uv run tango anim solve <name>` writes the poses and a floor plan to `out/anim/`.
+
+| Path | Contents | Committed |
+|---|---|---|
+| `src/`, `tests/`, `scripts/` | The tool | yes |
+| `app/` | The phone app (static PWA) | yes |
+| `choreo/` | Figures, sequences, voices, approved tracks, motion parameters | yes |
+| `docs/` | Spec, solver design, plan | yes |
+| `out/` | Downloaded audio, count grids, check files, voice clips, animation | no |
+| `local/` | Privacy denylist, voice reference clips, tools, exported progress | no |
+
+Set `TANGO_OUT` to move the output directory. `music.opus` encodes are checked against the count grid;
+an offset above 5 ms is an error.
 
 ## Licence
 
