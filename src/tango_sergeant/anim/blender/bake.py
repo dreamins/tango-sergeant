@@ -50,6 +50,7 @@ SKIN_GAP = 0.004
 ARM_BONE = re.compile(r"^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)")
 CLEAR_STEP = 0.01  # each try moves the hand or elbow this far, m
 CLEAR_TRIES = 14
+CLEAR_SMOOTH = 0.25  # counts: corrections ease in and out over this much
 
 # The embrace, built on the bodies (SPEC section 9: arms held to contact points on the partner).
 # Every point is placed in the partner's chest frame (the upper spine's position and facing), so
@@ -229,12 +230,18 @@ class Probe:
 
     def hit(
         self, posed: dict[str, Matrix], origin: Vector, direction: Vector, near: Vector
-    ) -> Vector | None:
-        """Where a ray from ``origin`` first meets the surface, posed as the bone near ``near``."""
+    ) -> tuple[Vector, Vector] | None:
+        """Where a ray from ``origin`` first meets the surface, and the surface's outward
+        normal there, posed as the bone near ``near``."""
         m = self._frame(posed, near)
         inv = m.inverted()
-        loc, *_ = self.tree.ray_cast(inv @ origin, (inv.to_3x3() @ direction).normalized(), 2.0)
-        return None if loc is None else m @ loc
+        d = (inv.to_3x3() @ direction).normalized()
+        loc, normal, *_ = self.tree.ray_cast(inv @ origin, d, 2.0)
+        if loc is None:
+            return None
+        if normal.dot(d) > 0:  # a face wound the other way: outward is against the ray
+            normal = -normal
+        return m @ loc, (m.to_3x3() @ normal).normalized()
 
 
 class Dancer:
@@ -628,15 +635,15 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> int:
     print(f"NOTE back depth leader {lead.back_depth:.3f} m, follower {foll.back_depth:.3f} m")
     short = {"leader": 0.0, "follower": 0.0}
     worst: dict = {"her arm": 0.0, "his arm": 0.0, "her part": "-", "his part": "-"}
-    moved = {"lift": 0.0, "front": 0.0, "out": 0.0}
+    keys = ("lift", "front", "out")
+    # Pass 1: how far each frame must move her hand, her elbow and his elbow so that her
+    # forearm over his shoulder and his arm round her flank stay out of the partner.
+    need = {key_: [0.0] * n for key_ in keys}
     for k in range(n):
         lp0, lf = lead.pose_body(k)
         fp0, ff = foll.pose_body(k)
         joined = Vector(lead.data["hands"]["left"][k])
-        # Her forearm over his shoulder and his arm round her flank must not go into the
-        # partner: where they do, her hand rises along his back, her elbow comes forward, his
-        # elbow goes out, a step at a time.
-        adjust = {"lift": 0.0, "front": 0.0, "out": 0.0}
+        adjust = dict.fromkeys(keys, 0.0)
         for _ in range(CLEAR_TRIES):
             lp, fp = dict(lp0), dict(fp0)
             lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, adjust)
@@ -650,13 +657,27 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> int:
                 adjust["lift" if her[1] != "upper" else "front"] += CLEAR_STEP
             if his[0] < 0:
                 adjust["out"] += CLEAR_STEP
+        for key_ in keys:
+            need[key_][k] = adjust[key_]
+    # In time: never less than a frame needs, without steps (a 1 cm step a frame is a jump).
+    smooth = {key_: settle(need[key_], int(CLEAR_SMOOTH * spc)) for key_ in keys}
+    moved = {key_: max(smooth[key_], default=0.0) for key_ in keys}
+    # Pass 2: the pose.
+    for k in range(n):
+        lp, lf = lead.pose_body(k)
+        fp, ff = foll.pose_body(k)
+        joined = Vector(lead.data["hands"]["left"][k])
+        adjust = {key_: smooth[key_][k] for key_ in keys}
+        lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, adjust)
+        lead.pose_arms(lp, lf, lt, le)
+        foll.pose_arms(fp, ff, ft, fe)
+        her = clearance(foll.arm_points("l", fp), lead.probe, lp)
+        his = clearance(lead.arm_points("r", lp), foll.probe, fp)
         count = poses["u0"] + k / spc
         if her[0] < worst["her arm"]:
             worst["her arm"], worst["her part"] = her[0], f"{her[1]}, count {count:.2f}"
         if his[0] < worst["his arm"]:
             worst["his arm"], worst["his part"] = his[0], f"{his[1]}, count {count:.2f}"
-        for key_ in moved:
-            moved[key_] = max(moved[key_], adjust[key_])
         for side, dancer, posed, hand in (
             ("right", lead, lp, lt),
             ("left", foll, fp, ft),
@@ -689,6 +710,18 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> int:
     return n
 
 
+def settle(values: list[float], w: int) -> list[float]:
+    """A running maximum over +-w samples, then a running mean over the same window: never
+    below the input, and without steps."""
+    n = len(values)
+    if n == 0 or w <= 0:
+        return list(values)
+    top = [max(values[max(0, i - w) : i + w + 1]) for i in range(n)]
+    return [
+        sum(top[max(0, i - w) : i + w + 1]) / len(top[max(0, i - w) : i + w + 1]) for i in range(n)
+    ]
+
+
 def clearance(points: list[tuple[Vector, float]], probe: Probe, posed: dict) -> tuple[float, str]:
     """The least gap between an arm and the partner's surface (negative: into it), and which
     part of the arm it is: upper or fore."""
@@ -701,10 +734,21 @@ def clearance(points: list[tuple[Vector, float]], probe: Probe, posed: dict) -> 
     return best, part
 
 
-def on_back(probe: Probe, posed: dict, point: Vector, inward: Vector, fallback: Vector) -> Vector:
-    """The wrist for a palm on the surface at ``point``: a ray along ``inward`` from behind."""
+def on_back(
+    probe: Probe, posed: dict, point: Vector, inward: Vector, fallback: Vector, fingers: Vector
+) -> tuple[Vector, Vector, Vector]:
+    """A palm laid on the surface at ``point``: the wrist, the palm's direction (into the
+    surface) and the fingers along it. A ray along ``inward`` from behind finds the surface; above
+    the shoulders, where that misses, a ray from above."""
     hit = probe.hit(posed, point - inward * 0.4, inward, point)
-    return fallback if hit is None else hit - inward * HAND_DEPTH
+    if hit is None:
+        hit = probe.hit(posed, point + UP * 0.4, -UP, point)
+    if hit is None:
+        return fallback, inward.copy(), fingers.normalized()
+    at, normal = hit
+    along = fingers - normal * fingers.dot(normal)
+    along = along.normalized() if along.length > 1e-6 else fingers.normalized()
+    return at + normal * HAND_DEPTH, -normal, along
 
 
 def within(target: Vector, shoulder: Vector, reach: float, toward: Vector) -> Vector:
@@ -746,7 +790,7 @@ def embrace(
     # His right hand on her back.
     guess = fo - ffwd * (foll.back_depth + HAND_DEPTH) - fright * LEAD_HAND_LEFT + UP * LEAD_HAND_UP
     spot = fo - fright * LEAD_HAND_LEFT + UP * LEAD_HAND_UP
-    wrist = on_back(foll.probe, fp, spot, ffwd, guess)
+    wrist, palm, fingers = on_back(foll.probe, fp, spot, ffwd, guess, fright - UP * 0.25)
     le["right"] = (
         fo - fright * (foll.half_width + LEAD_ELBOW_OUT + adjust["out"]) - UP * LEAD_ELBOW_DOWN
     )
@@ -755,13 +799,14 @@ def embrace(
     short["chest_gap"] = max(short.get("chest_gap", 0.0), (fo - lo).length)
     lt["right"] = within(wrist, shoulder, lead.reach("right") + PROTRACT, le["right"])
     short["leader"] = max(short["leader"], (lt["right"] - wrist).length)
-    lt["hold"]["right"] = (ffwd.copy(), (fright - UP * 0.25).normalized(), CURL_BACK)
+    lt["hold"]["right"] = (palm, fingers, CURL_BACK)
 
     # Her left arm over his right shoulder, the hand on his shoulder blade.
     his_shoulder = lead.shoulder("right", lp)
     height = UP * (his_shoulder.z - lo.z - FOLL_HAND_BELOW_SHOULDER + adjust["lift"])
     guess = lo - lfwd * (lead.back_depth + HAND_DEPTH) + lright * FOLL_HAND_RIGHT + height
-    wrist = on_back(lead.probe, lp, lo + lright * FOLL_HAND_RIGHT + height, lfwd, guess)
+    spot = lo + lright * FOLL_HAND_RIGHT + height
+    wrist, palm, fingers = on_back(lead.probe, lp, spot, lfwd, guess, -lright - UP * 0.6)
     fe["left"] = (
         his_shoulder
         + UP * (FOLL_ELBOW_UP + adjust["front"] / 2)
@@ -770,7 +815,7 @@ def embrace(
     shoulder = foll.shoulder("left", fp)
     ft["left"] = within(wrist, shoulder, foll.reach("left") + PROTRACT, fe["left"])
     short["follower"] = max(short["follower"], (ft["left"] - wrist).length)
-    ft["hold"]["left"] = (lfwd.copy(), (-lright - UP * 0.6).normalized(), CURL_BACK)
+    ft["hold"]["left"] = (palm, fingers, CURL_BACK)
 
     # The joined hands: the solver's grip, kept within both arms' reach.
     lead_shoulder, foll_shoulder = lead.shoulder("left", lp), foll.shoulder("right", fp)

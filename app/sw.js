@@ -2,7 +2,7 @@
 // are played. Indexes and timelines are network-first so new builds show up; audio, voice clips
 // (content-addressed) and animation are cache-first.
 
-const VERSION = "v6";
+const VERSION = "v7";
 const SHELL = `shell-${VERSION}`;
 const DATA = "data";
 const SHELL_FILES = [
@@ -69,7 +69,10 @@ self.addEventListener("fetch", (event) => {
   const scope = new URL(self.registration.scope);
   const path = url.pathname.slice(scope.pathname.length);
   if (path.startsWith("out/")) {
-    event.respondWith(path.endsWith(".json") ? networkFirst(event.request, DATA) : cacheFirst(event.request));
+    // JSON and the model keep their names when rebuilt: ask the network first. Audio and voice
+    // clips are content-addressed, so the cache can answer.
+    const fresh = path.endsWith(".json") || path.endsWith(".glb");
+    event.respondWith(fresh ? networkFirst(event.request, DATA) : cacheFirst(event.request));
   } else {
     event.respondWith(networkFirst(event.request, SHELL));
   }
