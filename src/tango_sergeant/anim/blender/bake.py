@@ -38,6 +38,7 @@ FINGERS = ("index", "middle", "ring", "pinky")
 CURL_BACK = (8.0, 10.0, 6.0)
 CURL_JOINED = (6.0, 8.0, 5.0)
 THUMB_CURL = (0.0, 12.0, 12.0)
+FINGER_CLOSE = 0.7  # how much of the rest spread between the fingers is closed
 HAND_DEPTH = 0.02  # the wrist bone sits this far off the partner's back when the palm is on it
 WRIST_BEND = math.radians(55)  # the most the hand bends away from the forearm
 PROTRACT = 0.06  # how far a shoulder can come forward with its shoulder blade, m
@@ -334,11 +335,28 @@ class Dancer:
             point = axis.slerp(point, WRIST_BEND / bend)
         posed[hand] = aim(carried, turn @ knuckles0, turn @ palm0, point, palm)
         palm = self.palm(side, posed)  # as placed, made square to the fingers
+        self._close_fingers(s, posed)
         for finger in FINGERS:
             for j, angle in enumerate(curl, start=1):
                 self._curl(f"{finger}_0{j}_{s}", posed, palm, angle)
         for j, angle in enumerate(THUMB_CURL, start=1):
             self._curl(f"thumb_0{j}_{s}", posed, palm, angle)
+
+    def _close_fingers(self, s: str, posed: dict[str, Matrix]) -> None:
+        """Draw the fingers toward the middle one: the rest pose spreads them like a fan."""
+
+        def along(name: str, m: Matrix) -> Vector:
+            turn = m.to_3x3() @ self.rest[name].to_3x3().inverted()
+            return turn @ (self.tail[name] - self.rest[name].translation)
+
+        middle = along(f"middle_01_{s}", self.carried(f"middle_01_{s}", posed))
+        for finger in ("index", "ring", "pinky"):
+            name = f"{finger}_01_{s}"
+            m = self.carried(name, posed)
+            d = along(name, m)
+            axis = d.cross(middle)
+            if axis.length > 1e-9:
+                posed[name] = rotate_about(m, axis, FINGER_CLOSE * d.angle(middle, 0.0))
 
     def _curl(self, name: str, posed: dict[str, Matrix], palm: Vector, degrees: float) -> None:
         m = self.carried(name, posed)
