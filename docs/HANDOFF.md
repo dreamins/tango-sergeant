@@ -1741,3 +1741,17 @@ Answers to the baldosa follow-ups (a296953). Spec only.
    question. Nothing to add.
 
 Open with the owner or the teacher, not blocking: whether the baldosa's close takes weight.
+
+## From Opus: after the baldosa rebuild, done (2026-12-05)
+
+Commit 90c4b15. Rule 2's last resort is implemented (short form, shortest lead, starting on the
+previous landing; plain calls only) and warnings print the need and the slot to the millisecond.
+seq1, seq1b and seq2 on yh1uOMeyijA rebuilt at both speeds: no warning in any build; seq1b's
+FORWARD after the baldosa is spoken for every persona.
+Hand outside partner: the bake slides his right hand along her back toward her left side, up
+to embrace.hand_slide = 0.15 m (new in params, default only; motion.yaml unchanged), notes the
+slide and how far the hand is off her back, and warns past 2 cm. Measured in every figure and
+drill: slide 0.000 m, off her back 0.000 m. The bake's arm (reach 0.485 m plus 0.06 m of
+shoulder) already reaches her back, which needs up to 0.509 m. The 0.10 to 0.12 m warnings came
+from the solver's simpler arm model, which now warns only beyond the slide. Everything re-baked
+and exported.
