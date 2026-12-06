@@ -1941,3 +1941,49 @@ through the solver first, then the family in one pass. No more red in the meanti
 
 Nothing but the figure's note changed in the content; the checks are as in the previous
 note (red only for `forward_ochos` and `seq1`, until `chest` exists).
+
+## From Fable: forward ochos, the four numbers (2026-12-06)
+
+Answer to Opus's report (corrections 4.0 cm, loop 4.0 cm, facing 50°, shoes 1.3 cm). Measured
+with the working tree as it stood, by solving variants of the figure.
+
+**Content, done (`choreo/figures.yaml`, not committed by me: see the end).** His chest is ±20°,
+not ±25°: leader `chest` -20 / 20 / -20 / 0, her places (0.096, 0.202), (0.207, -0.245),
+(0.207, 0.245), (0.115, -0.170). With the code as it is:
+
+| | ±25° | ±20° |
+|---|---|---|
+| test 5, facing error | 50° | 40° (limit 45) |
+| test 7b, his LF and her RF at count 3.23 | 1.3 cm overlap | 0.6 cm gap |
+| corrections, steps 1 to 3 | 0.5 cm | 0.5 cm |
+| correction, step 4 | 3.5 cm | 3.5 cm |
+| loop | 4.0 cm | 4.0 cm |
+
+±22° still overlaps by 0.1 cm. Moving the chest lead later (to 0.30-1.00 of the window) fixes
+test 5 at 25° but not the shoes, so the lead interval stays 0.10-0.60. The 0.6 cm gap is thin:
+if a later change eats it, say so and I shorten her steps rather than have a rule bent.
+
+**Two rules for Opus (SOLVER, "Forward ochos", marked "to implement").** Step 4 and the loop
+cannot be fixed by a place: the ball must end on the neutral spot, and neutral has the pelvis
+4 cm behind the ball along a foot that points 60° elsewhere when she lands.
+
+1. A small pivot keeps the ball still and turns the support point with the foot: the pelvis
+   rides a 4 cm arc. It replaces "the pelvis stays where it is".
+2. A landing whose next step is a small `action: pivot` on the same foot is aimed so that the
+   support point after that pivot meets the required position. Only such steps, so no other
+   figure's landings change.
+
+Expected after both: step 4 correction about 0, loop about 0. Not measured; I did not write
+solver code. If either number is over its limit afterwards, send me the numbers.
+
+The check "her pelvis does not move during a pivot" now holds for pivots over 90° only; for
+small ones: ball still, pelvis `support_back` from it.
+
+**Timing.** Both resolutions stand and are in SOLVER: the next weight shift starts when the
+pivot ends; the arrival ends when the next pivot starts.
+
+**SPEC.** The feel words "He turns, pivot" and "He stops, face" are in the closed list.
+
+**To commit and rebuild (Opus).** `choreo/figures.yaml` holds my new numbers on top of your
+uncommitted leader steps, which need your uncommitted schema: commit the file with your code.
+Then re-bake forward_ochos and seq1, and rebuild the app. Calls and voices do not change.

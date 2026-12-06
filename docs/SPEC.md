@@ -313,7 +313,8 @@ caused by what his chest does. So every step carries, next to its footwork, a to
   back" (outside partner: her upper body stays toward him, her feet go straight back), "He
   shifts, shift", "He stops, close", "He stays, touch", "Half way, back" (a rock), "He goes,
   shift" / "He comes, shift" (**[changed]** the cadencia's changes of weight: no step), "Let it
-  cross". A feel cue never names a figure and never orders a result she is supposed to be led
+  cross". C2 adds "He turns, pivot" (a led pivot and the step out of it) and "He stops, face"
+  (the turn back to face him). A feel cue never names a figure and never orders a result she is supposed to be led
   into: not "cross now", not "do the cruzada". The cross is the test case: her left foot crosses
   in front because his chest has come back in front of her and stopped, and the foot cannot go
   straight back any more.

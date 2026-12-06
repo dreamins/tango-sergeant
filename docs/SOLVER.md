@@ -467,47 +467,64 @@ How the two figure families use it:
   the turn (the chest leads, the feet catch up). On her forward and back steps her hips are 90°
   to him: her chest is at its limit and the embrace is open. On her side steps it closes.
 
-### Forward ochos **[C2, to implement]**
+### Forward ochos **[C2; two rules to implement, marked]**
 
 The first figure that needs items 4 to 6 above. `forward_ochos` in `figures.yaml`: the leader
 stands on his right foot for five slows; she takes four forward steps across him (right, left,
 right, left) and then turns to face him.
 
 - **Input.** `chest` (section 3) goes into the schema, leader only, allowed on a `hold`
-  (a `hold` still takes no `turn` and no `pivot`). The figure's leader steps become
-  `{action: hold, chest: -25}`, `{action: hold, chest: 25}`, `{action: hold, chest: -25}`,
-  `{action: hold, chest: 0}`, `{action: hold}`. Until the field exists the YAML has no leader
-  steps and the solver pins her in front of him: corrections of 0.30 m, as measured.
+  (a `hold` still takes no `turn` and no `pivot`). The figure's leader steps are
+  `{action: hold, chest: -20}`, `{action: hold, chest: 20}`, `{action: hold, chest: -20}`,
+  `{action: hold, chest: 0}`, `{action: hold}`.
 - **Where she lands.** Her required pelvis position (item 5) is `leader pelvis + R(hips yaw +
-  chest) · (0.35, 0)`: 0.148 m to his right and 0.317 m in front for −25°, mirrored for +25°,
+  chest) · (0.35, 0)`: 0.120 m to his right and 0.329 m in front for −20°, mirrored for +20°,
   straight in front for 0. Her `place` values are worked out for exactly these points with the
-  pivoting foot's ball under the pelvis (4.2), so her corrections should be under 2 cm. If they
+  pivoting foot's ball under the pelvis (4.2); the fourth is worked out for the ball spot she
+  started on. Corrections must be under 2 cm (measured: 0.5 cm for the first three). If they
   are not, report the four numbers: the places are mine to fix, the rule is not to be bent.
 - **Her hips** turn 60° to either side of facing him (pivots +60, −120, +120, −120, and +60 to
-  face him), not 90°: at 90° her chest would need 65° of twist. At 60° the facing error is about
-  0 as she steps and about 40° just after she lands, before the next pivot; test 5 allows 45°.
-  The 25° of item 3 is the aim for R2, with a pivot that starts sooner after the landing.
-- **Small pivots keep the pelvis still.** A pivot of 90° or less does not move the support point
-  to the ball (4.2): the foot turns about its ball under a pelvis that stays where it is, and
-  the support point is wherever that leaves it until the foot next lands. Larger pivots are
-  danced on the ball as before. This is what lets the ochos start from a foot that was not
-  placed for a pivot (the cross, or neutral) and end, after the last turn, with her feet and
-  pelvis exactly where they began, so the figure loops alone. A landing followed by a small
-  pivot is placed as any landing; one followed by a larger pivot has its ball under the pelvis.
+  face him), not 90°: at 90° her chest would need 65° of twist.
+- **[changed] His chest turns 20°, not 25°.** His chest has reached the new side before she
+  pivots, so for a moment it is twice the chest angle off her: 50° at 25° (test 5 allows 45°),
+  40° at 20°. That moment is the lead and stays. At 25° her right foot, carried collected round
+  her left ball in the second pivot, also overlapped his free left foot by 1.3 cm (test 7b); at
+  20° the gap is 0.6 cm. The 25° of item 3 stays the aim for R2, and needs either a chest lead
+  that ends as her pivot ends or his free foot drawn back.
+- **[changed, to implement] A small pivot turns the support point with the foot.** A pivot of
+  90° or less does not move the support point onto the ball (4.2). The ball stays where it is
+  and the foot turns about it; the support point stays `support_back` behind the ball along the
+  foot, so the pelvis rides an arc of that radius with the foot (4.2 cm of path for 60°). This
+  replaces "the pelvis stays where it is", which could not hold: with the ball still and the
+  pelvis still, the 4 cm from ball to pelvis ends pointing 60° off the foot, and the figure
+  ended 4.0 cm from where it began. Larger pivots are danced on the ball as before.
+- **[changed, to implement] A landing before a turn in place is aimed for after the turn.**
+  When the next step is `action: pivot` on the same foot and the pivot is small, the landing's
+  required pelvis position is met by the support point as it will be after that pivot (along
+  the foot's direction after the turn), not as it is on landing. She lands with her pelvis up
+  to `2 · support_back · sin(pivot / 2)` off the required point (4.0 cm for 60°) and the turn
+  brings it on. Correction 13 is measured against the aim, so it reads about 0 for the fourth
+  ocho, and the last turn leaves ball and pelvis where neutral has them. Every other landing
+  followed by a small pivot is placed as any landing; one followed by a larger pivot has its
+  ball under the pelvis. This applies only to `action: pivot` steps, so no landing in another
+  figure changes.
 - **His chest, her pivot, her step: in that order.** His chest reaches its offset over
   `[L[i−1] + 0.10·w, L[i−1] + 0.60·w]`, her pivot runs over 0.30 to 0.70 of the window, her foot
-  lands on the count. His hips, feet and pelvis do not move at all in this figure.
+  lands on the count. Her next weight shift starts when the pivot ends, and her arrival over a
+  foot ends when the next pivot starts (both as implemented). His hips, feet and pelvis do not
+  move at all in this figure.
 - **Her free leg** is carried collected round the standing ball during the pivot (4.2) and
   then reaches: no fan, no lift. Her step is a front cross (it lands across the line of her
   standing foot); the shoe-overlap test 7b applies to her own feet as to the partners'.
-- **Checks for this figure:** corrections under 2 cm; test 5 holds; her pelvis does not move
-  during a pivot interval; the leader's balls and pelvis do not move from the first count to
+- **Checks for this figure:** corrections under 2 cm; test 5 holds; during a small pivot her
+  ball does not move and her pelvis stays `support_back` from it; during a larger one her
+  pelvis does not move; the leader's balls and pelvis do not move from the first count to
   the last; alone, the clip loops within 1 cm; in seq1, the resolution's first step after it
   has a correction under 2 cm.
 
 Tests to add with these figures: the twist never exceeds `chest.limit`; the facing error of
 test 5 holds; test 5b (chest gap) holds wherever `open` is 1; her pelvis does not move during a
-pivot interval (she turns on the ball: test 2 already checks the foot).
+pivot of more than 90° (she turns on the ball: test 2 already checks the foot).
 
 ## 6. Sequences and looping
 
