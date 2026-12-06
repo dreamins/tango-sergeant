@@ -482,11 +482,15 @@ def test_in_a_couple_turn_she_goes_round_him():
     assert len(turning) == 3
     for shift in turning:
         assert any(abs(shift.t0 - a) < 1e-9 for a, _ in pivots.values())
+        # The far end is measured from his support point at the landing: his next shift may
+        # already have started by the end of this one.
         ends = [
             math.dist(shift.start, lead.pelvis(shift.t0)),
-            math.dist(foll.pelvis(shift.t1), lead.pelvis(shift.t1)),
+            math.dist(shift.end, shift.centre_end),
         ]
-        for u in np.linspace(shift.t0, shift.t1, 25):
+        later = [s.t0 for s in foll.shifts if s.t0 > shift.t0]
+        stop = min([shift.t1, *later])
+        for u in np.linspace(shift.t0, stop, 25):
             gap = math.dist(foll.pelvis(float(u)), lead.pelvis(float(u)))
             assert min(ends) - 1e-3 <= gap <= max(ends) + 1e-3
     report = check(couple, sample(couple, MOTION), MOTION)
@@ -498,12 +502,12 @@ def test_around_keeps_the_distance_and_turns_the_short_way():
     still = lambda u: (0.0, 0.0)  # noqa: E731
     a, b = (0.35, 0.0), (0.35 * math.cos(2.0), 0.35 * math.sin(2.0))
     for s in np.linspace(0.0, 1.0, 11):
-        p = around(still, 0.0, 1.0, a, b, float(s), 0.5)
+        p = around(still, 0.0, a, b, float(s), 0.5)
         assert math.hypot(*p) == pytest.approx(0.35)
     # From just below the x axis to just above the negative x axis: the short way is clockwise,
     # half way straight down.
     a, b = (0.35, -0.01), (-0.35, 0.01)
-    mid = around(still, 0.0, 1.0, a, b, 0.5, 0.5)
+    mid = around(still, 0.0, a, b, 0.5, 0.5)
     assert mid[1] < -0.34
 
 

@@ -343,8 +343,10 @@ class Shift:
     start: Vec
     end: Vec  # the new foot's support point at its landing
     to_foot: Foot
-    # A couple turn: she goes round this point (his pelvis) instead of straight (SOLVER 5).
+    # A couple turn: she goes round this point (his pelvis) instead of straight (SOLVER 5),
+    # ending where ``end`` is from his support point at the landing (``centre_end``).
     centre: Callable[[float], Vec] | None = None
+    centre_end: Vec | None = None
 
 
 @dataclass(frozen=True)
@@ -381,12 +383,12 @@ Adjust = Callable[
 ]
 
 
-def around(
-    centre: Callable[[float], Vec], t0: float, t1: float, a: Vec, b: Vec, s: float, u: float
-) -> Vec:
-    """From ``a`` (at t0) to ``b`` (at t1) round a moving centre: the distance and the bearing
-    from it interpolated separately, the bearing the short way (SOLVER 5, the couple turn)."""
-    ra, rb = sub(a, centre(t0)), sub(b, centre(t1))
+def around(centre: Callable[[float], Vec], t0: float, a: Vec, rb: Vec, s: float, u: float) -> Vec:
+    """From ``a`` (at t0) round a moving centre to the offset ``rb`` from it: the distance and
+    the bearing interpolated separately, the bearing the short way (SOLVER 5, the couple turn).
+    ``rb`` is taken from his support point at the landing, not from his pelvis at the end of the
+    shift: by then his next shift may have started."""
+    ra = sub(a, centre(t0))
     da, db = math.hypot(*ra), math.hypot(*rb)
     ba, bb = math.atan2(ra[1], ra[0]), math.atan2(rb[1], rb[0])
     turn = (bb - ba + math.pi) % (2 * math.pi) - math.pi
@@ -453,6 +455,7 @@ class Dancer:
         # Couple turns (SOLVER 5, "The couple turn"): the steps, and for her, his pelvis.
         self.couple_turns: set[int] = set()
         self.centre: Callable[[float], Vec] | None = None
+        self.partner: Dancer | None = None
         self.landings: list[Landing] = []
         self.problems: list[Problem] = []
         turnout = math.radians(motion.steps.turnout)
@@ -467,6 +470,16 @@ class Dancer:
             self.starts[foot] = [-math.inf]
 
     # -- evaluation ---------------------------------------------------------------------------
+
+    def centre_end(self, index: int, t1: float) -> Vec | None:
+        """Where the partner's step ``index`` brings his body: his support point at the
+        landing (his pelvis at ``t1`` if he does not transfer)."""
+        if self.partner is None or self.centre is None:
+            return None
+        mine = next((r for r in self.partner.landings if r.index == index), None)
+        if mine is not None and mine.support is not None:
+            return mine.support
+        return self.centre(t1)
 
     def foot(self, foot: Foot, u: float) -> FootPose:
         k = bisect.bisect_right(self.starts[foot], u) - 1
@@ -505,8 +518,8 @@ class Dancer:
         if u < shift.t1:
             end = shift.end if u < shift.land else self.support(shift.to_foot, u)
             s = smoothstep(shift.t0, shift.t1, u)
-            if shift.centre is not None:
-                return around(shift.centre, shift.t0, shift.t1, shift.start, end, s, u)
+            if shift.centre is not None and shift.centre_end is not None:
+                return around(shift.centre, shift.t0, shift.start, sub(end, shift.centre_end), s, u)
             return lerp(shift.start, end, s)
         return self.support(shift.to_foot, u)
 
@@ -773,8 +786,10 @@ class Dancer:
             t1 = land + m.weight.after * duration
             start = self.pelvis(t0)  # from where the body is, even if a shift is still running
             end = self.support(moving, land)
-            centre = self.centre if turning else None
-            self.shifts.append(Shift(t0, t1, land, start, end, moving, centre))
+            centre, centre_end = (
+                (self.centre, self.centre_end(index, t1)) if turning else (None, None)
+            )
+            self.shifts.append(Shift(t0, t1, land, start, end, moving, centre, centre_end))
             self.weighted = moving
             record.support, record.arrive = end, t1
             self._rest_toes(moving, standing, t0, t1, rs, toe_rest, where)
@@ -1131,6 +1146,7 @@ def solve(
     turning = {i for i in real if couple_turn(all_steps[i].step)}
     leader.couple_turns = follower.couple_turns = turning
     follower.centre = leader.pelvis
+    follower.partner = leader
 
     def run(dancer: Dancer, adjust: Adjust | None, lanes: dict[str, float] | None) -> dict:
         for i in real:
