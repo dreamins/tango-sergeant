@@ -397,7 +397,9 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             r["elbow"][side] = _frame_point(
                 shoulder, r["chest_yaw"], px, k * py, shoulder[:, 2] + pz
             )
-            _frame_warning(short, motion, spc, couple.name, f"{role} {side} hand", problems)
+            slides = role == "leader" and side == "right"  # along her back (SOLVER "Embrace")
+            limit = motion.embrace.hand_slide if slides else motion.embrace.max_frame_error
+            _frame_warning(short, limit, motion, spc, couple.name, f"{role} {side} hand", problems)
 
     dancers = {}
     for role in ("leader", "follower"):
@@ -437,9 +439,15 @@ def sample(couple: Couple, motion: Motion) -> Poses:
 
 
 def _frame_warning(
-    short: np.ndarray, motion: Motion, spc: int, where: str, what: str, problems: list[Problem]
+    short: np.ndarray,
+    limit: float,
+    motion: Motion,
+    spc: int,
+    where: str,
+    what: str,
+    problems: list[Problem],
 ) -> None:
-    over = short > motion.embrace.max_frame_error
+    over = short > limit
     longest = run = 0
     for flag in over:
         run = run + 1 if flag else 0

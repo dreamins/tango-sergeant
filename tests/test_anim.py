@@ -476,3 +476,16 @@ def test_the_lean_brings_the_chests_together_and_stops_at_its_limit():
     apart = MOTION.model_copy(update={"couple": MOTION.couple.model_copy(update={"distance": 0.6})})
     wide = sample(solve_figure(LIB.figures["walk_in"], apart, lib=LIB), apart)
     assert np.degrees(wide.leader.lean.max()) == pytest.approx(MOTION.chest.max_lean)
+
+
+def test_the_bake_slides_the_hand_as_far_as_the_solver_allows():
+    """SOLVER "Embrace": his right hand slides along her back up to embrace.hand_slide; the
+    bake (run inside Blender, not importable here) keeps the same value as HAND_SLIDE."""
+    import re
+    from pathlib import Path
+
+    bake = (
+        Path(__file__).resolve().parents[1] / "src/tango_sergeant/anim/blender/bake.py"
+    ).read_text(encoding="utf-8")
+    found = re.search(r"^HAND_SLIDE = ([0-9.]+)$", bake, re.M)
+    assert found and float(found.group(1)) == MOTION.embrace.hand_slide

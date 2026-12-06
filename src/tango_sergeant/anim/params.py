@@ -93,6 +93,10 @@ class Embrace(_M):
     elbow_pole: tuple[float, float, float] = (-0.10, 0.35, -0.25)
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25
+    # Outside partner his right hand slides along her back toward her left side, up to this far
+    # from its point (SOLVER "Embrace"); only beyond it is the miss a warning. HAND_SLIDE in the
+    # bake is the same value.
+    hand_slide: float = 0.15
 
 
 class RestCounts(_M):

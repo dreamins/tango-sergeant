@@ -466,6 +466,19 @@ def compile_drill(
                             "slot": round(t - MIN_LEAD - prev - GAP, 4),
                         }
                     )
+                # Last resort before the count (rule 2): the short form at the shortest lead,
+                # starting on the previous landing itself, without the gap after it.
+                timings.append(
+                    {
+                        "mode": "ahead",
+                        "call_end": round(t - MIN_LEAD, 4),
+                        "slot": round(t - MIN_LEAD - prev, 4),
+                        "only": {
+                            role: [f"{kind}|{role_texts(s, lib, role)[-1]}" for kind in CALL_KINDS]
+                            for role in ROLE_NAMES
+                        },
+                    }
+                )
                 timings.append(chant)
             else:
                 # A quick step is called in the gap between the two landings, one step ahead of
@@ -754,8 +767,8 @@ def _check_fit(events: list[dict], voices: Voices, warnings: list[str]) -> list[
                 shortest = min(voices.key_duration(pid, v) for v in e["calls"][role])
                 warnings.append(
                     f"{pid}: {len(silent[role])} of {len(steps)} {role} steps stay silent, e.g. "
-                    f"{e['cue'][role]!r} at {e['time']:.2f} s needs {shortest:.2f} s, "
-                    f"slot is {max(x['slot'] for x in e['timings']):.2f} s"
+                    f"{e['cue'][role]!r} at {e['time']:.2f} s needs {shortest:.3f} s, "
+                    f"slot is {max(x['slot'] for x in e['timings']):.3f} s"
                 )
         ok.append(pid)
     return ok

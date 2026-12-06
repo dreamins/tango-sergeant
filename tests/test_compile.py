@@ -300,9 +300,12 @@ def test_timing_chain_before_silence(lib):
         (x["mode"], round(walk["time"] - x.get("call_end", walk["time"]), 3))
         for x in walk["timings"]
     ]
-    assert modes == [("ahead", 0.4), ("ahead", 0.35), ("chant", 0.0)]
+    assert modes == [("ahead", 0.4), ("ahead", 0.35), ("ahead", 0.35), ("chant", 0.0)]
     slots = [x["slot"] for x in walk["timings"]]
     assert slots[0] < slots[1]  # the shorter lead gives more room
+    # last resort (rule 2): the short form only, starting on the previous landing itself
+    assert slots[2] == pytest.approx(slots[1] + 0.05)
+    assert walk["timings"][2]["only"]["leader"] == ["call_relaxed|Walk!", "call|Walk!"]
 
 
 def test_steps_silent_at_playback_are_warned(lib):

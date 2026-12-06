@@ -42,6 +42,10 @@ THUMB_CURL = (0.0, 12.0, 12.0)
 FINGER_CLOSE = 0.7  # how much of the rest spread between the fingers is closed
 HAND_DEPTH = 0.02  # the wrist bone sits this far off the partner's back when the palm is on it
 WRIST_BEND = math.radians(55)  # the most the hand bends away from the forearm
+# Out of reach (outside partner), his right hand slides along her back toward her left side, at
+# most this far, before it would leave her back (SOLVER "Embrace"; embrace.hand_slide in params).
+HAND_SLIDE = 0.15
+ON_BACK = 0.02  # a hand counts as on her back within this of the surface
 PROTRACT = 0.06  # how far a shoulder can come forward with its shoulder blade, m
 # Arms keep clear of the partner's body by these radii, bone axis to skin (m), plus SKIN_GAP.
 # The forearm tapers to the wrist, whose bone sits HAND_DEPTH off the back it lies on.
@@ -732,6 +736,15 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> int:
         f"his elbow out {moved['out']:.2f} m"
     )
     print(
+        f"NOTE his right hand slides along her back up to {short.get('slide', 0):.3f} m "
+        f"(limit {HAND_SLIDE:.2f}); off her back up to {max(short.get('off_back', 0), 0):.3f} m"
+    )
+    if short.get("off_back", 0) > ON_BACK:
+        print(
+            f"NOTE warn: his right hand leaves her back by up to {short['off_back']:.3f} m "
+            f"(more than {ON_BACK:.2f}; the slide stops at {HAND_SLIDE:.2f} m)"
+        )
+    print(
         f"NOTE his right arm reaches {lead.reach('right'):.3f} m; her back needs up to "
         f"{short.get('need_leader', 0):.3f} m; upper spines up to "
         f"{short.get('chest_gap', 0):.3f} m apart"
@@ -780,6 +793,40 @@ def on_back(
     return at + normal * HAND_DEPTH, -normal, along
 
 
+def slide_on_back(
+    probe: Probe,
+    posed: dict,
+    spot: Vector,
+    inward: Vector,
+    guess: Vector,
+    fingers: Vector,
+    shoulder: Vector,
+    reach: float,
+    along: Vector,
+) -> tuple[Vector, Vector, Vector, float]:
+    """The palm laid on the back at ``spot``, slid along ``along`` (on the surface) until the
+    arm reaches it, at most HAND_SLIDE: (wrist, palm, fingers, slide). Out of reach even then,
+    the hand stays at the full slide and the caller pulls it toward the arm."""
+
+    def at(s: float) -> tuple[Vector, Vector, Vector]:
+        return on_back(probe, posed, spot + along * s, inward, guess + along * s, fingers)
+
+    first = at(0.0)
+    if (first[0] - shoulder).length <= reach:
+        return (*first, 0.0)
+    best, lo, hi = at(HAND_SLIDE), 0.0, HAND_SLIDE
+    if (best[0] - shoulder).length > reach:
+        return (*best, HAND_SLIDE)
+    for _ in range(12):
+        mid = (lo + hi) / 2
+        hand = at(mid)
+        if (hand[0] - shoulder).length <= reach:
+            best, hi = hand, mid
+        else:
+            lo = mid
+    return (*best, hi)
+
+
 def within(target: Vector, shoulder: Vector, reach: float, toward: Vector) -> Vector:
     """``target`` moved along the way to ``toward`` until the arm reaches it."""
     if (target - shoulder).length <= reach:
@@ -826,8 +873,17 @@ def embrace(
     shoulder = lead.shoulder("right", lp)
     short["need_leader"] = max(short.get("need_leader", 0.0), (wrist - shoulder).length)
     short["chest_gap"] = max(short.get("chest_gap", 0.0), (fo - lo).length)
-    lt["right"] = within(wrist, shoulder, lead.reach("right") + PROTRACT, le["right"])
+    # Out of reach: slide along her back toward her left side, then (only past HAND_SLIDE)
+    # toward his elbow, off her back.
+    reach = lead.reach("right") + PROTRACT
+    wrist, palm, fingers, slide = slide_on_back(
+        foll.probe, fp, spot, ffwd, guess, fright - UP * 0.25, shoulder, reach, -fright
+    )
+    short["slide"] = max(short.get("slide", 0.0), slide)
+    lt["right"] = within(wrist, shoulder, reach, le["right"])
     short["leader"] = max(short["leader"], (lt["right"] - wrist).length)
+    off = foll.probe.signed(fp, lt["right"]) - HAND_DEPTH
+    short["off_back"] = max(short.get("off_back", 0.0), off)
     lt["hold"]["right"] = (palm, fingers, CURL_BACK)
 
     # Her left arm over his right shoulder, the hand on his shoulder blade.
