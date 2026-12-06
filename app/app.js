@@ -161,10 +161,12 @@ function hasTorso(figures) {
   return figures.some((f) => (figureData.figures?.[f]?.steps || []).some((s) => s[cue]?.short));
 }
 
-/** The calls a run speaks: the torso layer only at half time, by the setting or the stage. */
-function layerFor(sequence, figures, half) {
+/**
+ * The calls a run speaks: the torso layer only at half time, by the setting or the stage.
+ * `forced`: the half-time calls setting (the saved one in a drill, the form's before Start).
+ */
+function layerFor(sequence, figures, half, forced = settings.calls || "auto") {
   if (!half || !hasTorso(figures)) return "steps";
-  const forced = settings.calls || "auto";
   if (forced === "chest") return "torso";
   if (forced === "steps") return "steps";
   return progress.layer(sequence, true);
@@ -181,7 +183,7 @@ function describePlan() {
   const weak = figures.filter((f) => isWeak(levels[f]));
   const learn = figures.filter((f) => levels[f] === "L0");
   let speed = build?.half_time ? "Half time" : "Normal speed";
-  if (build?.half_time && layerFor(g.sequence, figures, true) === "torso") speed += ", by the chest";
+  if (build?.half_time && layerFor(g.sequence, figures, true, $("calls").value) === "torso") speed += ", by the chest";
   if ($("speed").value === "auto" && stage === "slow") speed += " (2 Clean runs in a row to speed up)";
   const parts = [speed];
   if (weak.length) parts.push(`every step called in ${weak.map(figureName).join(", ")}`);
@@ -880,7 +882,7 @@ function draw() {
 // ---------- wiring ----------
 
 $("build").addEventListener("change", fillPersonas);
-for (const id of ["level", "speed", "role"]) $(id).addEventListener("change", describePlan);
+for (const id of ["level", "speed", "role", "calls"]) $(id).addEventListener("change", describePlan);
 $("role").addEventListener("change", () => {
   settings.role = $("role").value;
   save();
