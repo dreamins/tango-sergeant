@@ -103,6 +103,14 @@ For step *i* with a landing:
 2. target ball position = standing ball + R(θh) · (collected offset + place).
 3. target foot yaw = θh + σ · 8° turnout.
 
+**[changed]** "Standing ball" here, and for the collected position, means the standing foot's
+**support point moved 4 cm forward along the foot**. For every foot but one that is the ball itself.
+For a foot standing in a tight cross (section 5) it is the point level with the foot it crossed, so
+the step out of a cross is measured as if the feet stood side by side: the body left the cross where
+it entered it, and the next step is as long as any other. (Measured from the real ball, the
+follower's back step after the cruzada landed 0.10 m toward the leader.) The crossed foot itself
+does not move until its own next step.
+
 ### 4.2 Standing foot
 
 Fixed position of the ball, always. Yaw is fixed except during a pivot, when it rotates by the pivot
@@ -273,12 +281,14 @@ it can and the frame error is logged; over 5 cm for more than 0.25 counts is a v
   padding (seq1b: count 22, not 24) and otherwise on the first count of the rest. Nobody stands
   through padding in an open stride. It is not a called step.
 - Each figure is also solved alone as a loop for the Glossary and L0, bracketed by neutral.
-- **[changed] Figures that end outside partner** (walk_out, salida) cannot loop alone: the couple
-  would have to jump back in line. Solved alone, such a figure is followed by an **exit**: the figure
+- **[changed] Figures that end outside partner** (walk_out, salida) **or with either dancer standing
+  in a tight cross** (cruzada) cannot loop alone: the couple would have to jump back in line, or the
+  crossed foot, which bears the weight, would have to slide back. A cross is undone by stepping out of
+  it, never in place. Solved alone, such a figure is followed by an **exit**: the figure
   named in `loop_exit` for the leader's free foot (`LF: walk_in`, `RF: walk_in_right`), whose first
   step brings the leader back in line as in a drill. Exit steps are solved like any others, carry
   kind `exit` in `steps.json`, and the app shows them as what comes next, not as part of the figure.
-  A figure that ends outside with no exit that fits its free foot is a solver error.
+  A figure that needs an exit and has none that fits its free foot is a solver error.
 - **[changed] Clip range.** The clip is sampled from `u = −2` (the first step's preparation) to
   `u = total − 2`, where `total` = padded content (plus exit) + rest: 8 counts of rest for drills, 4
   for figures. The first preparation of the next repetition is the last two counts of the rest, so

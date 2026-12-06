@@ -678,3 +678,20 @@ limit). They fail until items 1 to 5 are in: the new speed limits assume them.
 - Chests sit over the pelvis with no lean, 0.35 m apart: an upright, open-looking embrace.
 - Heel rise changes at up to about 900 degrees a second at the fastest tempo. If it flickers,
   low-pass the pitch like the hip height (never below what the leg needs).
+## From Fable: after the tight cross (2026-12-05)
+
+Decisions on Opus's two leftovers. Changed: `docs/SOLVER.md` 4.1 and 6 (marked **[changed]**), this
+note. Reasoned, not simulated: Opus's measurement is the check.
+
+- **A. The step out of a tight cross is measured from the level point**, as Opus proposed: in 4.1
+  "standing ball" means the standing foot's support point moved `support_back` forward along the
+  foot. That is the ball for every foot except one standing in a tight cross, where it is the point
+  level with the foot it crossed. The collected position uses the same point. The crossed foot keeps
+  its landing (cross front x = +0.10 stays). Expected: seq1, resolution step 1 after the cruzada,
+  correction 0.000; limit 8.13 (0.02 m) unchanged.
+- **B. A figure that ends in a tight cross gets an exit**, like one that ends outside: `loop_exit`
+  by the leader's free foot (`walk_in` after the cruzada). A cross is undone by stepping out of it,
+  never in place, so there is no uncrossing rest step and no non-looping clip. Expected: cruzada
+  alone loops within 0.01 m (test 8.12).
+
+If either number is missed, report the step and the number here.
