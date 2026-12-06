@@ -426,3 +426,14 @@ def test_js_plan_matches_python_in_the_torso_layer(tmp_path, role, half):
     steps_layer = mix.plan(tl, "fast", "L1", role=role)
     assert not any(p.text in torso for p in steps_layer if p.kind == "call")
     assert tl["outline_torso"].endswith("By the chest.") == half
+
+
+def test_the_app_reads_the_motion_format_the_bake_writes():
+    """anim.json's layout number is raised in the bake and the app together, so a stale page
+    reloads instead of drawing new files with old code."""
+    root = Path(__file__).resolve().parents[1]
+    bake = (root / "src/tango_sergeant/anim/blender/bake.py").read_text(encoding="utf-8")
+    motion = (root / "app/motion.js").read_text(encoding="utf-8")
+    written = re.search(r"^ANIM_FORMAT = (\d+)$", bake, re.M)
+    read = re.search(r"^export const MOTION_FORMAT = (\d+);$", motion, re.M)
+    assert written and read and written.group(1) == read.group(1)

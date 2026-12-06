@@ -10,7 +10,9 @@ import {
   frameAt,
   loopPower,
   loopU,
+  MOTION_FORMAT,
   pelvisAt,
+  StaleApp,
 } from "../../app/motion.js";
 
 const b64 = (Type, values) => Buffer.from(new Type(values).buffer).toString("base64");
@@ -45,7 +47,7 @@ function anim() {
     };
   };
   return decodeAnim({
-    format: 1,
+    format: MOTION_FORMAT,
     samples_per_count: 3,
     u0: -2,
     frames,
@@ -53,6 +55,11 @@ function anim() {
     roles: { leader: role(true), follower: role(false) },
   });
 }
+
+test("files newer than the code ask for a reload; older ones are refused", () => {
+  assert.throws(() => decodeAnim({ format: MOTION_FORMAT + 1, roles: {} }), StaleApp);
+  assert.throws(() => decodeAnim({ format: MOTION_FORMAT - 1, roles: {} }), (e) => !(e instanceof StaleApp));
+});
 
 test("samples are found by animation time and held at the clip's ends", () => {
   const a = anim();

@@ -423,6 +423,27 @@ def test_the_hips_twist_with_the_stepping_leg_and_the_chest_does_not():
     assert np.allclose(plain.leader.chest_yaw, lead.chest_yaw)
 
 
+def test_a_replace_keeps_the_twist_of_the_landing_before():
+    """SOLVER 4.4: the cadencia's changes of weight land where the foot stood; the pelvis keeps
+    the twist of the rock forward instead of squaring up while the feet are split."""
+    couple = solve_figure(LIB.figures["cadencia_in_place"], MOTION, lib=LIB)
+    poses = sample(couple, MOTION)
+    lead = poses.leader
+    twist = lead.pelvis_yaw - lead.heading
+    landings = sorted(
+        (r for r in couple.leader.landings if r.foot is not None), key=lambda r: r.land
+    )
+    replaces = [i for i, r in enumerate(landings) if r.replace]
+    assert replaces, "the cadencia has changes of weight in place"
+    for i in replaces:
+        if i == 0:
+            continue
+        k = int(np.argmin(np.abs(poses.u - landings[i].land)))
+        before = int(np.argmin(np.abs(poses.u - landings[i - 1].land)))
+        assert twist[k] == pytest.approx(twist[before], abs=1e-6)
+    assert np.abs(twist).max() > 0.0
+
+
 def test_the_lean_brings_the_chests_together_and_stops_at_its_limit():
     """SOLVER 4.5 and test 5b: in line the chest fronts end `press` into each other; with the
     hips further apart the lean stops at max_lean."""

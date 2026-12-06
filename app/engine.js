@@ -40,9 +40,9 @@ export class Engine {
    * Decode the music and every clip the plan needs; reports progress as 0..1.
    * `levels` is one level for all figures or an object figure id -> level.
    */
-  async load(build, timeline, persona, levels, base, onProgress = () => {}, role = "leader") {
+  async load(build, timeline, persona, levels, base, onProgress = () => {}, role = "leader", layer = "steps") {
     this.base = base;
-    const cues = planCues(timeline, persona, levels, 0, role);
+    const cues = planCues(timeline, persona, levels, 0, role, layer);
     const ticks = tickTimes(timeline, levels, role);
     const urls = [`${base}${build.music}`, ...new Set(cues.map((c) => `${base}voice/${c.file}`))];
     let done = 0;

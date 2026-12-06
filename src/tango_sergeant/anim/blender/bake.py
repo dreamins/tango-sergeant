@@ -78,6 +78,10 @@ JOINED_ELBOW_OUT = 0.12
 JOINED_ELBOW_DOWN = 0.30
 JOINED_ELBOW_BACK = 0.05
 CHECK_COUNT_SECONDS = 0.5
+# The layout of <name>.anim.json. Raise it with every change to the document, together with
+# MOTION_FORMAT in app/motion.js: a page still running older code then reloads instead of
+# drawing the new files wrongly.
+ANIM_FORMAT = 2
 ANIM_STEP = 2  # the app's motion keeps every second sample: 15 a count, interpolated between
 # Camera views: offset from the couple's midpoint (m), lens (mm), height looked at (m).
 VIEWS = {
@@ -615,7 +619,7 @@ class Recorder:
                     flat += [f["ball"][k][0], f["ball"][k][1], f["yaw"][k], float(f["contact"][k])]
                 feet[role][foot] = b64("f", flat)
         return {
-            "format": 1,
+            "format": ANIM_FORMAT,
             "units": "Blender world: metres, Z up, line of dance +Y; rotations w,x,y,z int16/32767",
             "samples_per_count": poses["samples_per_count"] / ANIM_STEP,
             "u0": poses["u0"],

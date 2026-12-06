@@ -183,22 +183,31 @@ def _ease(t0: float, t1: float, u: np.ndarray) -> np.ndarray:
 def contra_twist(d: Dancer, u: np.ndarray, degrees: float) -> np.ndarray:
     """The pelvis's twist on top of the heading (SOLVER 4.4, R1): at the landing of a forward
     step the hip of the reaching leg has gone with it, -sigma * contra; at a back step +sigma *
-    contra; at anything else, and on a pivot, 0. Eased from one landing to the next, and from the
-    last round to the first, since a clip loops."""
+    contra; at anything else, and on a pivot, 0. A replace (the foot lands where it stood) keeps
+    the value of the landing before it, whatever its action: no leg has reached. Eased from one
+    landing to the next, and from the last round to the first, since a clip loops."""
     c = math.radians(degrees)
-    keys: list[tuple[float, float]] = []
+    marks: list[tuple[float, float | None]] = []
     for r in sorted(d.landings, key=lambda r: r.land):
-        if r.foot is None or (keys and r.land <= keys[-1][0]):
+        if r.foot is None or (marks and r.land <= marks[-1][0]):
             continue
         s = 1.0 if r.foot == "LF" else -1.0
-        value = 0.0
-        if r.pivot is None and r.action == "fwd":
+        value: float | None = 0.0
+        if r.replace:
+            value = None
+        elif r.pivot is None and r.action == "fwd":
             value = -s * c
         elif r.pivot is None and r.action == "back":
             value = s * c
-        keys.append((r.land, value))
-    if not keys:
+        marks.append((r.land, value))
+    if not marks:
         return np.zeros_like(u)
+    known = [v for _, v in marks if v is not None]
+    held = known[-1] if known else 0.0  # a replace first in the clip holds the last round's value
+    keys: list[tuple[float, float]] = []
+    for land, v in marks:
+        held = held if v is None else v
+        keys.append((land, held))
     period = float(u[-1] - u[0])
     keys = [(keys[-1][0] - period, keys[-1][1]), *keys, (keys[0][0] + period, keys[0][1])]
     psi = np.zeros_like(u)

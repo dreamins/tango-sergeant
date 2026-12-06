@@ -6,6 +6,12 @@
 
 const QUANT = 32767;
 
+/** The anim.json layout this code reads: ANIM_FORMAT in the bake, raised together. */
+export const MOTION_FORMAT = 2;
+
+/** The files are newer than the code running in this page: it has to reload. */
+export class StaleApp extends Error {}
+
 function decode(text, Type) {
   const bin = atob(text);
   const bytes = new Uint8Array(bin.length);
@@ -15,7 +21,8 @@ function decode(text, Type) {
 
 /** The motion document, its arrays decoded. */
 export function decodeAnim(doc) {
-  if (doc.format !== 1) throw new Error(`unknown motion format ${doc.format}`);
+  if (doc.format > MOTION_FORMAT) throw new StaleApp(`motion format ${doc.format} is newer than this page`);
+  if (doc.format !== MOTION_FORMAT) throw new Error(`unknown motion format ${doc.format}`);
   const roles = {};
   for (const [role, r] of Object.entries(doc.roles)) {
     roles[role] = {

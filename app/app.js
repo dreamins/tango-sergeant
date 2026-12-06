@@ -2,7 +2,7 @@
 // levels per figure, first-run quiz, WHAT?, figures and explanations (SPEC sections 7 and 10).
 
 import { Engine } from "./engine.js";
-import { decodeAnim, drillU, loopU } from "./motion.js";
+import { decodeAnim, drillU, loopU, StaleApp } from "./motion.js";
 import { screenAt } from "./plan.js";
 import { LEVELS, Progress, QUIZ_ANSWERS, RATINGS } from "./progress.js";
 import {
@@ -105,6 +105,23 @@ async function loadLibrary() {
 }
 
 /**
+ * Decode a motion file; files newer than this page's code (re-baked while it was open) reload
+ * the page once, so it never draws them with the old code.
+ */
+function decodeOrReload(doc) {
+  try {
+    return decodeAnim(doc);
+  } catch (err) {
+    const key = "reloaded-for-motion";
+    if (err instanceof StaleApp && sessionStorage.getItem(key) !== String(doc.format)) {
+      sessionStorage.setItem(key, String(doc.format));
+      location.reload();
+    }
+    throw err;
+  }
+}
+
+/**
  * A link straight to a figure's card: #card=<figure>&view=behind|couple|feet|floor&role=leader|
  * follower|both&at=<count>. `at` holds the couple still at that count. For sharing a figure and
  * for the README's screenshots (`tango screenshots`). Returns whether it opened something.
@@ -138,6 +155,21 @@ function groupFigures(g) {
   return figureData.sequences?.[g.sequence]?.figures || [];
 }
 
+/** Whether any figure of the list has a torso cue for the played role (SPEC 7, torso cues). */
+function hasTorso(figures) {
+  const cue = role() === "leader" ? "lead" : "feel";
+  return figures.some((f) => (figureData.figures?.[f]?.steps || []).some((s) => s[cue]?.short));
+}
+
+/** The calls a run speaks: the torso layer only at half time, by the setting or the stage. */
+function layerFor(sequence, figures, half) {
+  if (!half || !hasTorso(figures)) return "steps";
+  const forced = settings.calls || "auto";
+  if (forced === "chest") return "torso";
+  if (forced === "steps") return "steps";
+  return progress.layer(sequence, true);
+}
+
 /** One line under the setup form: what Start will do. */
 function describePlan() {
   const g = currentGroup();
@@ -149,6 +181,7 @@ function describePlan() {
   const weak = figures.filter((f) => isWeak(levels[f]));
   const learn = figures.filter((f) => levels[f] === "L0");
   let speed = build?.half_time ? "Half time" : "Normal speed";
+  if (build?.half_time && layerFor(g.sequence, figures, true) === "torso") speed += ", by the chest";
   if ($("speed").value === "auto" && stage === "slow") speed += " (2 Clean runs in a row to speed up)";
   const parts = [speed];
   if (weak.length) parts.push(`every step called in ${weak.map(figureName).join(", ")}`);
@@ -161,6 +194,7 @@ function restoreSettings() {
     ? settings.level
     : "mine";
   $("speed").value = settings.speed || "auto";
+  $("calls").value = settings.calls || "auto";
   $("role").value = role();
   $("calib").value = settings.calibration ?? 0;
   $("tick").checked = settings.tick ?? true;
@@ -301,6 +335,7 @@ async function play(build, from = null, { outline = from === null } = {}) {
     OUT,
     (f) => status(`Loading… ${Math.round(f * 100)}%`),
     role(),
+    layerFor(session.group.sequence, session.figures, Boolean(build.half_time)),
   );
   status(persona === settings.persona ? "" : `${settings.persona} cannot keep up here: ${persona} speaks.`);
   Object.assign(session, { build, timeline, persona, pending: null, paused: null });
@@ -312,7 +347,8 @@ async function play(build, from = null, { outline = from === null } = {}) {
   if (outline && timeline.outline && levels.some((l) => l !== "L3")) {
     $("command").textContent = "LISTEN";
     $("command").className = "rest";
-    const url = clipUrl("announce", timeline.outline);
+    const torso = layerFor(session.group.sequence, session.figures, Boolean(build.half_time)) === "torso";
+    const url = clipUrl("announce", (torso && timeline.outline_torso) || timeline.outline);
     if (url && !(await engine.playClips([url], 0))) return; // stopped meanwhile
     if (session?.build !== build || $("drill").hidden) return;
   }
@@ -330,6 +366,7 @@ async function start() {
     persona: $("persona").value,
     level: $("level").value,
     speed: $("speed").value,
+    calls: $("calls").value,
     role: $("role").value,
   });
   save();
@@ -413,6 +450,9 @@ function runInfo() {
     tempo: session.group.tempo,
     figures: session.figures,
     half: Boolean(session.build?.half_time),
+    layer: layerFor(session.group.sequence, session.figures, Boolean(session.build?.half_time)),
+    torso: hasTorso(session.figures),
+    forced: (settings.calls || "auto") !== "auto",
   };
 }
 
@@ -477,6 +517,7 @@ const EXPLAIN = {
   leader_does: "What I do",
   follower_does: "What I do",
   how_to_lead: "How to lead it",
+  how_to_follow: "How to follow it",
   common_mistakes: "Common mistakes",
   how_to_remember_direction: "Remembering the direction",
 };
@@ -487,8 +528,8 @@ const EXPLAIN = {
  */
 function cardFields() {
   const own = role() === "leader" ? "leader_does" : "follower_does";
-  const lead = role() === "leader" ? ["how_to_lead"] : [];
-  return ["meaning", "what", own, ...lead, "common_mistakes", "how_to_remember_direction"];
+  const how = role() === "leader" ? "how_to_lead" : "how_to_follow";
+  return ["meaning", "what", own, how, "common_mistakes", "how_to_remember_direction"];
 }
 
 /** What WHAT? speaks: short, to get back on the floor (SPEC section 7, WHAT?). */
@@ -529,8 +570,16 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
     text.append(d);
   }
   showCardCouple(figure, fig, learn);
+  // Each step: the foot line, and under it the chest's part when it has one (SPEC 7, torso cues).
+  const cue = role() === "leader" ? "lead" : "feel";
   $("explain-steps").replaceChildren(
-    ...(fig?.steps || []).map((s) => el("li", `${s.count === "Q" ? "quick" : "slow"} · ${s[role()]}`)),
+    ...(fig?.steps || []).map((s) => {
+      const li = el("li", `${s.count === "Q" ? "quick" : "slow"} · ${s[role()]}`);
+      const torso = s[cue]?.long || s[cue]?.short;
+      if (torso) li.append(el("div", torso));
+      li.lastChild.className = torso ? "torso" : "";
+      return li;
+    }),
   );
   $("explain-unverified").hidden = !fig || fig.verified;
   $("explain-go").hidden = !(canResume || learn);
@@ -572,7 +621,7 @@ async function coupleStage(id, files, verified = true) {
     if (st.key !== files.anim) {
       st.key = null;
       const [doc, steps] = await Promise.all([fetchJSON(files.anim), fetchJSON(files.anim_steps)]);
-      st.anim = decodeAnim(doc);
+      st.anim = decodeOrReload(doc);
       await st.view.load(`${OUT}${figureData.model}`, st.anim, steps.steps);
       st.key = files.anim;
     }
@@ -789,10 +838,13 @@ function draw() {
 
   let command = "";
   let footwork = "";
+  let torso = "";
   if (s.mode === "count") command = s.count.text;
   else if (s.mode === "step") {
     command = s.step.cue[r];
     footwork = s.step[r];
+    // At L0 and L1 the chest's part is shown under the foot words, in both layers (SPEC 7).
+    if (["L0", "L1"].includes(session.levels()[s.step.figure])) torso = s.step.torso_text?.[r] || "";
   } else if (s.mode === "free") command = "FREE";
   else if (s.mode === "rest") command = "REST";
   else if (s.mode === "done") command = "DONE";
@@ -800,13 +852,14 @@ function draw() {
   const next = s.next && s.mode !== "done" ? `next: ${s.next.cue[r]}` : "";
   const reps = timeline.drill.reps;
 
-  const key = `${s.mode}|${command}|${footwork}|${next}|${s.rep}`;
+  const key = `${s.mode}|${command}|${footwork}|${torso}|${next}|${s.rep}`;
   if (key !== shown) {
     shown = key;
     const c = $("command");
     c.textContent = command;
     c.className = s.mode;
     $("footwork").textContent = footwork;
+    $("torso-text").textContent = torso;
     $("next").textContent = next;
     $("rep").textContent = `rep ${Math.min(s.rep + 1, reps)} / ${reps}${timeline.drill.half_time ? " · half time" : ""}`;
     $("unverified").hidden = !(s.step && !s.step.verified);

@@ -55,9 +55,19 @@ export class Progress {
     return figures.some((f) => ["L0", "L1"].includes(this.level(f))) ? "slow" : "normal";
   }
 
-  /** Back to half time: after WHAT?, or when a figure of the sequence drops to L0. */
+  /**
+   * Which calls a half-time run of the sequence speaks: "steps" (foot words) or "torso" (the chest
+   * cues). After one Clean half-time run in the steps layer the next is a torso run (SPEC 7, speed
+   * stages). `hasTorso`: the sequence has torso cues for the played role.
+   */
+  layer(sequence, hasTorso) {
+    const s = this.data.stages[sequence];
+    return hasTorso && s?.stage === "slow" && s.layer === "torso" ? "torso" : "steps";
+  }
+
+  /** Back to half time and the steps layer: after WHAT?, or when a figure drops to L0. */
   slowDown(sequence) {
-    this.data.stages[sequence] = { stage: "slow", clean: 0, lost: 0 };
+    this.data.stages[sequence] = { stage: "slow", clean: 0, lost: 0, layer: "steps" };
     this.save();
   }
 
@@ -81,11 +91,26 @@ export class Progress {
    * - Lost at `lostIn`: that figure one level down. Lost with no figure ("Not sure"): no level
    *   changes, the drill's Clean counts restart.
    * - Speed stage: 2 Clean in a row at half time -> normal; 2 Lost in a row at normal -> slow;
-   *   a figure reaching L0 -> slow.
+   *   a figure reaching L0 -> slow. With torso cues (`torso`), the first of the two half-time
+   *   runs is danced in the steps layer and the second in the torso layer: Clean in steps moves
+   *   to torso, Lost goes back to steps, Sloppy keeps the layer. A forced layer (`forced`)
+   *   changes no half-time stage.
    * `demote: false` records a Lost run whose level was already lowered (by WHAT?).
    * Returns the level changes and the new stage.
    */
-  rate({ sequence, track, tempo, figures, rating, lostIn = null, half = false, demote = true }) {
+  rate({
+    sequence,
+    track,
+    tempo,
+    figures,
+    rating,
+    lostIn = null,
+    half = false,
+    demote = true,
+    layer = "steps",
+    torso = false,
+    forced = false,
+  }) {
     if (!RATINGS.includes(rating)) throw new Error(`bad rating ${rating}`);
     this.data.runs.push({
       sequence,
@@ -93,6 +118,7 @@ export class Progress {
       tempo,
       rating,
       half,
+      layer,
       lostIn,
       at: new Date().toISOString(),
     });
@@ -124,19 +150,28 @@ export class Progress {
     }
 
     const st = this.data.stages[sequence] ?? { stage: this.stage(sequence, unique), clean: 0, lost: 0 };
-    if (half && rating === "Clean") {
+    st.layer ??= "steps";
+    if (half && forced) {
+      // a forced layer changes no stage
+    } else if (half && rating === "Clean") {
       st.clean += 1;
       st.lost = 0;
-      if (st.clean >= STAGE_RUNS) Object.assign(st, { stage: "normal", clean: 0 });
+      if (torso && st.layer === "steps") Object.assign(st, { clean: 1, layer: "torso" });
+      else if (st.clean >= STAGE_RUNS) Object.assign(st, { stage: "normal", clean: 0, layer: "steps" });
+    } else if (half && rating === "Sloppy" && torso && st.layer === "torso") {
+      // Sloppy keeps the torso layer but breaks the 2 Clean runs in a row
+      st.clean = 0;
+      st.lost = 0;
     } else if (!half && rating === "Lost") {
       st.lost += 1;
       st.clean = 0;
-      if (st.lost >= STAGE_RUNS) Object.assign(st, { stage: "slow", lost: 0 });
+      if (st.lost >= STAGE_RUNS) Object.assign(st, { stage: "slow", lost: 0, layer: "steps" });
     } else {
       st.clean = 0;
       st.lost = 0;
+      if (half) st.layer = "steps";
     }
-    if (unique.some((f) => this.level(f) === "L0")) Object.assign(st, { stage: "slow", clean: 0, lost: 0 });
+    if (unique.some((f) => this.level(f) === "L0")) Object.assign(st, { stage: "slow", clean: 0, lost: 0, layer: "steps" });
     this.data.stages[sequence] = st;
     this.save();
     return { changes, stage: st.stage };
