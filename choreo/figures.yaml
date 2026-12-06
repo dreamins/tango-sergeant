@@ -1285,3 +1285,96 @@ figures:
       l2: "BACK OCHOS"
       tip: {leader: "A small turn of the chest. Wait.", follower: "Arrive. Then turn. Then reach back."}
     clips: []
+
+  cadencia_left_half_turn:
+    name: Cadencia turn to the left (a half)
+    verified: false
+    aliases: [cadencia left, rock turn, cadencia izquierda, half turn]
+    note: >-
+      The size of turn a teaching video shows (HANDOFF, 2026-12-06, "the cadencia turn against
+      a reference video": a web source, not the teacher's check): about half a turn in three
+      changes of weight, forward onto the left, back onto the right, forward onto the left,
+      and collect. Owner, 2026-12-06: "can be a quarter, can be 90, can be 180, as much as you
+      want; you keep changing weight until you're there." Written on the cadencia's count,
+      quick quick slow slow: a rock forward onto the left, the right foot set down behind,
+      the left set down in front, and the right closing with weight, so that the next one can
+      start on the left again. The couple turns 60 degrees into the rock, 50 into the second
+      step and 70 into the third (the slow one), each dancer turning on the foot he or she
+      stands on: 180 in all. With 60 on the second step her foot has to move faster than the
+      solver allows on a quick (check 6: 4.07 m/s, limit 4.0), hence 50 and 70. She goes
+      round him and takes real steps; he stays close to his spot. His right foot comes down
+      12 cm to his right of the line, to keep the shoes apart. All of it a guess from the
+      video and the owner's words: the split of the turn, the count, the close with weight.
+      The quarter turn (cadencia_left_turn) is the same idea with small feet.
+      OWNER / TEACHER: (1) the count; (2) does it end closed with the weight on the right?
+      (3) is a pause danced after it, as in the video (about four counts)?
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd, pivot: {degrees: 60}, place: {x: 0.18, y: 0.0}}
+        follower: {foot: RF, action: back, pivot: {degrees: 60}, place: {x: -0.312, y: -0.282}}
+        cue: {short: "ROCK", long: "Turn left on your right foot and rock forward onto the left, a small step"}
+        lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
+        feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
+        note: "video: left forward, the couple already turning"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: back, pivot: {degrees: 50}, place: {x: -0.18, y: -0.12}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: 50}, place: {x: 0.124, y: -0.12}}
+        cue: {short: "TURN", long: "Keep turning left on the left foot: the right comes round and down behind you, and takes the weight"}
+        lead: {short: "Axis back, turning", long: "Bring your body back over the back foot while your chest turns left; the foot comes round under you"}
+        feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
+        note: "video: the right goes back, weight onto it"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: fwd, pivot: {degrees: 70}, place: {x: 0.18, y: 0.0}}
+        follower: {foot: RF, action: back, pivot: {degrees: 70}, place: {x: -0.298, y: -0.225}}
+        cue: {short: "TURN", long: "Keep turning left on the right foot: the left comes round and down in front, slowly, and takes the weight"}
+        lead: {short: "Axis forward, turning", long: "Take your body over the front foot while your chest turns left; the foot comes round under you"}
+        feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
+        note: "video: forward again; the half turn is done here"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: close}
+        follower: {foot: LF, action: close}
+        cue: {short: "CLOSE", long: "Close right to left, weight on the right: you face the other way"}
+        lead: {short: "Upright, stop", long: "Come upright over the closing foot and stop"}
+        feel: {short: "He stops, close", long: "He comes upright and stops: close and take the weight"}
+        note: "video: collected. TEACHER: with weight on the right?"
+        verified: false
+    explain:
+      meaning: >-
+        Cadencia is Spanish for cadence: the weight swinging forward and back in time.
+        Izquierda, left. English-speaking teachers call this the rock turn to the left.
+      what: >-
+        A half turn on the spot, made out of the cadencia's rocking: forward, back, forward,
+        close, turning left the whole time. The couple ends facing the other way.
+      leader_does: >-
+        He turns left on his right foot and rocks forward onto the left. He keeps turning on
+        the left while the right foot comes round and down behind him and takes the weight.
+        He keeps turning on the right while the left comes round and down in front, slowly.
+        Then he closes the right foot to the left with weight. He hardly leaves his spot.
+      follower_does: >-
+        She goes round him: a step back on her right, a step forward on her left, a step back
+        on her right, turning on the foot she stands on each time, and closes her left with
+        weight. Her steps are bigger than his, because she is on the outside of the turn.
+      how_to_lead: >-
+        Turn the whole body, chest and hips together, and keep her in front of your chest all
+        the way round. Stay over your own feet and keep your steps small: you are the centre.
+        The turn is even, not three jerks.
+      how_to_follow: >-
+        She stays in front of his chest. As it turns it takes her round, and her feet go
+        where that puts her. She does not pull in toward him or lean out.
+      common_mistakes: >-
+        For the leader: big steps, so the centre wanders; turning the shoulders and leaving
+        the hips; hauling her round with the right arm; stopping the turn between steps. For
+        the follower: cutting across instead of going round; getting ahead of his chest.
+      how_to_remember_direction: >-
+        Left foot forward, turn to the left, and the left foot stays the front foot until the
+        close.
+    calls:
+      l1: ["Left, rock", "Right, turn", "Left, turn", "Right, close"]
+      l2: "CADENCIA HALF LEFT"
+      tip: {leader: "You are the centre. Small steps.", follower: "Stay in front of his chest."}
+    clips: []

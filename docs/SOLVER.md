@@ -553,7 +553,7 @@ on the first step, which failed test 5b on the rig by a millimetre: hence 10° t
 the last one is for a figure that ends there, so two in a row will show a correction of a few
 centimetres on that step: report the number if it passes 2 cm and I add a continuing variant.
 
-### The couple turn **[C2, to implement]**
+### The couple turn **[C2]**
 
 For the cadencia turns at the size a reference video shows (HANDOFF: about 180° in three
 changes of weight, 60° each), and the base of the molinete. Today's quarter turn
@@ -590,6 +590,17 @@ changes of weight, 60° each), and the base of the molinete. Today's quarter tur
   foot speed; test 7b. Report the numbers for the figure above (I will put it in the YAML
   under the name the coordinator and I agree, replacing the measured places if they move).
   If 5b still fails, send the pelvis gap over the step: the places are mine.
+
+- **[added by the implementation] The step before aims at his support point.** Rule 2 starts
+  his next shift before the current one has ended, so at the usual aim time
+  (`land + after · duration`) his pelvis is already on its way on. On the step before a couple
+  turn her required position is therefore taken from his support point at that step's landing,
+  not from his pelvis at the aim time. (Without it the quarter turn's corrections went from
+  0.04 to 2.6 cm.)
+- **As built, with the rig's sizes.** `cadencia_left_half_turn` (pivots 60, 50, 70, then a
+  close): chest fronts −1.5 cm throughout, corrections under 0.1 cm, shoe gap 4.1 cm, facing
+  error 4°, her hip drop 7.4 cm, her fastest foot 3.76 m/s, loop 0. With 60, 60, 60 her left
+  foot reaches 4.07 m/s on the second quick (test 6), which is why the turn is split unevenly.
 
 Tests to add with these figures: the twist never exceeds `chest.limit`; the facing error of
 test 5 holds; test 5b (chest gap) holds wherever `open` is 1; her pelvis does not move during a

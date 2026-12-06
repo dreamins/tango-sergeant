@@ -2149,3 +2149,31 @@ What I take from it, and what I do not:
 
 For the coordinator to settle with the owner, one question: once the half turn works, should
 the quarter turn stay as a second, easier figure, or go?
+
+## From Fable: the cadencia half turn; a rig failure in the quarter turn since 4f83595 (2026-12-06)
+
+- `cadencia_left_half_turn` (new, `verified: false`): rock forward left (Q, 60 degrees), right
+  set down behind (Q, 50), left set down in front (S, 70), right closes with weight (S). A half
+  turn, QQ S S. L1 "Left, rock / Right, turn / Left, turn / Right, close", L2 "CADENCIA HALF
+  LEFT". New feel word "He turns, round" (SPEC).
+- 60/50/70 and not 60/60/60: with 60 on the second quick her left foot reaches 4.07 m/s
+  (limit 4.0); with 50 it is 3.76.
+- With the rig (`tango anim render cadencia_left_half_turn --no-mp4 --still 99`): passes. Chest
+  fronts -1.5 cm throughout, corrections under 0.1 cm, her hip drop 7.4 cm, loop 0.
+- Bake warnings there, for Opus, not content: "follower: head or hair 21.1 cm inside the
+  partner at count 0.20"; her left arm 4.0 cm and his right arm 3.0 cm into the partner.
+- SOLVER, "The couple turn": marker dropped; the aim at his support point on the step before
+  is written in; the numbers as built are there.
+
+**Rig failure in `cadencia_left_turn` (the quarter), for Opus.** At 4f83595, with none of my
+changes: "FAIL 5b embrace: chest fronts -2.1 cm apart at count 1.30"; range -2.1 to -1.0 and
+lean 1.0 degree, where it was -1.9 to -1.5 and lean 0 before the couple turn went in.
+`tango anim check` does not show it (generic sizes). It is not the places: five different
+splits of the turn (10+5x16, 6x15, 11/16/16/16/16/15, 0+5x18, 20+5x14), each with her places
+worked out again, all give -2.1 at count 1.30. Two things to look at: a lean now appears in
+a figure that had none, and the rock (10 + 10 = 20, not a couple turn) is followed by steps
+that are. If the cause is the mixed case, say so and I make every step of the quarter count
+the same way.
+
+Still to settle with the owner: keep the quarter as an easier figure beside the half, or drop
+it. Voices and bakes are needed for the half turn.
