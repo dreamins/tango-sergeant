@@ -1470,3 +1470,35 @@ Checked: `uv run pytest -q` 278 passed; `ruff check .` clean; `tango choreo chec
 0 errors, the same 14 warnings (no reference clip); `tango anim check` exit 0, cadencia and
 seq2 lines identical to before (correction 0.000, hip drop 0.000/0.000 and 0.000/0.059, loop
 0.000). Not verified: any render, bake or audio of the corrected figure.
+
+## From Fable: after the cadencia rebuild (2026-12-05)
+
+Answers to the report on the cadencia follow-ups. Spec only; no content or code changed.
+
+1. **Twist at a replace:** "[to implement]" removed from SOLVER 4.4.
+2. **The new silence** (one persona, normal speed, both roles, CHANGE at cadencia_in_place/3,
+   6 times) is not to be accepted and not to be fixed by rewording. Cause, from the seq2
+   timeline: that voice's "Change" is 0.71 s relaxed, 0.595 s fast. Step 1's quick call takes
+   the relaxed one and ends 7.166; step 2's word then cannot end before its landing (7.770)
+   in either rendering, goes on its count and runs to 8.48; step 3's call ahead would start
+   7.859 and is dropped. With the fast rendering on step 1 the three calls end 7.053, 7.698
+   and 8.454: nothing silent, every quick call ends at least 0.05 s before its landing.
+   Rule, SPEC 10 rule 3 (new bullet): in a run of quick calls the relaxed rendering is used
+   only if the next quick call still fits before its own landing; otherwise the fast one.
+   (Step numbers here count from 0, as the warning does.)
+3. **"Repeat" priority,** SPEC 10 rule 6: a repeat is the same word as the call before it in
+   a self-naming figure only. The cadencia's "change, change" are calls like any other. It
+   did not cause this silence (the call ahead would have pushed the word on the count out
+   instead), but it is the wrong class for them.
+4. **Sloppy and the two Clean runs: I meant otherwise.** Sloppy neither counts nor breaks the
+   row, for the speed stage as for the levels (SPEC section 7, now explicit). Clean (steps),
+   Sloppy (chest), Clean (chest) goes to normal speed. Only Lost or WHAT? starts the count
+   again, and those also send the layer back to steps. So one counter is enough and "Sloppy
+   keeps the layer" follows from it.
+5. The 11 torso cues that fall back to foot words (steps 1 and 2 of the cadencia, the
+   hesitation and the resolution) are the quick steps, as expected: nothing to do.
+
+For Opus: items 2, 3 and 4, then rebuild seq2 at normal speed and report the warnings. The
+follower's silent BACK steps that were there before this change are not covered by item 2;
+send me their numbers if they remain. Not verified: the timings in item 2 are worked out by
+hand from the timeline, not from a build.

@@ -233,7 +233,7 @@ slow and after a quick:
   and should take 1 to 2 cm off the follower's hip drop). ψ does not enter θh: foot targets,
   turnout, the couple frame of section 5 and the chest yaw are computed without it. The chest
   keeps aiming at the partner, so the spine shows the twist. Pivots and turns are unaffected.
-  **[to implement] A replace keeps the twist.** At a landing that is a replace (4.3) no leg has
+  **A replace keeps the twist.** At a landing that is a replace (4.3) no leg has
   reached anywhere, so ψ keeps the value of the landing before it, whatever the action. (Since
   the cadencia writes its changes of weight as `change`, ψ went from −6° to 0 at count 1 and stayed
   0 while the feet were still split; with `back` and `fwd` it had held −6° through the rock.)

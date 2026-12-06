@@ -358,7 +358,9 @@ same run. The ladder for a figure is: L1 at half time → L1 at normal speed →
 
 - A sequence plays at half time while its stage is `slow`, at normal speed when it is `normal`.
 - Start: `slow` if any figure in it is L0 or L1 when it is first played, otherwise `normal`.
-- `slow` → `normal` after 2 Clean runs in a row at half time.
+- `slow` → `normal` after 2 Clean runs in a row at half time. **[changed]** Sloppy neither
+  counts nor breaks the row, here as everywhere (section 7, rating): Clean, Sloppy, Clean
+  moves up. Only a Lost run or a WHAT? press starts the count again.
 - **[new, torso]** Within `slow`, the first of those two runs speaks the steps layer and the
   second the torso layer: after one Clean run at half time the next half-time run is a torso
   run; a Lost run or a WHAT? press in a torso run goes back to the steps layer; Sloppy keeps
@@ -660,6 +662,15 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
      - **[changed]** a quick call is always the short form, even where the long form would
        fit. In a run of quicks the feet alternate and the pan carries the side (rule 9); the
        foot word would only delay the word that matters and take the room of the next call;
+     - **[changed, to implement]** in a run of quick calls the relaxed rendering of a word is
+       used only if the next quick call still fits before its own landing in some rendering;
+       otherwise the fast rendering is used. The voice is hurried where the music forces it,
+       and a word pushed onto its count is the music forcing it. (Measured, seq2 at normal
+       speed, one persona whose "Change" is 0.71 s relaxed and 0.595 s fast: the relaxed one
+       on step 2 of the cadencia ended 7.166, step 3's word could then not end before its
+       landing at 7.770 and went on the count until 8.48, which left no room for step 4's
+       call ahead (start 7.859): silent, 6 times. With the fast one on step 2 the three end
+       at 7.053, 7.698 and 8.454 and nothing is silent.)
      - only if the short form does not fit does the word start on its count, as before: it
        then gives way to
        the next call, the step is listed in `warnings`, and it is not spoken at all when the
@@ -710,7 +721,10 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
      of rule 11.
   6. **Priorities** when clips collide, highest first: call ahead (a quick call and a named
      call are calls ahead) > rhythm preview > word on the count > announcement > a call that
-     only repeats the one before it (IN after IN) > count-in word > persona line. The loser
+     only repeats the one before it (IN after IN) > count-in word > persona line. **[changed,
+     to implement]** A repeat is the same word as the call before it *in a self-naming figure*
+     (section 7). The same word twice in any other figure is a call like any other: the
+     cadencia's second and third "change" are new transfers of weight. The loser The loser
      slides later if it has a window, else is dropped. A call ahead is never dropped for a
      preview or an announcement unless it is a repeat.
   7. **Count-in words are filler.** They are spoken only where nothing else is, and never as a
