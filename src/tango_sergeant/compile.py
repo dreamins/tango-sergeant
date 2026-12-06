@@ -138,6 +138,32 @@ def role_texts(s: ExpandedStep, lib: Library, role: str) -> list[str]:
     return follower_texts(s.step)
 
 
+def torso_cue(s: ExpandedStep, role: str) -> str:
+    """The step's spoken torso cue for this role (SPEC section 7: the leader's `lead`, the
+    follower's `feel`), sentence case; "" where it has none or the step is padding."""
+    if s.padding:
+        return ""
+    return spoken(s.step.torso(role).short) if s.step.torso(role).short else ""
+
+
+def torso_texts(s: ExpandedStep, lib: Library, role: str) -> list[str]:
+    """The torso layer's forms for this step (SPEC 10, rule 13): the torso cue, then the foot
+    forms, which take over where the cue does not fit ahead."""
+    cue = torso_cue(s, role)
+    feet = role_texts(s, lib, role)
+    return ([cue] if cue and cue not in feet else []) + feet
+
+
+def torso_named_texts(s: ExpandedStep, lib: Library, role: str) -> list[str]:
+    """Named forms in the torso layer: "Cruzada: chest on her", then the foot named forms."""
+    named = named_texts(s, lib, role)
+    cue = torso_cue(s, role)
+    if not named or not cue:
+        return named
+    name = spoken(figure_name(lib, s.figure))
+    return [f"{name}: {cue[:1].lower()}{cue[1:]}", *named]
+
+
 def follower_word(step) -> str:
     """The follower's word for a step (SPEC section 7, "The follower's words")."""
     rs = step.follower
@@ -235,15 +261,19 @@ def outline_text(lib: Library, steps: list[ExpandedStep], half: bool) -> str:
     return ". ".join(names) + (". Half time." if half else ". Normal speed.")
 
 
+TORSO_OUTLINE = " By the chest."  # added to the outline of a torso run (SPEC 7, speed stages)
+
+
 def needed_texts(steps: list[ExpandedStep], lib: Library, persona: Persona) -> set[tuple[str, str]]:
     texts = {(kind, t) for t in COUNT_IN for kind in COUNT_KINDS}
     texts |= {("announce", outline_text(lib, steps, half)) for half in (False, True)}
+    texts.add(("announce", outline_text(lib, steps, True) + TORSO_OUTLINE))
     texts |= {("announce", word) for word in APP_WORDS}
     for s in steps:
         for role in ROLE_NAMES:
-            forms = role_texts(s, lib, role)
+            forms = role_texts(s, lib, role) + torso_texts(s, lib, role)
             if s.figure and s.step_in_figure == 0 and s.rep == 0:
-                forms = forms + named_texts(s, lib, role)
+                forms = forms + named_texts(s, lib, role) + torso_named_texts(s, lib, role)
             texts |= {(kind, text) for text in forms for kind in CALL_KINDS}
         if s.figure:
             name = figure_name(lib, s.figure)
@@ -270,10 +300,13 @@ def needed_groups(steps: list[ExpandedStep], lib: Library) -> list[tuple[str, li
         ]
         for role in ROLE_NAMES:
             per_step = [role_texts(x, lib, role) for x in figure_steps]
+            cues = [torso_cue(x, role) for x in figure_steps]
             for kind in CALL_KINDS:
                 groups.append((kind, [texts[0] for texts in per_step]))
                 if any(len(texts) > 1 for texts in per_step):
                     groups.append((kind, [texts[-1] for texts in per_step]))
+                if all(cues):  # the torso cues of a figure, said as one sentence
+                    groups.append((kind, cues))
     return groups
 
 
@@ -465,6 +498,30 @@ def compile_drill(
                 else []
                 for role in ROLE_NAMES
             }
+            calls = {
+                role: [f"{kind}|{text}" for kind in CALL_KINDS for text in role_texts(s, lib, role)]
+                for role in ROLE_NAMES
+            }
+            # A torso cue that could not stand alone (padding, none) gives an empty list.
+            torso_keys = {
+                role: [f"{kind}|{torso_cue(s, role)}" for kind in CALL_KINDS]
+                if torso_cue(s, role) and torso_cue(s, role) not in role_texts(s, lib, role)
+                else []
+                for role in ROLE_NAMES
+            }
+            torso_named = {
+                role: (
+                    [
+                        f"{kind}|{text}"
+                        for kind in CALL_KINDS
+                        for text in torso_named_texts(s, lib, role)[:1]
+                    ]
+                    + named[role]
+                    if torso_keys[role] and named[role]
+                    else named[role]
+                )
+                for role in ROLE_NAMES
+            }
             events.append(
                 {
                     "type": "step",
@@ -489,13 +546,14 @@ def compile_drill(
                     "lead": round(step_lead, 4),
                     "call_slot": round(slot, 4),
                     "timings": timings,
-                    "calls": {
-                        role: [
-                            f"{kind}|{text}"
-                            for kind in CALL_KINDS
-                            for text in role_texts(s, lib, role)
-                        ]
-                        for role in ROLE_NAMES
+                    "calls": calls,
+                    # The torso layer (rule 13): the torso cue, said ahead only, then the foot
+                    # forms. `torso_cue` names the clips that may only be said ahead.
+                    "torso_cue": torso_keys,
+                    "torso": {role: torso_keys[role] + calls[role] for role in ROLE_NAMES},
+                    "torso_named": torso_named,
+                    "torso_text": {
+                        role: "" if s.padding else s.step.torso(role).long for role in ROLE_NAMES
                     },
                 }
             )
@@ -548,6 +606,8 @@ def compile_drill(
     usable_personas = _check_fit(events, voices, warnings)
     if not usable_personas:
         raise CompileError("no persona can keep up at this tempo:\n" + "\n".join(warnings))
+    if half:
+        _warn_torso(events, voices, usable_personas, warnings)
     if len(starts) < reps:
         warnings.append(f"only {len(starts)} of {reps} repetitions fit on this track")
 
@@ -571,6 +631,7 @@ def compile_drill(
         },
         "personas": usable_personas,
         "outline": outline_text(lib, steps, half),
+        "outline_torso": outline_text(lib, steps, half) + TORSO_OUTLINE if half else "",
         "app_words": list(APP_WORDS),
         "clips": {
             p: {
@@ -591,6 +652,29 @@ def compile_drill(
     }
     _warn_silent(timeline)
     return timeline
+
+
+def _warn_torso(
+    events: list[dict], voices: Voices, personas: list[str], warnings: list[str]
+) -> None:
+    """Rule 13: list every torso cue that fits ahead in no voice (it falls back to the foot)."""
+    missed: dict[tuple[str, str], str] = {}
+    for e in events:
+        if e["type"] != "step":
+            continue
+        ahead = [x["slot"] for x in e["timings"] if x["mode"] == "ahead"]
+        for role in ROLE_NAMES:
+            keys = e["torso_cue"][role]
+            if not keys or (role, e["key"]) in missed:
+                continue
+            room = max(ahead, default=0.0)
+            if not any(voices.key_duration(p, k) <= room for p in personas for k in keys):
+                need = min(voices.key_duration(p, k) for p in personas for k in keys)
+                missed[(role, e["key"])] = (
+                    f"torso cue {keys[0].split('|', 1)[1]!r} ({role}, {e['key']}) fits in no "
+                    f"voice: needs {need:.2f} s, room {room:.2f} s; the foot form is said"
+                )
+    warnings.extend(missed.values())
 
 
 def _warn_silent(timeline: dict) -> None:

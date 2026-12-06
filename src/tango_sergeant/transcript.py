@@ -17,10 +17,12 @@ def _count_label(beats: list[float], phrases: list[float], t: float) -> str:
     return f"{(b - start) % 8 + 1:3d}"
 
 
-def transcript(timeline: dict, persona: str, level: str | dict, role: str = "leader") -> list[str]:
+def transcript(
+    timeline: dict, persona: str, level: str | dict, role: str = "leader", layer: str = "steps"
+) -> list[str]:
     beats, phrases = timeline["grid"]["beats"], timeline["grid"]["phrases"]
     half = timeline["drill"]["half_time"]
-    cues = mix.plan(timeline, persona, level, role=role)
+    cues = mix.plan(timeline, persona, level, role=role, layer=layer)
     calls = {c.tag: c for c in cues if c.kind == "call"}
     ticked = {round(at, 4): pan for at, pan in mix.ticks(timeline, level, role)}
 
@@ -68,12 +70,15 @@ def transcript(timeline: dict, persona: str, level: str | dict, role: str = "lea
     out = [
         f"# {timeline['drill']['sequence']} on {timeline['track'].get('title', '')} "
         f"({timeline['grid']['tempo']:.0f} counts/min{', half time' if half else ''}), "
-        f"persona {persona}, level {level}, role {role}",
+        f"persona {persona}, level {level}, role {role}"
+        + (", torso layer" if layer == "torso" else ""),
         "# time    count  what",
     ]
     levels = level.values() if isinstance(level, dict) else [level]
-    if timeline.get("outline") and any(lv != "L3" for lv in levels):
-        out.insert(1, f"# before the music: VOICE {timeline['outline']!r}")
+    outline = timeline.get("outline_torso") if layer == "torso" else None
+    outline = outline or timeline.get("outline")
+    if outline and any(lv != "L3" for lv in levels):
+        out.insert(1, f"# before the music: VOICE {outline!r}")
     for t, _, text in rows:
         out.append(f"{t // 60:02.0f}:{t % 60:05.2f} {_count_label(beats, phrases, t)}    {text}")
     return out

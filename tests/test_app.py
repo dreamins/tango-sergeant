@@ -374,3 +374,55 @@ def test_figure_export_links_the_live_couple(tmp_path):
     assert walk["anim"] == "anim/walk_pair.anim.json"
     assert walk["anim_steps"] == "anim/walk_pair.steps.json"
     assert data["model"] == "anim/couple.glb"
+
+
+def _torso_library():
+    """The fixture library with torso cues: the walks get one per role, the closing's quicks
+    and its slow too (the quicks must fall back to their foot words: rule 13)."""
+    from tango_sergeant.choreo.model import TorsoCue
+
+    lib = choreo.load_library(FIXTURES)
+    cues = {
+        "walk_pair": [("Chest forward", "He comes, back")] * 2,
+        "closing": [
+            ("Chest forward", "He comes"),
+            ("Chest right", "With him"),
+            ("Stop", "He stops"),
+        ],
+    }
+    for fid, pairs in cues.items():
+        fig = lib.figures[fid]
+        steps = [
+            st.model_copy(update={"lead": TorsoCue(short=lead), "feel": TorsoCue(short=feel)})
+            for st, (lead, feel) in zip(fig.steps, pairs, strict=True)
+        ]
+        lib.figures[fid] = fig.model_copy(update={"steps": steps})
+    return lib
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+@pytest.mark.parametrize("role", ["leader", "follower"])
+@pytest.mark.parametrize("half", [True, False])
+def test_js_plan_matches_python_in_the_torso_layer(tmp_path, role, half):
+    """SPEC 10, rule 13: the torso cue where it fits ahead, the foot form elsewhere; the app's
+    planner and the reference agree."""
+    lib = _torso_library()
+    tl = compile_drill(grid(), lib, "basic", voices_for(lib), reps=3, half=half)
+    js = run_js(tl, tmp_path, f"L1@{role}@torso")["cues"]
+    py = mix.plan(tl, "fast", "L1", role=role, layer="torso")
+    assert [(c["kind"], c["text"], c["mode"], c["pan"], c["tag"]) for c in js] == [
+        (p.kind, p.text, p.mode, p.pan, p.tag) for p in py
+    ]
+    for c, p in zip(js, py, strict=True):
+        assert c["start"] == pytest.approx(p.start, abs=1e-9)
+    torso = {
+        "leader": {"Chest forward", "Chest right", "Stop"},
+        "follower": {"He comes, back", "He comes", "With him", "He stops"},
+    }[role]
+    said = [p for p in py if p.kind == "call" and p.text in torso]
+    assert all(p.mode == "ahead" for p in said)  # never on the count, never as a quick call
+    if half:
+        assert any(p.text in ("Chest forward", "He comes, back") for p in said)
+    steps_layer = mix.plan(tl, "fast", "L1", role=role)
+    assert not any(p.text in torso for p in steps_layer if p.kind == "call")
+    assert tl["outline_torso"].endswith("By the chest.") == half

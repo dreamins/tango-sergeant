@@ -616,6 +616,7 @@ def transcript_cmd(
     role: Annotated[str, typer.Option(help="leader or follower")] = "leader",
     half: Annotated[bool, typer.Option(help="Use the half-time build.")] = False,
     out: Annotated[Path | None, typer.Option(help="Write to this file instead.")] = None,
+    layer: Annotated[str, typer.Option(help="steps, or torso: the chest cues.")] = "steps",
 ) -> None:
     """Print what the voice says and the screen shows, count by count, for a built drill."""
     from .transcript import transcript
@@ -625,7 +626,7 @@ def transcript_cmd(
         raise _fail(f"no build at {path.as_posix()}; run `tango build` first")
     timeline = json.loads(path.read_text(encoding="utf-8"))
     try:
-        text = "\n".join(transcript(timeline, persona, level, role)) + "\n"
+        text = "\n".join(transcript(timeline, persona, level, role, layer)) + "\n"
     except ValueError as exc:
         raise _fail(str(exc)) from exc
     if out:
@@ -644,6 +645,7 @@ def preview(
     level: Annotated[str, typer.Option(help="Familiarity level: L1, L2 or L3.")] = "L1",
     half: Annotated[bool, typer.Option(help="Use the half-time build.")] = False,
     role: Annotated[str, typer.Option(help="leader or follower")] = "leader",
+    layer: Annotated[str, typer.Option(help="steps, or torso: the chest cues.")] = "steps",
 ) -> None:
     """Mix a built drill into an MP3: music ducked under the voice, as the app will play it."""
     from . import mix
@@ -656,11 +658,18 @@ def preview(
     timeline = json.loads(path.read_text(encoding="utf-8"))
     try:
         mixed, sr, placed = mix.render(
-            timeline, directory / beats_mod.SOURCE, voice_dir(), persona, level, role=role
+            timeline,
+            directory / beats_mod.SOURCE,
+            voice_dir(),
+            persona,
+            level,
+            role=role,
+            layer=layer,
         )
     except ValueError as exc:
         raise _fail(str(exc)) from exc
-    target = path.with_name(f"{path.stem}-{persona}-{level}-{role}.mp3")
+    suffix = "-torso" if layer == "torso" else ""
+    target = path.with_name(f"{path.stem}-{persona}-{level}-{role}{suffix}.mp3")
     sf.write(str(target), mixed, sr, format="MP3", subtype="MPEG_LAYER_III")
     kinds = {k: sum(1 for p in placed if p.kind == k) for k in mix.PRIORITY}
     typer.echo(

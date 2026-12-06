@@ -65,6 +65,7 @@ def plan(
     level: str | dict[str, str],
     seed: int = 0,
     role: str = "leader",
+    layer: str = "steps",
 ) -> list[Placed]:
     """Choose and time every clip for one persona and role; lower priorities give way
     (SPEC section 10, cue rules).
@@ -74,12 +75,16 @@ def plan(
     figure before them. Each step position gets one wording for the whole drill, timing
     first (rule 2); the first step of an announced figure may carry its name (rule 4);
     announcements keep a breath before the next call (rule 11) and are the same in every
-    repetition (rule 12). ``app/plan.js`` implements the same rules; tests keep them in step.
+    repetition (rule 12). ``layer`` "torso" speaks each step's torso cue where it fits ahead
+    and the foot forms elsewhere (rule 13). ``app/plan.js`` implements the same rules; tests
+    keep them in step.
     """
     if persona not in timeline["personas"]:
         raise ValueError(f"persona {persona!r} is not in this timeline: {timeline['personas']}")
     if role not in ("leader", "follower"):
         raise ValueError("role must be leader or follower")
+    if layer not in ("steps", "torso"):
+        raise ValueError("layer must be steps or torso")
     levels = level if isinstance(level, dict) else {}
     default = "L1" if isinstance(level, dict) else level
     if default not in LEVELS or any(v not in LEVELS for v in levels.values()):
@@ -93,7 +98,7 @@ def plan(
     # then drop forms some repetition could not take, until every place is consistent.
     skip: dict[int, int] = {}  # place -> number of leading options ruled out
     for _ in range(5):
-        placed, options = _plan_once(timeline, persona, level_of, seed, role, skip)
+        placed, options = _plan_once(timeline, persona, level_of, seed, role, skip, layer)
         unsettled = _inconsistent(placed, options)
         if not unsettled:
             return placed
@@ -125,9 +130,22 @@ def _inconsistent(
 
 
 def _plan_once(
-    timeline: dict, persona: str, level_of, seed: int, role: str, skip: dict[int, int]
+    timeline: dict,
+    persona: str,
+    level_of,
+    seed: int,
+    role: str,
+    skip: dict[int, int],
+    layer: str = "steps",
 ) -> tuple[list[Placed], dict[int, tuple[list[str], list[int]]]]:
     clips = timeline["clips"][persona]
+    torso = layer == "torso"
+    calls_of = "torso" if torso else "calls"
+    named_of = "torso_named" if torso else "named"
+
+    def ahead_only(e: dict) -> set[str]:
+        """Torso cues are said ahead or not at all (rule 13)."""
+        return set(e.get("torso_cue", {}).get(role, [])) if torso else set()
 
     def clip(kind: str, text: str):
         return clips.get(f"{kind}|{text}")
@@ -141,17 +159,21 @@ def _plan_once(
     for e in steps:
         by_key.setdefault(e["key"], []).append(e)
 
-    def allowed(x: dict, key: str) -> bool:
-        """A quick call takes only the short form (rule 3)."""
+    def allowed(e: dict, x: dict, key: str) -> bool:
+        """A quick call takes only the short form (rule 3); a torso cue only the ahead mode."""
+        if key in ahead_only(e) and x["mode"] != "ahead":
+            return False
         return "only" not in x or key in x["only"][role]
 
     def fits(e: dict, key: str, depth: int = 99) -> bool:
         d = clips[key]["duration"]
-        return any(d <= x["slot"] and allowed(x, key) for x in e["timings"][: depth + 1])
+        return any(d <= x["slot"] and allowed(e, x, key) for x in e["timings"][: depth + 1])
 
     wording: dict[str, str | None] = {}
     for k, occurrences in by_key.items():
-        variants = [v for v in occurrences[0]["calls"][role] if v in clips]
+        variants = [
+            v for v in occurrences[0].get(calls_of, occurrences[0]["calls"])[role] if v in clips
+        ]
         depths = max(len(e["timings"]) for e in occurrences)
         chosen = next(
             (
@@ -171,13 +193,13 @@ def _plan_once(
     # Rule 4: the named form of a figure's first step, chosen once per place in the sequence.
     by_place: dict[int, list[dict]] = {}
     for e in steps:
-        if e.get("named", {}).get(role):
+        if e.get(named_of, {}).get(role):
             by_place.setdefault(e["place"], []).append(e)
     named: dict[int, str] = {}
     for place, occurrences in by_place.items():
         if level_of(occurrences[0].get("figure")) != "L1":
             continue
-        variants = [v for v in occurrences[0]["named"][role] if v in clips]
+        variants = [v for v in occurrences[0][named_of][role] if v in clips]
         chosen = next(
             (
                 v
@@ -198,7 +220,7 @@ def _plan_once(
         if e.get("figure"):
             current = level_of(e["figure"])
         rep, index = e.get("rep", 0), e.get("index", e["key"])
-        key = named.get(e.get("place")) if e.get("named", {}).get(role) else None
+        key = named.get(e.get("place")) if e.get(named_of, {}).get(role) else None
         is_named = key is not None
         key = key or wording.get(e["key"])
         if current != "L1" or key is None:
@@ -208,7 +230,9 @@ def _plan_once(
         text = key.split("|", 1)[1]
         # the chosen clip first, then faster renderings of the same words (timing first)
         same = [key] + [
-            v for v in e["calls"][role] if v in clips and v != key and v.split("|", 1)[1] == text
+            v
+            for v in e.get(calls_of, e["calls"])[role]
+            if v in clips and v != key and v.split("|", 1)[1] == text
         ]
         start, mode = None, None
         if is_named:
@@ -217,7 +241,7 @@ def _plan_once(
             for x in e["timings"]:
                 for k in same if "only" not in x else [v for v in x["only"][role] if v in clips]:
                     d = clips[k]["duration"]
-                    if d > x["slot"]:
+                    if d > x["slot"] or not allowed(e, x, k):
                         continue
                     if x["mode"] == "quick":
                         s = max(x["call_end"] - d, x["earliest"], last_end + GAP)
@@ -529,6 +553,7 @@ def render(
     role: str = "leader",
     tick: bool = True,
     pan: bool = True,
+    layer: str = "steps",
 ) -> tuple[np.ndarray, int, list[Placed]]:
     music, sr = sf.read(str(music_path), dtype="float32", always_2d=True)
     if music.shape[1] == 1:
@@ -545,7 +570,7 @@ def render(
         target[start:end, 0] += gl * audio[: end - start]
         target[start:end, 1] += gr * audio[: end - start]
 
-    placed = plan(timeline, persona, level, seed, role)
+    placed = plan(timeline, persona, level, seed, role, layer)
     for p in placed:
         audio, clip_sr = sf.read(str(voice_root / p.file), dtype="float32")
         if audio.ndim == 2:

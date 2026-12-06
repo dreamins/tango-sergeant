@@ -19,13 +19,15 @@ export const LEVELS = ["L0", "L1", "L2", "L3"];
  * level (missing: L1). L0 figures are drilled like L1; padding steps follow the figure before
  * them. Each step position keeps one wording for the whole drill, timing first (rule 2); the
  * first step of an announced figure may carry its name (rule 4); announcements keep a breath
- * before the next call (rule 11) and are the same in every repetition (rule 12).
+ * before the next call (rule 11) and are the same in every repetition (rule 12). `layer`
+ * "torso" speaks each step's torso cue where it fits ahead and the foot forms elsewhere (rule 13).
  */
-export function planCues(timeline, persona, level, seed = 0, role = "leader") {
+export function planCues(timeline, persona, level, seed = 0, role = "leader", layer = "steps") {
   if (!timeline.personas.includes(persona)) {
     throw new Error(`persona ${persona} is not in this timeline`);
   }
   if (role !== "leader" && role !== "follower") throw new Error("role must be leader or follower");
+  if (layer !== "steps" && layer !== "torso") throw new Error("layer must be steps or torso");
   const levels = typeof level === "object" && level !== null ? level : {};
   const fallback = typeof level === "string" ? level : "L1";
   if (!LEVELS.includes(fallback) || Object.values(levels).some((v) => !LEVELS.includes(v))) {
@@ -41,7 +43,7 @@ export function planCues(timeline, persona, level, seed = 0, role = "leader") {
   let placed = [];
   let options = new Map();
   for (let pass = 0; pass < 5; pass++) {
-    [placed, options] = planOnce(timeline, persona, levelOf, seed, role, skip);
+    [placed, options] = planOnce(timeline, persona, levelOf, seed, role, skip, layer);
     const unsettled = inconsistent(placed, options);
     if (!unsettled.size) return placed;
     for (const [place, worst] of unsettled) skip.set(place, Math.max((skip.get(place) ?? 0) + 1, worst));
@@ -63,8 +65,13 @@ function inconsistent(placed, options) {
   return out;
 }
 
-function planOnce(timeline, persona, levelOf, seed, role, skip) {
+function planOnce(timeline, persona, levelOf, seed, role, skip, layer = "steps") {
   const clips = timeline.clips[persona];
+  const torso = layer === "torso";
+  const callsOf = (e) => (torso && e.torso ? e.torso : e.calls)[role];
+  const namedOf = (e) => (torso && e.torso_named ? e.torso_named : e.named);
+  // torso cues are said ahead or not at all (rule 13)
+  const aheadOnly = (e) => (torso && e.torso_cue ? e.torso_cue[role] : []);
   const clip = (kind, text) => clips[`${kind}|${text}`];
   const steps = timeline.events.filter((e) => e.type === "step");
 
@@ -76,13 +83,14 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
     if (!byKey.has(e.key)) byKey.set(e.key, []);
     byKey.get(e.key).push(e);
   }
-  // a quick call takes only the short form (rule 3)
-  const allowed = (x, key) => !x.only || x.only[role].includes(key);
+  // a quick call takes only the short form (rule 3); a torso cue only the ahead mode (rule 13)
+  const allowed = (e, x, key) =>
+    !(aheadOnly(e).includes(key) && x.mode !== "ahead") && (!x.only || x.only[role].includes(key));
   const fits = (e, key, depth = 99) =>
-    e.timings.slice(0, depth + 1).some((x) => clips[key].duration <= x.slot && allowed(x, key));
+    e.timings.slice(0, depth + 1).some((x) => clips[key].duration <= x.slot && allowed(e, x, key));
   const wording = {};
   for (const [k, occurrences] of byKey) {
-    const variants = occurrences[0].calls[role].filter((v) => clips[v]);
+    const variants = callsOf(occurrences[0]).filter((v) => clips[v]);
     const depths = Math.max(...occurrences.map((e) => e.timings.length));
     let chosen = null;
     for (let depth = 0; depth < depths && chosen === null; depth++) {
@@ -99,7 +107,7 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
   // Rule 4: the named form of a figure's first step, chosen once per place in the sequence.
   const byPlace = new Map();
   for (const e of steps) {
-    if (e.named && e.named[role] && e.named[role].length) {
+    if (namedOf(e) && namedOf(e)[role] && namedOf(e)[role].length) {
       if (!byPlace.has(e.place)) byPlace.set(e.place, []);
       byPlace.get(e.place).push(e);
     }
@@ -107,7 +115,7 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
   const named = new Map();
   for (const [place, occurrences] of byPlace) {
     if (levelOf(occurrences[0].figure) !== "L1") continue;
-    const variants = occurrences[0].named[role].filter((v) => clips[v]);
+    const variants = namedOf(occurrences[0])[role].filter((v) => clips[v]);
     const chosen = variants.find((v) => occurrences.every((e) => clips[v].duration <= e.named_slot));
     if (chosen !== undefined) named.set(place, chosen);
   }
@@ -135,7 +143,7 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
     if (e.figure) current = levelOf(e.figure);
     const rep = e.rep ?? 0;
     const index = e.index ?? e.key;
-    let key = e.named && e.named[role] && e.named[role].length ? (named.get(e.place) ?? null) : null;
+    let key = namedOf(e) && namedOf(e)[role] && namedOf(e)[role].length ? (named.get(e.place) ?? null) : null;
     const isNamed = key !== null;
     key = key ?? wording[e.key] ?? null;
     if (current !== "L1" || key === null) {
@@ -145,7 +153,7 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
     }
     let text = key.slice(key.indexOf("|") + 1);
     // the chosen clip first, then faster renderings of the same words (timing first)
-    const same = [key, ...e.calls[role].filter((v) => clips[v] && v !== key && v.slice(v.indexOf("|") + 1) === text)];
+    const same = [key, ...callsOf(e).filter((v) => clips[v] && v !== key && v.slice(v.indexOf("|") + 1) === text)];
     let start = null;
     let mode = null;
     if (isNamed) {
@@ -155,7 +163,7 @@ function planOnce(timeline, persona, levelOf, seed, role, skip) {
       outer: for (const x of e.timings) {
         for (const k of x.only ? x.only[role].filter((v) => clips[v]) : same) {
           const dk = clips[k].duration;
-          if (dk > x.slot) continue;
+          if (dk > x.slot || !allowed(e, x, k)) continue;
           let s;
           if (x.mode === "quick") {
             s = Math.max(x.call_end - dk, x.earliest, lastEnd + GAP);
