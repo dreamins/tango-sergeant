@@ -498,6 +498,20 @@ def test_in_a_couple_turn_she_goes_round_him():
     assert report.metrics["correction_max"] < 0.02
 
 
+def test_in_the_zigzag_he_waits_for_her_pivot():
+    # SOLVER 5, "Zigzag": on a step where she pivots and he travels, his weight shift starts
+    # when her pivot ends, not before: he does not walk into her while she turns.
+    couple = solve_figure(LIB.figures["travelling_back_ochos"], MOTION, lib=LIB)
+    lead, foll = couple.leader, couple.follower
+    assert lead.wait_for_her
+    for i in lead.wait_for_her:
+        her = next(r for r in foll.landings if r.index == i)
+        his = next(s for s in lead.shifts if s.land == couple.steps[i].land)
+        assert her.pivot is not None and his.t0 >= her.pivot[1] - 1e-9
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert report.failures == []
+
+
 def test_around_keeps_the_distance_and_turns_the_short_way():
     still = lambda u: (0.0, 0.0)  # noqa: E731
     a, b = (0.35, 0.0), (0.35 * math.cos(2.0), 0.35 * math.sin(2.0))

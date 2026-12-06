@@ -454,6 +454,7 @@ class Dancer:
         self.lowers: list[tuple[float, float, float, float]] = []
         # Couple turns (SOLVER 5, "The couple turn"): the steps, and for her, his pelvis.
         self.couple_turns: set[int] = set()
+        self.wait_for_her: set[int] = set()  # his travelling steps while she pivots
         self.centre: Callable[[float], Vec] | None = None
         self.partner: Dancer | None = None
         self.landings: list[Landing] = []
@@ -775,6 +776,10 @@ class Dancer:
                 # A couple turn: the weight leaves as the pivot starts (SOLVER 5, rule 2).
                 t0 = min(t0, t_pivot[0])
             else:
+                if index in self.wait_for_her:
+                    # She pivots while he travels: he waits for her pivot, as she does, so he
+                    # does not walk into her while she turns (SOLVER 5, "Zigzag").
+                    t0 = max(t0, t_pivot[1])
                 # Her pivot, then her step: the body leaves the standing foot only once the
                 # pivot on it is over, and a pivot just before stays still too (SOLVER 5).
                 for t_end in (
@@ -1145,6 +1150,16 @@ def solve(
 
     turning = {i for i in real if couple_turn(all_steps[i].step)}
     leader.couple_turns = follower.couple_turns = turning
+    leader.wait_for_her = {
+        i
+        for i in real
+        if i not in turning
+        and (lead := all_steps[i].step.leader) is not None
+        and lead.action in LANE_ACTIONS
+        and lead.transfers
+        and (foll := all_steps[i].step.follower) is not None
+        and foll.pivot is not None
+    }
     follower.centre = leader.pelvis
     follower.partner = leader
 
