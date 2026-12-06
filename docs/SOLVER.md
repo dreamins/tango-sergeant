@@ -576,7 +576,7 @@ step.
 - **If it still fails at the last landing:** the way-out allowance of test 5b ends at her
   landing while her pelvis is still arriving; then let it run to that landing's `arrive`.
 
-### The pivot on two feet **[C2, to implement]**
+### The pivot on two feet **[C2; one change to implement, marked]**
 
 For the cadencia turn to the right as the owner dances it ("you put your left foot forward,
 then hook your right and rotate in place") and for his feet in the molinete ("I hook them,
@@ -596,6 +596,25 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   5.50 (test 7b; 9.0 cm with two pivots of 90°). That is the only failure: measured with the
   rig's sizes, the draft below has corrections under 0.1 cm, chest fronts −1.5 cm throughout,
   facing error 0, her hip drop 3.7 cm, fastest foot 3.3 m/s, loop 0.
+- **As built (4d9a01d).** The pelvis is held where it is when the first two-foot pivot
+  starts; an arrival still running is cut there. Both balls stay, both yaws turn, his feet
+  end uncrossed.
+- **[changed, to implement] The weight is between the feet.** As built he stands over the
+  hooked right foot, and his left foot, which no longer travels, is 13 cm out from his axis
+  on the side she passes. With the rig's sizes her foot meets it whatever the split of the
+  turn: 6.9 cm overlap at count 2.63 for 4 x 45 degrees, and 4.1 to 9.0 cm for five other
+  splits (30/60/60/30, 60/30/30/60, 45/30/60/45, 20/70/45/45, 60/60/30/30, 30/30/60/60), each
+  with her places worked out again. Her places cannot fix it: her pelvis is on the circle
+  0.35 m from his, and a foot that crosses 90 degrees of that circle in a straight line
+  passes 0.23 m from his axis, where his toe is. So: over the window of the first two-foot
+  pivot his pelvis goes to the midpoint between his two support points and is held there
+  through the consecutive two-foot pivots; it leaves as his weight next shifts. Each of his
+  feet is then about 7 cm from his axis, his toes about 15 cm. It is also what a turn on
+  two feet is.
+- **[to check] The exit step after the figure.** Alone, the clip's exit (the walk appended
+  for the loop) has a correction of 6.0 cm on its first step, her `back`, index 6; every
+  step of the figure itself is under 0.1 cm. It is not in the figure's places. It looks like
+  the release of the held pelvis; it may go with the change above.
 - **Couple turn.** His `pivot` and her `turn` of the same sign already make these steps couple
   turns (she goes round him on the polar path); keep that for `feet: both`.
 - **Checks.** Test 2 (no sliding): both balls still, both yaws turning only in the interval.

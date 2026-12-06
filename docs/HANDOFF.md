@@ -2234,3 +2234,26 @@ Owner, asked whether the quarter should stay beside the half: "Keep both I guess
 quarter is now named "Cadencia turn to the left (a quarter, the easy one)" and its `what` text
 says so; both notes carry the owner's words. The figure's name changed, so figures.json and
 the app need a rebuild; no footwork, call or cue changed, so no bake and no voices.
+
+## From Fable: the two-foot pivot as built; why the right turn is still not in the YAML (2026-12-06)
+
+4d9a01d works as specified (balls still, yaws turning, feet uncrossed). I redid her places
+against it with the rig's sizes and the figure still fails, for a reason that is in my rule,
+not in her places:
+
+- **Test 7b, his left foot against her passing foot.** He stands over the hooked right foot,
+  so his left foot is 13 cm out from his axis on the side she goes round. Six splits of the
+  half turn, each with her places worked out again, overlap by 4.1 to 9.0 cm (6.9 cm at
+  count 2.63 for 4 x 45). A variant with the hook without weight and the turn on the left
+  foot fails too (3.8 cm at count 2.60, and it ends on the other foot, so the clip's tail
+  adds its own trouble).
+- **The change** (SOLVER, "The pivot on two feet", "The weight is between the feet", to
+  implement): during two-foot pivots his pelvis is at the midpoint between his two support
+  points. Each foot is then about 7 cm from his axis. I have not been able to run it; when
+  it is in I work out her places and add the figure.
+- **Test 13 on the exit step**, for Opus to look at: 6.0 cm on index 6, the first step of the
+  walk the solver appends for the loop; nothing in the figure itself is over 0.1 cm.
+
+The owner's answer to my question 2 ("does the weight go onto the hooked foot, or stay
+between both feet as you turn?") would confirm or overturn this; until then it is my choice,
+made because the other way the feet collide.
