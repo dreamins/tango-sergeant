@@ -19,7 +19,9 @@ steps:                       # SOLVER section 3
   turnout: 5                 # R1: was 8; heels turned in reach into the partner's track
   replace_within: 0.03       # a target this close to where the foot stands: the foot stays planted
   lift: 0.02                 # highest the ball rises in a segment
-  cross_clearance: 0.14      # a crossing foot curves this far in front of (or behind) the standing ball
+  # R1: was 0.14, which drew her crossing heel through her own standing toe. 0.25 nearly clears
+  # it; more costs hip height (0.40: her drop 8.5 cm, and her foot reaches his closing foot).
+  cross_clearance: 0.25      # a crossing foot curves this far in front of (or behind) the standing ball
   tight_cross: 0.20          # decided: a cross landing this close to the standing ball moves the pelvis sideways only
 
 timing:                      # SOLVER 4.3, as fractions of the preparation window
@@ -66,7 +68,9 @@ couple:                      # SOLVER section 5; the frame is the leader's hips
 embrace:                     # hand targets, x forward, y left, in the frame named
   leader_right: [-0.08, -0.06, -0.12]   # follower's frame; z from her shoulder height
   follower_left: [-0.04, -0.22, -0.10]  # leader's frame; z from his shoulder height
-  joined: [0.25, 0.45, -0.10]           # leader's frame; z from her eye height
+  # R1: z was -0.10, which put the fingertips at her forehead. -0.17: the palms 6 cm above her
+  # shoulder, the fingertips at her mouth.
+  joined: [0.25, 0.45, -0.17]           # leader's frame; z from her eye height
   elbow_pole: [-0.10, 0.35, -0.25]      # from each shoulder: back, outward, down
   max_frame_error: 0.05
   frame_error_counts: 0.25

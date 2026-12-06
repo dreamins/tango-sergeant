@@ -8,6 +8,10 @@ during review.
 Lines marked **[changed]** were decided on 2026-12-05 after the first measurements of the C1 figures
 (hip drop, speeds, lanes, loops). The numbers they were decided on are in section 10.
 
+Lines marked **[R1]** were decided after the first 3D renders (shoes that ran into each other, an
+embrace that read open). Where one says "to implement", the code does not do it yet; the list is
+in section 11.
+
 ## 1. Pipeline
 
 ```
@@ -68,6 +72,8 @@ pivot: {degrees: 180}    # optional, on the standing foot, before the reach
 cross: front | behind    # for action cross
 partner_side: inside | outside-right | outside-left
 lower: 0.0               # extra knee bend in metres, held until changed
+chest: 0                 # [R1, to implement, leader only] degrees his chest is turned from his hips,
+                         # positive = left, held until changed: the lead of an ocho or a turn (section 5)
 ```
 
 Default `place`, relative to the collected position of the moving foot (beside the standing ankle),
@@ -79,14 +85,21 @@ in the mover's heading at landing:
 | back | −stride | 0 |
 | side | 0 | σ · side |
 | close, change | 0 | 0 |
-| cross front | +0.10 | −σ · 0.20 |
-| cross behind | −0.10 | −σ · 0.20 |
+| cross front | +0.07 | −σ · 0.25 |
+| cross behind | −0.07 | −σ · 0.25 |
 | hold, pivot, brush | no landing | |
+
+**[R1]** The cross was (±0.10, 0.20). Its y is twice the collected offset, so crossed feet stand as
+far apart as collected ones and the cruzada brings her exactly back in line (section 5, "Tracks").
+Its x is 0.07 because her crossed foot stands toe to toe with his closed foot: at 0.10 the shoes
+overlapped by 4 cm, at 0.07 they are 1 cm apart.
 
 **[changed]** `stride` = k · 0.55 for a slow, k · 0.40 for a quick; `side` = k · 0.45, with the couple
 scale k of section 2 for both dancers (was: each dancer's own leg, which gave every follower walk a
 3.7 cm correction). An explicit `place` is never scaled. The collected position is the standing ball
-plus 0.10 sideways toward the moving foot's own side.
+plus 0.125 sideways toward the moving foot's own side. **[R1]** It was 0.10, which is less than a
+shoe is wide: the leader's own shoes overlapped when he stood collected, and the partners' shoes
+overlapped on every walk (section 5, "Tracks").
 
 **[changed]** `dir` on a step is for people (calls, footwork sheet). The solver ignores it: a side
 step goes to the moving foot's own side, and anything else needs `place`.
@@ -101,7 +114,8 @@ For step *i* with a landing:
 
 1. θh at landing = previous θh + pivot degrees + turn.
 2. target ball position = standing ball + R(θh) · (collected offset + place).
-3. target foot yaw = θh + σ · 8° turnout.
+3. target foot yaw = θh + σ · 5° turnout. **[R1]** It was 8°. Turnout swings the heel inward, toward
+   the partner's foot on the next track; 5° keeps a visible V and costs 1.4 cm of room, not 2.2.
 
 **[changed]** "Standing ball" here, and for the collected position, means the standing foot's
 **support point moved 4 cm forward along the foot**. For every foot but one that is the ball itself.
@@ -148,7 +162,18 @@ slow and after a quick:
   beside the ankle and peak at 4.3–5.6 m/s.) When the foot starts collected there is one segment.
 - The release is short because the foot must be coming in while the body finishes arriving (4.4);
   a foot left planted until the body has fully arrived is what stretched the legs.
-- `cross` skips the collect waypoint and curves directly around the standing foot.
+- `cross` skips the collect waypoint and curves directly around the standing foot. **[R1]** The
+  curve's control point is 0.25 ahead of the standing ball (behind it for a cross behind), was
+  0.14: at 0.14 her crossing heel swept through her own standing toe.
+- **[R1, to implement] A step out of a tight cross does not collect.** When the standing foot is in
+  a tight cross (section 5), the free foot is on the wrong side of it, and the collected position
+  lies across the standing heel and in the partner's track. The free foot instead moves along the
+  hips heading first and sideways last: a quadratic Bézier from where it stands to its target,
+  with the control point at the start moved along the hips heading by the forward (or backward)
+  part of the whole displacement. Lift as for any step. Any action except `cross`, `close` and
+  `change`. (Through the collected position, her right foot left the cruzada 0.20 sideways before
+  it went back, straight into his left foot coming forward: 6.9 cm of overlap. With this rule the
+  least gap in the cruzada is 1.1 cm.)
 - `close` and `change` end at the collected position.
 - **[changed]** `brush` is, for now, exactly this: the free foot travels to the collected position
   with the ball on the floor (no lift), heel carried as in a normal travel, arrives on the count,
@@ -195,15 +220,48 @@ slow and after a quick:
   4.7 put them. Smooth it with a 0.15-count low-pass that never rises above
   its input.
 - Yaw = θh(u): the step's `turn` is applied with a smoothstep across the whole window; pivots as in 4.2.
+- **[R1, to implement] Contra-body twist.** The upper bodies looked locked in the walks: hips and
+  chest turned as one block. A walking dancer's pelvis follows the stepping leg while the chest
+  stays with the partner. So the pelvis gets a twist ψ on top of θh: at the landing of a `fwd` step
+  ψ = −σ · `contra`, at the landing of a `back` step ψ = +σ · `contra` (the hip of the leg that
+  reaches goes with it), and 0 at the landing of anything else; between landings ψ runs from one
+  value to the next with a smoothstep over the window. `contra` = 6°, in `hips`. ψ turns the pelvis
+  and with it the hip joints (the legs are solved from the turned joints, which shortens the reach
+  and should take 1 to 2 cm off the follower's hip drop). ψ does not enter θh: foot targets,
+  turnout, the couple frame of section 5 and the chest yaw are computed without it. The chest
+  keeps aiming at the partner, so the spine shows the twist. Pivots and turns are unaffected.
 
 ### 4.5 Chest, head
 
-- The chest sits over the pelvis (no lean yet). **[changed]** Chest yaw is computed after both
-  dancers' pelvis paths are known: it aims at the partner's chest centre, limited to ±45° from the
-  hips. Dissociation in ochos and the molinete comes out of this rule: the hips pivot, the chest stays
-  with the partner. Outside partner the leader's chest turns about 30° toward her; that is intended.
+- **[changed]** Chest yaw is computed after both dancers' pelvis paths are known: it aims at the
+  partner's axis (the vertical through the partner's pelvis point), limited to ±45° from the hips.
+  Dissociation in ochos and the molinete comes out of this rule: the hips pivot, the chest stays
+  with the partner. Outside partner both chests turn about 35° toward each other; that is intended.
+  **[R1, to implement]** Where the leader's step carries `chest`, his chest yaw is his hips yaw plus
+  that offset and does not aim (section 5, "Embrace and dissociation").
 - The twist is spread evenly over the spine bones.
 - Head yaw = chest yaw + offset (leader +20°, follower −25°), tunable.
+- **[R1, to implement] Lean: this is what makes the embrace close.** The feet set how near the two
+  pelvises can come (0.35 m, section 5), and at that distance two upright bodies do not touch: the
+  upper spines were 0.35 to 0.39 m apart. Dancers close that gap by inclining toward each other
+  from the hips up, each on their own axis, while the feet stay apart. So each torso leans about
+  the hip axis, in the direction of its chest yaw, by
+
+  ```
+  reach = (D − contact) / 2                      D: horizontal distance between the pelvis points
+  lean  = min(asin(reach / torso), max_lean) · open
+  ```
+
+  with `contact` = leader `chest_depth` + follower `chest_depth` − `press`; `chest_depth` is how
+  far the front of the chest lies ahead of the upper-spine joint at the height where the chests
+  meet, and `torso` the height of that joint above the hip joints, both measured on the rig like
+  the back depth already is. `press` 0.01, `max_lean` 7°. `open` is 1 while the chests face each
+  other and falls to 0 as they turn away: `1 − smoothstep(15°, 45°, facing error)`, the larger of
+  the two dancers' errors (test 5). The pelvis, the hips and the feet do not move: the lean is
+  above the hip joints only, and the head stays level (the neck takes the lean back).
+  Expected: in line, D = 0.35 and contact about 0.28, so reach 0.035 and lean about 4.5°: the
+  chests touch. Outside partner D = 0.43, the lean stops at 7° and about 4 cm stays open, which is
+  how outside partner looks. `poses.json` carries the lean per dancer; the bake inclines the spine.
 
 ### 4.6 Legs and feet on the rig
 
@@ -253,13 +311,32 @@ Solving each dancer alone lets small errors accumulate until the embrace breaks.
    **[changed]** `leader pelvis position + R(leader hips yaw) · (0.35 forward, side offset)`.
    The frame is the leader's **hips**, not his chest: the chest aims at the partner (4.5), so using it
    here was circular.
-   Side offset: `inside` 0, `outside-right` −0.20, `outside-left` +0.20 (the leader's body shifted so he
+   **[R1]** The 0.35 is pelvis to pelvis and stays: it is what the feet need (standing, the toes
+   are 8 cm apart; after the cruzada 1 cm). The embrace is made close by the lean of 4.5, not by
+   bringing the hips nearer.
+   Side offset: `inside` 0, `outside-right` −0.25, `outside-left` +0.25 (the leader's body shifted so he
    steps outside her on that side; **verify the sign convention with the teacher's usage**).
+   **[R1] Tracks.** In line the couple walks on two shared tracks, the collected offset `c` apart:
+   his left foot and her right on one, his right and her left on the other. A foot lands on a
+   track its partner's foot has just left, and passes the partner's other foot `c` to the side.
+   So `c` must be wider than a shoe (0.125 against 0.09 to 0.10), and three values belong
+   together: the outside offsets are ±2c (four tracks: his left, his right, her right, her left,
+   each `c` from the next) and the cross lands 2c across (her cross then takes her exactly the 2c
+   back in line). Change one and the others follow. The in-line offset stays 0: any other value
+   puts her tracks between his.
    **Lane changes belong to the leader (added with C1).** When `partner_side` on a leader step differs
    from the step before and the step has no explicit `place`, the leader's own landing is shifted
-   sideways by the change in side offset with the sign reversed (inside → `outside-right`: +0.20, to
-   his left; back inside: −0.20). The follower keeps walking straight. Without this the follower would
+   sideways by the change in side offset with the sign reversed (inside → `outside-right`: +0.25, to
+   his left; back inside: −0.25). The follower keeps walking straight. Without this the follower would
    be dragged sideways to satisfy the embrace target, which is not how outside partner is danced.
+   **[R1, to implement] The shift must open, not cross.** A shift to his left on his right foot (or
+   to his right on his left foot) lands the foot on the far side of the standing foot: it has to
+   travel through his own standing foot and, in line, through hers. On a `fwd` or `back` step
+   whose shift is toward the standing foot and larger than `c`, the solver reports a warning that
+   names the figure and step ("lane change on the crossing foot"). The fix is content: put the lane
+   change on the step that opens toward it (a side step, or the other foot). Two places do this
+   today: the salida's third step (8.4 cm of overlap with her right shoe) and the first step of
+   `walk_in` after `walk_out` (his left foot lands across his right; partners clear).
    **[changed]** The shift applies to the leader's travelling steps only: `fwd`, `back`, `side`.
    `close`, `change` and `cross` always land where section 3 puts them. When the lane changes on such
    a step the follower's own step has to absorb it, and her correction (item 4) says whether her
@@ -270,25 +347,82 @@ Solving each dancer alone lets small errors accumulate until the embrace breaks.
    **[changed] Tight cross.** A `cross` that lands with its ball within 0.20 m of the standing ball
    locks the feet, and the body does not travel forward or back onto it: the pelvis moves sideways
    only. The crossed foot's support point is its usual one moved along the hips heading until it is
-   level with the standing foot's support point (cross front with the default place: 0.14 behind the
+   level with the standing foot's support point (cross front with the default place: 0.11 behind the
    ball instead of 0.04), and it stays that until the foot next moves. The correction then moves the
-   crossed foot sideways only; it keeps its own forward offset. Cross front stays at x = +0.10: it is
-   what makes the cross visible, and with this rule it costs no correction. Applies to both roles.
+   crossed foot sideways only; it keeps its own forward offset. Cross front keeps a forward offset
+   (0.07, section 3): it is what makes the cross visible, and with this rule it costs no
+   correction. Applies to both roles.
 4. **Validation:** a correction above 0.15 m is an error naming the figure and step: the two roles'
    footwork do not describe the same movement. This is how inconsistent YAML is caught.
 
 ### Embrace
 
-Arm IK targets are fixed points in the partner's frames, defined in `choreo/motion.yaml`:
+**[R1]** The arms are built by the bake on the bodies themselves, not from solver hand targets:
+every contact point sits in a **chest frame** (a dancer's upper spine position and chest yaw,
+lean included), so the arms go wherever the chests go.
 
-| hand | target |
+| hand | where |
 |---|---|
-| leader right | follower's back, below her right shoulder blade |
-| follower left | back of the leader's right upper arm |
-| leader left, follower right | a shared point: from the leader's chest 0.25 forward, 0.45 left, at the follower's eye height minus 0.10 |
+| leader right | on her back, left of her spine at the shoulder-blade tips, fingers across |
+| follower left | on his right shoulder blade, her elbow on the front of his shoulder |
+| leader left, follower right | palm to palm, fingers up, beside the couple on his left |
 
-Elbow pole targets point outward and slightly down. If a target is out of reach the hand goes as far as
-it can and the frame error is logged; over 5 cm for more than 0.25 counts is a validation warning.
+The solver gives only the height of the joined hands: the palm centres are at **her eye height
+minus 0.17** (`embrace.joined` z; was 0.10, which put the fingertips at her forehead). That is
+6 cm above her shoulder, with the fingertips at her mouth. The other `embrace` targets in
+`motion.yaml` are unused and can go when the code stops reading them.
+
+### Embrace and dissociation **[R1; for C2, to implement]**
+
+What the picture must show, in the order it matters for ochos and the molinete:
+
+1. **Three layers.** Feet and hips do the footwork (θh: steps, `turn`, pivots). The chest belongs
+   to the couple. The arms belong to the chests. Nothing in the arms is ever animated on its
+   own: an arm moves because a chest moved.
+2. **The frame is rigid, the waist is not.** In a close embrace the two chests keep facing each
+   other and touching; all the turning happens below them. That is dissociation, and the measure
+   of it is the twist between a dancer's chest and hips, up to `chest.limit` (45°, try 60° for
+   the follower in R2).
+3. **Past the limit the embrace opens, it does not break.** When her hips pivot further than her
+   waist allows, her chest turns away by the rest. The lean then lets go (`open` in 4.5): the
+   chests part by a few centimetres, his right hand stays on her back, her left hand slides on
+   his arm. Back in front of him, they close again. Test 5 allows 45° of facing error; an ocho
+   should stay under 25°, a molinete will sit near the limit.
+4. **The leader's chest leads.** Today each chest simply aims at the partner, which means his
+   chest follows her. For a led pivot it must be the other way round: his chest turns first, her
+   hips answer. So a leader step may carry `chest` (section 3): his chest yaw is then his hips
+   yaw plus that offset, reached with a smoothstep over `[L[i−1] + 0.10·w, L[i−1] + 0.60·w]`,
+   which starts before her pivot interval (0.30 to 0.70 of the window) and ends before it does.
+   The offset is held until a step changes it; `chest: 0` gives the chest back to the aiming rule
+   over the same interval.
+5. **With a led chest, the couple frame is his chest.** Her required pelvis position (step 2
+   above) is then measured in his chest frame, not his hips frame:
+   `leader pelvis + R(leader hips yaw + chest offset) · (distance, side offset)`.
+   A chest turned 20° to his left carries her 12 cm to his left, which is where a back ocho puts
+   her. Without `chest` nothing changes: the frame is his hips, as in all of C1. (There is no
+   circularity: a scripted chest does not depend on where she is.)
+6. **While she pivots, she stays on her own axis.** Between landings her pelvis is over her
+   standing ball, wherever his chest points; the arms take up the difference. The solver must
+   not drag her pelvis to follow his chest during the pivot.
+7. **Her chest always aims at him**, within her limit. She never gets a `chest` field.
+
+How the two figure families use it:
+
+- **Ochos.** The leader steps to the side or stands, with `chest` going to one side and then the
+  other (about ±20°). The follower's step carries the `pivot` on her standing foot and then the
+  step. Her hips turn, her chest stays with his: twist near the limit, facing error small, chests
+  in contact. A back ocho done in line (the first one taught) needs no `chest` at all: her pivots
+  are small and the aiming rule is enough.
+- **Molinete.** The leader turns on the spot (`turn`, or `pivot` on his standing foot) and she
+  walks round him: forward, side, back, side, pivoting between. Her required position comes out
+  of his frame turning, at the embrace distance from his axis, so four steps of ordinary length
+  take her about once round. His `chest` runs ahead of his hips by 20 to 30° in the direction of
+  the turn (the chest leads, the feet catch up). On her forward and back steps her hips are 90°
+  to him: her chest is at its limit and the embrace is open. On her side steps it closes.
+
+Tests to add with these figures: the twist never exceeds `chest.limit`; the facing error of
+test 5 holds; test 5b (chest gap) holds wherever `open` is 1; her pelvis does not move during a
+pivot interval (she turns on the ball: test 2 already checks the foot).
 
 ## 6. Sequences and looping
 
@@ -341,11 +475,32 @@ glTF time uses 1 second per count at 30 fps; the app converts.
    constant outside pivot intervals.
 3. **Reach:** hip-to-ankle distance never exceeds the leg length, for both legs, at every sample.
 4. **Weight:** **[changed]** at `L[i] + 0.40·c[i]` the pelvis is within 3 cm of the new support point.
-5. **Embrace:** chest-to-chest distance stays within 0.25–0.50 m; each chest faces the other within 45°.
+5. **Embrace:** the distance between the pelvis points stays within 0.25–0.50 m; each chest faces
+   the other's axis within 45°. (**[R1]** This was worded "chest to chest"; it has always measured
+   the pelvis points.)
+   **5b [R1, to implement with the lean]:** in line and facing (`open` = 1, `partner_side`
+   inside), the gap between the two chest fronts (upper-spine distance minus both chest depths)
+   stays between −0.02 and +0.01 m: touching, neither apart nor through each other. Elsewhere the
+   gap is a metric.
 6. **Smoothness:** **[changed]** at 0.5 s per count (the fastest registered track) the pelvis and
    chest never exceed 2.5 m/s and the balls of the feet never exceed 4.0 m/s. (One limit of 3 m/s for
    everything was wrong: a foot covers two strides while the body covers one.)
 7. **Clearance:** no ball comes within 6 cm of a planted foot of the partner (warning, not failure).
+   **7b. Shoes [R1]: a failure.** Test 7 measures ball to ball, and a shoe reaches 20 cm behind
+   its ball. In plan each shoe is a capsule: from the heel (`ball_to_heel` behind the ball along
+   the foot, times the cosine of the pitch, so a raised heel reaches less far) to the toe
+   (`shoe_toe` 0.05 ahead of the ball), with radius `shoe_half_width` 0.045. For every pair of one
+   leader's shoe and one follower's shoe whose balls are both lower than `shoe_low` (0.08), the
+   capsules stay at least `shoe_gap` = 0.005 m apart at every sample, moving or planted.
+   The capsule is the leader's oxford: 30 cm long with the measured `ball_to_heel` of 0.16, and
+   9 cm wide. The follower's boot is shorter and narrower and its heel is a stiletto, so for her
+   the capsule is 1 to 3 cm generous; that is the real margin, and why half a centimetre
+   between capsules is enough. Until the rig measures each shoe (toe and half width per role)
+   one size serves both.
+   The test stays a warning in code until the two cases of section 11 are fixed; then it fails
+   the build like any other.
+   A dancer's **own** two shoes are not tested (they brush when collected and cross on purpose);
+   `tango anim check` should print their least gap as a metric.
 8. **Determinism:** identical input gives byte-identical `poses.json`.
 9. **Golden cases:** four forward walks move the pelvis 4 × stride (the couple's stride, section 3)
    along the line of dance; a resolution (QQS) ends collected; a 180° pivot changes heading by π with
@@ -376,9 +531,11 @@ parameters alone, that is a design problem: stop and escalate per the plan.
   her front foot stays flat on back steps. The skeleton has no pelvis rotation, which is how a dancer
   absorbs this. If it shows, the next step is contra-body rotation of the pelvis, not more heel.
 - **The front foot after a back step** releases flat. A dancer lifts the toes and draws the heel.
-- **Crossed feet** sit 10 cm apart with 8° of turnout each, toes converging: check the shoe meshes do
-  not intersect; if they do, reduce the turnout of a crossed foot before widening the cross.
-- **Chests have no lean** and sit over the pelvis: the embrace may look upright and far apart.
+- **Crossed feet** sit 12.5 cm apart with 5° of turnout each, toes converging (**[R1]**, was 10 cm
+  and 8°): check the shoe meshes do not intersect; if they do, reduce the turnout of a crossed foot
+  before widening the cross.
+- **Chests have no lean** and sit over the pelvis: the embrace looks upright and far apart. It
+  did; the lean of 4.5 is the answer (**[R1]**).
 - **Quick side steps** move the pelvis at 2 m/s at the fastest tempo: the largest body speed left.
 
 ## 10. What the 2026-12-05 changes were decided on
@@ -405,3 +562,40 @@ Sensitivity, for tuning: release 0.15 instead of 0.10 of the window adds about 1
 `hips.stand` 0.97 adds about 1 cm for everyone; scaling the stride by the leader's leg instead of the
 shorter one adds about 2 cm for the follower; transfers ending 50% into the step instead of 40% take
 about 2 cm off.
+
+## 11. R1: what was tuned, and what is still to implement
+
+Tuned in `choreo/motion.yaml` (no code): `steps.collected` 0.10 → 0.125, `steps.turnout` 8 → 5,
+`steps.cross` (0.10, 0.20) → (0.07, 0.25), `steps.cross_clearance` 0.14 → 0.25, `couple.side`
+±0.20 → ±0.25, `embrace.joined` z −0.10 → −0.17, `checks.shoe_toe` 0.06 → 0.05, `checks.shoe_gap`
+0 → 0.005. `couple.distance` stays 0.35.
+
+Least gap between partners' shoes (test 7b), default bodies / measured rig, in cm; negative is
+overlap:
+
+| | before | tuned | with the two fixes below |
+|---|---|---|---|
+| walks, warmup, seq2 | −2.5 / −1.9 | 0.9 to 1.3 / 1.3 to 1.7 | same |
+| baldosa, seq1b | −3.0 / −3.0 | 0.7 / 0.8 | same |
+| resolution | −0.5 / −0.1 | 2.0 / 2.3 | same |
+| cruzada: her crossed toe and his closed foot | −3.8 / −3.8 | 1.1 / 1.1 | same |
+| cruzada: her right foot leaving the cross | −6.8 / −6.5 | −6.9 / −6.4 | 1.1 / 1.1 |
+| salida, seq1: his right foot going outside | −8.3 / −8.7 | −8.4 / −8.4 | 0.8 / 1.0 |
+
+All other tests pass as before: hip drop at most 0.038 leader / 0.071 follower (default bodies),
+pelvis 2.1 m/s, balls 3.5 m/s, corrections 0.000, loops 0.000.
+
+Still to do, in this order:
+
+1. **Step out of a tight cross** (4.3). Code. Checked by patching the rule onto the solver.
+2. **Salida: the lane change belongs on the side step** (section 5, "The shift must open").
+   Content, `choreo/figures.yaml`, not footwork: on step 2 both roles get
+   `partner_side: outside-right`, the leader `place: {x: 0.0, y: 0.47}` and the follower
+   `place: {x: 0.0, y: -0.22}` (his side step 0.25 longer than hers, as the figure's own
+   "how to lead" says). Checked on a copy; it waits for the owner's word because the footwork
+   file is frozen until the teacher's review.
+3. **Make 7b a failure** in `checks.py` once 1 and 2 are in, and print the own-shoe metric.
+4. **The crossing-foot warning** (section 5).
+5. **Lean** (4.5) with `chest_depth` and `torso` in `rig_metrics.json`, and test 5b.
+6. **Contra-body twist** (4.4).
+7. **`chest` on a leader step and the chest frame** (section 5), with the C2 figures.

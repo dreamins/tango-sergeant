@@ -972,3 +972,88 @@ The owner, on the first renders: hands that do not touch the partner's back, str
     dancers now render opaque with alpha cut-outs, and the faded partner keeps a cut-off scaled
     by its opacity.
   - The floor is endless: it follows the couple in whole tiles. The Blender floor is 2 km.
+
+## From Fable: R1, shoes, the close embrace and the frame (2026-12-05)
+
+The design is in `docs/SOLVER.md`, lines marked **[R1]**; section 11 there has the before and
+after numbers. This section is what was decided and what Opus does next.
+
+### Decided
+
+- **7b is a failure**, at 0.5 cm between the capsules. Shoe: toe 0.05 ahead of the ball (was
+  0.06), half width 0.045, low under 0.08, `ball_to_heel` from the rig. That capsule is the
+  leader's oxford (30 cm by 9 cm); the follower's boot is smaller, so she has 1 to 3 cm more in
+  reality. It stays a warning in code until the two open cases below are fixed.
+- **Why the shoes met.** The couple walks on shared tracks that were 10 cm apart, less than a
+  shoe is wide. Now 12.5 cm (`steps.collected`), turnout 5° instead of 8°. The outside offset and
+  the cross width are tied to it (both 2 × collected = 0.25): with the old 0.20 against a new
+  collected the follower's corrections went to 2 cm and walk_out got worse.
+- **The cross**: forward offset 0.07 (was 0.10: her crossed toe was 4 cm inside his closed
+  shoe), `cross_clearance` 0.25 (was 0.14: her crossing heel went through her own toe).
+- **Embrace distance: 0.35 pelvis to pelvis, unchanged.** The feet need it: the toes are 8 cm
+  apart standing and 1 cm apart after the cruzada. Closer hips would put the shoes back into
+  each other. The embrace becomes close through a **lean** from the hips up (SOLVER 4.5), about
+  4.5° each in line, until the chests touch; outside partner it stops at 7° and stays a little
+  open. Nothing in `motion.yaml` can do this: it is code.
+- **Joined hands**: palm centres at her eye height minus 0.17 (was 0.10), which is 6 cm above
+  her shoulder with the fingertips at her mouth. Fingers stay up, palm to palm; no change to the
+  `JOINED_*` constants. If the wrists then look bent, lower his elbow before tilting the hands.
+- **Locked upper bodies**: a contra-body twist of the pelvis, 6°, with the chest staying on the
+  partner (SOLVER 4.4). Code.
+- **Frame and dissociation for C2**: SOLVER section 5, "Embrace and dissociation". In short: the
+  arms hang on the chest frames (as the bake now does), the chests stay together and the waist
+  twists up to `chest.limit`, past it the embrace opens through the lean, and the leader's chest
+  becomes an input (`chest` on his step) that turns before her pivot and carries the couple frame.
+
+### Results (`tango anim check`, default bodies / `--rig` with the measured ones)
+
+Every figure and drill passes every test. Least gap between partners' shoes: walks, warmup and
+seq2 0.9 to 1.3 cm / 1.3 to 1.7; baldosa and seq1b 0.7 / 0.8; resolution 2.0 / 2.3; cadencia and
+hesitation 3.6; standing 8.1. Two overlaps are left, and neither can be tuned away:
+
+| Where | Overlap | Cause | Fix |
+|---|---|---|---|
+| cruzada, and in seq1 (count 25): his LF, her RF | 6.9 / 6.4 cm | her right foot leaves the cross through the collected position, 0.20 sideways first, into his left foot coming forward | solver rule, item 1 below |
+| salida, and in seq1 (count 19.3): his RF, her RF | 8.4 / 8.4 cm | the lane change to outside sits on his right-foot forward step, so the foot must cross his own left foot's track, where her right foot stands | content, item 2 below |
+
+Other numbers: hip drop at most 0.038 / 0.050 leader and 0.071 / 0.061 follower, pelvis 2.1 /
+1.9 m/s, balls 3.5 / 3.3 m/s, corrections 0.000, loops 0.000. `uv run pytest`: 269 passed.
+
+### For Opus, in this order
+
+1. **Step out of a tight cross** (SOLVER 4.3): no collect; a Bézier that goes along the hips
+   heading first and sideways last. Patched onto the solver in a scratch run it gives 1.1 cm in
+   the cruzada and changes nothing else.
+2. **Salida, content, waiting for the owner's go-ahead** (I was asked not to touch
+   `figures.yaml` in this round, and the footwork is frozen until the teacher's review). It is
+   not a footwork change: same feet, actions and counts. On the salida's step 2 both roles get
+   `partner_side: outside-right`; the leader also `place: {x: 0.0, y: 0.47}` and the follower
+   `place: {x: 0.0, y: -0.22}`. He steps 0.25 further to the side than she does, which is what
+   the figure's own "how to lead" text already says. Checked on a copy, together with item 1:
+   salida 0.8 / 1.0 cm, seq1 0.8 / 1.0 cm, cruzada 1.1 cm, no failures, leader hip drop 0.024.
+   A plain tag without the two `place` values does not work: he then takes all of it and his
+   side step is 0.80 m (hip drop 0.12, fails test 11). Fable will make the edit when told to.
+3. **Turn 7b into a failure** in `checks.py` when 1 and 2 are in. Print the least gap between a
+   dancer's **own** shoes as a metric (not a test).
+4. **Sync the defaults in `params.py`** with `motion.yaml` (collected, turnout, cross,
+   cross_clearance, side offsets, shoe_toe, shoe_gap, joined).
+5. **Warning "lane change on the crossing foot"** (SOLVER section 5).
+6. **Lean** (SOLVER 4.5): measure `chest_depth` and `torso` per role into `rig_metrics.json`
+   (defaults 0.14 and 0.45 until then); new keys `chest.max_lean` 7, `chest.press` 0.01; lean in
+   `poses.json`; the bake inclines the spine and keeps the head level; test 5b. This is the
+   owner's close embrace: until it is in, the chests stay 35 cm apart.
+7. **Contra-body twist** (SOLVER 4.4): new key `hips.contra` 6.
+8. **`chest` on leader steps and the chest frame**: with the C2 figures, not before.
+9. Re-render everything, with the Feet view for the cruzada and the salida.
+
+### Open, for the teacher's review (not changed)
+
+- **walk_out back to walk_in** (seq1): the return in line is on his left foot, moving to his
+  right, so his left foot lands across his right and the right then uncrosses behind it. The
+  partners' shoes clear, his own do not (about 7 cm by the capsule). The figure's note already
+  asks the teacher how the couple returns in line; the answer decides the fix.
+- The follower's crossing foot still brushes her own standing toe in plan (about 5 cm by the
+  capsule, close to touching on the real boot). Look at the Feet view before tuning further.
+
+Not verified: any render. All of this was judged on the solver's numbers; the look of the wider
+stance (12.5 cm between the balls when collected) needs the owner's eye.
