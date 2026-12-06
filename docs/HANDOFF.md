@@ -1890,3 +1890,54 @@ Argentine tango; [S3] rounddancing.net tangoArg; [S10] fredosaurus.com/tango/fro
 - **A rock that turns left:** S3 "Gaucho Turn", also called Rock Turn, qqqq: "rock fwd L
   turning 1/8 LF (woman bk R), recover R turning, fwd L turning, back R turning". An eighth
   of a turn to the left per rock is the candidate for the cadencia left turn (question 7).
+
+## From Fable: the ocho family (2026-12-06)
+
+The owner: "both ochos. forward backward, in zigzag in place, left right". Read as: forward
+and back ochos; in place and travelling in a zigzag; to either side. Only the first two are
+certain from his words; "zigzag" and "left right" are readings (questions 12 and 13).
+
+**The family, in the order I will write it.** Ids are fixed now so the solver work and the
+drills can name them.
+
+| id | her feet | his feet | state |
+|---|---|---|---|
+| `forward_ochos` | forward steps across him, right first, toward his right | stands, chest turns | written |
+| `forward_ochos_left` | the mirror: left first, toward his left, from her right foot (after a side step) | stands, chest turns | next: a pure mirror |
+| `back_ochos` | back steps after each pivot, in place | stands or steps side to side (question 14) | waits for 14 |
+| `back_ochos_left` | the mirror | the same | with `back_ochos` |
+| `travelling_back_ochos` | back ochos while the couple travels: the zigzag | walks forward, one step to each of hers | waits for 12; seq3 and seq4 need it |
+| travelling forward ochos | forward ochos with him walking backward | walks back | only if the owner says so (12) |
+
+The notes' rule for back ochos stands: "start QQ on the diagonal (LF); end with check, RF
+outside partner, to cross". It gives the entry and the exit, not the ocho itself.
+
+**Why I am not writing the other five today.** Every one of them needs the leader's chest
+frame, and none can be solved or measured until `forward_ochos` is. Its places are worked
+out by hand for a rule that does not run yet. When its four corrections come back under
+2 cm, the mirror is a sign change and the back ochos reuse the same points with back steps;
+if they do not, I would be correcting six figures instead of one. So: `forward_ochos`
+through the solver first, then the family in one pass. No more red in the meantime.
+
+**More for the solver list** (after items 1 to 8 of the previous note):
+9. Back ochos: after her pivot the step is a `back` step landing behind the line of her
+   standing foot (a back cross). Same couple frame, same pivot rules; the toe-first landing
+   of back steps applies.
+10. Travelling ochos: his `fwd` steps carry `chest` as well, so the frame moves and turns at
+    once. Her required point is his pelvis at her arrival plus the turned 0.35 m; nothing new
+    in the rule, but it is the first time both terms change in one step.
+11. Mirrored figures: check that nothing in the pivot or chest code assumes a side.
+
+**Questions for the owner, added to 1 to 11** (feet only, as a leader unless it says "her"):
+
+12. "In zigzag": is that her back ochos while you walk forward, one step of yours to each
+    of hers? Do you walk straight ahead, or step a little to the left and to the right with
+    her? And do the forward ochos travel too (you walking backward), or only in place?
+13. "Left right": (a) the ochos can start to either side, her first step to your right or
+    to your left; or (b) you step to the left and to the right with her as she does them.
+14. Back ochos in place: your feet: (a) you stand and only your chest turns; (b) you change
+    weight or step side to side with each of hers. And the rule "start QQ on the diagonal
+    (LF)": which two quick steps are those, on which feet?
+
+Nothing but the figure's note changed in the content; the checks are as in the previous
+note (red only for `forward_ochos` and `seq1`, until `chest` exists).
