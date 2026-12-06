@@ -1715,3 +1715,29 @@ motion. I did not touch them or bend the footwork to them:
    is now "Baldosa: right, back".
 5. Footwork sheet, screenshots and README pictures if they show the baldosa. SOLVER.md's
    baldosa numbers (sections 8 and 10) were measured on the old order: re-measure.
+
+## From Fable: after the baldosa rebuild (2026-12-05)
+
+Answers to the baldosa follow-ups (a296953). Spec only.
+
+1. **The silent FORWARD is a rule, not content.** "Forward" is the right word for the
+   resolution's first step and stays. It is not a rounding miss either: that voice's
+   "Forward" is 0.615 s and the best slot is 0.6059 s (1.006 s since the TOUCH, less the
+   0.05 s after the landing and the 0.35 s lead), so it misses by 9 ms; the count slot is
+   0.5085 s because a quick follows. New last resort in SPEC 10 rule 2, before "on the
+   count": the short form at a 0.35 s lead, starting on the previous landing itself (slot
+   0.6559 s here). Plain calls only; a named call keeps its 0.10 s. Please also print the
+   need and the slot to the millisecond in the warning: "needs 0.61 s, slot is 0.61 s" reads
+   as a rounding error. Then rebuild seq1b and seq2 at normal speed and report the warnings.
+2. **Outside partner, his right hand: no new solver rule.** The embrace point stays where it
+   is; the hand sliding back along her back toward her left side when the arm is short is
+   what a dancer does, and SOLVER "Embrace" now says so. Two conditions, to check in the bake
+   and implement only if they do not already hold: the slid hand lies on her back (within
+   2 cm of the surface, palm toward her), and the slide is at most 0.15 m (today 0.10 to
+   0.12 m). Report the slide as a note; warn only when a condition is broken. If the slide
+   takes the hand off her back in any figure, tell me where: that would be a design
+   question (the point, or the elbow it slides toward), not a patch.
+3. The padding answer (left foot in by count 22, change at 24, with a test) settles my
+   question. Nothing to add.
+
+Open with the owner or the teacher, not blocking: whether the baldosa's close takes weight.

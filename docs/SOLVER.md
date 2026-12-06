@@ -408,6 +408,17 @@ minus 0.17** (`embrace.joined` z; was 0.10, which put the fingertips at her fore
 6 cm above her shoulder, with the fingertips at her mouth. The other `embrace` targets in
 `motion.yaml` are unused and can go when the code stops reading them.
 
+**Outside partner: his right hand slides, the point does not move.** When he walks outside
+her (salida, cruzada, walk_out, baldosa) the chests are up to 0.43 m apart and his right arm
+no longer reaches the point at her shoulder-blade tips: it falls 0.10 to 0.12 m short for 2 to
+5 counts. The bake then brings the hand back along her back toward her left side until the arm
+reaches, and returns it when he is in front of her again. That is what a dancer's arm does when
+he steps outside, so it is the rule, not a fault, and the embrace point stays one fixed point
+in her chest frame. Two conditions make it a rule: the hand that has slid still lies on her
+back (within 2 cm of the surface, palm toward her), and it slides no more than 0.15 m. The
+bake reports the slide as a note and warns only when one of the two is broken; a figure that
+breaks them needs a design decision here.
+
 ### Embrace and dissociation **[R1; for C2, to implement]**
 
 What the picture must show, in the order it matters for ochos and the molinete:

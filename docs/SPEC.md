@@ -644,7 +644,15 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
      0.35 s lead, not for 0.10 s, and the dancer needs the lead more than 50 ms of quiet after
      the tick. A plain call cannot be mistaken for the step just landed; a name can.
   2. **No avoidable silence.** If no form of the call fits at that lead, the short form is tried
-     with the lead cut to 0.35 s, then on the count (rule 3). Only then is the step silent.
+     with the lead cut to 0.35 s, then **[changed, to implement]** with the lead at 0.35 s and
+     the call starting on the previous landing itself (the 0.05 s of rule 1 given up: the lead
+     is worth more than the quiet after the tick, and a plain call cannot be taken for the
+     step just landed), then on the count (rule 3). Only then is the step silent. The last
+     resort is for plain calls only: a named call keeps its 0.10 s. (Measured, seq1b at normal
+     speed: one voice's "Forward" is 0.615 s; after the baldosa's slow TOUCH the resolution's
+     first step has 1.006 s, so 0.606 s at a 0.35 s lead after the 0.05 s, and 0.656 s
+     without it. The step was silent for 9 ms.) A silent step's warning gives the need and
+     the slot to the millisecond.
   3. **[changed] Quick steps.** A step less than 0.8 s after the one before it (a quick, or the
      slow that ends a run of quicks) is called in the gap between the two landings, so the words
      run one step ahead of the feet, in rhythm: "Rock" (ahead), "change", "change", then
