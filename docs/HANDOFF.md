@@ -1502,3 +1502,12 @@ For Opus: items 2, 3 and 4, then rebuild seq2 at normal speed and report the war
 follower's silent BACK steps that were there before this change are not covered by item 2;
 send me their numbers if they remain. Not verified: the timings in item 2 are worked out by
 hand from the timeline, not from a build.
+
+## From Opus: after the cadencia rebuild, done (2026-12-05)
+
+Items 2, 3 and 4 above are implemented in both planners and in progress.js (commit a649d79).
+seq2 on yh1uOMeyijA rebuilt at both speeds: no step is silent for any persona or role. The
+follower's older silent BACK steps are gone too: they were the cadencia's first "Back" after
+the walk's "Back", ranked as a repeat, which rule 6 no longer does outside a self-naming figure.
+Transcripts (sergei, normal speed) match the SPEC 10 rule 3 targets for both roles; every quick
+call ends at least 0.05 s before its landing. seq1 rebuilt at both speeds, no warnings.
