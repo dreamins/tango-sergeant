@@ -1078,8 +1078,8 @@ figures:
     verified: false
     aliases: [cadencia left, rock turn, cadencia turn, cadencia giro]
     note: >-
-      The notes: "cadenzia (L) -> zigzag -> cadenzia (R) -> walk" (seq4) and "cadenzia (L)" in
-      seq5. Owner, 2026-12-06: "can be a quarter, can be 90, can be 180, as much as you want;
+      The notes (seq4_corner): "Travelling bk ochos (corner)", "Cadencia L turn", "Cruzada →
+      fwd ochos", "Cadencia R turn". Owner, 2026-12-06: "can be a quarter, can be 90, can be 180, as much as you want;
       you keep changing weight until you're there." Written as the cadencia with every change
       of weight turning the couple a little to the left: one small step forward onto the left,
       then five changes of weight, 10 degrees on the step and 16 on each change, a quarter turn in all, on quick quick slow,
@@ -1191,8 +1191,11 @@ figures:
     note: >-
       Owner, 2026-12-06, on what he wants from the ochos: "both ochos. forward backward, in
       zigzag in place, left right". This is the backward one, in place, her first step to his
-      right. The notes name back ochos only inside the zigzag ("cadenzia (L) -> zigzag", seq4),
-      so everything here is my reading of the standard figure and a mirror of forward_ochos:
+      right. The notes have "Bk ochos → exit: RF goes to cross" (seq5) and the starred rule
+      for back ochos: "start QQ on the diagonal (LF); end with check, RF outside partner, to
+      cross". THIS FIGURE DOES NOT YET FOLLOW THAT RULE: it has no quick-quick entry on the
+      diagonal and no check to the cross at the end. It is my reading of the standard figure
+      in place and a mirror of forward_ochos, to be rebuilt round the rule (HANDOFF):
       she starts on her left foot facing him; four back steps across in front of him, right,
       left, right, left, each after a pivot on the foot she stands on (her hips turn 60
       degrees to either side of facing him); then a last turn to face him. He leads every
@@ -1388,7 +1391,10 @@ figures:
     verified: false
     aliases: [zigzag, zig zag, travelling back ochos, back ochos]
     note: >-
-      The notes: "cadenzia (L) -> zigzag -> cadenzia (R) -> walk" (seq4). Owner, 2026-12-06:
+      The notes: "Side, rotate frame (R) → travelling bk ochos ×4 → c/w RF → cruzada" (seq3),
+      "Travelling bk ochos (corner)" (seq4), and the starred rule for back ochos: "start QQ on
+      the diagonal (LF); end with check, RF outside partner, to cross". This figure has the
+      four ochos but NOT YET the entry and the ending of that rule (HANDOFF). Owner, 2026-12-06:
       "both ochos. forward backward, in zigzag in place, left right", and on his own feet in
       the zigzag: "I step out: L step left, then right, not straight forward." Written as: he
       walks forward on a zigzag, left foot forward and out to the left, right foot forward
@@ -1469,4 +1475,123 @@ figures:
       l1: ["Left, ocho", "Right, ocho", "Left, ocho", "Right, ocho"]
       l2: "ZIGZAG"
       tip: {leader: "Chest first. Wait. Then step out.", follower: "Turn. Then reach back."}
+    clips: []
+
+  cadencia_right_turn:
+    name: Cadencia turn to the right (with the hook)
+    verified: false
+    aliases: [cadencia right, right turn, hook turn, cadencia derecha]
+    note: >-
+      The notes (seq4_corner): "Travelling bk ochos (corner)", "Cadencia L turn", "Cruzada →
+      fwd ochos", "Cadencia R turn". Owner, 2026-12-06:
+      "proper right turns when you put your left foot forward, then hook your right and
+      rotate in place", and, asked whether this is the molinete: "I guess it's the cadencia
+      right turn, not the molinete, although the movement is similar." On her steps and the
+      count: "no idea", "can't recall the counts". Written as: he rocks forward onto the
+      left; his right foot hooks behind the left; he turns half round to the right with both
+      feet on the floor, which undoes the hook; he closes the right foot and takes the weight.
+      She steps back on the rock, waits on the hook, goes round him in four steps (side,
+      forward, side, back) and takes her left foot under her as he closes. Six quicks and a
+      slow, eight counts. My guesses, every one: that the hook takes no weight and he turns
+      with his weight between his feet (with the weight on the hooked foot his front foot is
+      in her way: solver check 7b); half a turn in four parts; her four steps (the grapevine
+      the web gives for the molinete, HANDOFF S12, not a teacher's check); the count; the
+      close at the end.
+      OWNER / TEACHER: (1) after the hook, how far round, and on what count? (2) is the weight
+      on the hooked foot or between the feet? (3) her steps while he turns.
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd, place: {x: 0.18, y: 0.0}}
+        follower: {foot: RF, action: back, place: {x: -0.18, y: 0.0}}
+        cue: {short: "ROCK", long: "Rock forward onto the left, a small step"}
+        lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
+        feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
+        note: "owner: you put your left foot forward"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: cross, cross: behind, weight: none}
+        follower: {action: hold}
+        cue: {short: "HOOK", long: "Hook the right foot behind the left, toe to the floor; your weight comes between your feet"}
+        lead: {short: "Chest still", long: "Your chest does not move while your foot hooks behind"}
+        feel: {short: "He stays, wait", long: "His chest does not move: stay on your foot and wait"}
+        note: "owner: then hook your right. TEACHER: weight on it, or between the feet?"
+        verified: false
+      - count: Q
+        leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.019, y: 0.121}}
+        cue: {short: "TURN", long: "Turn to the right on both feet: she steps to the side, round you"}
+        lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
+        feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
+        note: "owner: rotate in place. Her steps are a guess"
+        verified: false
+      - count: Q
+        leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
+        follower: {foot: RF, action: fwd, turn: -45, place: {x: -0.057, y: 0.349}}
+        cue: {short: "TURN", long: "Keep turning right on both feet: she steps forward, round you"}
+        lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
+        feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
+        note: "her step: a guess"
+        verified: false
+      - count: Q
+        leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.062, y: 0.111}}
+        cue: {short: "TURN", long: "Keep turning right on both feet: she steps to the side again"}
+        lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
+        feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
+        note: "her step: a guess"
+        verified: false
+      - count: Q
+        leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
+        follower: {foot: RF, action: back, turn: -45, place: {x: -0.06, y: 0.306}}
+        cue: {short: "TURN", long: "The last of the turn: your feet have come uncrossed; she steps back, round you"}
+        lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
+        feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
+        note: "half a turn in all: a guess"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: close}
+        follower: {foot: LF, action: change, place: {x: 0.115, y: -0.059}}
+        cue: {short: "CLOSE", long: "Close right to left, weight on the right: you face the other way, left foot free"}
+        lead: {short: "Upright, stop", long: "Come upright over the closing foot and stop"}
+        feel: {short: "He stops, close", long: "He comes upright and stops: close and take the weight"}
+        note: "my ending, so that both stand over one foot. TEACHER: how does it end?"
+        verified: false
+    explain:
+      meaning: >-
+        Cadencia is Spanish for cadence, the weight swinging in time; derecha, right. The hook
+        is what English-speaking dancers call the foot placed behind the other before a turn
+        on the spot.
+      what: >-
+        A half turn to the right on the spot. The leader rocks forward, hooks his right foot
+        behind his left and turns on both feet, and the turn itself uncrosses them. The
+        follower walks round him.
+      leader_does: >-
+        Left foot forward, a small rock. The right foot hooks behind the left. Then he turns
+        to the right with both feet on the floor, heels just off it, until he faces the other
+        way and his feet are side by side again. He closes the right foot to the left and
+        takes the weight.
+      follower_does: >-
+        A small step back on her right. She waits while he hooks. Then she goes round him to
+        her left: a step to the side, a step forward, a step to the side, a step back, always
+        facing him. She takes the weight on her left as he closes.
+      how_to_lead: >-
+        Be over your own feet before you turn, and turn the whole body, not the shoulders. Do
+        not pull her round: your chest turns, she stays in front of it. Keep the turn even so
+        that her four steps are the same size.
+      how_to_follow: >-
+        She stays in front of his chest at the same distance all the way round, stepping
+        round him rather than toward him. She does not rush ahead of the turn.
+      common_mistakes: >-
+        For the leader: hooking too far behind and losing balance; turning the shoulders
+        first; falling onto the hooked foot; hauling her round with the right arm. For the
+        follower: cutting in close to him; steps of different sizes; turning her back to him.
+      how_to_remember_direction: >-
+        Left foot forward, right foot hooks behind it, turn to the right: toward the foot
+        that hooked. The turn undoes the hook.
+    calls:
+      l1: ["Left, rock", "Right, hook", "turn", "turn", "turn", "turn", "Right, close"]
+      l2: "CADENCIA RIGHT"
+      tip: {leader: "Hook. Then the whole body turns.", follower: "Round him, not toward him."}
     clips: []

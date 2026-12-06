@@ -576,7 +576,7 @@ step.
 - **If it still fails at the last landing:** the way-out allowance of test 5b ends at her
   landing while her pelvis is still arriving; then let it run to that landing's `arrive`.
 
-### The pivot on two feet **[C2; her foot path to implement, marked]**
+### The pivot on two feet **[C2]**
 
 For the cadencia turn to the right as the owner dances it ("you put your left foot forward,
 then hook your right and rotate in place") and for his feet in the molinete ("I hook them,
@@ -620,15 +620,20 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   0.4 cm overlap, leader LF and follower LF at count 3.43". Nine other splits of the turn
   (totals 135 to 180 degrees) give between 0.9 cm of overlap and 0.3 cm of gap: her places
   cannot give a real margin.
-- **[to implement] In a couple turn her feet go round him too.** Rule 1 of the couple turn
+- **In a couple turn her feet do not cut inside (built, 30025ad).** Rule 1 of the couple turn
   bends her pelvis round him; her travelling foot still goes straight from where it stood to
   where it lands. Each of her feet covers two steps' worth of turn, 90 degrees here, and the
   chord of that arc passes 0.2 m from his axis, where his toes are. On a couple turn the
   ground path of her moving foot is therefore polar about his pelvis as well: distance and
   bearing from his pelvis interpolated separately between its start and its landing, with
   the foot's own time profile; height and pitch as now. It applies when both ends are more
-  than 0.15 m from his pelvis (otherwise the straight path stays). The cadencia half turn
-  to the left is a couple turn too: report its numbers after the change.
+  than 0.15 m from his pelvis (otherwise the straight path stays). **As built it is a floor,
+  not a track:** the foot keeps its usual path, and wherever that would come nearer his
+  pelvis than the polar arc is at that moment, the foot is pushed out along its own bearing
+  to the arc's distance. Following the arc itself broke the quarter turn (7.2 cm overlap at
+  count 5.57: her inward steps were swept across his toes). With the rig's sizes: the turn to
+  the right, shoe gap -0.4 to +3.1 cm; the half turn to the left 4.1 to 4.9 cm; the quarter
+  unchanged at 4.9 cm.
 - **Two things I found on the way, for the record.** `action: cross, cross: front` on her
   step in a turn curves her foot toward him (8.9 cm overlap; with `fwd` and the same place,
   none), and `cross: behind` landing near her standing foot is treated as a tight cross and

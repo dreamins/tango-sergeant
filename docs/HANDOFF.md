@@ -2197,8 +2197,8 @@ it. Voices and bakes are needed for the half turn.
   hips are turned. Places do not change with the rule.
 - If the owner finds the 3 cm opening after each landing too much in the bake, tell me: the
   remedy is in her places (a shorter back step), not in the rule.
-- Not in a drill yet: seq4 is "cadenzia (L) -> zigzag -> cadenzia (R) -> walk" and the
-  cadencia to the right is the next figure I write (left foot forward, hook the right, rotate
+- Not in a drill yet (the line I gave here as seq4 was not in the notes: see "a quotation
+  I made up", below); the cadencia to the right is the next figure I write (left foot forward, hook the right, rotate
   in place; needs the two-foot pivot, which I will spec with it).
 
 ## From Fable: the cadencia turn to the right; the pivot on two feet (2026-12-06)
@@ -2219,7 +2219,8 @@ it. Voices and bakes are needed for the half turn.
   foot, 5.3 cm into her right shoe at count 5.50. With both his feet staying where they
   stand, that foot does not travel. I have not been able to run the new rule; when it is in
   I redo her places and add the figure, the calls and the cues.
-- After that: seq4 ("cadenzia (L) -> zigzag -> cadenzia (R) -> walk") can be written, and the
+- After that: seq4 (as the notes have it; my earlier wording of it here was wrong, see "a
+  quotation I made up", below) can be written, and the
   molinete right and left, which use the same hook and the same going round.
 
 For the owner, through the coordinator, when convenient (none blocks the solver work):
@@ -2279,3 +2280,42 @@ made because the other way the feet collide.
   placed. I avoid both in content.
 - The figure is still not in `figures.yaml`; the owner has not yet answered how far he turns
   and on what count.
+
+## From Fable: the turn to the right is in; a quotation I made up, corrected (2026-12-06)
+
+**A mistake of mine, first.** In four figure notes and two HANDOFF lines I quoted the lesson
+notes as saying seq4 is "cadenzia (L) -> zigzag -> cadenzia (R) -> walk". No such line
+exists. I wrote it from memory as if it were a quotation and never checked `choreo/notes.yaml`.
+What the notes say:
+- seq3: "Side, rotate frame (R) → travelling bk ochos ×4 → c/w RF → cruzada".
+- seq4_corner: "Travelling bk ochos (corner)", "Cadencia L turn", "Cruzada → fwd ochos",
+  "Cadencia R turn".
+- seq5: "Bk ochos → exit: RF goes to cross"; "Fwd ochos → molinete (R) → fwd ochos → TA
+  close"; "…or: molinete (L) → TA close".
+- the starred rule for back ochos: "start QQ on the diagonal (LF); end with check, RF outside
+  partner, to cross".
+All six places are corrected. The owner's own words in the C2 figure notes I compared again
+with the coordinator's messages that carried them; those match.
+
+**What the mistake cost.** `back_ochos` and `travelling_back_ochos` were written without the
+starred rule: no quick-quick entry on the diagonal, no check with the right foot outside
+partner to the cross. Their notes now say so in capitals. Both figures need a rebuild round
+that rule, and two inventory items are still missing with it: "Exit: RF goes to cross" and
+"Check, RF outside partner (to cross)". That is my next piece of work, before the molinetes,
+and it needs the teacher's reading of "start QQ on the diagonal (LF)": whose left foot, and
+is the diagonal his step or the line she travels on?
+
+**`cadencia_right_turn` is in `figures.yaml`** (`verified: false`), as drafted: rock, hook
+without weight, four two-foot pivots of 45 degrees to the right with her going round (side,
+forward, side, back), close. Six quicks and a slow. With the rig's sizes: no failure, chest
+fronts -1.5 cm throughout, corrections 0. L1 "Left, rock / Right, hook / turn / turn / turn /
+turn / Right, close", L2 "CADENCIA RIGHT".
+- New words (in SPEC): cue HOOK; lead "Chest still", "Whole body right"; feel "He stays, wait".
+- **Call grammar, for Opus:** the validator warns four times, expecting "Left, turn" where I
+  wrote "turn". He stands on the left and no foot moves; "Left, turn" for a turn to the right
+  would mislead. SPEC now says a step whose action is `pivot` is called by its word alone.
+  Please make the validator and the compiler agree.
+- SOLVER: "her feet go round him" is reworded as built (never inside the arc, not on it).
+- seq4 is NOT written. With the real notes it is travelling back ochos at a corner, cadencia
+  left turn, cruzada into forward ochos, cadencia right turn; it waits for the rebuilt back
+  ochos.
