@@ -1298,3 +1298,26 @@ drills. Design: SPEC section 11 "The Android app" (also sections 0, 1, 3, 7 WHAT
 
 Not verified: nothing was built or installed. The plugin choice, versions and the Android
 project are yours.
+
+## From Fable: C4, the torso cues are in the YAML (2026-12-05)
+
+On the schema of commit 17dcc73, for all 14 C1 figures in `choreo/figures.yaml`:
+
+- `lead` and `feel` on every step, `short` exactly as in the C1 table above, `long` written from
+  "What each word means". One `long` per word, the same wherever the word is used.
+- `calls.tip` for both roles, from the tips table.
+- `explain.how_to_follow` on every figure. `follower_does` now says only what her feet and
+  body do; what she feels and answers moved to `how_to_follow`. WHAT? still speaks
+  `follower_does` only (SPEC section 7), so it got shorter for the follower.
+- No footwork, count, action, geometry or call script changed. Everything stays `verified: false`.
+
+Checked: `tango choreo check --warnings` gives 0 errors and the same 14 warnings as before
+(no reference clip); the footwork sheet prints the cues; `tango export` was run. Not checked:
+nothing was heard. No torso cue has been rendered or fitted to a slot, since the torso layer
+does not exist yet.
+
+For Opus: `tango voice render` for the 28 changed explanation paragraphs (14 shorter
+`follower_does`, 14 new `how_to_follow`) and, with job 2 of the same day, the 8 reworded
+`meaning` lines. The follower's card needs `how_to_follow` in its order (P16 item 2) or she now
+reads less than before. Then P16 item 3; my expectation from the note above stands: the quick
+steps fall back to the foot form and nothing else does.

@@ -337,7 +337,7 @@ caused by what his chest does. So every step carries, next to its footwork, a to
   what she feels on each step and how she answers. The follower's card shows and speaks it where
   the leader's has `how_to_lead` (order: `meaning`, `what`, own `*_does`, `how_to_lead` or
   `how_to_follow`, `common_mistakes`, `how_to_remember_direction`); WHAT? stays short and
-  leaves both out. Until the field exists the follower's side is written into `follower_does`.
+  leaves both out. `follower_does` says only what her feet and body do.
 - **The basic rule is taught once, first.** The walk's explanation carries it for both roles
   ("she responds to your chest, not to step names"); every other figure applies it.
 - **Screen.** At L0 and L1 the drill screen shows the played role's torso `long` text under the

@@ -37,12 +37,16 @@ figures:
         leader: {foot: LF, action: fwd}
         follower: {foot: RF, action: back}
         cue: {short: "IN", long: "Left foot forward, in line with her"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
         note: "walks: in (S). TEACHER: is 'in' a walk in line with the partner?"
         verified: false
       - count: S
         leader: {foot: RF, action: fwd}
         follower: {foot: LF, action: back}
         cue: {short: "IN", long: "Right foot forward, in line with her"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
         note: "walks: in (S)"
         verified: false
     explain:
@@ -58,13 +62,16 @@ figures:
         ankle, lands on the count, and the body arrives over it.
       follower_does: >-
         Right foot back, then left foot back, reaching from the hip with the chest staying
-        toward the leader. She goes when his chest comes toward her, not before. She answers
-        his body, not the name of a step.
+        toward the leader.
       how_to_lead: >-
         Send the chest forward first and let the foot follow the body. She feels the chest
         coming and extends her free leg back before your foot arrives. This is the rule for
         every figure: she responds to your chest, not to step names. Whatever you want from
         her, your chest has to say it.
+      how_to_follow: >-
+        She goes when his chest comes toward her, not before: she feels it come and reaches her
+        free leg back. She answers his body, not the name of a step. This is the rule for every
+        figure.
       common_mistakes: >-
         Stepping with the foot before the chest moves, so she gets no warning; bouncing;
         walking with the feet wide apart instead of passing the ankles; looking down.
@@ -74,6 +81,7 @@ figures:
     calls:
       l1: ["Left, in", "Right, in"]
       l2: "WALKS IN"
+      tip: {leader: "Chest first, then the foot.", follower: "Go when his chest comes."}
     clips: []
 
   walk_in_right:
@@ -90,12 +98,16 @@ figures:
         leader: {foot: RF, action: fwd}
         follower: {foot: LF, action: back}
         cue: {short: "IN", long: "Right foot forward, in line with her"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
         note: "2 walks (other direction)"
         verified: false
       - count: S
         leader: {foot: LF, action: fwd}
         follower: {foot: RF, action: back}
         cue: {short: "IN", long: "Left foot forward, in line with her"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
         note: "2 walks (other direction)"
         verified: false
     explain:
@@ -109,11 +121,12 @@ figures:
       leader_does: >-
         Right foot forward, then left foot forward, passing the ankles and landing on the count.
       follower_does: >-
-        Left foot back, then right foot back, chest toward the leader. She waits for his
-        chest before each step. She does not walk on her own.
+        Left foot back, then right foot back, chest toward the leader.
       how_to_lead: >-
         Exactly as the normal walk: chest first, foot second. Make sure your weight is fully on
         the left before you start, so she is clearly on her right.
+      how_to_follow: >-
+        She waits for his chest before each step. She does not walk on her own.
       common_mistakes: >-
         Starting before the weight has settled on the left foot, so she does not know which
         leg is free; the same faults as any walk (foot before chest, bouncing, wide feet).
@@ -123,6 +136,7 @@ figures:
     calls:
       l1: ["Right, in", "Left, in"]
       l2: "WALKS IN"
+      tip: {leader: "Chest first, then the foot.", follower: "Go when his chest comes."}
     clips: []
 
   walk_out:
@@ -143,12 +157,16 @@ figures:
         leader: {foot: LF, action: fwd, dir: diag-L, partner_side: outside-right}
         follower: {foot: RF, action: back, partner_side: outside-right}
         cue: {short: "OUT", long: "Left foot forward and a little left: move to her right side"}
+        lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
+        feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
         note: "walks: out (S). TEACHER: which side is 'out', and does the lane change start here?"
         verified: false
       - count: S
         leader: {foot: RF, action: fwd, partner_side: outside-right}
         follower: {foot: LF, action: back, partner_side: outside-right}
         cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip. Chest stays on her"}
+        lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
+        feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
         note: "walks: out (S)"
         verified: false
     explain:
@@ -163,12 +181,14 @@ figures:
         Left foot forward and slightly to the left to change lane, then right foot forward outside
         her, right hip toward right hip. The chest keeps facing her; only the feet change lane.
       follower_does: >-
-        Right foot back, then left foot back, in a straight line as in a normal walk. She does not
-        step aside. He is now beside her right side, so her upper body turns a little toward
-        him to stay with his chest. Her feet keep going straight back.
+        Right foot back, then left foot back, in a straight line as in a normal walk. She does
+        not step aside.
       how_to_lead: >-
         Keep the embrace and turn your chest a little to the right toward her as your feet move
         left. The chest stays with her, the hips and feet go outside.
+      how_to_follow: >-
+        He is now beside her right side, so her upper body turns a little toward him to stay
+        with his chest. Her feet keep going straight back.
       common_mistakes: >-
         Turning the whole body away so the embrace opens; pushing her sideways instead of
         changing your own lane; drifting further out with every step.
@@ -178,6 +198,7 @@ figures:
     calls:
       l1: ["Left, out", "Right, out"]
       l2: "WALKS OUT"
+      tip: {leader: "Feet outside, chest on her.", follower: "Feet straight back, chest to him."}
     clips: []
 
   weight_change_left:
@@ -194,6 +215,8 @@ figures:
         leader: {foot: LF, action: change}
         follower: {foot: RF, action: change}
         cue: {short: "CHANGE", long: "Weight onto the left foot, in place"}
+        lead: {short: "Axis left", long: "Settle your whole body over the left foot"}
+        feel: {short: "He shifts, shift", long: "His body settles over the other foot: change at the same moment"}
         note: "in place / weight changes. TEACHER: one change per slow?"
         verified: false
     explain:
@@ -207,11 +230,13 @@ figures:
         Moves his weight from the right foot fully onto the left, feet side by side, knees soft,
         without swaying the shoulders.
       follower_does: >-
-        Mirrors it: her weight goes from her left foot onto her right. She changes because
-        she feels his axis move, and at the same moment.
+        Mirrors it: her weight goes from her left foot onto her right.
       how_to_lead: >-
         Shift your whole body over the new foot inside the embrace, a small clear movement
         from the floor up. She feels your axis move and changes with you.
+      how_to_follow: >-
+        She changes because she feels his axis move, and at the same moment. She follows his
+        body, not his feet.
       common_mistakes: >-
         Changing only the feet while the body stays in the middle, so she does not feel it;
         swaying the shoulders or hips; lifting the foot high instead of releasing it.
@@ -220,6 +245,7 @@ figures:
     calls:
       l1: ["Left, change"]
       l2: "CHANGE"
+      tip: {leader: "Move your axis, not your feet.", follower: "Change when his axis changes."}
     clips: []
 
   weight_change_right:
@@ -235,6 +261,8 @@ figures:
         leader: {foot: RF, action: change}
         follower: {foot: LF, action: change}
         cue: {short: "CHANGE", long: "Weight onto the right foot, in place"}
+        lead: {short: "Axis right", long: "Settle your whole body over the right foot"}
+        feel: {short: "He shifts, shift", long: "His body settles over the other foot: change at the same moment"}
         note: "in place / weight changes"
         verified: false
     explain:
@@ -247,11 +275,12 @@ figures:
       leader_does: >-
         Moves his weight from the left foot fully onto the right, feet side by side, knees soft.
       follower_does: >-
-        Mirrors it: her weight goes from her right foot onto her left. She feels his body
-        settle over the other foot and settles with it.
+        Mirrors it: her weight goes from her right foot onto her left.
       how_to_lead: >-
         Shift your whole axis over the right foot inside the embrace; she follows the movement
         of your body, not your feet.
+      how_to_follow: >-
+        She feels his body settle over the other foot and settles with it, at the same moment.
       common_mistakes: >-
         A half change that leaves the weight between the feet; swaying; rushing it ahead of
         the count.
@@ -261,6 +290,7 @@ figures:
     calls:
       l1: ["Right, change"]
       l2: "CHANGE"
+      tip: {leader: "Move your axis, not your feet.", follower: "Change when his axis changes."}
     clips: []
 
   side_step_left:
@@ -277,6 +307,8 @@ figures:
         leader: {foot: LF, action: side, dir: L}
         follower: {foot: RF, action: side, dir: R}
         cue: {short: "SIDE", long: "Left foot to the side, take her with you"}
+        lead: {short: "Chest left", long: "Move your chest to the left, with the embrace as one block"}
+        feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
         note: "side step. TEACHER: slow?"
         verified: false
     explain:
@@ -291,10 +323,12 @@ figures:
         comes in beside it without weight.
       follower_does: >-
         Right foot to her right, the same size as the leader's step, then collects her left.
-        She travels as far as his chest carries her, and no further.
       how_to_lead: >-
         Move your chest sideways with the embrace as one block. The size of your body movement
         sets the size of her step.
+      how_to_follow: >-
+        She travels as far as his chest carries her, and no further. The embrace moves as one
+        block and she moves with it.
       common_mistakes: >-
         Stepping too wide so she has to stretch; tilting the shoulders; leaving the weight
         between the feet; forgetting to collect the free foot.
@@ -304,6 +338,7 @@ figures:
     calls:
       l1: ["Left, side"]
       l2: "SIDE LEFT"
+      tip: {leader: "Carry her with your chest.", follower: "Go as far as he carries you."}
     clips: []
 
   side_step_right:
@@ -319,6 +354,8 @@ figures:
         leader: {foot: RF, action: side, dir: R}
         follower: {foot: LF, action: side, dir: L}
         cue: {short: "SIDE", long: "Right foot to the side, take her with you"}
+        lead: {short: "Chest right", long: "Move your chest to the right, with the embrace as one block"}
+        feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
         note: "side step (other direction)"
         verified: false
     explain:
@@ -332,9 +369,11 @@ figures:
         collects beside it without weight.
       follower_does: >-
         Left foot to her left, the same size as the leader's step, then collects her right.
-        She travels as far as his chest carries her, and no further.
       how_to_lead: >-
         Move your chest sideways with the embrace as one block; do not pull with the arms.
+      how_to_follow: >-
+        She travels as far as his chest carries her, and no further. The embrace moves as one
+        block and she moves with it.
       common_mistakes: >-
         Stepping too wide; tilting; leaving the weight between the feet; not collecting.
       how_to_remember_direction: >-
@@ -343,6 +382,7 @@ figures:
     calls:
       l1: ["Right, side"]
       l2: "SIDE RIGHT"
+      tip: {leader: "Carry her with your chest.", follower: "Go as far as he carries you."}
     clips: []
 
   resolution:
@@ -368,18 +408,24 @@ figures:
         leader: {foot: LF, action: fwd}
         follower: {foot: RF, action: back}
         cue: {short: "FORWARD", long: "Left foot forward"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
         note: "QQS (TA basic)"
         verified: false
       - count: Q
         leader: {foot: RF, action: side, dir: R}
         follower: {foot: LF, action: side, dir: L}
         cue: {short: "SIDE", long: "Right foot to the side"}
+        lead: {short: "Chest right", long: "Move your chest to the right, with the embrace as one block"}
+        feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
         note: "QQS (TA basic)"
         verified: false
       - count: S
         leader: {foot: LF, action: close}
         follower: {foot: RF, action: close}
         cue: {short: "CLOSE", long: "Close left to right, weight on the left"}
+        lead: {short: "Upright, stop", long: "Come upright over the closing foot and stop"}
+        feel: {short: "He stops, close", long: "He comes upright and stops: close and take the weight"}
         note: "QQS (TA basic / TA close). TEACHER: does the close take weight?"
         verified: false
     explain:
@@ -394,13 +440,15 @@ figures:
         Left foot forward (quick), right foot to the right side (quick), left foot closes to the
         right and takes the weight (slow). The right foot is then free.
       follower_does: >-
-        Right foot back (quick), left foot to her left side (quick), right foot closes to the left
-        and takes the weight (slow). Her left foot is then free. She closes because his chest
-        comes upright and stops, not because she knows the pattern.
+        Right foot back (quick), left foot to her left side (quick), right foot closes to the
+        left and takes the weight (slow). Her left foot is then free.
       how_to_lead: >-
         Lead the forward step with the chest, change the chest's direction to the side for the
         second step, then bring your axis upright over the left foot and stop. The stop is the
         lead for her to close.
+      how_to_follow: >-
+        She goes back when his chest comes, and to the side when it changes direction. She
+        closes because his chest comes upright and stops, not because she knows the pattern.
       common_mistakes: >-
         Rushing the slow; a side step so wide that the close becomes a hop; closing without
         putting the weight on the left; leaning forward on the close.
@@ -410,6 +458,7 @@ figures:
     calls:
       l1: ["Left, forward", "Right, side", "Left, close"]
       l2: "RESOLUTION"
+      tip: {leader: "Stop upright. That closes her.", follower: "Close when he stops."}
     clips: []
 
   resolution_touch:
@@ -434,18 +483,24 @@ figures:
         leader: {foot: LF, action: fwd}
         follower: {foot: RF, action: back}
         cue: {short: "FORWARD", long: "Left foot forward"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
         note: "QQS (TA basic / TA close)"
         verified: false
       - count: Q
         leader: {foot: RF, action: side, dir: R}
         follower: {foot: LF, action: side, dir: L}
         cue: {short: "SIDE", long: "Right foot to the side"}
+        lead: {short: "Chest right", long: "Move your chest to the right, with the embrace as one block"}
+        feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
         note: "QQS (TA basic / TA close)"
         verified: false
       - count: S
         leader: {foot: LF, action: close, weight: none}
         follower: {foot: RF, action: close, weight: none}
         cue: {short: "TOUCH", long: "Close left to right with no weight: the left stays free"}
+        lead: {short: "Stay right", long: "Stay over the right foot; do not move over the closing foot"}
+        feel: {short: "He stays, touch", long: "His weight has not moved: draw the foot in, no weight"}
         note: "LF free, left side. TEACHER: no weight on the close? What does 'left side' mean?"
         verified: false
     explain:
@@ -463,11 +518,13 @@ figures:
         to the right and keeps the weight on the right (slow).
       follower_does: >-
         Right foot back (quick), left foot to her side (quick), then draws her right foot in and
-        keeps her weight on the left, so her right foot stays free. She feels that his weight
-        has not moved over the closing foot, so hers does not move either.
+        keeps her weight on the left, so her right foot stays free.
       how_to_lead: >-
         After the side step keep your axis over the right foot and stay there: do not move over
         the closing foot. She feels that you have not changed weight and does not change either.
+      how_to_follow: >-
+        The first two steps are as in the resolution. On the last she feels that his weight has
+        not moved over the closing foot, so hers does not move either.
       common_mistakes: >-
         Putting weight on the closing foot out of habit; swaying toward it so she changes weight
         while you do not; rushing the slow.
@@ -478,6 +535,7 @@ figures:
     calls:
       l1: ["Left, forward", "Right, side", "Left, touch"]
       l2: "RESOLUTION, TOUCH"
+      tip: {leader: "Stay over the right foot.", follower: "No weight until he changes."}
     clips: []
 
   salida:
@@ -497,18 +555,24 @@ figures:
         leader: {foot: RF, action: back}
         follower: {foot: LF, action: fwd}
         cue: {short: "BACK", long: "Right foot back, a small step"}
+        lead: {short: "Chest back", long: "Your chest goes away from her; the foot follows"}
+        feel: {short: "He goes, forward", long: "His chest goes away: stay with it, forward"}
         note: "Bk. TEACHER: right foot? slow?"
         verified: false
       - count: S
         leader: {foot: LF, action: side, dir: L, partner_side: outside-right, place: {x: 0.0, y: 0.47}}
         follower: {foot: RF, action: side, dir: R, partner_side: outside-right, place: {x: 0.0, y: -0.22}}
         cue: {short: "SIDE", long: "Left foot to the side"}
+        lead: {short: "Chest left", long: "Move your chest to the left, with the embrace as one block"}
+        feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
         note: "side"
         verified: false
       - count: S
         leader: {foot: RF, action: fwd, partner_side: outside-right}
         follower: {foot: LF, action: back, partner_side: outside-right}
         cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip. Chest stays on her"}
+        lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
+        feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
         note: "fwd. TEACHER: outside partner here, or in line?"
         verified: false
     explain:
@@ -522,13 +586,15 @@ figures:
         Right foot back (small), left foot to the left side, right foot forward outside her right
         side.
       follower_does: >-
-        Left foot forward, right foot to her right side, left foot back. She steps forward
-        because his chest moves away and she stays with it. On the last step he is beside her
-        right side: she keeps her chest toward him and steps straight back.
+        Left foot forward, right foot to her right side, left foot back.
       how_to_lead: >-
         Take the chest back to invite her forward, move it sideways for the side step, and make
         that side step a little longer than hers so your right foot has a free lane outside her.
         Keep the chest turned toward her as you step outside.
+      how_to_follow: >-
+        She steps forward because his chest moves away and she stays with it. She goes to the
+        side as far as his chest carries her. On the last step he is beside her right side: she
+        keeps her chest toward him and steps straight back.
       common_mistakes: >-
         A big back step against the line of dance (keep it small or leave it out on a crowded
         floor); stepping outside by pushing her away instead of taking your own lane; opening
@@ -539,6 +605,7 @@ figures:
     calls:
       l1: ["Right, back", "Left, side", "Right, out"]
       l2: "SALIDA"
+      tip: {leader: "Longer side step, chest on her.", follower: "Follow his chest, not the pattern."}
     clips: []
 
   cruzada:
@@ -558,12 +625,16 @@ figures:
         leader: {foot: LF, action: fwd, partner_side: outside-right}
         follower: {foot: RF, action: back, partner_side: outside-right}
         cue: {short: "OUT", long: "Left foot forward, still outside her. Chest stays on her"}
+        lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
+        feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
         note: "fwd (to the cross)"
         verified: false
       - count: S
         leader: {foot: RF, action: close}
         follower: {foot: LF, action: cross, cross: front}
         cue: {short: "CLOSE", long: "Close right beside left: chest back in front of her, and stop. She crosses. Wait for her weight"}
+        lead: {short: "In front, stop", long: "Chest back square in front of her, and stop. Wait for her weight"}
+        feel: {short: "Let it cross", long: "Your left foot cannot go straight back: let it cross, weight onto it"}
         note: "cross. TEACHER: leader closes while she crosses?"
         verified: false
     explain:
@@ -579,17 +650,19 @@ figures:
         closes beside the left and takes the weight. As it closes, the chest comes back square
         in front of her, and you stop travelling.
       follower_does: >-
-        Right foot back, with her upper body turned a little to stay facing his chest. Then his
-        chest comes back in front of her and stops. Her free left foot cannot go straight back
-        any more, so it lands crossed in front of her right, and her weight goes onto it. Her
-        right foot is then free. She does not decide to cross. She follows the chest, and the
-        cross is what is left.
+        Right foot back. Then her left foot lands crossed in front of her right and takes the
+        weight. Her right foot is then free.
       how_to_lead: >-
         Lead it with your chest, never with your arms. Walking outside, keep your chest on her.
         On the close, bring your chest back square in front of her and stop travelling. She was
         walking backward. Now her left foot cannot go straight back, so it crosses. Then wait:
         her weight must land on the crossed foot before you lead the next step. Ask a follower
         to lead you through it once. Feeling it from her side is when it clicks.
+      how_to_follow: >-
+        On the back step her upper body turns a little to stay facing his chest. Then his chest
+        comes back in front of her and stops. Her free left foot cannot go straight back any
+        more, so it lands crossed in front of her right, and her weight goes onto it. She does
+        not decide to cross. She follows the chest, and the cross is what is left.
       common_mistakes: >-
         For the leader: pushing her into the cross with the arms. Walking outside with the
         chest turned away, so there is nothing to bring back. Travelling on through the close
@@ -602,6 +675,7 @@ figures:
     calls:
       l1: ["Left, out", "Right, close"]
       l2: "CRUZADA"
+      tip: {leader: "Wait for her weight.", follower: "Cross when you cannot go back."}
     clips: []
 
   baldosa:
@@ -623,36 +697,48 @@ figures:
         leader: {foot: LF, action: fwd, place: {x: 0.30, y: 0.0}}
         follower: {foot: RF, action: back, place: {x: -0.30, y: 0.0}}
         cue: {short: "FORWARD", long: "Left foot forward, a small step"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
         note: "baldosa box, LF lead. TEACHER: which step does the box start with?"
         verified: false
       - count: Q
         leader: {foot: RF, action: side, dir: R}
         follower: {foot: LF, action: side, dir: L}
         cue: {short: "SIDE", long: "Right foot to the side"}
+        lead: {short: "Chest right", long: "Move your chest to the right, with the embrace as one block"}
+        feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
         note: "baldosa box"
         verified: false
       - count: S
         leader: {foot: LF, action: close}
         follower: {foot: RF, action: close}
         cue: {short: "CLOSE", long: "Close left to right, weight on the left"}
+        lead: {short: "Upright, stop", long: "Come upright over the closing foot and stop"}
+        feel: {short: "He stops, close", long: "He comes upright and stops: close and take the weight"}
         note: "baldosa box"
         verified: false
       - count: S
         leader: {foot: RF, action: back, place: {x: -0.55, y: 0.0}}
         follower: {foot: LF, action: fwd, place: {x: 0.55, y: 0.0}}
         cue: {short: "BACK", long: "Right foot back: look first, there may be a couple behind"}
+        lead: {short: "Chest back", long: "Your chest goes away from her; the foot follows"}
+        feel: {short: "He goes, forward", long: "His chest goes away: stay with it, forward"}
         note: "baldosa box. TEACHER: slows here?"
         verified: false
       - count: S
         leader: {foot: LF, action: side, dir: L}
         follower: {foot: RF, action: side, dir: R}
         cue: {short: "SIDE", long: "Left foot to the side"}
+        lead: {short: "Chest left", long: "Move your chest to the left, with the embrace as one block"}
+        feel: {short: "With him, side", long: "His chest carries you sideways: go as far as it takes you"}
         note: "baldosa box"
         verified: false
       - count: S
         leader: {foot: RF, action: fwd, place: {x: 0.25, y: 0.0}}
         follower: {foot: LF, action: back, place: {x: -0.25, y: 0.0}}
         cue: {short: "FORWARD", long: "Right foot forward, a small step, in line with her"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
         note: "baldosa box. TEACHER: in line or outside partner?"
         verified: false
     explain:
@@ -668,11 +754,13 @@ figures:
         side, right foot forward. The left foot is free again at the end.
       follower_does: >-
         Right foot back, left foot side, right foot closes; then left foot forward, right foot
-        side, left foot back. Each step answers a new direction of his chest. She waits for
-        each one, even when she knows the square.
+        side, left foot back.
       how_to_lead: >-
         Each side of the square is one clear change of direction of the chest: forward, side,
         stop, back, side, forward. Keep every step small and the embrace square to her.
+      how_to_follow: >-
+        Each step answers a new direction of his chest. She waits for each one, even when she
+        knows the square.
       common_mistakes: >-
         A long back step into the couple behind; letting the box creep along the floor; making
         the forward steps bigger than the back step; turning the shoulders on the side steps.
@@ -682,6 +770,7 @@ figures:
     calls:
       l1: ["Left, forward", "Right, side", "Left, close", "Right, back", "Left, side", "Right, forward"]
       l2: "BALDOSA"
+      tip: {leader: "One chest direction per side.", follower: "Wait for each new direction."}
     clips: []
 
   cadencia_in_place:
@@ -704,24 +793,32 @@ figures:
         leader: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
         follower: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
         cue: {short: "ROCK", long: "Rock forward onto the left: a small step"}
+        lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
+        feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
         note: "QQ S S (VERIFY counts). TEACHER: rock forward on the left?"
         verified: false
       - count: Q
         leader: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
         follower: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
         cue: {short: "BACK", long: "Weight back onto the right: the foot stays where it is"}
+        lead: {short: "Chest back", long: "Your chest goes away from her; the foot follows"}
+        feel: {short: "He goes, forward", long: "His chest goes away: stay with it, forward"}
         note: "QQ S S (VERIFY counts)"
         verified: false
       - count: S
         leader: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
         follower: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
         cue: {short: "ROCK", long: "Forward onto the left again, slowly: the foot is already there"}
+        lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
+        feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
         note: "QQ S S (VERIFY counts). TEACHER: second rock, or close?"
         verified: false
       - count: S
         leader: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
         follower: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
         cue: {short: "BACK", long: "Weight back onto the right, slowly: the left stays free"}
+        lead: {short: "Chest back", long: "Your chest goes away from her; the foot follows"}
+        feel: {short: "He goes, forward", long: "His chest goes away: stay with it, forward"}
         note: "QQS S? TEACHER: is the last slow a step or a pause?"
         verified: false
     explain:
@@ -738,12 +835,14 @@ figures:
         again and back onto the right. After the first step the feet do not move.
       follower_does: >-
         The mirror: a small step back onto her right, weight forward onto her left, back onto
-        the right, forward onto the left. She goes back only as far as his chest comes, then
-        returns with it.
+        the right, forward onto the left.
       how_to_lead: >-
         Stop your chest half way through the forward step instead of passing over the foot, then
         bring it back. The embrace carries the rebound to her. Keep it small and soft, from the
         knees, without pushing with the arms.
+      how_to_follow: >-
+        He comes only half way, so her step back is small. She goes back only as far as his
+        chest comes, then returns with it.
       common_mistakes: >-
         A full walking step instead of a small rock, so she is sent travelling; collecting the
         feet between rocks; bouncing up and down; rushing the two slows.
@@ -753,6 +852,7 @@ figures:
     calls:
       l1: ["Left, rock", "Right, back", "Left, rock", "Right, back"]
       l2: "CADENCIA"
+      tip: {leader: "Stop your chest half way.", follower: "He comes half way. Small steps."}
     clips: []
 
   hesitation:
@@ -773,18 +873,24 @@ figures:
         leader: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
         follower: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
         cue: {short: "ROCK", long: "Rock forward onto the left: a small step"}
+        lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
+        feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
         note: "hesitation (QQS). TEACHER: which three actions?"
         verified: false
       - count: Q
         leader: {foot: RF, action: back, place: {x: -0.25, y: 0.0}}
         follower: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
         cue: {short: "BACK", long: "Weight back onto the right: the foot stays where it is"}
+        lead: {short: "Chest back", long: "Your chest goes away from her; the foot follows"}
+        feel: {short: "He goes, forward", long: "His chest goes away: stay with it, forward"}
         note: "hesitation (QQS)"
         verified: false
       - count: S
         leader: {foot: LF, action: close, weight: none}
         follower: {foot: RF, action: close, weight: none}
         cue: {short: "TOUCH", long: "Draw the left foot in, no weight, and wait"}
+        lead: {short: "Stay right", long: "Stay over the right foot; do not move over the closing foot"}
+        feel: {short: "He stays, touch", long: "His weight has not moved: draw the foot in, no weight"}
         note: "hesitation (QQS). TEACHER: hold without weight, or close with weight?"
         verified: false
     explain:
@@ -799,12 +905,14 @@ figures:
         A small step forward onto the left, weight back onto the right, then draws the left foot
         in beside the right without weight and holds.
       follower_does: >-
-        A small step back onto her right, weight forward onto her left, then draws her right foot
-        in without weight and holds. She holds because he is still. She goes on when his chest
-        does.
+        A small step back onto her right, weight forward onto her left, then draws her right
+        foot in without weight and holds.
       how_to_lead: >-
         Stop the chest half way into the forward step, bring it back over the right foot and
         stay there, upright and still. The stillness is the lead for the hold.
+      how_to_follow: >-
+        He comes only half way, so her step back is small, and she returns with his chest. She
+        holds because he is still. She goes on when his chest does.
       common_mistakes: >-
         Putting weight on the left when it closes (the next step then has no free foot);
         fidgeting during the hold instead of waiting; a rock so big that she steps away.
@@ -814,4 +922,5 @@ figures:
     calls:
       l1: ["Left, rock", "Right, back", "Left, touch"]
       l2: "HESITATION"
+      tip: {leader: "Come back and be still.", follower: "He is still. Wait with him."}
     clips: []
