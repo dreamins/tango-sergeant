@@ -1521,7 +1521,7 @@ figures:
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
         follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.019, y: 0.121}}
-        cue: {short: "TURN", long: "Turn to the right on both feet: she steps to the side, round you"}
+        cue: {short: "PIVOT", long: "Turn to the right on both feet: she steps to the side, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
         note: "owner: rotate in place. Her steps are a guess"
@@ -1529,7 +1529,7 @@ figures:
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
         follower: {foot: RF, action: fwd, turn: -45, place: {x: -0.057, y: 0.349}}
-        cue: {short: "TURN", long: "Keep turning right on both feet: she steps forward, round you"}
+        cue: {short: "PIVOT", long: "Keep turning right on both feet: she steps forward, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
         note: "her step: a guess"
@@ -1537,7 +1537,7 @@ figures:
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
         follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.062, y: 0.111}}
-        cue: {short: "TURN", long: "Keep turning right on both feet: she steps to the side again"}
+        cue: {short: "PIVOT", long: "Keep turning right on both feet: she steps to the side again"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
         note: "her step: a guess"
@@ -1545,7 +1545,7 @@ figures:
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
         follower: {foot: RF, action: back, turn: -45, place: {x: -0.06, y: 0.306}}
-        cue: {short: "TURN", long: "The last of the turn: your feet have come uncrossed; she steps back, round you"}
+        cue: {short: "PIVOT", long: "The last of the turn: your feet have come uncrossed; she steps back, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
         note: "half a turn in all: a guess"
@@ -1591,7 +1591,7 @@ figures:
         Left foot forward, right foot hooks behind it, turn to the right: toward the foot
         that hooked. The turn undoes the hook.
     calls:
-      l1: ["Left, rock", "Right, hook", "turn", "turn", "turn", "turn", "Right, close"]
+      l1: ["Left, rock", "Right, hook", "Left, pivot", "Left, pivot", "Left, pivot", "Left, pivot", "Right, close"]
       l2: "CADENCIA RIGHT"
       tip: {leader: "Hook. Then the whole body turns.", follower: "Round him, not toward him."}
     clips: []

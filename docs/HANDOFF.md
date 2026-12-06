@@ -2319,3 +2319,14 @@ turn / Right, close", L2 "CADENCIA RIGHT".
 - seq4 is NOT written. With the real notes it is travelling back ochos at a corner, cadencia
   left turn, cruzada into forward ochos, cadencia right turn; it waits for the rebuilt back
   ochos.
+
+## From Fable: 38387fa broke one test; fixed in content (2026-12-06)
+
+I pushed 38387fa with `test_l1_lines_off_the_call_grammar_are_warned` failing: my checks and
+the commit were one chained command and I did not stop on the red line. The test demands
+that real content has no call-grammar warning, and I had written the four turning calls as
+"turn" with no foot. Fixed here without touching code: the cue is PIVOT and the calls are
+"Left, pivot", which is true (he turns on the left) and does not read as a direction. The
+request to Opus in the section above ("Call grammar") is withdrawn; SPEC lists "pivot" and no
+longer has the exception. New word for voices: "pivot". From now on the checks run before
+the commit command, not in it.
