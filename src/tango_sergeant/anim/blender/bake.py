@@ -67,7 +67,9 @@ CLEAR_SMOOTH = 0.25  # counts: corrections ease in and out over this much
 # the frame turns with the chest, as it must in ochos and molinetes. Metres.
 # His right hand: on her back, the wrist just to her left of the spine at the shoulder-blade tips,
 # the fingers across toward her right shoulder blade; the elbow rounds past her left flank.
-LEAD_HAND_LEFT = 0.08  # on her left shoulder blade, fingers to the spine
+# 0.12, not 0.08: nearer his shoulder, so his arm bends and rounds her flank instead of
+# cutting through it straight (forearm 9.5 cm into her in forward_ochos at 0.08, 5.4 at 0.12).
+LEAD_HAND_LEFT = 0.12  # on her left shoulder blade, fingers to the spine
 LEAD_HAND_UP = (
     0.16  # above her upper spine joint: at 0.02 the hand sat on her lower back (the owner)
 )
@@ -775,6 +777,12 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
         f"NOTE his right hand slides along her back up to {short.get('slide', 0):.3f} m "
         f"(limit {HAND_SLIDE:.2f}); off her back up to {max(short.get('off_back', 0), 0):.3f} m"
     )
+    for who, key_ in (("her left", "her"), ("his right", "his")):
+        if -worst[f"{key_} arm"] > ARM_INTO:
+            print(
+                f"NOTE warn: {who} arm {-worst[f'{key_} arm'] * 100:.1f} cm into the partner "
+                f"({worst[f'{key_} part']}; over {ARM_INTO * 100:.0f} cm)"
+            )
     if short.get("off_back", 0) > ON_BACK:
         print(
             f"NOTE warn: his right hand leaves her back by up to {short['off_back']:.3f} m "
@@ -809,6 +817,9 @@ GAZE_PITCH = (-12.0, 6.0)  # the line of sight, degrees from level
 GAZE_CHEST = 30.0  # the least angle between the line of sight and the partner's chest, degrees
 GAZE_HEAD = 30.0  # ...and the partner's eyes: looking past them (LOOK_PAST, less slack)
 QUALITY_EVERY = 3  # every third sample is measured
+ARM_INTO = 0.02  # an embracing arm deeper than this in the partner, m (warning)
+HEAD_INTO = 0.01  # a head (or her hair) inside the partner's head or body deeper than this, m
+HEAD_EVERY = 6  # every sixth vertex of a head or hair is measured
 
 
 def _coords(obj, depsgraph):
@@ -844,9 +855,39 @@ def quality(dancers: dict, poses: dict) -> list[str]:
         rings[role] = []
         for obj in body[role]:
             rings[role] += _rings(d, obj, depsgraph)
+    heads = {role: _heads(d, depsgraph) for role, d in dancers.items()}
     for d in dancers.values():
         d.rig.data.pose_position = "POSE"
-    return _quality_frames(dancers, poses, frames, body, rings)
+    return _quality_frames(dancers, poses, frames, body, rings, heads)
+
+
+def _heads(d, depsgraph) -> list:
+    """The vertices of the head (skin mostly on the head bone) and of the hair, every
+    HEAD_EVERY-th: (mesh, indices)."""
+    import numpy as np
+
+    out = []
+    for obj in d.rig.children:
+        kind = obj.get("MhObjectType")
+        if obj.type != "MESH" or kind not in ("Basemesh", "Hair"):
+            continue
+        ev = obj.evaluated_get(depsgraph)
+        mesh = ev.to_mesh()
+        if kind == "Hair":
+            idx = list(range(len(mesh.vertices)))
+        else:
+            head = obj.vertex_groups.get("head")
+            idx = [
+                v.index
+                for v in mesh.vertices
+                if head is not None
+                and v.groups
+                and max(v.groups, key=lambda g: g.weight).group == head.index
+            ]
+        ev.to_mesh_clear()
+        if idx:
+            out.append((obj, np.array(idx[::HEAD_EVERY], dtype=np.int64)))
+    return out
 
 
 def _rings(d, obj, depsgraph) -> list:
@@ -882,7 +923,7 @@ def _rings(d, obj, depsgraph) -> list:
     return out
 
 
-def _quality_frames(dancers, poses, frames, body, rings) -> list[str]:
+def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
     import numpy as np
 
     scene = bpy.context.scene
@@ -894,6 +935,7 @@ def _quality_frames(dancers, poses, frames, body, rings) -> list[str]:
     face = {role: (180.0, 0.0) for role in dancers}
     back_hand = {"leader": "r", "follower": "l"}
     partner = {"leader": "follower", "follower": "leader"}
+    head_into = {role: (-math.inf, 0.0) for role in dancers}  # deepest in the partner, count
     for k in frames:
         scene.frame_set(k)
         count = poses["u0"] + k / spc
@@ -917,6 +959,13 @@ def _quality_frames(dancers, poses, frames, body, rings) -> list[str]:
                 off = other.probe.signed(posed[partner[role]], tip)
                 if off > finger[role][0]:
                     finger[role] = (off, f, count)
+            theirs = posed[partner[role]]
+            for obj, idx in heads[role]:
+                co = coords[obj.name] if obj.name in coords else _coords(obj, depsgraph)
+                for q in co[idx]:
+                    depth = -other.probe.signed(theirs, Vector(q))
+                    if depth > head_into[role][0]:
+                        head_into[role] = (depth, count)
             eye, look = d.gaze(posed[role])
             deg = math.degrees(math.asin(max(-1.0, min(1.0, look.z))))
             pitch[role] = [min(pitch[role][0], deg), max(pitch[role][1], deg)]
@@ -952,6 +1001,17 @@ def _quality_frames(dancers, poses, frames, body, rings) -> list[str]:
             warnings.append(
                 f"{role}: {f} fingertip {off * 100:.1f} cm off the partner's back at count "
                 f"{c:.2f} (over {FINGER_OFF * 100:.0f} cm)"
+            )
+        depth, c = head_into[role]
+        points = sum(len(idx) for _, idx in heads[role])
+        print(
+            f"NOTE {role} head: {abs(depth) * 100:.1f} cm {'into' if depth > 0 else 'from'} the "
+            f"partner at its nearest (count {c:.2f}; {points} points)"
+        )
+        if depth > HEAD_INTO:
+            warnings.append(
+                f"{role}: head or hair {depth * 100:.1f} cm inside the partner at count {c:.2f} "
+                f"(over {HEAD_INTO * 100:.0f} cm)"
             )
         lo, hi = pitch[role]
         (a_chest, c_chest), (a_eyes, c_eyes) = chest[role], face[role]
@@ -1011,8 +1071,9 @@ def settle(values: list[float], w: int) -> list[float]:
 
 def clearance(points: list[tuple[Vector, float]], probe: Probe, posed: dict) -> tuple[float, str]:
     """The least gap between an arm and the partner's surface (negative: into it), and which
-    part of the arm it is: upper or fore."""
-    parts = ["upper"] * 4 + ["fore"] * 4
+    part of the arm it is: how far along the upper arm or the forearm."""
+    parts = [f"upper arm {k}%" for k in (40, 60, 80, 100)]
+    parts += [f"forearm {k}%" for k in (25, 50, 75, 100)]
     best, part = math.inf, "fore"
     for (pt, radius), name in zip(points, parts, strict=True):
         gap = probe.signed(posed, pt) - radius - SKIN_GAP
