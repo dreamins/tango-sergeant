@@ -186,8 +186,8 @@ def test_moving_the_weighted_foot_is_an_error():
 def test_rock_steps_replace_without_lifting_the_foot():
     couple, poses = solved(LIB.figures["cadencia_in_place"])
     replaced = [r for r in couple.leader.landings if r.replace]
-    assert len(replaced) == 3  # every step after the first rock forward
-    last = couple.steps[3].land  # the rest that follows closes the free foot
+    assert len(replaced) == 1  # the change back after the rock forward: one rock (the owner)
+    last = couple.steps[1].land
     k0, k1 = poses.index(0.0), poses.index(last) + 1
     assert poses.leader.contact["LF"][k0:k1].all()
     assert poses.leader.contact["RF"][k0:k1].all()

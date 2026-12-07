@@ -64,6 +64,12 @@ ARM_RADIUS = {"upper": 0.045, "fore": (0.035, 0.031, 0.026, 0.016)}
 SKIN_GAP = 0.004
 ARM_BONE = re.compile(r"^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)")
 CLEAR_STEP = 0.01  # each try moves the hand or elbow this far, m
+# His right hand goes round her back toward her left side, with his elbow, when she turns away
+# (ochos): held on her shoulder blade his arm would have to go through her (the owner: "the hand
+# kind of moves from shoulder blade to almost elbow and back"). Each try turns it this far about
+# her vertical axis, at most WRAP_TRIES times.
+WRAP_STEP = math.radians(5)
+WRAP_TRIES = 12
 CLEAR_TRIES = 14
 CLEAR_SLACK = 0.005  # the least correction within this of the best gap is kept
 CLEAR_SMOOTH = 0.25  # counts: corrections ease in and out over this much
@@ -807,7 +813,7 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
     print(f"NOTE back depth leader {lead.back_depth:.3f} m, follower {foll.back_depth:.3f} m")
     short = {"leader": 0.0, "follower": 0.0}
     worst: dict = {"her arm": 0.0, "his arm": 0.0, "her part": "-", "his part": "-"}
-    keys = ("lift", "front", "out")
+    keys = ("lift", "front", "out", "wrap")
     # Pass 1: how far each frame must move her hand, her elbow and his elbow so that her
     # forearm over his shoulder and his arm round her flank stay out of the partner.
     need = {key_: [0.0] * n for key_ in keys}
@@ -818,11 +824,16 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
         adjust = dict.fromkeys(keys, 0.0)
         # Every amount is tried, and the least that comes within CLEAR_SLACK of the best is
         # kept: the probe's last centimetres need not clear, and moving a hand or an elbow further
-        # than that buys nothing but a strange hold. Her hand rises; his elbow goes out.
-        for key_, arm in (("lift", "her"), ("out", "his")):
+        # than that buys nothing but a strange hold. Her hand rises; his hand goes round her
+        # back, then his elbow goes out.
+        for key_, arm, tries, step in (
+            ("lift", "her", CLEAR_TRIES, CLEAR_STEP),
+            ("wrap", "his", WRAP_TRIES, WRAP_STEP),
+            ("out", "his", CLEAR_TRIES, CLEAR_STEP),
+        ):
             tried = []
-            for i in range(CLEAR_TRIES + 1):
-                trial = {**adjust, key_: i * CLEAR_STEP}
+            for i in range(tries + 1):
+                trial = {**adjust, key_: i * step}
                 lp, fp = dict(lp0), dict(fp0)
                 lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, trial)
                 lead.pose_arms(lp, lf, lt, le)
@@ -835,9 +846,7 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
                 if gap >= 0:
                     break
             best = max(tried)
-            adjust[key_] = (
-                next(i for i, g in enumerate(tried) if g >= best - CLEAR_SLACK) * CLEAR_STEP
-            )
+            adjust[key_] = next(i for i, g in enumerate(tried) if g >= best - CLEAR_SLACK) * step
         for key_ in keys:
             need[key_][k] = adjust[key_]
     # In time: never less than a frame needs, without steps (a 1 cm step a frame is a jump).
@@ -884,7 +893,8 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
         f"({worst['her part']}), his right {-worst['his arm'] * 100:.1f} cm ({worst['his part']}); "
         f"moved up to: her hand up "
         f"{moved['lift']:.2f} m, her elbow forward {moved['front']:.2f} m, "
-        f"his elbow out {moved['out']:.2f} m"
+        f"his elbow out {moved['out']:.2f} m, his hand round her back "
+        f"{math.degrees(moved['wrap']):.0f} deg"
     )
     print(
         f"NOTE his right hand slides along her back up to {short.get('slide', 0):.3f} m "
@@ -1301,19 +1311,28 @@ def embrace(
     Returns (leader wrists, leader elbows, follower wrists, follower elbows); each wrists dict
     also carries "hold": side -> (palm normal, finger direction, curl).
     """
-    adjust = adjust or {"lift": 0.0, "front": 0.0, "out": 0.0}
+    adjust = adjust or {"lift": 0.0, "front": 0.0, "out": 0.0, "wrap": 0.0}
     lo, lfwd, lright = lead.chest(lp)
     fo, ffwd, fright = foll.chest(fp)
+    # His hand and elbow turned round her toward her left side by adjust["wrap"].
+    wrap = Matrix.Rotation(-adjust.get("wrap", 0.0), 3, UP)
+
+    def round_her(v: Vector) -> Vector:
+        return fo + wrap @ (v - fo)
+
     lt: dict = {"hold": {}}
     ft: dict = {"hold": {}}
     le: dict = {}
     fe: dict = {}
 
     # His right hand on her back.
-    guess = fo - ffwd * (foll.back_depth + HAND_DEPTH) - fright * LEAD_HAND_LEFT + UP * LEAD_HAND_UP
-    spot = fo - fright * LEAD_HAND_LEFT + UP * LEAD_HAND_UP
-    wrist, palm, fingers = on_back(foll.probe, fp, spot, ffwd, guess, fright - UP * 0.25)
-    le["right"] = (
+    guess = round_her(
+        fo - ffwd * (foll.back_depth + HAND_DEPTH) - fright * LEAD_HAND_LEFT + UP * LEAD_HAND_UP
+    )
+    spot = round_her(fo - fright * LEAD_HAND_LEFT + UP * LEAD_HAND_UP)
+    inward, sideways = wrap @ ffwd, wrap @ fright
+    wrist, palm, fingers = on_back(foll.probe, fp, spot, inward, guess, sideways - UP * 0.25)
+    le["right"] = round_her(
         fo - fright * (foll.half_width + LEAD_ELBOW_OUT + adjust["out"]) - UP * LEAD_ELBOW_DOWN
     )
     shoulder = lead.shoulder("right", lp)
@@ -1323,7 +1342,7 @@ def embrace(
     # toward his elbow, off her back.
     reach = lead.reach("right") + PROTRACT
     wrist, palm, fingers, slide = slide_on_back(
-        foll.probe, fp, spot, ffwd, guess, fright - UP * 0.25, shoulder, reach, -fright
+        foll.probe, fp, spot, inward, guess, sideways - UP * 0.25, shoulder, reach, -sideways
     )
     short["slide"] = max(short.get("slide", 0.0), slide)
     lt["right"] = within(wrist, shoulder, reach, le["right"])
