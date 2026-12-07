@@ -74,10 +74,47 @@ export function check3d() {
   return lines.join("\n");
 }
 
-/** The dancers' model, loaded once per page. */
+// The light mode's model: only the colour pictures, at most this many pixels a side, and no
+// clear-coat layer. The full model's 17 pictures at up to 1024 px need about 75 MB of graphics
+// memory; this needs a few.
+const LIGHT_PICTURE = 256;
+const DETAIL_MAPS = [
+  "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap", "clearcoatMap",
+  "clearcoatNormalMap", "clearcoatRoughnessMap", "sheenColorMap", "sheenRoughnessMap",
+  "specularIntensityMap", "specularColorMap",
+];
+
+function lighten(root) {
+  const shrunk = new Set();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of [o.material].flat()) {
+      for (const key of DETAIL_MAPS) if (m[key]) m[key] = null;
+      if ("clearcoat" in m) m.clearcoat = 0;
+      const tex = m.map;
+      const img = tex?.image;
+      if (img?.width && !shrunk.has(tex) && Math.max(img.width, img.height) > LIGHT_PICTURE) {
+        const s = LIGHT_PICTURE / Math.max(img.width, img.height);
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * s));
+        c.height = Math.max(1, Math.round(img.height * s));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        tex.image = c; // not on the graphics card yet: it is sent at the first draw
+        tex.needsUpdate = true;
+      }
+      if (tex) shrunk.add(tex);
+      m.needsUpdate = true;
+    }
+  });
+}
+
+/** The dancers' model, loaded once per page (lightened in the light mode). */
 export function loadModel(url) {
   if (!modelPromise) {
-    modelPromise = new GLTFLoader().loadAsync(url);
+    modelPromise = new GLTFLoader().loadAsync(url).then((gltf) => {
+      if (lightMode()) lighten(gltf.scene);
+      return gltf;
+    });
     modelPromise.catch(() => (modelPromise = null));
   }
   return modelPromise;
@@ -116,6 +153,7 @@ function plankTexture() {
   g.fillStyle = "rgba(40,22,10,0.18)";
   for (let r = 0; r <= rows; r++) g.fillRect(0, r * 64 - 1, c.width, 1);
   const t = new THREE.CanvasTexture(c);
+  if (lightMode()) t.anisotropy = 1;
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(FLOOR_SIZE / TILE[0], FLOOR_SIZE / TILE[1]);
@@ -257,6 +295,8 @@ export class CoupleView {
     this.renderer = renderer;
     container.classList.add("couple");
     container.append(renderer.domElement);
+    this.frames = 0;
+    this.born = performance.now();
     this.watchContext(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -561,7 +601,9 @@ export class CoupleView {
     lost.hidden = true;
     this.lostNote = lost;
     canvas.addEventListener("webglcontextlost", () => {
-      note3d(`picture lost (${this.light ? "light" : "full"} mode)`);
+      const secs = ((performance.now() - this.born) / 1000).toFixed(1);
+      note3d(`picture lost (${this.light ? "light" : "full"} mode) after ${this.frames} frames, ${secs} s, `
+        + `drawing ${canvas.width}x${canvas.height}, model ${this.rigs ? "loaded" : "not loaded"}`);
       lost.replaceChildren();
       const p = document.createElement("p");
       const button = document.createElement("button");
@@ -735,6 +777,7 @@ export class CoupleView {
     this.drawPrints(u);
     this.drawLead(u, i, f);
     this.renderer.render(this.scene, this.camera);
+    this.frames++;
   }
 
   /** Camera for the current view, in solver coordinates, then into the scene. */

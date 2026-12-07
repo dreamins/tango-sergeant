@@ -81,6 +81,7 @@ async function fetchJSON(path) {
 // ---------- setup ----------
 
 let preview = false; // the public site: figures and sequences, no music and no drills
+let sitePreview = false; // served as the public site (no videos), drills downloaded or not
 
 async function loadLibrary() {
   try {
@@ -88,7 +89,8 @@ async function loadLibrary() {
     // The drills downloaded onto this device join those the server offers (SPEC 11, packs).
     const here = new Set(library.builds.map((b) => b.id));
     const local = (await packs.localBuilds().catch(() => [])).filter((b) => !here.has(b.id));
-    preview = Boolean(library.preview) && !local.length;
+    sitePreview = Boolean(library.preview);
+    preview = sitePreview && !local.length;
     groups = groupBuilds([...library.builds, ...local]);
   } catch {
     status("No drills found. Build one with `tango build`, then reload.");
@@ -651,13 +653,22 @@ async function showCardCouple(figure, fig, learn, r = role()) {
   $("explain-3d").hidden = true;
   const st = fig ? await coupleStage("explain-3d", fig, fig.verified) : null;
   if (explainFigure !== figure || $("explain").hidden) return; // moved on meanwhile
+  $("explain-3d-off").hidden = true;
   if (!st) {
     $("explain-3d").hidden = true;
-    if (fig?.video) {
+    if (fig?.video && !sitePreview) {
+      // The baked preview video, on the computer only: the public site has none.
+      video.onerror = () => (video.hidden = true);
       video.src = `${OUT}${fig.video}`;
       video.hidden = false;
       video.play().catch(() => {}); // muted, so it may start by itself; else the controls do
-    } else video.removeAttribute("src");
+    } else {
+      video.removeAttribute("src");
+      if (fig && figureData.model) {
+        $("explain-3d-off").hidden = false;
+        $("explain-3d-light").hidden = localStorage.getItem("light3d") === "1";
+      }
+    }
     return;
   }
   const box = $("explain-3d");
@@ -1033,6 +1044,10 @@ $("light-3d").addEventListener("change", async () => {
   const { setLightMode } = await import("./couple.js");
   setLightMode($("light-3d").checked);
   location.reload(); // the 3D view is built once per page
+});
+$("explain-3d-light").addEventListener("click", () => {
+  localStorage.setItem("light3d", "1");
+  location.reload();
 });
 $("check-3d").addEventListener("click", async () => {
   const out = $("check-3d-out");
