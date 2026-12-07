@@ -228,6 +228,14 @@ CMDLINE = Tool(
     "commandlinetools-win-17093898_latest.zip",
     "android-sdk/cmdline-tools/latest",
 )
+# adb, for `tango apk --install`; under the same licence, so unpacked only once it is accepted
+# (Google's SHA-1 7fea85bc...; the SHA-256 from the download that matched it).
+PLATFORM_TOOLS = Tool(
+    "https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip",
+    "89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d",
+    "platform-tools_r37.0.3-win.zip",
+    "android-sdk/platform-tools",
+)
 # The SDK platform and build tools that mobile/android compiles with are installed by Gradle
 # itself once the licence is accepted (API 37 for Capacitor 9.1, mobile/android/variables.gradle).
 LICENCE = "android-sdk-license"
@@ -300,6 +308,8 @@ def _unpack(tool: Tool, log) -> Path:
             target.parent.mkdir(parents=True, exist_ok=True)
             (tmp / "cmdline-tools").replace(target)
             shutil.rmtree(tmp)
+        elif tool is PLATFORM_TOOLS:
+            z.extractall(sdk_root())  # its top folder is platform-tools/
         else:
             z.extractall(apk_tools())
     if not target.exists():
@@ -431,6 +441,7 @@ def setup(accept: bool = False, log=print) -> None:
             )
         accept_licence(text)
         log("Android SDK licence accepted")
+    _unpack(PLATFORM_TOOLS, log)
     make_key(log)
     mobile = mobile_dir()
     if (mobile / "package-lock.json").exists():
@@ -477,6 +488,16 @@ def build(pack: Pack, install: bool = False, log=print) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(built, target)
     if install:
-        adb = sdk_root() / "platform-tools" / "adb.exe"
+        adb = apk_tools() / PLATFORM_TOOLS.folder / "adb.exe"
+        devices = [
+            line
+            for line in run([adb, "devices"], log=log).splitlines()[1:]
+            if line.endswith("\tdevice")
+        ]
+        if not devices:
+            raise ApkError(
+                f"built {target}, but no phone is connected: plug it in by USB with USB "
+                "debugging on (and allow this computer on the phone), or copy the APK to it"
+            )
         run([adb, "install", "-r", target], log=log)
     return target
