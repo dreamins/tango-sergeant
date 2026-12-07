@@ -2460,3 +2460,9 @@ without the notes' rule), travelling_back_ochos, cadencia_left_turn, cadencia_le
 cadencia_right_turn, molinete_left, molinete_right. Not written: forward_ochos to the other
 side, rotate frame L and R, side brush, "Exit: RF goes to cross", "Side o/p (R), fwd close",
 and seq3, seq4, seq5. Each of the three sequences waits on an answer listed in this file.
+
+**Her last turning steps, re-placed (Fable).** After 5999d33 his pelvis goes back over the
+whole of the last two-foot pivot, so her last two places in molinete_left, molinete_right and
+cadencia_right_turn were aimed at the old, faster return (corrections 1.7, 1.7 and 1.4 cm on
+the rig). They are re-placed against 5999d33: corrections are 0.1 cm in all three, on the rig
+and with the default sizes. Nothing else in the figures changed. These three need a re-bake.

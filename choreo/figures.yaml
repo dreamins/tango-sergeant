@@ -1545,7 +1545,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: RF, action: back, turn: -45, place: {x: -0.057, y: 0.349}}
+        follower: {foot: RF, action: back, turn: -45, place: {x: -0.044, y: 0.354}}
         cue: {short: "PIVOT", long: "Keep turning right on both feet: she steps back, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
@@ -1553,7 +1553,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.02, y: 0.127}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.026, y: 0.114}}
         cue: {short: "PIVOT", long: "The last of the turn: your feet have come uncrossed and you are over the right again; she steps to the side"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
@@ -1656,7 +1656,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: 45, feet: both}}
-        follower: {foot: RF, action: side, dir: R, turn: 45, place: {x: -0.062, y: -0.111}}
+        follower: {foot: RF, action: side, dir: R, turn: 45, place: {x: -0.055, y: -0.096}}
         cue: {short: "PIVOT", long: "Keep turning left on both feet: she steps to the side again"}
         lead: {short: "Whole body left", long: "Turn your whole body to the left on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
@@ -1664,7 +1664,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: 45, feet: both}}
-        follower: {foot: LF, action: back, turn: 45, place: {x: 0.055, y: -0.247}}
+        follower: {foot: LF, action: back, turn: 45, place: {x: 0.038, y: -0.253}}
         cue: {short: "PIVOT", long: "The last of the turn: your feet have come uncrossed; she steps back, round you"}
         lead: {short: "Whole body left", long: "Turn your whole body to the left on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
@@ -1764,7 +1764,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.062, y: 0.111}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.055, y: 0.096}}
         cue: {short: "PIVOT", long: "Keep turning right on both feet: she steps to the side again"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
@@ -1772,7 +1772,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: RF, action: back, turn: -45, place: {x: 0.055, y: 0.247}}
+        follower: {foot: RF, action: back, turn: -45, place: {x: 0.038, y: 0.253}}
         cue: {short: "PIVOT", long: "The last of the turn: your feet have come uncrossed; she steps back, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
