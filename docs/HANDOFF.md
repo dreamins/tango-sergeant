@@ -2361,3 +2361,23 @@ guess.
   replace the steps, the cue of the hook ("...and take the weight on it") and her hook step
   (a change of weight instead of a wait, so "He stays, wait" goes), and tell you what to
   re-voice and re-bake.
+
+## From Fable: the turn to the right with the weight on the hook is in (2026-12-06)
+
+On top of ea96cd2 (the weight goes back as the turn ends), in the same push.
+
+- `cadencia_right_turn` replaced: rock; hook WITH weight; four two-foot pivots of 45 degrees
+  on the right foot while she goes forward, side, back, side round him; his left and her
+  right close without weight. Six quicks and a slow. Her last place redone: (-0.02, 0.127).
+  The note no longer carries the capitals: the steps now match the owner's "Yes you change
+  weight".
+- With the rig's sizes (my script, same solver calls as the render): no failure; corrections
+  under 0.1 cm on every step; shoe gap 2.4 cm; chest fronts -1.5 cm; her hip drop 3.4 cm.
+- Calls: L1 "Left, rock / Right, hook / Right, pivot x4 / Left, touch", L2 "CADENCIA RIGHT".
+- Words: "He stays, wait" and "Chest still" are gone (never voiced in a release); new lead
+  "Onto the hook"; her hook step uses the existing "He shifts, shift"; the last step uses
+  TOUCH, "Stay right", "He stays, touch". SPEC updated. Voices for this figure need a full
+  re-render; then bake and rebuild.
+- SOLVER: marker dropped, "as built" added.
+- Next from me: the back ochos and the zigzag rebuilt round the starred rule, now that the
+  owner has said the notes are the leader's.

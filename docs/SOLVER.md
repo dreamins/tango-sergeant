@@ -639,7 +639,7 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   none), and `cross: behind` landing near her standing foot is treated as a tight cross and
   cannot be placed (7.4 cm correction that no place removes). So her turning steps are
   written `side`, `fwd`, `side`, `back` with a `place`.
-- **[to implement] The weight goes back as the turn ends.** The owner, asked where his weight
+- **The weight goes back as the turn ends (built, ea96cd2).** The owner, asked where his weight
   is: "Yes you change weight": the hook takes the weight. So the figure becomes: hook with
   weight (his pelvis goes over the right foot), the turn with the weight between the feet
   as built, and then the weight has to be back over the right foot, or the next step starts
@@ -673,6 +673,11 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   follower {foot: RF, action: close, weight: none}
 ```
 
+- **As built.** He returns to the foot's own support point, not to the tight-cross point of
+  the hook, and the hook's tight cross ends with the run: the turn has undone it. With her
+  last place redone ((-0.02, 0.127)) `cadencia_right_turn` has, with the rig's sizes:
+  corrections under 0.1 cm on every step, shoe gap 2.4 cm, chest fronts -1.5 cm, loop 0, no
+  failure. The YAML above is the figure but for that last place.
 - **Couple turn.** His `pivot` and her `turn` of the same sign already make these steps couple
   turns (she goes round him on the polar path); keep that for `feet: both`.
 - **Checks.** Test 2 (no sliding): both balls still, both yaws turning only in the interval.

@@ -1483,25 +1483,20 @@ figures:
     aliases: [cadencia right, right turn, hook turn, cadencia derecha]
     note: >-
       The notes (seq4_corner): "Travelling bk ochos (corner)", "Cadencia L turn", "Cruzada →
-      fwd ochos", "Cadencia R turn". Owner, 2026-12-06:
-      "proper right turns when you put your left foot forward, then hook your right and
-      rotate in place", and, asked whether this is the molinete: "I guess it's the cadencia
-      right turn, not the molinete, although the movement is similar." On her steps and the
-      count: "no idea", "can't recall the counts". Written as: he rocks forward onto the
-      left; his right foot hooks behind the left; he turns half round to the right with both
-      feet on the floor, which undoes the hook; he closes the right foot and takes the weight.
-      She steps back on the rock, waits on the hook, goes round him in four steps (side,
-      forward, side, back) and takes her left foot under her as he closes. Six quicks and a
-      slow, eight counts. My guesses, every one: that the hook takes no weight and he turns
-      with his weight between his feet (with the weight on the hooked foot his front foot is
-      in her way: solver check 7b); half a turn in four parts; her four steps (the grapevine
-      the web gives for the molinete, HANDOFF S12, not a teacher's check); the count; the
-      close at the end.
-      Owner, 2026-12-06, asked whether his weight is between his feet as he turns or on the
-      hooked right foot: "Yes you change weight." Read as: the hook takes the weight. THE
-      STEPS BELOW DO NOT YET SAY THAT (the hook is written without weight); the figure is
-      being rewritten with the weight going onto the hooked foot, and waits for one solver
-      rule (HANDOFF, "the owner changes weight on the hook").
+      fwd ochos", "Cadencia R turn". Owner, 2026-12-06: "proper right turns when you put your
+      left foot forward, then hook your right and rotate in place", and, asked whether this is
+      the molinete: "I guess it's the cadencia right turn, not the molinete, although the
+      movement is similar." On her steps and the count: "no idea", "can't recall the counts".
+      Asked whether his weight is between his feet as he turns or on the hooked right foot:
+      "Yes you change weight." Read as: the hook takes the weight. Written as: he rocks
+      forward onto the left; his right foot hooks behind the left and takes the weight; he
+      turns half round to the right with both feet on the floor, which undoes the hook, and
+      is over his right foot again as the turn ends; his left foot closes without weight. She
+      steps back on the rock, changes weight with him on the hook, and goes round him in four
+      steps (forward, side, back, side), then draws her right foot in. Six quicks and a slow,
+      eight counts. My guesses: half a turn in four parts (asked, not answered); her four
+      steps (the grapevine the web gives for the molinete, HANDOFF S12, not a teacher's
+      check); the count; that she changes weight on his hook; the touch at the end.
       OWNER / TEACHER: (1) after the hook, how far round, and on what count? (2) her steps
       while he turns.
     start: {leader: RF, follower: LF}
@@ -1516,52 +1511,52 @@ figures:
         note: "owner: you put your left foot forward"
         verified: false
       - count: Q
-        leader: {foot: RF, action: cross, cross: behind, weight: none}
-        follower: {action: hold}
-        cue: {short: "HOOK", long: "Hook the right foot behind the left, toe to the floor; your weight comes between your feet"}
-        lead: {short: "Chest still", long: "Your chest does not move while your foot hooks behind"}
-        feel: {short: "He stays, wait", long: "His chest does not move: stay on your foot and wait"}
-        note: "owner: then hook your right. TEACHER: weight on it, or between the feet?"
+        leader: {foot: RF, action: cross, cross: behind}
+        follower: {foot: LF, action: change, place: {x: 0.003, y: -0.207}}
+        cue: {short: "HOOK", long: "Hook the right foot behind the left and take the weight on it"}
+        lead: {short: "Onto the hook", long: "Let your body settle onto the hooked foot; your chest stays facing her"}
+        feel: {short: "He shifts, shift", long: "His body settles over the other foot: change at the same moment"}
+        note: "owner: then hook your right; 'Yes you change weight'. Her change with it: a guess"
         verified: false
       - count: Q
-        leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.019, y: 0.121}}
-        cue: {short: "PIVOT", long: "Turn to the right on both feet: she steps to the side, round you"}
+        leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+        follower: {foot: RF, action: fwd, turn: -45, place: {x: -0.079, y: 0.42}}
+        cue: {short: "PIVOT", long: "Turn to the right on both feet: she steps forward, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
         note: "owner: rotate in place. Her steps are a guess"
         verified: false
       - count: Q
-        leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: RF, action: fwd, turn: -45, place: {x: -0.057, y: 0.349}}
-        cue: {short: "PIVOT", long: "Keep turning right on both feet: she steps forward, round you"}
-        lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
-        feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
-        note: "her step: a guess"
-        verified: false
-      - count: Q
-        leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
+        leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
         follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.062, y: 0.111}}
-        cue: {short: "PIVOT", long: "Keep turning right on both feet: she steps to the side again"}
+        cue: {short: "PIVOT", long: "Keep turning right on both feet: she steps to the side, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
         note: "her step: a guess"
         verified: false
       - count: Q
-        leader: {foot: LF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: RF, action: back, turn: -45, place: {x: -0.06, y: 0.306}}
-        cue: {short: "PIVOT", long: "The last of the turn: your feet have come uncrossed; she steps back, round you"}
+        leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+        follower: {foot: RF, action: back, turn: -45, place: {x: -0.057, y: 0.349}}
+        cue: {short: "PIVOT", long: "Keep turning right on both feet: she steps back, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
-        note: "half a turn in all: a guess"
+        note: "her step: a guess"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.02, y: 0.127}}
+        cue: {short: "PIVOT", long: "The last of the turn: your feet have come uncrossed and you are over the right again; she steps to the side"}
+        lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
+        feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
+        note: "half a turn in all: asked, not answered"
         verified: false
       - count: S
-        leader: {foot: RF, action: close}
-        follower: {foot: LF, action: change, place: {x: 0.115, y: -0.059}}
-        cue: {short: "CLOSE", long: "Close right to left, weight on the right: you face the other way, left foot free"}
-        lead: {short: "Upright, stop", long: "Come upright over the closing foot and stop"}
-        feel: {short: "He stops, close", long: "He comes upright and stops: close and take the weight"}
-        note: "my ending, so that both stand over one foot. TEACHER: how does it end?"
+        leader: {foot: LF, action: close, weight: none}
+        follower: {foot: RF, action: close, weight: none}
+        cue: {short: "TOUCH", long: "Close left to right with no weight: the left stays free"}
+        lead: {short: "Stay right", long: "Stay over the right foot; do not move over the closing foot"}
+        feel: {short: "He stays, touch", long: "His weight has not moved: draw the foot in, no weight"}
+        note: "my ending: feet together, his left and her right free. TEACHER: how does it end?"
         verified: false
     explain:
       meaning: >-
@@ -1570,17 +1565,17 @@ figures:
         on the spot.
       what: >-
         A half turn to the right on the spot. The leader rocks forward, hooks his right foot
-        behind his left and turns on both feet, and the turn itself uncrosses them. The
-        follower walks round him.
+        behind his left, takes the weight on it and turns on both feet, and the turn itself
+        uncrosses them. The follower walks round him.
       leader_does: >-
-        Left foot forward, a small rock. The right foot hooks behind the left. Then he turns
-        to the right with both feet on the floor, heels just off it, until he faces the other
-        way and his feet are side by side again. He closes the right foot to the left and
-        takes the weight.
+        Left foot forward, a small rock. The right foot hooks behind the left and takes the
+        weight. Then he turns to the right with both feet on the floor, heels just off it,
+        until he faces the other way and his feet are side by side again, his weight on the
+        right. He draws the left foot in without weight.
       follower_does: >-
-        A small step back on her right. She waits while he hooks. Then she goes round him to
-        her left: a step to the side, a step forward, a step to the side, a step back, always
-        facing him. She takes the weight on her left as he closes.
+        A small step back on her right. She changes onto her left as he hooks. Then she goes
+        round him to her left: a step forward, a step to the side, a step back, a step to the
+        side, always facing him. She draws her right foot in without weight.
       how_to_lead: >-
         Be over your own feet before you turn, and turn the whole body, not the shoulders. Do
         not pull her round: your chest turns, she stays in front of it. Keep the turn even so
@@ -1590,13 +1585,14 @@ figures:
         round him rather than toward him. She does not rush ahead of the turn.
       common_mistakes: >-
         For the leader: hooking too far behind and losing balance; turning the shoulders
-        first; falling onto the hooked foot; hauling her round with the right arm. For the
-        follower: cutting in close to him; steps of different sizes; turning her back to him.
+        first; hauling her round with the right arm; ending with the weight between the feet
+        instead of on the right. For the follower: cutting in close to him; steps of
+        different sizes; turning her back to him.
       how_to_remember_direction: >-
-        Left foot forward, right foot hooks behind it, turn to the right: toward the foot
-        that hooked. The turn undoes the hook.
+        Left foot forward, right foot hooks behind it and takes the weight, turn to the right:
+        toward the foot that hooked. The turn undoes the hook.
     calls:
-      l1: ["Left, rock", "Right, hook", "Left, pivot", "Left, pivot", "Left, pivot", "Left, pivot", "Right, close"]
+      l1: ["Left, rock", "Right, hook", "Right, pivot", "Right, pivot", "Right, pivot", "Right, pivot", "Left, touch"]
       l2: "CADENCIA RIGHT"
-      tip: {leader: "Hook. Then the whole body turns.", follower: "Round him, not toward him."}
+      tip: {leader: "Hook, weight on it. Then turn.", follower: "Round him, not toward him."}
     clips: []
