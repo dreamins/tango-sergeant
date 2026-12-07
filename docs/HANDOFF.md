@@ -2416,3 +2416,47 @@ on her steps or the count. I can write them on the model of the turn to the righ
 full turn on both feet in eight parts, she goes forward, side, back, side twice round) with
 no new solver rule that I can foresee, and will do that next unless the owner would rather
 answer first: how far round is a molinete in class, a full turn?
+
+## From Fable: the molinetes (2026-12-06)
+
+Two figures, both `verified: false`, no solver rule needed. With the rig's sizes and with
+the default ones: no failure, corrections 0, chest fronts -1.5 cm, shoe gap 2.6 to 3.1 cm.
+
+**One thing differs from what I announced.** I said "a full turn on both feet in eight
+parts". That cannot be danced or solved: with both balls on the floor the turn undoes the
+hook at half a turn, and a second half would wind the legs the other way. Both molinetes are
+therefore HALF a turn, four steps of hers. If a molinete in class goes all the way round,
+his feet must do something else in the second half, and I need the owner's words for it.
+
+**The hook takes no weight here.** The owner's account of what follows the turn ("if he
+hooked the right foot he steps about 30 degrees out, then collects; if the left, he just
+continues and collects") has the hooked foot stepping or closing afterwards, so it was free.
+In the cadencia turn he said he changes weight; the two figures now differ in exactly that.
+
+- `molinete_left`: usual start. Left foot hooks behind the right (slow), four two-foot pivots
+  of 45 degrees to the left on the right foot (quicks) while she goes side, forward, side,
+  back to her right, left foot closes without weight (slow). Eight counts, usual end, so the
+  TA close can follow as the notes have it. L1 "Left, hook / Right, pivot x4 / Left, touch".
+- `molinete_right`: starts with him on his LEFT foot, right free. Right foot hooks (quick),
+  four pivots to the right on the left foot (quicks), right foot forward and 30 degrees out
+  with weight (quick), left closes without weight (slow). Eight counts, usual end. L1 "Right,
+  hook / Left, pivot x4 / Right, open / Left, touch".
+- New words (SPEC): cue OPEN; lead "Give her room", "Whole body left", "Stay left"; feel "He
+  stays, wait" (back in the list).
+- Not in a drill. seq5 is "Fwd ochos -> molinete (R) -> fwd ochos -> TA close" in the notes,
+  and the forward ochos end with him on his right foot while the molinete to the right needs
+  him on his left. I did not invent the step between. The drill rules for forward ochos
+  (preceded by the cruzada, followed by the TA close) will need the molinete added when seq5
+  is written; I left them alone.
+
+For the owner, through the coordinator:
+1. Out of the forward ochos into the molinete to the right: how do you get onto your left
+   foot? (A change of weight, or does the molinete start during her last ocho?)
+2. How far round does the molinete go in class: half a turn or all the way?
+3. Her steps in the molinete are written side, forward, side, back. Is that what she does?
+
+**C2 as it stands.** Written and passing on the rig: forward_ochos, back_ochos (on the spot,
+without the notes' rule), travelling_back_ochos, cadencia_left_turn, cadencia_left_half_turn,
+cadencia_right_turn, molinete_left, molinete_right. Not written: forward_ochos to the other
+side, rotate frame L and R, side brush, "Exit: RF goes to cross", "Side o/p (R), fwd close",
+and seq3, seq4, seq5. Each of the three sequences waits on an answer listed in this file.
