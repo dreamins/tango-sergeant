@@ -16,7 +16,9 @@ Sections marked **[changed]** differ from the original; the reason is given each
 4. **Never committed:** downloaded audio, rendered voice clips, voice-cloning reference clips, the privacy
    denylist, per-user progress, the APK, its signing key. These live in `out/` and `local/`, both gitignored.
 5. **GitHub:** private repository first. Ask the owner before the first push and before making it public.
-   Before going public, run the privacy check over the whole history.
+   Before going public, run the privacy check over the whole history. **[changed 2026-12-07]** The
+   owner has made it public, after that check over the whole history. Rules 2 and 4 now protect a
+   public repository; what may be published as a page is in section 11, "The public preview".
 6. **Footwork honesty.** All footwork, teaching text and call scripts start `verified: false` and are
    badged "unverified" everywhere they appear (text, floor view, 3D). Never present guessed footwork as certain.
 7. **Local and free.** No metered APIs. Models are downloaded at first run, never committed.
@@ -1026,6 +1028,104 @@ minute; `tango sync check` within 10 ms over a three-minute run on the phones' o
 after the pair calibration two dancers step together on seq1 with each hearing only their own
 calls; pause and WHAT? from either headset act on both; walking out of range and back does not
 stop either phone.
+
+### The public preview and the sequence card **[new: owner decision, 2026-12-07]**
+
+The owner made the repository public and wants a page on GitHub Pages where he can look at the
+sequences, give feedback on them, and show them to his teacher. Two things follow: a pack with
+no music that may be published, and a way to see a whole sequence without a drill.
+
+**What is published, and what never is.**
+
+- Published: the files of `app/`, `figures.json`, every figure's and sequence's anim and steps
+  files, `couple.glb`, the card voice clips (the explain texts spoken by the local TTS), and
+  `app/assets/LICENSES.md`, which is linked from the page (the 3D assets are CC0 or CC BY, and
+  CC BY needs the attribution to travel with them).
+- Never published: tracks, any music, count grids of commercial recordings, drill timelines,
+  drill builds, cloned voices or their reference clips, per-user progress, anything from
+  `local/`. Commercial recordings are the reason: the owner has them for his own practice and
+  has no right to distribute them.
+- `tango pages` builds the pack from a list of what is allowed, not by leaving things out, and
+  fails if the staged folder holds any audio file other than a card voice clip, any timeline or
+  any track registry entry. That check has a test.
+- The privacy check (section 13) runs over the staged folder before it is published.
+- The pack's `library.json` carries `"preview": true`. The app reads that flag and nothing
+  else to know it is the preview.
+- The page makes no request to another site until the reader asks for one: no analytics, no
+  fonts or scripts from a CDN, and a reference clip (a YouTube iframe) loads only when its
+  thumbnail is tapped. The page carries `<meta name="robots" content="noindex">`: it is for the
+  owner and his teacher, not for search.
+- The cache is keyed by a build id written by `tango pages`, so a reader who comes back sees the
+  new build, not yesterday's.
+- **The APK with music stays "not for distribution"** (above): it is never uploaded anywhere.
+  **A store build for the teacher** (Play internal testing) is made from the same music-free
+  pack as the page and from nothing else, passes the same check, and has a store listing with
+  nothing personal in it. It is a separate build from the owner's own APK and says "preview" in
+  its name.
+
+**The preview's first screen.** Where the drill setup would be, when `preview` is true:
+
+> **Preview: no music**
+> Every figure and sequence, in 3D, step by step. Tap a sequence to watch it; tap any step to
+> stop there.
+> The drills, with music and a voice calling the steps, are in the full app and are not part
+> of this preview.
+> Most of the footwork here has not been checked by a teacher yet. Each figure says whether it
+> has.
+
+Under it two buttons, **Sequences** and **Figures**, and the link to the licences. Settings in
+the preview show only role, "Show the lead" and the camera; persona, speed, level overrides
+and latency calibration are hidden, because nothing uses them. Without the flag and with no
+drills the existing text stays ("No drills found: run tango build"), because that is a build
+that went wrong, not a preview.
+
+**Where sequences live.** The Glossary gets two tabs, **Figures** and **Sequences**, in every
+build, not only the preview. A sequence row shows its name, its length ("32 counts, 4 phrases"),
+how many figures it has, and the "not checked by a teacher" badge unless the sequence and every
+figure in it are verified.
+
+**The sequence card.** It uses the sequence's own bake (`sequences.<id>.anim` and
+`anim_steps` in `figures.json`), so the transitions between figures are the solved ones.
+
+- **Viewer.** The same viewer as the figure card: the four cameras, the role toggle, the floor
+  footprints, the lead marks under the "Show the lead" setting, half speed, and step-by-step
+  with its two stops per step (the lead moment with the torso caption, then the landing). It
+  plays on the figure card's clock, loops with the sequence's rest, and applies the loop
+  transform so the couple keeps travelling.
+- **Above the viewer, in large type:** the name of the figure being danced, and under it the
+  current step as the chosen role's L1 line ("Left, rock") with its count (quick or slow).
+  During the solver's own steps (the rest, a closing step) it says "rest" and names no figure.
+- **Along the way.** Under the viewer a row of the sequence's figures in order, one chip per
+  item, a repeated item shown once with "x2". The chip of the figure being danced is
+  highlighted and the row scrolls to keep it in view. A chip whose figure is unverified has
+  the badge's mark. Tapping a chip jumps to that figure's first step and pauses there.
+  "Open figure" on the highlighted chip goes to its figure card, and back returns to the same
+  step of the sequence.
+- **The steps.** Below, the whole sequence as a list for the chosen role, one line per step as
+  on the footwork sheet, grouped under figure names, the current line highlighted. Tapping a
+  line jumps there and pauses.
+- **From the notes.** A fold, closed by default: the owner's lines for this sequence, verbatim
+  (`notes`), and under each item how it was read (the item's `note`), which is where the open
+  questions for the teacher are written. This is the part the teacher is there to correct, so
+  it is one tap away and never hidden behind a setting.
+- **Sound.** None while the sequence plays: calls belong to a drill and need a timeline. The
+  figure cards keep their Listen button.
+- **"Drill this"** appears only when the build has a drill of the sequence; in the preview it
+  is absent, not greyed.
+- **Not checked by a teacher.** The badge sits on the card's title while any figure in the
+  sequence is unverified, on each unverified chip, and in the 3D view as on the figure card.
+
+**Feedback.** No link to a GitHub issue: the teacher would need an account, and what she writes
+and her name would be public. Instead a **Copy a note** button on the sequence card and on the
+figure card. It copies one line that says where the reader is, for example
+"seq2, step 7 of 21: Cadencia (left foot), step 3, Left, in. Build 2026-12-07.", and the reader
+pastes it into whatever she already uses to write to the owner and adds her remark. Nothing is
+sent by the app. On a phone it uses the share sheet when there is one.
+
+**Acceptance.** The owner opens the page on his phone with no computer running, picks seq2,
+steps through it with the lead marks on, opens a figure from its chip and comes back to the
+same step, and copies a note. The network log shows requests to the page's own origin only.
+`tango pages` refuses a pack into which a track has been put.
 
 ## 12. Tracks and reference clips
 

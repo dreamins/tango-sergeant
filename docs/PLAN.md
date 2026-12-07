@@ -69,6 +69,8 @@ Status values: todo, draft (exists, unreviewed), done.
 
 | P21 | The embrace gives in the ochos (later, not scheduled; the owner, 2026-12-06: "the embrace during ochos isn't static the hand kind moves from shoulder blade to almost elbow and back if needed"). Today the bake slides his right hand along her back toward her left side only when the hand is out of reach, up to `embrace.hand_slide` (0.15 m); it is not a led part of the ocho. To write in SOLVER "Embrace" first: how far the hand slides, with the far point near her left upper arm or elbow; when: out as her hips turn away in the pivot, back as they return; whether her left arm on his shoulder gives with it. Expected to help a known look problem too: his right forearm goes up to 5.4 cm into her in forward_ochos, because the hand stays on the shoulder blade while she turns | Fable (spec), then Opus | R2, P7 | `docs/SOLVER.md`, then `anim/blender/`, `choreo/motion.yaml` | the owner sees the hand travel and return in each ocho; the forearm stays out of her |
 
+| P22 | The public preview and the sequence card (SPEC section 11, "The public preview and the sequence card"; owner decision, 2026-12-07): `tango pages` (the music-free pack built from an allow-list into `out/pages`, the check that refuses any track, music or timeline, the privacy check over the staged folder, a build id, publication to a `gh-pages` branch as one replaced commit); the `preview` flag in `library.json` and the preview's first screen; the Figures and Sequences tabs in the Glossary; the sequence card (viewer on the sequence's own bake, figure name and current step above it, the chips along the way, the step list, "From the notes", the unverified badges); the Copy a note button on both cards; no third-party request before a tap. A Play internal-testing build for the teacher, if the owner wants one, is made from the same pack | Opus (spec: Fable, written) | P8, P9, P16, C1 | `src/…/pages.py`, `app/` | the SPEC acceptance: the owner steps through seq2 on the page on his phone, opens a figure from its chip and returns, copies a note; requests go to the page's origin only; `tango pages` refuses a pack with a track in it |
+
 ## Order
 
 `P0 → P1 → P2 → C1 → P3, P4 → P5 → P6 → P7 → P8 → R1 → C2 → P9, P10 → C3, P11 → R2 → P12 → P13`
@@ -112,3 +114,4 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | P19 | todo, not scheduled: needs its SPEC text first (Fable) |
 | P20 | todo, not scheduled (Opus) |
 | P21 | todo, not scheduled: needs its SOLVER text first (Fable) |
+| P22 | spec written (SPEC section 11); `tango pages` and the empty-library state in progress (Opus); the sequence card to build |
