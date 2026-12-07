@@ -25,6 +25,55 @@ const CARDS = /short\d|long\d|eyebrow|eyelash/i; // hair cards: alpha cut-outs
 
 let modelPromise = null;
 
+// The light 3D mode, for phones whose graphics give up on the full one (the picture turns white):
+// no shadows, no reflections, no smoothing, one pixel per CSS pixel. On after the picture was
+// lost once on this device, or with ?light=1 in the address (?light=0 turns it off).
+const LIGHT_KEY = "light3d";
+const DIAG_KEY = "diag3d";
+
+export function lightMode() {
+  const asked = new URLSearchParams(location.search).get("light");
+  if (asked !== null) localStorage.setItem(LIGHT_KEY, asked === "1" ? "1" : "0");
+  return localStorage.getItem(LIGHT_KEY) === "1";
+}
+
+export function setLightMode(on) {
+  localStorage.setItem(LIGHT_KEY, on ? "1" : "0");
+}
+
+/** Keep what went wrong with the 3D picture on this device (the last 12), for the 3D check. */
+export function note3d(what) {
+  let log = [];
+  try {
+    log = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]");
+  } catch {}
+  log.push(`${new Date().toISOString().slice(0, 19)} ${what}`);
+  localStorage.setItem(DIAG_KEY, JSON.stringify(log.slice(-12)));
+}
+
+/** The 3D check (Settings): what this device's graphics offer and what went wrong before. */
+export function check3d() {
+  const lines = [`light mode: ${lightMode() ? "on" : "off"}`];
+  lines.push(`screen: ${screen.width}x${screen.height} css px, pixel ratio ${window.devicePixelRatio}`);
+  const canvas = document.createElement("canvas");
+  const gl = canvas.getContext("webgl2");
+  if (!gl) lines.push("WebGL 2: NOT AVAILABLE (the 3D picture needs it)");
+  else {
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    lines.push(`GPU: ${info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)}`);
+    lines.push(`max texture: ${gl.getParameter(gl.MAX_TEXTURE_SIZE)}, samples: ${gl.getParameter(gl.MAX_SAMPLES)}`);
+    lines.push(`half-float targets: ${gl.getExtension("EXT_color_buffer_half_float") || gl.getExtension("EXT_color_buffer_float") ? "yes" : "no"}`);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  lines.push(`browser: ${navigator.userAgent}`);
+  let log = [];
+  try {
+    log = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]");
+  } catch {}
+  lines.push(log.length ? "problems seen:" : "problems seen: none", ...log);
+  return lines.join("\n");
+}
+
 /** The dancers' model, loaded once per page. */
 export function loadModel(url) {
   if (!modelPromise) {
@@ -198,23 +247,27 @@ export class CoupleView {
     this.anim = null;
     this.steps = [];
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const light = (this.light = lightMode());
+    const renderer = new THREE.WebGLRenderer({ antialias: !light, powerPreference: light ? "default" : "high-performance" });
+    renderer.setPixelRatio(light ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !light;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer = renderer;
     container.classList.add("couple");
     container.append(renderer.domElement);
+    this.watchContext(renderer.domElement);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(BACKGROUND);
     scene.fog = new THREE.Fog(BACKGROUND, 6, 16);
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.35;
-    pmrem.dispose();
+    if (!light) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.35;
+      pmrem.dispose();
+    }
     this.scene = scene;
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
 
@@ -244,7 +297,7 @@ export class CoupleView {
     this.world.add(lod);
     this.lod = lod;
 
-    scene.add(new THREE.HemisphereLight(0xfff2e0, 0x3a2a1e, 0.8));
+    scene.add(new THREE.HemisphereLight(0xfff2e0, 0x3a2a1e, light ? 1.4 : 0.8)); // light: no room glow
     const key = new THREE.DirectionalLight(0xfff4e6, 2.0);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -496,6 +549,42 @@ export class CoupleView {
 
   setBadge(show) {
     this.badge.hidden = !show;
+  }
+
+  /**
+   * When the phone's graphics drop the picture (Chrome then shows it white with a broken-image
+   * mark), say so on the picture and offer the light mode instead of leaving a blank box.
+   */
+  watchContext(canvas) {
+    const lost = document.createElement("div");
+    lost.className = "couple-lost";
+    lost.hidden = true;
+    this.lostNote = lost;
+    canvas.addEventListener("webglcontextlost", () => {
+      note3d(`picture lost (${this.light ? "light" : "full"} mode)`);
+      lost.replaceChildren();
+      const p = document.createElement("p");
+      const button = document.createElement("button");
+      if (this.light) {
+        p.textContent = "The 3D picture stopped on this device. Settings, 3D check, shows why.";
+        button.textContent = "Try again";
+      } else {
+        p.textContent = "The 3D picture stopped: this device's graphics gave up.";
+        button.textContent = "Use the light 3D";
+      }
+      button.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setLightMode(true);
+        location.reload();
+      });
+      lost.append(p, button);
+      lost.hidden = false;
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      note3d("picture restored");
+      lost.hidden = true;
+    });
+    queueMicrotask(() => this.container.append(lost)); // above the other overlays
   }
 
   /**

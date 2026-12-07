@@ -616,6 +616,7 @@ async function coupleStage(id, files, verified = true) {
     return st;
   } catch (err) {
     console.warn("3D couple unavailable:", err);
+    import("./couple.js").then((m) => m.note3d(`could not show: ${err?.message || err}`)).catch(() => {});
     box.hidden = true;
     return null;
   }
@@ -934,6 +935,24 @@ $("show-couple").addEventListener("change", () => {
     drillStage = null;
     $("drill-3d").hidden = true;
   }
+});
+// The light 3D mode lives with the 3D view (couple.js), keyed by device, not in the settings.
+$("light-3d").checked =
+  (new URLSearchParams(location.search).get("light") ?? localStorage.getItem("light3d")) === "1";
+$("light-3d").addEventListener("change", async () => {
+  const { setLightMode } = await import("./couple.js");
+  setLightMode($("light-3d").checked);
+  location.reload(); // the 3D view is built once per page
+});
+$("check-3d").addEventListener("click", async () => {
+  const out = $("check-3d-out");
+  try {
+    const { check3d } = await import("./couple.js");
+    out.textContent = check3d();
+  } catch (err) {
+    out.textContent = `The 3D code did not load: ${err?.message || err}\n${navigator.userAgent}`;
+  }
+  out.hidden = false;
 });
 for (const id of ["tick", "pan"]) {
   $(id).addEventListener("change", () => {
