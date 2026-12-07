@@ -324,7 +324,7 @@ there is no circularity):
 The ball does not move, so test 2 (no sliding) is untouched. The rule is continuous in time: it
 carries from the standing foot into the release and the travel with no handover.
 
-### 4.8 The lead comes first **[new, to implement]**
+### 4.8 The lead comes first **[new]**
 
 The picture has to show what the calls now say (SPEC section 7, "Torso cues"): the upper bodies
 go, then the feet. In the solver both dancers have had the same timing, so nothing leads. Two
@@ -704,6 +704,22 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   last place redone ((-0.02, 0.127)) `cadencia_right_turn` has, with the rig's sizes:
   corrections under 0.1 cm on every step, shoe gap 2.4 cm, chest fronts -1.5 cm, loop 0, no
   failure. The YAML above is the figure but for that last place.
+- **A whole turn: one hook, then one foot (no new rule).** The owner on the molinete: "you end
+  pretty much in line of dance" and "Molinette only one hook". A run of two-foot pivots ends
+  after half a turn with his feet uncrossed, and by the rule above his pelvis is back over the
+  named foot at the end of the run's last pivot. The second half is written as plain pivots on
+  that same foot (`pivot: {degrees: ...}` without `feet`): he turns on its ball and the other
+  foot is carried collected round it (4.2). Which foot: the one that kept the weight through
+  the two-foot run, the one that did not hook. When the hook unwinds: over the two-foot run,
+  as built; nothing is left of it when the one-foot pivots start. The carried foot does not
+  hook again and is not placed; it stays collected until the figure's next step takes it.
+  Measured with the rig's sizes and the default ones, 4 x 45 degrees on both feet and
+  4 x 45 on one, her eight steps placed: corrections under 0.1 cm, shoe gap 3.1 cm
+  (molinete_left), chest fronts -1.5 cm, loop 0, no failure. (The one-foot pivot failed in
+  the first draft of the turn to the right, 5.3 cm into her shoe; that was before her feet
+  were kept outside the arc, 30025ad.) In molinete_right his step out after the turn is 45
+  degrees out, not 30: at (0.17, -0.10) his carried right foot leaves 0.5 cm into her left
+  shoe at count 8.60; at (0.12, -0.12) the gap is 2.4 cm.
 - **Couple turn.** His `pivot` and her `turn` of the same sign already make these steps couple
   turns (she goes round him on the polar path); keep that for `feet: both`.
 - **Checks.** Test 2 (no sliding): both balls still, both yaws turning only in the interval.
@@ -908,7 +924,7 @@ glTF time uses 1 second per count at 30 fps; the app converts.
 13. **Corrections [changed, new]:** with the couple's stride and the tight-cross rule, the largest
     follower correction in the C1 content is at most 0.02 m.
 
-14. **The lead comes first [new, to implement with 4.8]:** for every travelling content step, at
+14. **The lead comes first [new]:** for every travelling content step, at
     `lead_at` the leader's upper-spine point is displaced from where the lean alone puts it by
     `sin(lead.intent) · torso` (within 10%) in the direction of `d`; his pelvis has covered less
     than 5% of its transfer; and the follower's moving ball has covered less than half of its path. With `lead.intent` 0 every pose is identical to the solve without

@@ -2597,3 +2597,21 @@ steps would be the same four twice. Open, mine.
 "Travelling back ochos (incl. the corner version)". The words "corner ochos" do not appear;
 "corner" appears three times: the sequence's name, the bracket after the travelling back
 ochos, and "the corner version".
+
+## The molinetes are whole turns (Fable, 2026-12-06)
+
+The owner: "molinette you end pretty much in line of dance", and, asked whether the second half
+hooks again or turns on one foot: "Molinette only one hook".
+
+`molinete_left` and `molinete_right` are rebuilt as whole turns: one hook without weight, four
+pivots of 45 degrees on both feet (the hook unwinds, the weight returns to the foot that did not
+hook), four more on that foot alone with the other carried collected, then the ending as
+before. Her steps are side, forward, side, back, twice. Twelve counts each (were eight).
+- No new solver rule: plain one-foot pivots after the two-foot run pass every check, with the
+  rig's sizes and the default ones (SOLVER, "A whole turn: one hook, then one foot").
+- molinete_right: his step out is now (0.12, -0.12), 45 degrees out, because the old
+  (0.17, -0.10), about the owner's 30 degrees, puts his foot 0.5 cm into her shoe on the way.
+- Still guesses, in the figures' notes: the count, her steps, which foot carries the second
+  half, and how he comes onto his left foot before the molinete to the right.
+- Needs a re-bake: `molinete_left`, `molinete_right`.
+SOLVER 4.8 and test 14 have lost their "to implement" markers (built in 90efae7).
