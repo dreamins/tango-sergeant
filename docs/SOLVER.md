@@ -557,6 +557,43 @@ measured corrections 0.1 cm, loop 0, facing error 26°, shoe gap 1.6 cm. At 15°
 going back to the middle on the fourth step, overlaps his standing right by 1.2 cm at count
 4.90 (test 7b).
 
+**[C2, to implement] Bigger back ochos: the embrace opens, and the carried foot tucks.** The
+owner, on the baked figure: "back ochos look weird". What it shows: her pelvis is tied to his
+chest at 0.35 m, so with his chest at 10 degrees she moves 6 cm to either side, her steps are
+12 to 25 cm long and a 60 degree pivot reads as a wiggle. Making it bigger with content alone
+fails, measured with the rig's sizes and her places worked out again each time:
+
+| his chest | her pivot | distance | result |
+|---|---|---|---|
+| 20 | 75 | 0.35 | 7b: 5.6 cm, his standing right foot and her left at count 4.90; facing error 51 (test 5) |
+| 25 | 90 | 0.35 | 7b: 9.0 cm at 4.87; facing error 71 |
+| 20 | 90, he steps to the side 15 cm | 0.35 | 7b: 9.0 cm at 2.87; her foot 4.2 m/s |
+| 20 | 75 | 0.45 | 7b: 0.3 cm at 4.90; facing error 41 (passes); chest fronts 3.4 cm apart |
+| 20 | 90 | 0.45 | 7b: 2.3 cm at 4.87; facing error 51 |
+| 25 | 90 | 0.50 | 7b: 4.6 cm; her hips 9.3 cm low; her foot 4.4 m/s |
+
+Every 7b failure is the same event: in the pivot before her step back to the middle, her free
+foot, carried collected (12.5 cm beside her standing ball), swings round on the side nearest
+him and passes over his standing foot. Two rules, then the content:
+
+- **`open` (leader, metres, held until changed, like `chest`).** The embrace distance for her
+  required pelvis position is `couple.distance + open`. It is reached with the chest lead
+  (the same smoothstep and interval as `chest`) and given back the same way by `open: 0`.
+  While `open` is above 0 the lean lets go (4.5), tests 5 ("chests apart") and 5b do not apply,
+  and the hands follow as they do when the embrace opens by itself. Allowed on a `hold`.
+- **The carried foot tucks in a large pivot.** In a pivot of more than 90 degrees on one foot,
+  the free foot's ball is carried `pivot.tuck` (0.07 m) from the standing ball instead of the
+  collected 0.125: it draws in over the first quarter of the pivot interval and returns to
+  collected distance over the last quarter, or straight into its reach when a step follows.
+  A dancer's own two shoes are not tested against each other (test 7b), and feet brushing in
+  a pivot is how it is danced. Either role. Report every figure this changes: the forward
+  ochos and the zigzag have pivots of 120 and 90.
+- **Content, once both are in (mine):** his chest 20 degrees, `open: 0.10` from his first step
+  to his fourth, her hips 75 degrees to either side (pivots -75, +150, -150, +150, -75), her
+  places worked out again. Expected from the 0.45 row above: she moves 15 cm to either side,
+  her steps are about 40 cm, facing error 41. Whether 90 degrees is reachable is to be
+  measured then; it needs her `chest.limit` at 60 as well.
+
 ### Cadencia turn to the left **[C2]**
 
 `cadencia_left_turn`: the cadencia with `turn: 10` on the rock and `turn: 16` on each of five
@@ -720,6 +757,34 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   were kept outside the arc, 30025ad.) In molinete_right his step out after the turn is 45
   degrees out, not 30: at (0.17, -0.10) his carried right foot leaves 0.5 cm into her left
   shoe at count 8.60; at (0.12, -0.12) the gap is 2.4 cm.
+- **[C2, to implement] A run of pivots is one continuous turn.** The owner, on the molinetes
+  in the app: "molinettes need to be continuous not as jumps for leader leader continuously
+  rotates". Today each pivot turns within 0.30 to 0.70 of its window and then waits, so eight
+  pivots are eight jerks. Rule, with no change to the content:
+  - **A run** is two or more consecutive steps of one dancer with `action: pivot`, on the same
+    standing foot, turning the same way, with or without `feet: both`. (The molinetes: eight.
+    The cadencia turn to the right: four.) A single pivot keeps its interval as now.
+  - **The heading over a run** is one curve through these points: the heading before the run
+    at the start of the first pivot's interval (0.30 of its window); after each pivot but the
+    last, the heading that pivot ends on, at that step's landing; the final heading at the
+    last step's landing. Between them a monotone cubic (Fritsch-Carlson) with zero slope at
+    both ends. With equal counts and angles he turns at a steady 45 degrees a count from the
+    second step to the last, with no stop.
+  - **At every landing the heading is what it is today**, so her landings, which are aimed at
+    him at the landing, and her places do not change.
+  - Everything that turned with the pivot follows the curve: both feet's yaw on two feet, the
+    foot carried round the standing ball on one, heel raise held up through the whole run
+    (raised over the first interval, lowered over the last quarter of the last window).
+  - The pelvis rules keep their timing: to the midpoint over the first two-foot pivot's
+    interval, back over the last two-foot pivot's interval.
+  - **Her side.** On a couple turn against a run, her required pelvis position already follows
+    his frame, so it now goes round steadily. Her hips heading during the run follows the same
+    curve as his (her `turn` values summed, passing through the same landings), instead of
+    turning per step; her feet land as now.
+  - Checks: over a run his angular velocity never returns to zero between the first interval
+    and the last landing, and never changes sign; headings at landings equal today's to
+    0.1 degree; test 2 as now. Report corrections and 7b for molinete_left, molinete_right and
+    cadencia_right_turn: if her places need redoing against the steady turn, that is mine.
 - **Couple turn.** His `pivot` and her `turn` of the same sign already make these steps couple
   turns (she goes round him on the polar path); keep that for `feet: both`.
 - **Checks.** Test 2 (no sliding): both balls still, both yaws turning only in the interval.

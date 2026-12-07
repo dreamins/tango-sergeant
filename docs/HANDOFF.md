@@ -2665,3 +2665,21 @@ before. Her steps are side, forward, side, back, twice. Twelve counts each (were
   half, and how he comes onto his left foot before the molinete to the right.
 - Needs a re-bake: `molinete_left`, `molinete_right`.
 SOLVER 4.8 and test 14 have lost their "to implement" markers (built in 90efae7).
+
+## Owner feedback from the phone: back ochos and the molinete's turn (Fable, 2026-12-07)
+
+**Molinete.** Owner: "molinettes need to be continuous not as jumps for leader leader
+continuously rotates". This is the solver's, not the content's: each pivot turns inside the
+middle of its own window and waits. SOLVER, "The pivot on two feet", has the rule to build: "A
+run of pivots is one continuous turn" (one heading curve through the run, the headings at the
+landings unchanged, so the figures and her places stay as they are). It also takes the
+cadencia turn to the right. If her places move against the steady turn I redo them.
+
+**Back ochos.** Owner: "back ochos look weird" (details asked for). The figure is small because
+her pelvis is tied to his chest at 0.35 m and his chest turns 10 degrees. Bigger numbers with
+content alone all fail check 7b in the same place (her carried foot over his standing foot in
+the pivot before her fourth step) and test 5 from 90 degrees; the table is in SOLVER, "Back
+ochos". Proposal there, two solver rules marked to implement: `open` on a leader step (the
+embrace distance grows, held like `chest`) and "the carried foot tucks in a large pivot". Then
+content, mine: chest 20, `open: 0.10`, her hips 75 degrees, places redone. `back_ochos` is not
+changed until the rules are in and the owner has said what looked wrong.
