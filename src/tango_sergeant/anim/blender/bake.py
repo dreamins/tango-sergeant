@@ -110,7 +110,8 @@ HEAD_LIMIT = math.radians(75)  # the most a head turns from its chest
 # The layout of <name>.anim.json. Raise it with every change to the document, together with
 # MOTION_FORMAT in app/motion.js: a page still running older code then reloads instead of
 # drawing the new files wrongly.
-ANIM_FORMAT = 2
+# 3: the chest point and yaw per role, for the lead marks (SPEC 9).
+ANIM_FORMAT = 3
 ANIM_STEP = 2  # the app's motion keeps every second sample: 15 a count, interpolated between
 # Camera views: offset from the couple's midpoint (m), lens (mm), height looked at (m).
 VIEWS = {
@@ -773,8 +774,14 @@ class Recorder:
             return base64.b64encode(array.array(kind, values).tobytes()).decode("ascii")
 
         frames = len(self.pelvis["leader"]) // 3
-        feet = {}
+        feet, chest = {}, {}
         for role in ("leader", "follower"):
+            # The upper-spine point on the floor and the chest's facing (SPEC 9, "Showing the
+            # lead": the chest bars and the lead arrow are drawn from it).
+            d = poses[role]
+            rows = range(0, poses["samples"], ANIM_STEP)
+            spine = d["spine"] if "spine" in d else [p[:2] for p in d["pelvis"]]
+            chest[role] = b64("f", [v for k in rows for v in (*spine[k][:2], d["chest_yaw"][k])])
             feet[role] = {}
             for foot, f in poses[role]["feet"].items():
                 rows = range(0, poses["samples"], ANIM_STEP)
@@ -796,6 +803,7 @@ class Recorder:
                     "pelvis": b64("f", self.pelvis[role]),
                     "feet": feet[role],
                     "yaw": b64("f", poses[role]["heading"][::ANIM_STEP]),
+                    "chest": chest[role],
                 }
                 for role in ("leader", "follower")
             },

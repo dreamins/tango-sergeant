@@ -1,0 +1,10 @@
+{
+  "appId": "app.tangosergeant",
+  "appName": "Tango Sergeant",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

@@ -790,6 +790,66 @@ def screenshots(
         typer.echo(f"wrote {path.as_posix()}  ({shot.caption})")
 
 
+apk_app = typer.Typer(
+    invoke_without_command=True,
+    help="The Android app (SPEC 11): an APK with the drills inside, for your own phone only.",
+)
+app.add_typer(apk_app, name="apk")
+
+
+@apk_app.callback()
+def apk_build(
+    ctx: typer.Context,
+    install: Annotated[
+        bool, typer.Option(help="Install on the phone attached by USB (adb install -r).")
+    ] = False,
+    track: Annotated[list[str] | None, typer.Option(help="Only this track (repeatable).")] = None,
+    drill: Annotated[list[str] | None, typer.Option(help="Only this drill (repeatable).")] = None,
+    persona: Annotated[
+        list[str] | None, typer.Option(help="Only this persona (repeatable).")
+    ] = None,
+) -> None:
+    """Pack the built drills and the app, build and sign out/apk/tango-sergeant.apk."""
+    if ctx.invoked_subcommand is not None:
+        return
+    from . import apk
+
+    try:
+        pack = apk.collect(tracks=track, drills=drill, personas=persona)
+        typer.echo(apk.report(pack))
+        made = apk.make_key()
+        path = apk.build(pack, install=install, log=typer.echo)
+    except apk.ApkError as err:
+        typer.echo(f"error: {err}", err=True)
+        raise typer.Exit(1) from err
+    typer.echo(f"wrote {path.as_posix()} ({path.stat().st_size / 2**20:.1f} MB)")
+    typer.echo("It holds the recordings: for your own phone only; never upload or share it.")
+    if made:
+        typer.echo("A new signing key was made: export your progress before installing over.")
+
+
+@apk_app.command("setup")
+def apk_setup(
+    accept_licence: Annotated[
+        bool,
+        typer.Option(
+            "--accept-licence", help="You have read the Android SDK licence and accept it."
+        ),
+    ] = False,
+) -> None:
+    """Install the JDK, Node and the Android SDK tools into local/tools/apk/ (pinned), make the
+    signing key in local/keys/ and the wrapper's packages. Shows the SDK licence until you
+    accept it with --accept-licence."""
+    from . import apk
+
+    try:
+        apk.setup(accept=accept_licence, log=typer.echo)
+    except apk.ApkError as err:
+        typer.echo(f"error: {err}", err=True)
+        raise typer.Exit(1) from err
+    typer.echo("ready: `uv run tango apk --install` (USB debugging on) or copy the APK over")
+
+
 anim_app = typer.Typer(
     no_args_is_help=True,
     help="Motion solver (docs/SOLVER.md): footwork to poses for the couple, choreo/motion.yaml.",

@@ -146,6 +146,14 @@ label.check input { width: 1.4rem; height: 1.4rem; }
 .couple-paused { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   font-size: 1.1em; color: #fff; background: #0009; padding: .4em .9em; border-radius: 8px;
   pointer-events: none; }
+.couple-paused.step { top: auto; bottom: 46px; transform: translateX(-50%); font-size: .85em; }
+.couple-play { position: absolute; right: 8px; bottom: 46px; margin: 0; padding: .3em .8em; }
+/* Step-by-step (SPEC 9): the played role's line, the partner's smaller under it. */
+.couple-caption { position: absolute; top: 30px; left: 50%; transform: translateX(-50%);
+  max-width: 92%; text-align: center; background: #000a; padding: .35em .8em; border-radius: 8px;
+  pointer-events: none; }
+.couple-caption .main { color: #fff; font-size: 1.05em; }
+.couple-caption .partner { color: #ccc; font-size: .85em; margin-top: .2em; }
 .couple-badge { position: absolute; top: 6px; left: 8px; font-size: .9em; color: #ffb3b3;
   background: #0007; padding: .15em .5em; border-radius: 4px; }
 

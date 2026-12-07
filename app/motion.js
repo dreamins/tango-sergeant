@@ -7,7 +7,7 @@
 const QUANT = 32767;
 
 /** The anim.json layout this code reads: ANIM_FORMAT in the bake, raised together. */
-export const MOTION_FORMAT = 2;
+export const MOTION_FORMAT = 3;
 
 /** The files are newer than the code running in this page: it has to reload. */
 export class StaleApp extends Error {}
@@ -31,6 +31,7 @@ export function decodeAnim(doc) {
       pelvis: decode(r.pelvis, Float32Array),
       yaw: decode(r.yaw, Float32Array),
       feet: { LF: decode(r.feet.LF, Float32Array), RF: decode(r.feet.RF, Float32Array) },
+      chest: decode(r.chest, Float32Array),
     };
   }
   const spc = doc.samples_per_count;
@@ -176,4 +177,63 @@ export function footprints(anim, steps, u) {
     feet.forEach((ft, k) => prints.push({ role, ...ft, weighted: d[k] <= d[1 - k], now: true }));
   }
   return prints;
+}
+
+/** The chest at sample i + f: the upper-spine point on the floor and the chest's facing. */
+export function chestAt(anim, role, i, f) {
+  const d = anim.roles[role].chest;
+  const a = i * 3;
+  const b = a + 3;
+  return {
+    x: d[a] * (1 - f) + d[b] * f,
+    y: d[a + 1] * (1 - f) + d[b + 1] * f,
+    yaw: lerpAngle(d[a + 2], d[b + 2], f),
+  };
+}
+
+const STRIDE = 0.55; // a full (slow) stride, m: its lead arrow is FULL_ARROW long
+const FULL_ARROW = 0.3;
+const SHORT_ARROW = 0.1;
+const LED = new Set(["content", "exit"]);
+
+/**
+ * The lead marks on the floor at `u` (SPEC 9, "Showing the lead"), under the leader's chest, in
+ * his colour, from the start of a step's lead window to its landing: an arrow toward where his
+ * body is about to go (its length in proportion, a full stride FULL_ARROW, never under
+ * SHORT_ARROW); a short bar across his path for a step that leads by stopping (settle, stop); a
+ * curved arrow for a led chest turn. `angle` is the arrow's or the bar's direction in the room.
+ */
+export function leadMarks(anim, steps, u) {
+  const [i, f] = frameAt(anim, u);
+  const chest = chestAt(anim, "leader", i, f);
+  const marks = [];
+  for (const s of steps) {
+    const lead = s.lead;
+    if (!lead || !LED.has(s.kind) || u < lead.from || u >= s.u) continue;
+    const base = { x: chest.x, y: chest.y, step: s.step, figure: s.figure };
+    if (lead.turn) {
+      marks.push({ ...base, type: "turn", angle: chest.yaw, turn: (lead.turn * Math.PI) / 180 });
+    } else if (lead.kind === "travel") {
+      const distance = Math.hypot(lead.dx, lead.dy);
+      const length = Math.max(SHORT_ARROW, (FULL_ARROW * distance) / STRIDE);
+      marks.push({ ...base, type: "arrow", angle: Math.atan2(lead.dy, lead.dx), length });
+    } else {
+      marks.push({ ...base, type: "bar", angle: yawAt(anim, "leader", i, f) });
+    }
+  }
+  return marks;
+}
+
+/**
+ * Step-by-step (SPEC 9, item 1): two stops per step of the figure, the lead moment first
+ * (`lead.at`: his body has begun to go, her foot has not arrived), then the landing.
+ */
+export function stepStops(steps) {
+  const stops = [];
+  steps.forEach((s, index) => {
+    if (s.kind !== "content") return;
+    if (s.lead && s.lead.at < s.u) stops.push({ u: s.lead.at, index, at: "lead" });
+    stops.push({ u: s.u, index, at: "land" });
+  });
+  return stops.sort((a, b) => a.u - b.u || (a.at === "lead" ? -1 : 1));
 }

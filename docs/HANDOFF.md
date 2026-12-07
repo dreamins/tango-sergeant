@@ -2598,6 +2598,56 @@ steps would be the same four twice. Open, mine.
 "corner" appears three times: the sequence's name, the bracket after the travelling back
 ochos, and "the corner version".
 
+## From Opus: the embrace gives, the walk-on rules, and P16 items 4 and 5 (2026-12-06)
+
+**Built since the owner's evening feedback** (all pushed, all rig-checked, every figure and drill
+re-baked):
+- **The embrace gives (part of P21).** The bake's clearance pass searches two more amounts. His
+  hand, with his elbow, turns round her back toward her left side, up to 60 degrees: 20 to 25
+  in walks and 45 to 50 in ochos and turns. Her elbow comes forward over his shoulder, up to
+  9 cm. Worst arm into the partner, his: 5.4 -> 3.2 cm (forward ochos); hers: 6.0 -> 4.5 cm
+  (travelling back ochos), 3.6 cm in walks, where it reads as resting on his shoulder. This is
+  clearance, not a led slide: the spec for the led slide is still P21's.
+- **SOLVER 4.2 (no collect) and 6 (walk on)** as specified, with the 10 cm limit. They catch:
+  the walks after the cadencias in seq2; the full step inside both cadencias; cadencia_left_turn
+  (and its walk exit); the follower's step at 2.00 in cadencia_right_turn. The molinete's
+  opening step, 5 cm out, still collects.
+
+**P16 item 4: the lead comes first (SOLVER 4.8, test 14), built.**
+- `anim/lead.py`: the lead window per step (L - 0.70 w, L - 0.50 w) and d, his new support
+  point minus the old one (the weight goes from the other foot onto the step's foot). Kind:
+  travel (transfers, |d| >= 0.03), settle (a close or change that transfers), stop. Turn: the
+  step's `chest`.
+- `steps.json` has `lead: {from, at, kind, dx, dy, turn}` on every step.
+- The intention: 2.5 degrees (`lead.intent` in motion.yaml, with `start`/`at`), both torsos,
+  in d's room direction, added to the lean as a vector. poses.json carries `intent` and the
+  upper-spine point. The bake inclines the spine by the sum, so with intent 0 it is exactly as
+  before.
+- Test 14 passes for every figure and drill: the spine is displaced by sin(intent) * torso
+  along d (within 10%; measured 1.00), the pelvis has covered under 5% of its transfer, and her
+  ball under half its path. With the intent off nothing else moves. In the cruzada the close
+  settles and nothing stops.
+- Kinds worth a look: a cadencia's weight back (`change`) is `settle`; forward_ochos' first
+  step (his chest turn, no travel) is `stop` with a turn of -15.
+
+**P16 item 5: the viewer shows the lead, built.**
+- `anim.json` format 3 adds each dancer's chest point and yaw per frame.
+- Chest bars under both chests, across their facing, in the dancers' colours.
+- The lead mark under his chest, from lead_from to the landing:
+  - an arrow along d, 0.30 m for a full stride, never under 0.10 m;
+  - a short bar across his path for settle and stop;
+  - a curved arrow for a led chest turn.
+- They always show in the Floor view. Elsewhere they follow the new setting "Show the lead":
+  auto (on in Learn mode and for figures at L0 and L1), on, off.
+- Step-by-step on the figure card: tapping the picture stops at the next stop, two a step.
+  - At the lead moment the caption is the played role's torso `long`, with the partner's
+    smaller under it.
+  - At the landing it is the footwork.
+  - "Play" carries on from there.
+
+SOLVER 4.8 and test 14 can lose their "to implement" markers. P16 item 6 (the half-time torso
+transcript) was reported with the torso layer earlier; say if you want it again.
+
 ## The molinetes are whole turns (Fable, 2026-12-06)
 
 The owner: "molinette you end pretty much in line of dance", and, asked whether the second half

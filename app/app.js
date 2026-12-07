@@ -2,7 +2,8 @@
 // levels per figure, first-run quiz, WHAT?, figures and explanations (SPEC sections 7 and 10).
 
 import { Engine } from "./engine.js";
-import { decodeAnim, drillU, loopU, StaleApp } from "./motion.js";
+import { decodeAnim, drillU, loopU, StaleApp, stepStops } from "./motion.js";
+import { appVersion, endRun, exportFile, isApp, keepScreenOn, onBack, startRun } from "./native.js";
 import { screenAt } from "./plan.js";
 import { LEVELS, Progress, QUIZ_ANSWERS, RATINGS } from "./progress.js";
 import {
@@ -23,7 +24,6 @@ const progress = new Progress();
 const settings = loadSettings();
 let groups = [];
 let figureData = { figures: {}, sequences: {} };
-let wakeLock = null;
 let frame = 0;
 
 // The drill being played: its group, build, timeline, levels and a pending WHAT?.
@@ -60,6 +60,7 @@ function status(text) {
 
 function show(screen) {
   for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== screen;
+  if (screen !== "drill" && !(screen === "explain" && explainMode !== "card")) keepScreenOn(false);
   if (screen !== "explain") {
     $("explain-video")?.pause(); // never plays behind another screen
     cancelAnimationFrame(cardLoop);
@@ -206,6 +207,7 @@ function restoreSettings() {
   $("tick").checked = settings.tick ?? true;
   $("pan").checked = settings.pan ?? true;
   $("show-couple").checked = settings.couple ?? true;
+  $("show-lead").value = settings.lead || "auto";
   applyAudioOptions();
   showCalibration();
 }
@@ -220,72 +222,18 @@ function showCalibration() {
   $("calib-out").textContent = `${v > 0 ? "+" : ""}${v} ms`;
 }
 
-async function keepAwake() {
-  try {
-    if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
-  } catch {
-    /* not granted (e.g. battery saver); the drill still runs */
-  }
+// ---------- a run's native side (native.js): headset, audio focus, the screen ----------
+
+/** A run starts: the headset's presses and any lasting loss of the audio reach the drill. */
+function claimRun(title) {
+  startRun(title, { toggle: headsetToggle, what: headsetWhat, interrupt: interruptRun }).catch((err) =>
+    console.warn("run session:", err),
+  );
 }
 
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && engine.playing) keepAwake();
-});
-
-// ---------- headset: a silent looping <audio> owns the media session ----------
-
-let keepAlive = null;
-
-function silentWav(seconds = 1, rate = 8000) {
-  const n = seconds * rate;
-  const buf = new ArrayBuffer(44 + n);
-  const v = new DataView(buf);
-  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-  str(0, "RIFF");
-  v.setUint32(4, 36 + n, true);
-  str(8, "WAVEfmt ");
-  v.setUint32(16, 16, true);
-  v.setUint16(20, 1, true); // PCM
-  v.setUint16(22, 1, true); // mono
-  v.setUint32(24, rate, true);
-  v.setUint32(28, rate, true);
-  v.setUint16(32, 1, true);
-  v.setUint16(34, 8, true); // 8-bit
-  str(36, "data");
-  v.setUint32(40, n, true);
-  new Uint8Array(buf, 44).fill(128); // 8-bit silence
-  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
-}
-
-function claimMediaSession(title) {
-  if (!keepAlive) {
-    keepAlive = new Audio(silentWav());
-    keepAlive.loop = true;
-  }
-  keepAlive.play().catch(() => {});
-  if (!("mediaSession" in navigator)) return;
-  try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "Tango Sergeant" });
-  } catch {
-    /* MediaMetadata missing */
-  }
-  const handlers = {
-    nexttrack: () => headsetWhat(),
-    // one press pauses, the next restarts the repetition from its count-in (SPEC 10, pocket)
-    play: () => headsetToggle(),
-    pause: () => headsetToggle(),
-  };
-  for (const [action, fn] of Object.entries(handlers)) {
-    try {
-      navigator.mediaSession.setActionHandler(action, fn);
-    } catch {
-      /* action not supported */
-    }
-  }
-}
-
-function releaseMediaSession() {
-  if (keepAlive) keepAlive.pause();
+/** A call, another player or the headset unplugged: pause as one press does; never resume. */
+function interruptRun() {
+  if (session && !$("drill").hidden && engine.playing && !session.pending) headsetToggle();
 }
 
 /** URL of a clip of the current timeline and persona, or null. */
@@ -300,7 +248,6 @@ async function say(text) {
 }
 
 async function headsetToggle() {
-  keepAlive?.play().catch(() => {}); // keep owning the media session
   if (!session) return;
   if (!$("drill").hidden && engine.playing && !session.pending) {
     const t = engine.songTime(Number(settings.calibration || 0));
@@ -348,7 +295,7 @@ async function play(build, from = null, { outline = from === null } = {}) {
   show("drill");
   showDrillCouple(build, timeline);
   $("what").textContent = "WHAT?";
-  await keepAwake();
+  await keepScreenOn(true);
   const levels = Object.values(session.levels());
   if (outline && timeline.outline && levels.some((l) => l !== "L3")) {
     $("command").textContent = "LISTEN";
@@ -379,7 +326,7 @@ async function start() {
   $("start").disabled = true;
   try {
     engine.context(); // create inside the tap so audio is allowed to start
-    claimMediaSession(figureData.sequences?.[g.sequence]?.name || g.sequence);
+    claimRun(figureData.sequences?.[g.sequence]?.name || g.sequence);
     const first = g.normal || g.half;
     const firstTimeline = await fetchJSON(first.timeline);
     const figures = drillFigures(firstTimeline);
@@ -424,14 +371,12 @@ function nextLearnCard() {
 function stopPlayback() {
   engine.stop();
   cancelAnimationFrame(frame);
-  if (wakeLock) wakeLock.release().catch(() => {});
-  wakeLock = null;
 }
 
 function finishRun() {
   $("pocket").hidden = true;
   stopPlayback();
-  releaseMediaSession();
+  endRun();
   if (!session) return show("setup");
   if (session.whatFigure) {
     // WHAT? already said where it went wrong: count the run as Lost there, without asking
@@ -508,7 +453,7 @@ async function resume() {
     session.build = build;
     // start the repetition again from its count-in: the couple restarts on a known foot
     const t = repStart(timeline, occurrence.rep);
-    claimMediaSession(figureData.sequences?.[session.group.sequence]?.name || session.group.sequence);
+    claimRun(figureData.sequences?.[session.group.sequence]?.name || session.group.sequence);
     await play(build, t);
   } catch (err) {
     status(`Could not resume: ${err.message}`);
@@ -603,6 +548,7 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
   explainMode = canResume ? "resume" : learn ? "learn" : "card";
   explainFigure = figure;
   show("explain");
+  if (explainMode !== "card") keepScreenOn(true);
   if (canResume) {
     const urls = clipUrls(fig, shortFields());
     const done = urls.length ? engine.playClips(urls) : Promise.resolve(true);
@@ -648,7 +594,22 @@ async function coupleStage(id, files, verified = true) {
   }
 }
 
-/** The figure looping on its own: half time when learning it; tap the picture to pause. */
+/**
+ * Whether the lead marks show outside the Floor view (SPEC 9): the setting, and with it on
+ * auto, in Learn mode and for figures at L0 and L1.
+ */
+function showLeadFor(beginner) {
+  const pick = settings.lead || "auto";
+  return pick === "on" || (pick === "auto" && beginner);
+}
+
+let cardLead = null; // re-applies the setting to the card's couple
+
+/**
+ * The figure looping on its own: half time when learning it. Tapping the picture steps through
+ * it (SPEC 9, "Showing the lead"): two stops a step, the lead moment with the torso lines, then
+ * the landing with the footwork; the play button carries on from there.
+ */
 async function showCardCouple(figure, fig, learn, r = role()) {
   cancelAnimationFrame(cardLoop);
   const video = $("explain-video");
@@ -673,22 +634,50 @@ async function showCardCouple(figure, fig, learn, r = role()) {
   const hold = link?.at ?? null;
   link = null;
   const secondsPerCount = learn ? 1.0 : 0.6;
+  cardLead = () => st.view.setShowLead(showLeadFor(learn || ["L0", "L1"].includes(progress.level(figure))));
+  cardLead();
   let start = performance.now();
-  let paused = null;
+  let stop = null; // the step-by-step stop shown, or null while playing
+  let rep0 = 0;
+  const stops = stepStops(st.view.steps);
+  const caption = (s) => {
+    const step = st.view.steps[s.index];
+    const fs = fig.steps?.[step.step];
+    if (!fs) return st.view.setCaption();
+    const partner = r === "leader" ? "follower" : "leader";
+    const torso = (who) => {
+      const c = fs[who === "leader" ? "lead" : "feel"];
+      return c?.long || c?.short || "";
+    };
+    if (s.at === "lead") st.view.setCaption(torso(r), torso(partner));
+    else st.view.setCaption(`${fs.count === "Q" ? "quick" : "slow"} \u00b7 ${fs[r]}`, fs[partner]);
+  };
   st.view.renderer.domElement.onclick = () => {
-    if (paused === null) paused = performance.now();
-    else {
-      start += performance.now() - paused;
-      paused = null;
-    }
-    st.view.setPaused(paused !== null);
+    if (!stops.length) return;
+    if (stop === null) {
+      const now = loopU(st.anim, (performance.now() - start) / 1000, secondsPerCount);
+      rep0 = now.rep;
+      stop = stops.findIndex((s) => s.u > now.u);
+      if (stop < 0) stop = 0;
+    } else stop = (stop + 1) % stops.length;
+    st.view.setPaused(true, true);
+    caption(stops[stop]);
+  };
+  st.view.onPlay = () => {
+    // Carry on from the stop: the loop's clock set so that it is there now.
+    const span = st.anim.uEnd - st.anim.u0;
+    const elapsed = (stops[stop].u - st.anim.u0 + rep0 * span) * secondsPerCount;
+    start = performance.now() - elapsed * 1000;
+    stop = null;
+    st.view.setPaused(false);
   };
   st.view.setPaused(false);
   const tick = (now) => {
     cardLoop = requestAnimationFrame(tick);
-    const { u, rep } = loopU(st.anim, ((paused ?? now) - start) / 1000, secondsPerCount);
-    if (hold === null) st.view.update(u, rep);
-    else st.view.update(hold, 0);
+    if (hold !== null) return st.view.update(hold, 0);
+    if (stop !== null) return st.view.update(stops[stop].u, rep0);
+    const { u, rep } = loopU(st.anim, (now - start) / 1000, secondsPerCount);
+    st.view.update(u, rep);
   };
   cardLoop = requestAnimationFrame(tick);
 }
@@ -699,6 +688,7 @@ function showDrillCouple(build, timeline) {
   if (!(settings.couple ?? true)) return;
   const seq = figureData.sequences[timeline.drill.sequence];
   coupleStage("drill-3d", seq).then((st) => {
+    st?.view.setShowLead(showLeadFor(["L0", "L1"].includes(settings.level)));
     if (session?.build === build && (settings.couple ?? true)) drillStage = st;
     else $("drill-3d").hidden = true;
   });
@@ -720,7 +710,7 @@ function explainBack() {
   engine.stop();
   if (explainMode === "resume") {
     session.pending = null;
-    releaseMediaSession();
+    endRun();
     finishRun();
   } else if (explainMode === "learn") {
     nextLearnCard(); // drilled as L1 this time, stays L0
@@ -904,6 +894,12 @@ $("calib").addEventListener("input", () => {
   showCalibration();
   save();
 });
+$("show-lead").addEventListener("change", () => {
+  settings.lead = $("show-lead").value;
+  save();
+  if (cardLead) cardLead();
+  drillStage?.view.setShowLead(showLeadFor(["L0", "L1"].includes(settings.level)));
+});
 $("show-couple").addEventListener("change", () => {
   settings.couple = $("show-couple").checked;
   save();
@@ -987,12 +983,7 @@ $("quiz-answers").replaceChildren(
 $("quiz-skip").addEventListener("click", endQuiz);
 $("redo-quiz").addEventListener("click", startQuiz);
 $("export").addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([progress.exportJSON()], { type: "application/json" }));
-  const a = el("a", "", { href: url, download: "tango-progress.json" });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  exportFile("tango-progress.json", progress.exportJSON()).catch((err) => status(`Could not export: ${err.message}`));
 });
 $("import").addEventListener("change", async (ev) => {
   const file = ev.target.files[0];
@@ -1009,6 +1000,41 @@ $("import").addEventListener("change", async (ev) => {
 
 restoreSettings();
 loadLibrary();
+appVersion().then((v) => {
+  if (v) $("version").textContent = `Version ${v}`;
+});
+onBack(backPressed);
+
+/**
+ * The Android back button (SPEC 11): back to the screen before; during a run it pauses and asks;
+ * on the rating screen and in the pocket lock it does nothing; on the home screen the app goes
+ * to the background (false).
+ */
+function backPressed() {
+  if (!$("pocket").hidden || !$("rate").hidden) return true;
+  if (!$("drill").hidden || (!$("explain").hidden && explainMode === "resume")) {
+    if (engine.playing && !session?.pending) headsetToggle();
+    if (window.confirm("Stop the drill?")) {
+      if (!$("explain").hidden) explainBack();
+      else finishRun();
+    }
+    return true;
+  }
+  if (!$("explain").hidden) {
+    explainBack();
+    return true;
+  }
+  if (!$("figures").hidden || !$("quiz").hidden) {
+    show("setup");
+    return true;
+  }
+  const open = document.querySelector("#setup details[open]");
+  if (open) {
+    open.open = false;
+    return true;
+  }
+  return false;
+}
 
 // ---------- never an out-of-date page ----------
 // Nothing is cached. The server fingerprints every file the app shows (`/stamp`); the page
@@ -1052,6 +1078,7 @@ async function reloadIfStale() {
   // A service worker from before the cache was removed: take it and its caches away.
   for (const reg of (await navigator.serviceWorker?.getRegistrations?.()) || []) await reg.unregister();
   for (const key of (await globalThis.caches?.keys?.()) || []) await caches.delete(key);
+  if (isApp) return; // every file is inside the app: there is no server and no stamp
   loadedStamp = await serverStamp();
   $("watermark").textContent = loadedStamp ? `build ${loadedStamp}` : "";
   if (!loadedStamp) return;

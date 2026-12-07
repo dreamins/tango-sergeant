@@ -55,9 +55,17 @@
         <label class="check"><input id="tick" type="checkbox" /> Step tick: a soft click on every step (not at L3)</label>
         <label class="check"><input id="pan" type="checkbox" /> Left and right in the ears: ticks and foot calls lean to the stepping foot</label>
         <label class="check"><input id="show-couple" type="checkbox" /> Show the 3D couple during drills (uses more battery)</label>
+        <label>Show the lead (arrow and chest bars on the floor; always in the Floor view)
+          <select id="show-lead">
+            <option value="auto">Auto · in Learn mode and at L0 and L1</option>
+            <option value="on">On</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
         <button id="export">Export progress</button>
         <label class="file">Import progress <input id="import" type="file" accept="application/json,.json" /></label>
         <button id="redo-quiz">Redo the first-run quiz</button>
+        <p id="version" class="hint"></p>
       </details>
       <p id="status" class="hint"></p>
     </main>

@@ -2,17 +2,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   boneRotation,
+  chestAt,
   countAt,
   decodeAnim,
   drillU,
   footAt,
   footprints,
   frameAt,
+  leadMarks,
   loopPower,
   loopU,
   MOTION_FORMAT,
   pelvisAt,
   StaleApp,
+  stepStops,
 } from "../../app/motion.js";
 
 const b64 = (Type, values) => Buffer.from(new Type(values).buffer).toString("base64");
@@ -30,6 +33,7 @@ function anim() {
     const yaw = [];
     const LF = [];
     const RF = [];
+    const chest = [];
     for (let k = 0; k < frames; k++) {
       const y = walk ? k / (frames - 1) : 0;
       pelvis.push(0, y, 0.95);
@@ -37,6 +41,7 @@ function anim() {
       const lf = walk && k >= 6 ? 0.5 : 0; // LF lands at u = 0 (frame 6)
       LF.push(-0.1, walk ? lf : 0, Math.PI / 2, 1);
       RF.push(0.1, 0, Math.PI / 2, 1);
+      chest.push(0, y + 0.02, walk ? Math.PI / 2 : -Math.PI / 2);
     }
     return {
       bones: ["pelvis"],
@@ -44,6 +49,7 @@ function anim() {
       pelvis: b64(Float32Array, pelvis),
       yaw: b64(Float32Array, yaw),
       feet: { LF: b64(Float32Array, LF), RF: b64(Float32Array, RF) },
+      chest: b64(Float32Array, chest),
     };
   };
   return decodeAnim({
@@ -154,4 +160,49 @@ test("footprints show the phrase's landings and both dancers' feet now", () => {
   assert.equal(landed[0].weighted, true);
   assert.equal(prints.filter((p) => p.now).length, 4);
   assert.equal(footprints(a, steps, -0.5).filter((p) => !p.now).length, 0);
+});
+
+test("the chest point and facing are read per role", () => {
+  const a = anim();
+  const [i, f] = frameAt(a, 0);
+  const c = chestAt(a, "leader", i, f);
+  assert.ok(Math.abs(c.y - 0.52) < 1e-6);
+  assert.ok(Math.abs(c.yaw - Math.PI / 2) < 1e-6);
+  assert.ok(Math.abs(chestAt(a, "follower", i, f).yaw + Math.PI / 2) < 1e-6);
+});
+
+// A step forward, a close, and a led chest turn; the lead windows end at each landing.
+const LEADS = [
+  { u: 0, kind: "content", step: 0, lead: { from: -1.4, at: -1, kind: "travel", dx: 0, dy: 0.55, turn: 0 } },
+  { u: 1, kind: "content", step: 1, lead: { from: 0.3, at: 0.5, kind: "settle", dx: 0, dy: 0.1, turn: 0 } },
+  { u: 2, kind: "rest", step: 0, lead: { from: 1.3, at: 1.5, kind: "stop", dx: 0, dy: 0, turn: 0 } },
+];
+
+test("the lead mark shows from the lead window to the landing, ahead of the feet", () => {
+  const a = anim();
+  assert.deepEqual(leadMarks(a, LEADS, -1.5), []); // before the window
+  const [arrow] = leadMarks(a, LEADS, -1.0);
+  assert.equal(arrow.type, "arrow");
+  assert.ok(Math.abs(arrow.angle - Math.PI / 2) < 1e-9); // along +Y, where he goes
+  assert.ok(Math.abs(arrow.length - 0.3) < 1e-9); // a full stride
+  assert.deepEqual(leadMarks(a, LEADS, 0), []); // gone at the landing
+  const [bar] = leadMarks(a, LEADS, 0.5);
+  assert.equal(bar.type, "bar"); // a close leads by stopping
+  assert.deepEqual(leadMarks(a, LEADS, 1.6), []); // rest steps are not led
+  const short = [{ ...LEADS[0], lead: { ...LEADS[0].lead, dy: 0.05 } }];
+  assert.ok(Math.abs(leadMarks(a, short, -1)[0].length - 0.1) < 1e-9); // never under 0.10 m
+  const turn = [{ ...LEADS[0], lead: { ...LEADS[0].lead, turn: -15 } }];
+  assert.equal(leadMarks(a, turn, -1)[0].type, "turn");
+});
+
+test("step-by-step stops twice per step: the lead moment, then the landing", () => {
+  assert.deepEqual(
+    stepStops(LEADS).map((s) => [s.u, s.at]),
+    [
+      [-1, "lead"],
+      [0, "land"],
+      [0.5, "lead"],
+      [1, "land"],
+    ],
+  );
 });

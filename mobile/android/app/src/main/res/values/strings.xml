@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tango Sergeant</string>
+    <string name="title_activity_main">Tango Sergeant</string>
+    <string name="package_name">app.tangosergeant</string>
+    <string name="custom_url_scheme">app.tangosergeant</string>
+</resources>

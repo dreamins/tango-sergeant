@@ -1,0 +1,482 @@
+"""The Android app (SPEC section 11, "The Android app"; package P17): an APK with the drills inside.
+
+Two halves. The **pack** (pure Python, tested in CI) decides what goes in: the app's web files and,
+under ``out/``, the same relative paths ``tango serve`` serves, narrowed to the chosen tracks,
+drills and personas; a file the app would fetch and the pack lacks fails the build. The
+**toolchain** (``tango apk setup``) installs a JDK, Node and the Android SDK command-line tools
+portably into ``local/tools/apk/``, each archive pinned; ``tango apk`` stages the pack into the
+Capacitor project in ``mobile/``, builds it with Gradle and signs it with the local key.
+
+The APK holds commercial recordings for personal practice: it is never uploaded or shared.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import secrets
+import shutil
+import subprocess
+import time
+import zipfile
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import tracks as track_registry
+from .paths import out_dir
+from .serve import INDEX, app_dir, build_index
+
+APP_ID = "app.tangosergeant"  # fixed for good: another id is another app with empty progress
+APK_NAME = "tango-sergeant.apk"
+WARN_BYTES = 200 * 2**20
+# The browser preview's own files: not in the app (SPEC 11, "The service worker").
+NOT_PACKED = {"sw.js", "manifest.webmanifest"}
+
+
+class ApkError(RuntimeError):
+    pass
+
+
+# ---------------------------------------------------------------------------------------------
+# The pack
+
+
+@dataclass
+class Pack:
+    """What goes into the APK: asset path (as the app fetches it) -> source file, plus the
+    rewritten ``out/library.json``."""
+
+    files: dict[str, Path] = field(default_factory=dict)
+    library: dict = field(default_factory=dict)
+    tracks: list[str] = field(default_factory=list)
+    drills: list[str] = field(default_factory=list)
+    personas: list[str] = field(default_factory=list)
+    figures: list[str] = field(default_factory=list)
+
+    def size(self) -> int:
+        return sum(p.stat().st_size for p in self.files.values()) + len(self.library_bytes())
+
+    def library_bytes(self) -> bytes:
+        return (json.dumps(self.library, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def _strings(value) -> Iterable[str]:
+    if isinstance(value, dict):
+        for v in value.values():
+            yield from _strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _strings(v)
+    elif isinstance(value, str):
+        yield value
+
+
+def voice_clips(doc, personas: Iterable[str]) -> set[str]:
+    """Every voice clip (``<persona>/<name>.opus``, under ``out/voice/``) that ``doc`` names for
+    one of ``personas``."""
+    wanted = tuple(f"{p}/" for p in personas)
+    return {s for s in _strings(doc) if s.endswith(".opus") and s.startswith(wanted)}
+
+
+def approved_tracks() -> list[str]:
+    return [t.id for t in track_registry.load() if t.status == "approved"]
+
+
+def collect(
+    out: Path | None = None,
+    app: Path | None = None,
+    approved: list[str] | None = None,
+    tracks: list[str] | None = None,
+    drills: list[str] | None = None,
+    personas: list[str] | None = None,
+) -> Pack:
+    """The pack. By default every approved track with built drills, every drill built for it and
+    every persona built for each; ``tracks``, ``drills`` (sequence ids) and ``personas`` narrow
+    it. Raises ``ApkError`` when there is nothing to pack, when a narrowing names something that
+    is not built, or when a file the app would fetch is missing."""
+    out = (out or out_dir()).resolve()
+    app = (app or app_dir()).resolve()
+    approved = approved_tracks() if approved is None else approved
+    index = build_index(out)
+    builds = [b for b in index["builds"] if b["track"] in approved]
+    if tracks:
+        unknown = set(tracks) - {b["track"] for b in builds}
+        if unknown:
+            raise ApkError(f"no approved track with built drills: {', '.join(sorted(unknown))}")
+        builds = [b for b in builds if b["track"] in tracks]
+    if drills:
+        unknown = set(drills) - {b["sequence"] for b in builds}
+        if unknown:
+            raise ApkError(f"no built drill: {', '.join(sorted(unknown))}")
+        builds = [b for b in builds if b["sequence"] in drills]
+    if personas:
+        unknown = set(personas) - {p for b in builds for p in b["personas"]}
+        if unknown:
+            raise ApkError(f"no drill is built for persona: {', '.join(sorted(unknown))}")
+        builds = [
+            {**b, "personas": [p for p in b["personas"] if p in personas]}
+            for b in builds
+            if set(b["personas"]) & set(personas)
+        ]
+    if not builds:
+        raise ApkError("nothing to pack: no approved track has built drills (tango build)")
+
+    pack = Pack(library={**index, "builds": builds})
+    pack.tracks = sorted({b["track"] for b in builds})
+    pack.drills = sorted({b["sequence"] for b in builds})
+    pack.personas = sorted({p for b in builds for p in b["personas"]})
+    missing: list[str] = []
+
+    def add(asset: str, source: Path) -> None:
+        if source.is_file():
+            pack.files[asset] = source
+        else:
+            missing.append(asset)
+
+    for path in sorted(app.rglob("*")):
+        rel = path.relative_to(app).as_posix()
+        if path.is_file() and rel not in NOT_PACKED:
+            pack.files[rel] = path
+    clips: set[str] = set()
+    for b in builds:
+        add(f"out/{b['timeline']}", out / b["timeline"])
+        add(f"out/{b['music']}", out / b["music"])
+        timeline = out / b["timeline"]
+        if timeline.is_file():
+            clips |= voice_clips(json.loads(timeline.read_text(encoding="utf-8")), b["personas"])
+    figures_path = out / "figures.json"
+    if not figures_path.is_file():
+        raise ApkError("out/figures.json is missing: run `tango export`")
+    add("out/figures.json", figures_path)
+    figures = json.loads(figures_path.read_text(encoding="utf-8"))
+    clips |= voice_clips(figures, pack.personas)
+    for kind in ("figures", "sequences"):
+        for entry in figures.get(kind, {}).values():
+            for key in ("anim", "anim_steps"):
+                if entry.get(key):
+                    add(f"out/{entry[key]}", out / entry[key])
+    if figures.get("model"):
+        add(f"out/{figures['model']}", out / figures["model"])
+    for clip in sorted(clips):
+        add(f"out/voice/{clip}", out / "voice" / clip)
+    pack.figures = sorted(figures.get("figures", {}))
+    if missing:
+        shown = ", ".join(missing[:8]) + (
+            f" and {len(missing) - 8} more" if len(missing) > 8 else ""
+        )
+        raise ApkError(f"{len(missing)} file(s) the app would fetch are missing: {shown}")
+    return pack
+
+
+def report(pack: Pack) -> str:
+    size = pack.size()
+    lines = [
+        f"{size / 2**20:.1f} MB in {len(pack.files) + 1} files",
+        f"tracks: {', '.join(pack.tracks)}",
+        f"drills: {', '.join(pack.drills)}",
+        f"personas: {', '.join(pack.personas)}",
+        f"figures: {len(pack.figures)}",
+    ]
+    if size > WARN_BYTES:
+        lines.append(f"WARNING: over {WARN_BYTES // 2**20} MB; narrow with --track or --persona")
+    return "\n".join(lines)
+
+
+def stage(pack: Pack, dest: Path) -> None:
+    """Write the pack to ``dest`` (the Capacitor project's web folder), replacing it."""
+    if dest.exists():
+        shutil.rmtree(dest)
+    for asset, source in pack.files.items():
+        target = dest / asset
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    (dest / "out" / INDEX).write_bytes(pack.library_bytes())
+
+
+# ---------------------------------------------------------------------------------------------
+# The toolchain
+
+
+@dataclass(frozen=True)
+class Tool:
+    url: str
+    sha256: str
+    name: str
+    folder: str  # the folder the archive unpacks into, under local/tools/apk
+
+
+NODE = Tool(
+    "https://nodejs.org/dist/v26.14.0/node-v26.14.0-win-x64.zip",
+    "3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c",
+    "node-v26.14.0-win-x64.zip",
+    "node-v26.14.0-win-x64",
+)
+JDK = Tool(
+    "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/"
+    "OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+    "bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2",
+    "OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+    "jdk-21.0.13.1+2",
+)
+# Google publishes a SHA-1 for this archive (repository2-3.xml: 967ec3b3...); the SHA-256 was
+# taken from the download that matched it.
+CMDLINE = Tool(
+    "https://dl.google.com/android/repository/commandlinetools-win-17093898_latest.zip",
+    "38b020bc7228564ced7ca5657410569f2528e1a64d4987d9a3eb5ca19c2fdf4a",
+    "commandlinetools-win-17093898_latest.zip",
+    "android-sdk/cmdline-tools/latest",
+)
+# The SDK platform and build tools that mobile/android compiles with are installed by Gradle
+# itself once the licence is accepted (API 37 for Capacitor 9.1, mobile/android/variables.gradle).
+LICENCE = "android-sdk-license"
+
+
+def apk_tools() -> Path:
+    return Path(os.environ.get("TANGO_TOOLS", "local/tools")).resolve() / "apk"
+
+
+def keys_dir() -> Path:
+    return Path(os.environ.get("TANGO_KEYS", "local/keys")).resolve()
+
+
+def mobile_dir() -> Path:
+    return Path(__file__).resolve().parents[2] / "mobile"
+
+
+def sdk_root() -> Path:
+    return apk_tools() / "android-sdk"
+
+
+def java_home() -> Path:
+    return apk_tools() / JDK.folder
+
+
+def node_home() -> Path:
+    return apk_tools() / NODE.folder
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _fetch(tool: Tool, log) -> Path:
+    import urllib.request
+
+    into = apk_tools()
+    into.mkdir(parents=True, exist_ok=True)
+    path = into / tool.name
+    if path.exists() and _sha256(path) == tool.sha256:
+        return path
+    log(f"downloading {tool.name}")
+    tmp = path.with_suffix(".part")
+    request = urllib.request.Request(tool.url, headers={"User-Agent": "tango-sergeant-setup"})
+    with urllib.request.urlopen(request) as r, tmp.open("wb") as f:  # noqa: S310 (pinned https)
+        shutil.copyfileobj(r, f)
+    got = _sha256(tmp)
+    if got != tool.sha256:
+        tmp.unlink()
+        raise ApkError(f"{tool.name}: checksum {got} does not match the pinned {tool.sha256}")
+    tmp.replace(path)
+    return path
+
+
+def _unpack(tool: Tool, log) -> Path:
+    target = apk_tools() / tool.folder
+    if target.exists():
+        return target
+    archive = _fetch(tool, log)
+    log(f"unpacking {tool.name}")
+    with zipfile.ZipFile(archive) as z:
+        if tool is CMDLINE:
+            # The archive's top folder is cmdline-tools/; sdkmanager wants cmdline-tools/latest.
+            tmp = apk_tools() / "cmdline-unpack"
+            z.extractall(tmp)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            (tmp / "cmdline-tools").replace(target)
+            shutil.rmtree(tmp)
+        else:
+            z.extractall(apk_tools())
+    if not target.exists():
+        raise ApkError(f"{tool.name} did not unpack into {tool.folder}")
+    return target
+
+
+def tool_env() -> dict[str, str]:
+    """The environment every tool runs in: the portable JDK, Node and SDK, Gradle's cache under
+    local/tools; nothing from the machine's own PATH comes first."""
+    env = dict(os.environ)
+    env["JAVA_HOME"] = str(java_home())
+    env["ANDROID_HOME"] = env["ANDROID_SDK_ROOT"] = str(sdk_root())
+    env["GRADLE_USER_HOME"] = str(apk_tools() / "gradle")
+    # Android's own per-user files (and the new `android` tool) stay here, not in the home folder.
+    env["ANDROID_USER_HOME"] = str(apk_tools() / "android-user")
+    env["npm_config_cache"] = str(apk_tools() / "npm-cache")
+    env["PATH"] = os.pathsep.join([str(java_home() / "bin"), str(node_home()), env.get("PATH", "")])
+    return env
+
+
+REPOSITORY = "https://dl.google.com/android/repository/repository2-3.xml"
+
+
+def licence_text() -> str:
+    """The Android SDK licence, from Google's repository index (what sdkmanager shows)."""
+    import html
+    import re
+    import urllib.request
+
+    request = urllib.request.Request(REPOSITORY, headers={"User-Agent": "tango-sergeant-setup"})
+    xml = urllib.request.urlopen(request).read().decode("utf-8")  # noqa: S310 (Google, https)
+    m = re.search(rf'<license id="{LICENCE}" type="text">(.*?)</license>', xml, re.S)
+    if not m:
+        raise ApkError("the Android SDK licence was not found in Google's repository index")
+    return html.unescape(m.group(1))
+
+
+def licence_accepted() -> bool:
+    return (sdk_root() / "licenses" / LICENCE).exists()
+
+
+def accept_licence(text: str) -> None:
+    """Record the owner's acceptance as sdkmanager does (the SHA-1 of the licence text), so
+    Gradle may install the SDK platform and build tools it needs."""
+    folder = sdk_root() / "licenses"
+    folder.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha1(text.strip().encode("utf-8")).hexdigest()  # noqa: S324 (sdkmanager's format)
+    (folder / LICENCE).write_text(f"\n{digest}", encoding="utf-8")
+
+
+def run(
+    args: list,
+    cwd: Path | None = None,
+    log=print,
+    timeout: int = 3600,
+    stdin: str | None = None,
+    check: bool = True,
+) -> str:
+    log(f"$ {' '.join(str(a) for a in args)}")
+    proc = subprocess.run(
+        [str(a) for a in args],
+        cwd=cwd,
+        env=tool_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+        input=stdin,
+    )
+    if check and proc.returncode != 0:
+        tail = "\n".join((proc.stdout + proc.stderr).splitlines()[-40:])
+        raise ApkError(f"{Path(str(args[0])).name} failed ({proc.returncode}):\n{tail}")
+    return proc.stdout
+
+
+def signing() -> dict[str, str]:
+    props = keys_dir() / "signing.json"
+    if not props.exists():
+        raise ApkError("no signing key: run `tango apk setup`")
+    return json.loads(props.read_text(encoding="utf-8"))
+
+
+def make_key(log=print) -> bool:
+    """The app's signing key, once, in local/keys/ (never committed; keep a copy). Returns
+    whether it was made now."""
+    folder = keys_dir()
+    if (folder / "signing.json").exists():
+        return False
+    folder.mkdir(parents=True, exist_ok=True)
+    store = folder / "tango-sergeant.jks"
+    password = secrets.token_urlsafe(24)
+    run(
+        [
+            java_home() / "bin" / "keytool.exe",
+            "-genkeypair",
+            "-keystore", store,
+            "-alias", "tango",
+            "-keyalg", "RSA",
+            "-keysize", "4096",
+            "-validity", "36500",
+            "-storepass", password,
+            "-keypass", password,
+            "-dname", "CN=Tango Sergeant",
+        ],
+        log=log,
+    )  # fmt: skip
+    (folder / "signing.json").write_text(
+        json.dumps({"store": str(store), "alias": "tango", "password": password}, indent=1),
+        encoding="utf-8",
+    )
+    log(f"made the signing key in {folder}: keep a copy of this folder, or updates stop installing")
+    return True
+
+
+def setup(accept: bool = False, log=print) -> None:
+    """Install the toolchain into local/tools/apk/. The SDK licence is the owner's to accept:
+    without ``accept`` it is printed and setup stops before the SDK packages."""
+    for tool in (JDK, NODE, CMDLINE):
+        _unpack(tool, log)
+    if not licence_accepted():
+        text = licence_text()
+        if not accept:
+            log(text)
+            raise ApkError(
+                "the Android SDK licence above is yours to accept: read it, then run "
+                "`uv run tango apk setup --accept-licence`"
+            )
+        accept_licence(text)
+        log("Android SDK licence accepted")
+    make_key(log)
+    mobile = mobile_dir()
+    if (mobile / "package-lock.json").exists():
+        run([node_home() / "npm.cmd", "ci", "--no-audit", "--no-fund"], cwd=mobile, log=log)
+
+
+def version_code(now: float | None = None) -> int:
+    """From the build time, so every build installs over the one before: minutes since 2026."""
+    return int(((now if now is not None else time.time()) - 1767225600) // 60)
+
+
+def build(pack: Pack, install: bool = False, log=print) -> Path:
+    """Stage the pack, sync the Capacitor project, build and sign the APK; returns its path."""
+    mobile = mobile_dir()
+    if not (mobile / "node_modules").exists():
+        raise ApkError("the app's build tools are not installed: run `tango apk setup`")
+    stage(pack, mobile / "www")
+    run([node_home() / "npx.cmd", "cap", "sync", "android"], cwd=mobile, log=log)
+    key = signing()
+    commit = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
+    ).stdout.strip()
+    name = time.strftime("%Y-%m-%d") + (f"-{commit}" if commit else "")
+    android = mobile / "android"
+    run(
+        [
+            android / "gradlew.bat",
+            "--no-daemon",
+            "assembleRelease",
+            f"-PtangoVersionCode={version_code()}",
+            f"-PtangoVersionName={name}",
+            f"-Pandroid.injected.signing.store.file={key['store']}",
+            f"-Pandroid.injected.signing.store.password={key['password']}",
+            f"-Pandroid.injected.signing.key.alias={key['alias']}",
+            f"-Pandroid.injected.signing.key.password={key['password']}",
+        ],
+        cwd=android,
+        log=lambda line: log(line.split(" -Pandroid.injected")[0] + " (signing options)"),
+    )
+    built = android / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
+    if not built.exists():
+        raise ApkError(f"gradle finished but there is no {built}")
+    target = out_dir().resolve() / "apk" / APK_NAME
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(built, target)
+    if install:
+        adb = sdk_root() / "platform-tools" / "adb.exe"
+        run([adb, "install", "-r", target], log=log)
+    return target

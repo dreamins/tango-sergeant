@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "./vendor/three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "./vendor/three/examples/jsm/utils/SkeletonUtils.js";
 import { RoomEnvironment } from "./vendor/three/examples/jsm/environments/RoomEnvironment.js";
-import { boneRotation, footprints, frameAt, loopPower, pelvisAt, yawAt } from "./motion.js";
+import { boneRotation, chestAt, footprints, frameAt, leadMarks, loopPower, pelvisAt, yawAt } from "./motion.js";
 
 export const VIEWS = { behind: "Behind me", couple: "Couple", feet: "Feet", floor: "Floor" };
 export const ROLES = { leader: "Leader", follower: "Follower", both: "Both" };
@@ -262,6 +262,17 @@ export class CoupleView {
 
     this.prints = new THREE.Group();
     this.travel.add(this.prints);
+    // The lead on the floor (SPEC 9, "Showing the lead"): chest bars and the lead marks.
+    this.marks = new THREE.Group();
+    this.travel.add(this.marks);
+    this.showLead = false;
+    this.markMaterials = {
+      leader: new THREE.MeshBasicMaterial({ color: COLOURS.leader, transparent: true, opacity: 0.85, depthWrite: false }),
+      follower: new THREE.MeshBasicMaterial({ color: COLOURS.follower, transparent: true, opacity: 0.85, depthWrite: false }),
+    };
+    this.chestBar = new THREE.PlaneGeometry(0.34, 0.035);
+    this.stopBar = new THREE.PlaneGeometry(0.24, 0.045);
+    this.arrows = new Map(); // length in cm -> geometry
     this.sole = new THREE.ShapeGeometry(soleShape());
     this.outline = new THREE.BufferGeometry().setFromPoints(soleShape().getPoints(12));
 
@@ -275,6 +286,19 @@ export class CoupleView {
     this.pauseNote.textContent = "\u275a\u275a paused \u00b7 tap to play";
     this.pauseNote.hidden = true;
     container.append(this.pauseNote);
+    this.play = document.createElement("button");
+    this.play.className = "couple-play";
+    this.play.textContent = "\u25b6 play";
+    this.play.hidden = true;
+    this.play.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.onPlay?.();
+    });
+    container.append(this.play);
+    this.caption = document.createElement("div");
+    this.caption.className = "couple-caption";
+    this.caption.hidden = true;
+    container.append(this.caption);
     if (controls) this.addControls();
 
     this.camPos = null;
@@ -474,8 +498,112 @@ export class CoupleView {
     this.badge.hidden = !show;
   }
 
-  setPaused(paused) {
+  /**
+   * Paused: the note in the middle, or in step-by-step (`stepping`) a small one at the foot of
+   * the picture and a play button, so the picture and its caption stay clear.
+   */
+  setPaused(paused, stepping = false) {
     this.pauseNote.hidden = !paused;
+    this.pauseNote.classList.toggle("step", stepping);
+    this.pauseNote.textContent = stepping ? "tap: next stop" : "\u275a\u275a paused \u00b7 tap to play";
+    this.play.hidden = !(paused && stepping);
+    if (!stepping) this.setCaption();
+  }
+
+  /** The chest bars and lead marks: always in the Floor view, elsewhere when asked for. */
+  setShowLead(show) {
+    this.showLead = show;
+    if (this.last) this.update(...this.last);
+  }
+
+  /** The step-by-step caption: the played role's line, and the partner's below it, smaller. */
+  setCaption(main = "", partner = "") {
+    this.caption.replaceChildren();
+    this.caption.hidden = !main && !partner;
+    for (const [text, cls] of [
+      [main, "main"],
+      [partner, "partner"],
+    ]) {
+      if (!text) continue;
+      const line = document.createElement("div");
+      line.className = cls;
+      line.textContent = text;
+      this.caption.append(line);
+    }
+  }
+
+  arrow(length) {
+    const key = Math.round(length * 100);
+    if (!this.arrows.has(key)) {
+      const l = key / 100;
+      const head = Math.min(0.08, l * 0.5);
+      const s = new THREE.Shape();
+      s.moveTo(0, -0.016);
+      s.lineTo(l - head, -0.016);
+      s.lineTo(l - head, -0.05);
+      s.lineTo(l, 0);
+      s.lineTo(l - head, 0.05);
+      s.lineTo(l - head, 0.016);
+      s.lineTo(0, 0.016);
+      s.lineTo(0, -0.016);
+      this.arrows.set(key, new THREE.ShapeGeometry(s));
+    }
+    return this.arrows.get(key);
+  }
+
+  curvedArrow(turn) {
+    const key = `turn${Math.sign(turn)}`;
+    if (!this.arrows.has(key)) {
+      // A third of a circle round the chest, from in front of him the way the chest turns.
+      const r = 0.2;
+      const sweep = (Math.sign(turn) * Math.PI) / 3;
+      const pts = [];
+      const n = 16;
+      for (let k = 0; k <= n; k++) {
+        const a = (sweep * k) / n;
+        pts.push([Math.cos(a), Math.sin(a)]);
+      }
+      const s = new THREE.Shape();
+      pts.forEach(([c, sn], k) => (k ? s.lineTo : s.moveTo).call(s, (r + 0.016) * c, (r + 0.016) * sn));
+      const end = sweep;
+      const tangent = end + (Math.sign(turn) * Math.PI) / 2;
+      const tip = [r * Math.cos(end) + 0.07 * Math.cos(tangent), r * Math.sin(end) + 0.07 * Math.sin(tangent)];
+      s.lineTo((r + 0.05) * Math.cos(end), (r + 0.05) * Math.sin(end));
+      s.lineTo(tip[0], tip[1]);
+      s.lineTo((r - 0.05) * Math.cos(end), (r - 0.05) * Math.sin(end));
+      [...pts].reverse().forEach(([c, sn]) => s.lineTo((r - 0.016) * c, (r - 0.016) * sn));
+      this.arrows.set(key, new THREE.ShapeGeometry(s));
+    }
+    return this.arrows.get(key);
+  }
+
+  drawLead(u, i, f) {
+    this.marks.clear();
+    if (this.viewName !== "floor" && !this.showLead) return;
+    for (const role of ["leader", "follower"]) {
+      const c = chestAt(this.anim, role, i, f);
+      const bar = new THREE.Mesh(this.chestBar, this.markMaterials[role]);
+      bar.position.set(c.x, c.y, 0.012);
+      bar.rotation.z = c.yaw + Math.PI / 2; // across the chest's facing
+      this.marks.add(bar);
+    }
+    for (const m of leadMarks(this.anim, this.steps, u)) {
+      let mesh;
+      if (m.type === "arrow") {
+        mesh = new THREE.Mesh(this.arrow(m.length), this.markMaterials.leader);
+        mesh.position.set(m.x + 0.06 * Math.cos(m.angle), m.y + 0.06 * Math.sin(m.angle), 0.014);
+        mesh.rotation.z = m.angle;
+      } else if (m.type === "bar") {
+        mesh = new THREE.Mesh(this.stopBar, this.markMaterials.leader);
+        mesh.position.set(m.x + 0.12 * Math.cos(m.angle), m.y + 0.12 * Math.sin(m.angle), 0.014);
+        mesh.rotation.z = m.angle + Math.PI / 2; // across his path
+      } else {
+        mesh = new THREE.Mesh(this.curvedArrow(m.turn), this.markMaterials.leader);
+        mesh.position.set(m.x, m.y, 0.014);
+        mesh.rotation.z = m.angle;
+      }
+      this.marks.add(mesh);
+    }
   }
 
   pose(role, i, f) {
@@ -516,6 +644,7 @@ export class CoupleView {
     this.world.updateMatrixWorld(true);
     this.place(i, f);
     this.drawPrints(u);
+    this.drawLead(u, i, f);
     this.renderer.render(this.scene, this.camera);
   }
 

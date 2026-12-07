@@ -1,0 +1,16 @@
+{
+  "name": "tango-sergeant-mobile",
+  "private": true,
+  "description": "The Android wrapper for app/ (SPEC section 11): Capacitor, built by `tango apk`.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "9.1.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.1.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.0"
+  }
+}
