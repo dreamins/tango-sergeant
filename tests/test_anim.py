@@ -561,6 +561,9 @@ def test_on_a_pivot_on_both_feet_neither_foot_travels_and_the_weight_goes_betwee
     between = ((supports[0][0] + supports[1][0]) / 2, (supports[0][1] + supports[1][1]) / 2)
     held = np.linspace(pivots[0][1], pivots[-1][0], 30)
     assert max(math.dist(lead.pelvis(u), between) for u in held) < 1e-9
+    # ... and goes back over the whole of the last pivot, not part of it.
+    mid = (pivots[-1][0] + pivots[-1][1]) / 2
+    assert math.dist(lead.pelvis(mid), between) > 0.25 * math.dist(between, lead.pelvis(t1))
     assert math.dist(lead.pelvis(t1), lead.support_of(lead.foot("RF", t1))) < 1e-6
     after = t1 + 0.01
     right = rotate(-lead.yaw(after), sub(lead.foot("RF", after).xy, lead.foot("LF", after).xy))

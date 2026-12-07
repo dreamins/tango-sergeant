@@ -728,8 +728,12 @@ class Dancer:
                 # it is in the room (SOLVER 5, "The pivot on two feet").
                 planted = self.planted[foot]
                 last = index in self.run_ends
-                half = (t_pivot[0] + t_pivot[1]) / 2 if last else t_pivot[1]
-                if not (planted and planted[-1].open):
+                first = not (planted and planted[-1].open)
+                # A single pivot goes out over its first half and back over its second; in a
+                # run, out over the whole first and back over the whole last.
+                half = (t_pivot[0] + t_pivot[1]) / 2 if last and first else t_pivot[1]
+                back_from = half if first else t_pivot[0]
+                if first:
                     # The weight goes between the feet over the first pivot (its first half if
                     # it is also the last), from where the body is when it starts.
                     here = self.pelvis(t_pivot[0])
@@ -741,7 +745,7 @@ class Dancer:
                 if last:
                     # ... and back over the named foot over the last (its second half). The turn
                     # has undone any cross, so the foot's own support point is used from then.
-                    planted[-1] = dataclasses.replace(planted[-1], r0=half, r1=t_pivot[1])
+                    planted[-1] = dataclasses.replace(planted[-1], r0=back_from, r1=t_pivot[1])
                     fixed = self.fixed[foot]
                     if fixed and fixed[-1][1] == math.inf:
                         fixed[-1] = (fixed[-1][0], t_pivot[1], fixed[-1][2])
