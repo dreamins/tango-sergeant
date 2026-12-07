@@ -194,11 +194,10 @@ def test_rock_steps_replace_without_lifting_the_foot():
 
 
 def test_after_the_cadencia_the_walking_foot_goes_on_without_collecting():
-    # SOLVER 4.2 and 6; the owner: "you are not supposed to collect your walking foot when you
-    # are doing cadenzia you keep going". Alone, the figure walks on (an exit); in the walk, his
-    # left foot only ever goes forward.
+    # SOLVER 4.2; the owner: "you are not supposed to collect your walking foot when you are
+    # doing cadenzia you keep going". After the rock his left foot stands ahead, free, and goes
+    # on forward into the full step: it never comes back toward the right foot.
     couple = solve_figure(LIB.figures["cadencia_in_place"], MOTION, lib=LIB)
-    assert any(s.kind == "exit" for s in couple.steps)
     lead = couple.leader
     walk = next(mo for mo in lead.tracks["LF"] if isinstance(mo, Moving) and mo.mode == "onward")
     yaw = lead.yaw(walk.land)
@@ -207,6 +206,15 @@ def test_after_the_cadencia_the_walking_foot_goes_on_without_collecting():
         for u in np.linspace(walk.t0, walk.land, 40)
     ]
     assert all(b >= a - 1e-9 for a, b in zip(along, along[1:], strict=False))
+
+
+def test_a_figure_leaving_his_free_foot_ahead_walks_on():
+    # SOLVER 6: solved alone, it takes the loop_exit walk, not a close (the collect the owner
+    # ruled out); a figure ending with the free foot behind him does not.
+    ahead = solve_figure(LIB.figures["cadencia_left_turn"], MOTION, lib=LIB)
+    assert any(s.kind == "exit" for s in ahead.steps)
+    behind = solve_figure(LIB.figures["cadencia_in_place"], MOTION, lib=LIB)
+    assert not any(s.kind == "exit" for s in behind.steps)
 
 
 def test_a_foot_beside_the_standing_foot_still_collects():
