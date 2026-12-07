@@ -14,6 +14,7 @@ import numpy as np
 
 from ..choreo.model import Role
 from .curves import erode_smooth, smoothstep, wrap
+from .lead import intention, leads
 from .params import Body, Motion
 from .solve import Couple, Dancer, Problem, chest_at
 
@@ -42,6 +43,30 @@ class DancerPoses:
     lower: np.ndarray  # explicit knee bend (step `lower`)
     heading: np.ndarray  # the hips heading without the twist: frames, loops, cameras
     lean: np.ndarray  # radians, toward the chest yaw, above the hip joints (SOLVER 4.5)
+    # (n, 2): radians along the room axes, added to the lean: the lead comes first (SOLVER 4.8)
+    intent: np.ndarray
+    torso: float  # hip joints to the upper spine, m
+
+    def tilt(self) -> np.ndarray:
+        """(n, 2): the whole incline above the hips, the lean toward the chest plus the
+        intention, as an angle along each room axis."""
+        c, s = np.cos(self.chest_yaw), np.sin(self.chest_yaw)
+        return np.column_stack([self.lean * c, self.lean * s]) + self.intent
+
+    def spine(self, tilt: np.ndarray | None = None) -> np.ndarray:
+        """(n, 3): the upper-spine point, ``torso`` above the hip joints' centre along the
+        incline."""
+        tilt = self.tilt() if tilt is None else tilt
+        angle = np.hypot(tilt[:, 0], tilt[:, 1])
+        unit = tilt / np.maximum(angle, 1e-12)[:, None]
+        reach = self.torso * np.sin(angle)
+        return np.column_stack(
+            [
+                self.pelvis[:, 0] + reach * unit[:, 0],
+                self.pelvis[:, 1] + reach * unit[:, 1],
+                self.pelvis[:, 2] + self.torso * np.cos(angle),
+            ]
+        )
 
 
 @dataclass
@@ -350,6 +375,7 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             r["chest_yaw"] = r["chest_yaw"] + led[:, 1] * gap
         r["head_yaw"] = r["chest_yaw"] + math.radians(motion.head[role])
     _lean(raw["leader"], raw["follower"], motion)
+    intent = intention(leads(couple, motion), u, motion)
     for role in ("leader", "follower"):
         r = raw[role]
         body: Body = r["dancer"].body
@@ -430,6 +456,8 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             lower=r["lower"],
             heading=r["heading"],
             lean=r["lean"],
+            intent=intent,
+            torso=r["dancer"].body.torso,
         )
     loop = _loop(dancers["leader"], dancers["follower"], motion, couple.name, problems)
     return Poses(

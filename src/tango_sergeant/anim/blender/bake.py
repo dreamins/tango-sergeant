@@ -441,10 +441,16 @@ class Dancer:
 
         chest = wrap(d["chest_yaw"][k] - yaw)
         # The lean (SOLVER 4.5): the torso inclines toward its chest yaw above the hip joints,
-        # spread over the spine; the neck takes it back so the head stays level.
-        lean = d["lean"][k] if "lean" in d else 0.0
+        # spread over the spine; the neck takes it back so the head stays level. The lead's
+        # intention (SOLVER 4.8) is added to it as a vector: before a travelling step both
+        # torsos incline a little toward where it goes.
+        lean0 = d["lean"][k] if "lean" in d else 0.0
         cy = d["chest_yaw"][k]
-        axis = UP.cross(Vector((math.cos(cy), math.sin(cy), 0.0)))
+        ix, iy = d["intent"][k] if "intent" in d else (0.0, 0.0)
+        incline = Vector((lean0 * math.cos(cy) + ix, lean0 * math.sin(cy) + iy, 0.0))
+        lean = incline.length
+        toward = incline / lean if lean > 1e-9 else Vector((math.cos(cy), math.sin(cy), 0.0))
+        axis = UP.cross(toward)
         for name in SPINE:
             m = twist(self.carried(name, posed), chest / len(SPINE))
             posed[name] = tilt(m, axis, lean / len(SPINE))

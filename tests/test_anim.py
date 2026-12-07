@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 
 import numpy as np
@@ -10,6 +11,7 @@ from pydantic import ValidationError
 
 from tango_sergeant.anim.checks import check
 from tango_sergeant.anim.curves import erode_smooth, rotate, sub
+from tango_sergeant.anim.lead import leads, windows
 from tango_sergeant.anim.output import plan_svg, poses_json, steps_json
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
@@ -849,3 +851,68 @@ def test_the_bake_slides_the_hand_as_far_as_the_solver_allows():
     ).read_text(encoding="utf-8")
     found = re.search(r"^HAND_SLIDE = ([0-9.]+)$", bake, re.M)
     assert found and float(found.group(1)) == MOTION.embrace.hand_slide
+
+
+def _lead_measures(couple, poses, motion):
+    """Per travelling content step: (spine displacement / target, pelvis fraction, her ball
+    fraction or None) at lead_at (SOLVER test 14)."""
+    lead, foll = poses.leader, poses.follower
+    tilt = lead.tilt()
+    spine, alone = lead.spine(tilt), lead.spine(tilt - lead.intent)
+    want = math.sin(math.radians(motion.lead.intent)) * lead.torso
+    wins = windows(couple)
+    hers = {r.index: r for r in couple.follower.landings}
+    out = []
+    for ld in leads(couple, motion):
+        step = couple.steps[ld.index]
+        if step.kind != "content" or ld.kind != "travel":
+            continue
+        k = poses.index(ld.t_at)
+        unit = np.array([ld.dx, ld.dy]) / math.hypot(ld.dx, ld.dy)
+        shown = float((spine[k, :2] - alone[k, :2]) @ unit) / want
+        p0 = lead.pelvis[poses.index(ld.land - motion.weight.before * wins[ld.index]), :2]
+        p1 = lead.pelvis[poses.index(ld.land + motion.weight.after * step.counts), :2]
+        whole = float((p1 - p0) @ unit)
+        pelvis = float((lead.pelvis[k, :2] - p0) @ unit) / whole if abs(whole) > 1e-6 else 0.0
+        ball = None
+        rec = hers.get(ld.index)
+        if rec is not None and rec.foot is not None:
+            path = foll.ball[rec.foot][
+                poses.index(ld.land - wins[ld.index]) : poses.index(ld.land) + 1
+            ]
+            seg = np.linalg.norm(np.diff(path[:, :2], axis=0), axis=1)
+            if seg.sum() > 0.03:
+                ball = float(seg[: k - poses.index(ld.land - wins[ld.index])].sum() / seg.sum())
+        out.append((ld.index, shown, pelvis, ball))
+    return out
+
+
+@pytest.mark.parametrize(("kind", "name"), ALL, ids=[n for _, n in ALL])
+def test_14_the_lead_comes_first(kind, name):
+    couple, poses = solved_content(kind, name)
+    for index, shown, pelvis, ball in _lead_measures(couple, poses, MOTION):
+        assert shown == pytest.approx(1.0, abs=0.10), index
+        assert pelvis < 0.05, index
+        assert ball is None or ball < 0.5, index
+
+
+def test_14_without_the_intention_nothing_else_moves():
+    couple = solve_figure(LIB.figures["salida"], MOTION, lib=LIB)
+    still = MOTION.model_copy(update={"lead": MOTION.lead.model_copy(update={"intent": 0.0})})
+    a, b = sample(couple, MOTION), sample(couple, still)
+    assert not b.leader.intent.any() and a.leader.intent.any()
+    for x, y in ((a.leader, b.leader), (a.follower, b.follower)):
+        assert np.array_equal(x.pelvis, y.pelvis)
+        assert np.array_equal(x.lean, y.lean)
+        for f in ("LF", "RF"):
+            assert np.array_equal(x.ball[f], y.ball[f])
+
+
+def test_14_every_step_has_a_lead_and_the_cruzada_close_settles():
+    couple = solve_figure(LIB.figures["cruzada"], MOTION, lib=LIB)
+    doc = json.loads(steps_json(couple, MOTION))
+    assert all(s["lead"]["kind"] in ("travel", "settle", "stop") for s in doc["steps"])
+    content = [s["lead"] for s in doc["steps"] if s["kind"] == "content"]
+    assert [c["kind"] for c in content] == ["travel", "settle"]
+    for c in content:
+        assert c["from"] < c["at"]

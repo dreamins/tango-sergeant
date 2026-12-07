@@ -7,6 +7,8 @@ import math
 
 import numpy as np
 
+from .lead import leads as leads_of
+from .params import Motion
 from .pose import FEET, DancerPoses, Poses
 from .solve import Couple
 
@@ -26,6 +28,8 @@ def _dancer(d: DancerPoses) -> dict:
         "chest_yaw": _r(d.chest_yaw),
         "heading": _r(d.heading),
         "lean": _r(d.lean),
+        "intent": _r(d.intent),
+        "spine": _r(d.spine()),
         "head_yaw": _r(d.head_yaw),
         "feet": {
             f: {
@@ -67,11 +71,12 @@ def _xy(v) -> list[float] | None:
     return None if v is None else [round(v[0], DECIMALS) + 0.0, round(v[1], DECIMALS) + 0.0]
 
 
-def steps_json(couple: Couple) -> str:
+def steps_json(couple: Couple, motion: Motion | None = None) -> str:
     """Per step: landing time, figure, both roles' footwork, verified flag, follower correction."""
     out = []
     leads = {r.index: r for r in couple.leader.landings}
     follows = {r.index: r for r in couple.follower.landings}
+    led = leads_of(couple, motion) if motion is not None else None
     for i, s in enumerate(couple.steps):
         lead, foll = leads.get(i), follows.get(i)
         out.append(
@@ -97,6 +102,8 @@ def steps_json(couple: Couple) -> str:
                 else round(foll.correction, DECIMALS),
             }
         )
+        if led is not None:
+            out[-1]["lead"] = led[i].as_json()
     doc = {"format": FORMAT, "name": couple.name, "steps": out}
     return json.dumps(doc, indent=1, sort_keys=True)
 

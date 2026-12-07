@@ -78,6 +78,16 @@ class Chest(_M):
     press: float = 0.01  # m: how far the chests press into each other at the lean
 
 
+class Lead(_M):
+    """The lead comes first (SOLVER 4.8): a window before each landing, as fractions of the
+    step's preparation window, and the upper bodies' incline toward a travelling step."""
+
+    start: float = 0.70  # lead_from = L - start * w
+    at: float = 0.50  # lead_at = L - at * w
+    intent: float = 2.5  # degrees: both torsos incline in the step's direction
+    travel_min: float = 0.03  # m: a step whose support moves less than this stops
+
+
 class Couple(_M):
     distance: float = 0.35
     side: dict[str, float] = Field(
@@ -198,6 +208,7 @@ class Motion(_M):
     weight: Weight = Weight()
     hips: Hips = Hips()
     chest: Chest = Chest()
+    lead: Lead = Lead()
     head: dict[str, float] = Field(default_factory=lambda: {"leader": 20.0, "follower": -25.0})
     couple: Couple = Couple()
     embrace: Embrace = Embrace()

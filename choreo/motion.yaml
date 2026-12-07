@@ -56,6 +56,11 @@ hips:
 chest:
   limit: 45                  # chest yaw stays within this of the hips
 
+lead:                        # SOLVER 4.8: the upper bodies go, then the feet
+  start: 0.70                # lead_from = L - 0.70 w
+  at: 0.50                   # lead_at = L - 0.50 w
+  intent: 2.5                # degrees, both torsos, in the direction of a travelling step
+
 head: {leader: 20, follower: -25}
 
 couple:                      # SOLVER section 5; the frame is the leader's hips

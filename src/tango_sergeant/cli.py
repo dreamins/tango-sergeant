@@ -846,7 +846,7 @@ def anim_solve(
     out.mkdir(parents=True, exist_ok=True)
     files = {
         f"{name}.poses.json": poses_json(poses),
-        f"{name}.steps.json": steps_json(couple),
+        f"{name}.steps.json": steps_json(couple, motion),
         f"{name}.plan.svg": plan_svg(couple, poses),
     }
     for filename, text in files.items():
@@ -984,7 +984,7 @@ def anim_render(
                 continue
         poses_path = out / f"{name}.poses.json"
         poses_path.write_text(poses_json(poses), encoding="utf-8")
-        (out / f"{name}.steps.json").write_text(steps_json(couple), encoding="utf-8")
+        (out / f"{name}.steps.json").write_text(steps_json(couple, motion), encoding="utf-8")
         try:
             files = bake(
                 poses_path, out / name, mp4=mp4, glb=glb, stills=still, view=view, log=typer.echo
