@@ -2466,3 +2466,45 @@ whole of the last two-foot pivot, so her last two places in molinete_left, molin
 cadencia_right_turn were aimed at the old, faster return (corrections 1.7, 1.7 and 1.4 cm on
 the rig). They are re-placed against 5999d33: corrections are 0.1 cm in all three, on the rig
 and with the default sizes. Nothing else in the figures changed. These three need a re-bake.
+
+## The cadencia is one rock, and seq2 alternates it with walks (Fable, 2026-12-06)
+
+The owner, after seeing seq2 in the app, verbatim: "swithc between cadenzia and walks in - only 2
+cadenzias plz. also you are not supposed to collect your walking foot when you are doing cadenzia
+you keep going".
+
+**What was wrong.** `cadencia_in_place` was quick, quick, slow, slow: a rock and three changes of
+weight, two rocks in all. seq2 did it twice, so the couple rocked four times over 12 counts.
+After it the walk started by bringing his left foot, which stood 0.25 m in front, back beside
+the right and out again (measured in the baked seq2: 0.25 ahead at count 14.25, 0.02 at count
+15, 0.48 at count 16; her right foot the same behind her).
+
+**The reading now written.** The notes' line is "2 walks (S S) -> 2 cadencias (QQS S? -> written
+QQ S S, QQ S S)". Each "QQ S S" is taken as one cadencia (rock forward, weight back: quick,
+quick) and two walks (slow, slow). The first line of seq2 is therefore walks, cadencia, walks,
+cadencia, walks: 4 + 2 + 4 + 2 + 4 = 16 counts, the same 16 as before. This is my reading of the
+owner's sentence and of the notes together; it is not the teacher's word and everything stays
+`verified: false`. The other reading I can see: keep the four-step cadencia and do it once.
+For the owner if the app still looks wrong: is one cadencia rock forward, weight back, then walk?
+
+**Changed.**
+- `choreo/figures.yaml`, `cadencia_in_place`: two steps (Q Q), `Left, rock` / `Right, change`;
+  ends with his left foot free and in front. Notes, explain texts and tips rewritten.
+- `choreo/drills.yaml`, `seq2`: walk_in, cadencia_in_place, walk_in, cadencia_in_place, walk_in,
+  then the second line as before (walk_in, hesitation x2, resolution). Still 32 counts.
+- `docs/SPEC.md`: the "rock" foot word and the seq2 target strings of section 10 rule 3.
+- `docs/SOLVER.md`, two rules marked `[C2, to implement]`: section 4.2, "A foot that is already
+  past the standing foot does not come back to collect"; section 6, "A figure that ends with the
+  leader's free foot ahead of him walks on" (the figure alone gets the walk exit, not the
+  weightless close).
+
+**State of the tree.** With this content: choreo check 0 errors, `anim check` clean, seq2 and
+cadencia_in_place pass on the rig (corrections 0). One test of Opus's fails because it counts
+the old figure's steps: `tests/test_anim.py::test_rock_steps_replace_without_lifting_the_foot`
+(`len(replaced) == 3` is now 1, and `couple.steps[3]` is now `couple.steps[1]`). For that
+reason this is committed locally and NOT pushed: the test fix has to go in the same push.
+
+**For Opus.** (1) fix that test and push both; (2) build the two SOLVER rules and tell me to drop
+the markers; (3) re-bake `cadencia_in_place` and `seq2`, re-export; (4) rebuild the seq2 audio at
+both speeds against the new target strings (the quick "change" is now followed by a slow "In").
+The cadencia turns and the hesitation are not changed.

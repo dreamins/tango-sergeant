@@ -263,7 +263,9 @@ word every time for the same thing.
     left-foot-free ending, hesitation).
     Never "close" for a weightless close: the dancer who takes weight has no foot for the next
     step. "hold" is kept for a count with no foot movement at all.
-  - "rock": the leader's small forward step of a rock (cadencia, hesitation). **[changed]** In
+  - "rock": the leader's small forward step of a rock (cadencia, hesitation). **[changed]** The
+    cadencia is that step and one change of weight, quick quick, and the walk goes on from there
+    (the owner, 2026-12-06: "only 2 cadenzias", "you keep going"). In
     both, every transfer of weight after it is "change" (the owner, as a leader: "cadencia you don't
     step back, your foot stays forward"): a weight transfer onto a foot that does not move is a
     change, split feet or not, and is never called "back" or "forward". The owner chose the
@@ -701,11 +703,13 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
      half a second before the step, not its end. (This replaces "on the count" as the normal
      treatment of quicks: a word on the landing confirms but does not tell, and it lost every
      collision with the next call, which left the third step of each cadencia and hesitation
-     uncalled.) Target, leader, seq2, normal speed: "In, In, Rock, change, change, Change, Rock,
-     change, change, Change, In, In, Rock, change, touch, Rock, change, touch, Forward, side,
-     close", no step silent. **[changed]** Target, follower, same build: each cadencia reads
-     "back, Change, Change, Change" (the first and last called ahead in whichever form fits,
-     the two between as quick calls), each hesitation "back, Change, Touch", the resolution
+     uncalled.) **[changed 2026-12-06: seq2 alternates walks and cadencias, and a
+     cadencia is two quicks]** Target, leader, seq2, normal speed: "In, In, Rock, change, In, In,
+     Rock, change, In, In, In, In, Rock, change, touch, Rock, change, touch, Forward, side,
+     close", no step silent; capitals for a call ahead and lower case for a quick call fall as
+     the rules above decide. Target, follower, same build: each cadencia reads
+     "back, Change" (the first called ahead in whichever form fits, the second as a quick
+     call), each hesitation "back, Change, Touch", the resolution
      "Back, Side, Close", no step silent. (The cadencia's words changed with the owner's
      correction of 2026-12-05; a "change" that follows a "change" must still be spoken: it is
      a new transfer, not a repeat of the call before it.) For both roles every quick call starts before the previous
