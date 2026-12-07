@@ -4,6 +4,8 @@ Usage:
   python scripts/check_private.py                 # every tracked or addable file
   python scripts/check_private.py --message FILE  # a commit message (commit-msg hook)
   python scripts/check_private.py --authors REV   # author/committer emails in REV (CI)
+  python scripts/check_private.py --history       # every file version, message and author ever
+                                                  # committed (before making the repo public)
 
 Terms in local/denylist.txt (gitignored, one per line) are blocked too.
 Runs without third-party dependencies so it also works in a bare CI step.
@@ -77,16 +79,50 @@ def check_authors(rev: str, terms: list[str]) -> list[Finding]:
     return found
 
 
+def check_history(terms: list[str]) -> list[Finding]:
+    """Everything a public repository would show: every version of every file on every branch,
+    every commit message and every author and committer."""
+    found = check_authors("--all", terms)
+    for line in git("log", "--all", "--format=%h%x00%B%x01").split("\x01"):
+        if "\0" in line:
+            commit, message = line.strip("\n").split("\0", 1)
+            found.extend(scan_text(message, f"commit {commit} message", terms))
+    seen: set[str] = set()
+    for line in git("rev-list", "--all", "--objects").splitlines():
+        sha, _, name = line.partition(" ")
+        if not name:
+            continue  # a commit or a root tree
+        found.extend(scan_name(name, terms))
+        if sha in seen:
+            continue
+        seen.add(sha)
+        kind = git("cat-file", "-t", sha).strip()
+        if kind != "blob":
+            continue
+        data = subprocess.run(
+            ["git", "cat-file", "blob", sha], capture_output=True, check=True
+        ).stdout
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        found.extend(scan_text(text, f"{name} ({sha[:8]})", terms))
+    return found
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--message", type=Path, help="commit message file to check")
     group.add_argument("--authors", metavar="REV", help="revision range whose metadata to check")
+    group.add_argument("--history", action="store_true", help="all history, before going public")
     args = parser.parse_args()
 
     terms = load_denylist(DENYLIST)
     if args.message:
         found = check_message(args.message, terms)
+    elif args.history:
+        found = check_history(terms)
     elif args.authors:
         found = check_authors(args.authors, terms)
     else:

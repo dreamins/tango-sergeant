@@ -79,9 +79,13 @@ async function fetchJSON(path) {
 
 // ---------- setup ----------
 
+let preview = false; // the public site: figures and sequences, no music and no drills
+
 async function loadLibrary() {
   try {
-    groups = groupBuilds((await fetchJSON("library.json")).builds);
+    const library = await fetchJSON("library.json");
+    preview = Boolean(library.preview);
+    groups = groupBuilds(library.builds);
   } catch {
     status("No drills found. Build one with `tango build`, then reload.");
     return;
@@ -98,11 +102,34 @@ async function loadLibrary() {
       return option(g.id, `${name} · ${g.title || g.track} · ${g.tempo.toFixed(0)}/min · ${speeds}`);
     }),
   );
-  if (!groups.length) status("No drills built yet: run `tango build`, then reload.");
+  if (preview) showPreview();
+  else if (!groups.length) status("No drills built yet: run `tango build`, then reload.");
   if (groups.some((g) => g.id === settings.group)) $("build").value = settings.group;
   fillPersonas();
   if (openLink()) return;
-  if (!progress.data.quizDone && Object.keys(figureData.figures).length) startQuiz();
+  if (!preview && !progress.data.quizDone && Object.keys(figureData.figures).length) startQuiz();
+}
+
+/** The public preview (SPEC 11, "The public preview"): no drill controls, the figures. */
+function showPreview() {
+  for (const id of ["build", "persona", "level", "speed", "calls"]) $(id).closest("label").hidden = true;
+  $("start").hidden = true;
+  $("plan").hidden = true;
+  $("open-figures").textContent = "Figures";
+  const box = el("section", "", { id: "preview-intro" });
+  box.append(
+    el("h2", "Preview: no music"),
+    el("p", "Every figure in 3D, step by step: open one, then tap the picture to stop at each step."),
+    el(
+      "p",
+      "The drills, with music and a voice calling the steps, are in the full app and are not part of this preview.",
+    ),
+    el("p", "Most of the footwork here has not been checked by a teacher yet. Each figure says whether it has."),
+  );
+  const licences = el("a", "Licences", { href: "assets/LICENSES.md" });
+  $("open-figures").after(el("p", "", { class: "hint" }));
+  $("open-figures").nextElementSibling.append(licences);
+  $("setup").querySelector("h1").after(box);
 }
 
 /**

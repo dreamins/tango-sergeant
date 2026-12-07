@@ -22,3 +22,9 @@ game-engine skeleton, the eyes and the system skins and hair are CC0. Clothes an
 CC BY assets: https://creativecommons.org/licenses/by/4.0/ ; CC0:
 https://creativecommons.org/publicdomain/zero/1.0/ . Sources:
 https://static.makehumancommunity.org/assets/assetpacks.html
+
+## Voices and code
+
+The spoken clips are made on this computer with Kokoro-82M (Apache-2.0,
+https://huggingface.co/hexgrad/Kokoro-82M) through kokoro-onnx (MIT). three.js, in
+app/vendor/, is MIT (https://github.com/mrdoob/three.js/blob/dev/LICENSE).

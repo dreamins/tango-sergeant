@@ -13,7 +13,9 @@ switch with `/model`, or to tell you to proceed anyway.
 - Nothing personal is ever committed: no people's or studio names, machine names, home-directory paths
   or email addresses, in files, commit messages or commit metadata. `local/` and `out/` are gitignored.
 - The pre-commit hook runs `scripts/check_private.py`. Never bypass it.
-- The repository is private. Ask before the first push and before any change of visibility.
+- The repository is public (owner decision, 2026-12-07): everything committed is world-readable.
+  Ask before any change of visibility. `tango pages` publishes the music-free preview; nothing built
+  from a recording is ever published.
 - Dance content (`choreo/figures.yaml`, `choreo/drills.yaml`) starts `verified: false`. Do not present
   guessed footwork as certain, and do not alter footwork to make a test pass: escalate per the plan.
 - Python 3.12 via `uv`. Run `uv run pytest` and `uv run ruff check .` before committing.

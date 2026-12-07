@@ -146,12 +146,24 @@ def collect(
         timeline = out / b["timeline"]
         if timeline.is_file():
             clips |= voice_clips(json.loads(timeline.read_text(encoding="utf-8")), b["personas"])
+    add_figures(pack, out, add, clips)
+    if missing:
+        shown = ", ".join(missing[:8]) + (
+            f" and {len(missing) - 8} more" if len(missing) > 8 else ""
+        )
+        raise ApkError(f"{len(missing)} file(s) the app would fetch are missing: {shown}")
+    return pack
+
+
+def add_figures(pack: Pack, out: Path, add, clips: set[str]) -> None:
+    """figures.json, every figure's and sequence's motion, the 3D model, and the voice clips the
+    cards name for ``pack.personas``, plus ``clips``, through ``add(asset, source)``."""
     figures_path = out / "figures.json"
     if not figures_path.is_file():
         raise ApkError("out/figures.json is missing: run `tango export`")
     add("out/figures.json", figures_path)
     figures = json.loads(figures_path.read_text(encoding="utf-8"))
-    clips |= voice_clips(figures, pack.personas)
+    clips = clips | voice_clips(figures, pack.personas)
     for kind in ("figures", "sequences"):
         for entry in figures.get(kind, {}).values():
             for key in ("anim", "anim_steps"):
@@ -162,12 +174,6 @@ def collect(
     for clip in sorted(clips):
         add(f"out/voice/{clip}", out / "voice" / clip)
     pack.figures = sorted(figures.get("figures", {}))
-    if missing:
-        shown = ", ".join(missing[:8]) + (
-            f" and {len(missing) - 8} more" if len(missing) > 8 else ""
-        )
-        raise ApkError(f"{len(missing)} file(s) the app would fetch are missing: {shown}")
-    return pack
 
 
 def report(pack: Pack) -> str:

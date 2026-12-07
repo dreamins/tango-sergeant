@@ -850,6 +850,38 @@ def apk_setup(
     typer.echo("ready: `uv run tango apk --install` (USB debugging on) or copy the APK over")
 
 
+@app.command()
+def pages(
+    publish: Annotated[
+        bool, typer.Option(help="Push the site to the gh-pages branch (GitHub Pages).")
+    ] = False,
+) -> None:
+    """The public preview without music: stage the app, figures, sequences and the couple into
+    out/pages/; with --publish, replace the gh-pages branch with it."""
+    import subprocess
+
+    from . import pages as site
+    from .apk import ApkError
+    from .paths import out_dir
+
+    dest = out_dir() / "pages"
+    try:
+        pack = site.collect()
+        site.stage(pack, dest)
+        typer.echo(
+            f"staged {len(pack.files) + 2} files, {pack.size() / 2**20:.1f} MB, "
+            f"{len(pack.figures)} figures, voices: {', '.join(pack.personas)} -> {dest.as_posix()}"
+        )
+        if publish:
+            head = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
+            ).stdout.strip()
+            site.publish(dest, f"Preview site from {head}\n", log=typer.echo)
+    except ApkError as err:
+        typer.echo(f"error: {err}", err=True)
+        raise typer.Exit(1) from err
+
+
 anim_app = typer.Typer(
     no_args_is_help=True,
     help="Motion solver (docs/SOLVER.md): footwork to poses for the couple, choreo/motion.yaml.",
