@@ -2683,3 +2683,17 @@ ochos". Proposal there, two solver rules marked to implement: `open` on a leader
 embrace distance grows, held like `chest`) and "the carried foot tucks in a large pivot". Then
 content, mine: chest 20, `open: 0.10`, her hips 75 degrees, places redone. `back_ochos` is not
 changed until the rules are in and the owner has said what looked wrong.
+
+## Back ochos travel (Fable, 2026-12-07)
+
+Owner: "he needs to move and she needs to move". `back_ochos` is rebuilt as the plain travelling
+form: he walks forward four slows, each step 15 cm out to its own side, chest turning 10 degrees
+that way; she pivots 45 degrees to either side and steps back; in line throughout, ending as it
+started. It is the zigzag's own first steps without the quicks and without the check outside
+partner, so `travelling_back_ochos` stays the form that follows the notes' starred rule and
+`back_ochos` is the plain one for practice (its note says in capitals that it does not follow
+the rule, and asks whether a plain one is taught at all). No drill uses it yet.
+- No solver rule needed. Rig check passes: corrections 0, shoe gap 3.3 cm, loop 0.
+- The `open` and tuck proposal of the section before this one is withdrawn: marked "not to build
+  now" in SOLVER. The only solver work wanted is the continuous turn.
+- Needs a re-bake: `back_ochos`.

@@ -551,13 +551,25 @@ right, left) and then turns to face him.
 
 ### Back ochos **[C2]**
 
-`back_ochos`: the forward ochos with `back` steps and the pivots the other way round (−60, +120,
+**[changed 2026-12-07] `back_ochos` travels.** The owner: "he needs to move and she needs to
+move". The figure is now the zigzag's own steps on four slows, in line throughout: he walks
+forward with `place` (0.30, ±0.15) and `chest` ±10, back to 0 on the fourth; she steps back
+after pivots of +45, −90, +90, −45. No new solver work. With the rig's sizes: corrections 0,
+shoe gap 3.3 cm, facing error 13°, her hip drop 5.9 cm, loop 0. Tried and failed: his steps
+straight ahead (0.30, 0) put his left shoe 6.8 cm into hers at count 0; her pivots at 60 with
+his chest at 15 drop her hips 9.9 to 11.8 cm and bring 2.7 to 3.8 cm of overlap. What follows
+describes the form on the spot that this replaced, and stays as the record of why it was small.
+
+The form on the spot: the forward ochos with `back` steps and the pivots the other way round (−60, +120,
 −120, +120, and −60 to face him). His steps are the same, his chest 10°. No new solver work:
 measured corrections 0.1 cm, loop 0, facing error 26°, shoe gap 1.6 cm. At 15° her left foot,
 going back to the middle on the fourth step, overlaps his standing right by 1.2 cm at count
 4.90 (test 7b).
 
-**[C2, to implement] Bigger back ochos: the embrace opens, and the carried foot tucks.** The
+**[C2, not to build now] Bigger back ochos on the spot: the embrace opens, and the carried foot
+tucks.** Since the figure travels (above), neither rule below is needed and neither is to be
+built; they are kept for the day a figure needs her to pivot wide in front of a leader who
+stands. The
 owner, on the baked figure: "back ochos look weird". What it shows: her pelvis is tied to his
 chest at 0.35 m, so with his chest at 10 degrees she moves 6 cm to either side, her steps are
 12 to 25 cm long and a 60 degree pivot reads as a wiggle. Making it bigger with content alone
