@@ -244,7 +244,8 @@ class Moving:
 
     Positions ``p0`` (start), ``p1`` (collected), ``p2`` (target) and the cross control point are
     relative to the standing ball in the frame before any pivot of this step; the pivot's rotation
-    is applied on top. ``mode``: "path" (through p1), "line" (straight p0 -> p2) or "cross".
+    is applied on top. ``mode``: "path" (through p1), "line" (straight p0 -> p2), "onward"
+    (straight: the foot is already past the collected position, SOLVER 4.2) or "cross".
     """
 
     a: float  # window start
@@ -377,6 +378,16 @@ class Planted:
         return self.until == math.inf and self.r1 == math.inf
 
 
+ONWARD_PAST = 0.10  # m: a foot this far past its collected position goes on (SOLVER 4.2)
+
+
+def past_collected(p0: Vec, p1: Vec, p2: Vec) -> float:
+    """How far the start ``p0`` is past the collected position ``p1``, along the step to ``p2``."""
+    d = dist(p0, p2)
+    return -((p1[0] - p0[0]) * (p2[0] - p0[0]) + (p1[1] - p0[1]) * (p2[1] - p0[1])) / d
+
+
+FREE_AHEAD_WALKS_ON = 0.03  # m: a figure leaving his free foot further ahead walks on (SOLVER 6)
 ORBIT_MIN = 0.15  # m: a foot nearer his pelvis than this at either end goes straight (SOLVER 5)
 
 
@@ -930,6 +941,10 @@ class Dancer:
             mode = "cross"  # a quadratic curve, no collect waypoint
         elif l1 < 0.01 or l2 < 0.01:
             mode = "line"  # starts collected, or ends collected (close, change)
+        elif dist(p0, p2) > 1e-6 and past_collected(p0, p1, p2) >= ONWARD_PAST:
+            # Already past the standing foot: it goes on, it does not come back to collect
+            # (SOLVER 4.2; the owner: "you keep going", after the cadencia's rock).
+            mode = "onward"
         else:
             mode = "path"
         split = l1 / (l1 + l2) if mode == "path" else 0.0
@@ -1418,8 +1433,8 @@ def solve_figure(
 ) -> Couple:
     """Solve one figure from neutral, as a loop (SOLVER section 6).
 
-    A figure that ends outside partner, or with a dancer standing in a tight cross, is followed
-    by an exit figure so that the clip can repeat.
+    A figure that ends outside partner, or with a dancer standing in a tight cross, or with the
+    leader's free foot ahead of him, is followed by an exit figure so that the clip can repeat.
     """
     steps = figure_steps(figure)
     first = solve(figure.id, steps, figure.start, motion, motion.rest_counts.figure, False)
@@ -1429,15 +1444,26 @@ def solve_figure(
         for d in (first.leader, first.follower)
         for entry in d.fixed["LF"] + d.fixed["RF"]
     )
-    if end_lane(figure) != "inside" or crossed:
+    # A free foot left ahead walks on: closing it would be the collect the owner ruled out
+    # ("you keep going", after the cadencia's rock; SOLVER 6).
+    standing = end_weights(figure)["leader"]
+    # Measured at the figure's last landing: after it the solver's own close has begun.
+    last = max((s.land for s in first.steps if s.kind == "content"), default=content_end)
+    if standing is not None:
+        on, off = first.leader.foot(standing, last), first.leader.foot(other(standing), last)
+        yaw = first.leader.yaw(last)
+        ahead = (off.x - on.x) * math.cos(yaw) + (off.y - on.y) * math.sin(yaw)
+    else:
+        ahead = 0.0
+    if end_lane(figure) != "inside" or crossed or ahead > FREE_AHEAD_WALKS_ON:
         free = other(end_weights(figure)["leader"])
         # A tight cross is undone by the content's own continuation, not a walk; no fallback.
         exit_id = (motion.loop_exit_cross if crossed else motion.loop_exit).get(free)
         exit_fig = lib.figures.get(exit_id) if (lib and exit_id) else None
         if exit_fig is None or exit_fig.start.leader != end_weights(figure)["leader"]:
             raise SolveError(
-                f"{figure.id}: ends outside partner or crossed and has no exit for the "
-                f"leader's free {free} (motion.yaml loop_exit)"
+                f"{figure.id}: ends outside partner, crossed or with the free foot ahead, and "
+                f"has no exit for the leader's free {free} (motion.yaml loop_exit)"
             )
         steps += figure_steps(exit_fig, float(figure.counts), kind="exit")
     return solve(figure.id, steps, figure.start, motion, motion.rest_counts.figure, strict)

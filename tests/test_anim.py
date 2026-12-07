@@ -193,6 +193,30 @@ def test_rock_steps_replace_without_lifting_the_foot():
     assert poses.leader.contact["RF"][k0:k1].all()
 
 
+def test_after_the_cadencia_the_walking_foot_goes_on_without_collecting():
+    # SOLVER 4.2 and 6; the owner: "you are not supposed to collect your walking foot when you
+    # are doing cadenzia you keep going". Alone, the figure walks on (an exit); in the walk, his
+    # left foot only ever goes forward.
+    couple = solve_figure(LIB.figures["cadencia_in_place"], MOTION, lib=LIB)
+    assert any(s.kind == "exit" for s in couple.steps)
+    lead = couple.leader
+    walk = next(mo for mo in lead.tracks["LF"] if isinstance(mo, Moving) and mo.mode == "onward")
+    yaw = lead.yaw(walk.land)
+    along = [
+        lead.foot("LF", u).x * math.cos(yaw) + lead.foot("LF", u).y * math.sin(yaw)
+        for u in np.linspace(walk.t0, walk.land, 40)
+    ]
+    assert all(b >= a - 1e-9 for a, b in zip(along, along[1:], strict=False))
+
+
+def test_a_foot_beside_the_standing_foot_still_collects():
+    # SOLVER 4.2: only a foot at least 10 cm past its collected position goes on; the molinete's
+    # opening step, a few centimetres out, collects first.
+    couple = solve_figure(LIB.figures["molinete_right"], MOTION, lib=LIB)
+    moves = [mo for mo in couple.leader.tracks["RF"] if isinstance(mo, Moving)]
+    assert moves and all(mo.mode != "onward" for mo in moves)
+
+
 def test_lane_change_moves_the_leader_not_the_follower():
     couple, _ = solved(LIB.figures["walk_out"])
     first = couple.follower.landings[0]
