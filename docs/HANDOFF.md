@@ -2508,3 +2508,36 @@ reason this is committed locally and NOT pushed: the test fix has to go in the s
 the markers; (3) re-bake `cadencia_in_place` and `seq2`, re-export; (4) rebuild the seq2 audio at
 both speeds against the new target strings (the quick "change" is now followed by a slow "In").
 The cadencia turns and the hesitation are not changed.
+
+## Owner feedback of 2026-12-06: warm-up, forward ochos, plan items (Fable)
+
+**Warm-up.** Owner: "the warmup why did he start going with right foot. who came up with
+warmup?" and "is it a thing may be I don't know?" The warm-up is his notes' line "2 walks, side
+step, in place, in place # repeat both directions". The half that started on the right foot was
+my reading of "repeat both directions", forced by counting the side step as one change of
+weight (five changes leave the right foot free). It is removed. `warmup` is now: two walks,
+side step (left foot to the side, right foot in with weight), in place, in place, then the pair
+of weight changes: 16 counts, and every repetition starts on the left foot. Passes `anim check`
+and the rig check. Needs a re-bake. Question for the owner, in the drill's note: what does
+"repeat both directions" mean?
+
+**Forward ochos: not changed yet.** Owner: "forward ochos in basics the guy is just standing, I
+think you are supposed to do a step ? then sort of just change weight?" Tried, not committed:
+for her second step his left foot takes a side step to the left, for her third his weight goes
+back onto the right foot where it stands, during her fourth the left foot closes without weight;
+her places re-solved each time.
+- Step of 10 cm or more with his chest at 15 degrees: check 7b fails, his standing right shoe
+  and her passing left shoe overlap at count 1.17 (0.5 cm at 10 cm, 1.4 at 15, 2.9 at 20). A
+  step back and to the side is worse (1.7 to 4.7 cm).
+- Step of 10 cm with his chest at 12 degrees, or 6 cm at 15: passes alone, with the rig's sizes
+  and the default ones (shoe gap 0.6 cm). Her places for 10 cm / 12 degrees: (0.044, 0.188),
+  (0.315, -0.307), (0.315, 0.307), (0.076, -0.132).
+- In seq1 with the rig's sizes that version fails test 5b: chest fronts -3.0 cm at count 42.07,
+  his side step's landing. Not diagnosed. So `forward_ochos` stays as committed.
+To settle before the next try, for the owner: which foot steps, in which direction, and when
+(before her first ocho, or with one of them)? For Opus, if the owner wants the side step: why
+5b fails at count 42.07 in seq1 and not at 2.07 in the figure alone.
+
+**Plan.** Three items from the owner are in docs/PLAN.md as later, not scheduled: P19 chest
+calls in the ochos (SPEC text first, mine), P20 her hair as a setting (Opus), P21 the embrace
+gives in the ochos (SOLVER text first, mine).

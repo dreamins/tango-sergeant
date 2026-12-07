@@ -19,31 +19,33 @@ sequences:
       - figure: walk_in
         note: >-
           "2 walks". No counts in the notes for the warm-up: every step is taken as one slow, on
-          the walking pulse. TEACHER: is it all slows (10 counts per direction), or walk, walk,
-          side on slows and the two changes on quicks (8 counts, one phrase)?
+          the walking pulse. TEACHER: is it all slows, or walk, walk, side on slows and the
+          changes on quicks?
       - figure: side_step_left
-        note: "side step"
+        note: "side step: the left foot goes to the side"
       - figure: weight_change_right
+        note: >-
+          "side step", second half: the right foot comes in beside the left and takes the
+          weight. Read as part of the side step (step, together), so that the two "in place"
+          after it leave the left foot free again.
+      - figure: weight_change_left
         note: "in place"
-      - figure: weight_change_left
-        note: >-
-          "in place". Five weight changes leave the weight on the left, so the repeat mirrors
-          itself: this is how "repeat both directions" is read.
-      - figure: walk_in_right
-        note: >-
-          "repeat both directions": the same five steps starting with the right foot, side step
-          to the right. TEACHER: confirm this is what the second direction means.
-      - figure: side_step_right
-        note: "side step (other direction)"
-      - figure: weight_change_left
-        note: "in place (other direction)"
       - figure: weight_change_right
-        note: "in place (other direction)"
+        note: >-
+          "in place". Six changes of weight leave the left foot free, so the warm-up repeats
+          starting on the left foot every time. Until 2026-12-06 the side step was one change
+          of weight, which left the right foot free, and "repeat both directions" was read as
+          the same steps mirrored, starting with the right foot. Owner, 2026-12-06, on seeing
+          it: "the warmup why did he start going with right foot. who came up with warmup?"
+          The mirrored half was my guess, not something the notes say, and it is removed.
+          OWNER / TEACHER: what does "repeat both directions" mean: the side step to the left
+          one time and to the right the next (then which foot starts the walks?), the walks
+          forward and then backward, or something else?
       - figure: weight_change_left
         note: >-
-          "Weight changes, start FLOD": one pair of changes, facing the line of dance, fills the
-          third phrase. TEACHER: is this a separate exercise before the walks, and how many
-          changes?
+          "Weight changes, start FLOD": one pair of changes, facing the line of dance, fills
+          the second phrase (12 + 4 = 16 counts). TEACHER: is this a separate exercise before
+          the walks, and how many changes?
       - figure: weight_change_right
         note: "Weight changes"
 
