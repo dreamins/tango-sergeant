@@ -42,8 +42,14 @@ CURL_BACK = (8.0, 10.0, 6.0)
 # fingers straight up was a high five, and curled it was a claw (the owner).
 CURL_GRIP_HIS = (35.0, 50.0, 30.0)
 CURL_GRIP_HERS = (5.0, 10.0, 5.0)
-GRIP_HERS_TILT = math.radians(50)  # her fingers lean from upright toward his thumb
+GRIP_HERS_TILT = math.radians(75)  # her fingers lean from upright toward his thumb
 THUMB_CURL = (0.0, 12.0, 12.0)
+# His fingers close round her hand until they touch it (each joint stops at contact, up to its
+# CURL_GRIP_HIS): curled by a fixed amount they went through it, their tips standing out of the
+# back of her hand like stubs (the owner). Her hand as capsules: palm and fingers, radii in m.
+GRASP_STEP = 5.0  # degrees per try
+FINGER_RADIUS = {"leader": 0.009, "follower": 0.008}
+PALM_RADIUS = 0.012  # her palm, wrist to each knuckle
 FINGER_CLOSE = 1.0  # how much of the rest spread between the fingers is closed
 HAND_DEPTH = 0.02  # the wrist bone sits this far off the partner's back when the palm is on it
 WRIST_BEND = math.radians(55)  # the most the hand bends away from the forearm
@@ -85,7 +91,7 @@ FOLL_ELBOW_FRONT = 0.07
 # half thickness each), the wrists this far under the grip; hers sits a little higher.
 JOINED_GAP = 0.045
 JOINED_WRIST_DROP = 0.05
-JOINED_HERS_UP = 0.02
+JOINED_HERS_UP = -0.02
 # Their elbows hang down and out, a little behind the shoulder.
 JOINED_ELBOW_OUT = 0.12
 JOINED_ELBOW_DOWN = 0.30
@@ -175,6 +181,30 @@ def rotate_about(m: Matrix, axis: Vector, angle: float) -> Matrix:
     head = m.translation.copy()
     turn = Matrix.Rotation(angle, 4, axis.normalized())
     return Matrix.Translation(head) @ turn @ Matrix.Translation(-head) @ m
+
+
+def segment_gap(a0: Vector, a1: Vector, b0: Vector, b1: Vector) -> float:
+    """The least distance between two segments."""
+    d1, d2, r = a1 - a0, b1 - b0, a0 - b0
+    a, e, f = d1.dot(d1), d2.dot(d2), d2.dot(r)
+    if a < 1e-12 and e < 1e-12:
+        return r.length
+    if a < 1e-12:
+        s, u = 0.0, min(max(f / e, 0.0), 1.0)
+    else:
+        c = d1.dot(r)
+        if e < 1e-12:
+            s, u = min(max(-c / a, 0.0), 1.0), 0.0
+        else:
+            b = d1.dot(d2)
+            den = a * e - b * b
+            s = min(max((b * f - c * e) / den, 0.0), 1.0) if den > 1e-12 else 0.0
+            u = (b * s + f) / e
+            if u < 0.0:
+                s, u = min(max(-c / a, 0.0), 1.0), 0.0
+            elif u > 1.0:
+                s, u = min(max((b - c) / a, 0.0), 1.0), 1.0
+    return ((a0 + d1 * s) - (b0 + d2 * u)).length
 
 
 def signed_angle(a: Vector, b: Vector, axis: Vector) -> float:
@@ -304,6 +334,7 @@ class Dancer:
     def __init__(self, rig: bpy.types.Object, data: dict):
         self.rig = rig
         self.data = data
+        self.role = rig["tango_role"]
         self.inv = rig.matrix_world.inverted()
         # rest matrices in world space
         self.rest = {b.name: rig.matrix_world @ b.matrix_local for b in rig.data.bones}
@@ -494,9 +525,11 @@ class Dancer:
         palm: Vector,
         fingers: Vector,
         curl: tuple[float, float, float],
+        against: list[tuple[Vector, Vector, float]] | None = None,
     ) -> None:
         """Turn the hand so its palm faces ``palm``, sharing the turn with the forearm, point the
-        fingers along ``fingers`` as far as the wrist bends, and curl them."""
+        fingers along ``fingers`` as far as the wrist bends, and curl them (round the capsules
+        ``against``, if given, stopping where they touch)."""
         s = ARMS[side]
         lower, hand = f"lowerarm_{s}", f"hand_{s}"
         knuckles0, palm0 = self.hand_rest[s]
@@ -518,7 +551,7 @@ class Dancer:
         self._close_fingers(s, posed)
         for finger in FINGERS:
             for j, angle in enumerate(curl, start=1):
-                self._curl(f"{finger}_0{j}_{s}", posed, palm, angle)
+                self._curl(f"{finger}_0{j}_{s}", posed, palm, angle, against)
         for j, angle in enumerate(THUMB_CURL, start=1):
             self._curl(f"thumb_0{j}_{s}", posed, palm, angle)
 
@@ -538,12 +571,58 @@ class Dancer:
             if axis.length > 1e-9:
                 posed[name] = rotate_about(m, axis, FINGER_CLOSE * d.angle(middle, 0.0))
 
-    def _curl(self, name: str, posed: dict[str, Matrix], palm: Vector, degrees: float) -> None:
+    def _curl(
+        self,
+        name: str,
+        posed: dict[str, Matrix],
+        palm: Vector,
+        degrees: float,
+        against: list[tuple[Vector, Vector, float]] | None = None,
+    ) -> None:
+        """Curl a finger bone toward the palm by ``degrees``; with capsules to close
+        ``against``, only as far as it goes without entering one of them."""
         m = self.carried(name, posed)
         turn = m.to_3x3() @ self.rest[name].to_3x3().inverted()
         along = turn @ (self.tail[name] - self.rest[name].translation)
         bend = along.cross(palm)  # turning about it moves the tip toward the palm
-        posed[name] = rotate_about(m, bend, math.radians(degrees)) if bend.length > 1e-9 else m
+        if bend.length < 1e-9:
+            posed[name] = m
+            return
+        if not against:
+            posed[name] = rotate_about(m, bend, math.radians(degrees))
+            return
+        mine = FINGER_RADIUS[self.role]
+        head = m.translation
+
+        def clear(angle: float) -> bool:
+            tip = head + Matrix.Rotation(angle, 3, bend.normalized()) @ along
+            return all(segment_gap(head, tip, a, b) >= mine + r for a, b, r in against)
+
+        best = 0.0
+        steps = max(1, round(degrees / GRASP_STEP))
+        for i in range(1, steps + 1):
+            angle = math.radians(degrees * i / steps)
+            if not clear(angle):
+                break
+            best = angle
+        posed[name] = rotate_about(m, bend, best)
+
+    def capsules(self, side: str, posed: dict[str, Matrix]) -> list[tuple[Vector, Vector, float]]:
+        """A posed hand as capsules (from, to, radius): the palm from the wrist to each
+        knuckle, and every finger and thumb bone."""
+        s = ARMS[side]
+        wrist = posed[f"hand_{s}"].translation
+        out = []
+        for finger in FINGERS:
+            out.append((wrist, posed[f"{finger}_01_{s}"].translation, PALM_RADIUS))
+        for finger in (*FINGERS, "thumb"):
+            for j in (1, 2, 3):
+                name = f"{finger}_0{j}_{s}"
+                m = posed[name]
+                turn = m.to_3x3() @ self.rest[name].to_3x3().inverted()
+                tip = m.translation + turn @ (self.tail[name] - self.rest[name].translation)
+                out.append((m.translation.copy(), tip, FINGER_RADIUS[self.role]))
+        return out
 
     def protract(self, s: str, posed: dict[str, Matrix], target: Vector) -> None:
         """Bring the shoulder toward a wrist target out of the arm's reach, turning the clavicle
@@ -781,14 +860,16 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
             worst["her arm"], worst["her part"] = her[0], f"{her[1]}, count {count:.2f}"
         if his[0] < worst["his arm"]:
             worst["his arm"], worst["his part"] = his[0], f"{his[1]}, count {count:.2f}"
+        # Her right hand before his left: his fingers close round it.
         for side, dancer, posed, hand in (
             ("right", lead, lp, lt),
             ("left", foll, fp, ft),
-            ("left", lead, lp, lt),
             ("right", foll, fp, ft),
+            ("left", lead, lp, lt),
         ):
             palm, fingers, curl = hand["hold"][side]
-            dancer.pose_hand(side, posed, palm, fingers, curl)
+            against = foll.capsules("right", fp) if dancer is lead and side == "left" else None
+            dancer.pose_hand(side, posed, palm, fingers, curl, against)
         lead.key(lp, k)
         foll.key(fp, k)
         if recorder is not None and k % ANIM_STEP == 0:
