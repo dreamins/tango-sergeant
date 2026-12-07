@@ -356,6 +356,27 @@ class Moving:
 
 
 FootMotion = Still | Pivoting | Carried | Moving | Resting
+
+
+@dataclass(frozen=True)
+class Planted:
+    """The body through a run of pivots on both feet (SOLVER 5, "The pivot on two feet"): from
+    ``start`` to ``point`` (between the feet) over [t0, t1], held, then back to the foot's own
+    support point over [r0, r1]; ``until`` the foot travels, if that comes first."""
+
+    t0: float
+    t1: float
+    start: Vec
+    point: Vec
+    r0: float = math.inf
+    r1: float = math.inf
+    until: float = math.inf
+
+    @property
+    def open(self) -> bool:
+        return self.until == math.inf and self.r1 == math.inf
+
+
 ORBIT_MIN = 0.15  # m: a foot nearer his pelvis than this at either end goes straight (SOLVER 5)
 
 
@@ -475,13 +496,10 @@ class Dancer:
         self.fixed: dict[Foot, list[tuple[float, float, Vec]]] = {"LF": [], "RF": []}
         # (from, fully on the ball, until): a pivoting foot's support point (SOLVER 4.2)
         self.onball: dict[Foot, list[tuple[float, float, float]]] = {"LF": [], "RF": []}
-        # (from, arrived, until, start, point): through a pivot on both feet the body goes to
-        # the point between the feet and is held there until the foot travels (SOLVER 5, "The
-        # pivot on two feet")
-        self.planted: dict[Foot, list[tuple[float, float, float, Vec, Vec]]] = {
-            "LF": [],
-            "RF": [],
-        }
+        # Through a run of pivots on both feet the body goes between the feet, and back over
+        # the foot the last one names (SOLVER 5, "The pivot on two feet").
+        self.planted: dict[Foot, list[Planted]] = {"LF": [], "RF": []}
+        self.run_ends: set[int] = set()  # steps that end a run of pivots on both feet
         self.shifts: list[Shift] = []
         self.turns: list[Turn] = []
         self.lowers: list[tuple[float, float, float, float]] = []
@@ -534,9 +552,16 @@ class Dancer:
         """Support point of a foot at ``u``: a tight cross keeps its own (SOLVER 5); a foot
         about to pivot has it move onto the ball (SOLVER 4.2); a pivot on both feet holds it
         where it was (SOLVER 5)."""
-        for t0, t1, t_end, start, point in self.planted[foot]:
-            if t0 <= u < t_end:
-                return lerp(start, point, smoothstep(t0, t1, u))
+        for held in self.planted[foot]:
+            if held.t0 <= u < min(held.until, held.r1):
+                here = lerp(held.start, held.point, smoothstep(held.t0, held.t1, u))
+                if u >= held.r0:
+                    own = self.support_of(self.foot(foot, u))
+                    here = lerp(here, own, smoothstep(held.r0, held.r1, u))
+                return here
+        return self._support(foot, u)
+
+    def _support(self, foot: Foot, u: float) -> Vec:
         pose = self.foot(foot, u)
         tight = self._tight(foot, u, pose)
         if tight is not None:
@@ -587,8 +612,8 @@ class Dancer:
         travels = not isinstance(motion, (Pivoting, Resting))
         # A tight cross, and the support on the ball of a pivot, end when the foot travels.
         fixed, onball, planted = self.fixed[foot], self.onball[foot], self.planted[foot]
-        if travels and planted and planted[-1][2] == math.inf:
-            planted[-1] = (*planted[-1][:2], motion.t0, *planted[-1][3:])
+        if travels and planted and planted[-1].until == math.inf:
+            planted[-1] = dataclasses.replace(planted[-1], until=motion.t0)
         if travels and fixed and fixed[-1][1] == math.inf:
             fixed[-1] = (fixed[-1][0], motion.t0, fixed[-1][2])
         if travels and onball and onball[-1][2] == math.inf:
@@ -702,15 +727,24 @@ class Dancer:
                 # Neither foot travels: each turns on its own ball, and the body stays where
                 # it is in the room (SOLVER 5, "The pivot on two feet").
                 planted = self.planted[foot]
-                if not (planted and planted[-1][2] == math.inf):
-                    # The weight goes between the feet over the first pivot, from where the
-                    # body is when it starts.
+                last = index in self.run_ends
+                half = (t_pivot[0] + t_pivot[1]) / 2 if last else t_pivot[1]
+                if not (planted and planted[-1].open):
+                    # The weight goes between the feet over the first pivot (its first half if
+                    # it is also the last), from where the body is when it starts.
                     here = self.pelvis(t_pivot[0])
                     self._pivot_support(foot, a, t_pivot[0], 0.0)
                     between = lerp(
                         self.support_of(stand), self.support_of(self.foot(free, t_pivot[0])), 0.5
                     )
-                    planted.append((t_pivot[0], t_pivot[1], math.inf, here, between))
+                    planted.append(Planted(t_pivot[0], half, here, between))
+                if last:
+                    # ... and back over the named foot over the last (its second half). The turn
+                    # has undone any cross, so the foot's own support point is used from then.
+                    planted[-1] = dataclasses.replace(planted[-1], r0=half, r1=t_pivot[1])
+                    fixed = self.fixed[foot]
+                    if fixed and fixed[-1][1] == math.inf:
+                        fixed[-1] = (fixed[-1][0], t_pivot[1], fixed[-1][2])
                 self._push(foot, Pivoting(spin, stand, heel_pitch, self.tracks[foot][-1]), where)
                 other_stand = self.foot(free, t_pivot[0])
                 other_spin = Spin(t_pivot[0], t_pivot[1], other_stand.xy, delta)
@@ -1222,6 +1256,20 @@ def solve(
     }
     follower.centre = leader.pelvis
     follower.partner = leader
+
+    def both_feet(rs: RoleStep | None) -> Foot | None:
+        if rs is not None and rs.action == "pivot" and rs.pivot is not None:
+            return rs.foot if rs.pivot.feet == "both" else None
+        return None
+
+    for dancer in (leader, follower):
+        mine = [getattr(all_steps[i].step, dancer.role) for i in real]
+        dancer.run_ends = {
+            i
+            for n, i in enumerate(real)
+            if (foot := both_feet(mine[n])) is not None
+            and (n + 1 >= len(real) or both_feet(mine[n + 1]) != foot)
+        }
 
     def run(dancer: Dancer, adjust: Adjust | None, lanes: dict[str, float] | None) -> dict:
         for i in real:
