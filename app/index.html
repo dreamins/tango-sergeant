@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#000000" />
     <title>Tango Sergeant</title>
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <link rel="stylesheet" href="style.css" />
     <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js" } }</script>
     <script type="module" src="app.js"></script>
@@ -110,17 +112,22 @@
     </main>
 
     <main id="explain" class="screen" hidden>
-      <p class="hint" id="explain-why"></p>
-      <h2 id="explain-name"></h2>
-      <div id="explain-role" class="toggle"><button data-role="leader">Leader</button><button data-role="follower">Follower</button></div>
-      <p id="explain-level" class="hint"></p>
-      <div id="explain-3d" class="stage" hidden></div>
+      <!-- The picture first and as big as the screen allows, the name over it; the text below. -->
+      <div id="explain-top">
+        <div id="explain-3d" class="stage" hidden></div>
+        <div id="explain-head">
+          <h2 id="explain-name"></h2>
+          <p id="explain-level" class="hint"></p>
+        </div>
+      </div>
       <video id="explain-video" loop muted playsinline controls preload="metadata" hidden></video>
       <div id="explain-3d-off" class="stage-off" hidden>
         <p>The 3D picture can't start on this device.</p>
         <button id="explain-3d-light">Use the light 3D</button>
         <p class="hint">Settings, 3D check, shows why.</p>
       </div>
+      <p class="hint" id="explain-why"></p>
+      <div id="explain-role" class="toggle"><button data-role="leader">Leader</button><button data-role="follower">Follower</button></div>
       <div id="explain-text"></div>
       <ol id="explain-steps" class="steps"></ol>
       <p id="explain-unverified" class="hint">Footwork and teaching texts are not yet checked by a teacher.</p>

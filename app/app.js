@@ -548,7 +548,8 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
   for (const b of $("explain-role").children) b.classList.toggle("on", b.dataset.role === r);
   $("explain-why").textContent = why;
   $("explain-name").textContent = figureName(figure);
-  $("explain-level").textContent = `Your level: ${progress.level(figure)}`;
+  const checked = figureData.figures[figure]?.verified;
+  $("explain-level").textContent = `Your level: ${progress.level(figure)}${checked === false ? " · not checked by a teacher" : ""}`;
   const text = $("explain-text");
   text.replaceChildren();
   if (!fig) text.append(el("p", "No explanation exported for this figure yet (run `tango export`)."));

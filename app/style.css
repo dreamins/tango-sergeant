@@ -163,6 +163,25 @@ pre.diag { white-space: pre-wrap; word-break: break-word; font-size: .8em; backg
 .couple-badge { position: absolute; top: 6px; left: 8px; font-size: .9em; color: #ffb3b3;
   background: #0007; padding: .15em .5em; border-radius: 4px; }
 
+/* The figure card: the picture as big as the screen allows with the name over it; the
+   explanations are below it, a scroll away. */
+#explain-top { position: relative; }
+#explain-head { position: absolute; top: 0; left: 0; right: 0; padding: 8px 10px 22px; pointer-events: none;
+  background: linear-gradient(#000c, #0000); border-radius: 8px 8px 0 0; }
+#explain-head h2 { margin: 0; font-size: 1.15rem; text-shadow: 0 1px 3px #000; }
+#explain-head .hint { color: #ddd; font-size: .8rem; }
+#explain-top:has(> .stage[hidden]) #explain-head { position: static; background: none; padding: 0; }
+#explain .stage { aspect-ratio: auto; width: 100%; max-width: none; height: calc(100svh - 5rem);
+  max-height: none; margin: 0; }
+#explain .couple-badge { display: none; } /* said in the name's line */
+#explain .couple-caption { top: 4.4em; }
+@media (max-width: 700px) {
+  #explain { padding-top: 0; }
+  #explain-top { margin: 0 -20px; }
+  #explain .stage { border-radius: 0; height: calc(100svh - 3.2rem); }
+  #explain-head { border-radius: 0; padding-top: max(8px, env(safe-area-inset-top)); }
+}
+
 /* The card's leader / follower switch (Figures screen only). */
 .toggle { display: flex; gap: 4px; margin: 4px 0 12px; }
 .toggle button { flex: 1; margin: 0; }

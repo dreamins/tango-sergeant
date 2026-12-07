@@ -532,7 +532,16 @@ export class CoupleView {
     const h = this.container.clientHeight || 240;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    // 40 degrees top to bottom, the views' framing; a tall picture (a phone held upright) opens
+    // it so the couple still has at least 36 degrees across.
+    const across = Math.tan(THREE.MathUtils.degToRad(18));
+    this.camera.fov = Math.max(40, 2 * THREE.MathUtils.radToDeg(Math.atan(across / this.camera.aspect)));
     this.camera.updateProjectionMatrix();
+    // With the wider angle the camera comes nearer, so the couple keeps most of its size, and
+    // the over-the-shoulder view swings in towards the middle of a narrow picture.
+    const opened = Math.tan(THREE.MathUtils.degToRad(20)) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    this.near = opened ** 0.7;
+    this.side = Math.max(0.5, Math.min(1, this.camera.aspect * 0.75));
   }
 
   /** Load the model (once) and a figure's or drill's motion and steps. */
@@ -814,7 +823,7 @@ export class CoupleView {
     const right = new THREE.Vector3(Math.sin(yaw), -Math.cos(yaw), 0);
     if (this.viewName === "behind") {
       // Over my right shoulder and well up, so the partner shows past me, feet included.
-      pos = new THREE.Vector3(mx, my, 2.35).addScaledVector(ahead, -2.3).addScaledVector(right, 0.8);
+      pos = new THREE.Vector3(mx, my, 2.35).addScaledVector(ahead, -2.3).addScaledVector(right, 0.8 * (this.side ?? 1));
       look = new THREE.Vector3(mx, my, 0.6).addScaledVector(ahead, 0.5);
     } else if (this.viewName === "feet") {
       // Low at the side: from the floor to the knees fills the frame.
@@ -827,6 +836,7 @@ export class CoupleView {
       pos = mid.clone().addScaledVector(right, 3.2).addScaledVector(ahead, 1.4).setZ(1.5);
       look = mid.clone().setZ(0.9);
     }
+    if (this.viewName !== "floor") pos.sub(look).multiplyScalar(this.near ?? 1).add(look); // floor: the whole phrase
     const toScene = this.travel.matrixWorld;
     // An endless floor: the plane moves with the couple in whole texture tiles, so the boards
     // stay put under the dancers; the arrows in whole 2 m.
