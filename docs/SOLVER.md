@@ -176,8 +176,8 @@ slow and after a quick:
   least gap in the cruzada is 1.1 cm.)
 - **[C2, to implement] A foot that is already past the standing foot does not come back to
   collect.** Let `e` be the unit vector from where the moving ball starts to its target. When the
-  collected position is not ahead of the start along `e` (`(collected - start) . e <= 0`), the
-  collect waypoint is dropped: the path is one segment, straight from start to target, with the
+  start is at least 10 cm past the collected position along `e`
+  (`(collected - start) . e <= -0.10`), the collect waypoint is dropped: the path is one segment, straight from start to target, with the
   lift and the pitch of a foot that starts collected. It applies to every action whose path would
   pass through the collected position (not `cross`, not a step out of a tight cross). A `close`
   or `change` is never caught, because its target is the collected position. The case it is for:
@@ -185,8 +185,12 @@ slow and after a quick:
   follows takes it on forward. (Owner, 2026-12-06: "you are not supposed to collect your walking
   foot when you are doing cadenzia you keep going". Measured in seq2 before the rule: his left
   ball, 0.25 ahead of the right, came back to 0.02 ahead at the middle of the window and went out
-  again to 0.48; her right foot did the same behind her.) Report every other figure the rule
-  catches before it is baked.
+  again to 0.48; her right foot did the same behind her.) The 10 cm is there because a foot
+  that stands beside the standing foot, a few centimetres past collected, has not gone anywhere
+  yet and still needs the collect to steer it: with the limit at 0 his right foot in
+  molinete_right, 7 cm behind collected after the hook, went straight out to its "open" step
+  across her left foot (7b, 3.0 cm overlap at count 4.60). Report which landings the rule still
+  catches with the 10 cm limit.
 - `close` and `change` end at the collected position.
 - **[changed]** `brush` is, for now, exactly this: the free foot travels to the collected position
   with the ball on the floor (no lift), heel carried as in a normal travel, arrives on the count,
@@ -797,13 +801,15 @@ pivot of more than 90° (she turns on the ball: test 2 already checks the foot).
   padding (seq1b: count 22, not 24) and otherwise on the first count of the rest. Nobody stands
   through padding in an open stride. It is not a called step.
 - Each figure is also solved alone as a loop for the Glossary and L0, bracketed by neutral.
-- **[C2, to implement] A figure that ends with the leader's free foot ahead of him walks on.**
+- **[C2] A figure that ends with the leader's free foot ahead of him walks on.**
   Solved alone, a figure whose last content step leaves the leader's free foot more than 3 cm
   ahead of his standing foot along his heading (cadencia_in_place: the left foot, 0.25 ahead)
   is followed by the exit named in `loop_exit` for that foot, kind `exit`, as for a figure that
   ends outside partner. It does not get the weightless close of "Free foot left out": that close
   is exactly the collecting the owner ruled out. A free foot left out to the side or behind still
-  closes. Report which figures this catches; only cadencia_in_place is expected.
+  closes. As built: the foot is measured at the figure's last content landing (by the end of
+  the content the solver's own close has begun). It catches cadencia_in_place and
+  cadencia_left_turn; both pass every check with their exit.
 - **[changed] Figures that end outside partner** (walk_out, salida) **or with either dancer standing
   in a tight cross** (cruzada) cannot loop alone: the couple would have to jump back in line, or the
   crossed foot, which bears the weight, would have to slide back. A cross is undone by stepping out of
