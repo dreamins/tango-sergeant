@@ -43,17 +43,18 @@ listen to.
 
 ## Getting it on your phone
 
-The app runs in Chrome on Android, served from your own computer. The quickest way to set it up is
-to let a coding agent do it. Clone this repository, open your agent in it (Claude Code, for
+The app is an Android app file (APK) with your music and drills inside. The quickest way to set
+it up is to let a coding agent do it. Clone this repository, open your agent in it (Claude Code, for
 example) and say:
 
 > Set up Tango Sergeant for me, following docs/SETUP.md.
 
 The agent installs the tools, renders the voices, downloads a recording you choose and finds its
-counts, builds a drill and serves it. It stops to ask you what only you can decide: which music,
-which voice, whether the clicks sit on the beat (you listen to a check file), and whether to download
-the 3D couple. Then you open the link on the phone and choose "Add to home screen". After that, a
-drill you have played once also works offline.
+counts, builds a drill and builds the app. It stops to ask you what only you can decide: which
+music, which voice, whether the clicks sit on the beat (you listen to a check file), whether to
+download the 3D couple, and the Android SDK licence. You install the app over USB, or by copying the
+file to the phone and opening it. It then needs neither the computer nor a network. New music or
+drills mean a new APK, installed over the old one; your levels are kept.
 
 Prefer to do it yourself? The same steps are in [docs/SETUP.md](docs/SETUP.md), and every command is
 in [Preparing music and drills](#preparing-music-and-drills) below.
@@ -77,6 +78,7 @@ Details: [product spec](docs/SPEC.md) and [plan and status](docs/PLAN.md).
 
 - Everything runs on your own computer and phone. No accounts, no paid services, nothing uploaded.
 - Recordings are downloaded for your personal practice only. Don't share them.
+- The APK contains those recordings: it is for your own phone only. Never upload or share it.
 
 ---
 
@@ -117,16 +119,21 @@ uv run tango beats <video_id> --phrase-at 32.5  # a phrase starts ("ONE") at 32.
 uv run tango inspect <video_id> --at 88       # what was found around 88 s
 ```
 
-### Building drills and serving the app
+### Building drills and the app
 
 ```sh
 uv run tango voice render                 # the voice clips (cached; models download on first use)
 uv run tango build --track <video_id> --drill seq1 --reps 3          # normal speed
 uv run tango build --track <video_id> --drill seq1 --reps 3 --half   # half speed (build both)
 uv run tango export                       # figures and their explanations for the app
-uv run tango serve                        # http://127.0.0.1:8765/
-tailscale serve --bg 8765                 # HTTPS on your tailnet; open the printed URL on the phone
+uv run tango apk setup                    # once: JDK, Node, Android SDK tools, signing key (~1 GB)
+uv run tango apk --install                # out/apk/tango-sergeant.apk, onto the phone over USB
+uv run tango serve                        # preview in a browser on the computer: http://127.0.0.1:8765/
 ```
+
+`tango apk` packs every approved track with built drills and every voice built for it; `--track`,
+`--drill` and `--persona` narrow it. Without a cable, copy `out/apk/tango-sergeant.apk` to the phone
+and open it (Android asks once to allow installing from that source).
 
 To hear or read a drill on the computer first:
 
@@ -190,11 +197,15 @@ dancers' look (body sliders, hair, clothes, shoes) is in `src/tango_sergeant/ani
 | Path | Contents | Committed |
 |---|---|---|
 | `src/`, `tests/`, `scripts/` | The tool | yes |
-| `app/` | The phone app (static PWA) | yes |
+| `app/` | The app's web files | yes |
+| `mobile/` | The Android wrapper (Capacitor) | yes |
 | `choreo/` | Figures, sequences, voices, approved tracks, motion parameters | yes |
 | `docs/` | Spec, solver design, plan | yes |
-| `out/` | Downloaded audio, count grids, check files, voice clips, animation | no |
-| `local/` | Privacy denylist, voice reference clips, tools, exported progress | no |
+| `out/` | Downloaded audio, count grids, check files, voice clips, animation, the APK | no |
+| `local/` | Privacy denylist, voice reference clips, build tools, the app's signing key | no |
+
+Keep a copy of `local/keys/`: without that key a new APK will not install over the old one, and the
+app has to be uninstalled first, which loses your levels (export them first).
 
 Set `TANGO_OUT` to move the output directory. `music.opus` encodes are checked against the count grid;
 an offset above 5 ms is an error.

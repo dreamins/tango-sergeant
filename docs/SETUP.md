@@ -10,8 +10,9 @@ only for what only they can decide or judge, marked **Ask** below.
 
 ## 0. What the person ends up with
 
-A web app on their computer, opened on their Android phone in Chrome, that plays real tango music and
-calls the steps of a practice drill in their earphones. Optionally a 3D couple dancing each figure.
+An Android app on their phone that plays real tango music and calls the steps of a practice drill in
+their earphones, with everything inside it: it needs neither this computer nor a network once
+installed. Optionally a 3D couple dancing each figure.
 
 ## 1. Tools
 
@@ -25,6 +26,9 @@ confirm with the version command:
 | yt-dlp | `yt-dlp --version` | downloading recordings |
 | Chrome or Edge | | `tango screenshots` only |
 | Node.js | `node --version` | the JavaScript tests only |
+
+The app's own build tools (a JDK, Node and the Android SDK tools) are not installed here: step 6
+downloads them into `local/tools/apk/`.
 
 Then, in the repository:
 
@@ -103,24 +107,35 @@ uv run tango anim render warmup seq1 seq1b seq2 --no-mp4   # every drill's seque
 uv run tango export
 ```
 
-## 6. Serve it to the phone
+## 6. Build the app and install it
 
 ```sh
-uv run tango serve                     # http://127.0.0.1:8765/ ; keep it running
+uv run tango apk setup                 # ~1 GB into local/tools/apk/; prints the Android SDK licence
 ```
 
-The phone needs HTTPS to install the app and to keep the screen awake. The simplest route is
-[Tailscale](https://tailscale.com/) on both devices, then `tailscale serve --bg 8765` and the URL it
-prints. **Ask** before installing Tailscale or changing any network setting; otherwise tell the person
-the local URL and that the phone must reach this computer.
+**Ask** the person to read the licence it prints and, if they accept it, to run
+`uv run tango apk setup --accept-licence` themselves (in Claude Code: `! uv run tango apk setup
+--accept-licence`). Never accept it for them. Setup also makes the app's signing key in
+`local/keys/`: tell them to keep a copy, since a new APK only installs over the old one with it.
 
-On the phone: open the URL in Chrome, choose "Add to home screen", start a drill once while online.
+```sh
+uv run tango apk                       # out/apk/tango-sergeant.apk, with every approved track's drills
+```
+
+To install: with the phone connected by USB and USB debugging on (Developer options), `uv run tango
+apk --install`. Otherwise the person copies `out/apk/tango-sergeant.apk` to the phone and opens it;
+Android asks once to allow installs from that app. The APK contains the recordings: never upload or
+share it.
+
+New music or drills later: build them, then `tango apk --install` again; the person's levels are kept.
 If the steps feel early or late with Bluetooth earphones, Settings has **Screen timing**.
+
+To look at the app on the computer instead: `uv run tango serve` and http://127.0.0.1:8765/.
 
 ## 7. Report
 
-Tell the person: which recording and drills were built, which coach, the URL, whether the 3D couple is
-installed, and anything you skipped or that failed, with the error.
+Tell the person: which recording and drills were built, which coach, where the APK is and whether it
+was installed, whether the 3D couple is in it, and anything you skipped or that failed, with the error.
 
 ## Dance content
 

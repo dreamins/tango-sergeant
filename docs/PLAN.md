@@ -105,7 +105,7 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | C2 | in progress: `forward_ochos` written and seq1 expanded in full (the solver needs `chest`, SOLVER "Forward ochos"); back and travelling ochos, molinete R/L, cadencia turns, the right turn with the hook, rotate frame, side brush and seq3 to seq5 wait for the owner's answers (questions in docs/HANDOFF.md) |
 | all others | todo |
 | P14 | built, awaiting acceptance on the phone: `explain.meaning` in the schema, exported and rendered as a voice clip first in the card order; Learn and Glossary cards show it under the name and Listen speaks it first; the quiz shows it under the name; WHAT? leaves it out; the footwork sheet prints it under the figure heading. Texts for all 14 figures in `choreo/figures.yaml` |
-| P17 | todo: designed in SPEC section 11, to-do list in docs/HANDOFF.md |
+| P17 | in progress: pack, toolchain, wrapper, native plugin and docs done; first build waits for the owner's SDK licence acceptance, then the phone spike and acceptance |
 | P18 | todo: designed in SPEC section 11; waits for P17 |
 | P16 | todo: designed in SPEC and SOLVER, to-do list and the cue table in docs/HANDOFF.md |
 | C4 | entered for the 14 C1 figures, awaiting the torso layer (P16) and the owner's ear: `lead` and `feel` (short and long) on every step, `calls.tip` for both roles, `how_to_follow` on every figure with the follower's side moved out of `follower_does`; validator 0 errors, no new warnings; everything `verified: false`. C2's figures follow as they are written |
