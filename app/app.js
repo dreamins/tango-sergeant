@@ -1057,7 +1057,43 @@ $("check-3d").addEventListener("click", async () => {
   } catch (err) {
     out.textContent = `The 3D code did not load: ${err?.message || err}\n${navigator.userAgent}`;
   }
+  $("check-3d-more").hidden = false;
+});
+// The 3D test: the first figure dancing, with one feature switched on at a time (couple.js).
+$("test-3d").addEventListener("click", async () => {
+  const out = $("test-3d-out");
+  const box = $("test-3d-stage");
   out.hidden = false;
+  const first = Object.values(figureData.figures).find((f) => f.anim && f.anim_steps);
+  if (!figureData.model || !first) {
+    out.textContent = "No figure to test with: figures.json has no motion.";
+    return;
+  }
+  $("test-3d").disabled = true;
+  box.hidden = false;
+  try {
+    const { test3d } = await import("./couple.js");
+    const [doc, steps] = await Promise.all([fetchJSON(first.anim), fetchJSON(first.anim_steps)]);
+    await test3d(box, `${OUT}${figureData.model}`, decodeAnim(doc), steps.steps, (lines) => {
+      out.textContent = lines.join("\n");
+    });
+  } catch (err) {
+    out.textContent += `\nThe test itself failed: ${err?.message || err}`;
+  } finally {
+    box.hidden = true;
+    $("test-3d").disabled = false;
+    $("check-3d").click(); // the check again, with what the test noted
+  }
+});
+$("copy-3d").addEventListener("click", async () => {
+  const text = `${$("check-3d-out").textContent}\n\n3D test:\n${$("test-3d-out").textContent}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    $("copy-3d").textContent = "Copied";
+  } catch {
+    $("copy-3d").textContent = "Could not copy: take a screenshot";
+  }
+  setTimeout(() => ($("copy-3d").textContent = "Copy the results"), 2500);
 });
 for (const id of ["tick", "pan"]) {
   $(id).addEventListener("change", () => {

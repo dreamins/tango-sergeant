@@ -64,7 +64,13 @@
         </label>
         <label class="check"><input id="light-3d" type="checkbox" /> Light 3D: for devices where the 3D picture stays white</label>
         <button id="check-3d">3D check</button>
-        <pre id="check-3d-out" class="diag" hidden></pre>
+        <div id="check-3d-more" hidden>
+          <pre id="check-3d-out" class="diag"></pre>
+          <button id="test-3d">Run the 3D test (about 15 seconds)</button>
+          <div id="test-3d-stage" class="stage" hidden></div>
+          <pre id="test-3d-out" class="diag" hidden></pre>
+          <button id="copy-3d">Copy the results</button>
+        </div>
         <button id="export">Export progress</button>
         <label class="file">Import progress <input id="import" type="file" accept="application/json,.json" /></label>
         <button id="redo-quiz">Redo the first-run quiz</button>

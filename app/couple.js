@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "./vendor/three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "./vendor/three/examples/jsm/utils/SkeletonUtils.js";
 import { RoomEnvironment } from "./vendor/three/examples/jsm/environments/RoomEnvironment.js";
-import { boneRotation, chestAt, footprints, frameAt, leadMarks, loopPower, pelvisAt, yawAt } from "./motion.js";
+import { boneRotation, chestAt, footprints, frameAt, leadMarks, loopPower, loopU, pelvisAt, yawAt } from "./motion.js";
 
 export const VIEWS = { behind: "Behind me", couple: "Couple", feet: "Feet", floor: "Floor" };
 export const ROLES = { leader: "Leader", follower: "Follower", both: "Both" };
@@ -23,7 +23,7 @@ const FLOOR_SIZE = 200; // m: far past the fog, so the floor never shows an edge
 const TILE = [2, 40 / 36]; // one plank-texture tile on the floor, m
 const CARDS = /short\d|long\d|eyebrow|eyelash/i; // hair cards: alpha cut-outs
 
-let modelPromise = null;
+const models = new Map(); // detail on or off -> the model, loaded once per page each
 
 // The light 3D mode, for phones whose graphics give up on the full one (the picture turns white):
 // no shadows, no reflections, no smoothing, one pixel per CSS pixel. On after the picture was
@@ -41,14 +41,33 @@ export function setLightMode(on) {
   localStorage.setItem(LIGHT_KEY, on ? "1" : "0");
 }
 
-/** Keep what went wrong with the 3D picture on this device (the last 12), for the 3D check. */
+/**
+ * What the 3D view switches on. The full picture: smoothed edges, up to two pixels per CSS
+ * pixel, shadows, the room's reflections and the model's detail pictures (normal, roughness,
+ * clear coat). The light one: none of them.
+ */
+export const FULL = { antialias: true, ratio: 2, shadows: true, environment: true, detail: true };
+export const LIGHT = { antialias: false, ratio: 1, shadows: false, environment: false, detail: false };
+export const quality = () => (lightMode() ? LIGHT : FULL);
+
+/** Keep what went wrong with the 3D picture on this device (the last 20), for the 3D check. */
 export function note3d(what) {
   let log = [];
   try {
     log = JSON.parse(localStorage.getItem(DIAG_KEY) || "[]");
   } catch {}
   log.push(`${new Date().toISOString().slice(0, 19)} ${what}`);
-  localStorage.setItem(DIAG_KEY, JSON.stringify(log.slice(-12)));
+  localStorage.setItem(DIAG_KEY, JSON.stringify(log.slice(-20)));
+}
+
+// three.js reports shader and WebGL trouble on the console, which a phone does not show: keep it.
+for (const level of ["error", "warn"]) {
+  const original = console[level];
+  console[level] = (...args) => {
+    const text = args.map((a) => (a instanceof Error ? a.message : String(a))).join(" ");
+    if (/THREE|WebGL|GL_|shader|program/i.test(text)) note3d(`${level}: ${text.slice(0, 400)}`);
+    original.apply(console, args);
+  };
 }
 
 /** The 3D check (Settings): what this device's graphics offer and what went wrong before. */
@@ -108,16 +127,17 @@ function lighten(root) {
   });
 }
 
-/** The dancers' model, loaded once per page (lightened in the light mode). */
-export function loadModel(url) {
-  if (!modelPromise) {
-    modelPromise = new GLTFLoader().loadAsync(url).then((gltf) => {
-      if (lightMode()) lighten(gltf.scene);
+/** The dancers' model, loaded once per page; without its detail pictures when `detail` is off. */
+export function loadModel(url, detail = true) {
+  if (!models.has(detail)) {
+    const pending = new GLTFLoader().loadAsync(url).then((gltf) => {
+      if (!detail) lighten(gltf.scene);
       return gltf;
     });
-    modelPromise.catch(() => (modelPromise = null));
+    models.set(detail, pending);
+    pending.catch(() => models.delete(detail));
   }
-  return modelPromise;
+  return models.get(detail);
 }
 
 function plankTexture() {
@@ -153,7 +173,6 @@ function plankTexture() {
   g.fillStyle = "rgba(40,22,10,0.18)";
   for (let r = 0; r <= rows; r++) g.fillRect(0, r * 64 - 1, c.width, 1);
   const t = new THREE.CanvasTexture(c);
-  if (lightMode()) t.anisotropy = 1;
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(FLOOR_SIZE / TILE[0], FLOOR_SIZE / TILE[1]);
@@ -278,19 +297,20 @@ class Rig {
 }
 
 export class CoupleView {
-  constructor(container, { view = "behind", role = "leader", controls = true } = {}) {
+  constructor(container, { view = "behind", role = "leader", controls = true, q = quality() } = {}) {
     this.container = container;
     this.viewName = view;
     this.role = role;
     this.anim = null;
     this.steps = [];
 
-    const light = (this.light = lightMode());
-    const renderer = new THREE.WebGLRenderer({ antialias: !light, powerPreference: light ? "default" : "high-performance" });
-    renderer.setPixelRatio(light ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    this.q = q;
+    const light = (this.light = !q.detail && !q.shadows && !q.environment);
+    const renderer = new THREE.WebGLRenderer({ antialias: q.antialias, powerPreference: light ? "default" : "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.ratio));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = !light;
+    renderer.shadowMap.enabled = q.shadows;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer = renderer;
     container.classList.add("couple");
@@ -302,7 +322,7 @@ export class CoupleView {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(BACKGROUND);
     scene.fog = new THREE.Fog(BACKGROUND, 6, 16);
-    if (!light) {
+    if (q.environment) {
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environmentIntensity = 0.35;
@@ -337,7 +357,7 @@ export class CoupleView {
     this.world.add(lod);
     this.lod = lod;
 
-    scene.add(new THREE.HemisphereLight(0xfff2e0, 0x3a2a1e, light ? 1.4 : 0.8)); // light: no room glow
+    scene.add(new THREE.HemisphereLight(0xfff2e0, 0x3a2a1e, q.environment ? 0.8 : 1.4)); // without the room's glow, more sky
     const key = new THREE.DirectionalLight(0xfff4e6, 2.0);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -517,7 +537,7 @@ export class CoupleView {
 
   /** Load the model (once) and a figure's or drill's motion and steps. */
   async load(modelUrl, anim, steps = []) {
-    const gltf = await loadModel(modelUrl);
+    const gltf = await loadModel(modelUrl, this.q.detail);
     if (!this.model) {
       // Each view has its own copy, with its own materials (the faded partner is per view).
       this.model = clone(gltf.scene);
@@ -871,4 +891,84 @@ export class CoupleView {
     this.container.replaceChildren();
     this.container.classList.remove("couple");
   }
+}
+
+// ---------- the 3D test (Settings, 3D check) ----------
+
+/**
+ * The couple dancing with everything off, then one thing switched on at a time; each step is a
+ * fresh picture that dances for two seconds. The first step this device's graphics cannot do
+ * names the culprit. It stops there: a browser blocks 3D for a page that loses it too often.
+ */
+export const LADDER = [
+  ["everything off", LIGHT],
+  ["+ detail pictures (normal, roughness, clear coat)", { detail: true }],
+  ["+ room reflections", { environment: true }],
+  ["+ shadows", { shadows: true }],
+  ["+ smoothed edges", { antialias: true }],
+  ["+ full sharpness", { ratio: 2 }],
+];
+
+async function testStep(box, q, modelUrl, anim, steps) {
+  box.replaceChildren();
+  let view;
+  try {
+    view = new CoupleView(box, { q, controls: false });
+  } catch (err) {
+    return `FAILED to start: ${err.message}`;
+  }
+  let lost = false;
+  view.renderer.domElement.addEventListener("webglcontextlost", () => (lost = true));
+  try {
+    await view.load(modelUrl, anim, steps);
+  } catch (err) {
+    view.dispose();
+    return `FAILED loading the model: ${err.message}`;
+  }
+  const t0 = performance.now();
+  let frames = 0;
+  let worst = 0;
+  let last = t0;
+  try {
+    while (!lost && performance.now() - t0 < 2000) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const now = performance.now();
+      worst = Math.max(worst, now - last);
+      last = now;
+      const { u, rep } = loopU(anim, (now - t0) / 1000, 0.6);
+      view.update(u, rep);
+      frames++;
+    }
+  } catch (err) {
+    view.dispose();
+    return `FAILED drawing after ${frames} frames: ${err.message}`;
+  }
+  const gl = view.renderer.getContext();
+  const error = gl.isContextLost() ? 0 : gl.getError();
+  const size = `${view.renderer.domElement.width}x${view.renderer.domElement.height}`;
+  view.dispose();
+  if (lost) return `LOST after ${frames} frames (${size})`;
+  const fps = Math.round(frames / ((last - t0) / 1000));
+  return `ok, ${fps} fps, slowest frame ${Math.round(worst)} ms (${size})${error ? `, GL error ${error}` : ""}`;
+}
+
+/** Run the ladder in `box`; `report(lines)` after each step. Returns the lines. */
+export async function test3d(box, modelUrl, anim, steps, report = () => {}) {
+  const lines = [];
+  let q = {};
+  for (const [name, add] of LADDER) {
+    q = { ...q, ...add };
+    lines.push(`${name}: running…`);
+    report(lines);
+    const result = await testStep(box, q, modelUrl, anim, steps);
+    lines[lines.length - 1] = `${name}: ${result}`;
+    report(lines);
+    if (!result.startsWith("ok")) {
+      note3d(`3D test stopped at "${name}": ${result}`);
+      break;
+    }
+  }
+  box.replaceChildren();
+  if (lines.every((l) => l.includes(": ok"))) note3d("3D test: every step ok");
+  return lines;
 }
