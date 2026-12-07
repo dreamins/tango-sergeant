@@ -824,10 +824,11 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
         adjust = dict.fromkeys(keys, 0.0)
         # Every amount is tried, and the least that comes within CLEAR_SLACK of the best is
         # kept: the probe's last centimetres need not clear, and moving a hand or an elbow further
-        # than that buys nothing but a strange hold. Her hand rises; his hand goes round her
-        # back, then his elbow goes out.
+        # than that buys nothing but a strange hold. Her hand rises, then her elbow comes forward
+        # over his shoulder; his hand goes round her back, then his elbow goes out.
         for key_, arm, tries, step in (
             ("lift", "her", CLEAR_TRIES, CLEAR_STEP),
+            ("front", "her", CLEAR_TRIES, CLEAR_STEP),
             ("wrap", "his", WRAP_TRIES, WRAP_STEP),
             ("out", "his", CLEAR_TRIES, CLEAR_STEP),
         ):
