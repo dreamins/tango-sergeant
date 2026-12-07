@@ -1151,6 +1151,37 @@ def _print_report(report) -> None:
         typer.echo(f"  note {line}")
 
 
+@anim_app.command("sheet")
+def anim_sheet(
+    name: str,
+    start: Annotated[float, typer.Option(help="Seconds into the preview (0.5 s a count).")] = 0.0,
+    duration: Annotated[float, typer.Option(help="Seconds.")] = 60.0,
+    fps: Annotated[float, typer.Option(help="Frames a second (2: one a count).")] = 2.0,
+    feet: Annotated[bool, typer.Option(help="The lower half of the frame, unscaled.")] = False,
+    columns: Annotated[int, typer.Option(help="Frames across a sheet.")] = 4,
+    rows: Annotated[int, typer.Option(help="Frames down a sheet.")] = 3,
+) -> None:
+    """Contact sheets of a rendered preview (out/anim/<name>.mp4, from `tango anim render`), to
+    set beside a lesson video's sheets from `tango ref sheet`: out/anim/sheets/."""
+    from .anim.blender_run import anim_out
+    from .reference import video_sheet
+
+    video = anim_out() / f"{name}.mp4"
+    if not video.exists():
+        raise _fail(f"no preview for {name}: run `tango anim render {name}` first")
+    stem = f"{name}_{'feet' if feet else 'full'}_{start:g}s"
+    try:
+        sheets = video_sheet(
+            video, anim_out() / "sheets", stem, start, duration, fps, feet, columns, rows
+        )
+    except (ValueError, RuntimeError) as exc:
+        raise _fail(str(exc)) from exc
+    except subprocess.CalledProcessError as exc:
+        raise _fail(f"ffmpeg failed: {exc.stderr.strip()[-500:]}") from exc
+    for sheet in sheets:
+        typer.echo(sheet.as_posix())
+
+
 @anim_app.command("check")
 def anim_check(
     names: Annotated[

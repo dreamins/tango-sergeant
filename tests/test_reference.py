@@ -1,9 +1,12 @@
 """Reference videos: where they go, and that a bad id is refused before anything runs."""
 
+import shutil
+import subprocess
+
 import pytest
 
 from tango_sergeant.paths import out_dir
-from tango_sergeant.reference import contact_sheet, ref_dir
+from tango_sergeant.reference import contact_sheet, ref_dir, video_sheet
 
 
 def test_ref_dir_is_under_out_ref():
@@ -15,3 +18,26 @@ def test_a_bad_id_is_refused():
         ref_dir("../../etc")
     with pytest.raises(ValueError):
         contact_sheet("not an id", 0.0, 1.0, 1.0)
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
+def test_any_video_makes_sheets(tmp_path):
+    # Our own renders are sheeted the same way as a lesson video (tango anim sheet).
+    clip = tmp_path / "clip.mp4"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc=size=320x240:rate=10",
+            "-t",
+            "3",
+            str(clip),
+        ],
+        check=True,
+    )
+    sheets = video_sheet(clip, tmp_path / "sheets", "x", 0.0, 3.0, 2.0, columns=2, rows=2)
+    assert [s.name for s in sheets] == ["x_01.png", "x_02.png"]

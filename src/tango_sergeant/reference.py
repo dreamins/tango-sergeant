@@ -39,14 +39,28 @@ def contact_sheet(
     """Frames from ``start`` for ``duration`` seconds at ``fps``, each stamped with its time in
     the video, tiled ``columns`` x ``rows`` a sheet. ``feet`` keeps the lower half of the frame
     at full resolution; otherwise the frame is scaled to 480 px wide."""
-    _require("ffmpeg")
     folder = ref_dir(video_id)
     video = folder / VIDEO
     if not video.exists():
         raise RuntimeError(f"no video for {video_id}: run `tango ref fetch {video_id}` first")
-    sheets = folder / "sheets"
-    sheets.mkdir(parents=True, exist_ok=True)
     stem = name or f"{'feet' if feet else 'full'}_{start:g}s"
+    return video_sheet(video, folder / "sheets", stem, start, duration, fps, feet, columns, rows)
+
+
+def video_sheet(
+    video: Path,
+    sheets: Path,
+    stem: str,
+    start: float,
+    duration: float,
+    fps: float,
+    feet: bool = False,
+    columns: int = 4,
+    rows: int = 3,
+) -> list[Path]:
+    """Contact sheets of any video into ``sheets``/<stem>_NN.png (see ``contact_sheet``)."""
+    _require("ffmpeg")
+    sheets.mkdir(parents=True, exist_ok=True)
     for old in sheets.glob(f"{stem}_*.png"):
         old.unlink()
     view = "crop=iw*0.6:ih*0.5:iw*0.15:ih*0.5" if feet else "scale=480:-1"
