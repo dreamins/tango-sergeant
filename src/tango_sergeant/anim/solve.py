@@ -30,6 +30,7 @@ from ..choreo.model import (
 )
 from ..choreo.validate import end_weights
 from .curves import (
+    Monotone,
     Vec,
     add,
     bezier2,
@@ -138,14 +139,18 @@ class FootPose:
 
 @dataclass(frozen=True)
 class Spin:
-    """A rotation about a fixed point (the standing ball) over ``[t0, t1]``."""
+    """A rotation about a fixed point (the standing ball) over ``[t0, t1]``: eased in and out,
+    or, in a run of pivots, its share of the run's one curve (``shape``, 0..1)."""
 
     t0: float
     t1: float
     center: Vec
     delta: float
+    shape: Callable[[float], float] | None = None
 
     def angle(self, u: float) -> float:
+        if self.shape is not None:
+            return self.delta * self.shape(u)
         return self.delta * smoothstep(self.t0, self.t1, u)
 
 
@@ -161,12 +166,24 @@ class Still:
 
 @dataclass(frozen=True)
 class Pivoting:
-    """The standing foot turns on its ball, heel raised a little (SOLVER 4.2)."""
+    """The standing foot turns on its ball, heel raised a little (SOLVER 4.2). In a run of
+    pivots the heel stays up: raised over the first, lowered over the last quarter of the last
+    (``heel``: "single", "first", "middle" or "last")."""
 
     spin: Spin
     start: FootPose
     heel_pitch: float
     prior: FootMotion  # the motion before: its pitch (a heel still lowering) carries on
+    heel: str = "single"
+
+    def raised(self, p: float) -> float:
+        if self.heel == "first":
+            return smoothstep(0.0, 0.5, p)
+        if self.heel == "middle":
+            return 1.0
+        if self.heel == "last":
+            return 1.0 - smoothstep(0.75, 1.0, p)
+        return math.sin(math.pi * p)
 
     @property
     def t0(self) -> float:
@@ -183,7 +200,7 @@ class Pivoting:
             self.start.y,
             0.0,
             self.start.yaw + self.spin.angle(u),
-            self.prior.at(u).pitch + self.heel_pitch * math.sin(math.pi * p),
+            self.prior.at(u).pitch + self.heel_pitch * self.raised(p),
             True,
         )
 
@@ -209,11 +226,15 @@ class Carried:
 
     def at(self, u: float) -> FootPose:
         angle = self.spin.angle(u)
+        # In a run the turn may have begun before the foot leaves the floor: its start is taken
+        # back into the frame before the pivot, so it sets off from where it is.
+        a0 = self.spin.angle(self.begin)
         g = minjerk(progress(self.begin, self.spin.t1, u))
-        start = sub(self.start.xy, self.spin.center)
+        start = rotate(-a0, sub(self.start.xy, self.spin.center))
         local = lerp(start, sub(self.collected, self.spin.center), g)
         x, y = add(self.spin.center, rotate(angle, local))
-        yaw = self.start.yaw + (self.yaw_end - self.start.yaw) * g + angle
+        yaw0 = self.start.yaw - a0
+        yaw = yaw0 + (self.yaw_end - yaw0) * g + angle
         contact = self.start.contact if u <= self.begin else u >= self.spin.t1
         return FootPose(x, y, 0.0, yaw, self.start.pitch * (1.0 - g), contact)
 
@@ -412,6 +433,18 @@ class Turn:
     t0: float
     t1: float
     delta: float
+    shape: Callable[[float], float] | None = None  # in a run of pivots: its share of the curve
+    step: tuple[float, float] | None = None  # in a run: the interval it would have on its own
+
+    def at(self, u: float) -> float:
+        if self.shape is not None:
+            return self.delta * self.shape(u)
+        return self.delta * smoothstep(self.t0, self.t1, u)
+
+    def stepwise(self, u: float) -> float:
+        if self.step is not None:
+            return self.delta * smoothstep(self.step[0], self.step[1], u)
+        return self.at(u)
 
 
 @dataclass
@@ -511,6 +544,11 @@ class Dancer:
         # the foot the last one names (SOLVER 5, "The pivot on two feet").
         self.planted: dict[Foot, list[Planted]] = {"LF": [], "RF": []}
         self.run_ends: set[int] = set()  # steps that end a run of pivots on both feet
+        # A run of pivots is one continuous turn (SOLVER 5): per step, its interval, its share
+        # of the run's curve and its place in the run ("first", "middle", "last").
+        self.runs: dict[int, tuple[float, float, Callable[[float], float], str]] = {}
+        # Her hips through his run on a couple turn: per step, the interval and share.
+        self.turn_runs: dict[int, tuple[float, float, Callable[[float], float]]] = {}
         self.shifts: list[Shift] = []
         self.turns: list[Turn] = []
         self.lowers: list[tuple[float, float, float, float]] = []
@@ -598,7 +636,12 @@ class Dancer:
         return self.support(shift.to_foot, u)
 
     def yaw(self, u: float) -> float:
-        return self.heading0 + sum(t.delta * smoothstep(t.t0, t.t1, u) for t in self.turns)
+        return self.heading0 + sum(t.at(u) for t in self.turns)
+
+    def step_yaw(self, u: float) -> float:
+        """The heading as it would be with each pivot of a run on its own: what her landings
+        are aimed at, so a continuous run leaves them where they were (SOLVER 5)."""
+        return self.heading0 + sum(t.stepwise(u) for t in self.turns)
 
     def lower_at(self, u: float) -> float:
         value = 0.0
@@ -731,9 +774,20 @@ class Dancer:
                 self.landings.append(record)
                 return record
             delta = math.radians(rs.pivot.degrees)  # type: ignore[union-attr]
-            stand = self.foot(foot, t_pivot[0])
-            spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta)
+            # In a run the foot turns over the run's curve; the body's timing stays t_pivot.
+            s0, s1, shape, part = self.runs.get(index, (*t_pivot, None, "single"))
+            stand = self.foot(foot, s0)
+            spin = Spin(s0, s1, stand.xy, delta, shape)
             free = other(foot)
+
+            def before(f: Foot) -> FootMotion:
+                prior = self.tracks[f][-1]  # in a run the heel is already up: not raised twice
+                return (
+                    prior.prior
+                    if part in ("middle", "last") and isinstance(prior, Pivoting)
+                    else prior
+                )
+
             if rs.pivot.feet == "both":  # type: ignore[union-attr]
                 # Neither foot travels: each turns on its own ball, and the body stays where
                 # it is in the room (SOLVER 5, "The pivot on two feet").
@@ -760,25 +814,25 @@ class Dancer:
                     fixed = self.fixed[foot]
                     if fixed and fixed[-1][1] == math.inf:
                         fixed[-1] = (fixed[-1][0], t_pivot[1], fixed[-1][2])
-                self._push(foot, Pivoting(spin, stand, heel_pitch, self.tracks[foot][-1]), where)
-                other_stand = self.foot(free, t_pivot[0])
-                other_spin = Spin(t_pivot[0], t_pivot[1], other_stand.xy, delta)
-                prior = self.tracks[free][-1]
-                self._push(free, Pivoting(other_spin, other_stand, heel_pitch, prior), where)
+                self._push(foot, Pivoting(spin, stand, heel_pitch, before(foot), part), where)
+                other_stand = self.foot(free, s0)
+                other_spin = Spin(s0, s1, other_stand.xy, delta, shape)
+                prior = before(free)
+                self._push(free, Pivoting(other_spin, other_stand, heel_pitch, prior, part), where)
             else:
                 self._pivot_support(foot, a, t_pivot[0], delta)
-                self._push(foot, Pivoting(spin, stand, heel_pitch, self.tracks[foot][-1]), where)
+                self._push(foot, Pivoting(spin, stand, heel_pitch, before(foot), part), where)
                 begin = a + split.release * window
                 collected = self.collected_xy(foot, begin, free, self.heading)
                 yaw_end = self.heading + sigma(free) * math.radians(m.steps.turnout)
                 carry = Carried(spin, begin, self.foot(free, begin), collected, yaw_end)
                 self._push(free, carry, where)
-            self.turns.append(Turn(t_pivot[0], t_pivot[1], delta))
+            self.turns.append(Turn(s0, s1, delta, shape, t_pivot if shape else None))
             if turn:
                 self.turns.append(Turn(a, land, turn))
             self.heading += delta + turn
             self._lower(a, land, rs.lower)
-            record.pivot = t_pivot
+            record.pivot = (s0, s1)
             self.lanes[index] = self.lane
             self.landings.append(record)
             return record
@@ -808,7 +862,8 @@ class Dancer:
             self.turns.append(Turn(t_pivot[0], t_pivot[1], delta))
             record.pivot = t_pivot
         if turn:
-            self.turns.append(Turn(a, land, turn))
+            t0, t1, shape = self.turn_runs.get(index, (a, land, None))
+            self.turns.append(Turn(t0, t1, turn, shape))
         heading = self.heading + delta + turn
 
         # Lane changes belong to the leader, on travelling steps (SOLVER section 5).
@@ -1236,7 +1291,7 @@ def solve(
         lane = leader.lanes.get(index, "inside")
         offset = (cfg.distance, cfg.side[lane])
         # His chest for this step: reached before she lands, the next one starts after.
-        frame = leader.yaw(t) + chest_at(chest, land)[0]
+        frame = leader.step_yaw(t) + chest_at(chest, land)[0]
         centre = leader.pelvis(t)
         if index + 1 in turning:
             # Before a couple turn his next shift starts before this one ends: she meets him
@@ -1289,6 +1344,54 @@ def solve(
             if (foot := both_feet(mine[n])) is not None
             and (n + 1 >= len(real) or both_feet(mine[n + 1]) != foot)
         }
+
+    # A run of pivots is one continuous turn (SOLVER 5): two or more `action: pivot` steps in a
+    # row on the same standing foot, turning the same way. The heading goes through one monotone
+    # curve: from the start of the first pivot to each step's landing, where it is what it was.
+    def pivot_of(rs: RoleStep | None) -> tuple[Foot, float] | None:
+        if rs is None or rs.action != "pivot" or rs.pivot is None or rs.foot is None:
+            return None
+        return rs.foot, math.radians(rs.pivot.degrees)
+
+    for dancer in (leader, follower):
+        runs: list[list[int]] = []
+        for n, i in enumerate(real):
+            here = pivot_of(getattr(all_steps[i].step, dancer.role))
+            prev = pivot_of(getattr(all_steps[real[n - 1]].step, dancer.role)) if n else None
+            joins = (
+                here is not None
+                and prev is not None
+                and runs
+                and runs[-1][-1] == real[n - 1]
+                and here[0] == prev[0]
+                and here[1] * prev[1] > 0
+            )
+            if joins:
+                runs[-1].append(i)
+            elif here is not None and here[1] != 0:
+                runs.append([i])
+        for run_steps in (r for r in runs if len(r) >= 2):
+            first = run_steps[0]
+            start_at = all_steps[first].land - wins[first] * (1.0 - motion.pivot.start)
+            times = [start_at] + [all_steps[i].land for i in run_steps]
+            angles = [0.0]
+            for i in run_steps:
+                angles.append(angles[-1] + pivot_of(getattr(all_steps[i].step, dancer.role))[1])  # type: ignore[index]
+            curve = Monotone(times, angles)
+            last = len(run_steps)
+            for k, i in enumerate(run_steps, start=1):
+                part = "first" if k == 1 else "last" if k == last else "middle"
+                dancer.runs[i] = (times[k - 1], times[k], curve.share(k), part)
+            if dancer is leader and all(i in turning for i in run_steps):
+                # Her hips go round with him at the same pace (SOLVER 5, "Her side").
+                hers = [math.radians(all_steps[i].step.follower.turn) for i in run_steps]  # type: ignore[union-attr]
+                if all(t * hers[0] > 0 for t in hers):
+                    totals = [0.0]
+                    for t in hers:
+                        totals.append(totals[-1] + t)
+                    her_curve = Monotone(times, totals)
+                    for k, i in enumerate(run_steps, start=1):
+                        follower.turn_runs[i] = (times[k - 1], times[k], her_curve.share(k))
 
     def run(dancer: Dancer, adjust: Adjust | None, lanes: dict[str, float] | None) -> dict:
         for i in real:

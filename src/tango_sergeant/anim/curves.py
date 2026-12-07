@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import numpy as np
 
@@ -30,6 +31,49 @@ def minjerk(t: float) -> float:
 def progress(a: float, b: float, u: float) -> float:
     """Linear progress of ``u`` through ``[a, b]``, clamped to 0..1."""
     return 1.0 if b <= a else clamp((u - a) / (b - a))
+
+
+class Monotone:
+    """A monotone cubic through knots ``(t[k], h[k])`` (Fritsch-Carlson), zero slope at both
+    ends: one smooth curve through given values that never turns back between them. Before the
+    first knot it holds the first value, after the last the last."""
+
+    def __init__(self, t: list[float], h: list[float]) -> None:
+        if len(t) != len(h) or len(t) < 2 or any(b <= a for a, b in zip(t, t[1:], strict=False)):
+            raise ValueError("a monotone curve needs two or more knots at rising times")
+        self.t, self.h = list(t), list(h)
+        d = [(h[k + 1] - h[k]) / (t[k + 1] - t[k]) for k in range(len(t) - 1)]
+        m = [0.0] * len(t)
+        for k in range(1, len(t) - 1):
+            if d[k - 1] * d[k] > 0:  # harmonic mean of the neighbouring slopes
+                w1 = 2 * (t[k + 1] - t[k]) + (t[k] - t[k - 1])
+                w2 = (t[k + 1] - t[k]) + 2 * (t[k] - t[k - 1])
+                m[k] = (w1 + w2) / (w1 / d[k - 1] + w2 / d[k])
+        self.m = m
+
+    def at(self, u: float) -> float:
+        t, h, m = self.t, self.h, self.m
+        if u <= t[0]:
+            return h[0]
+        if u >= t[-1]:
+            return h[-1]
+        k = max(i for i in range(len(t) - 1) if t[i] <= u)
+        span = t[k + 1] - t[k]
+        s = (u - t[k]) / span
+        s2, s3 = s * s, s * s * s
+        return (
+            (2 * s3 - 3 * s2 + 1) * h[k]
+            + (s3 - 2 * s2 + s) * span * m[k]
+            + (-2 * s3 + 3 * s2) * h[k + 1]
+            + (s3 - s2) * span * m[k + 1]
+        )
+
+    def share(self, k: int) -> Callable[[float], float]:
+        """Segment ``k`` (from knot k-1 to knot k) as 0..1: how far it has gone at ``u``."""
+        h0, h1 = self.h[k - 1], self.h[k]
+        if h1 == h0:
+            return lambda u: progress(self.t[k - 1], self.t[k], u)
+        return lambda u: clamp((self.at(u) - h0) / (h1 - h0))
 
 
 def direction(theta: float) -> Vec:

@@ -68,6 +68,26 @@ def test_section_8_checks_pass_on_c1_content(kind, name):
     assert report.failures == []
 
 
+@pytest.mark.parametrize("name", ["molinete_left", "molinete_right", "cadencia_right_turn"])
+def test_a_run_of_pivots_is_one_continuous_turn(name):
+    # The owner: "leader continuously rotates" (SOLVER 5, "A run of pivots is one continuous
+    # turn"): from the first pivot's start to the last landing his heading never stops or turns
+    # back, and at every landing it is what each pivot on its own gives.
+    couple = solve_figure(LIB.figures[name], MOTION, lib=LIB)
+    lead = couple.leader
+    run = sorted(lead.runs)
+    assert len(run) >= 4
+    t0, t1 = lead.runs[run[0]][0], lead.runs[run[-1]][1]
+    u = np.linspace(t0, t1, 400)
+    yaw = np.array([lead.yaw(x) for x in u])
+    step = np.diff(yaw)
+    sign = np.sign(step[len(step) // 2])
+    assert np.all(step[1:-1] * sign > 0)  # moving all the way, one way
+    for i in run:
+        land = couple.steps[i].land
+        assert lead.yaw(land) == pytest.approx(lead.step_yaw(land), abs=math.radians(0.1))
+
+
 @pytest.mark.parametrize("name", list(LIB.sequences))
 def test_drills_repeat_seamlessly(name):
     couple = solve_drill(LIB.sequences[name], LIB, MOTION)
