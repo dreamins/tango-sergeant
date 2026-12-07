@@ -2541,3 +2541,59 @@ To settle before the next try, for the owner: which foot steps, in which directi
 **Plan.** Three items from the owner are in docs/PLAN.md as later, not scheduled: P19 chest
 calls in the ochos (SPEC text first, mine), P20 her hair as a setting (Opus), P21 the embrace
 gives in the ochos (SOLVER text first, mine).
+
+## The owner's answers of 2026-12-06 to five questions (Fable)
+
+Verbatim: "1I can't remember it should be on the paper. 2 Repeat in both directions I think she
+said outs should be left then after in in outs should be right, I could never do them though
+3. Cadencia is foot forward quick no weight change twice, then other foot forward quick no
+weight change twice. continue.  Molinettes I can't remember. molinette you end pretty much in
+line of dance. Corner ochos I can't remember does it say corner ochos? unsure"
+
+**1. His feet in the forward ochos.** The paper (`choreo/notes.yaml`) says nothing about them.
+Its lines on forward ochos are "Bk, side, side, fwd ochos x4 (4.5) -> resolution (QQS)", "Side
+o/p (R), fwd close (salida) -> fwd ochos -> resolution", "Cruzada -> fwd ochos", "Fwd ochos ->
+molinete (R) -> fwd ochos -> TA close" and the rule "start going to the cross; end with TA close
+(LF free, left side)". `forward_ochos` stays as it is.
+
+**2. "Both directions".** The answer is about the outside walks ("outs"): outside on the left,
+then after "in, in", outside on the right. The warm-up line ("2 walks, side step, in place, in
+place") has no outs; they are in seq1 ("walks: [in, in, out, out, in, in]"). So the answer does
+not settle the warm-up, which stays as committed in b50d10f (every repetition starts on the
+left). What it adds is a figure that does not exist yet: the walk outside partner on the other
+side (he to her left, `partner_side: outside-left`), and a place for it. Not written: the notes
+give seq1 six walks with one pair of outs, and the owner does not say where the second pair
+goes. Proposal for the owner: seq1's walks become in, in, out, out (left), in, in, out, out
+(right), in, in. He adds that he "could never do them".
+
+**3. The cadencia: rebuilt again.** Read as quick, quick, slow on one foot: small step forward,
+weight back onto the foot that has not moved, the same foot forward again into a full step;
+then the same on the other foot. "No weight change" is read as "no other foot steps between
+the two", which agrees with his earlier "you don't step back" and "you keep going". The
+literal reading (two touches with the weight never leaving the back foot) cannot go on to the
+other foot without a change of weight he does not mention, so it is not written; it is named in
+the figure's note. Changed:
+- `cadencia_in_place` ("Cadencia (left foot)"): Q Q S, `Left, rock` / `Right, change` /
+  `Left, in`; starts on the standard feet, ends with his weight on the left.
+- `cadencia_in_place_right` ("Cadencia (right foot)"), new: the mirror.
+- `seq2`: walk_in, cadencia_in_place, walk_in_right, cadencia_in_place_right, then the second
+  line as before. 4 + 4 + 4 + 4 + 16 = 32 counts. The walks between the cadencias start on his
+  right foot because he is walking on.
+- SPEC: the "rock" foot word and the seq2 target strings. SOLVER: the walk-on rule's as-built
+  note (it no longer has cadencia_in_place to catch).
+Needs: re-bake of `cadencia_in_place`, `cadencia_in_place_right` (new clip), `seq2`; seq2 audio
+at both speeds.
+
+**4. Molinete: "you end pretty much in line of dance".** `molinete_left` and `molinete_right`
+turn half way, so started facing the line of dance they end facing against it. That now
+contradicts the owner. Not rebuilt yet. A whole turn does not fit the model they are built on:
+his two planted feet, hooked, turn half a turn and are then uncrossed (SOLVER, "The pivot on
+two feet"). What a whole turn needs is a decision on his feet for the second half (hook again,
+or turn on one foot with the other carried), which is a solver rule to specify with Opus. Her
+steps would be the same four twice. Open, mine.
+
+**5. seq4: what the paper says.** Literally, under `seq4_corner`: "Travelling bk ochos
+(corner)", "Cadencia L turn", "Cruzada -> fwd ochos", "Cadencia R turn". And in the inventory:
+"Travelling back ochos (incl. the corner version)". The words "corner ochos" do not appear;
+"corner" appears three times: the sequence's name, the bracket after the travelling back
+ochos, and "the corner version".

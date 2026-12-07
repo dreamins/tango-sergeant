@@ -142,17 +142,19 @@ sequences:
       - figure: cadencia_in_place
         note: >-
           "2 cadencias (QQS S? → written QQ S S, QQ S S)", VERIFY counts. Owner, 2026-12-06:
-          "swithc between cadenzia and walks in - only 2 cadenzias plz". Read as: each "QQ S S"
-          is one cadencia (the rock, quick quick) and two walks (slow slow), so the line is
-          walks, cadencia, walks, cadencia, walks: 4 + 2 + 4 + 2 + 4 = 16 counts, the first of
-          the two phrases of the count line. Until 2026-12-06 this was two cadencias of QQ S S
-          in a row, four rocks, which the owner corrected.
-      - figure: walk_in
-        note: "S S after the first QQ. The left foot goes on forward from where the rock left it."
-      - figure: cadencia_in_place
-        note: "the second and last cadencia"
-      - figure: walk_in
-        note: "S S after the second QQ"
+          "swithc between cadenzia and walks in - only 2 cadenzias plz", and: "Cadencia is foot
+          forward quick no weight change twice, then other foot forward quick no weight change
+          twice. continue." Read as: a cadencia is quick, quick, slow on one foot (rock, weight
+          back, the same foot walks on), and the line is walks, cadencia on the left, walks,
+          cadencia on the right: 4 + 4 + 4 + 4 = 16 counts, the first phrase pair of the count
+          line. The notes' own counts ("QQS S?", "QQ S S") are not followed to the letter; they
+          are marked VERIFY there.
+      - figure: walk_in_right
+        note: >-
+          two walks between the cadencias. The first cadencia ends on the left foot, so these
+          go right, left: he is walking on, not starting.
+      - figure: cadencia_in_place_right
+        note: "the second and last cadencia: the other foot"
       - figure: walk_in
         note: "2 walks (S S): the second line of the notes"
       - figure: hesitation

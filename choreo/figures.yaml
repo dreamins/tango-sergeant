@@ -791,27 +791,31 @@ figures:
     clips: []
 
   cadencia_in_place:
-    name: Cadencia in place
+    name: Cadencia (left foot)
     verified: false
     aliases: [cadencia, rock step]
     note: >-
       The notes read "2 cadencias (QQS S? → written QQ S S, QQ S S)" and mark the counts VERIFY.
-      Owner, 2026-12-05, speaking as a leader: "cadencia you don't step back, your foot stays
-      forward". Owner, 2026-12-06, after seeing seq2 in the app: "swithc between cadenzia and
-      walks in - only 2 cadenzias plz. also you are not supposed to collect your walking foot
-      when you are doing cadenzia you keep going". Read as: one cadencia is one rock, quick
-      quick: the left foot takes a small step forward, the weight goes back onto the right foot
-      where it stands. That is the whole figure. The left foot is left in front, free, and the
-      next thing is a walk: it goes on forward from where it is, without coming back beside the
-      right foot. The two slows the notes write after each "QQ" are those two walks (walk_in in
-      seq2), not more rocking. Until 2026-12-06 this figure went on with two slow changes of
-      weight, so two of them made four rocks in a row; that reading was wrong.
-      Step 2 is a `change` with a `place` that is where the right foot already stands (not
-      `back`): no foot moves after the first step.
-      TEACHER: (1) is a cadencia one rock forward and back on two quicks, followed by two slow
-      walks? (2) does the leader step forward on the left, or start another way?
+      The owner's words, in order. 2026-12-05, as a leader: "cadencia you don't step back, your
+      foot stays forward". 2026-12-06, after seeing seq2 in the app: "swithc between cadenzia
+      and walks in - only 2 cadenzias plz. also you are not supposed to collect your walking
+      foot when you are doing cadenzia you keep going". 2026-12-06, asked what one cadencia
+      is: "Cadencia is foot forward quick no weight change twice, then other
+      foot forward quick no weight change twice. continue."
+      Read as quick, quick, slow on one foot: the left foot goes forward a small step (quick);
+      the weight comes back onto the right foot, which has not moved (quick); the left foot
+      goes forward again, from where it is, into a full walking step (slow). The same foot
+      goes forward twice and no other foot steps between: that is how "foot forward quick no
+      weight change twice" is read, and it agrees with "you don't step back" and "you keep
+      going". The next cadencia is on the other foot (cadencia_in_place_right). The other
+      reading of "no weight change", two touches forward with the weight never leaving the
+      back foot, cannot "continue" onto the other foot without a change of weight the owner
+      does not mention; it is not written. Two earlier versions of this figure were wrong:
+      four changes of weight on the spot (until 2026-12-06), and a rock with nothing after it.
+      TEACHER: (1) is this the cadencia: rock forward, weight back, the same foot walks on?
+      (2) the count: quick quick slow? (3) how small is the first step?
     start: {leader: RF, follower: LF}
-    end: {leader: RF, follower: LF}
+    end: {leader: LF, follower: RF}
     steps:
       - count: Q
         leader: {foot: LF, action: fwd, place: {x: 0.25, y: 0.0}}
@@ -819,7 +823,7 @@ figures:
         cue: {short: "ROCK", long: "Rock forward onto the left: a small step, and the foot stays there"}
         lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
         feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
-        note: "QQ, then two walks (VERIFY counts). TEACHER: step forward on the left?"
+        note: "cadencia, first quick. Owner: foot forward quick. TEACHER: confirm"
         verified: false
       - count: Q
         leader: {foot: RF, action: change, place: {x: -0.25, y: 0.0}}
@@ -827,47 +831,127 @@ figures:
         cue: {short: "CHANGE", long: "Weight back onto the right foot where it stands: no step back"}
         lead: {short: "Axis back", long: "Bring your whole body back over the back foot; no foot moves"}
         feel: {short: "He goes, shift", long: "His chest goes away: your weight goes with it onto your front foot; no step"}
-        note: >-
-          QQ, then two walks (VERIFY counts). Owner: you don't step back, the foot stays forward;
-          you don't collect the walking foot, you keep going
+        note: "cadencia, second quick. Owner: you don't step back, the foot stays forward"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: fwd}
+        follower: {foot: RF, action: back}
+        cue: {short: "IN", long: "The left foot goes on forward from where it is: a full walking step"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
+        note: "cadencia, the slow. Owner: you don't collect the walking foot, you keep going"
         verified: false
     explain:
       meaning: >-
         Spanish for cadence: rhythm, or a swaying way of moving. Here it names the rock step,
-        the weight swinging forward and back in time without travelling. Teachers use the word
-        in more than one way.
+        the weight swinging forward and back in time before the walk goes on. Teachers use the
+        word in more than one way.
       what: >-
-        One rock of the couple's weight, forward and back on two quick beats, inside the walk.
-        The step opens the feet, the weight comes back, and the walk goes on. It is the base of
-        the cadencia turns.
+        A rock inside the walk, quick, quick, slow. The left foot starts a step, the weight comes
+        back, and the same foot goes on into a real step. It is the base of the cadencia turns.
       leader_does: >-
-        A small step forward onto the left. Then the weight goes back onto the right foot where
-        it stands. The left foot stays in front, free. He never steps back, and he does not draw
-        the left foot in: the next walk takes it on forward from where it is.
+        A small step forward onto the left. The weight goes back onto the right foot where it
+        stands. Then the left foot goes forward again, from where it is, into a full walking
+        step. He never steps back, and he does not draw the left foot in between.
       follower_does: >-
-        The mirror: a small step back onto her right. Then her weight comes forward onto her
-        left foot where it stands. Her right foot stays behind her, free, and the next walk
-        takes it further back from where it is.
+        The mirror: a small step back onto her right. Her weight comes forward onto her left
+        foot where it stands. Then her right foot reaches further back, from where it is, into
+        a full step.
       how_to_lead: >-
         Stop your chest half way through the forward step instead of passing over the foot.
-        Then bring your whole body back over the back foot without moving a foot. The embrace
-        carries the change to her. Keep it small and soft, from the knees, without pushing with
-        the arms. Then walk on.
+        Bring your whole body back over the back foot without moving a foot. Then send your
+        chest forward again and walk through. Keep the rock small and soft, from the knees,
+        without pushing with the arms.
       how_to_follow: >-
-        He comes only half way, so her step back is small. After that she takes no step: her
-        weight goes forward with his chest when it goes away. When he walks again, her back
-        foot reaches further back from where it is.
+        He comes only half way, so her step back is small. Her weight goes forward with his
+        chest when it goes away, without a step. When his chest comes again, her back foot
+        reaches further back from where it is.
       common_mistakes: >-
         Stepping back with the right foot instead of leaving it where it stands; drawing the
-        left foot in beside the right before walking on; a full walking step instead of a small
-        one, so she is sent travelling; bouncing up and down.
+        left foot in beside the right before walking on; a first step so big that she is sent
+        travelling; bouncing up and down.
       how_to_remember_direction: >-
-        The left foot goes forward and stays in front; the right foot never moves. Forward
-        means weight onto the left, back means weight onto the right. Then the left foot walks.
+        The same foot goes forward twice: a small step, then a real one. The other foot does
+        not move until both are done. Then the other foot has its turn.
     calls:
-      l1: ["Left, rock", "Right, change"]
+      l1: ["Left, rock", "Right, change", "Left, in"]
       l2: "CADENCIA"
-      tip: {leader: "Rock, come back, walk on. Do not close.", follower: "Small step back, weight forward. Do not close."}
+      tip: {leader: "Rock, come back, walk through. Do not close.", follower: "Small step back, weight forward, then reach back."}
+    clips: []
+
+  cadencia_in_place_right:
+    name: Cadencia (right foot)
+    verified: false
+    aliases: [cadencia right, rock step right]
+    note: >-
+      The cadencia on the right foot: cadencia_in_place mirrored, for the owner's "then other
+      foot forward quick no weight change twice. continue." See the note there for the
+      quotes and for how they are read. It starts with the weight on the left foot, so it
+      comes after an odd number of steps: in seq2, after the first cadencia and two walks.
+      TEACHER: as for cadencia_in_place.
+    start: {leader: LF, follower: RF}
+    end: {leader: RF, follower: LF}
+    steps:
+      - count: Q
+        leader: {foot: RF, action: fwd, place: {x: 0.25, y: 0.0}}
+        follower: {foot: LF, action: back, place: {x: -0.25, y: 0.0}}
+        cue: {short: "ROCK", long: "Rock forward onto the right: a small step, and the foot stays there"}
+        lead: {short: "Half way", long: "Stop your chest before it passes over the front foot"}
+        feel: {short: "Half way, back", long: "He only comes half way: a small step back"}
+        note: "cadencia, first quick. Owner: foot forward quick. TEACHER: confirm"
+        verified: false
+      - count: Q
+        leader: {foot: LF, action: change, place: {x: -0.25, y: 0.0}}
+        follower: {foot: RF, action: change, place: {x: 0.25, y: 0.0}}
+        cue: {short: "CHANGE", long: "Weight back onto the left foot where it stands: no step back"}
+        lead: {short: "Axis back", long: "Bring your whole body back over the back foot; no foot moves"}
+        feel: {short: "He goes, shift", long: "His chest goes away: your weight goes with it onto your front foot; no step"}
+        note: "cadencia, second quick. Owner: you don't step back, the foot stays forward"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: fwd}
+        follower: {foot: LF, action: back}
+        cue: {short: "IN", long: "The right foot goes on forward from where it is: a full walking step"}
+        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
+        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
+        note: "cadencia, the slow. Owner: you don't collect the walking foot, you keep going"
+        verified: false
+    explain:
+      meaning: >-
+        Spanish for cadence: rhythm, or a swaying way of moving. Here it names the rock step,
+        the weight swinging forward and back in time before the walk goes on. Teachers use the
+        word in more than one way.
+      what: >-
+        A rock inside the walk, quick, quick, slow. The right foot starts a step, the weight comes
+        back, and the same foot goes on into a real step. It is the base of the cadencia turns.
+      leader_does: >-
+        A small step forward onto the right. The weight goes back onto the left foot where it
+        stands. Then the right foot goes forward again, from where it is, into a full walking
+        step. He never steps back, and he does not draw the right foot in between.
+      follower_does: >-
+        The mirror: a small step back onto her left. Her weight comes forward onto her right
+        foot where it stands. Then her left foot reaches further back, from where it is, into
+        a full step.
+      how_to_lead: >-
+        Stop your chest half way through the forward step instead of passing over the foot.
+        Bring your whole body back over the back foot without moving a foot. Then send your
+        chest forward again and walk through. Keep the rock small and soft, from the knees,
+        without pushing with the arms.
+      how_to_follow: >-
+        He comes only half way, so her step back is small. Her weight goes forward with his
+        chest when it goes away, without a step. When his chest comes again, her back foot
+        reaches further back from where it is.
+      common_mistakes: >-
+        Stepping back with the left foot instead of leaving it where it stands; drawing the
+        right foot in beside the left before walking on; a first step so big that she is sent
+        travelling; bouncing up and down.
+      how_to_remember_direction: >-
+        The same foot goes forward twice: a small step, then a real one. The other foot does
+        not move until both are done. Then the other foot has its turn.
+    calls:
+      l1: ["Right, rock", "Left, change", "Right, in"]
+      l2: "CADENCIA RIGHT FOOT"
+      tip: {leader: "Rock, come back, walk through. Do not close.", follower: "Small step back, weight forward, then reach back."}
     clips: []
 
   hesitation:

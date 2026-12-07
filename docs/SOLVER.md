@@ -174,7 +174,7 @@ slow and after a quick:
   `change`. (Through the collected position, her right foot left the cruzada 0.20 sideways before
   it went back, straight into his left foot coming forward: 6.9 cm of overlap. With this rule the
   least gap in the cruzada is 1.1 cm.)
-- **[C2, to implement] A foot that is already past the standing foot does not come back to
+- **[C2] A foot that is already past the standing foot does not come back to
   collect.** Let `e` be the unit vector from where the moving ball starts to its target. When the
   start is at least 10 cm past the collected position along `e`
   (`(collected - start) . e <= -0.10`), the collect waypoint is dropped: the path is one segment, straight from start to target, with the
@@ -808,8 +808,9 @@ pivot of more than 90° (she turns on the ball: test 2 already checks the foot).
   ends outside partner. It does not get the weightless close of "Free foot left out": that close
   is exactly the collecting the owner ruled out. A free foot left out to the side or behind still
   closes. As built: the foot is measured at the figure's last content landing (by the end of
-  the content the solver's own close has begun). It catches cadencia_in_place and
-  cadencia_left_turn; both pass every check with their exit.
+  the content the solver's own close has begun). It caught cadencia_in_place (while that figure ended on
+  the rock, until the owner's third answer of 2026-12-06) and catches cadencia_left_turn, which
+  passes every check with its exit.
 - **[changed] Figures that end outside partner** (walk_out, salida) **or with either dancer standing
   in a tight cross** (cruzada) cannot loop alone: the couple would have to jump back in line, or the
   crossed foot, which bears the weight, would have to slide back. A cross is undone by stepping out of
