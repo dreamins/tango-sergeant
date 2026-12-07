@@ -576,6 +576,15 @@ step.
 - **If it still fails at the last landing:** the way-out allowance of test 5b ends at her
   landing while her pelvis is still arriving; then let it run to that landing's `arrive`.
 
+- **[changed] Rebuilt round the notes' rule** ("start QQ on the diagonal (LF); end with check, RF
+  outside partner, to cross"): counts Q Q S S; his third step goes 0.40 out and both third
+  and fourth steps are `partner_side: outside-right`; his fourth has an explicit `place`
+  (0.50, 0), because a default stride scales with leg length and her place does not (3.8 cm
+  of correction with the default sizes when it had none). No new solver work. With the rig's
+  sizes: no failure, corrections under 0.1 cm, shoe gap 1.2 cm, chest fronts -2.8 to -1.0 cm,
+  her hip drop 7.1 cm, fastest foot 3.5 m/s. Not yet solved in a chain with the cruzada
+  after it: the first sequence that has both is the test.
+
 ### The pivot on two feet **[C2]**
 
 For the cadencia turn to the right as the owner dances it ("you put your left foot forward,

@@ -175,5 +175,10 @@ rules:
     figure: forward_ochos
     allowed: [resolution_touch]
     text: "end with TA close (LF free, left side)"
-  # To add with the C2 figures:
-  # - bk ochos: "start QQ on the diagonal (LF); end with check, RF outside partner, to cross"
+  # Back ochos. "start QQ on the diagonal (LF); end with check, RF outside partner, to cross":
+  # the entry and the check are inside travelling_back_ochos (its first two and its last
+  # step); "to cross" is the figure that follows. The owner: the notes are the leader's.
+  - kind: followed_by
+    figure: travelling_back_ochos
+    allowed: [cruzada]
+    text: "end with check, RF outside partner, to cross"

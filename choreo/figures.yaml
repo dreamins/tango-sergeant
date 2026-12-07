@@ -1193,9 +1193,13 @@ figures:
       zigzag in place, left right". This is the backward one, in place, her first step to his
       right. The notes have "Bk ochos → exit: RF goes to cross" (seq5) and the starred rule
       for back ochos: "start QQ on the diagonal (LF); end with check, RF outside partner, to
-      cross". THIS FIGURE DOES NOT YET FOLLOW THAT RULE: it has no quick-quick entry on the
-      diagonal and no check to the cross at the end. It is my reading of the standard figure
-      in place and a mirror of forward_ochos, to be rebuilt round the rule (HANDOFF):
+      cross". Owner, 2026-12-06: "The instructions are for me - the lead": the left foot and
+      the diagonal are his. THIS FIGURE DOES NOT FOLLOW THAT RULE, and cannot as it stands:
+      he does not travel here, so there is no diagonal step and no step outside partner. The
+      rule is built into the travelling form (travelling_back_ochos). This one is kept as
+      the practice form on the spot that the owner asked for ("in zigzag in place"), unless
+      he says the class has no such thing. It is my reading of the standard figure and a
+      mirror of forward_ochos:
       she starts on her left foot facing him; four back steps across in front of him, right,
       left, right, left, each after a pivot on the foot she stands on (her hips turn 60
       degrees to either side of facing him); then a last turn to face him. He leads every
@@ -1393,54 +1397,57 @@ figures:
     note: >-
       The notes: "Side, rotate frame (R) → travelling bk ochos ×4 → c/w RF → cruzada" (seq3),
       "Travelling bk ochos (corner)" (seq4), and the starred rule for back ochos: "start QQ on
-      the diagonal (LF); end with check, RF outside partner, to cross". This figure has the
-      four ochos but NOT YET the entry and the ending of that rule (HANDOFF). Owner, 2026-12-06:
+      the diagonal (LF); end with check, RF outside partner, to cross". Owner, 2026-12-06, on
+      whose left foot that is: "The instructions are for me - the lead." Also the owner:
       "both ochos. forward backward, in zigzag in place, left right", and on his own feet in
-      the zigzag: "I step out: L step left, then right, not straight forward." Written as: he
-      walks forward on a zigzag, left foot forward and out to the left, right foot forward
-      and out to the right, four steps, a slow each; she does back ochos in front of him,
-      turning on the foot she stands on and stepping back, right, left, right, left. His chest
-      turns a little toward the side he steps to and leads her pivot. Her hips turn 45
-      degrees to either side; her last step is straight back, so that she ends facing him.
-      Guesses: four steps; the count; how far out he steps (15 cm to each side of his line,
-      30 cm forward); that she starts on her right to his left. Owner on the count and the
-      number of steps: "don't remember".
-      OWNER / TEACHER: (1) how many steps, and the count; (2) how far out to the side;
-      (3) how the zigzag ends: collected, or straight into the next figure?
+      the zigzag: "I step out: L step left, then right, not straight forward." Written round
+      the rule as four ochos, quick quick slow slow: his left foot forward on the left
+      diagonal (quick), his right forward on the right diagonal (quick), his left forward and
+      further out to the left (slow), which puts him beside her, and his right foot forward
+      outside partner (slow): the check. The cruzada follows it ("to cross"). She does back
+      ochos in front of him, turning on the foot she stands on and stepping back, right,
+      left, right, left; her hips turn 45 degrees to either side and her last step is
+      straight back. His chest turns a little toward the side he steps to and leads her
+      pivot. Guesses: that the two quicks are the first two of the four ochos and not steps
+      before them; what a "check" is beyond a forward step that stops; how far out he steps;
+      that she starts on her right. Owner on the count and the number of steps: "don't
+      remember".
+      OWNER / TEACHER: (1) are the two quicks the first two ochos? (2) the check: does his
+      weight go fully onto the right foot? (3) how far out to the side?
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
-      - count: S
+      - count: Q
         leader: {foot: LF, action: fwd, chest: 10, place: {x: 0.30, y: 0.15}}
         follower: {foot: RF, action: back, pivot: {degrees: 45}, place: {x: -0.432, y: 0.123}}
         cue: {short: "OCHO", long: "Left foot forward and out to the left, chest turning left: she pivots and steps back"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
-        note: "owner: I step out, L step left. TEACHER: how far out?"
+        note: "the rule: start QQ on the diagonal (LF). Owner: I step out, L step left"
         verified: false
-      - count: S
+      - count: Q
         leader: {foot: RF, action: fwd, chest: -10, place: {x: 0.30, y: -0.15}}
         follower: {foot: LF, action: back, pivot: {degrees: -90}, place: {x: -0.451, y: -0.098}}
         cue: {short: "OCHO", long: "Right foot forward and out to the right, chest turning right: she pivots and steps back"}
         lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
-        note: "owner: then right, not straight forward"
+        note: "the second quick. Owner: then right, not straight forward"
         verified: false
       - count: S
-        leader: {foot: LF, action: fwd, chest: 10, place: {x: 0.30, y: 0.15}}
-        follower: {foot: RF, action: back, pivot: {degrees: 90}, place: {x: -0.451, y: 0.098}}
-        cue: {short: "OCHO", long: "Left foot forward and out to the left again, chest turning left"}
+        leader: {foot: LF, action: fwd, chest: 10, partner_side: outside-right, place: {x: 0.30, y: 0.40}}
+        follower: {foot: RF, action: back, pivot: {degrees: 90}, partner_side: outside-right, place: {x: -0.485, y: 0.126}}
+        cue: {short: "OCHO", long: "Left foot forward and well out to the left, slowly, chest turning left: you come beside her"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
-        note: "the number of steps is a guess"
+        note: "further out than the first two, so that the next step goes outside partner: my choice"
         verified: false
       - count: S
-        leader: {foot: RF, action: fwd, chest: 0, place: {x: 0.30, y: -0.15}}
-        follower: {foot: LF, action: back, pivot: {degrees: -45}, place: {x: -0.296, y: 0.182}}
-        cue: {short: "OCHO", long: "Right foot forward and out to the right, chest back to the front: she turns to face you as she steps back"}
-        lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
-        feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
-        note: "my ending: she faces him again. TEACHER: how does it end?"
+        leader: {foot: RF, action: fwd, chest: 0, partner_side: outside-right, place: {x: 0.50, y: 0.0}}
+        follower: {foot: LF, action: back, pivot: {degrees: -45}, partner_side: outside-right, place: {x: -0.453, y: 0.035}}
+        cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip, and check: stop there. Chest stays on her"}
+        lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
+        feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
+        note: "the rule: end with check, RF outside partner, to cross. TEACHER: what is the check exactly?"
         verified: false
     explain:
       meaning: >-
@@ -1449,11 +1456,13 @@ figures:
       what: >-
         The couple travels along the line of dance. The leader walks forward stepping out to
         the left and to the right in turn. The follower goes backward in front of him, turning
-        a little before each step.
+        a little before each step. It starts with two quick steps and ends with the leader
+        beside her, ready to walk her to the cross.
       leader_does: >-
-        Left foot forward and out to the left, right foot forward and out to the right, and
-        the same again. His chest turns a little toward the side he is stepping to, and comes
-        back to the front on the last step.
+        Quick, quick: left foot forward and out to the left, right foot forward and out to the
+        right. Slow: left foot forward and further out to the left, which brings him beside
+        her. Slow: right foot forward outside partner, and he stops there (the check). His
+        chest turns a little toward the side he is stepping to and faces her on the last step.
       follower_does: >-
         Before each step her hips turn on the foot she stands on, away from the foot that is
         about to go, and she steps back: right, left, right, left. Her chest stays toward
@@ -1472,7 +1481,7 @@ figures:
         Your left foot is free, so the first step is the left and goes out to the left. She
         starts with her right, back.
     calls:
-      l1: ["Left, ocho", "Right, ocho", "Left, ocho", "Right, ocho"]
+      l1: ["Left, ocho", "Right, ocho", "Left, ocho", "Right, out"]
       l2: "ZIGZAG"
       tip: {leader: "Chest first. Wait. Then step out.", follower: "Turn. Then reach back."}
     clips: []

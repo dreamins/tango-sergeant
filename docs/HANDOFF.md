@@ -2381,3 +2381,38 @@ On top of ea96cd2 (the weight goes back as the turn ends), in the same push.
 - SOLVER: marker dropped, "as built" added.
 - Next from me: the back ochos and the zigzag rebuilt round the starred rule, now that the
   owner has said the notes are the leader's.
+
+## From Fable: the zigzag rebuilt round the starred rule; what stays open for seq4 (2026-12-06)
+
+- `travelling_back_ochos` rebuilt (still `verified: false`): quick, quick, slow, slow. His
+  left forward on the left diagonal, his right forward on the right diagonal, his left
+  forward and 40 cm out (he comes beside her), his right forward outside partner: the check.
+  She: back ochos right, left, right, left as before. L1 "Left, ocho / Right, ocho / Left,
+  ocho / Right, out". Drill rule added: it must be followed by `cruzada` ("to cross").
+- Checks: pytest, anim check and the rig render all pass. One thing I got wrong on the way
+  and fixed before committing: his last step had no `place`, so its length scaled with the
+  legs and hers did not (3.8 cm of correction with the default sizes, three tests red). It
+  has an explicit place now. Every step of his that she has a `place` against needs one.
+- No solver rule needed. Not yet solved in a chain with the cruzada; seq4 will be the test.
+- `back_ochos` (on the spot) keeps its steps. It cannot carry the rule: he does not travel
+  there. Its note says so and says why it is kept (the owner asked for ochos "in place").
+- Re-bake travelling_back_ochos; its calls changed (one L1 line), cues of steps 3 and 4 too.
+
+**seq4 is not written, and I will not guess it.** The notes give four lines: "Travelling bk
+ochos (corner)", "Cadencia L turn", "Cruzada → fwd ochos", "Cadencia R turn". For the owner,
+through the coordinator:
+1. Are these four lines one sequence danced in that order, or four separate things done at
+   a corner?
+2. "Travelling bk ochos (corner)": what is different at the corner? (Fewer ochos, a turn
+   with them, a different ending?)
+3. After the travelling back ochos the rule says "check, RF outside partner, to cross", but
+   line 2 is the cadencia left turn, and the cruzada only comes in line 3. Does the
+   cadencia turn come between the check and the cross?
+4. Which left turn here: the quarter or the half?
+
+**Molinetes: also waiting on words from the owner.** I have his feet ("I hook them, turn,
+then" step 30 degrees out after a right hook, or just collect after a left hook) and nothing
+on her steps or the count. I can write them on the model of the turn to the right (hook, a
+full turn on both feet in eight parts, she goes forward, side, back, side twice round) with
+no new solver rule that I can foresee, and will do that next unless the owner would rather
+answer first: how far round is a molinete in class, a full turn?
