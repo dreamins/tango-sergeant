@@ -589,11 +589,26 @@ class Dancer:
             back = -fwd  # an elbow at rest points back
             rest_dir = self.head_rest(f"lowerarm_{s}") - self.head_rest(f"upperarm_{s}")
             carried_dir = upper.to_3x3() @ self.rest[f"upperarm_{s}"].to_3x3().inverted() @ rest_dir
-            posed[f"upperarm_{s}"] = aim(upper, carried_dir, back, elbow - shoulder, pole)
+            # The point of the elbow faces away from the forearm. The pole only says where the
+            # elbow goes: it lies along the upper arm, so it cannot set the arm's roll (it rolled
+            # the upper arm up to 178 degrees and the elbow bent against its own skin).
+            up_dir = (elbow - shoulder).normalized()
+            fore = target - elbow
+            point = -(fore - up_dir * fore.dot(up_dir))
+            if point.length < 0.05 * fore.length:
+                point = pole  # the arm is straight: no bend to read the roll from
+            posed[f"upperarm_{s}"] = aim(upper, carried_dir, back, elbow - shoulder, point)
             lower = self.carried(f"lowerarm_{s}", posed)
             rest_dir = self.head_rest(f"hand_{s}") - self.head_rest(f"lowerarm_{s}")
             carried_dir = lower.to_3x3() @ self.rest[f"lowerarm_{s}"].to_3x3().inverted() @ rest_dir
-            posed[f"lowerarm_{s}"] = aim(lower, carried_dir, pole, target - elbow, pole)
+            # The elbow is a hinge: the forearm turns only about it, the least turn that points
+            # it at the wrist. Aiming it with the pole for its roll, as the upper arm is, rolled
+            # it by anything up to half a turn: the pole lies along the arm there, and a forearm
+            # twisted 175 degrees against the upper arm pinched the elbow (the owner).
+            turn = carried_dir.rotation_difference(target - elbow).to_matrix().to_4x4()
+            moved = turn @ Matrix.Translation(-lower.translation) @ lower
+            moved.translation = lower.translation
+            posed[f"lowerarm_{s}"] = moved
 
     def arm_points(self, s: str, posed: dict[str, Matrix]) -> list[tuple[Vector, float]]:
         """Points along a posed arm with their radii: four on the upper arm, four on the forearm."""
@@ -940,6 +955,20 @@ def _rings(d, obj, depsgraph) -> list:
     return out
 
 
+def _bend_twist(d, posed: dict[str, Matrix], bone: str) -> tuple[float, float]:
+    """A joint's bend (degrees between the two bones) and twist (degrees the second bone turns
+    about its own axis against the first, from rest): what pinches a ring of skin."""
+    parent = d.rig.pose.bones[bone].parent.name
+    pa, pb = posed[parent].to_3x3(), posed[bone].to_3x3()
+    ra, rb = d.rest[parent].to_3x3(), d.rest[bone].to_3x3()
+    delta = (ra.inverted() @ rb).inverted() @ (pa.inverted() @ pb)
+    q = delta.to_quaternion()
+    twist = math.degrees(2.0 * math.atan2(q.y, q.w))
+    twist = (twist + 180.0) % 360.0 - 180.0
+    bend = math.degrees((pa @ Vector((0, 1, 0))).angle(pb @ Vector((0, 1, 0)), 0.0))
+    return bend, twist
+
+
 def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
     import numpy as np
 
@@ -968,7 +997,8 @@ def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
                 centre = np.array(posed[role][bone].translation)
                 share = float(np.linalg.norm(co[idx] - centre, axis=1).mean()) / rest_r
                 if share < pinch[role].get(name, (math.inf,))[0]:
-                    pinch[role][name] = (share, count)
+                    bend, twist = _bend_twist(d, posed[role], bone)
+                    pinch[role][name] = (share, count, bend, twist)
             other = dancers[partner[role]]
             s = back_hand[role]
             for f in FINGERS:
@@ -1003,14 +1033,20 @@ def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
         worst = pinch[role]
         print(
             f"NOTE {role} joints, skin ring at its closest (share of rest): "
-            + ", ".join(f"{name} {v[0] * 100:.0f} %" for name, v in sorted(worst.items()))
+            + ", ".join(
+                f"{name} {v[0] * 100:.0f} %"
+                + (f" (bent {v[2]:.0f}, twisted {v[3]:.0f} deg)" if "knee" not in name else "")
+                for name, v in sorted(worst.items())
+                if "ankle" not in name
+            )
         )
-        for name, (share, c) in sorted(worst.items()):
+        for name, (share, c, bend, twist) in sorted(worst.items()):
             limit = PINCH.get(name.split()[-1])
             if limit is not None and share < limit:
                 warnings.append(
                     f"{role}: pinched {name} at count {c:.2f}: its skin {share * 100:.0f} % of "
-                    f"its rest distance from the joint (under {limit * 100:.0f} %)"
+                    f"its rest distance from the joint (under {limit * 100:.0f} %); bent "
+                    f"{bend:.0f} deg, twisted {twist:.0f} deg"
                 )
         off, f, c = finger[role]
         print(
@@ -1096,7 +1132,10 @@ def clearance(points: list[tuple[Vector, float]], probe: Probe, posed: dict) -> 
     parts += [f"forearm {k}%" for k in (25, 50, 75, 100)]
     best, part = math.inf, "fore"
     for (pt, radius), name in zip(points, parts, strict=True):
-        gap = probe.signed(posed, pt) - radius - SKIN_GAP
+        d = probe.signed(posed, pt)
+        if d < 0 and not probe.inside(posed, pt):
+            d = -d  # near a hole of the surface (the arms are left out): outside after all
+        gap = d - radius - SKIN_GAP
         if gap < best:
             best, part = gap, name
     return best, part
