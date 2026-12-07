@@ -1497,8 +1497,13 @@ figures:
       in her way: solver check 7b); half a turn in four parts; her four steps (the grapevine
       the web gives for the molinete, HANDOFF S12, not a teacher's check); the count; the
       close at the end.
-      OWNER / TEACHER: (1) after the hook, how far round, and on what count? (2) is the weight
-      on the hooked foot or between the feet? (3) her steps while he turns.
+      Owner, 2026-12-06, asked whether his weight is between his feet as he turns or on the
+      hooked right foot: "Yes you change weight." Read as: the hook takes the weight. THE
+      STEPS BELOW DO NOT YET SAY THAT (the hook is written without weight); the figure is
+      being rewritten with the weight going onto the hooked foot, and waits for one solver
+      rule (HANDOFF, "the owner changes weight on the hook").
+      OWNER / TEACHER: (1) after the hook, how far round, and on what count? (2) her steps
+      while he turns.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:

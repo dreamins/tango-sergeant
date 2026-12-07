@@ -639,6 +639,40 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   none), and `cross: behind` landing near her standing foot is treated as a tight cross and
   cannot be placed (7.4 cm correction that no place removes). So her turning steps are
   written `side`, `fwd`, `side`, `back` with a `place`.
+- **[to implement] The weight goes back as the turn ends.** The owner, asked where his weight
+  is: "Yes you change weight": the hook takes the weight. So the figure becomes: hook with
+  weight (his pelvis goes over the right foot), the turn with the weight between the feet
+  as built, and then the weight has to be back over the right foot, or the next step starts
+  from between his feet and the two part sideways by 6 cm (measured on the walk appended
+  after it: correction 6.4 cm, and his left shoe 3.3 cm into her left at the first count
+  after the figure). Rule: over the interval of the last two-foot pivot of a run, his pelvis
+  goes from the midpoint to the support point of the foot the step names, with the same
+  smoothstep that took it to the midpoint in the first. With a single two-foot pivot: to the
+  midpoint over its first half, back over its second. Her landing on that step is then aimed
+  at him where he ends, as any landing is.
+- **The figure for it** (rig's sizes, f8b7d3f + 30025ad, weight on the hook): the turn itself
+  has no failure at all: corrections under 0.1 cm through step 6, chest fronts -1.5 cm, shoe
+  gap positive throughout the turn. Only the two end effects above fail, with or without a
+  closing step. Her places as measured, the last one to be redone when the rule is in:
+
+```yaml
+# counts Q Q Q Q Q Q S; start and end {leader: RF, follower: LF}
+1 leader {foot: LF, action: fwd, place: {x: 0.18, y: 0.0}}
+  follower {foot: RF, action: back, place: {x: -0.18, y: 0.0}}
+2 leader {foot: RF, action: cross, cross: behind}
+  follower {foot: LF, action: change, place: {x: 0.003, y: -0.207}}
+3 leader {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+  follower {foot: RF, action: fwd, turn: -45, place: {x: -0.079, y: 0.42}}
+4 leader {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+  follower {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.062, y: 0.111}}
+5 leader {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+  follower {foot: RF, action: back, turn: -45, place: {x: -0.057, y: 0.349}}
+6 leader {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
+  follower {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.065, y: 0.068}}
+7 leader {foot: LF, action: close, weight: none}
+  follower {foot: RF, action: close, weight: none}
+```
+
 - **Couple turn.** His `pivot` and her `turn` of the same sign already make these steps couple
   turns (she goes round him on the polar path); keep that for `feet: both`.
 - **Checks.** Test 2 (no sliding): both balls still, both yaws turning only in the interval.

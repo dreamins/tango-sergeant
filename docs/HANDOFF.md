@@ -2330,3 +2330,34 @@ that real content has no call-grammar warning, and I had written the four turnin
 request to Opus in the section above ("Call grammar") is withdrawn; SPEC lists "pivot" and no
 longer has the exception. New word for voices: "pivot". From now on the checks run before
 the commit command, not in it.
+
+## From Fable: the owner's two answers; he changes weight on the hook (2026-12-06)
+
+**Answer 1, on "start QQ on the diagonal (LF)":** "The instructions are for me - the lead."
+The notes are the leader's: LF is his left foot and the diagonal is his step. That settles the
+reading of every foot named in `choreo/notes.yaml`, and it is what the rebuild of the back
+ochos starts from: he begins them with two quicks, the first on his left on a diagonal, and
+ends them with a check, his right foot outside partner, into the cross.
+
+**Answer 2, on the weight after the hook:** "Yes you change weight." The question offered two
+things, so the answer does not pick one in so many words. I read it as: the hook takes the
+weight. Reasons: "change weight" is his phrase for a transfer onto a foot (the cadencia, the
+ochos); and a hook without weight is the thing I invented to get round a collision, not
+something he said. Half a turn over four counts is neither confirmed nor denied and stays a
+guess.
+
+**What follows.**
+- The earlier collision with the weight on the hooked foot is gone since the two later rules
+  (weight between the feet during the turn; her feet never inside the arc). Measured with the
+  rig's sizes, hook with weight: the whole turn is clean. What fails is only the end: he is
+  left between his feet, so the next step parts them sideways (6.4 cm correction on the
+  appended walk, 3.3 cm shoe overlap at the first count after the figure). A closing step
+  does not cure it, because her last landing was already aimed at him between his feet.
+- One rule cures it, your option (c): SOLVER, "The pivot on two feet", "The weight goes back as
+  the turn ends" (to implement), with the figure as it will be.
+- Until then `cadencia_right_turn` in `figures.yaml` is the earlier version (hook without
+  weight), which passes; its note says in capitals that it does not yet match the owner's
+  answer. I did not put a failing figure in. When the rule is in I redo her last place,
+  replace the steps, the cue of the hook ("...and take the weight on it") and her hook step
+  (a change of weight instead of a wait, so "He stays, wait" goes), and tell you what to
+  re-voice and re-bake.
