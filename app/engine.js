@@ -1,5 +1,6 @@
 // Web Audio playback: one context clock for music, voice and visuals (SPEC section 10).
 
+import { packFetch } from "./packs.js";
 import { planCues, TICK, tickTimes } from "./plan.js";
 
 const DUCK = 10 ** (-8 / 20); // music 8 dB down under the voice
@@ -24,7 +25,7 @@ export class Engine {
 
   async buffer(url) {
     if (!this.buffers.has(url)) {
-      const pending = fetch(url)
+      const pending = packFetch(url) // a downloaded drill plays from the device
         .then((r) => {
           if (!r.ok) throw new Error(`${r.status} for ${url}`);
           return r.arrayBuffer();

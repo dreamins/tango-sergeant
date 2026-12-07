@@ -103,12 +103,42 @@ def stamp(app: Path, out: Path) -> str:
 
 
 class Handler(SimpleHTTPRequestHandler):
-    """Serves ``app`` at ``/`` and ``out`` at ``/out/``; never lists directories."""
+    """Serves ``app`` at ``/`` and ``out`` at ``/out/``; never lists directories. With ``pack``,
+    ``/pack/`` is the owner's drill pack (pack.py), readable by the pages in ``origins``."""
 
-    def __init__(self, *args, app: Path, out: Path, **kwargs) -> None:
+    def __init__(
+        self, *args, app: Path, out: Path, origins=frozenset(), pack: bool = False, **kwargs
+    ) -> None:
         self.app_root = app
         self.out_root = out
+        self.origins = origins
+        self.pack = pack
         super().__init__(*args, directory=str(app), **kwargs)
+
+    def _cors(self) -> None:
+        origin = self.headers.get("Origin")
+        if origin and origin.rstrip("/") in self.origins:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            # Chrome asks before a public page reads a private-network address.
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+
+    def do_OPTIONS(self) -> None:  # the CORS preflight
+        self.send_response(204)
+        self._cors()
+        self.send_header("Access-Control-Allow-Methods", "GET")
+        self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _json(self, status: int, data: dict) -> None:
+        body = json.dumps(data, ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def translate_path(self, path: str) -> str:
         clean = path.split("?", 1)[0].split("#", 1)[0]
@@ -123,15 +153,38 @@ class Handler(SimpleHTTPRequestHandler):
         return str(target)
 
     def do_GET(self) -> None:
-        if self.path.split("?", 1)[0] == STAMP:
-            body = json.dumps({"stamp": stamp(self.app_root, self.out_root)}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+        route = self.path.split("?", 1)[0]
+        if route == STAMP:
+            self._json(200, {"stamp": stamp(self.app_root, self.out_root)})
+            return
+        if self.pack and route.startswith("/pack/"):
+            self._pack(route[len("/pack/") :])
             return
         super().do_GET()
+
+    def _pack(self, name: str) -> None:
+        """``manifest.json``, or a file by its sha256 (pack.py)."""
+        from .apk import ApkError
+        from .pack import MANIFEST, served
+
+        try:
+            m, blobs = served(self.out_root, self.app_root)
+        except ApkError as err:
+            self._json(404, {"error": str(err)})
+            return
+        if name == MANIFEST:
+            self._json(200, m)
+            return
+        source = blobs.get(name)
+        if source is None:
+            self.send_error(404)
+            return
+        data = source.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
     def list_directory(self, path):  # noqa: ARG002 - signature from the base class
         self.send_error(404)
@@ -147,6 +200,8 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self) -> None:
         # Nothing is kept: a reload always shows the files as they are now.
         self.send_header("Cache-Control", "no-store")
+        if self.command != "OPTIONS":
+            self._cors()
         super().end_headers()
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002
@@ -154,5 +209,9 @@ class Handler(SimpleHTTPRequestHandler):
             super().log_message(format, *args)
 
 
-def make_server(host: str, port: int, app: Path, out: Path) -> ThreadingHTTPServer:
-    return ThreadingHTTPServer((host, port), partial(Handler, app=app, out=out))
+def make_server(
+    host: str, port: int, app: Path, out: Path, origins=frozenset(), pack: bool = False
+) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer(
+        (host, port), partial(Handler, app=app, out=out, origins=frozenset(origins), pack=pack)
+    )

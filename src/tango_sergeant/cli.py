@@ -762,21 +762,58 @@ def serve(
     host: Annotated[
         str, typer.Option(help="Interface; keep localhost and expose with `tailscale serve`.")
     ] = "127.0.0.1",
+    pack: Annotated[
+        bool,
+        typer.Option(help="Offer the drill pack at /pack/ for the app to download (SPEC 11)."),
+    ] = False,
+    allow_origin: Annotated[
+        list[str] | None,
+        typer.Option(
+            help="A web page allowed to download the drill pack (also local/allow-origins.txt)."
+        ),
+    ] = None,
 ) -> None:
     """Serve the app and the built drills (expose with: tailscale serve --bg <port>)."""
     from . import serve as serve_mod
+    from .pack import allowed_origins
     from .paths import out_dir
 
     index = serve_mod.write_index()
     count = len(json.loads(index.read_text(encoding="utf-8"))["builds"])
-    server = serve_mod.make_server(host, port, serve_mod.app_dir(), out_dir())
+    origins = allowed_origins(allow_origin) if pack else set()
+    server = serve_mod.make_server(host, port, serve_mod.app_dir(), out_dir(), origins, pack)
     typer.echo(f"serving http://{host}:{port}/ ({count} builds); Ctrl+C to stop")
+    if pack:
+        typer.echo(f"drill pack at /pack/, for pages from: {', '.join(sorted(origins))}")
+        typer.echo("the pack holds your recordings: your own devices only, never a public address")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         server.server_close()
+
+
+@app.command("pack")
+def pack_show(
+    files: Annotated[bool, typer.Option(help="List every file in the pack.")] = False,
+) -> None:
+    """Show the drill pack `tango serve --pack` offers: the owner's drills with their music, for
+    the app to download onto the owner's own devices (never published)."""
+    from .apk import ApkError
+    from .pack import allowed_origins, manifest, report
+
+    try:
+        m, blobs = manifest()
+    except ApkError as err:
+        typer.echo(f"error: {err}", err=True)
+        raise typer.Exit(1) from err
+    typer.echo(report(m, blobs))
+    typer.echo(f"pages that may download it: {', '.join(sorted(allowed_origins()))}")
+    if files:
+        for b in m["builds"]:
+            for f in b["files"]:
+                typer.echo(f"  {f['size'] / 1024:8.0f} KB  {f['sha256'][:12]}  {f['path']}")
 
 
 @app.command()

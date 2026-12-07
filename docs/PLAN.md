@@ -117,4 +117,4 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | P20 | todo, not scheduled (Opus) |
 | P21 | todo, not scheduled: needs its SOLVER text first (Fable) |
 | P22 | spec written (SPEC section 11); `tango pages` and the empty-library state in progress (Opus); the sequence card to build |
-| P23 | todo: spec written (SPEC section 11); after P22. Changes P17: the APK is music-free and drills are downloaded, not bundled |
+| P23 | in progress, ahead of P22 at the owner's request (Opus): the address route is built for the spike (`tango serve --pack`, `tango pack`, the manifest with per-build files and SHA-256, CORS for allowed pages, the origin-private-file-system store with verified and resumable downloads, the Drill packs section, drills playing with the computer off); to do: file packs, per-build delete and update, the APK storage back end, the content-build check, and the spike on the owner's phone. Changes P17: the APK is music-free and drills are downloaded, not bundled |

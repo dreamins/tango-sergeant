@@ -60,7 +60,18 @@ def collect(out: Path | None = None, app: Path | None = None) -> Pack:
     add_figures(pack, out, add, set())
     if missing:
         raise ApkError(f"{len(missing)} file(s) the preview would fetch are missing: {missing[:8]}")
-    music = [a for a in pack.files if a.lower().endswith(FORBIDDEN_SUFFIXES) or "/drills/" in a]
+    music = [
+        a
+        for a in pack.files
+        if a.lower().endswith(FORBIDDEN_SUFFIXES + (".tangopack",))
+        or "/drills/" in a
+        or a.startswith(("pack/", "out/pack/"))
+    ]
+    music += [  # a drill pack's manifest, wherever it landed (SPEC 11, drill packs)
+        a
+        for a, source in pack.files.items()
+        if a.endswith("manifest.json") and '"private": true' in source.read_text(errors="replace")
+    ]
     if music:
         raise ApkError(f"recordings or drills would go public: {music[:8]}")
     return pack

@@ -4,6 +4,7 @@
 import { Engine } from "./engine.js";
 import { decodeAnim, drillU, loopU, StaleApp, stepStops } from "./motion.js";
 import { appVersion, endRun, exportFile, isApp, keepScreenOn, onBack, startRun } from "./native.js";
+import * as packs from "./packs.js";
 import { screenAt } from "./plan.js";
 import { LEVELS, Progress, QUIZ_ANSWERS, RATINGS } from "./progress.js";
 import {
@@ -72,7 +73,7 @@ const role = () => settings.role || "leader"; // settings saved before roles exi
 const figureName = (id) => figureData.figures[id]?.name || id;
 
 async function fetchJSON(path) {
-  const r = await fetch(`${OUT}${path}`, { cache: "no-cache" });
+  const r = await packs.packFetch(`${OUT}${path}`, { cache: "no-cache" });
   if (!r.ok) throw new Error(`${r.status} for ${path}`);
   return r.json();
 }
@@ -84,8 +85,11 @@ let preview = false; // the public site: figures and sequences, no music and no 
 async function loadLibrary() {
   try {
     const library = await fetchJSON("library.json");
-    preview = Boolean(library.preview);
-    groups = groupBuilds(library.builds);
+    // The drills downloaded onto this device join those the server offers (SPEC 11, packs).
+    const here = new Set(library.builds.map((b) => b.id));
+    const local = (await packs.localBuilds().catch(() => [])).filter((b) => !here.has(b.id));
+    preview = Boolean(library.preview) && !local.length;
+    groups = groupBuilds([...library.builds, ...local]);
   } catch {
     status("No drills found. Build one with `tango build`, then reload.");
     return;
@@ -129,6 +133,7 @@ function showPreview() {
   const licences = el("a", "Licences", { href: "assets/LICENSES.md" });
   $("open-figures").after(el("p", "", { class: "hint" }));
   $("open-figures").nextElementSibling.append(licences);
+  if (packs.supported()) $("open-figures").after(el("p", "Have a drill pack? Add it under Drill packs below.", { class: "hint" }));
   $("setup").querySelector("h1").after(box);
 }
 
@@ -936,6 +941,91 @@ $("show-couple").addEventListener("change", () => {
     $("drill-3d").hidden = true;
   }
 });
+// ---------- drill packs (SPEC 11) ----------
+
+const STATE_WORDS = { ready: "on this device", update: "update available", missing: "not downloaded" };
+let packManifest = null;
+
+async function showRoom() {
+  const r = await packs.room();
+  $("pack-room").textContent =
+    `Drills on this device: ${r.builds}, ${packs.mb(r.used)}.` +
+    (r.quota ? ` Room left for this app: ${packs.mb(r.quota - r.usage)}.` : "") +
+    (r.persisted ? "" : " The browser may clear these files if the device runs short of room.");
+  $("pack-delete").hidden = !r.builds;
+}
+
+async function showPackBuilds(address) {
+  const box = $("pack-builds");
+  box.replaceChildren();
+  $("pack-download").hidden = true;
+  status("");
+  $("pack-status").textContent = "Checking…";
+  try {
+    packManifest = await packs.readSource(address);
+  } catch (err) {
+    $("pack-status").textContent = err.message;
+    return;
+  }
+  const rows = packs.buildStates(packManifest, await packs.deviceState());
+  for (const { build, state } of rows) {
+    const name = figureData.sequences?.[build.sequence]?.name || build.sequence;
+    const half = build.entry.half_time ? " · half time" : "";
+    const tick = el("input", "", { type: "checkbox", "data-id": build.id });
+    tick.checked = state !== "ready";
+    const label = el("label", "", { class: "check" });
+    label.append(tick, ` ${name}${half} · ${build.title || build.track} · ${packs.mb(build.size)} · ${STATE_WORDS[state]}`);
+    box.append(label);
+  }
+  $("pack-download").hidden = !rows.length;
+  $("pack-status").textContent = rows.length
+    ? `${rows.length} builds in the pack. Ticked ones download; files shared between builds come once.`
+    : "The pack is empty.";
+}
+
+async function downloadPack() {
+  const ids = new Set([...$("pack-builds").querySelectorAll("input:checked")].map((i) => i.dataset.id));
+  const chosen = packManifest.builds.filter((b) => ids.has(b.id));
+  if (!chosen.length) return;
+  $("pack-download").disabled = true;
+  try {
+    await packs.download(settings.packAddress, chosen, (done, total) => {
+      $("pack-status").textContent = `Downloading: ${packs.mb(done)} of ${packs.mb(total)}`;
+    });
+    $("pack-status").textContent = `${chosen.length} build(s) on this device. Reloading…`;
+    setTimeout(() => location.reload(), 600);
+  } catch (err) {
+    $("pack-status").textContent = `${err.message} What is already here is kept; Download again resumes.`;
+  } finally {
+    $("pack-download").disabled = false;
+  }
+}
+
+if (packs.supported()) {
+  $("packs").hidden = false;
+  $("pack-privacy").textContent = packs.PRIVACY;
+  $("pack-address").value = settings.packAddress || "";
+  $("packs").addEventListener("toggle", () => $("packs").open && showRoom());
+  $("pack-check").addEventListener("click", () => {
+    let address;
+    try {
+      address = packs.cleanAddress($("pack-address").value);
+    } catch (err) {
+      $("pack-status").textContent = err.message.startsWith("The address") ? err.message : "That is not an address.";
+      return;
+    }
+    settings.packAddress = address; // this device only
+    save();
+    showPackBuilds(address).then(showRoom);
+  });
+  $("pack-download").addEventListener("click", downloadPack);
+  $("pack-delete").addEventListener("click", async () => {
+    await packs.remove();
+    $("pack-status").textContent = "Deleted. Reloading…";
+    setTimeout(() => location.reload(), 600);
+  });
+}
+
 // The light 3D mode lives with the 3D view (couple.js), keyed by device, not in the settings.
 $("light-3d").checked =
   (new URLSearchParams(location.search).get("light") ?? localStorage.getItem("light3d")) === "1";

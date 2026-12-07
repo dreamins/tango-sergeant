@@ -70,6 +70,19 @@
         <button id="redo-quiz">Redo the first-run quiz</button>
         <p id="version" class="hint"></p>
       </details>
+      <details id="packs" hidden>
+        <summary>Drill packs</summary>
+        <p class="hint" id="pack-privacy"></p>
+        <label>Your computer's address
+          <input id="pack-address" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" />
+        </label>
+        <button id="pack-check">Add from address</button>
+        <div id="pack-builds"></div>
+        <button id="pack-download" class="primary" hidden>Download</button>
+        <p id="pack-status" class="hint"></p>
+        <p id="pack-room" class="hint"></p>
+        <button id="pack-delete" hidden>Delete all drills from this device</button>
+      </details>
       <p id="status" class="hint"></p>
     </main>
 
