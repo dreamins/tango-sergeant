@@ -831,6 +831,11 @@ and no computer.
 
 ### The Android app **[changed: owner decision, 2026-12-05]**
 
+**[changed 2026-12-07]** The APK no longer has the drills inside. It is the music-free app, and
+the drills arrive as a drill pack downloaded into it ("Drill packs" below). Where this section
+says the content is packed into the APK, read: the music-free content only. The wrapper, the
+toolchain, the native module and the signing stand as written.
+
 The owner wants an Android app, not a web page served from the computer. Decision: **an APK with
 the drills inside.** The computer prepares content (tracks, count grids, voices, drills, 3D motion,
 the model) and packs it into the APK. The phone needs no server, no network and no computer.
@@ -1057,7 +1062,8 @@ no music that may be published, and a way to see a whole sequence without a dril
   owner and his teacher, not for search.
 - The cache is keyed by a build id written by `tango pages`, so a reader who comes back sees the
   new build, not yesterday's.
-- **The APK with music stays "not for distribution"** (above): it is never uploaded anywhere.
+- **Nothing made from a recording is ever uploaded anywhere.** Since "Drill packs" (below) no
+  APK contains any; the recordings travel only in the owner's private drill pack.
   **A store build for the teacher** (Play internal testing) is made from the same music-free
   pack as the page and from nothing else, passes the same check, and has a store listing with
   nothing personal in it. It is a separate build from the owner's own APK and says "preview" in
@@ -1126,6 +1132,120 @@ sent by the app. On a phone it uses the share sheet when there is one.
 steps through it with the lead marks on, opens a figure from its chip and comes back to the
 same step, and copies a note. The network log shows requests to the page's own origin only.
 `tango pages` refuses a pack into which a track has been put.
+
+### Drill packs: the music is downloaded into the app **[new: owner decision, 2026-12-07]**
+
+The owner: "Lets keep our 'make your own music' thing. We might want to make these not packaged
+but uploadable somehow, point it here is the package...", then: "Like downloadable in the app".
+(The freely licensed tangos that were tried were not good enough to practise to.)
+
+Decision: **one app for everyone, with no music in it.** The page, the APK and a store build
+are the same music-free app (the pack of "The public preview" above). Everything made from a
+recording reaches a device as a **drill pack** that the owner makes on his computer and the app
+downloads and keeps. This replaces "an APK with the drills inside" in "The Android app": the
+rest of that section (wrapper, toolchain, native module, signing) stands, and `tango apk` now
+builds from the music-free pack only. With no recordings in it the APK itself may be handed to
+someone; what is not for distribution is the drill pack.
+
+**What a pack is.** The owner's builds and nothing the app already has:
+
+- per build (one sequence on one track at its speeds): the drill file with its timeline, the
+  track's count grid, the track's audio, and the drill voice clips it uses;
+- a manifest: format version, a pack id made on the computer, a `"private": true` mark, and for
+  each build its id, title, track, sequence, length, total size, and the list of its files with
+  size and SHA-256.
+
+Files are stored and addressed by their hash, so a track used by five builds and a voice clip
+used by fifty are downloaded and kept once. Figures, sequences, animation, the model and the
+card clips are not in a pack: they are the app. A pack records the content build id it was
+made against, and the app refuses a build whose sequence is not in the app, or differs from
+it, with "This drill was made for a different version of the app. Rebuild the pack."
+
+**Where a pack comes from: both ways, one format.**
+
+- **From the computer over the private network.** `tango serve --pack` offers the manifest and
+  the files under `/pack/`. In the app: Settings, **Drill packs**, **Add from address**, and the
+  owner types or pastes the address once (his own tailnet https address). The app remembers it
+  on that device only. Without `--pack` the server offers no pack. The server sends the CORS
+  headers the public page's origin needs. The address must be https, or localhost.
+- **From a file.** `tango pack` writes `out/pack/<name>.tangopack` (a zip of the same manifest
+  and files). **Add from file** opens the system file picker. This is the way when the two
+  devices are not on the same network, and the fallback if a browser will not let a public page
+  fetch from a private address (to be measured in the spike below).
+
+**Granularity.** The manifest always describes the whole library; the owner chooses what to
+download. After adding a source the app lists its builds with sizes, everything ticked;
+**Download** takes the ticked ones. A file pack may be made for the whole library or for
+chosen builds (`tango pack --drill seq2 --track <id>`); importing it takes all it holds.
+
+**Storage.** One small storage interface in `app/native.js`, two back ends: the origin private
+file system in a browser, the app's private data folder in the APK (not shared storage, and
+excluded from device backup). The manifest and the list of builds on the device live beside
+the files. Rules:
+
+- A build is listed as ready only when every file of it is on the device and its hash has been
+  checked. A download that stops half way resumes file by file; nothing half-downloaded is
+  ever played.
+- Before a download the app compares its size with the room the system reports and says so if
+  it will not fit; it asks the browser for persistent storage once, and says plainly if the
+  browser may clear the files when the device runs short.
+- Audio is decoded from the stored file as it is today from the server; no build is held in
+  memory when it is not playing.
+- No size limit of the app's own. A build is a few megabytes; the screen shows the total used.
+
+**The Drill packs screen** (Settings, and reached from the first screen):
+
+- the source: the address or the file's name, when it was last checked, and **Check for
+  updates** (address sources only);
+- one row per build: title, track, size, and its state: on this device / not downloaded /
+  update available / no longer in the pack;
+- per row: download, update, delete; for the whole pack: **Download all**, **Delete all drills
+  from this device**;
+- the total used and the room left;
+- the notice below, always.
+
+**Updating.** A build's revision is the hash of its file list. On **Check for updates** the app
+fetches the manifest: a build whose revision changed is marked "update available", and
+updating downloads only the files it does not already have, then switches to the new revision
+in one step. A build that has gone from the source is marked "no longer in the pack" and stays
+playable until the owner deletes it. Files no build refers to are removed after an update or a
+delete. Progress, ratings and levels are keyed by sequence and track, not by revision, so they
+survive updates and deletes. Importing a file pack with the same pack id is an update of the
+same pack; with a different id it replaces the list after asking.
+
+**Offline.** Everything downloaded plays with no network and no computer; the app never needs
+the source to play. If the source cannot be reached the screen says "Can't reach the computer.
+The drills on this device still work." and shows what is on the device.
+
+**The first screen** when no build is on the device is the preview's (above), with one more
+line under the two buttons: "Have a drill pack? Add it in Settings." When builds are on the
+device it is the drill setup as before, listing them.
+
+**Private, and the app says so.** A pack holds commercial recordings. It is for the owner's own
+devices: never published, never sent to the teacher, never put on a public address.
+
+- The Drill packs screen carries, always: "Drill packs contain music recordings. They are for
+  your own devices only. Don't share a pack or its address."
+- Adding a source shows that text once more with a single **Add** button.
+- The app only ever downloads: it has no way to send or share a pack or a build, and Copy a
+  note never includes an address.
+- `tango pages` and the store build refuse a staged folder that contains a manifest marked
+  private or any file of one (the check of "The public preview"). `tango pack` writes only
+  under `out/`. A pack address is never written into a committed file.
+- Two phones in sync (below): each phone needs the same builds from the same pack; the
+  same-content check compares the build's revision.
+
+**Spike first.** On the owner's phone: the public page fetching the manifest and one track from
+his tailnet address (CORS, and the browser's rules for a public page reaching a private
+address); the same in the APK's WebView; a file pack opened from the picker in both; how much
+room each reports, and whether the files survive a week. The result decides whether the address
+route is offered on the public page or only in the APK and on the locally served app.
+
+**Acceptance.** On the music-free app the owner adds his address, downloads two builds, turns
+the computer off and drills both; rebuilds one on the computer, checks for updates and gets
+only the changed files; deletes one and sees the room come back; imports a file pack on a
+second device. A download interrupted half way resumes and never plays a partial build.
+`tango pages` refuses a staged folder with a pack in it.
 
 ## 12. Tracks and reference clips
 
