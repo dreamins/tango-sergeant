@@ -1048,13 +1048,15 @@ figures:
       weight and again doesn't collect just slighly lifts the ball of foot." Written as the
       more common one (until 2026-12-07 it was the other, feet together): he leads every
       pivot by turning his chest and his weight goes to the side she steps to. He is on his
-      right for her first step (to his right); for her second his left foot steps 12 cm to
+      right for her first step (to his right); for her second his left foot steps 10 cm to
       the left and takes the weight, the right staying where it is; for her third the weight
       goes back onto the right foot where it stands, the left staying out; and as she turns
       to face him the left foot closes without weight. The places are worked out for his
-      chest turning 10 degrees to each side plus that step (his `chest` values). Step and
-      chest are as big as the shoes allow: 12 cm with 12 degrees, or 15 cm with 10, puts his
-      standing shoe into her passing one (solver check 7b). Guesses: which of her steps his
+      chest turning 15 degrees for her first step and 10 after it, plus that step (his
+      `chest` values). Step and chest are as big as the shoes allow: 12 cm, or 15 cm with 10
+      degrees throughout, puts his standing shoe into her passing one (solver check 7b); and
+      with 10 degrees on her first step she comes too near him out of the cross in seq1
+      (check 5b with the characters' sizes), hence 15 there. Guesses: which of her steps his
       side step goes with, its size, and that his feet come together at the end. She ends
       on her left with the right free, he on his right with the left free, ready for the
       resolution. Everything here is a guess from the notes and from web pages (HANDOFF, C2
@@ -1071,24 +1073,24 @@ figures:
     end: {leader: RF, follower: LF}
     steps:
       - count: S
-        leader: {action: hold, chest: -10}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 60}, place: {x: 0.032, y: 0.184}}
+        leader: {action: hold, chest: -15}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 60}, place: {x: 0.061, y: 0.193}}
         cue: {short: "OCHO", long: "Turn your chest to the right: she pivots and steps across you to your right. You stay on your right foot"}
         lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
         note: "fwd ochos x4: first. TEACHER: toward his right first? leader's feet?"
         verified: false
       - count: S
-        leader: {foot: LF, action: side, dir: L, chest: 10, place: {x: 0.0, y: 0.12}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -120}, place: {x: 0.311, y: -0.305}}
+        leader: {foot: LF, action: side, dir: L, chest: 10, place: {x: 0.0, y: 0.10}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -120}, place: {x: 0.317, y: -0.315}}
         cue: {short: "OCHO", long: "Turn your chest to the left and step a little to the left, onto your left foot; the right foot stays where it is: she pivots and steps across you to your left"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
         note: "fwd ochos x4: second"
         verified: false
       - count: S
-        leader: {foot: RF, action: change, chest: -10, place: {x: 0.0, y: -0.12}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 120}, place: {x: 0.311, y: 0.305}}
+        leader: {foot: RF, action: change, chest: -10, place: {x: 0.0, y: -0.10}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 120}, place: {x: 0.294, y: 0.295}}
         cue: {short: "OCHO", long: "Chest to the right again and back onto your right foot where it stands; the left foot stays out: she pivots and steps across to your right"}
         lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}

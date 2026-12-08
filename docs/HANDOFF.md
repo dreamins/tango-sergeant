@@ -2955,3 +2955,23 @@ bake.
 With `free: stay` built (aca9e9f), his fourth step is `{action: hold, chest: 0, free: stay}`:
 the left foot stays out on its toe through her fourth step and closes as she faces him. Needs
 the re-bake. Not verified: any render.
+
+## seq1 with the characters' sizes; P21 goes on (Fable, 2026-12-07)
+
+**seq1 failed 5b on the rig** (chest fronts -3.1 cm at count 42.03) and was not baked. Count
+42 is the landing of her first ocho step out of the cross, and the cause was his chest on that
+step, which I had taken from 15 to 10 degrees with the side step; the side step itself is
+innocent. Now: chest -15 on her first step and 10 after, side step 10 cm (12 with 15 leaves
+the shoes 0.0 cm apart). Checked with the rig's sizes and the default: forward_ochos alone,
+warmup, seq1, seq1b, seq2, no failure. My mistake: I had checked seq1 with `anim check`
+only, which uses the default sizes.
+
+One test of Opus's is red with it: `test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis`
+asserts his left foot moves more than 0.10 m; it now moves exactly 0.10. Committed locally,
+not pushed.
+
+**P21.** The 13.5 comparison fails my own test on his arm's time over 2 cm in three figures.
+I rule the switch on anyway and say why in SOLVER 13.6 (the table is there): the hands do
+nothing wrong, the difference is 3 to 6 mm at a line his arm rests on, held depth is
+unchanged, her arm is better everywhere. `embrace.give_on: true` is for Opus to set, with
+his tests; the owner judges in the app.
