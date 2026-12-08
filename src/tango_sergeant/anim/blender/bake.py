@@ -104,6 +104,8 @@ GIVE = {
 }
 ARM_HELD = 0.25  # counts: the deepest an arm is into the partner for at least this long (13.4)
 ARM_SPIKE = 0.05  # m: a single frame deeper than this is a warning (13.4)
+ON_BACK_NEAR = 0.25  # m: a palm laid on the back lands this near the expected back, or missed
+ON_BACK_MISSES = [0]  # palms that found no back and stayed at the expected point
 TOP_NEAR = 0.15  # m: the top of his shoulder is this near his shoulder joint, or missed
 GIVE_TRY = 0.02  # m of track between the places the reach rule tries (13.2)
 GIVE_MOVE = 0.10  # m of track a hand may move from one sample to the next (13.1)
@@ -990,6 +992,11 @@ def bake(
         + ", hers "
         + give_range(give_peak["her"], u0, spc)
     )
+    if ON_BACK_MISSES[0]:
+        print(
+            f"NOTE warn: {ON_BACK_MISSES[0]} times a hand found no back where it was put and "
+            "stayed at the expected point (a hand point off the partner's back?)"
+        )
     for who, name in (("her", "her left"), ("his", "his right")):
         long_, held = arm_into(depth[who], spc)
         print(
@@ -1564,9 +1571,16 @@ def on_back(
     surface) and the fingers along it. A ray along ``inward`` from behind finds the surface; above
     the shoulders, where that misses, a ray from above."""
     hit = probe.hit(posed, point - inward * 0.4, inward, point)
+    # A hit far from where the back should be went past the body (off the side of the back,
+    # or down where the surface leaves out the arms): a miss.
+    if hit is not None and (hit[0] - fallback).length > ON_BACK_NEAR:
+        hit = None
     if hit is None:
         hit = probe.hit(posed, point + UP * 0.4, -UP, point)
+        if hit is not None and (hit[0] - fallback).length > ON_BACK_NEAR:
+            hit = None
     if hit is None:
+        ON_BACK_MISSES[0] += 1
         return fallback, inward.copy(), fingers.normalized()
     at, normal = hit
     along = fingers - normal * fingers.dot(normal)
