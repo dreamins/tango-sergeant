@@ -42,30 +42,36 @@ Limits, stated plainly:
 
 ## Findings, ranked by how much realism each buys
 
-### 1. Both legs are straight at the widest point of every step
+### 1. Both legs look straight at the widest point of a step (revised: mostly the picture)
 
-**Ours.** At a landing the two legs of each dancer are two straight lines from one hip: a pair of
-compasses. `hips.reach` 0.995 lets either leg stretch to within half a percent of its length, and
-with a slow stride of 0.55 both legs get there together. In `walk_in` at the landing her reaching
-leg, her standing leg and both of his are straight at once.
+**First reading, from the 480 px sheet.** At a landing the two legs of each dancer looked like a
+pair of compasses, and this was ranked first.
 
-**Real dancers (B, D, E).** Only the leg that is leaving is long. The leg that carries the body
-stays visibly bent through the whole step: in B the leader's front knee is flexed as his foot
-lands and he rides over it; her standing knee bends as her other leg reaches back. In E the rock
-is made on a bent front knee. Nobody is ever on two straight legs.
+**Corrected the same day, from close stills** (`walk_in`, feet view, counts 1 and 3) and from the
+solver's numbers. The leg under the body is bent: hip to ankle is 0.975 of the leg for him and
+0.971 for her at the median, a knee bend of 26 to 28 degrees, and in the close view her knees are
+plainly bent. The reaching leg is long at the landing, which is what real dancers do too (B, E).
+What made the sheet read as straight legs:
+
+- his trouser legs are wide tubes that hide the knee from every angle;
+- the wide view is too small to show a 26 degree bend;
+- her legs slope as a whole (finding 8, "her legs slope forward"), which reads as stiffness.
 
 **Fix.**
-- **motion value (Fable):** shorten the strides (finding 2); it removes most of the stretch.
-- **solver rule (Opus), A1:** the leg that carries the weight keeps its bend: a second, lower
-  reach limit for the weighted leg. Measured cost if it were applied to both legs today
-  (`hips.reach` 0.975 for all): every hip drop grows by 1.9 to 2.0 cm and nothing fails
-  (largest 8.9 cm against the limit of 9), so A1 fits, but only comfortably after finding 2.
+- **solver rule (Opus), A1: built (c1897fb).** The weighted leg is capped at
+  `hips.reach_support` 0.975. It caps the leader near landings, where he had reached 0.994, and
+  costs nothing: every hip drop is unchanged to the millimetre, because the deepest point of a
+  step is set by the reaching leg. (The 2 cm quoted here before was measured with both legs
+  capped and does not apply.)
+- **motion value (Fable):** none. `hips.stand` and `reach_support` stay; a deeper bend would be
+  a crouch.
+- **rig/pose (Opus):** a narrower trouser leg is now the whole of what is left of this finding.
 
 ### 2. The steps are too long for her, and she drops into each one
 
 **Ours.** Her pelvis lowers 6.7 cm in every slow step of `walk_in` (his: 0). Across the figures
-her drop is 4.8 to 8.9 cm. With straight legs (finding 1) this reads as falling into the step and
-being lifted out of it, on every count. It is the largest single thing that moves like a doll.
+her drop is 4.8 to 8.9 cm. It reads as falling into the step and being lifted out of it, on every
+count. It is the largest single thing that moves like a doll.
 
 **Real dancers (A, B).** The head and hips travel level. The step is as long as the follower's
 reach with a bent standing knee allows, and no longer; in B the couple's walking step is clearly
@@ -185,15 +191,15 @@ hidden by the dress and the trousers from most angles.
 | rank | finding | who | item |
 |---|---|---|---|
 | 1 | strides too long, she drops | Fable | stride 0.45 / 0.34, side 0.38; re-place C2 followers |
-| 2 | weighted leg straight | Opus | solver A1 (after rank 1) |
+| 2 | weighted leg straight | Opus | solver A1: built, no cost; what remains is his trouser leg |
 | 3 | heads and her left arm | Opus, then Fable | check head yaw in the bake; her elbow pole; then values |
 | 4 | foot and weight together | Opus | solver A2 |
 | 5 | pivoting dancer is a post | Opus | solver A3 |
 | 6 | flat stiletto | Opus | shoe mesh; solver A4 |
 | 7 | pelvis square | Opus | solver A5 |
 
-Rank 1 is first although finding 1 looks worse in a still, because A1 and A2 both lower her
-hips and only fit once the stride is shorter.
+Rank 1 is first because it is the one thing measured in centimetres on every count, and because
+A2 lowers her hips and only fits once the stride is shorter.
 
 ## Per figure
 

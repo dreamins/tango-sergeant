@@ -1099,12 +1099,12 @@ Still to do, in this order:
 
 From `docs/AUDIT.md` (2026-12-07), which compares the renders with real dancers. In priority
 order. None of them moves a landing target or the couple frame, so tests 1 to 10 and 13 should be
-untouched; each says what it costs in hip height (test 11). A1 and A2 lower the follower's hips
-and are meant to go in after the shorter strides of AUDIT finding 2 (a `motion.yaml` change);
-build and measure them on today's values, but expect the limits to fit only afterwards. Every
+untouched; each says what it costs in hip height (test 11). A2 lowers the follower's hips
+and is meant to go in after the shorter strides of AUDIT finding 2 (a `motion.yaml` change);
+build and measure it on today's values, but expect the limit to fit only afterwards. Every
 number here is a starting value for `motion.yaml`.
 
-### A1. The leg that carries the weight keeps its bend **[to implement]**
+### A1. The leg that carries the weight keeps its bend **[built, c1897fb]**
 
 Today `h_reach` (4.4) lets both legs stretch to `hips.reach` (0.995) of their length, so at the
 widest point of a step both are straight. A dancer's reaching or trailing leg is long; the leg
@@ -1120,12 +1120,12 @@ under the body is never straight.
 - At a landing ω is 0.5, so both legs are half way between the limits; just before it the old
   leg is at `reach_support` and the new one free to stretch, which is the picture wanted: the
   bent leg sends, the long leg arrives.
-- Cost, measured with `hips.reach` 0.975 for both legs, which is the upper bound for this rule:
-  every hip drop grows by 1.9 to 2.0 cm (walk_in follower 6.7 to 8.6; the largest, cruzada,
-  walk_in and travelling_back_ochos, 8.6; cadencia_left_half_turn 8.9), and the leader's drop in
-  walk_in becomes 0.5 cm. No test fails, but 8.9 of 9 is no margin: hence the strides first.
-- Report per figure: hip drop of both roles before and after, and the smallest knee angle of
-  the weighted leg.
+- Cost as built: none. Every hip drop is unchanged to the millimetre, because the deepest
+  point of a step is set by the reaching leg, never by the leg under the body. (Capping both
+  legs at 0.975 costs 1.9 to 2.0 cm everywhere; that was the bound quoted before the build.)
+  The weighted leg in walk_in sits at 0.975 (leader) and 0.971 (follower) of its length at the
+  median, a knee bend of 26 to 28 degrees; the rule caps the leader near landings, where he
+  had reached 0.994. Test: a leg with 70% or more of the weight never exceeds `reach_support`.
 
 ### A2. Her foot arrives before her weight **[to implement]**
 
@@ -1135,6 +1135,19 @@ after. The leader's body and foot arrive together, as now.
 
 - Applies to the follower's `back` and `side` steps that transfer weight and are not a replace
   (4.3). Not to `fwd`, `cross`, `close`, `change`, pivots.
+- **Only where there is time: the preparation window must be 2 counts or more** (the step
+  follows a slow, or is the first step). With a window of 1 count `early` is 0 and the step is
+  as before. Decided after the first build: with `early` on every step the follower's left ball
+  reached 4.1 to 4.4 m/s on six clips (cruzada 4.42 at count 4.33; resolution 4.11 at 0.50),
+  all in 1-count windows, where 20% less time is taken from a travel that is already fast. It is
+  also what dancers do: the reach that goes ahead of the body belongs to the slow step; in
+  quicks foot and body go together. The condition is on the window, not on the step's own
+  count, because the window is what sets the travel time. The speed limit of test 6 stays 4.0.
+- As built, also: not inside a couple turn, and only once any pivot of the step is over.
+- Measured cost on the follower's hip drop with `early` on every step (the slow-window rule can
+  only cost the same or less): side_step_left/right 4.8 to 6.4 cm, resolution 4.8 to 6.2,
+  warmup 5.5 to 6.3, back_ochos 5.4 to 4.6 (better); the rest within 3 mm. The side steps are
+  the ones `steps.side` is to shorten (AUDIT finding 2).
 - The travel phase of 4.3 ends at `s = 1 − steps.early` (`early` = 0.20 of the window) instead of
   s = 1: the ball is at its target, on the floor, at landing pitch (toe first for `back`), and
   waits there. `L[i]`, the count, the weight curve ω and the lead window of 4.8 do not move: this

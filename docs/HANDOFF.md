@@ -2718,3 +2718,11 @@ specified in SOLVER section 12 as A1 to A5.
 - For Opus, to check: whether `head` yaw from motion.yaml reaches the bake (faces look square
   to each other in the embrace view), and whether her left elbow can have its own pole.
 - SOLVER: the marker on "A run of pivots is one continuous turn" is dropped (built in 1630979).
+## Audit finding 1 corrected after A1 (Fable, 2026-12-07)
+
+Opus built A1 (c1897fb) and found it costs nothing, and that the weighted knee was already bent
+26 to 28 degrees. Checked on close stills (`walk_in`, feet view, counts 1 and 3): her knees are
+plainly bent; his are inside wide trouser tubes. The "two straight legs" of the first audit was
+read off a 480 px sheet and was mostly the picture. AUDIT finding 1 and SOLVER A1 say so now.
+`hips.stand` and `hips.reach_support` stay as they are. What is left of the finding is the
+trouser leg (rig). The stride finding (her 6.7 cm drop a step) is a measurement and stands.
