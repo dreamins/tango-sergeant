@@ -146,11 +146,18 @@ A real follower's arm goes round the outside of his shoulder and lies on his upp
 out to the side; that route needs the elbow moved sideways and the arm allowed to rest on him,
 which is **rig/pose (Opus)**, not a value. The current values stay.
 
-**Fix.**
-- **rig/pose (Opus):** a route for her left arm outside his right shoulder (an `elbow_out`
-  beside `elbow_up` and `elbow_front`, and resting contact on his upper arm not counted as
-  "into the partner"). Not urgent: it should not hold a re-bake.
-- **motion value (Fable):** none now. The head yaws stay.
+**Done the same day.** Opus added `elbow_out`, `rest` and `lift_max` to `embrace.her_left`, and
+the values are now `right` 0.14, `below` 0.02, `elbow_up` 0.0, `elbow_out` 0.06, `rest` 0.03,
+`lift_max` 0.06. Her arm lies level round the outside of his shoulder with the hand on the
+back of it; the bake no longer lifts the hand. Her forearm into him, worst over the clip:
+walk_in 3.6 to 0.8 cm, molinete_left 3.1 to 0.6, travelling_back_ochos 4.4 to 4.7,
+forward_ochos 5.1 to 8.0 (at count -0.6, before the first step). The ochos were over the
+bake's 2 cm warning before and still are: when she pivots away the arm has to give, which is
+plan item P21, not a value. Two other settings were worse: with the hand further out and
+higher (`right` 0.20 to 0.22, `below` 0 to -0.03, `elbow_out` 0.14 to 0.16) her arm came off
+him and hung at his waist.
+
+**Fix.** Nothing further here; the ochos wait for P21.
 
 ### 5. A pivoting dancer is a post
 
@@ -216,7 +223,7 @@ hidden by the dress and the trousers from most angles.
 |---|---|---|---|
 | 1 | strides too long, she drops | Fable | stride 0.45 / 0.34, side 0.38; re-place C2 followers |
 | 2 | weighted leg straight | Opus | solver A1: built, no cost; what remains is his trouser leg |
-| 3 | heads and her left arm | Opus | head yaw works; her arm needs a route outside his shoulder (values tried, none better) |
+| 3 | heads and her left arm | done | head yaw works; her arm now goes round the outside of his shoulder; the ochos wait for P21 |
 | 4 | foot and weight together | Opus | solver A2 |
 | 5 | pivoting dancer is a post | Opus | solver A3 |
 | 6 | flat stiletto | Opus | shoe mesh; solver A4 |
