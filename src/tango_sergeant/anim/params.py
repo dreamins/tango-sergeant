@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -115,6 +116,13 @@ class HerLeft(_M):
     lift_max: float = 0.14
 
 
+class GiveReach(_M):
+    """SOLVER 13.2: a hand's place fits when shoulder-to-wrist is this share of the arm."""
+
+    lo: float = 0.55
+    hi: float = 0.90
+
+
 class Embrace(_M):
     leader_right: tuple[float, float, float] = (-0.08, -0.06, -0.12)
     follower_left: tuple[float, float, float] = (-0.04, -0.22, -0.10)
@@ -130,6 +138,9 @@ class Embrace(_M):
     give_far_above_elbow: float = 0.05
     give_elbow_out: float = 0.12  # his elbow goes out this far with his hand at her arm (13.1)
     give_elbow_up: float = 0.08  # her elbow rises this far with her hand across his back (13.1)
+    # What moves a hand along its track: the chest's turn (13.1) or the arm's fit (13.2).
+    give_rule: Literal["rigid", "reach"] = "reach"
+    give_reach: GiveReach = Field(default_factory=lambda: GiveReach())
 
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25

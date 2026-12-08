@@ -1016,4 +1016,6 @@ def test_her_left_arm_reaches_the_bake():
         "far_above_elbow": 0.05,
         "elbow_out": 0.12,
         "elbow_up": 0.08,
+        "rule": "reach",
+        "reach": {"lo": 0.55, "hi": 0.90},
     }

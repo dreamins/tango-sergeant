@@ -75,6 +75,8 @@ def poses_json(poses: Poses, motion: Motion | None = None) -> str:
             "far_above_elbow": e.give_far_above_elbow,
             "elbow_out": e.give_elbow_out,
             "elbow_up": e.give_elbow_up,
+            "rule": e.give_rule,
+            "reach": e.give_reach.model_dump(),
         }
     return json.dumps(doc, separators=(",", ":"), sort_keys=True)
 

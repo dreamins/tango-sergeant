@@ -98,7 +98,11 @@ GIVE = {
     "far_above_elbow": 0.05,
     "elbow_out": 0.12,
     "elbow_up": 0.08,
+    "rule": "reach",
+    "reach": {"lo": 0.55, "hi": 0.90},
 }
+GIVE_TRY = 0.02  # m of track between the places the reach rule tries (13.2)
+GIVE_MOVE = 0.10  # m of track a hand may move from one sample to the next (13.1)
 GIVE_SHORT_OF_SHOULDER = 0.08  # the back side of a track ends this far short of the far shoulder
 GIVE_BACK_POINTS = 6  # surface points on the back side of a track
 GIVE_SMOOTH = 0.15  # counts: the low-pass on where each hand is along its track
@@ -931,6 +935,14 @@ def bake(
                 f"{gives[k]['her']:+.2f}; gap her {her[0] * 100:5.1f} cm ({her[1]}), his "
                 f"{his[0] * 100:5.1f} cm ({his[1]}); {moves}"
             )
+            if k in REACH:
+                print(
+                    "NOTE trace   reach (share of the arm) at home / back end / arm end: "
+                    + "; ".join(
+                        f"{who} " + " / ".join(f"{v:.2f}" for v in REACH[k][who])
+                        for who in ("his", "her")
+                    )
+                )
         # Her right hand before his left: his fingers close round it.
         for side, dancer, posed, hand in (
             ("right", lead, lp, lt),
@@ -1280,6 +1292,79 @@ def give_range(peak: tuple[float, int, float, int], u0: float, spc: float) -> st
     )
 
 
+REACH: dict[int, dict] = {}  # sample -> REACH_SEEN, for the trace
+REACH_SEEN: dict[str, tuple[float, float, float]] = {}  # for the trace: reach at home, ends
+
+
+def reach_place(
+    who: str,
+    leader: tuple,
+    follower: tuple,
+    joined: Vector,
+    her_left: dict | None,
+    cfg: dict,
+    tracks: dict,
+    now: dict[str, float],
+) -> tuple[float, float]:
+    """Where a resting hand goes along its track by the reach rule (SOLVER 13.2), as signed
+    metres from home, and the length of that side of the track. A place fits when the straight
+    shoulder-to-wrist distance is within ``reach`` lo..hi of the arm's length and the forearm is
+    clear of the partner (``rest`` deep allowed). Home when it fits and the hand is within
+    ``from`` of it; else the fitting place nearest to the last, within GIVE_MOVE of it; if none
+    fits, the least violation (1 cm into the partner as much as 0.03 of reach out of band)."""
+    lead, lp0, lf = leader
+    foll, fp0, ff = follower
+    owner, side, arm = (lead, "right", "r") if who == "his" else (foll, "left", "l")
+    posed0 = lp0 if who == "his" else fp0
+    back, ahead = tracks[who]
+    behind, forth = track_length(back), track_length(ahead)
+    shoulder = owner.shoulder(side, posed0)
+    arm_length = sum(owner.lengths[f"arm_{arm}"])
+    rest = {**HER_LEFT, **(her_left or {})}["rest"]
+    lo, hi = cfg["reach"]["lo"], cfg["reach"]["hi"]
+    last = now[who]
+
+    def signed(at: float) -> float:  # the track position t of a place
+        return at / max(forth, 1e-6) if at >= 0 else at / max(behind, 1e-6)
+
+    def band(at: float) -> float:  # how far the reach is out of its band, share of the arm
+        wrist = track_point(ahead, at) if at >= 0 else track_point(back, -at)
+        r = (wrist - shoulder).length / arm_length
+        return max(lo - r, r - hi, 0.0)
+
+    def gap(at: float) -> float:
+        give = {**{w: signed(v) for w, v in now.items()}, who: signed(at)}
+        lp, fp = dict(lp0), dict(fp0)
+        short = {"leader": 0.0, "follower": 0.0}
+        lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, None, her_left, give, None, cfg)
+        lead.pose_arms(lp, lf, lt, le)
+        foll.pose_arms(fp, ff, ft, fe)
+        if who == "his":
+            return clearance(lead.arm_points("r", lp), foll.probe, fp)[0] + rest
+        return clearance(foll.arm_points("l", fp), lead.probe, lp)[0] + rest
+
+    def violation(at: float) -> float:
+        return band(at) / 0.03 + max(-gap(at), 0.0) / 0.01
+
+    def reach_of(at: float) -> float:
+        wrist = track_point(ahead, at) if at >= 0 else track_point(back, -at)
+        return (wrist - shoulder).length / arm_length
+
+    REACH_SEEN[who] = (reach_of(0.0), reach_of(-behind), reach_of(forth))
+    if abs(last) <= cfg["from"] and band(0.0) == 0.0 and gap(0.0) >= 0.0:
+        return 0.0, forth
+    places = {last} | {
+        min(max(last + i * GIVE_TRY, -behind), forth)
+        for i in range(-round(GIVE_MOVE / GIVE_TRY), round(GIVE_MOVE / GIVE_TRY) + 1)
+    }
+    order = sorted(places, key=lambda at: (abs(at - last), abs(at)))
+    for at in order:
+        if band(at) == 0.0 and gap(at) >= 0.0:
+            return at, (forth if at >= 0 else behind)
+    best = min(order, key=violation)
+    return best, (forth if best >= 0 else behind)
+
+
 def embrace_gives(
     lead: Dancer, foll: Dancer, n: int, spc: float, her_left: dict | None, cfg: dict
 ) -> tuple[list[dict[str, float]], dict[str, tuple[float, int, float, int]]]:
@@ -1295,11 +1380,23 @@ def embrace_gives(
     last: dict[str, float] = {"his": 0.0, "her": 0.0}
     dummy = {"leader": 0.0, "follower": 0.0}
     for k in range(n):
-        lp, _ = lead.pose_body(k)
-        fp, _ = foll.pose_body(k)
+        lp, lf = lead.pose_body(k)
+        fp, ff = foll.pose_body(k)
         joined = Vector(lead.data["hands"]["left"][k])
         tracks: dict = {}
         embrace(lead, lp, foll, fp, dict(dummy), joined, None, her_left, None, tracks, cfg)
+        if cfg["rule"] == "reach":
+            now = {who: last[who] for who in ("his", "her")}
+            for who in ("his", "her"):
+                at, side = reach_place(
+                    who, (lead, lp, lf), (foll, fp, ff), joined, her_left, cfg, tracks, now
+                )
+                now[who] = last[who] = at
+                length[who][k] = max(side, 1e-6)
+                raw[who][k] = at / length[who][k]
+            if REACH_SEEN:
+                REACH[k] = dict(REACH_SEEN)
+            continue
         lo, lfwd, lright = lead.chest(lp)
         fo, ffwd, fright = foll.chest(fp)
         square = lfwd.dot(-ffwd) >= math.cos(SQUARE)
@@ -1315,8 +1412,8 @@ def embrace_gives(
             at = nearest_on(list(reversed(back)) + arm[1:], rigid) - behind
             # Never a jump between the ends of a track that bends round a shoulder: the search
             # stays within 10 cm of track of the last sample.
-            if abs(at - last[who]) > 0.10:
-                at = last[who] + math.copysign(0.10, at - last[who])
+            if abs(at - last[who]) > GIVE_MOVE:
+                at = last[who] + math.copysign(GIVE_MOVE, at - last[who])
             last[who] = at
             side = track_length(arm) if at >= 0 else behind
             span = max(side - cfg["from"], 1e-6)
