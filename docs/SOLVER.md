@@ -1544,6 +1544,39 @@ every figure, and in forward_ochos his is over the line for 1.43 counts where it
   happens in motion, not at the square pose where home is found, so I cannot say it would
   work, and it would be a seventh round on 3 to 6 mm.
 
+### 13.7 The resting hands are pinned to the partner's body **[built 26acb4a, bake only; as reported by Opus, not measured by me]**
+
+The owner, on the bake with the give on: his hand stroked her back and her hand was inside
+him, in the cruzada and other figures. None of it was the give: the hands' spots themselves
+moved. What changed, and what sections 13 to 13.6 now mean:
+
+- **A home, and every track point, is a point on the partner's body**, set once in the rest
+  pose and carried with the bone it lies on (her back and his: spine_03; the top of his
+  shoulder: clavicle_r). Before, the spot was worked out each frame from a level chest frame
+  and world-up, so a lean or a rising clavicle moved it under a hand that should have been
+  still (cruzada, her hand: 10.3 cm of travel, now 0.1).
+- **The bake's clearance search picks one value per clip** for `wrap` and for the lift of her
+  hand: the one with the least total arm depth over the clip (the smallest within 2 mm per
+  sample), not a new one each frame. Elbow forward and elbow out still follow each frame.
+  "The bake's clearance search still runs last" (13.2) is to be read so.
+- **A wrist is never inside the partner:** it is pushed out to the surface and the palm laid
+  on it.
+- **New measures in the bake note:** each resting hand's path on the partner (range, and
+  swings over 1.5 cm; a warning past 4 cm or two swings), and the deepest fingertip into the
+  partner (warning over 1.5 cm). A hand that travels when the give did not send it is a
+  fault; these are the numbers that show it.
+- **Cost, his arm in time** (counts over 2 cm / held cm, before -> after): forward_ochos
+  1.37 / 3.5 -> 1.27 / 3.1; travelling_back_ochos 0.93 / 2.1 -> 2.37 / 2.6; baldosa 0.00 / 1.8
+  -> 2.73 / 2.2. By the test of 13.6 the last two are worse (time up, held depth up by more
+  than 0.2 cm). Accepted for now, because a hand that wanders is what the owner saw and 4 to
+  5 mm of forearm is not; to be looked at again with the full numbers.
+- **Still there:** in forward_ochos both hands make their trip along the track at each pivot
+  (three a figure), which is 13.2 doing what it says, and her fingertips are up to about 10
+  cm into him at the arm end of her track. Whether three trips read as the owner's "hand
+  moves from shoulder blade to almost elbow and back" or as stroking is his to say. If it is
+  stroking: `embrace.give_leave_facing` up from 20 (fewer, larger turns only) before
+  `give_on: false`.
+
 ## 14. The embrace opens in a large pivot (P24) **[built, measured, not used: see 14.1]**
 
 What is left after section 13: in forward_ochos, with the give on and the leader's feet as the

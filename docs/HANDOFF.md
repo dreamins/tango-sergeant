@@ -2991,3 +2991,12 @@ while she steps back, then the hook) is what he meant, or whether she crosses be
 "Yes". Taken as yes to the start as written. The figure's note records it and the question is
 dropped. No footwork changed, no re-bake. Still `verified: false` until he has seen it in the
 app. seq5 is not blocked by it any more.
+
+## The resting hands are pinned (note by Fable on Opus's 26acb4a, 2026-12-07)
+
+SOLVER 13.7 records what Opus built after the owner saw his hand stroking her back: hand
+spots fixed on the partner's body, one `wrap` and lift value per clip, wrists pushed out to
+the surface, new measures for a hand's path and for fingertips. I have not measured any of it.
+Two figures are worse for his arm by the 13.6 test (travelling_back_ochos, baldosa); accepted
+for now, to be looked at with the full numbers. Open for the owner: whether the hands' three
+trips in forward_ochos read as stroking; the knob is `embrace.give_leave_facing`.
