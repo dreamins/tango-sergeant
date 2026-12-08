@@ -1,0 +1,218 @@
+# Realism audit: our couple against real dancers
+
+2026-12-07. The owner's question: do the figures look like mannequins, or like people dancing?
+This audit compares body mechanics, not choreography: knees, collection, free-leg travel, ankles
+and heels, hips and dissociation, embrace and posture, step length, and when the weight arrives.
+
+Every fix is tagged with who makes it:
+
+- **motion value (Fable)**: a number in `choreo/motion.yaml` or a place in `choreo/figures.yaml`.
+- **solver rule (Opus)**: specified in `docs/SOLVER.md` section 12; the rule ids below (A1 ...) are
+  the ones used there.
+- **rig/pose (Opus)**: the bake, the rig or a mesh.
+
+## What was compared, and how far to trust it
+
+Five lesson videos, called A to E here (the map from label to source is kept out of the
+repository; the downloads stay in `out/ref/` and are never published):
+
+| label | shows | used for |
+|---|---|---|
+| A | one dancer walking, close-ups of hips and feet | walk: hips, feet |
+| B | a couple, back ochos, full figure and a feet close-up | walk into the ocho, back ochos |
+| C | one follower, forward ocho, feet close-up | forward ochos: feet and knees |
+| D | a couple, molinete to both sides | molinete, the leader's turn |
+| E | a couple, rock step, full figure and feet close-up | cadencia, hesitation |
+
+Ours: contact sheets of `walk_in` (fresh render) and thirteen stills rendered from the current
+solver (`walk_in` side, feet and embrace; `back_ochos` side and feet; `forward_ochos` side and
+feet; `molinete_left` side and feet; `cadencia_in_place` at counts 0 and 1; `cruzada`;
+`side_step_left`; `resolution`). The other clips in `out/anim/` were older than the solver when
+the audit was made and were not sheeted.
+
+Limits, stated plainly:
+
+- The comparison is of sampled frames (4 a second from the lessons, single counts from ours),
+  not of motion watched at speed. Timing findings (ranks 3 and 7) rest on frame order and on the
+  solver's own numbers, and need the owner's eye in the app.
+- Figures without a still of their own are judged by family (see the table at the end).
+- The lesson dancers are five couples' worth of one style each. Where they disagree with what
+  the class teaches, the class wins: nothing here changes footwork.
+- Numbers quoted for our couple come from `tango anim check` on 2026-12-07.
+
+## Findings, ranked by how much realism each buys
+
+### 1. Both legs are straight at the widest point of every step
+
+**Ours.** At a landing the two legs of each dancer are two straight lines from one hip: a pair of
+compasses. `hips.reach` 0.995 lets either leg stretch to within half a percent of its length, and
+with a slow stride of 0.55 both legs get there together. In `walk_in` at the landing her reaching
+leg, her standing leg and both of his are straight at once.
+
+**Real dancers (B, D, E).** Only the leg that is leaving is long. The leg that carries the body
+stays visibly bent through the whole step: in B the leader's front knee is flexed as his foot
+lands and he rides over it; her standing knee bends as her other leg reaches back. In E the rock
+is made on a bent front knee. Nobody is ever on two straight legs.
+
+**Fix.**
+- **motion value (Fable):** shorten the strides (finding 2); it removes most of the stretch.
+- **solver rule (Opus), A1:** the leg that carries the weight keeps its bend: a second, lower
+  reach limit for the weighted leg. Measured cost if it were applied to both legs today
+  (`hips.reach` 0.975 for all): every hip drop grows by 1.9 to 2.0 cm and nothing fails
+  (largest 8.9 cm against the limit of 9), so A1 fits, but only comfortably after finding 2.
+
+### 2. The steps are too long for her, and she drops into each one
+
+**Ours.** Her pelvis lowers 6.7 cm in every slow step of `walk_in` (his: 0). Across the figures
+her drop is 4.8 to 8.9 cm. With straight legs (finding 1) this reads as falling into the step and
+being lifted out of it, on every count. It is the largest single thing that moves like a doll.
+
+**Real dancers (A, B).** The head and hips travel level. The step is as long as the follower's
+reach with a bent standing knee allows, and no longer; in B the couple's walking step is clearly
+shorter than a pace.
+
+**Fix. motion value (Fable).** Measured on `walk_in` with nothing else changed:
+
+| `steps.stride` S / Q | her hip drop in `walk_in` | seq1 leader / follower |
+|---|---|---|
+| 0.55 / 0.40 (now) | 6.7 cm | 2.1 / 6.6 cm |
+| 0.48 / 0.36 | 3.5 cm | 0.1 / 4.8 cm |
+| 0.42 / 0.32 | 1.3 cm | 0.0 / 4.8 cm |
+
+The 4.8 cm that remains comes from the side steps (`steps.side` 0.45), which need the same
+treatment. Proposal: stride 0.45 / 0.34 and side 0.38, then re-place the follower's steps that
+carry explicit places (the ochos, the cadencia turns, the molinetes). Corrections in the C1
+content stayed at 0 to 1 mm in both trials. Not applied yet: it changes every clip, so it should
+go in when a full re-bake is wanted, and the owner should see one walk before the rest follows.
+
+### 3. The foot and the weight arrive together
+
+**Ours.** The moving foot lands exactly on the count and the pelvis is half way across at that
+instant, for both dancers, on every step (`weight.before` 0.40, `weight.after` 0.40). Leg and body
+move as one piece.
+
+**Real dancers (B, C, E).** The follower's leg goes first. In B her free leg is fully extended
+behind her, toe on the floor, while her body is still over the standing foot; the weight follows.
+In C the free foot is placed, then the hips come over it. The leader does the opposite of
+reaching: his body and foot arrive together. This difference between the roles is much of what
+makes a couple look led rather than synchronised.
+
+**Fix. solver rule (Opus), A2:** on her back and side steps the foot arrives early and touches
+without weight; the transfer keeps its timing. SOLVER 4.8 chose not to delay her weight, and A2
+keeps that choice: it moves her foot earlier, not her weight later. Depends on finding 2 (an
+early reach with today's stride would lower her further).
+
+### 4. The heads meet nose to nose, and her arm is hung round his neck
+
+**Ours** (`walk_in`, embrace view). The two faces point straight at each other a few centimetres
+apart; his nose is in her fringe. Her left arm goes over his shoulder with the elbow at shoulder
+height and the forearm round the back of his neck. His right hand is in the right place.
+
+**Real dancers (B, D, E).** The heads pass each other: each dancer is a little to the other's
+right, her head is beside his right cheek, and both look past the partner. Her left arm lies
+along his upper arm and shoulder with the elbow below her own shoulder, the hand on his shoulder
+blade or shoulder; in D (a more open embrace) it rests on his upper arm.
+
+**Fix.**
+- **rig/pose (Opus):** check that the head yaw of `motion.yaml` (leader 20, follower −25) reaches
+  the bake: in the stills the faces look square to each other. If it does reach the bake, the
+  heads need a sideways shift or roll as well, which is a pose matter.
+- **motion value (Fable):** after that check, the head yaws and `embrace.follower_left` (lower,
+  and further out along his shoulder).
+- **rig/pose (Opus):** her left elbow needs its own pole, pointing down and out; one
+  `elbow_pole` for all four arms cannot give his lifted left elbow and her dropped left elbow.
+
+### 5. A pivoting dancer is a post
+
+**Ours.** In `forward_ochos` and both molinetes the pivoting dancer stands on two collected,
+parallel feet with the legs straight and turns as a column. In `molinete_left` the leader is
+bolt upright on straight legs while she walks round him close and upright.
+
+**Real dancers (C, D).** The standing knee is soft through a pivot and the free foot trails:
+knee bent, heel up, toe on or just off the floor beside the standing ankle (C). The hips turn
+well past the chest, about 90° in C. In D the leader turns on the ball of one foot with the
+other foot trailing lightly, and the follower's steps round him are long, with the knee bending
+at each one.
+
+**Fix.**
+- **solver rule (Opus), A3:** the free foot of a pivot trails on its toe with the knee released.
+  This replaces the "carried foot tucks" proposal that SOLVER marks "not to build now".
+- **motion value (Fable):** none until A3 is in; the 45° hip pivot of the ochos is limited by
+  test 5 and stays.
+
+### 6. Her standing foot is flat on a stiletto
+
+**Ours.** Her shoes are ankle boots on a needle heel of about 10 cm, and her standing foot
+rests on heel and ball equally. In `back_ochos` (feet view) both her feet are flat.
+
+**Real dancers (B, C, E).** A follower's weight is on the ball; the heel of the standing foot
+touches lightly or is just off the floor, and clearly lifts in every pivot. The shoes are open
+sandals on a heel of 7 to 8 cm.
+
+**Fix.**
+- **rig/pose (Opus):** a dance shoe with a lower, thicker heel (appearance, belongs with P7/P20).
+- **solver rule (Opus), A4:** her standing heel floats a little while she carries weight; small,
+  after A1 to A3.
+
+### 7. The pelvis is a level, square box
+
+**Ours.** Apart from the contra-body twist of 6° the pelvis does not move: no tilt, and it sits
+square over the feet.
+
+**Real dancers (A).** The close-up shows the hip of the free leg lower than the hip of the
+standing leg, changing sides with each step, and the pelvis moving sideways over each standing
+foot.
+
+**Fix. solver rule (Opus), A5:** a small pelvis roll toward the free leg. Low priority: it is
+hidden by the dress and the trousers from most angles.
+
+### 8. Smaller things
+
+- **His feet stand apart.** Collected, his shoes are 12.5 cm centre to centre; real leaders
+  collect with the feet touching. This was set for the shoe meshes (R1) and is left alone.
+  **No change.**
+- **The rock of the cadencia** is drawn with two straight legs (count 1). In E the front knee
+  bends into the rock and the back heel peels. Covered by A1 and the existing heel rise.
+- **His trousers** hide the knee, so any bend he has is lost. **rig/pose (Opus):** a narrower
+  trouser leg would show the work of A1; cosmetic.
+- **Her legs slope forward when she stands** (`cadencia_in_place`, count 0): hips ahead of her
+  ankles, legs straight, like a plank leaning on him. Real followers stand with the knees soft
+  and the hips back under the ribs. Expected to go with A1; if it stays, **rig/pose (Opus)**
+  should check where the bake puts her pelvis over her ankles in heels.
+
+## Order of work
+
+| rank | finding | who | item |
+|---|---|---|---|
+| 1 | strides too long, she drops | Fable | stride 0.45 / 0.34, side 0.38; re-place C2 followers |
+| 2 | weighted leg straight | Opus | solver A1 (after rank 1) |
+| 3 | heads and her left arm | Opus, then Fable | check head yaw in the bake; her elbow pole; then values |
+| 4 | foot and weight together | Opus | solver A2 |
+| 5 | pivoting dancer is a post | Opus | solver A3 |
+| 6 | flat stiletto | Opus | shoe mesh; solver A4 |
+| 7 | pelvis square | Opus | solver A5 |
+
+Rank 1 is first although finding 1 looks worse in a still, because A1 and A2 both lower her
+hips and only fit once the stride is shorter.
+
+## Per figure
+
+"Still" means the figure was rendered and looked at for this audit; the others are judged from
+the family they belong to.
+
+| figure | basis | reads as mannequin | real dancers | fix |
+|---|---|---|---|---|
+| walk_in, walk_in_right | sheet and stills; A, B | compass legs at each landing; she drops 6.7 cm a step; faces nose to nose | carrying knee bent, hips level, heads pass | stride (Fable); A1, A2; head and arm (rank 3) |
+| walk_out | family: walk | as walk_in, plus both chests turned in | as above | as walk_in |
+| weight_change_left, _right | family: standing | two posts shifting sideways | knees soften into the change, hip settles over the new foot | A1, A5 |
+| side_step_left, _right | still (count 0) | wide straight-legged A at the landing (her drop 4.8 cm) | shorter step, knee of the receiving leg bent | `steps.side` (Fable); A1 |
+| resolution, resolution_touch | still | as walk and side step | as above | as above |
+| salida, baldosa | family: walk and side | as walk and side step (baldosa: his drop 3.4 cm, hers 5.0) | as above | as above |
+| cruzada | still (count 4) | she stands in the cross on flat feet, legs straight; he leans as one line | crossed knees bent and closed together, weight on the balls | A1, A4 |
+| cadencia_in_place, _right | stills (counts 0, 1); E | rock on two straight legs; she slopes forward like a plank | front knee bends into the rock, back heel peels | A1; stride does not apply (explicit places) |
+| hesitation | family: cadencia; E | as cadencia | as cadencia | A1 |
+| forward_ochos | stills; C | she turns as a column on two flat-collected feet; he is a statue | soft standing knee, trailing free foot, hips turn far past the chest | A3, A1; his feet wait on the owner's video |
+| back_ochos | stills; B | both her feet flat, legs straight through the pivot | she reaches back from the hip with the standing knee bent; free foot trails in the pivot | A2, A3, A4 |
+| travelling_back_ochos | family: back ochos | as back_ochos, with the longest strides in the set (drops 4.7 / 6.7 cm) | as back_ochos | stride (Fable), A1 to A3 |
+| cadencia_left_turn, _left_half_turn, _right_turn | family: cadencia | as cadencia, turning as a block | knees soft, the turn comes through the standing leg | A1 |
+| molinete_left, molinete_right | stills; D | he is a post on straight legs; she circles close and upright | he turns on one ball with the other foot trailing; her steps are long with a bending knee | A3, A1; her arm (rank 3) |

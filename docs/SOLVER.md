@@ -769,7 +769,7 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   were kept outside the arc, 30025ad.) In molinete_right his step out after the turn is 45
   degrees out, not 30: at (0.17, -0.10) his carried right foot leaves 0.5 cm into her left
   shoe at count 8.60; at (0.12, -0.12) the gap is 2.4 cm.
-- **[C2, to implement] A run of pivots is one continuous turn.** The owner, on the molinetes
+- **[C2] A run of pivots is one continuous turn.** The owner, on the molinetes
   in the app: "molinettes need to be continuous not as jumps for leader leader continuously
   rotates". Today each pivot turns within 0.30 to 0.70 of its window and then waits, so eight
   pivots are eight jerks. Rule, with no change to the content:
@@ -1094,3 +1094,91 @@ Still to do, in this order:
 6. **Contra-body twist** (4.4).
 7. **`chest` on a leader step and the chest frame** (section 5), with the C2 figures.
 8. **The lead comes first** (4.8) and test 14. It builds on the lean (item 5): do it after.
+
+## 12. Realism audit: rules to implement
+
+From `docs/AUDIT.md` (2026-12-07), which compares the renders with real dancers. In priority
+order. None of them moves a landing target or the couple frame, so tests 1 to 10 and 13 should be
+untouched; each says what it costs in hip height (test 11). A1 and A2 lower the follower's hips
+and are meant to go in after the shorter strides of AUDIT finding 2 (a `motion.yaml` change);
+build and measure them on today's values, but expect the limits to fit only afterwards. Every
+number here is a starting value for `motion.yaml`.
+
+### A1. The leg that carries the weight keeps its bend **[to implement]**
+
+Today `h_reach` (4.4) lets both legs stretch to `hips.reach` (0.995) of their length, so at the
+widest point of a step both are straight. A dancer's reaching or trailing leg is long; the leg
+under the body is never straight.
+
+- Each leg gets its own limit: `limit = reach − (reach − reach_support) · smoothstep(0.3, 0.7, share)`,
+  where `share` is that foot's share of the weight (ω of 4.4 for the new foot, 1 − ω for the old
+  one; 0 for a foot that is free). `hips.reach_support` = 0.975 (a knee bend of about 26°, against
+  11° at 0.995).
+- `h_reach` is the greatest height at which each hip-to-ankle distance is within its own limit.
+  The heel rise of 4.7 uses the same per-leg limit in its step 3.
+- Nothing else changes: `stand`, the low-pass, the horizontal path.
+- At a landing ω is 0.5, so both legs are half way between the limits; just before it the old
+  leg is at `reach_support` and the new one free to stretch, which is the picture wanted: the
+  bent leg sends, the long leg arrives.
+- Cost, measured with `hips.reach` 0.975 for both legs, which is the upper bound for this rule:
+  every hip drop grows by 1.9 to 2.0 cm (walk_in follower 6.7 to 8.6; the largest, cruzada,
+  walk_in and travelling_back_ochos, 8.6; cadencia_left_half_turn 8.9), and the leader's drop in
+  walk_in becomes 0.5 cm. No test fails, but 8.9 of 9 is no margin: hence the strides first.
+- Report per figure: hip drop of both roles before and after, and the smallest knee angle of
+  the weighted leg.
+
+### A2. Her foot arrives before her weight **[to implement]**
+
+Today every foot lands on the count with the pelvis half way across (4.3, 4.4). A follower's
+back and side steps are not like that: the leg reaches, the toe touches, and the body comes
+after. The leader's body and foot arrive together, as now.
+
+- Applies to the follower's `back` and `side` steps that transfer weight and are not a replace
+  (4.3). Not to `fwd`, `cross`, `close`, `change`, pivots.
+- The travel phase of 4.3 ends at `s = 1 − steps.early` (`early` = 0.20 of the window) instead of
+  s = 1: the ball is at its target, on the floor, at landing pitch (toe first for `back`), and
+  waits there. `L[i]`, the count, the weight curve ω and the lead window of 4.8 do not move: this
+  is the choice of 4.8 kept (her weight is not delayed), with her foot made earlier instead.
+- Contact is true from the touch. Test 1 (the foot is at its target at `L[i]`) holds; the foot
+  speed limit must be re-checked because the same path takes 20% less time (quick back steps in
+  travelling_back_ochos are the ones to watch: 3.4 m/s today against 4.0).
+- Cost: between the touch and the count her free leg is at full reach while her pelvis has
+  moved less, so her standing knee bends more: expect about 1 cm more hip drop. Report it.
+- If the early foot makes the shoes of 7b meet (his forward foot follows hers down the same
+  track), report the figure and the gap; do not shorten `early` per figure.
+
+### A3. The free foot of a pivot trails **[to implement]**
+
+Replaces "The carried foot tucks in a large pivot" (section "Back ochos", not built). Today a
+free foot that does nothing during the partner's or its own pivot stays collected and flat beside
+the standing foot, both legs straight: the dancer turns like a post.
+
+- Applies to the free foot (no weight on it, ω share 0) of a dancer while that dancer's hips
+  turn in a pivot (4.2) or in a run of pivots, when the pivot is on one foot. Not with
+  `feet: both`.
+- Over the pivot interval the free ball stays where the pivot carries it (rigidly with the
+  standing foot, as now) and the foot pitches to `pivot.trail` (35°): heel up, toe on the floor.
+  The pitch rises over the first 0.2 of the interval and returns over the last 0.2, or stays up
+  when the foot's next segment is a travel (4.3 then starts from that pitch instead of 0).
+- The knee follows from the IK: the ankle moves up and forward over the ball (4.6), so the knee
+  bends and points along the foot. No new pole.
+- No cost in hip height (a free foot; its leg only shortens). Test 7b uses the ball and the
+  shoe capsule in plan, which do not move.
+
+### A4. Her standing heel floats **[to implement, small]**
+
+A follower's weight is on the ball. While the follower's foot carries more than half the weight
+and is not pivoting, its pitch is at least `pitch.float` (4°, about 1 cm at her heel). It is a
+floor under the scripted pitch of 4.3 and 4.7, never added to it, fades in and out with
+`smoothstep(0.5, 0.8, share)`, and applies to the follower only. The ankle rises with it (4.6),
+which gives a few millimetres of hip height back. Do it after A1 to A3 and only if the stills
+still show flat feet.
+
+### A5. The pelvis rolls toward the free leg **[to implement, last]**
+
+In a walk the hip of the free leg hangs a little lower than the hip of the standing leg. Roll
+of the pelvis about its forward axis `= hips.roll · (1 − 2ω')`, where ω' is the share of the
+weight on the left foot and `hips.roll` = 2.5°; positive lowers the right hip. The hip joints
+move with it (the legs are solved from the rolled joints); the chest stays level (the spine
+takes the roll back, as it does the twist of 4.4). Not during a tight cross. Low priority: it
+is hidden by the clothes from most angles.

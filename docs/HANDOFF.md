@@ -2697,3 +2697,24 @@ the rule, and asks whether a plain one is taught at all). No drill uses it yet.
 - The `open` and tuck proposal of the section before this one is withdrawn: marked "not to build
   now" in SOLVER. The only solver work wanted is the continuous turn.
 - Needs a re-bake: `back_ochos`.
+
+## The realism audit (Fable, 2026-12-07)
+
+The owner asked whether the figures look like mannequins or like people dancing. The answer is
+`docs/AUDIT.md`: five lesson videos (called A to E; the map to the sources is in
+`local/audit-sources.md`, not committed) against our sheets and stills, findings ranked, each
+fix tagged motion value (Fable), solver rule (Opus) or rig/pose (Opus). The solver rules are
+specified in SOLVER section 12 as A1 to A5.
+
+- The largest finding is measurable: her pelvis lowers 6.7 cm in every slow step of walk_in
+  (his 0), on two straight legs. With stride 0.48 / 0.36 it is 3.5 cm, with 0.42 / 0.32 1.3 cm;
+  C1 corrections stay at 0 to 1 mm. The stride and side values are proposed, not applied: they
+  change every clip and the owner should see one walk first.
+- `hips.reach` 0.975 for both legs costs 1.9 to 2.0 cm of hip drop everywhere and fails
+  nothing (largest 8.9 of 9): the upper bound for rule A1.
+- For Opus, tools: `tango ref sheet` does not honour `--duration` (9 seconds at 4 fps asked,
+  8 to 16 sheets written; the first is the one asked for). `tango anim sheet` on a clip that
+  is still being written fails with "moov atom not found".
+- For Opus, to check: whether `head` yaw from motion.yaml reaches the bake (faces look square
+  to each other in the embrace view), and whether her left elbow can have its own pole.
+- SOLVER: the marker on "A run of pivots is one continuous turn" is dropped (built in 1630979).
