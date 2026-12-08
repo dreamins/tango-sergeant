@@ -21,9 +21,13 @@ def first_landing(lib, figure: str, role: str):
 
 @pytest.mark.parametrize("figure", ["walk_in", "cruzada"])
 def test_a_longer_stride_lands_further_along_the_step(figure):
-    plain = first_landing(LIB, figure, "leader")
-    lib = _with_steps(LIB, [f"{figure}.0.leader.stride=1.2", f"{figure}.0.follower.stride=1.2"])
-    wide = first_landing(lib, figure, "leader")
+    def at(stride: float):
+        lib = _with_steps(
+            LIB, [f"{figure}.0.leader.stride={stride}", f"{figure}.0.follower.stride={stride}"]
+        )
+        return first_landing(lib, figure, "leader")
+
+    plain, wide = at(1.0), at(1.2)
     # The same step a fifth longer: the landing moves on by a fifth of the default stride,
     # whatever the lane adds sideways (cruzada's first step is outside partner).
     step = MOTION.steps.stride["S"]
@@ -32,9 +36,9 @@ def test_a_longer_stride_lands_further_along_the_step(figure):
 
 
 def test_stride_one_changes_nothing():
-    plain = first_landing(LIB, "cruzada", "leader")
-    lib = _with_steps(LIB, ["cruzada.0.leader.stride=1.0", "cruzada.0.follower.stride=1.0"])
-    assert first_landing(lib, "cruzada", "leader").nominal == pytest.approx(plain.nominal)
+    plain = first_landing(LIB, "walk_in", "leader")  # a figure whose first step has no stride
+    lib = _with_steps(LIB, ["walk_in.0.leader.stride=1.0", "walk_in.0.follower.stride=1.0"])
+    assert first_landing(lib, "walk_in", "leader").nominal == pytest.approx(plain.nominal)
 
 
 def test_stride_is_bounded_and_only_on_travelling_steps():

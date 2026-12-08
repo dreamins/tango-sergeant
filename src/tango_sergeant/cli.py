@@ -250,6 +250,24 @@ def ref_fetch(
     )
 
 
+@ref_app.command("captions")
+def ref_captions(video_id: str) -> None:
+    """What the teacher says in a lesson video, as text with timestamps (YouTube's captions,
+    or its automatic speech-to-text), into out/ref/<id>/captions.<lang>.txt. For study only:
+    never committed or published."""
+    from .reference import ref_dir
+
+    try:
+        files = fetch.download_captions(video_id, ref_dir(video_id))
+    except (ValueError, RuntimeError) as exc:
+        raise _fail(str(exc)) from exc
+    except subprocess.CalledProcessError as exc:
+        raise _fail(f"download failed: {exc.stderr.strip()[-500:]}") from exc
+    for f in files:
+        lines = f.read_text(encoding="utf-8").count("\n")
+        typer.echo(f"wrote {f.as_posix()} ({lines} lines)")
+
+
 @ref_app.command("sheet")
 def ref_sheet(
     video_id: str,

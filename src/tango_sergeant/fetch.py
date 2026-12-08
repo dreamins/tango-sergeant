@@ -9,7 +9,9 @@ and Node is passed explicitly when it is the one available.
 
 from __future__ import annotations
 
+import html
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -129,3 +131,63 @@ def download_video(video_id: str, directory: Path, height: int = 480) -> dict:
     }
     (directory / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     return meta
+
+
+CAPTION_LANGS = "en,en-orig,en-US,en-GB,es,es-orig,es-ES,es-419"  # spoken, not translated
+
+
+def download_captions(video_id: str, directory: Path) -> list[Path]:
+    """What the teacher says in a reference video, as text: YouTube's captions (the creator's,
+    or the automatic speech-to-text where there are none), in English and Spanish, written to
+    ``captions.<lang>.txt`` with a timestamp per line. Returns the text files."""
+    if not is_video_id(video_id):
+        raise ValueError(f"not a valid video id: {video_id!r}")
+    directory.mkdir(parents=True, exist_ok=True)
+    for old in directory.glob("captions.*"):
+        old.unlink()
+    _yt_dlp(
+        "--no-playlist",
+        "--no-progress",
+        "--skip-download",
+        "--write-subs",
+        "--write-auto-subs",
+        "--sub-langs",
+        CAPTION_LANGS,
+        "--sub-format",
+        "vtt",
+        "-o",
+        str(directory / "captions"),
+        f"https://www.youtube.com/watch?v={video_id}",
+    )
+    written = []
+    for vtt in sorted(directory.glob("captions.*.vtt")):
+        lang = vtt.name.split(".")[1]
+        text = directory / f"captions.{lang}.txt"
+        text.write_text("\n".join(vtt_lines(vtt.read_text(encoding="utf-8"))) + "\n", "utf-8")
+        written.append(text)
+    if not written:
+        raise RuntimeError(f"no captions in English or Spanish for {video_id}")
+    return written
+
+
+def vtt_lines(vtt: str) -> list[str]:
+    """A WebVTT file as ``[m:ss] text`` lines: the timing tags taken out, and the lines that
+    automatic captions repeat as they roll kept once."""
+    out: list[str] = []
+    seen: set[str] = set()
+    start = None
+    for raw in vtt.splitlines():
+        line = raw.strip()
+        if "-->" in line:
+            parts = line.split("-->")[0].strip().split(":")
+            start = sum(float(x) * 60**k for k, x in enumerate(reversed(parts)))
+            continue
+        if not line or start is None or line.isdigit():
+            continue
+        text = html.unescape(re.sub(r"<[^>]+>", "", line)).strip()
+        text = re.sub(r"\s+", " ", text)
+        if not text or text in seen:
+            continue
+        seen.add(text)
+        out.append(f"[{int(start) // 60}:{int(start) % 60:02d}] {text}")
+    return out
