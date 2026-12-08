@@ -1289,7 +1289,7 @@ def anim_render(
             steps_json(couple, motion, fingerprint(text)), encoding="utf-8"
         )
         try:
-            files = bake(
+            bake(
                 poses_path,
                 staging / stem,
                 mp4=mp4,
@@ -1307,8 +1307,7 @@ def anim_render(
         for f in made:
             os.replace(f, out / f.name)
         shutil.rmtree(staging, ignore_errors=True)
-        written = [out / f.name for f in files if (out / f.name).exists()]
-        typer.echo(f"wrote {', '.join(f.as_posix() for f in written)}")
+        typer.echo(f"wrote {', '.join((out / f.name).as_posix() for f in made)}")
     if failed:
         done = "rendered anyway" if despite_checks else "not rendered"
         typer.secho(f"{failed} {done}: the motion checks failed", fg=typer.colors.RED)

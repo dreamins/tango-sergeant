@@ -54,6 +54,16 @@ PALM_RADIUS = 0.012  # her palm, wrist to each knuckle
 FINGER_CLOSE = 1.0  # how much of the rest spread between the fingers is closed
 HAND_DEPTH = 0.02  # the wrist bone sits this far off the partner's back when the palm is on it
 WRIST_BEND = math.radians(55)  # the most the hand bends away from the forearm
+# SOLVER 13.8: the palm's roll from one sample to the next takes the turn nearest the last one,
+# never the way round past half a turn (the forearm then flipped 179 degrees in one sample, in
+# forward_ochos' pivots), and never more than this either way (the forearm takes half of it).
+ROLL_MAX = math.radians(210)
+# ... and a resting hand's target, on the partner's body where it rests, moves at most this far
+# and turns at most this much from one sample to the next, whichever rule placed it (sliding on
+# the back, the give's track, the push out of the body, the pull into reach): a rule switching
+# made the hand jump up to 89 degrees in one sample. Per count; the bake divides by its rate.
+HOLD_SHIFT = 0.45  # m a count: 3 cm a sample at 15
+HOLD_TURN = math.radians(300)  # a count: 20 degrees a sample at 15
 # Out of reach (outside partner), his right hand slides along her back toward her left side, at
 # most this far, before it would leave her back (SOLVER "Embrace"; embrace.hand_slide in params).
 HAND_SLIDE = 0.15
@@ -253,6 +263,66 @@ def segment_gap(a0: Vector, a1: Vector, b0: Vector, b1: Vector) -> float:
     return ((a0 + d1 * s) - (b0 + d2 * u)).length
 
 
+def nearest_roll(roll: float, prev: float | None, limit: float = ROLL_MAX) -> float:
+    """``roll`` (radians, in -pi..pi) as the turn nearest ``prev``, the last sample's, held
+    within ``limit`` either way."""
+    if prev is None:
+        return roll
+    roll = prev + (roll - prev + math.pi) % (2 * math.pi) - math.pi
+    return max(-limit, min(limit, roll))
+
+
+def limit_shift(prev, new, most: float):
+    """``new`` (a point) moved from ``prev`` by at most ``most``."""
+    d = [n - p for n, p in zip(new, prev, strict=True)]
+    length = math.sqrt(sum(c * c for c in d))
+    if length <= most:
+        return tuple(new)
+    return tuple(p + c * most / length for p, c in zip(prev, d, strict=True))
+
+
+def limit_turn(prev, new, most: float):
+    """The unit direction ``new`` turned from ``prev`` by at most ``most`` radians (in the plane
+    of the two; for opposite ones, in any plane holding ``prev``)."""
+
+    def unit(v):
+        n = math.sqrt(sum(c * c for c in v)) or 1.0
+        return [c / n for c in v]
+
+    a, b = unit(prev), unit(new)
+    cos = max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b, strict=True))))
+    angle = math.acos(cos)
+    if angle <= most:
+        return tuple(b)
+    ortho = [y - cos * x for x, y in zip(a, b, strict=True)]
+    if math.sqrt(sum(c * c for c in ortho)) < 1e-9:  # opposite: any direction across prev
+        across = [0.0, 0.0, 1.0] if abs(a[2]) < 0.9 else [1.0, 0.0, 0.0]
+        d = sum(x * y for x, y in zip(a, across, strict=True))
+        ortho = [y - d * x for x, y in zip(a, across, strict=True)]
+    ortho = unit(ortho)
+    return tuple(math.cos(most) * x + math.sin(most) * o for x, o in zip(a, ortho, strict=True))
+
+
+def steady_hold(prev, wrist, palm, fingers, body: Matrix, shift: float, turn: float):
+    """A resting hand's (wrist, palm, fingers) held to ``shift`` and ``turn`` from ``prev``, the
+    last sample's in the frame of ``body`` (the partner's bone the hand rests on). Returns the
+    held target in the world and its value to pass as ``prev`` next time."""
+    inv = body.inverted()
+    rot = body.to_quaternion()
+    local = (
+        tuple(inv @ wrist),
+        tuple(rot.inverted() @ palm),
+        tuple(rot.inverted() @ fingers),
+    )
+    if prev is not None:
+        local = (
+            limit_shift(prev[0], local[0], shift),
+            limit_turn(prev[1], local[1], turn),
+            limit_turn(prev[2], local[2], turn),
+        )
+    return (body @ Vector(local[0]), rot @ Vector(local[1]), rot @ Vector(local[2])), local
+
+
 def signed_angle(a: Vector, b: Vector, axis: Vector) -> float:
     """Angle from ``a`` to ``b`` about ``axis``, both projected onto the plane across it."""
     axis = axis.normalized()
@@ -381,6 +451,7 @@ class Dancer:
         self.rig = rig
         self.data = data
         self.role = rig["tango_role"]
+        self.rolls: dict[str, float] = {}  # each hand's last palm roll (pose_hand, in order)
         self.inv = rig.matrix_world.inverted()
         # rest matrices in world space
         self.rest = {b.name: rig.matrix_world @ b.matrix_local for b in rig.data.bones}
@@ -612,7 +683,9 @@ class Dancer:
         carried = self.carried(hand, posed)
         axis = (carried.translation - elbow).normalized()
         turn = carried.to_3x3() @ self.rest[hand].to_3x3().inverted()
-        roll = signed_angle(turn @ palm0, palm, axis)
+        raw = signed_angle(turn @ palm0, palm, axis)
+        roll = nearest_roll(raw, self.rolls.get(side))
+        self.rolls[side] = roll
         # Half the turn in the forearm, so the wrist does not wring.
         posed[lower] = rotate_about(posed[lower], axis, roll / 2)
         carried = self.carried(hand, posed)
@@ -981,6 +1054,7 @@ def bake(
     moved = {key_: max(smooth[key_], default=0.0) for key_ in keys}
     # Pass 2: the pose.
     depth: dict[str, list[float]] = {"her": [], "his": []}
+    steady: dict[str, tuple] = {}
     for k in range(n):
         lp, lf = lead.pose_body(k)
         fp, ff = foll.pose_body(k)
@@ -990,6 +1064,19 @@ def bake(
         lt, le, ft, fe = embrace(
             lead, lp, foll, fp, short, joined, adjust, her_left, gives[k], None, give_cfg
         )
+        # SOLVER 13.8: each resting hand's target, steady on the body it rests on.
+        for key_, t_, side_, body_ in (("his", lt, "right", fp), ("her", ft, "left", lp)):
+            palm_, fingers_, curl_ = t_["hold"][side_]
+            (t_[side_], palm_, fingers_), steady[key_] = steady_hold(
+                steady.get(key_),
+                t_[side_],
+                palm_,
+                fingers_,
+                body_["spine_03"],
+                HOLD_SHIFT / spc,
+                HOLD_TURN / spc,
+            )
+            t_["hold"][side_] = (palm_, fingers_, curl_)
         lead.pose_arms(lp, lf, lt, le)
         foll.pose_arms(fp, ff, ft, fe)
         her = clearance(foll.arm_points("l", fp), lead.probe, lp)
