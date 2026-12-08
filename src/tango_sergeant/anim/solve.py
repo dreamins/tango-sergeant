@@ -313,6 +313,13 @@ class Moving:
     # A couple turn: the ground path goes round this point (his pelvis) once the foot leaves
     # the floor (SOLVER 5, "In a couple turn her feet go round him too").
     orbit: Callable[[float], Vec] | None = None
+    # Her back and side steps: the foot is down at its target from here, before the count, and
+    # waits there for the body (SOLVER 12, A2). None: it touches on the count.
+    touch: float | None = None
+
+    @property
+    def arrive_at(self) -> float:
+        return self.land if self.touch is None else self.touch
 
     @property
     def t0(self) -> float:
@@ -346,6 +353,9 @@ class Moving:
             pitch = self.end_pitch * (1.0 - smoothstep(self.land, self.settle, u))
             return FootPose(x, y, 0.0, self.yaw_end, pitch, True)
         phi = self.spin.angle(u) if self.spin else 0.0
+        if u >= self.arrive_at:  # touched early: on the floor at its target, toe first
+            x, y = add(self.center, rotate(phi, self.p2))
+            return FootPose(x, y, 0.0, self.yaw0 + self.dyaw + phi, self.end_pitch, True)
         if u < self.t_r:
             local = self.p0
             z = 0.0
@@ -354,7 +364,7 @@ class Moving:
             contact = self.contact0 and (self.spin is None or u <= self.spin.t0)
         else:
             contact = False
-            q = progress(self.t_r, self.land, u)
+            q = progress(self.t_r, self.arrive_at, u)
             g = minjerk(q)
             yaw = self.yaw0 + self.dyaw * g
             if self.mode == "path":
@@ -480,6 +490,7 @@ class Landing:
     arrive: float | None = None  # when the body is over the new support point
     tight: bool = False
     pivot: tuple[float, float] | None = None  # interval of a pivot on the standing foot
+    touch: float | None = None  # her foot is down early, from here (SOLVER 12, A2)
 
 
 # (index, landing time, step duration, nominal ball, foot yaw, transfers, tight cross) ->
@@ -954,6 +965,19 @@ class Dancer:
                 yaw_target,
                 out_of_cross,
             )
+            if (
+                self.role == "follower"
+                and rs.action in ("back", "side")
+                and transfers
+                and window >= 2
+                and index not in self.couple_turns
+            ):
+                # The leg reaches and touches, then the body follows; in a quick window foot
+                # and body go together (SOLVER 12, A2).
+                touch = land - m.steps.early * window
+                if touch > motion.t_r + EPS and (spin is None or spin.t1 <= touch + EPS):
+                    motion = dataclasses.replace(motion, touch=touch)
+                    record.touch = touch
             if index in self.couple_turns and self.centre is not None:
                 motion = dataclasses.replace(motion, orbit=self.centre)
             self._push(moving, motion, where)

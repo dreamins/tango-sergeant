@@ -451,7 +451,7 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             )
             r["hand"][side] = shoulder + vec * factor[:, None]
             r["frame_error"][side] = short
-            px, py, pz = emb.elbow_pole
+            px, py, pz = emb.elbow_poles.get(f"{role}_{side}", emb.elbow_pole)
             r["elbow"][side] = _frame_point(
                 shoulder, r["chest_yaw"], px, k * py, shoulder[:, 2] + pz
             )

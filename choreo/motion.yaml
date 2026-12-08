@@ -23,6 +23,8 @@ steps:                       # SOLVER section 3
   # it; more costs hip height (0.40: her drop 8.5 cm, and her foot reaches his closing foot).
   cross_clearance: 0.25      # a crossing foot curves this far in front of (or behind) the standing ball
   tight_cross: 0.20          # decided: a cross landing this close to the standing ball moves the pelvis sideways only
+  early: 0.20                # SOLVER 12, A2: in a window of 2 counts or more her back and side steps
+                             #   touch down this share of it before the count; her weight still arrives on it
 
 timing:                      # SOLVER 4.3, as fractions of the preparation window
   # decided: release 0.10 for both; the foot then travels through the collected position in one motion

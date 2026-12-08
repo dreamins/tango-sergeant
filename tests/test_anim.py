@@ -127,6 +127,23 @@ def test_the_free_foot_of_a_pivot_trails_on_its_toe(name):
     assert seen >= 2
 
 
+def test_her_foot_arrives_before_her_weight():
+    # SOLVER 12, A2: on her back steps after a slow the foot is down at its target `early` of
+    # the window before the count; her weight still arrives on the count. Quick windows: as before.
+    couple, _ = solved(LIB.figures["walk_in"])
+    her = couple.follower
+    early = [x for f in ("LF", "RF") for x in her.tracks[f] if getattr(x, "touch", None)]
+    assert early
+    for mv in early:
+        window = mv.land - mv.a
+        assert window >= 2
+        assert mv.touch == pytest.approx(mv.land - MOTION.steps.early * window)
+        foot = next(f for f in ("LF", "RF") if mv in her.tracks[f])
+        down, landed = her.foot(foot, mv.touch + 0.01), her.foot(foot, mv.land - 0.01)
+        assert down.contact and down.xy == pytest.approx(landed.xy)
+        assert down.xy == pytest.approx(her.foot(foot, mv.land).xy)
+
+
 @pytest.mark.parametrize("name", list(LIB.sequences))
 def test_drills_repeat_seamlessly(name):
     couple = solve_drill(LIB.sequences[name], LIB, MOTION)
@@ -975,3 +992,17 @@ def test_14_every_step_has_a_lead_and_the_cruzada_close_settles():
     assert [c["kind"] for c in content] == ["travel", "settle"]
     for c in content:
         assert c["from"] < c["at"]
+
+
+def test_one_arm_can_have_its_own_elbow_pole():
+    # AUDIT finding 3: her arm round his back may hang its elbow its own way; the others keep
+    # elbow_pole, and a misspelt arm is refused.
+    emb = MOTION.embrace.model_copy(update={"elbow_poles": {"follower_left": (0.0, 0.3, -0.5)}})
+    own = MOTION.model_copy(update={"embrace": emb})
+    couple = solve_figure(LIB.figures["walk_in"], MOTION, lib=LIB)
+    a, b = sample(couple, MOTION), sample(couple, own)
+    assert not np.allclose(a.follower.elbow["left"], b.follower.elbow["left"])
+    for role, side in (("follower", "right"), ("leader", "left"), ("leader", "right")):
+        assert np.array_equal(getattr(a, role).elbow[side], getattr(b, role).elbow[side])
+    with pytest.raises(ValidationError):
+        type(MOTION.embrace).model_validate({"elbow_poles": {"follower_elbow": (0, 0, 0)}})

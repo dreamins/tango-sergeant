@@ -59,6 +59,8 @@ def leads(couple: Couple, motion: Motion) -> list[Lead]:
     (a touch, a hold, a replace that keeps the weight) stops."""
     cfg = motion.lead
     records = {r.index: r for r in couple.leader.landings}
+    # Where her foot touches early (A2) the lead comes earlier by half of it, for both.
+    early = {r.index for r in couple.follower.landings if r.touch is not None}
     out = []
     for i, (step, w) in enumerate(zip(couple.steps, windows(couple), strict=True)):
         land = step.land
@@ -75,7 +77,19 @@ def leads(couple: Couple, motion: Motion) -> list[Lead]:
                 kind = "travel"
         lead = step.step.leader
         turn = float(lead.chest) if lead is not None and lead.chest is not None else 0.0
-        out.append(Lead(i, land - cfg.start * w, land - cfg.at * w, land, kind, dx, dy, turn))
+        sooner = motion.steps.early / 2 if i in early else 0.0
+        out.append(
+            Lead(
+                i,
+                land - (cfg.start + sooner) * w,
+                land - (cfg.at + sooner) * w,
+                land,
+                kind,
+                dx,
+                dy,
+                turn,
+            )
+        )
     return out
 
 

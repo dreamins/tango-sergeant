@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..paths import choreo_dir
 
@@ -32,6 +32,7 @@ class Steps(_M):
     lift: float = 0.02
     cross_clearance: float = 0.25
     tight_cross: float = 0.20
+    early: float = 0.20  # her back and side steps touch this share of a slow window early (A2)
 
 
 class Split(_M):
@@ -103,6 +104,19 @@ class Embrace(_M):
     follower_left: tuple[float, float, float] = (-0.04, -0.22, -0.10)
     joined: tuple[float, float, float] = (0.25, 0.45, -0.17)
     elbow_pole: tuple[float, float, float] = (-0.10, 0.35, -0.25)
+    # One arm's own pole, by "<role>_<side>" (e.g. follower_left: her arm round his back hangs
+    # its elbow down and out); the others use elbow_pole (AUDIT finding 3).
+    elbow_poles: dict[str, tuple[float, float, float]] = Field(default_factory=dict)
+
+    @field_validator("elbow_poles")
+    @classmethod
+    def _arms(cls, v: dict) -> dict:
+        arms = {f"{r}_{s}" for r in ("leader", "follower") for s in ("left", "right")}
+        unknown = set(v) - arms
+        if unknown:
+            raise ValueError(f"elbow_poles: no such arm {sorted(unknown)}; one of {sorted(arms)}")
+        return v
+
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25
     # Outside partner his right hand slides along her back toward her left side, up to this far
