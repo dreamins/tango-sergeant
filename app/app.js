@@ -225,6 +225,8 @@ function describePlan() {
   if (build?.half_time && layerFor(g.sequence, figures, true, $("calls").value) === "torso") speed += ", by the chest";
   if ($("speed").value === "auto" && stage === "slow") speed += " (2 Clean runs in a row to speed up)";
   const parts = [speed];
+  const system = figureData.sequences?.[g.sequence]?.system_line; // SPEC section 5
+  if (system) parts.unshift(system);
   if (weak.length) parts.push(`every step called in ${weak.map(figureName).join(", ")}`);
   if (learn.length) parts.push(`new to you: ${learn.map(figureName).join(", ")} (explained before the drill)`);
   $("plan").textContent = `${parts.join(" · ")}.`;
@@ -548,6 +550,7 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
   for (const b of $("explain-role").children) b.classList.toggle("on", b.dataset.role === r);
   $("explain-why").textContent = why;
   $("explain-name").textContent = figureName(figure);
+  $("explain-system").textContent = fig?.system_line || ""; // SPEC section 5
   const checked = figureData.figures[figure]?.verified;
   $("explain-level").textContent = `Your level: ${progress.level(figure)}${checked === false ? " · not checked by a teacher" : ""}`;
   const text = $("explain-text");

@@ -154,12 +154,48 @@ def check_figure(fig: Figure, follow: bool = True) -> list[Problem]:
         problems.append(Problem("warning", where, "no L2 name call"))
     problems += check_torso(fig)
     problems += check_open(fig)
+    problems += check_system(fig)
     missing = fig.explain.missing(follow)
     if missing:
         problems.append(Problem("warning", where, f"explain text missing: {', '.join(missing)}"))
     if not fig.clips:
         problems.append(Problem("warning", where, "no reference clip"))
     return problems
+
+
+def feet_system(fig: Figure) -> str | None:
+    """The system the figure's feet dance (SPEC section 5), worked out from the weighted feet
+    before the first step and after every step: None when it neither stays in one system nor
+    starts and ends in parallel."""
+    weights: dict[Role, Foot] = {"leader": fig.start.leader, "follower": fig.start.follower}
+    same = [weights["leader"] == weights["follower"]]
+    for step in fig.steps:
+        apply_step(step, weights, "")
+        same.append(weights["leader"] == weights["follower"])
+    if not any(same):
+        return "parallel"
+    if all(same):
+        return "cross"
+    if not same[0] and not same[-1]:
+        return "parallel-solo"
+    return None
+
+
+def check_system(fig: Figure) -> list[Problem]:
+    where = f"figure {fig.id}"
+    found = feet_system(fig)
+    if found is None:
+        return [
+            Problem(
+                "error",
+                where,
+                "does not start and end in parallel system (opposite weighted feet), "
+                "and is not cross system throughout",
+            )
+        ]
+    if found != fig.system:
+        return [Problem("error", where, f"system is {fig.system!r}, but its feet dance {found!r}")]
+    return []
 
 
 def end_weights(fig: Figure) -> dict[Role, Foot]:
@@ -204,7 +240,26 @@ def check_sequence(seq: Sequence, lib: Library) -> list[Problem]:
                 problems += apply_step(step, weights, f"{at} step {i}")
         elif isinstance(item, HoldItem):
             pass
-    return problems + check_rules(seq, lib)
+    return problems + check_systems(seq, lib) + check_rules(seq, lib)
+
+
+def check_systems(seq: Sequence, lib: Library) -> list[Problem]:
+    """A cross-system figure never sits next to a parallel one (SPEC section 5): no figure in
+    the library changes the system between them."""
+    problems: list[Problem] = []
+    order = [f for f in blocks(seq) if f in lib.figures]
+    for a, b in zip(order, order[1:], strict=False):
+        cross = [lib.figures[f].system == "cross" for f in (a, b)]
+        if cross[0] != cross[1]:
+            problems.append(
+                Problem(
+                    "error",
+                    f"sequence {seq.id}",
+                    f"{a} ({lib.figures[a].system}) next to {b} ({lib.figures[b].system}): "
+                    "no figure between them changes the system",
+                )
+            )
+    return problems
 
 
 def check_rules(seq: Sequence, lib: Library) -> list[Problem]:

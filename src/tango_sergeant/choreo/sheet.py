@@ -11,7 +11,7 @@ from datetime import date
 from html import escape
 
 from .load import Library
-from .model import Figure, RoleStep, Step
+from .model import SYSTEM_LINES, Figure, RoleStep, Step
 
 CSS = """
 body { font: 11pt/1.35 system-ui, sans-serif; margin: 1.5cm; color: #111; }
@@ -93,6 +93,7 @@ def _figure(fig: Figure) -> str:
     aliases = f" · also called {escape(', '.join(fig.aliases))}" if fig.aliases else ""
     return (
         f"<h2>{escape(fig.name)} {badge}</h2>"
+        f'<div class="system">{escape(SYSTEM_LINES[fig.system])}</div>'
         f'<div class="meta">{escape(fig.id)} · {fig.counts} counts · {escape(start)}{aliases}</div>'
         + (f'<p class="meaning">{escape(meaning)}</p>' if meaning else "")
         + "<table><tr><th>#</th><th>Count</th><th>Leader</th><th>Follower</th><th>Cue</th>"

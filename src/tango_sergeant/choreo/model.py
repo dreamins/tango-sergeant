@@ -240,12 +240,24 @@ class Clip(Strict):
     title: str = ""
 
 
+System = Literal["parallel", "cross", "parallel-solo"]
+SYSTEM_LINES: dict[str, str] = {  # what the app shows under a figure's name (SPEC section 5)
+    "parallel": "Parallel system",
+    "parallel-solo": "Parallel system; she steps alone in the middle",
+    "cross": "Cross system",
+}
+
+
 class Figure(Strict):
     id: str = ""  # filled from the mapping key
     name: str
     verified: bool = False
     start: Weights  # weighted foot per role before the first step
     end: Weights | None = None  # expected weighted foot after the last step (checked)
+    # SPEC section 5: parallel (opposite weighted feet after every step), cross (the same
+    # foot throughout) or parallel-solo (starts and ends parallel; one stands, pivots or
+    # changes weight while the other steps, so for a while the feet are the same). Checked.
+    system: System = "parallel"
     steps: list[Step] = Field(min_length=1)
     explain: Explain = Explain()
     calls: Calls = Calls()

@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 from .choreo import Library
+from .choreo.model import SYSTEM_LINES
 from .choreo.sheet import describe
 from .paths import out_dir
 
@@ -37,6 +38,8 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
             "name": fig.name,
             "aliases": fig.aliases,
             "verified": fig.verified,
+            "system": fig.system,
+            "system_line": SYSTEM_LINES[fig.system],  # under the name (SPEC section 5)
             "counts": fig.counts,
             "explain": fig.explain.model_dump(),
             "calls": {
@@ -78,6 +81,10 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
     }
     for sid in sequences:
         sequences[sid].update(_anim_files(anim, sid))
+        # A drill's header names the system when all its figures are parallel (SPEC section 5).
+        systems = {lib.figures[f].system for f in sequences[sid]["figures"]}
+        if systems and "cross" not in systems:
+            sequences[sid]["system_line"] = SYSTEM_LINES["parallel"]
     data = {"version": 1, "figures": figures, "sequences": sequences}
     if (anim / MODEL).exists():
         data["model"] = f"anim/{MODEL}"  # tango anim model
