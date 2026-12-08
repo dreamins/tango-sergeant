@@ -219,6 +219,8 @@ def publish(dest: Path, message: str, push: bool = True, log=print) -> str:
         env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
         git_dir = _git("rev-parse", "--absolute-git-dir")
         _git(
+            "-c",  # the site's bytes exactly as staged: no line-ending conversion
+            "core.autocrlf=false",
             f"--git-dir={git_dir}",
             "--work-tree=.",
             "add",

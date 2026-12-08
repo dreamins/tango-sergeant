@@ -19,7 +19,6 @@ the site serves byte for byte against what was staged.
 from __future__ import annotations
 
 import base64
-import hashlib
 import json
 import re
 import subprocess
@@ -172,15 +171,19 @@ def verify_live(dest: Path, base: str, build: str, wait: float = 600, log=print)
             return [f"after {wait / 60:.0f} min the site still serves build {live}, not {build}"]
         log(f"waiting for GitHub Pages: it serves {live}, the new build is {build}")
         time.sleep(15)
-    problems = []
     files = [p for p in sorted(dest.rglob("*")) if p.is_file() and p.name != ".nojekyll"]
-    for p in files:
-        rel = p.relative_to(dest).as_posix()
-        url = base + ("" if rel == "index.html" else rel) + f"?t={time.time():.0f}"
-        body = _get(url)
-        if body is None or hashlib.sha256(body).digest() != hashlib.sha256(p.read_bytes()).digest():
-            problems.append(
-                f"{rel}: the site serves {'nothing' if body is None else 'other bytes'}"
-            )
-    log(f"checked {len(files)} files on {base}: {len(files) - len(problems)} as staged")
-    return problems
+    pending = {p.relative_to(dest).as_posix(): p for p in files}
+    while True:  # GitHub's servers take a while to agree: ask again for what still differs
+        problems = []
+        for rel, p in list(pending.items()):
+            url = base + ("" if rel == "index.html" else rel) + f"?t={time.time():.0f}"
+            body = _get(url)
+            if body is not None and body == p.read_bytes():
+                del pending[rel]
+            else:
+                what = "nothing" if body is None else "other bytes"
+                problems.append(f"{rel}: the site serves {what}")
+        log(f"checked {len(files)} files on {base}: {len(files) - len(problems)} as staged")
+        if not problems or time.monotonic() > deadline:
+            return problems
+        time.sleep(20)
