@@ -2875,3 +2875,19 @@ untouched or better. Two single frames are worse than before (7.3 and 6.4 cm) an
 and the deepest value held 0.25 counts, not the worst frame; the return waits until the facing
 error is under 10 degrees. After that P21 is closed for the arms; the rest is the embrace
 opening in the pivot.
+
+## Her wished hand point stays where it is (Fable, 2026-12-07)
+
+After the re-bake I tried to move `embrace.her_left` to her found home (8 cm from the wished
+point, on top of his shoulder), on walk_in with the give on. Four settings, all worse than
+today's right 0.14 / below 0.02 (home 8 cm away, her arm 0.0 cm, no warning):
+
+- right 0.18, below -0.04: home again 8 cm away, her forearm over 2 cm into him for 8.03
+  counts (held 2.9 cm).
+- right 0.19 / -0.02, 0.20 / 0.0, 0.22 / 0.0: home 56 to 66 cm from the wished point and the
+  track's legs 70 to 80 cm long, so the wished point is falling off his back and the track is
+  built from a miss. For Opus: a wished point at or beyond 0.19 to his right breaks the track
+  the way the top-of-shoulder ray did; worth a guard.
+
+So the wished point is left alone: with the give on, the found home does the work, and with it
+off the picture is the one the owner has now. No change to motion.yaml.
