@@ -1215,3 +1215,52 @@ weight on the left foot and `hips.roll` = 2.5°; positive lowers the right hip. 
 move with it (the legs are solved from the rolled joints); the chest stays level (the spine
 takes the roll back, as it does the twist of 4.4). Not during a tight cross. Low priority: it
 is hidden by the clothes from most angles.
+## 13. The embrace gives (P21) **[to implement]**
+
+The owner, 2026-12-06: "the embrace during ochos isn't static the hand kind moves from shoulder
+blade to almost elbow and back if needed". Today both hands are pinned to one spot on the
+partner, so when she turns away in a pivot the arm has to go through a body: in forward_ochos
+her left forearm is 8.0 cm into him and his right forearm 3.4 cm into her
+(travelling_back_ochos 4.7 and 3.0), and the bake's only answers are after the fact (lift her
+hand, wrap his). In the walks nothing is wrong (0.8 cm) and nothing should change.
+
+The principle is the one of "Embrace and dissociation", point 1: an arm belongs to its own
+chest. So the arm stays where its chest holds it, and what moves is the place where the hand
+touches the partner.
+
+- **Two tracks.** Each resting hand has a track on the partner's body, a line on the skin from
+  a home point to a far point, both fixed in the partner's chest frame and measured on the rig:
+  - his right hand, on her: from home (today's target, on her back by the left shoulder blade)
+    round her left side to the outside of her left upper arm, 5 cm above the elbow;
+  - her left hand, on him: from home (today's `embrace.her_left` target, on the back of his
+    right shoulder) over the shoulder and down the outside of his right upper arm, to 5 cm
+    above the elbow.
+  A position on a track is `t` from 0 (home) to 1 (far). The joined hands have no track.
+- **Where the hand wants to be.** At each sample take the hand where it would be if the whole
+  arm had stayed fixed in its own chest frame since the couple last stood square (facing error
+  0): `rigid`. The hand goes to the point of its track nearest to `rigid`. With the couple
+  square that is home by construction.
+- **Dead zone and smoothing.** `t` is 0 while the nearest point is within `embrace.give_from`
+  (0.03 m of track) of home, and grows from there, so the hands do not wander in the walks. `t`
+  is low-passed over 0.15 counts and its speed along the track limited to 0.6 m a count. It
+  comes back by the same rule; nothing schedules the return.
+- **The elbows.** With the hand moved, the elbow is solved as now from the new hand point. Her
+  elbow keeps `elbow_out`; `elbow_up` fades to 0 as `t` goes to 1 (on his upper arm her forearm
+  lies along it).
+- **The hand lies on the track.** The palm stays on the skin with the fingers along the track
+  direction at home and across the arm at the far end (turned with `t`), so that a hand on an
+  upper arm holds it and does not point through it.
+- **The bake's clearance search stays**, after this rule, with the same knobs (`lift_max`,
+  `rest`, wrap, elbow out). It should have little left to do.
+- **Not in this rule:** the embrace opening (the chests parting) is the lean's `open` (4.5) and
+  is unchanged; no figure names a give; the leader's left and her right hand are untouched.
+
+Report per clip: the largest `t` of each hand and the count it occurs at, and "arms into the
+partner" before and after. Wanted: both forearms within 2 cm in forward_ochos, back_ochos,
+travelling_back_ochos and both molinetes; `t` under 0.1 for both hands through walk_in,
+salida and baldosa; in the ochos the owner sees his hand travel toward her arm and return
+once per ocho. If the nearest-point rule makes a hand jump between the two ends of a track
+(the track bends round a shoulder), restrict the search to within 0.10 m of track from the last
+sample and say so.
+
+Parameters, in `embrace`: `give_from` 0.03, `give_speed` 0.6, `give_far_above_elbow` 0.05.

@@ -2826,3 +2826,12 @@ out", "Right, close".
 Guesses, all in the figure's note: that his step shares a count with her last step; that the
 collects take weight; that the second half is on the right foot. molinete_left is not
 changed: of the left hook he said the foot does not step out.
+
+## P21 specified: the embrace gives (Fable, 2026-12-07)
+
+SOLVER section 13. Each resting hand gets a track on the partner (his right hand: her shoulder
+blade to her left upper arm; her left hand: the back of his shoulder to his right upper arm),
+and goes to the point of its track nearest to where a rigid arm would put it. Not checked on
+the rig: the rule is written from the geometry, and whether the nearest point behaves round a
+shoulder is the first thing to find out. Her arm values of today (8f0dcdb) leave her forearm
+8.0 cm into him in forward_ochos and 4.7 in travelling_back_ochos; that is what the rule is for.
