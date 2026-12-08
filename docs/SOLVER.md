@@ -1559,7 +1559,7 @@ everything below is a rule to build and then measure, not a result.
 
 - **The rule is `open`, as already written** in "Bigger back ochos on the spot" (section 4,
   C2, never built): a leader field in metres, held until changed like `chest`, allowed on a
-  `hold`, a `change` and a `side`. Her required pelvis position is at `couple.distance + open`
+  `hold`, a `change`, a `side` and a `close` (as built). Her required pelvis position is at `couple.distance + open`
   along his chest's forward. It is reached with the chest lead (same smoothstep, same
   interval) and given back the same way by `open: 0`.
 - **It is content, not a rule that fires by itself.** The figure says where the embrace opens,
@@ -1574,11 +1574,18 @@ everything below is a rule to build and then measure, not a result.
 - **The hands.** Nothing new: the give of section 13 runs on the opened embrace as on any
   other pose. Her found home (13.3) is still found at the square standing pose with `open` 0.
 - **First, measure.** Before any content changes, with the field built: forward_ochos with
-  `open` 0.05, 0.08 and 0.10 on his first step and `open: 0` on the fifth, the places left as
+  `open` 0.05, 0.08 and 0.10 on his first step and `open: 0` on the FOURTH (index 3, his
+  hold; changed from the fifth: she comes back to the usual distance only on a step that
+  takes weight, and her fifth is a pivot on the spot, so with the 0 on the fifth she would end
+  the figure still out), the places left as
   they are and tests 13 and 5b ignored for the trial (a `--set` or a flag of
   `tango anim compare`, your choice), give on. Report per value the two "arm in time" lines.
   If 0.10 does not bring her arm under 2 cm held, the opening is not the cure either: stop
   there and say so, and P24 is closed as tried.
+- **She returns on a step with weight.** `open: 0` moves her wanted point back at once, but
+  her place is only adjusted where she transfers weight. So the 0 always goes on a leader
+  step whose follower step takes weight, never on one where she only pivots or holds; the
+  content keeps to that, and `tango choreo check` may warn when it does not.
 - **Then the content (mine).** The smallest `open` that meets the acceptance, her places
   worked out again, the cue and lead words for letting her out (SPEC first).
 
