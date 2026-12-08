@@ -88,6 +88,22 @@ def test_a_run_of_pivots_is_one_continuous_turn(name):
         assert lead.yaw(land) == pytest.approx(lead.step_yaw(land), abs=math.radians(0.1))
 
 
+@pytest.mark.parametrize("name", ["walk_in", "cruzada", "back_ochos", "molinete_left"])
+def test_the_leg_carrying_the_weight_keeps_its_bend(name):
+    # SOLVER 12, A1: a leg with 70% or more of the weight is never longer than reach_support.
+    from tango_sergeant.anim.pose import weight_share
+
+    couple, poses = solved(LIB.figures[name])
+    for role in ("leader", "follower"):
+        d, dp = couple.dancer(role), getattr(poses, role)
+        share = weight_share(d, poses.u)
+        for foot in ("LF", "RF"):
+            length = np.linalg.norm(dp.hip[foot] - dp.ankle[foot], axis=1) / d.body.leg
+            held = (share[foot] >= 0.7) & dp.contact[foot]
+            if held.any():
+                assert length[held].max() <= MOTION.hips.reach_support + 1e-3
+
+
 @pytest.mark.parametrize("name", list(LIB.sequences))
 def test_drills_repeat_seamlessly(name):
     couple = solve_drill(LIB.sequences[name], LIB, MOTION)

@@ -51,6 +51,7 @@ weight:                      # SOLVER 4.4
 hips:
   stand: 0.96                # standing hip height: ankle height + stand * leg (knees bent about 30 deg)
   reach: 0.995               # neither leg is stretched beyond reach * leg
+  reach_support: 0.975       # ... and the leg carrying the weight not beyond this (SOLVER 12, A1)
   smooth: 0.15               # low-pass width in counts
 
 chest:

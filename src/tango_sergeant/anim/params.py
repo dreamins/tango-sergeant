@@ -68,6 +68,7 @@ class Weight(_M):
 class Hips(_M):
     stand: float = 0.96
     reach: float = 0.995
+    reach_support: float = 0.975  # the leg under the body keeps its bend (SOLVER 12, A1)
     smooth: float = 0.15
     contra: float = 6.0  # degrees: the pelvis turns with the stepping leg (SOLVER 4.4)
 

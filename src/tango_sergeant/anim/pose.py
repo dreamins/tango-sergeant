@@ -16,7 +16,7 @@ from ..choreo.model import Role
 from .curves import erode_smooth, smoothstep, wrap
 from .lead import intention, leads
 from .params import Body, Motion
-from .solve import Couple, Dancer, Problem, chest_at
+from .solve import Couple, Dancer, Problem, chest_at, other
 
 FEET = ("LF", "RF")
 SIDES = {"left": 1.0, "right": -1.0}
@@ -131,7 +131,7 @@ def _hip_joints(pelvis_xy: np.ndarray, yaw: np.ndarray, half: float) -> dict[str
 
 def _reach_height(
     body: Body,
-    reach: float,
+    reach: float | np.ndarray,
     hip_xy: np.ndarray,
     ball: np.ndarray,
     yaw: np.ndarray,
@@ -151,13 +151,16 @@ def heel_rise(
     yaw: np.ndarray,
     scripted_pitch: np.ndarray,
     wanted: np.ndarray,
+    reach: np.ndarray | None = None,
 ) -> np.ndarray:
     """SOLVER 4.7: the heel rise each sample needs for the hips to stay at ``wanted``.
 
     The smallest rise in ``[scripted, max(scripted, allowed)]`` that lets the leg reach with the
     hips at ``wanted``; if none does, the rise in that range that allows the greatest height.
+    ``reach`` is the leg's limit per sample (SOLVER 12, A1); by default ``hips.reach``.
     """
-    reach = motion.hips.reach * body.leg
+    if reach is None:
+        reach = np.full(len(ball), motion.hips.reach * body.leg)
     scripted = np.maximum(0.0, -scripted_pitch)
     max_rise = max(0.0, math.radians(motion.pitch.max_sole) - rest_angle(body))
     flat = ankle_offset(body, 0.0)[0]
@@ -174,7 +177,7 @@ def heel_rise(
         cands = np.concatenate([[lo], grid[(grid > lo) & (grid < hi)], [hi]])
         heights = _reach_height(
             body,
-            reach,
+            float(reach[k]),
             np.repeat(hip_xy[k : k + 1], len(cands), axis=0),
             np.repeat(ball[k : k + 1], len(cands), axis=0),
             np.repeat(yaw[k : k + 1], len(cands)),
@@ -189,12 +192,26 @@ def heel_rise(
         one = (hip_xy[k : k + 1], ball[k : k + 1], yaw[k : k + 1])
         for _ in range(30):
             mid = (a + b) / 2
-            if _reach_height(body, reach, *one, np.array([mid]))[0] >= wanted[k]:
+            if _reach_height(body, float(reach[k]), *one, np.array([mid]))[0] >= wanted[k]:
                 b = mid
             else:
                 a = mid
         rise[k] = b
     return rise
+
+
+def weight_share(d: Dancer, u: np.ndarray) -> dict[str, np.ndarray]:
+    """Each foot's share of the weight per sample: ω of SOLVER 4.4 for the foot the body goes to,
+    1 - ω for the one it leaves; a foot off the floor carries nothing."""
+    to_new = {foot: np.zeros_like(u) for foot in FEET}
+    to_new[d.start_weighted] = np.ones_like(u)
+    for shift in d.shifts:
+        w = _ease(shift.t0, shift.t1, u)
+        after = u >= shift.t0
+        new, old = shift.to_foot, other(shift.to_foot)
+        to_new[new] = np.where(after, w, to_new[new])
+        to_new[old] = np.where(after, 1.0 - w, to_new[old])
+    return to_new
 
 
 def _ease(t0: float, t1: float, u: np.ndarray) -> np.ndarray:
@@ -253,6 +270,7 @@ def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list
     wanted = stand - lower
     hips_xy = _hip_joints(pelvis_xy, pelvis_yaw, body.hip_width / 2)
     reach = motion.hips.reach * body.leg
+    share = weight_share(d, u)
     ball, foot_yaw, pitch, contact, ankle = {}, {}, {}, {}, {}
     raw = wanted.copy()
     for foot in FEET:
@@ -261,7 +279,14 @@ def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list
         foot_yaw[foot] = np.array([p.yaw for p in poses])
         scripted = np.array([p.pitch for p in poses])
         contact[foot] = np.array([p.contact for p in poses], dtype=bool)
-        rise = heel_rise(body, motion, hips_xy[foot], ball[foot], foot_yaw[foot], scripted, wanted)
+        # The leg under the body keeps its bend; a reaching or trailing leg may be long (A1).
+        held = np.where(contact[foot], share[foot], 0.0)
+        bend = _ease(0.3, 0.7, held)
+        h = motion.hips
+        own = (h.reach - (h.reach - h.reach_support) * bend) * body.leg
+        rise = heel_rise(
+            body, motion, hips_xy[foot], ball[foot], foot_yaw[foot], scripted, wanted, own
+        )
         pitch[foot] = np.minimum(scripted, -rise)
         ankle[foot] = _ankles(body, ball[foot], foot_yaw[foot], pitch[foot])
         dxy = np.hypot(
@@ -277,7 +302,7 @@ def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list
                     f"leg ({reach:.2f} m) at count {u[k]:.2f}",
                 )
             )
-        limit = ankle[foot][:, 2] + np.sqrt(np.clip(reach * reach - dxy * dxy, 0.0, None))
+        limit = ankle[foot][:, 2] + np.sqrt(np.clip(own * own - dxy * dxy, 0.0, None))
         raw = np.minimum(raw, limit)  # min(stand - lower, h_reach) (SOLVER 4.4)
     half = int(round(motion.hips.smooth / 2 * motion.samples_per_count))
     height = erode_smooth(raw, half)
