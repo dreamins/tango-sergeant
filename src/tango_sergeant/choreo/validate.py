@@ -90,6 +90,25 @@ def check_torso(fig: Figure) -> list[Problem]:
     return problems
 
 
+def check_open(fig: Figure) -> list[Problem]:
+    """SOLVER 14: the embrace closes (`open: 0`) on a step where she takes weight, since she
+    only comes back in on a weighted step."""
+    problems = []
+    for i, step in enumerate(fig.steps, start=1):
+        if step.leader is None or step.leader.open != 0.0:
+            continue
+        if step.follower is None or not step.follower.transfers:
+            problems.append(
+                Problem(
+                    "warning",
+                    f"figure {fig.id} step {i}",
+                    "open: 0 on a step where the follower takes no weight: she stays out at the "
+                    "open distance until her next step with weight",
+                )
+            )
+    return problems
+
+
 def check_figure(fig: Figure, follow: bool = True) -> list[Problem]:
     where = f"figure {fig.id}"
     weights: dict[Role, Foot] = {"leader": fig.start.leader, "follower": fig.start.follower}
@@ -134,6 +153,7 @@ def check_figure(fig: Figure, follow: bool = True) -> list[Problem]:
     if not fig.calls.l2:
         problems.append(Problem("warning", where, "no L2 name call"))
     problems += check_torso(fig)
+    problems += check_open(fig)
     missing = fig.explain.missing(follow)
     if missing:
         problems.append(Problem("warning", where, f"explain text missing: {', '.join(missing)}"))

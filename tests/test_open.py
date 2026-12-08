@@ -63,3 +63,14 @@ def test_open_is_his_and_bounded():
             RoleStep(**bad)
     with pytest.raises(typer.Exit):
         _with_steps(LIB, ["forward_ochos.0.follower.open=0.05"])
+
+
+def test_the_embrace_closes_on_a_step_where_she_takes_weight():
+    from tango_sergeant.choreo.validate import check_open
+
+    def with_zero(index):
+        lib = _with_steps(LIB, [f"forward_ochos.{index}.leader.open=0"])
+        return [p.message for p in check_open(lib.figures["forward_ochos"])]
+
+    assert with_zero(3) == []  # her fourth step takes weight
+    assert len(with_zero(4)) == 1  # her last step is a pivot to face him
