@@ -132,7 +132,7 @@ class Embrace(_M):
     # The embrace gives (SOLVER 13): a resting hand moves along its track on the partner when
     # the chests turn apart; past this much of track from home, at most give_speed m a count,
     # the far end this far above the partner's elbow.
-    give_on: bool = False  # off until SOLVER 13 is revised: as specified it made his arm worse
+    give_on: bool = True  # SOLVER 13.6: on; false gives the fixed embrace back
     give_from: float = 0.03
     give_speed: float = 0.6
     give_far_above_elbow: float = 0.05

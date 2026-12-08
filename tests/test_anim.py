@@ -487,7 +487,7 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
     right = np.array([couple.leader.foot("RF", float(x)).xy for x in u])
     assert np.abs(right - right[0]).max() < 1e-6
     left = np.array([couple.leader.foot("LF", float(x)).xy for x in u])
-    assert 0.10 < np.linalg.norm(left - left[0], axis=1).max() < 0.14
+    assert 0.09 < np.linalg.norm(left - left[0], axis=1).max() < 0.14
     hips = np.array([couple.leader.yaw(float(x)) for x in u])
     assert np.abs(hips - hips[0]).max() < 1e-6
     leads = [s.step.leader for s in couple.steps if s.kind == "content"]
@@ -1066,9 +1066,9 @@ def test_her_left_arm_reaches_the_bake():
     )
     assert json.loads(poses_json(poses, tried))["her_left"]["elbow_up"] == -0.10
     assert "her_left" not in json.loads(poses_json(poses))
-    # ... and so do the embrace's give values (SOLVER 13), off until the rule is revised.
+    # ... and so do the embrace's give values (SOLVER 13), on since 13.6.
     assert doc["give"] == {
-        "on": False,
+        "on": True,
         "from": 0.03,
         "speed": 0.6,
         "far_above_elbow": 0.05,

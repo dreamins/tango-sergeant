@@ -19,9 +19,11 @@ def test_worse_beyond_the_tolerance_only():
     before = arm_times(OFF)
     assert worse(before, {"her left": (2.33, 3.4), "his right": (1.23, 3.2)}) == []
     assert worse(before, {"her left": (3.80, 7.9), "his right": (3.07, 3.3)}) == []
-    found = worse(before, {"her left": (3.9, 7.5), "his right": (3.07, 3.9)})
+    found = worse(before, {"her left": (3.9, 7.8), "his right": (3.07, 3.9)})
     assert found == [
         "her left: 3.90 counts into the partner, was 3.73",
         "his right: 3.9 cm held, was 3.3",
     ]
+    # More time at the 2 cm line, held no deeper (SOLVER 13.6): not worse.
+    assert worse(before, {"her left": (3.73, 7.5), "his right": (3.6, 3.4)}) == []
     assert worse(before, {"her left": (0.0, 0.0)}) == ["his right: not measured"]

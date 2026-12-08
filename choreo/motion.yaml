@@ -81,7 +81,7 @@ embrace:                     # hand targets, x forward, y left, in the frame nam
   # shoulder, the fingertips at her mouth.
   joined: [0.25, 0.45, -0.17]           # leader's frame; z from her eye height
   elbow_pole: [-0.10, 0.35, -0.25]      # from each shoulder: back, outward, down
-  give_on: false                        # SOLVER 13, built; off: as specified it pushed his arm into her
+  give_on: true                         # SOLVER 13.6: on (the owner judges; false: fixed hands)
   give_from: 0.03                       # SOLVER 13: a hand stays home until it would move this far
   give_speed: 0.6                       #   along its track, then moves at most this fast (m a count)
   give_far_above_elbow: 0.05            #   to at most this far above the partner's elbow
