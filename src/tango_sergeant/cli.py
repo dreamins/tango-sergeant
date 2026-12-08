@@ -11,6 +11,7 @@ Typical flow for a new recording:
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Annotated
@@ -956,6 +957,40 @@ def _motion(rig_metrics: Path | None):
 RigOption = Annotated[
     Path | None, typer.Option(help="rig_metrics.json measured from the rig (P7).")
 ]
+SetOption = Annotated[
+    list[str] | None,
+    typer.Option(
+        "--set",
+        help="Try a motion value without editing motion.yaml (repeatable), e.g. "
+        "steps.stride.S=0.45 or hips.reach_support=0.97.",
+    ),
+]
+
+
+def _with(motion, sets: list[str] | None):
+    """``motion`` with ``key.path=value`` overrides, validated as motion.yaml would be."""
+    if not sets:
+        return motion
+    import yaml
+
+    data = motion.model_dump()
+    for item in sets:
+        key, eq, raw = item.partition("=")
+        if not eq or not key:
+            raise _fail(f"--set {item!r}: write it as key.path=value")
+        *path, last = key.split(".")
+        here = data
+        for part in path:
+            if not isinstance(here, dict) or part not in here:
+                raise _fail(f"--set {item!r}: no {part!r} in motion.yaml")
+            here = here[part]
+        if not isinstance(here, dict) or last not in here:
+            raise _fail(f"--set {item!r}: no {last!r} in motion.yaml")
+        here[last] = yaml.safe_load(raw)
+    try:
+        return type(motion).model_validate(data)
+    except Exception as exc:
+        raise _fail(f"--set: {exc}") from exc
 
 
 @anim_app.command("solve")
@@ -1072,6 +1107,14 @@ def anim_render(
             "printed and the command still exits 1."
         ),
     ] = False,
+    sets: SetOption = None,
+    tag: Annotated[
+        str,
+        typer.Option(
+            help="With --set: the files are <name>.<tag>.*, beside the app's, never in place of "
+            "them."
+        ),
+    ] = "try",
 ) -> None:
     """Solve with the characters' measurements, bake onto them and render out/anim/<name>.mp4."""
     from .anim.blender_run import BlenderError, anim_out, bake, rig_metrics
@@ -1099,7 +1142,9 @@ def anim_render(
     if metrics is None:
         raise _fail("no characters yet: run `tango anim characters`")
     lib = _library()
-    motion = _motion(metrics)
+    motion = _with(_motion(metrics), sets)
+    if sets and not re.fullmatch(r"[a-z0-9_-]+", tag):
+        raise _fail(f"--tag {tag!r}: letters, digits, - and _ only")
     out = anim_out()
     out.mkdir(parents=True, exist_ok=True)
     failed = 0
@@ -1111,12 +1156,13 @@ def anim_render(
             failed += 1
             if not despite_checks:
                 continue
-        poses_path = out / f"{name}.poses.json"
+        stem = f"{name}.{tag}" if sets else name
+        poses_path = out / f"{stem}.poses.json"
         poses_path.write_text(poses_json(poses), encoding="utf-8")
-        (out / f"{name}.steps.json").write_text(steps_json(couple, motion), encoding="utf-8")
+        (out / f"{stem}.steps.json").write_text(steps_json(couple, motion), encoding="utf-8")
         try:
             files = bake(
-                poses_path, out / name, mp4=mp4, glb=glb, stills=still, view=view, log=typer.echo
+                poses_path, out / stem, mp4=mp4, glb=glb, stills=still, view=view, log=typer.echo
             )
         except BlenderError as exc:
             raise _fail(f"{name}: {exc}") from exc
@@ -1190,6 +1236,7 @@ def anim_check(
         list[str] | None, typer.Argument(help="Sequences or figures; default: all of them.")
     ] = None,
     rig: RigOption = None,
+    sets: SetOption = None,
 ) -> None:
     """Solve and run the section 8 checks; print the tuning metrics. Exits 1 on any failure.
 
@@ -1204,7 +1251,7 @@ def anim_check(
     from .anim.output import poses_json
 
     lib = _library()
-    motion = _motion(rig)
+    motion = _with(_motion(rig), sets)
     failed = 0
     for name in names or [*lib.sequences, *lib.figures]:
         couple, poses = _solve_one(lib, name, motion)
