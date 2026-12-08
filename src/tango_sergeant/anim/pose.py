@@ -351,12 +351,19 @@ def facing_errors(lead: dict | DancerPoses, foll: dict | DancerPoses) -> np.ndar
     return worst
 
 
+def embrace_shut(couple: Couple, u: np.ndarray) -> np.ndarray:
+    """1 with the embrace closed, falling to 0 as the leader opens it (SOLVER 14)."""
+    if not couple.opens:
+        return np.ones(len(u))
+    return 1.0 - np.array([chest_at(couple.opens, float(x))[1] for x in u])
+
+
 def embrace_open(errors: np.ndarray) -> np.ndarray:
     """1 while the chests face each other, falling to 0 as they turn away (SOLVER 4.5)."""
     return 1.0 - _ease(math.radians(15.0), math.radians(45.0), errors)
 
 
-def _lean(lead: dict, foll: dict, motion: Motion) -> None:
+def _lean(lead: dict, foll: dict, motion: Motion, shut: np.ndarray | None = None) -> None:
     """Each torso inclines toward its chest yaw, above the hip joints, until the chests touch
     (SOLVER 4.5, R1): reach = (D - contact) / 2, lean = min(asin(reach / torso), max_lean)."""
     lb, fb = lead["dancer"].body, foll["dancer"].body
@@ -365,6 +372,8 @@ def _lean(lead: dict, foll: dict, motion: Motion) -> None:
     contact = lb.chest_depth + fb.chest_depth - motion.chest.press
     reach = np.clip((distance - contact) / 2.0, 0.0, None)
     opened = embrace_open(facing_errors(lead, foll))
+    if shut is not None:  # while the embrace is opened (SOLVER 14) both stand upright
+        opened = opened * shut
     top = math.radians(motion.chest.max_lean)
     for r, body in ((lead, lb), (foll, fb)):
         angle = np.arcsin(np.clip(reach / body.torso, 0.0, 1.0))
@@ -399,7 +408,7 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             gap = np.arctan2(np.sin(scripted - r["chest_yaw"]), np.cos(scripted - r["chest_yaw"]))
             r["chest_yaw"] = r["chest_yaw"] + led[:, 1] * gap
         r["head_yaw"] = r["chest_yaw"] + math.radians(motion.head[role])
-    _lean(raw["leader"], raw["follower"], motion)
+    _lean(raw["leader"], raw["follower"], motion, embrace_shut(couple, u))
     intent = intention(leads(couple, motion), u, motion)
     for role in ("leader", "follower"):
         r = raw[role]

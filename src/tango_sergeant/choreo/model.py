@@ -45,6 +45,12 @@ class Pivot(Strict):
     feet: Literal["both"] | None = None
 
 
+# SOLVER 14: where the embrace may open (a close too: it gives the embrace back on the last
+# step), and under how much, so the couple stays within test 5's distance band.
+OPEN_ACTIONS = ("hold", "change", "side", "close")
+OPEN_MAX = 0.15
+
+
 class RoleStep(Strict):
     """What one dancer does on one step."""
 
@@ -64,6 +70,9 @@ class RoleStep(Strict):
     # On a hold: the free foot stays where it stands, on its toe, instead of closing during the
     # hold (SOLVER, Forward ochos: "again doesn't collect").
     free: Literal["stay"] | None = None
+    # Leader only: the embrace opens this far, metres, held until changed; her pelvis is wanted
+    # at couple.distance + open along his chest (SOLVER 14). 0 closes it again.
+    open: float | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> RoleStep:
@@ -79,6 +88,11 @@ class RoleStep(Strict):
             raise ValueError("a hold cannot turn or pivot")
         if self.action == "brush" and self.place is not None:
             raise ValueError("a brush has no place: it goes to the collected position")
+        if self.open is not None:
+            if self.action not in OPEN_ACTIONS:
+                raise ValueError(f"'open' does not apply to action {self.action!r}")
+            if not 0.0 <= self.open < OPEN_MAX:
+                raise ValueError(f"'open' must be from 0 to under {OPEN_MAX} m: {self.open}")
         if self.free is not None and self.action != "hold":
             raise ValueError("'free: stay' only applies to a hold")
         if self.cross is not None and self.action != "cross":
@@ -143,6 +157,8 @@ class Step(Strict):
     def _chest_is_his(self) -> Step:
         if self.follower is not None and self.follower.chest is not None:
             raise ValueError("only the leader's step takes 'chest': her chest aims at him")
+        if self.follower is not None and self.follower.open is not None:
+            raise ValueError("only the leader's step takes 'open': he lets her out")
         return self
 
     def role(self, role: Role) -> RoleStep | None:

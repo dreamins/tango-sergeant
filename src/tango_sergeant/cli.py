@@ -993,6 +993,47 @@ def _with(motion, sets: list[str] | None):
         raise _fail(f"--set: {exc}") from exc
 
 
+StepOption = Annotated[
+    list[str] | None,
+    typer.Option(
+        "--step",
+        help="Try a figure's step without editing figures.yaml (repeatable): "
+        "figure.index.role.field=value, the index from 0, e.g. forward_ochos.0.leader.open=0.05.",
+    ),
+]
+
+
+def _with_steps(lib, items: list[str] | None):
+    """``lib`` with figure steps changed, validated as figures.yaml would be."""
+    if not items:
+        return lib
+    import yaml
+
+    figures = dict(lib.figures)
+    for item in items:
+        key, eq, raw = item.partition("=")
+        parts = key.split(".")
+        if not eq or len(parts) != 4 or not parts[1].isdigit():
+            raise _fail(f"--step {item!r}: write it as figure.index.role.field=value")
+        name, index, role, field = parts[0], int(parts[1]), parts[2], parts[3]
+        if name not in figures:
+            raise _fail(f"--step {item!r}: no figure {name!r}")
+        data = figures[name].model_dump(exclude_unset=True)
+        steps = data.get("steps", [])
+        if index >= len(steps):
+            raise _fail(f"--step {item!r}: {name} has {len(steps)} steps")
+        if role not in ("leader", "follower") or steps[index].get(role) is None:
+            raise _fail(f"--step {item!r}: step {index} has no {role!r}")
+        steps[index][role][field] = yaml.safe_load(raw)
+        try:
+            figures[name] = type(figures[name]).model_validate(data)
+        except Exception as exc:
+            raise _fail(f"--step {item!r}: {exc}") from exc
+    import dataclasses
+
+    return dataclasses.replace(lib, figures=figures)
+
+
 @anim_app.command("solve")
 def anim_solve(
     name: str,
@@ -1108,6 +1149,7 @@ def anim_render(
         ),
     ] = False,
     sets: SetOption = None,
+    steps: StepOption = None,
     trace: Annotated[
         bool,
         typer.Option(
@@ -1148,9 +1190,9 @@ def anim_render(
     metrics = rig_metrics()
     if metrics is None:
         raise _fail("no characters yet: run `tango anim characters`")
-    lib = _library()
+    lib = _with_steps(_library(), steps)
     motion = _with(_motion(metrics), sets)
-    if sets and tag is None:
+    if (sets or steps) and tag is None:
         tag = "try"
     if tag is not None and not re.fullmatch(r"[a-z0-9_]+", tag):
         raise _fail(f"--tag {tag!r}: letters, digits, - and _ only")

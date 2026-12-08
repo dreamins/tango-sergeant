@@ -14,7 +14,7 @@ import numpy as np
 from ..choreo.model import Foot, other
 from .curves import wrap
 from .params import Motion
-from .pose import FEET, DancerPoses, Poses, embrace_open, facing_errors
+from .pose import FEET, DancerPoses, Poses, embrace_open, embrace_shut, facing_errors
 from .solve import Couple, pivots_out, turns_in_place
 
 # 5b: her weight still settling on a foot turned on its still ball (SOLVER 8, 5b).
@@ -263,6 +263,8 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
         metrics[f"{role}.lean_deg"] = float(np.degrees(d.lean.max()))
     opened = embrace_open(facing_errors(lead, foll))
     in_line = (opened >= 1.0 - 1e-9) & (pelvis_gap(lead, foll) < motion.couple.distance + 0.03)
+    # Not while the leader has the embrace opened or it is opening or closing (SOLVER 14).
+    in_line &= embrace_shut(couple, poses.u) >= 1.0 - 1e-9
     e5 = motion.checks.chest_gap
     # Her foot turned on a still ball brings her pelvis support_back (1 - cos a) nearer to him,
     # plus SETTLING while her weight settles (SOLVER 8, 5b). Before a turn in place, from the

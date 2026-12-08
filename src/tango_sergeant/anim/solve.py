@@ -1198,6 +1198,7 @@ class Couple:
     first_window: int
     problems: list[Problem] = field(default_factory=list)
     chest: list[ChestCue] = field(default_factory=list)  # the leader's led chest
+    opens: list[ChestCue] = field(default_factory=list)  # the embrace opened (SOLVER 14), m
 
     def dancer(self, role: Role) -> Dancer:
         return self.leader if role == "leader" else self.follower
@@ -1345,6 +1346,17 @@ def solve(
         for i, s in enumerate(all_steps)
         if s.step.leader is not None and s.step.leader.chest is not None
     ]
+    # The leader's `open` (SOLVER 14): her pelvis is wanted further out along his chest, reached
+    # with the chest lead and given back the same way.
+    opens = [
+        ChestCue(
+            s.land - wins[i] + CHEST_LEAD[0] * wins[i],
+            s.land - wins[i] + CHEST_LEAD[1] * wins[i],
+            s.step.leader.open,
+        )
+        for i, s in enumerate(all_steps)
+        if s.step.leader is not None and s.step.leader.open is not None
+    ]
 
     def follower_adjust(
         index: int,
@@ -1359,7 +1371,7 @@ def solve(
             return nominal, None
         t = land + motion.weight.after * duration
         lane = leader.lanes.get(index, "inside")
-        offset = (cfg.distance, cfg.side[lane])
+        offset = (cfg.distance + chest_at(opens, land)[0], cfg.side[lane])
         # His chest for this step: reached before she lands, the next one starts after.
         frame = leader.step_yaw(t) + chest_at(chest, land)[0]
         centre = leader.pelvis(t)
@@ -1509,7 +1521,15 @@ def solve(
         )
 
     couple = Couple(
-        name, all_steps, leader, follower, content, total, motion.first_window, chest=chest
+        name,
+        all_steps,
+        leader,
+        follower,
+        content,
+        total,
+        motion.first_window,
+        chest=chest,
+        opens=opens,
     )
     problems = leader.problems + follower.problems
     for s in all_steps:
