@@ -128,6 +128,8 @@ class Embrace(_M):
     give_from: float = 0.03
     give_speed: float = 0.6
     give_far_above_elbow: float = 0.05
+    give_elbow_out: float = 0.12  # his elbow goes out this far with his hand at her arm (13.1)
+    give_elbow_up: float = 0.08  # her elbow rises this far with her hand across his back (13.1)
 
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25
