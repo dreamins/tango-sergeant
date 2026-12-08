@@ -2774,3 +2774,40 @@ ratio; the feet, the order, the pivots and the counts are untouched, only `place
 
 Corrections 0.0 to 0.5 mm on the rig's sizes and the default ones; `anim check` passes on
 every figure and drill.
+
+## The end of the molinete to the right: asked, not changed (Fable, 2026-12-07)
+
+The owner: "Right hook mulinette ends with left foot going at about 30deg angle to give
+follower a chance/space to untangle IDK if we did that", and, when it was taken as a new
+opening step: "not opening, when you finish". We did not do that: `molinete_right` ends with
+the RIGHT foot stepping forward and out (written 45 degrees) and the left closing, which came
+from an earlier answer as relayed ("if he hooked the right foot he steps about 30 degrees out
+to give her space, then collects"); that it was the hooked foot that steps was my inference.
+
+The figure is not changed yet, because the sentence fits three different sets of feet and
+picking one would be guessing footwork:
+
+1. He turns on the left foot as now, and stops with that foot pointing about 30 degrees off
+   the line of dance (his turn ends 30 degrees short or past). No step. Needs either a last
+   pivot of a different size or a per-step foot yaw from Opus.
+2. The hook takes his weight, he turns on the right foot, and at the end the left foot reaches
+   forward about 30 degrees to his left without weight and comes back. Tried on the solver
+   with his foot at (0.17, 0.10): passes on both body sizes, corrections under 0.1 cm, shoe
+   gap 2.4 cm, her steps as now except the fourth (-0.022, 0.384), the third (-0.049, 0.115)
+   and her last back step (0.0, -0.118). Ends as figures usually end.
+3. As 2, but the left foot takes the weight and the right closes. Then she, who has just
+   stepped back onto her right, has no free foot that mirrors his: tried, 11.8 cm of
+   correction at the close. It needs one more or one fewer step of hers in the turn.
+
+Question for the owner: when the turn is over, which foot are you standing on, and does the
+left foot (1) stay under you, only pointing 30 degrees off, (2) reach out at 30 degrees and
+come back, or (3) step out at 30 degrees and take your weight? Reading 2 can go in the same
+day; 1 needs a small solver addition; 3 needs her steps looked at again.
+
+Her left arm with the new knobs (`elbow_out`, `rest`): two more settings tried (elbow_up 0,
+elbow_out 0.08, rest 0.02; elbow_up -0.03, elbow_out 0.14, rest 0.03, right 0.10). The elbow
+does go lower and out, but the bake still lifts her hand 14 cm ("her hand up 0.14 m" in the
+bake note) and in the second setting the hand hovers at his collar with the fingers in the
+air. The hand lift is what keeps the arm high; while it runs, no value gives the low arm.
+For Opus: let `rest` apply to the hand lift too (or report what the lift is avoiding). Values
+left at 0.
