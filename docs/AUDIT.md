@@ -253,3 +253,71 @@ the family they belong to.
 | travelling_back_ochos | family: back ochos | as back_ochos, with the longest strides in the set (drops 4.7 / 6.7 cm) | as back_ochos | stride (Fable), A1 to A3 |
 | cadencia_left_turn, _left_half_turn, _right_turn | family: cadencia | as cadencia, turning as a block | knees soft, the turn comes through the standing leg | A1 |
 | molinete_left, molinete_right | stills; D | he is a post on straight legs; she circles close and upright | he turns on one ball with the other foot trailing; her steps are long with a bending knee | A3, A1; her arm (rank 3) |
+
+## Second round: the lessons of the channel the owner's teacher recommended (2026-12-08, partial)
+
+The owner asked for every figure and drill to be set against that channel's lessons, staying
+in parallel system. This is the part that could be done: of 36 lessons picked from the
+channel's list by title, the spoken text of five could be fetched (`tango ref captions`);
+28 were refused by the host (too many requests, or a sign-in check) and three have no
+captions. Labels F to J; the map is in `local/audit-sources.md`. **I read captions only, and
+watched nothing**: what a caption does not say (sizes, timing, where a hand is) is not
+reviewed. The lessons are a web source the teacher pointed to, not the teacher's check of
+our footwork, and nothing here changes `verified: false`.
+
+| label | lesson | bears on |
+|---|---|---|
+| F | the simple salida and the crossed salida | salida, cruzada |
+| G | the basic steps, counted one to eight | salida, cruzada, resolution, seq1 |
+| H | a common mistake in the ochos (the embrace) | forward_ochos, back ochos, SOLVER 13 |
+| I | five tips for balance in pivots | every pivot; SOLVER 4.2 |
+| J | three compact turns for a crowded floor | molinetes (little) |
+
+### What agrees
+
+- **The eight counts of G are our salida, cruzada and resolution, in this order, in parallel
+  system:** 1 he steps back on his right and she forward; 2 the side step; 3 his first step
+  outside her; 4 his next; 5 she crosses, he closes and changes weight, then she takes her
+  weight on the crossed foot; 6, 7, 8 the resolution. F says the same for the salida. So
+  seq1's "Bk, side, fwd cross (salida) -> resolution" is that basic, and the owner's decision
+  to show the cruzada with the salida in front (below) matches how G and F teach it: neither
+  teaches the cross without the walk into it.
+- **At count 4 his right leg stays behind** "to give her the space to cross", and he closes
+  only at 5 (G). Ours: his right foot stands behind through the cruzada's first step and
+  closes on its second.
+- **How the cross is led** (G): his chest turns toward her when he steps outside, and at 5 it
+  comes back square, which is what brings her foot across. Our cues say this ("Chest stays on
+  her", "Chest back square in front of her, and stop. Wait for her weight"); the solver turns
+  his chest on outside steps.
+- **Her hips stay on the line of dance** in the salida and are parallel to his at the cross
+  (F). Ours: she does not turn in either figure.
+- **Pivots** (I): the weight arrives on the foot first, then the chest turns, then the hips,
+  then the foot; the knee is soft, not locked and not bent lower; the shoulders stay level.
+  This is our order (`calls.tip` of forward_ochos: "Arrive. Then turn. Then step."; SOLVER 4.2
+  and 4.8) and finding 1 above.
+
+### What differs, or is worth a look
+
+| # | finding | source | whose |
+|---|---|---|---|
+| S1 | The side step of the salida: his is "slightly bigger" (F), "a little longer" (G), hers smaller, and he then goes "with my knee to find the space to land outside of her foot". Ours: 47 cm against 22, all of his way outside taken on that one step, so that he stands beside her from count 2. Probably what the owner means by "completely broken" (not confirmed). The lane's width cannot shrink (HANDOFF, "The salida against lesson video F"); the way out is to take part of the lane on the side step and the rest on the forward step, his foot going diagonally round hers. | F, G | solver rule (to be specified by Fable when the owner confirms), then content |
+| S2 | In a pivot "you want to keep the weight of the free leg on the floor ... keep the contact with the floor" (I). To check in the bake: whether the free foot of a pivoting dancer keeps its toe on the floor all the way round, or is carried in the air. I have not looked. | I | Opus to measure; a solver rule if it is in the air |
+| S3 | In the ochos "this point of connection of my hand with her back is always there and her hand on my back is always connected", she opens her back into his hand, and the mistake shown is his hand in the air as she pivots toward the open side (H). Our give (SOLVER 13) lets his hand travel toward her arm and hers toward his upper arm. The owner's own words are the rule here ("from shoulder blade to almost elbow and back if needed"), and 13.7 keeps both hands on the body the whole time; but H is a reason to prefer a smaller trip if the owner finds three trips a figure too much. | H | none now; the owner's eye |
+| S4 | Words. G and F call the salida's side step the apertura, and count the whole thing one to eight. The explain text of salida and cruzada could give both; small. | F, G | content, with the "Salida + cruzada" change |
+
+### Left out on purpose
+
+- The second half of F (the crossed salida) and two of J's three turns use a change of weight
+  by the leader alone: cross system. Not added, not flagged as needed: nothing in the
+  parallel lessons depends on them.
+- J's turns are variations for close embrace, not the plain molinete; nothing in them checks
+  our molinete's feet.
+
+### Not reviewed yet
+
+No lesson text could be had for: the walks (in line and outside), the side step, the change
+of weight, the baldosa, forward and back ochos as figures (only their embrace, H), the
+molinete as a figure, the half turns, the cadencias and the hesitation (no lesson found by
+title for those two), and the embrace lessons. So of the drills only seq1's salida, cruzada
+and resolution are reviewed; warmup, seq1b and seq2 are not. The list of lessons waiting is
+in `local/audit-sources.md`.

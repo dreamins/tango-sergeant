@@ -3106,3 +3106,24 @@ With the field and the check built (54c2643), `system: parallel-solo` is on forw
 cadencia_right_turn, molinete_left and molinete_right, the four the feet give; every other
 figure is parallel by default. No footwork changed, nothing to re-bake. Left for Opus: the
 export, the publish, and the look at the cruzada's page.
+
+## "Salida + cruzada", and the channel review so far (Fable, 2026-12-08)
+
+**The cruzada's clip starts with the salida.** Owner: "Cruzada lets start with salida, call it
+salida + cruzada." My choice: the two figures stay two in the drills (seq1 calls them one
+after the other, and seq3 will reach the cruzada another way); the cruzada's own clip gets
+the salida in front through a new `lead_in` field. SOLVER section 16, for Opus. When it is
+built I set `lead_in: salida` and the name "Salida + cruzada" in one commit; the card's id
+stays `cruzada`.
+
+**The channel review is partial.** Five lessons read from captions (F to J), 28 refused by
+the host, three without captions. AUDIT, "Second round". In short: the eight-count basic of
+lesson G is our salida, cruzada and resolution, feet and order, in parallel system; the one
+real difference is the salida's side step (S1: his only slightly longer than hers; ours more
+than double), now said by two lessons; one thing for Opus to measure (S2: does a pivoting
+dancer's free foot keep its toe on the floor); nothing changes footwork. Cross-system
+material (half of F, parts of J) is left out, as the owner said.
+
+**Asked of Opus:** `tango ref captions` taking several ids, skipping those already fetched,
+waiting between requests and retrying a refusal later, so the other 28 can be fetched
+without hammering the host; and the measurement of S2.

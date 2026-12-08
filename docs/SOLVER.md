@@ -1749,3 +1749,32 @@ As built, and in the content since 2026-12-07: cruzada step 1 `stride: 1.2`, sal
 failure, corrections 0.1 cm, shoe gap 1.0 cm; her hip drop at the cross 4.9 / 6.2 cm (was
 2.6 / 2.5). Tried and not taken: 1.25 (5.8 / 7.2 cm) and 1.3 with 0.85 (6.8 / 8.3, near the
 9 cm limit with the default sizes).
+
+## 16. A figure shown with the figure that leads into it: `lead_in` **[to implement]**
+
+The owner, 2026-12-08: "Cruzada lets start with salida, call it salida + cruzada." Alone, the
+cruzada is two steps that begin outside partner, and nobody is taught it that way (AUDIT,
+second round: both lessons walk into it with the salida).
+
+The drills keep the two figures apart: `salida` then `cruzada` in seq1, each with its own
+call and its own familiarity level, and the notes' seq3 comes to the cruzada from the
+travelling back ochos, not from the salida. So the figure is not made longer. What changes
+is the clip a figure is shown with when it is solved alone:
+
+- **`lead_in: <figure id>` on a figure** (`choreo/figures.yaml`). Solved alone (section 6,
+  "Each figure is also solved alone as a loop"), the figure is preceded by that figure's
+  steps, kind `entry`, exactly as a figure that ends outside partner is followed by its
+  `exit`. The lead-in's end feet must be the figure's start feet and its last `partner_side`
+  the one the figure starts in; `tango choreo check` says so otherwise. One level deep: a
+  lead-in's own `lead_in` is not followed.
+- **In a drill nothing changes**: `lead_in` is ignored there, and a drill that wants the
+  salida writes it.
+- **In the app** the figure's page (Glossary, L0 to L3 of the figure alone) plays the lead-in
+  and the figure as one clip. The step list shows the lead-in's steps first, marked as the way
+  in, then the figure's; cues and calls of the lead-in play as they do in a drill. The card's
+  id does not change (the owner's link is `#card=cruzada`).
+- **Content, mine, when the field is in:** `cruzada` gets `lead_in: salida` and the name
+  "Salida + cruzada"; its L2 call stays "CRUZADA". The name is not changed before the clip
+  is, so that the site never shows the new name over the old clip.
+- The clip grows from two steps to five; its loop still needs the resolution as exit
+  (`loop_exit_cross`), unchanged.
