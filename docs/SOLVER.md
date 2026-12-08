@@ -94,7 +94,7 @@ far apart as collected ones and the cruzada brings her exactly back in line (sec
 Its x is 0.07 because her crossed foot stands toe to toe with his closed foot: at 0.10 the shoes
 overlapped by 4 cm, at 0.07 they are 1 cm apart.
 
-**[changed]** `stride` = k · 0.55 for a slow, k · 0.40 for a quick; `side` = k · 0.45, with the couple
+**[changed]** `stride` = k · 0.45 for a slow, k · 0.34 for a quick; `side` = k · 0.38 (2026-12-07, were 0.55, 0.40, 0.45), with the couple
 scale k of section 2 for both dancers (was: each dancer's own leg, which gave every follower walk a
 3.7 cm correction). An explicit `place` is never scaled. The collected position is the standing ball
 plus 0.125 sideways toward the moving foot's own side. **[R1]** It was 0.10, which is less than a
@@ -555,7 +555,7 @@ right, left) and then turns to face him.
 
 **[changed 2026-12-07] `back_ochos` travels.** The owner: "he needs to move and she needs to
 move". The figure is now the zigzag's own steps on four slows, in line throughout: he walks
-forward with `place` (0.30, ±0.15) and `chest` ±10, back to 0 on the fourth; she steps back
+forward with `place` (0.25, ±0.12; was 0.30, ±0.15 before the strides were shortened on 2026-12-07, and the numbers below were measured at the old length) and `chest` ±10, back to 0 on the fourth; she steps back
 after pivots of +45, −90, +90, −45. No new solver work. With the rig's sizes: corrections 0,
 shoe gap 3.3 cm, facing error 13°, her hip drop 5.9 cm, loop 0. Tried and failed: his steps
 straight ahead (0.30, 0) put his left shoe 6.8 cm into hers at count 0; her pivots at 60 with
@@ -624,7 +624,7 @@ centimetres on that step: report the number if it passes 2 cm and I add a contin
 ### Zigzag: back ochos that travel **[C2]**
 
 `travelling_back_ochos`: he walks forward stepping out to the left and the right
-(`place` (0.30, ±0.15), `chest` 10, −10, 10, 0); she pivots 45, −90, 90, −45 and steps back
+(`place` (0.25, ±0.12), was (0.30, ±0.15) until 2026-12-07; `chest` 10, −10, 10, 0); she pivots 45, −90, 90, −45 and steps back
 after each. Measured with the rig's sizes, as the code is: corrections under 0.1 cm, shoe gap
 3.3 cm, facing error 14°, her hip drop 5.9 cm, loop 0, and one failure, test 5b: chest fronts
 −4.0 cm at count 6.03. Between landings the pelvis gap swings from 0.319 to 0.375 m on every
@@ -645,9 +645,9 @@ step.
   landing while her pelvis is still arriving; then let it run to that landing's `arrive`.
 
 - **[changed] Rebuilt round the notes' rule** ("start QQ on the diagonal (LF); end with check, RF
-  outside partner, to cross"): counts Q Q S S; his third step goes 0.40 out and both third
+  outside partner, to cross"): counts Q Q S S; his third step goes 0.37 out (was 0.40) and both third
   and fourth steps are `partner_side: outside-right`; his fourth has an explicit `place`
-  (0.50, 0), because a default stride scales with leg length and her place does not (3.8 cm
+  (0.45, 0; was 0.50), because a default stride scales with leg length and her place does not (3.8 cm
   of correction with the default sizes when it had none). No new solver work. With the rig's
   sizes: no failure, corrections under 0.1 cm, shoe gap 1.2 cm, chest fronts -2.8 to -1.0 cm,
   her hip drop 7.1 cm, fastest foot 3.5 m/s. Not yet solved in a chain with the cruzada

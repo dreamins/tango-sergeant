@@ -2748,3 +2748,29 @@ of heel rise on the trailing foot, which is 12.9 with the shorter stride.
 
 Her left arm: six settings of `embrace.her_left` tried, none better than today's; see AUDIT
 finding 4. The values stay.
+## The four figures with explicit places, shortened (Fable, 2026-12-07)
+
+Correction to the section above: seq1b was listed among the clips whose hip drop had not
+changed; her drop there went from 6.7 to 5.0 cm with the strides alone.
+
+Three figures carried step lengths written at the old stride and are now shortened by the same
+ratio; the feet, the order, the pivots and the counts are untouched, only `place` values.
+
+- **baldosa**: back 0.45 (was 0.55), forward 0.21 and 0.24 (0.25, 0.30; they still add up to
+  the back step, so the box closes), his side steps 0.40 (0.47), hers 0.15 (0.22): the 0.25
+  between them is the lane and stays. Drop 3.4 / 5.0 to 0.2 / 1.1 cm; seq1b 0.2 / 2.3.
+- **back_ochos**: his steps (0.25, +-0.12), were (0.30, +-0.15); hers re-fitted:
+  (-0.375, 0.109), (-0.395, -0.084), (-0.395, 0.084), (-0.246, 0.152). Her drop 4.6 to 2.4 cm.
+- **travelling_back_ochos**: steps 1 and 2 as back_ochos; his third (0.25, 0.37), was
+  (0.30, 0.40); his fourth (0.45, 0), was (0.50, 0); hers (-0.428, 0.112) and (-0.403, 0.035).
+  Drop 4.7 / 5.4 to 3.0 / 2.9 cm. His fourth step is not shorter than 0.45: at 0.41 the shoe
+  gap is 0.5 cm and at 0.38 his right shoe is 0.3 cm into hers at count 3.63 (7b); at 0.45 it
+  is 0.8 cm (it was 1.2).
+- **cadencia_left_half_turn is not changed**, and her drop stays 7.0 cm. His rock is already
+  0.18. Her long steps (about 0.4) come from the turn: 60, 50 and 70 degrees at a pelvis
+  distance of 0.35 carry her that far round him whatever the stride is. Making them shorter
+  means turning less per step, which is the figure itself: for the owner or the teacher, not
+  for a tuning pass.
+
+Corrections 0.0 to 0.5 mm on the rig's sizes and the default ones; `anim check` passes on
+every figure and drill.
