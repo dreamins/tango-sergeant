@@ -41,3 +41,6 @@ def test_any_video_makes_sheets(tmp_path):
     )
     sheets = video_sheet(clip, tmp_path / "sheets", "x", 0.0, 3.0, 2.0, columns=2, rows=2)
     assert [s.name for s in sheets] == ["x_01.png", "x_02.png"]
+    # From later in the video only what was asked for: no copies padding back to zero.
+    sheets = video_sheet(clip, tmp_path / "sheets", "y", 1.0, 2.0, 2.0, columns=2, rows=2)
+    assert [s.name for s in sheets] == ["y_01.png"]

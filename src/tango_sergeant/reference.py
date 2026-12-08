@@ -79,6 +79,10 @@ def video_sheet(
             str(video),
             "-vf",
             f"fps={fps},{view},setpts=PTS+{start}/TB,{stamp},tile={columns}x{rows}",
+            # The sheets keep their times in the video: written as they are, not padded with
+            # copies back to zero.
+            "-fps_mode",
+            "passthrough",
             str(sheets / f"{stem}_%02d.png"),
         ],
         check=True,

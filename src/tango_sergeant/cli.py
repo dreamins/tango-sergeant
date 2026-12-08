@@ -1177,6 +1177,8 @@ def anim_sheet(
     except (ValueError, RuntimeError) as exc:
         raise _fail(str(exc)) from exc
     except subprocess.CalledProcessError as exc:
+        if "moov atom not found" in exc.stderr:
+            raise _fail(f"{video.name} is not finished: a render is still writing it") from exc
         raise _fail(f"ffmpeg failed: {exc.stderr.strip()[-500:]}") from exc
     for sheet in sheets:
         typer.echo(sheet.as_posix())
