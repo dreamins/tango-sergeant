@@ -370,11 +370,12 @@ def test_figures_ending_outside_get_an_exit():
 
 
 def test_heel_rises_behind_and_stays_flat_in_front():
-    # Mid-walk the trailing foot points; the leading foot stays in its shoe.
+    # Mid-walk the trailing foot points; the leading foot stays in its shoe. (About 13 degrees
+    # at the 0.45 m slow stride; it was over 15 at 0.55.)
     couple, poses = solved_content("figure", "walk_in")
     d = poses.leader
     k = poses.index(0.1)  # just after the left foot lands, the right foot is behind
-    assert d.pitch["RF"][k] < -math.radians(15)
+    assert d.pitch["RF"][k] < -math.radians(10)
     assert d.pitch["LF"][k] == pytest.approx(0.0, abs=1e-9)
     assert d.contact["RF"][k]
 
