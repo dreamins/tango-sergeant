@@ -142,6 +142,7 @@ class Embrace(_M):
     give_rule: Literal["rigid", "reach"] = "reach"
     give_reach: GiveReach = Field(default_factory=lambda: GiveReach())
     give_return_facing: float = 10.0  # degrees: a hand starts home once the chests are this square
+    give_leave_facing: float = 20.0  # degrees: a hand at home leaves only past this (13.5)
 
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25

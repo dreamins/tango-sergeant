@@ -101,6 +101,7 @@ GIVE = {
     "rule": "reach",
     "reach": {"lo": 0.55, "hi": 0.90},
     "return_facing": 10.0,
+    "leave_facing": 20.0,
 }
 ARM_HELD = 0.25  # counts: the deepest an arm is into the partner for at least this long (13.4)
 ARM_SPIKE = 0.05  # m: a single frame deeper than this is a warning (13.4)
@@ -1415,6 +1416,10 @@ def reach_place(
         found = next((at for at in steps if fits(at)), None)
         return (found if found is not None else min(steps, key=violation)), forth
     REACH_SEEN[who] = (reach_of(home), reach_of(-behind), reach_of(forth))
+    # At home, the hand stays there until the chests are this far apart, whatever home's fit:
+    # out above leave_facing, back below return_facing (13.5).
+    if abs(last - home) <= cfg["from"] and facing < cfg["leave_facing"]:
+        return home, forth
     # Away from home, the hand stays while its place fits and the chests are still turned
     # apart: the return waits for the couple to square up (13.4). Going out is not delayed.
     if abs(last - home) > cfg["from"] and facing >= cfg["return_facing"] and fits(last):

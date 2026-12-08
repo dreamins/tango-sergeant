@@ -1019,4 +1019,5 @@ def test_her_left_arm_reaches_the_bake():
         "rule": "reach",
         "reach": {"lo": 0.55, "hi": 0.90},
         "return_facing": 10.0,
+        "leave_facing": 20.0,
     }
