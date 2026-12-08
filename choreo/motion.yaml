@@ -89,6 +89,7 @@ embrace:                     # hand targets, x forward, y left, in the frame nam
   give_elbow_up: 0.08                   # 13.1: her elbow rises with her hand across his back
   give_rule: reach                      # 13.2: the arm's fit moves the hand (rigid: 13.1)
   give_reach: {lo: 0.55, hi: 0.90}      # 13.2: shoulder-to-wrist share of the arm that fits
+  give_return_facing: 10.0              # 13.4: a hand starts home once the chests are this square
   her_left:                             # what the bake places her left arm by (AUDIT finding 3)
     right: 0.14                         # her hand this far to his right of his spine
     below: 0.02                         # ... this far below his right shoulder

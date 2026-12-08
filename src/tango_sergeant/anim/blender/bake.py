@@ -100,7 +100,10 @@ GIVE = {
     "elbow_up": 0.08,
     "rule": "reach",
     "reach": {"lo": 0.55, "hi": 0.90},
+    "return_facing": 10.0,
 }
+ARM_HELD = 0.25  # counts: the deepest an arm is into the partner for at least this long (13.4)
+ARM_SPIKE = 0.05  # m: a single frame deeper than this is a warning (13.4)
 TOP_NEAR = 0.15  # m: the top of his shoulder is this near his shoulder joint, or missed
 GIVE_TRY = 0.02  # m of track between the places the reach rule tries (13.2)
 GIVE_MOVE = 0.10  # m of track a hand may move from one sample to the next (13.1)
@@ -907,6 +910,7 @@ def bake(
     smooth = {key_: settle(need[key_], int(CLEAR_SMOOTH * spc)) for key_ in keys}
     moved = {key_: max(smooth[key_], default=0.0) for key_ in keys}
     # Pass 2: the pose.
+    depth: dict[str, list[float]] = {"her": [], "his": []}
     for k in range(n):
         lp, lf = lead.pose_body(k)
         fp, ff = foll.pose_body(k)
@@ -920,6 +924,8 @@ def bake(
         foll.pose_arms(fp, ff, ft, fe)
         her = clearance(foll.arm_points("l", fp), lead.probe, lp)
         his = clearance(lead.arm_points("r", lp), foll.probe, fp)
+        depth["her"].append(max(-her[0], 0.0))
+        depth["his"].append(max(-his[0], 0.0))
         count = poses["u0"] + k / spc
         if her[0] < worst["her arm"]:
             worst["her arm"], worst["her part"] = her[0], f"{her[1]}, count {count:.2f}"
@@ -984,6 +990,18 @@ def bake(
         + ", hers "
         + give_range(give_peak["her"], u0, spc)
     )
+    for who, name in (("her", "her left"), ("his", "his right")):
+        long_, held = arm_into(depth[who], spc)
+        print(
+            f"NOTE arm in time, {name}: {long_:.2f} counts more than {ARM_INTO * 100:.0f} cm into "
+            f"the partner; deepest held {ARM_HELD:g} counts {held * 100:.1f} cm"
+        )
+        worst_frame = max(depth[who], default=0.0)
+        if worst_frame > ARM_SPIKE:
+            print(
+                f"NOTE warn: {name} arm {worst_frame * 100:.1f} cm into the partner for a moment "
+                "(SOLVER 13.4: the time and the held depth decide, not this frame)"
+            )
     print(
         f"NOTE arms into the partner, worst left: her left {-worst['her arm'] * 100:.1f} cm "
         f"({worst['her part']}), his right {-worst['his arm'] * 100:.1f} cm ({worst['his part']}); "
@@ -1300,6 +1318,15 @@ def look_past(a: Dancer, ap: dict, b: Dancer, bp: dict) -> None:
     b.turn_head(bp, turns[1])
 
 
+def arm_into(depth: list[float], spc: float) -> tuple[float, float]:
+    """How many counts an arm spends more than ARM_INTO into the partner, and the deepest it
+    stays for at least ARM_HELD counts (the least depth over the worst such window)."""
+    long_ = sum(1 for d in depth if d > ARM_INTO) / spc
+    w = max(1, round(ARM_HELD * spc))
+    held = max((min(depth[i : i + w]) for i in range(len(depth) - w + 1)), default=0.0)
+    return long_, held
+
+
 def give_range(peak: tuple[float, int, float, int], u0: float, spc: float) -> str:
     low, k_low, high, k_high = peak
     return (
@@ -1324,6 +1351,7 @@ def reach_place(
     tracks: dict,
     now: dict[str, float],
     home: float | None,
+    facing: float = 0.0,
 ) -> tuple[float, float]:
     """Where a resting hand goes along its track by the reach rule (SOLVER 13.2), as signed
     metres from home, and the length of that side of the track. A place fits when the straight
@@ -1380,6 +1408,10 @@ def reach_place(
         found = next((at for at in steps if fits(at)), None)
         return (found if found is not None else min(steps, key=violation)), forth
     REACH_SEEN[who] = (reach_of(home), reach_of(-behind), reach_of(forth))
+    # Away from home, the hand stays while its place fits and the chests are still turned
+    # apart: the return waits for the couple to square up (13.4). Going out is not delayed.
+    if abs(last - home) > cfg["from"] and facing >= cfg["return_facing"] and fits(last):
+        return last, (forth if last >= 0 else behind)
     if abs(last - home) <= cfg["from"] and fits(home):
         return home, forth
     places = {last} | {
@@ -1440,9 +1472,12 @@ def embrace_gives(
                     )
                     last[who] = HOMES[who][0]
             now = {who: last[who] for who in ("his", "her")}
+            facing = math.degrees(
+                math.acos(min(1.0, max(-1.0, lead.chest(lp)[1].dot(-foll.chest(fp)[1]))))
+            )
             for who in ("his", "her"):
                 at, side = reach_place(
-                    who, leader, follower, joined, her_left, cfg, tracks, now, HOMES[who][0]
+                    who, leader, follower, joined, her_left, cfg, tracks, now, HOMES[who][0], facing
                 )
                 now[who] = last[who] = at
                 length[who][k] = max(side, 1e-6)

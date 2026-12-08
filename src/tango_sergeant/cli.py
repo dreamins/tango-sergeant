@@ -1190,6 +1190,70 @@ def anim_render(
         raise typer.Exit(1)
 
 
+@anim_app.command("compare")
+def anim_compare(
+    names: Annotated[
+        list[str] | None, typer.Argument(help="Sequences or figures; default: every figure.")
+    ] = None,
+    sets: SetOption = None,
+) -> None:
+    """Bake each clip as motion.yaml has it and with --set, and compare how long each
+    embracing arm is inside the partner (SOLVER 13.4). Exits 1 if any clip is worse beyond
+    the tolerance. The trial bakes are deleted afterwards."""
+    from .anim.blender_run import BlenderError, anim_out, bake, rig_metrics
+    from .anim.checks import check
+    from .anim.compare import ARMS, arm_times, worse
+    from .anim.output import poses_json, steps_json
+
+    if not sets:
+        raise _fail("nothing to compare: give at least one --set")
+    metrics = rig_metrics()
+    if metrics is None:
+        raise _fail("no characters yet: run `tango anim characters`")
+    lib = _library()
+    base = _motion(metrics)
+    tried = _with(base, sets)
+    out = anim_out()
+    out.mkdir(parents=True, exist_ok=True)
+    bad = 0
+    for name in names or list(lib.figures):
+        measured = []
+        for tag, motion in (("cmp_before", base), ("cmp_after", tried)):
+            couple, poses = _solve_one(lib, name, motion)
+            report = check(couple, poses, motion)
+            stem = f"{name}-{tag}"
+            poses_path = out / f"{stem}.poses.json"
+            poses_path.write_text(poses_json(poses, motion), encoding="utf-8")
+            (out / f"{stem}.steps.json").write_text(steps_json(couple, motion), encoding="utf-8")
+            lines: list[str] = []
+            try:
+                bake(poses_path, out / stem, mp4=False, log=lines.append)
+            except BlenderError as exc:
+                raise _fail(f"{name}: {exc}") from exc
+            finally:
+                for f in out.glob(f"{stem}.*"):
+                    f.unlink()
+            measured.append(arm_times(lines))
+            if not report.ok:
+                typer.secho(f"{name} ({tag}): the motion checks fail", fg=typer.colors.YELLOW)
+        before, after = measured
+        cells = [
+            f"{arm} {before[arm][0]:.2f}->{after[arm][0]:.2f} counts, "
+            f"{before[arm][1]:.1f}->{after[arm][1]:.1f} cm"
+            for arm in ARMS
+            if arm in before and arm in after
+        ]
+        found = worse(before, after)
+        typer.echo(f"{name}: {'; '.join(cells)}")
+        for line in found:
+            typer.secho(f"  worse {line}", fg=typer.colors.RED)
+        bad += bool(found)
+    if bad:
+        typer.secho(f"{bad} clip(s) worse with {' '.join(sets)}", fg=typer.colors.RED)
+        raise typer.Exit(1)
+    typer.echo(f"no clip worse with {' '.join(sets)}")
+
+
 def _print_report(report) -> None:
     m = report.metrics
     typer.echo(

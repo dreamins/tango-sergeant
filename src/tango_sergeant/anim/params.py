@@ -141,6 +141,7 @@ class Embrace(_M):
     # What moves a hand along its track: the chest's turn (13.1) or the arm's fit (13.2).
     give_rule: Literal["rigid", "reach"] = "reach"
     give_reach: GiveReach = Field(default_factory=lambda: GiveReach())
+    give_return_facing: float = 10.0  # degrees: a hand starts home once the chests are this square
 
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25
