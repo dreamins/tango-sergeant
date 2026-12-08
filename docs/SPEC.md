@@ -177,6 +177,42 @@ above, an `explain` block, call scripts per level, and reference clips.
 For every figure: propose standard footwork, mark it `verified: false`, and include it in
 `tango footwork-sheet` for the owner to confirm with the teacher.
 
+### Parallel and cross system **[new, owner, 2026-12-07; to build: P25]**
+
+The owner: "there is parallel system and cross system. WE completely forgot. My classes are
+parallel", and: "yet we just need to name them or incorporate this".
+
+- **Parallel system:** the partners stand on opposite feet (he on his left, she on her right)
+  and step together, as in a mirror. **Cross system:** they stand on the same foot (both on
+  the right, or both on the left); it is entered when one of them changes weight or steps
+  alone. The same figure can exist in either, with different feet for the leader.
+- **The owner's classes are in parallel system, and so is this library.** Every figure and
+  every drill starts and ends in parallel system. A figure learned in cross system is a
+  different figure with its own id and name (for example a cruzada entered from cross system,
+  where he collects his left foot, not his right); none is planned, because none was taught.
+  Nothing here is to be "corrected" against a video danced in cross system.
+- **`system` on a figure** (`choreo/figures.yaml`), one of:
+  - `parallel` (the default): opposite feet after every step;
+  - `cross`: same feet from its first step to its last (none today);
+  - `parallel, she steps alone` written `parallel-solo`: starts and ends in parallel, and in
+    between one of them stands, pivots or changes weight while the other steps, so the feet
+    are for a while the same. Today: forward_ochos (his side step and change of weight under
+    her four steps), molinete_left, molinete_right, cadencia_right_turn (he turns on the spot
+    while she walks round him). These are not changes of system that anybody leads as such.
+- **`tango choreo check`** works the system out from the feet after every step (weighted
+  feet opposite or the same) and reports an error when: a figure's `system` does not match
+  what its feet do; a figure does not start and end in parallel system unless it is `cross`;
+  a drill puts a `cross` figure next to a parallel one without a figure between that changes
+  the system. `tango footwork-sheet` prints the system under each figure's name.
+- **In the app:** the figure's page (Glossary and L0) shows one line under the name:
+  "Parallel system", or "Parallel system; she steps alone in the middle", or "Cross system".
+  A drill's header shows "Parallel system" when all its figures are. Names and spoken calls do
+  not change: "Cruzada" stays "Cruzada". The Glossary gets one entry, "Parallel and cross
+  system", with the two definitions above and the sentence "These drills are in parallel
+  system." No setting, no filter.
+- Not verified by a teacher: the definitions are standard usage; that the classes are
+  parallel is the owner's own statement.
+
 ## 6. The owner's sequences (commit these as `choreo/drills.yaml`)
 
 Abbreviations: LF/RF = left/right foot, o/p = outside partner, TA = tango (studio) close/basic, w/c = with

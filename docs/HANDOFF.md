@@ -3012,3 +3012,24 @@ Trials in seq1 with the rig's sizes show the cost: her hips drop at the cross th
 field exists: cruzada step 1 `stride: 1.2`, salida step 3 `stride: 0.9`, both roles. Open with
 the owner (asked by the coordinator, not answered): whether the cruzada's clip should show the
 salida before it.
+
+## Parallel and cross system; the salida (Fable, 2026-12-07)
+
+**The system.** Owner: "there is parallel system and cross system. WE completely forgot. My
+classes are parallel"; "yet we just need to name them or incorporate this". He had compared
+our cruzada with a video danced in cross system; a summary of that video by another
+assistant was passed on and is not a source for footwork. Opus read the system off the
+feet: everything is parallel throughout except forward_ochos, cadencia_right_turn and the
+two molinetes, where one dancer stands or turns while the other steps. salida, cruzada and
+resolution are parallel, he collecting his right foot at the cross, which is his classes'
+version. So no footwork changes for this. SPEC section 5 has the definitions, a `system`
+field, the check and what the app shows; PLAN P25. No cross-system figures are added: he did
+not learn them.
+
+**The salida.** Owner: "completely broken at the moment", without saying how. Not changed.
+What I checked: on its side step he goes 47 cm and she 22, and the 25 cm between is exactly
+the outside lane, so he stands 25 cm to her side from count 2. It cannot be made smaller with
+places: 0.40 / 0.28 or 0.42 / 0.30 fail (13 cm of correction), and side steps of the same
+size with him going outside on the third step put his right shoe 8.9 cm into hers. If the
+complaint is that he stands beside her, the lever is the lane's width (a solver value, for
+every outside step), not the figure. The owner has to say what he sees first.
