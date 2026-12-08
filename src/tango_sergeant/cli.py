@@ -11,7 +11,9 @@ Typical flow for a new recording:
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Annotated
@@ -911,28 +913,56 @@ def pages(
     publish: Annotated[
         bool, typer.Option(help="Push the site to the gh-pages branch (GitHub Pages).")
     ] = False,
+    without: Annotated[
+        list[str] | None,
+        typer.Option(help="Leave this clip out (its card shows no 3D) until it passes the checks."),
+    ] = None,
 ) -> None:
     """The public preview without music: stage the app, figures, sequences and the couple into
-    out/pages/; with --publish, replace the gh-pages branch with it."""
-    import subprocess
+    out/pages/; with --publish, replace the gh-pages branch with it.
 
+    A publish goes out only when every clip's files come from one solve, the content, motion
+    values and code as committed and pushed would solve it the same, and no body bone jumps; it
+    then waits until GitHub serves the new build and compares every file with what was staged."""
     from . import pages as site
+    from . import release
+    from .anim.blender_run import anim_out
     from .apk import ApkError
     from .paths import out_dir
 
     dest = out_dir() / "pages"
     try:
-        pack = site.collect()
-        site.stage(pack, dest)
-        typer.echo(
-            f"staged {len(pack.files) + 2} files, {pack.size() / 2**20:.1f} MB, "
-            f"{len(pack.figures)} figures, voices: {', '.join(pack.personas)} -> {dest.as_posix()}"
-        )
+        pack = site.collect(without=without or ())
+        names = release.clip_names(pack.files)
+        problems = release.mixed_clips(anim_out(), names) + release.jumpy_clips(anim_out(), names)
         if publish:
-            head = subprocess.run(
-                ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
-            ).stdout.strip()
-            site.publish(dest, f"Preview site from {head}\n", log=typer.echo)
+            problems = release.unpublished_sources() + problems
+            problems += release.stale_clips(anim_out(), names, _library(), _motion(None))
+        for line in problems:
+            typer.secho(f"FAIL {line}", fg=typer.colors.RED)
+        build = site.stage(pack, dest)
+        typer.echo(
+            f"staged build {build}: {len(pack.files) + 3} files, {pack.size() / 2**20:.1f} MB, "
+            f"{len(pack.figures)} figures, {len(names)} clips, voices: {', '.join(pack.personas)}"
+            f"{', without ' + ', '.join(pack.without) if pack.without else ''} -> {dest.as_posix()}"
+        )
+        if not publish:
+            if problems:
+                typer.echo(f"{len(problems)} problem(s): --publish would refuse")
+            return
+        if problems:
+            typer.secho(f"not published: {len(problems)} problem(s)", fg=typer.colors.RED)
+            raise typer.Exit(1)
+        head = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
+        ).stdout.strip()
+        site.publish(dest, f"Preview site from {head}, build {build}\n", log=typer.echo)
+        wrong = release.verify_live(dest, release.site_url(), build, log=typer.echo)
+        for line in wrong:
+            typer.secho(f"FAIL live: {line}", fg=typer.colors.RED)
+        if wrong:
+            raise typer.Exit(1)
+        typer.echo(f"live: {release.site_url()} serves build {build}, every file as staged")
     except ApkError as err:
         typer.echo(f"error: {err}", err=True)
         raise typer.Exit(1) from err
@@ -1055,13 +1085,18 @@ def _with_steps(lib, items: list[str] | None):
 @anim_app.command("solve")
 def anim_solve(
     name: str,
-    out: Annotated[Path, typer.Option(help="Output directory.")] = Path("out/anim"),
+    out: Annotated[
+        Path, typer.Option(help="Output directory (never the app's out/anim: bake for that).")
+    ] = Path("out/solve"),
     rig: RigOption = None,
 ) -> None:
     """Write <name>.poses.json, <name>.steps.json and <name>.plan.svg for a sequence or figure."""
+    from .anim.blender_run import anim_out
     from .anim.checks import check
     from .anim.output import plan_svg, poses_json, steps_json
 
+    if out.resolve() == anim_out().resolve():
+        raise _fail("out/anim is the app's: its files come only from a bake (tango anim render)")
     lib = _library()
     motion = _motion(rig)
     couple, poses = _solve_one(lib, name, motion)
@@ -1193,7 +1228,7 @@ def anim_render(
     """Solve with the characters' measurements, bake onto them and render out/anim/<name>.mp4."""
     from .anim.blender_run import BlenderError, anim_out, bake, rig_metrics
     from .anim.checks import check
-    from .anim.output import poses_json, steps_json
+    from .anim.output import fingerprint, poses_json, steps_json
 
     views = (
         "side",
@@ -1221,6 +1256,8 @@ def anim_render(
         tag = "try"
     if tag is not None and not re.fullmatch(r"[a-z0-9_]+", tag):
         raise _fail(f"--tag {tag!r}: letters, digits, - and _ only")
+    if despite_checks and tag is None:
+        raise _fail("--despite-checks needs --tag: a clip that fails never replaces the app's")
     out = anim_out()
     out.mkdir(parents=True, exist_ok=True)
     failed = 0
@@ -1234,13 +1271,21 @@ def anim_render(
                 continue
         # Not a dot: the bake names its files by swapping the last suffix.
         stem = f"{name}-{tag}" if tag else name
-        poses_path = out / f"{stem}.poses.json"
-        poses_path.write_text(poses_json(poses, motion), encoding="utf-8")
-        (out / f"{stem}.steps.json").write_text(steps_json(couple, motion), encoding="utf-8")
+        # Baked aside and swapped in whole: the app's folder never holds a clip half from one
+        # solve and half from another, and a failed bake leaves the last good one.
+        staging = out / ".staging" / stem
+        shutil.rmtree(staging, ignore_errors=True)
+        staging.mkdir(parents=True)
+        text = poses_json(poses, motion)
+        poses_path = staging / f"{stem}.poses.json"
+        poses_path.write_text(text, encoding="utf-8")
+        (staging / f"{stem}.steps.json").write_text(
+            steps_json(couple, motion, fingerprint(text)), encoding="utf-8"
+        )
         try:
             files = bake(
                 poses_path,
-                out / stem,
+                staging / stem,
                 mp4=mp4,
                 glb=glb,
                 stills=still,
@@ -1250,8 +1295,14 @@ def anim_render(
                 worst_still=worst_still,
             )
         except BlenderError as exc:
+            shutil.rmtree(staging, ignore_errors=True)
             raise _fail(f"{name}: {exc}") from exc
-        typer.echo(f"wrote {', '.join(f.as_posix() for f in files)}")
+        made = sorted(staging.iterdir())
+        for f in made:
+            os.replace(f, out / f.name)
+        shutil.rmtree(staging, ignore_errors=True)
+        written = [out / f.name for f in files if (out / f.name).exists()]
+        typer.echo(f"wrote {', '.join(f.as_posix() for f in written)}")
     if failed:
         done = "rendered anyway" if despite_checks else "not rendered"
         typer.secho(f"{failed} {done}: the motion checks failed", fg=typer.colors.RED)

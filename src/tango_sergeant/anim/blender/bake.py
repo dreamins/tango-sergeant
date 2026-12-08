@@ -18,6 +18,7 @@ share the chest and head turns, and the toes stay flat on the floor while the he
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import math
 import re
@@ -2296,7 +2297,11 @@ def main() -> None:
     print("BAKED", n, "frames")
     quality(dancers, poses)
     anim = stem.with_suffix(".anim.json")
-    anim.write_text(json.dumps(recorder.document(poses), separators=(",", ":")), encoding="utf-8")
+    doc = recorder.document(poses)
+    # What this motion was baked from: the poses file's hash (output.fingerprint), so that a
+    # steps.json from another solve is never shown or published with it.
+    doc["source"] = hashlib.sha256(Path(argv[0]).read_bytes()).hexdigest()[:16]
+    anim.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     print("ANIM", anim)
     if "--glb" in argv:
         export_glb(stem.with_suffix(".glb"))

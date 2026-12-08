@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 
@@ -87,8 +88,16 @@ def _xy(v) -> list[float] | None:
     return None if v is None else [round(v[0], DECIMALS) + 0.0, round(v[1], DECIMALS) + 0.0]
 
 
-def steps_json(couple: Couple, motion: Motion | None = None) -> str:
-    """Per step: landing time, figure, both roles' footwork, verified flag, follower correction."""
+def fingerprint(poses_text: str) -> str:
+    """What a clip's files were made from: the hash of its poses.json. The bake writes it into
+    anim.json from the very file it baked, the render into steps.json; files that disagree came
+    from different solves and are never published together."""
+    return hashlib.sha256(poses_text.encode("utf-8")).hexdigest()[:16]
+
+
+def steps_json(couple: Couple, motion: Motion | None = None, source: str | None = None) -> str:
+    """Per step: landing time, figure, both roles' footwork, verified flag, follower correction;
+    ``source``, the fingerprint of the poses they were solved with."""
     out = []
     leads = {r.index: r for r in couple.leader.landings}
     follows = {r.index: r for r in couple.follower.landings}
@@ -121,6 +130,8 @@ def steps_json(couple: Couple, motion: Motion | None = None) -> str:
         if led is not None:
             out[-1]["lead"] = led[i].as_json()
     doc = {"format": FORMAT, "name": couple.name, "steps": out}
+    if source is not None:
+        doc["source"] = source
     return json.dumps(doc, indent=1, sort_keys=True)
 
 

@@ -616,6 +616,11 @@ async function coupleStage(id, files, verified = true) {
     if (st.key !== files.anim) {
       st.key = null;
       const [doc, steps] = await Promise.all([fetchJSON(files.anim), fetchJSON(files.anim_steps)]);
+      // Both files carry the fingerprint of the solve they came from: never play a motion with
+      // another solve's steps (the dancers come apart); say so instead.
+      if ((doc.source || steps.source) && doc.source !== steps.source) {
+        throw new Error(`motion ${doc.source} and steps ${steps.source} are from different builds`);
+      }
       st.anim = decodeOrReload(doc);
       await st.view.load(`${OUT}${figureData.model}`, st.anim, steps.steps);
       st.key = files.anim;
@@ -1232,14 +1237,42 @@ function backPressed() {
 // installed app) there is no stamp and nothing to check.
 
 let loadedStamp = null;
+let stampEvery = 2000;
+// The published site's page names its own build; the local server's does not (it stamps live).
+const pageBuild = document.querySelector('meta[name="build"]')?.content || null;
 
 async function serverStamp() {
   try {
-    const r = await fetch("stamp", { cache: "no-store" });
-    return r.ok ? (await r.json()).stamp : null;
+    const r = await fetch(`stamp?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) return null;
+    const doc = await r.json();
+    if (doc.every) stampEvery = doc.every * 1000;
+    return doc.stamp;
   } catch {
     return null;
   }
+}
+
+/**
+ * The site's page against the site's build. A browser may keep the page from an earlier
+ * publish: then it is opened again under an address it has never seen (`?build=`), which no
+ * cache holds. Twice at most; after that it says so on the page rather than show a mix.
+ */
+function pageIsCurrent(now) {
+  if (!pageBuild || !now || now === pageBuild) return true;
+  const key = `reloaded-for-${now}`;
+  const tries = Number(sessionStorage.getItem(key) || 0);
+  if (tries < 2) {
+    sessionStorage.setItem(key, String(tries + 1));
+    const place = placeLink() || location.hash;
+    const query = new URLSearchParams(location.search);
+    query.set("build", now);
+    location.replace(`${location.pathname}?${query}${place && place !== "#" ? place : ""}`);
+    return false;
+  }
+  $("watermark").textContent = `build ${pageBuild}, but the site is ${now}: reload in a minute`;
+  status(`This page is build ${pageBuild} and the site has moved on to ${now}. Reload in a minute.`);
+  return false;
 }
 
 /** Where the page stands, as a link that reopens it there after the reload. */
@@ -1255,6 +1288,10 @@ async function reloadIfStale() {
   if (!loadedStamp) return;
   const now = await serverStamp();
   if (!now || now === loadedStamp) return;
+  if (pageBuild) {
+    if (placeLink() !== null) pageIsCurrent(now); // in a drill, the quiz or a rating: wait
+    return;
+  }
   $("watermark").textContent = `build ${loadedStamp} · ${now} on the server`;
   const place = placeLink();
   if (place === null) return; // in a drill, the quiz or a rating: wait
@@ -1268,8 +1305,10 @@ async function reloadIfStale() {
   for (const key of (await globalThis.caches?.keys?.()) || []) await caches.delete(key);
   if (isApp) return; // every file is inside the app: there is no server and no stamp
   loadedStamp = await serverStamp();
+  if (pageBuild && !pageIsCurrent(loadedStamp)) return;
+  if (pageBuild) loadedStamp = pageBuild;
   $("watermark").textContent = loadedStamp ? `build ${loadedStamp}` : "";
   if (!loadedStamp) return;
-  setInterval(reloadIfStale, 2000);
+  setInterval(reloadIfStale, stampEvery);
   document.addEventListener("visibilitychange", () => document.hidden || reloadIfStale());
 })();

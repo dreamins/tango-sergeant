@@ -136,7 +136,7 @@ def test_the_app_keeps_no_cache_and_reloads_when_rebuilt():
     sw = (ROOT / "app" / "sw.js").read_text(encoding="utf-8")
     assert "caches.open" not in sw and "unregister()" in sw and '"fetch"' not in sw
     app = (ROOT / "app" / "app.js").read_text(encoding="utf-8")
-    assert "serviceWorker.register" not in app and 'fetch("stamp"' in app
+    assert "serviceWorker.register" not in app and "fetch(`stamp?t=" in app
     assert serve.STAMP == "/stamp"
     for js in (ROOT / "app").glob("*.js"):
         for module in re.findall(r'from "\./([\w.]+)"', js.read_text(encoding="utf-8")):
