@@ -1472,6 +1472,11 @@ def _print_report(report) -> None:
             if "chest_gap_min" in m
             else ""
         )
+        + "".join(
+            f", {role}'s free toe in pivots up to {m[k] * 100:.1f} cm"
+            for role in ("leader", "follower")
+            if (k := f"{role}.pivot_free_toe_max") in m
+        )
     )
     for line in report.failures:
         typer.secho(f"  FAIL {line}", fg=typer.colors.RED)

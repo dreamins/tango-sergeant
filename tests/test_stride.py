@@ -16,7 +16,12 @@ LIB = load_library()
 
 def first_landing(lib, figure: str, role: str):
     couple = solve_figure(lib.figures[figure], MOTION, strict=False, lib=lib)
-    return next(r for r in couple.dancer(role).landings if r.nominal is not None)
+    # The figure's own first step: a lead-in's steps come before it (SOLVER 16).
+    return next(
+        r
+        for r in couple.dancer(role).landings
+        if r.nominal is not None and couple.steps[r.index].kind == "content"
+    )
 
 
 @pytest.mark.parametrize("figure", ["walk_in", "cruzada"])

@@ -921,6 +921,14 @@ def test_the_step_out_of_the_cruzada_does_not_collect_into_his_foot():
     assert "own_shoe_gap_min_follower" in report.metrics
 
 
+def test_in_her_pivots_the_free_toe_stays_on_the_floor():
+    # AUDIT second round, S2: the lessons keep the free foot touching the floor in a pivot.
+    couple, poses = solved(LIB.figures["forward_ochos"])
+    report = check(couple, poses, MOTION)
+    assert 0.0 <= report.metrics["follower.pivot_free_toe_max"] < 0.015
+    assert "leader.pivot_free_toe_max" not in report.metrics  # he does not pivot alone here
+
+
 def test_the_hips_twist_with_the_stepping_leg_and_the_chest_does_not():
     """SOLVER 4.4 contra-body: at a forward landing the pelvis is turned -sigma * contra from
     the heading; the chest yaw ignores the twist; the twist loops with the clip."""

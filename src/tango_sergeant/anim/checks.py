@@ -170,6 +170,17 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
                 k = int(bad[0])
                 fail.append(f"2 sliding: {role} {foot} turns while planted at {at(poses.u[k])}")
 
+        # A metric (AUDIT, second round, S2): how high the free foot's toe is while the other
+        # foot pivots alone. The lessons keep it touching the floor; the class has not said.
+        toe = {f: d.ball[f][:, 2] + c.shoe_toe * np.sin(np.minimum(d.pitch[f], 0.0)) for f in FEET}
+        lifted = [
+            toe[other(f)][1:][pivots[f] & ~pivots[other(f)]]
+            for f in FEET  # type: ignore[arg-type]
+        ]
+        lifted = [x for x in lifted if x.size]
+        if lifted:
+            metrics[f"{role}.pivot_free_toe_max"] = float(max(x.max() for x in lifted))
+
         # 3. Reach: hip to ankle never longer than the leg.
         for foot in FEET:
             length = np.linalg.norm(d.hip[foot] - d.ankle[foot], axis=1)
