@@ -119,14 +119,18 @@ right, her head is beside his right cheek, and both look past the partner. Her l
 along his upper arm and shoulder with the elbow below her own shoulder, the hand on his shoulder
 blade or shoulder; in D (a more open embrace) it rests on his upper arm.
 
+**Checked by Opus the same day.** The head yaw does reach the bake (+20 degrees for him, −25
+for her, on the neck), and the bake's gaze notes put each dancer's eyes 66 to 78 degrees away
+from the partner's: they are not looking at each other. "Nose to nose" was the embrace camera
+looking along the line of the two heads, which are 8 to 10 cm apart. What is left is that
+distance, and her arm.
+
 **Fix.**
-- **rig/pose (Opus):** check that the head yaw of `motion.yaml` (leader 20, follower −25) reaches
-  the bake: in the stills the faces look square to each other. If it does reach the bake, the
-  heads need a sideways shift or roll as well, which is a pose matter.
-- **motion value (Fable):** after that check, the head yaws and `embrace.follower_left` (lower,
-  and further out along his shoulder).
-- **rig/pose (Opus):** her left elbow needs its own pole, pointing down and out; one
-  `elbow_pole` for all four arms cannot give his lifted left elbow and her dropped left elbow.
+- **motion value (Fable):** her left hand target `embrace.follower_left` (lower and further out
+  along his shoulder) and her own elbow pole, `embrace.elbow_poles.follower_left` (built by
+  Opus), pointing down and out. To be tried on the embrace stills once the running re-bake is
+  done. The head yaws stay until the arm is settled; if the heads still crowd, the next step is
+  a sideways shift of the heads, which is **rig/pose (Opus)**.
 
 ### 5. A pivoting dancer is a post
 
@@ -192,7 +196,7 @@ hidden by the dress and the trousers from most angles.
 |---|---|---|---|
 | 1 | strides too long, she drops | Fable | stride 0.45 / 0.34, side 0.38; re-place C2 followers |
 | 2 | weighted leg straight | Opus | solver A1: built, no cost; what remains is his trouser leg |
-| 3 | heads and her left arm | Opus, then Fable | check head yaw in the bake; her elbow pole; then values |
+| 3 | heads and her left arm | Fable | head yaw checked (it works); her hand target and her own elbow pole |
 | 4 | foot and weight together | Opus | solver A2 |
 | 5 | pivoting dancer is a post | Opus | solver A3 |
 | 6 | flat stiletto | Opus | shoe mesh; solver A4 |
