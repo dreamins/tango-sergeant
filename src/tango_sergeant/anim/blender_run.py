@@ -224,6 +224,7 @@ def bake(
     view: str = "side",
     log=print,
     trace: bool = False,
+    worst_still: bool = False,
 ) -> list[Path]:
     """Bake ``poses`` onto the characters; returns the files written. ``stills``: counts at
     which to render a still picture (``<stem>.c<count>.png``)."""
@@ -232,7 +233,11 @@ def bake(
         raise BlenderError("no characters yet: run `tango anim characters`")
     flags = (["--mp4"] if mp4 else []) + (["--glb"] if glb else []) + (["--trace"] if trace else [])
     if stills:
-        flags += ["--stills", ",".join(f"{c:g}" for c in stills), "--view", view]
+        flags += ["--stills", ",".join(f"{c:g}" for c in stills)]
+    if worst_still:
+        flags += ["--worst-still"]
+    if stills or worst_still:
+        flags += ["--view", view]
     script = str(frozen_scripts() / "bake.py")
     args = ["-b", str(blend), "--python", script, "--", str(poses.resolve()), str(stem.resolve())]
     out = _run(find_blender(), [*args, *flags])
@@ -241,7 +246,10 @@ def bake(
             log(f"  {line[5:]}")
     files = [stem.with_suffix(s) for s, on in ((".mp4", mp4), (".glb", glb)) if on]
     tag = "" if view == "side" else f".{view}"
-    return files + [stem.with_name(f"{stem.name}{tag}.c{c:g}.png") for c in stills or []]
+    files += [stem.with_name(f"{stem.name}{tag}.c{c:g}.png") for c in stills or []]
+    if worst_still:
+        files.append(stem.with_name(f"{stem.name}{tag}.worst.png"))
+    return files
 
 
 # -- asset licences -------------------------------------------------------------------------

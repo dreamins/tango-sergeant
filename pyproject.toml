@@ -49,3 +49,6 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Real Blender bakes take minutes: run them with `uv run pytest -m blender`.
+markers = ["blender: bakes in Blender (slow; needs Blender and the characters)"]
+addopts = "-m 'not blender'"

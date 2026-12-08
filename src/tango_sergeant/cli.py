@@ -1134,6 +1134,13 @@ def anim_render(
         list[float] | None,
         typer.Option(help="Also render a still at this count (repeatable): <name>.c<count>.png."),
     ] = None,
+    worst_still: Annotated[
+        bool,
+        typer.Option(
+            help="Also render a still at the clip's worst moment for a resting hand (its "
+            "fingertip deepest in the partner): <name>[.<view>].worst.png."
+        ),
+    ] = False,
     view: Annotated[
         str,
         typer.Option(
@@ -1222,6 +1229,7 @@ def anim_render(
                 view=view,
                 log=typer.echo,
                 trace=trace,
+                worst_still=worst_still,
             )
         except BlenderError as exc:
             raise _fail(f"{name}: {exc}") from exc
