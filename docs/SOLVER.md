@@ -1577,7 +1577,7 @@ moved. What changed, and what sections 13 to 13.6 now mean:
   stroking: `embrace.give_leave_facing` up from 20 (fewer, larger turns only) before
   `give_on: false`.
 
-### 13.8 An arm never flips between samples **[to implement, bake; not measured by me]**
+### 13.8 An arm never flips between samples **[built aa43848, bc60fa6; results as reported by Opus]**
 
 The publish gate (204f0ae) refuses a clip in which a body bone turns more than 45 degrees
 between two samples, and forward_ochos fails it: her `lowerarm_l` turns 179 degrees in one
@@ -1604,6 +1604,27 @@ top of his shoulder. So the rule is for the bake:
   older than P21 and this section is the whole fix. If they go away, the trigger is the
   hand's trip and the cure is still continuity, not a smaller trip: do not raise
   `give_leave_facing` to hide it.
+
+**As built (2026-12-08).** With the give off forward_ochos has no flips, so the hand's trip
+was the trigger and continuity the cure, as expected above. Two causes, neither of them the
+elbow's side:
+
+1. **The palm roll wrapped.** It is a signed angle within 180 degrees either way and the
+   forearm takes half of it; near half a turn it wrapped and the forearm jumped 179 degrees
+   in one sample. Now the roll is the turn nearest the last sample's, within 210 degrees
+   either way (a guard in the code, not a tuning value).
+2. **The rules that place a resting hand switched in one sample** (the slide on the back,
+   along the track, onto the surface, within reach): his palm target swung about 87 degrees
+   at counts -0.67, 1.4, 5.1 and others, the wrist target with it. Now each resting hand's
+   wrist, palm and fingers are filtered in the frame of the partner's upper spine: per count
+   they move at most `embrace.hold_shift` (0.45 m) and turn at most `embrace.hold_turn` (300
+   degrees), which is 3 cm and 20 degrees a sample. Both are in `motion.yaml`.
+
+forward_ochos, before -> after: no body bone over 45 degrees a sample (was 179 and 89); her
+fingertips 10.7 -> 8.8 cm into him and 10.1 -> 4.8 cm off his back; his fingertips 6.1 -> 4.6
+cm into her; the arms' worst frame 7.0 / 6.4 -> 6.9 / 6.1 cm; the hands' travel unchanged.
+The clip and seq1 pass the publish gate. What is left (her arm and fingertips into him
+while she is turned) is the case of 14.1, which continuity was never going to cure.
 
 ## 14. The embrace opens in a large pivot (P24) **[built, measured, not used: see 14.1]**
 

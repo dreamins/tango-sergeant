@@ -3091,3 +3091,11 @@ The publish gate found her left forearm turning 179 degrees in one sample and hi
 answer, not a motion value; SOLVER 13.8 has the rule (elbow side and twist carried from
 sample to sample). Not measured by me: `out/anim` was busy. To check first: whether the
 flips are there with the give off.
+
+## The arm flips are fixed; forward_ochos and seq1 are published again (note by Fable, 2026-12-08)
+
+Opus built SOLVER 13.8 (aa43848): the palm roll no longer wraps, and a resting hand's target
+is filtered (`embrace.hold_shift` 0.45 m and `embrace.hold_turn` 300 degrees a count, in
+`motion.yaml` since bc60fa6). With the give off there were no flips, so the trigger was the
+hand's trip. The record and the numbers are in SOLVER 13.8, as reported by Opus; I did not
+measure them. Both clips pass the publish gate.
