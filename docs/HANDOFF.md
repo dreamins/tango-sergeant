@@ -2726,3 +2726,25 @@ plainly bent; his are inside wide trouser tubes. The "two straight legs" of the 
 read off a 480 px sheet and was mostly the picture. AUDIT finding 1 and SOLVER A1 say so now.
 `hips.stand` and `hips.reach_support` stay as they are. What is left of the finding is the
 trouser leg (rig). The stride finding (her 6.7 cm drop a step) is a measurement and stands.
+
+## Shorter strides applied (Fable, 2026-12-07)
+
+The owner, after watching walk_in at both lengths: "ok shorter steps are ok". `steps.stride` is
+now S 0.45 / Q 0.34 and `steps.side` 0.38 (were 0.55 / 0.40 and 0.45). `anim check` passes on
+every figure and drill; corrections and shoe gaps are unchanged, so no step of hers needed
+re-placing. Her hip drop: walk_in, walk_out, salida 6.7 to 2.3 cm; cruzada and seq1 6.6 to 2.5;
+side steps 6.4 to 3.5; resolution 4.8 to 2.1; warmup 6.3 to 3.4; seq2 4.8 to 2.1;
+cadencia_in_place 5.8 to 1.7; cadencia_left_turn 6.7 to 2.3; travelling_back_ochos 6.7 to 5.4.
+
+Not changed, because their steps carry explicit places written at the old length: baldosa
+(3.4 / 5.0), seq1b, back_ochos (4.6), cadencia_left_half_turn (7.0), and the leader's side of
+travelling_back_ochos (4.7). They now step longer than the walks around them; shortening them
+is content work, to follow.
+
+Two tests encode the old values and are red until Opus updates them (committed locally, not
+pushed): `test_cli_set.py::test_a_value_is_set_and_validated` uses 0.45 as its "other" value,
+and `test_anim.py::test_heel_rises_behind_and_stays_flat_in_front` expects more than 15 degrees
+of heel rise on the trailing foot, which is 12.9 with the shorter stride.
+
+Her left arm: six settings of `embrace.her_left` tried, none better than today's; see AUDIT
+finding 4. The values stay.

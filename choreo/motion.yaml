@@ -9,9 +9,9 @@ loop_exit: {LF: walk_in, RF: walk_in_right}   # decided: exit figure by the lead
 loop_exit_cross: {LF: resolution}     # decided: exit for a figure that ends in a tight cross, same keying; no fallback
 
 steps:                       # SOLVER section 3
-  stride: {S: 0.55, Q: 0.40} # fwd and back; decided: scaled by the couple scale,
+  stride: {S: 0.45, Q: 0.34} # fwd and back; decided: scaled by the couple scale,
   reference_leg: 0.90        #   min(leader leg, follower leg) / reference_leg, for both dancers
-  side: 0.45                 # decided: scaled by the couple scale too
+  side: 0.38                 # decided: scaled by the couple scale too
   # R1, shoes (SOLVER 5, "Tracks"): the couple walks on shared tracks `collected` apart, so
   # collected, cross.y and couple.side belong together: cross.y = |couple.side| = 2 * collected.
   cross: {x: 0.07, y: 0.25}  # R1: x was 0.10, which put her crossed toe into his; y = 2 * collected
