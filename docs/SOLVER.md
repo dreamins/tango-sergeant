@@ -1215,7 +1215,7 @@ weight on the left foot and `hips.roll` = 2.5°; positive lowers the right hip. 
 move with it (the legs are solved from the rolled joints); the chest stays level (the spine
 takes the roll back, as it does the twist of 4.4). Not during a tight cross. Low priority: it
 is hidden by the clothes from most angles.
-## 13. The embrace gives (P21) **[to implement]**
+## 13. The embrace gives (P21) **[built, switched off: `embrace.give_on: false`; revised below]**
 
 The owner, 2026-12-06: "the embrace during ochos isn't static the hand kind moves from shoulder
 blade to almost elbow and back if needed". Today both hands are pinned to one spot on the
@@ -1264,3 +1264,49 @@ once per ocho. If the nearest-point rule makes a hand jump between the two ends 
 sample and say so.
 
 Parameters, in `embrace`: `give_from` 0.03, `give_speed` 0.6, `give_far_above_elbow` 0.05.
+
+### 13.1 First build, and the revision **[to implement]**
+
+Built as written above (0a84669) and left off, because in forward_ochos it helped neither arm:
+
+- Her left forearm stayed 8.0 cm into him. At her worst samples (counts -0.9 to -0.4 and 3.1
+  to 3.6) her give was 0: she has turned to her right there, her left shoulder has come toward
+  him, and her rigid hand wants to go further round his back, which is off the end of a track
+  that only runs the other way, down his arm. The rule held her hand at home.
+- His right forearm went from 3.4 to 6.8 cm into her. His hand did travel toward her arm (t up
+  to 0.43), but his elbow stayed where it was, so the forearm cut across her flank to reach it.
+
+So the tracks were half of what is needed, and a hand that moves needs its elbow to move with
+it. Revision, same parameters unless said:
+
+- **Each track runs both ways from home.** `t` goes from -1 to 1.
+  - Her left hand, on him: the positive side as before (over his shoulder, down the outside of
+    his right upper arm). The negative side runs across his upper back at the height of the
+    home point, toward and past his spine, ending 8 cm short of his left shoulder joint. This is the arm going "round his neck" when she
+    is close and turned toward it: what the first audit took for a fault in the walk is the
+    right place for the hand at that moment of an ocho.
+  - His right hand, on her: the positive side as before (round her left side to her left upper
+    arm). The negative side runs on across her back at the same height to 8 cm short of her
+    right shoulder joint. The bake's "wrap" has been doing this after the fact; with the track
+    it should have less to do.
+- **The elbow goes with the hand.**
+  - His right elbow: moved outward (away from her, along his own shoulder line) by
+    `embrace.give_elbow_out` (0.12 m) times `max(t, 0)`, before the clearance search. On the
+    positive side his forearm must come to her arm from outside her, not through her side.
+  - Her left elbow: on the negative side it rises: `elbow_up` grows by `embrace.give_elbow_up`
+    (0.08 m) times `max(-t, 0)`, and `lift_max` is not applied to that part. On the positive
+    side as before (`elbow_up` fades to 0).
+- **Dead zone both ways**, `give_from` on each side of home. The 10 cm-of-track limit per
+  sample stays as built.
+- Everything else in section 13 stands. Keep `give_on: false` as the default until the numbers
+  below are met; then it becomes the default and the switch can go.
+
+Wanted, with `tango anim render <figure> --trace --set embrace.give_on=true`: in forward_ochos
+her forearm within 2 cm at counts 3.1 to 3.6 with her `t` negative there, and his within 2 cm
+with his elbow out; no clip worse than with the rule off by more than 0.5 cm for either arm;
+walk_in, salida and baldosa with |t| under 0.1. If her arm is still inside him with her hand
+at the far negative end, the embrace is simply too close for that much turn, and the answer is
+`chest.limit` or the lean's `open` (4.5), not the arms: report the facing error at those counts.
+
+Not checked on the rig by me: written from one still (forward_ochos, count 3.25, where her
+forearm passes through the top of his right shoulder with the hand at home) and the trace.

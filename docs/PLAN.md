@@ -115,6 +115,6 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | C4 | entered for the 14 C1 figures, awaiting the torso layer (P16) and the owner's ear: `lead` and `feel` (short and long) on every step, `calls.tip` for both roles, `how_to_follow` on every figure with the follower's side moved out of `follower_does`; validator 0 errors, no new warnings; everything `verified: false`. C2's figures follow as they are written |
 | P19 | todo, not scheduled: needs its SPEC text first (Fable) |
 | P20 | todo, not scheduled (Opus) |
-| P21 | spec written 2026-12-07 (SOLVER section 13, "The embrace gives"); to build (Opus) |
+| P21 | built as SOLVER 13 but switched off (`embrace.give_on: false`): it did not help in forward_ochos; revision specified 2026-12-07 (SOLVER 13.1), to build (Opus) |
 | P22 | spec written (SPEC section 11); `tango pages` and the empty-library state in progress (Opus); the sequence card to build |
 | P23 | in progress, ahead of P22 at the owner's request (Opus): the address route is built for the spike (`tango serve --pack`, `tango pack`, the manifest with per-build files and SHA-256, CORS for allowed pages, the origin-private-file-system store with verified and resumable downloads, the Drill packs section, drills playing with the computer off); to do: file packs, per-build delete and update, the APK storage back end, the content-build check, and the spike on the owner's phone. Changes P17: the APK is music-free and drills are downloaded, not bundled |

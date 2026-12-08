@@ -2835,3 +2835,12 @@ and goes to the point of its track nearest to where a rigid arm would put it. No
 the rig: the rule is written from the geometry, and whether the nearest point behaves round a
 shoulder is the first thing to find out. Her arm values of today (8f0dcdb) leave her forearm
 8.0 cm into him in forward_ochos and 4.7 in travelling_back_ochos; that is what the rule is for.
+
+## P21 revised after the first build (Fable, 2026-12-07)
+
+Opus built SOLVER 13 (0a84669, off by default): no gain for her arm in forward_ochos (8.0 cm,
+her hand held at home while her rigid hand wanted to go further round his back) and his arm
+worse (3.4 to 6.8 cm: the hand moved toward her arm, the elbow did not). SOLVER 13.1: the
+tracks run both ways from home, and the elbow moves with the hand (his out, hers up). Written
+from one still and the new `--trace`; not checked on the rig. PLAN status for P21 is "built,
+off; revision specified".
