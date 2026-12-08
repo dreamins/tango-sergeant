@@ -8,10 +8,13 @@ mode so that nothing is installed system-wide. The scripts that run inside Blend
 
 from __future__ import annotations
 
+import atexit
+import functools
 import hashlib
 import os
 import shutil
 import subprocess
+import tempfile
 import urllib.request
 import zipfile
 from dataclasses import dataclass
@@ -202,6 +205,16 @@ def rig_metrics() -> Path | None:
     return path if path.exists() else None
 
 
+@functools.cache
+def frozen_scripts() -> Path:
+    """A copy of the Blender scripts taken once per process: Blender reads its script anew for
+    every clip, so a long bake would otherwise pick up an edit made while it runs."""
+    copy = Path(tempfile.mkdtemp(prefix="tango-blender-"))
+    shutil.copytree(scripts_dir(), copy, dirs_exist_ok=True)
+    atexit.register(shutil.rmtree, copy, True)
+    return copy
+
+
 def bake(
     poses: Path,
     stem: Path,
@@ -219,7 +232,7 @@ def bake(
     flags = (["--mp4"] if mp4 else []) + (["--glb"] if glb else [])
     if stills:
         flags += ["--stills", ",".join(f"{c:g}" for c in stills), "--view", view]
-    script = str(scripts_dir() / "bake.py")
+    script = str(frozen_scripts() / "bake.py")
     args = ["-b", str(blend), "--python", script, "--", str(poses.resolve()), str(stem.resolve())]
     out = _run(find_blender(), [*args, *flags])
     for line in out.splitlines():

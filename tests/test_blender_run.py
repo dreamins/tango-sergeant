@@ -8,7 +8,15 @@ import json
 import pytest
 
 from tango_sergeant.anim import blender_run
-from tango_sergeant.anim.blender_run import BlenderError, Download, _licence, dancers, fetch
+from tango_sergeant.anim.blender_run import (
+    BlenderError,
+    Download,
+    _licence,
+    dancers,
+    fetch,
+    frozen_scripts,
+    scripts_dir,
+)
 
 
 def test_licence_header_of_a_makeclothes_asset(tmp_path):
@@ -59,3 +67,10 @@ def test_rig_metrics_with_extras_load_as_solver_measurements(tmp_path):
     path.write_text(json.dumps(doc))
     motion = load_motion(rig_metrics=path)
     assert (motion.rig.leader.leg, motion.rig.follower.leg) == (0.86, 0.78)
+
+
+def test_a_bake_uses_the_scripts_as_they_were_when_it_started():
+    # Blender reads bake.py anew for each clip: an edit during a long bake must not reach it.
+    copy = frozen_scripts()
+    assert frozen_scripts() == copy and copy != scripts_dir()
+    assert (copy / "bake.py").read_bytes() == (scripts_dir() / "bake.py").read_bytes()
