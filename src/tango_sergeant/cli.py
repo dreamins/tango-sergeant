@@ -253,21 +253,62 @@ def ref_fetch(
 
 
 @ref_app.command("captions")
-def ref_captions(video_id: str) -> None:
-    """What the teacher says in a lesson video, as text with timestamps (YouTube's captions,
-    or its automatic speech-to-text), into out/ref/<id>/captions.<lang>.txt. For study only:
-    never committed or published."""
+def ref_captions(
+    video_ids: Annotated[list[str], typer.Argument(help="One or more lesson video ids.")],
+    pause: Annotated[float, typer.Option(help="Seconds between two requests.")] = 20.0,
+    retries: Annotated[int, typer.Option(help="Rounds of asking again for refused ones.")] = 3,
+    again: Annotated[bool, typer.Option(help="Fetch even those already fetched.")] = False,
+) -> None:
+    """What the teacher says in lesson videos, as text with timestamps (YouTube's captions, or
+    its automatic speech-to-text), into out/ref/<id>/captions.<lang>.txt. Several at once go
+    one at a time with a pause between, skip those already fetched, and ask again later for
+    those the host refused (it refuses many requests in a row). For study only: never
+    committed or published."""
+    import time
+
     from .reference import ref_dir
 
+    def fetched(vid: str) -> bool:
+        return not again and any(ref_dir(vid).glob("captions.*.txt"))
+
     try:
-        files = fetch.download_captions(video_id, ref_dir(video_id))
-    except (ValueError, RuntimeError) as exc:
+        todo = list(dict.fromkeys(v for v in video_ids if not fetched(v)))
+    except ValueError as exc:
         raise _fail(str(exc)) from exc
-    except subprocess.CalledProcessError as exc:
-        raise _fail(f"download failed: {exc.stderr.strip()[-500:]}") from exc
-    for f in files:
-        lines = f.read_text(encoding="utf-8").count("\n")
-        typer.echo(f"wrote {f.as_posix()} ({lines} lines)")
+    for vid in sorted(set(video_ids) - set(todo)):
+        typer.echo(f"{vid}: already fetched")
+    missing: dict[str, str] = {}  # no captions at all: asking again will not help
+    wait = pause
+    for round_ in range(retries + 1):
+        refused: dict[str, str] = {}
+        for n, vid in enumerate(todo):
+            if n or round_:
+                time.sleep(wait)
+            try:
+                files = fetch.download_captions(vid, ref_dir(vid))
+            except RuntimeError as exc:
+                missing[vid] = str(exc)
+                typer.echo(f"{vid}: {exc}")
+                continue
+            except subprocess.CalledProcessError as exc:
+                said = (exc.stderr or "").strip().splitlines()
+                refused[vid] = said[-1][:200] if said else f"exit {exc.returncode}"
+                typer.echo(f"{vid}: refused ({refused[vid]})")
+                continue
+            for f in files:
+                lines = f.read_text(encoding="utf-8").count("\n")
+                typer.echo(f"wrote {f.as_posix()} ({lines} lines)")
+        todo = list(refused)
+        if not todo:
+            break
+        wait = pause * 3 ** (round_ + 1)
+        if round_ < retries:
+            typer.echo(f"{len(todo)} refused: asking again in {wait:.0f} s, then one by one")
+    if todo or missing:
+        raise _fail(
+            f"{len(todo)} refused after {retries} rounds ({', '.join(todo) or 'none'}); "
+            f"{len(missing)} without captions ({', '.join(missing) or 'none'})"
+        )
 
 
 @ref_app.command("channel")
