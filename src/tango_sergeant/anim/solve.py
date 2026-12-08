@@ -776,7 +776,7 @@ class Dancer:
         record = Landing(index, self.role, land, None, "hold")
         a = land - window
         if rs is None or rs.action == "hold":
-            if not self.free_collected(a):
+            if not self.free_collected(a) and (rs is None or rs.free != "stay"):
                 # Mid-stride, the free foot closes without weight on the hold's count.
                 close = RoleStep(
                     foot=other(self.weighted),
@@ -1129,9 +1129,12 @@ class Dancer:
 
     def _freed_stays(self, freed: Foot) -> bool:
         """Whether a foot just freed stays where it stands until it takes weight again: the next
-        step changes weight onto it in place (SOLVER, Forward ochos: the toe rule for every freed
-        foot that stays). A hold is not enough: mid-stride the free foot closes on it."""
+        step changes weight onto it in place, or is a hold with ``free: stay`` (SOLVER, Forward
+        ochos: the toe rule for every freed foot that stays). A plain hold is not enough:
+        mid-stride the free foot closes on it."""
         nxt = self.next_step
+        if nxt is not None and nxt.action == "hold" and nxt.free == "stay":
+            return True  # it waits out the hold where it stands
         return nxt is not None and nxt.action == "change" and nxt.foot == freed
 
     def _settle_free(self, a: float, land: float, where: str) -> None:

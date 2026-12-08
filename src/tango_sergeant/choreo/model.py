@@ -61,6 +61,9 @@ class RoleStep(Strict):
     # Leader only: his chest turned from his hips, degrees, positive = left, held until changed;
     # 0 gives the chest back to aiming at her (SOLVER 4.4, embrace and dissociation, item 4).
     chest: float | None = None
+    # On a hold: the free foot stays where it stands, on its toe, instead of closing during the
+    # hold (SOLVER, Forward ochos: "again doesn't collect").
+    free: Literal["stay"] | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> RoleStep:
@@ -76,6 +79,8 @@ class RoleStep(Strict):
             raise ValueError("a hold cannot turn or pivot")
         if self.action == "brush" and self.place is not None:
             raise ValueError("a brush has no place: it goes to the collected position")
+        if self.free is not None and self.action != "hold":
+            raise ValueError("'free: stay' only applies to a hold")
         if self.cross is not None and self.action != "cross":
             raise ValueError("'cross' (front/behind) only applies to action 'cross'")
         return self

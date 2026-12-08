@@ -31,7 +31,7 @@ from tango_sergeant.anim.solve import (
     turns_in_place,
 )
 from tango_sergeant.choreo import load_library
-from tango_sergeant.choreo.model import Figure, Sequence
+from tango_sergeant.choreo.model import Figure, RoleStep, Sequence
 
 LIB = load_library()
 MOTION = load_motion()
@@ -572,6 +572,40 @@ def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
             isinstance(m, Resting) and m.pitch != 0.0
             for m in dancer.tracks["LF" if freed == "RF" else "RF"]
         )
+
+
+def test_a_hold_with_free_stay_leaves_the_free_foot_where_it_stands():
+    # SOLVER, Forward ochos: "again doesn't collect". On a hold with free: stay his left, freed
+    # by the change back onto his right, waits out the hold on its toe and closes only on the
+    # next step; a plain hold closes it mid-stride.
+    fig = LIB.figures["forward_ochos"]
+    steps = list(fig.steps)
+    holds = [
+        i for i, st in enumerate(steps) if st.leader is not None and st.leader.action == "hold"
+    ]
+    i = holds[-1]
+    assert steps[i + 1].leader.action == "close"
+    steps[i] = steps[i].model_copy(
+        update={"leader": steps[i].leader.model_copy(update={"free": "stay"})}
+    )
+    stay = fig.model_copy(update={"steps": steps})
+    half = -0.5 * math.radians(MOTION.pitch.peel)
+    plain = solve_figure(fig, MOTION, strict=False, lib=LIB)
+    kept = solve_figure(stay, MOTION, strict=False, lib=LIB)
+    hold = next(
+        s.land
+        for s in kept.steps
+        if s.kind == "content" and s.step is not None and s.step.leader is steps[i].leader
+    )
+    spot = kept.leader.foot("LF", hold - 1.5)
+    on_hold = kept.leader.foot("LF", hold)
+    assert on_hold.xy == pytest.approx(spot.xy, abs=1e-9)
+    assert on_hold.pitch == pytest.approx(half, abs=1e-6) and on_hold.contact
+    assert plain.leader.foot("LF", hold).xy != pytest.approx(spot.xy, abs=0.05)  # closed
+    end = kept.total_counts - 1e-6
+    assert kept.leader.free_collected(end) and kept.leader.foot("LF", end).pitch == 0.0
+    with pytest.raises(ValueError):
+        RoleStep(foot="LF", action="side", free="stay")
 
 
 def half_turn() -> Figure:
