@@ -2811,3 +2811,18 @@ bake note) and in the second setting the hand hovers at his collar with the fing
 air. The hand lift is what keeps the arm high; while it runs, no value gives the low arm.
 For Opus: let `rest` apply to the hand lift too (or report what the lift is avoiding). Values
 left at 0.
+## The molinete to the right ends on his left foot (Fable, 2026-12-07)
+
+The owner's answer to the question above: "Reaches 30 takes weight then we move with partner
+to collect." That is reading 3, which failed as first tried (she had no free foot that mirrors
+his). What makes it work, with no new solver rule: his left foot steps out WITH her eighth
+step, not after it. So: hook with weight (quick), seven pivots on the right foot (four on both
+feet, three on the right alone), then on a slow his left foot to (0.17, 0.10) with the last 45
+degrees of the turn and his weight while she takes her last step back, then both collect with
+weight on a slow. Twelve counts as before; ends as figures usually end. Corrections under
+0.1 cm, shoe gap 0.6 cm, both body sizes. L1: "Right, hook", seven "Right, pivot", "Left,
+out", "Right, close".
+
+Guesses, all in the figure's note: that his step shares a count with her last step; that the
+collects take weight; that the second half is on the right foot. molinete_left is not
+changed: of the left hook he said the foot does not step out.

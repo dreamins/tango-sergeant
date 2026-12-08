@@ -771,6 +771,12 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   were kept outside the arc, 30025ad.) In molinete_right his step out after the turn is 45
   degrees out, not 30: at (0.17, -0.10) his carried right foot leaves 0.5 cm into her left
   shoe at count 8.60; at (0.12, -0.12) the gap is 2.4 cm.
+  **[changed 2026-12-07]** molinete_right no longer ends that way: the hook takes his
+  weight, he turns on the right foot (4 x 45 on both feet, 3 x 45 on the right), and on her
+  eighth step his LEFT foot steps to (0.17, 0.10), about 30 degrees to his left, with
+  `turn: -45` and his weight; then both close with weight. Corrections under 0.1 cm, shoe
+  gap 0.6 cm, no failure on either body size; at (0.21, 0.12) his left shoe is 1.1 cm into
+  her left at count 8.0. No new rule was needed. molinete_left is as described above.
 - **[C2] A run of pivots is one continuous turn.** The owner, on the molinetes
   in the app: "molinettes need to be continuous not as jumps for leader leader continuously
   rotates". Today each pivot turns within 0.30 to 0.70 of its window and then waits, so eight
