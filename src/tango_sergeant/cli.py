@@ -270,6 +270,44 @@ def ref_captions(video_id: str) -> None:
         typer.echo(f"wrote {f.as_posix()} ({lines} lines)")
 
 
+@ref_app.command("channel")
+def ref_channel(
+    source: Annotated[
+        str, typer.Argument(help="The channel's id (UC...) or handle (@name), or any video of it.")
+    ],
+    match: Annotated[
+        str | None, typer.Option(help="Only titles matching this (a regex, case ignored).")
+    ] = None,
+) -> None:
+    """List every upload of a lesson channel, to find its lessons on a figure, into
+    out/ref/channels/<channel>.tsv (id, seconds, title). For study only: never committed or
+    published."""
+    import re
+
+    from .paths import out_dir
+
+    try:
+        if source.startswith(("@", "UC")) and len(source) != 11:
+            channel = name = source
+        else:
+            channel, name = fetch.channel_of(source)
+        videos = fetch.channel_videos(channel)
+        pattern = re.compile(match, re.IGNORECASE) if match else None
+    except (ValueError, RuntimeError, re.error) as exc:
+        raise _fail(str(exc)) from exc
+    except subprocess.CalledProcessError as exc:
+        raise _fail(f"listing failed: {exc.stderr.strip()[-500:]}") from exc
+    table = out_dir() / "ref" / "channels" / f"{channel}.tsv"
+    table.parent.mkdir(parents=True, exist_ok=True)
+    rows = [f"{v.id}\t{v.duration or ''}\t{v.title}" for v in videos]
+    table.write_text("id\tseconds\ttitle\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    shown = [v for v in videos if pattern is None or pattern.search(v.title)]
+    for v in shown:
+        secs = f"{v.duration:.0f}" if v.duration else "?"
+        typer.echo(f"{v.id}  {secs:>5} s  {v.title}")
+    typer.echo(f"{len(shown)} of {len(videos)} videos of {name}; all in {table.as_posix()}")
+
+
 @ref_app.command("sheet")
 def ref_sheet(
     video_id: str,

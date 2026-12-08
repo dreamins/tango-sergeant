@@ -133,6 +133,42 @@ def download_video(video_id: str, directory: Path, height: int = 480) -> dict:
     return meta
 
 
+def channel_of(video_id: str) -> tuple[str, str]:
+    """The channel a video is on: its id and its name."""
+    if not is_video_id(video_id):
+        raise ValueError(f"not a valid video id: {video_id!r}")
+    result = _yt_dlp("-J", "--skip-download", f"https://www.youtube.com/watch?v={video_id}")
+    info = json.loads(result.stdout)
+    return info["channel_id"], info.get("channel") or ""
+
+
+def channel_url(channel: str) -> str:
+    """A channel's address from its id (``UC...``) or its handle (``@name``)."""
+    if re.fullmatch(r"UC[\w-]{22}", channel):
+        return f"https://www.youtube.com/channel/{channel}"
+    if re.fullmatch(r"@[\w.-]{3,100}", channel):
+        return f"https://www.youtube.com/{channel}"
+    raise ValueError(f"not a channel id or handle: {channel!r}")
+
+
+def channel_videos(channel: str) -> list[Candidate]:
+    """Every upload of a channel (its videos and its shorts), newest first, without
+    downloading anything."""
+    base = channel_url(channel)
+    found: dict[str, Candidate] = {}
+    for tab in ("videos", "shorts"):
+        try:
+            result = _yt_dlp("--flat-playlist", "-J", f"{base}/{tab}")
+        except subprocess.CalledProcessError:
+            continue  # a channel without shorts has no such tab
+        for e in json.loads(result.stdout).get("entries") or []:
+            if e.get("id") and e["id"] not in found:
+                found[e["id"]] = Candidate(
+                    e["id"], e.get("title", ""), e.get("duration"), e.get("channel")
+                )
+    return list(found.values())
+
+
 CAPTION_LANGS = "en,en-orig,en-US,en-GB,es,es-orig,es-ES,es-419"  # spoken, not translated
 
 
