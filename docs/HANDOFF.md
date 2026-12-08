@@ -2891,3 +2891,9 @@ today's right 0.14 / below 0.02 (home 8 cm away, her arm 0.0 cm, no warning):
 
 So the wished point is left alone: with the give on, the found home does the work, and with it
 off the picture is the one the owner has now. No change to motion.yaml.
+## P21, sixth round: the hand leaves home only above 20 degrees (Fable, 2026-12-07)
+
+The comparison over all figures failed on four (both back ochos, the half turn,
+side_step_right). Trace of back_ochos: his hand goes out at a facing error of 10 degrees and
+the damage is done on its way back. SOLVER 13.5: a hand stays home while the facing error is
+under 20 degrees. `give_on` stays false until `tango anim compare` passes on every figure.

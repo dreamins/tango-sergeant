@@ -1429,3 +1429,28 @@ settling (wrap 0.72 on its way to 0.35). `give_speed` 1.5 instead of 0.6 changes
 - After this, P21 is finished as far as the arms go. What remains in forward_ochos (her arm 2
   to 5 cm into him while she is turned 120 degrees at 0.35 m) is for the embrace opening in the
   pivot, a separate item.
+
+### 13.5 A hand leaves home only for a real turn **[to implement]**
+
+`tango anim compare --set embrace.give_on=true` over all 23 figures (34cc6ad): her arm better
+or equal in 20, both arms much better in forward_ochos (her 3.73 to 2.33 counts over 2 cm,
+held 7.5 to 3.4 cm; his 3.07 to 1.23 counts), but back_ochos, travelling_back_ochos,
+cadencia_left_half_turn and side_step_right worse, so `give_on` stays false.
+
+The trace of back_ochos shows why. The facing error there never passes 13 degrees, yet his
+hand leaves home at count 0.67 (facing 9.6), sits at t +0.44 for three quarters of a count
+with his arm clear, and comes back at 1.73: and the harm is all in the coming back (her
+forearm 3.7 cm into him, his 3.0 into her, at counts 1.73 to 2.0). With the rule off those
+counts are clean. The excursion buys nothing: at home his arm was 1.3 to 1.9 cm into her,
+which is what it is in every walk.
+
+- **Leaving is gated like returning.** A hand at home stays there while the facing error is
+  under `embrace.give_leave_facing` (20 degrees), whatever home's fit. Above it the rule of
+  13.2 to 13.4 applies as built. With the return at 10 degrees this is a hysteresis: out above
+  20, back below 10.
+- Her found home (13.3) is not an excursion and stays in force at any facing error.
+- Expected, to be confirmed by the same `compare`: back_ochos (facing at most 13 degrees) and
+  the side steps identical to the rule off for his arm and better for hers (her home);
+  forward_ochos (facing 30) as now. If travelling_back_ochos or the half turn pass 20 degrees
+  and are still worse, send their traces; do not lower the test.
+- When `compare` passes on all figures, `give_on` becomes true and P21 is closed.
