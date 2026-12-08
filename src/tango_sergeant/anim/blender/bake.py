@@ -61,9 +61,9 @@ ROLL_MAX = math.radians(210)
 # ... and a resting hand's target, on the partner's body where it rests, moves at most this far
 # and turns at most this much from one sample to the next, whichever rule placed it (sliding on
 # the back, the give's track, the push out of the body, the pull into reach): a rule switching
-# made the hand jump up to 89 degrees in one sample. Per count; the bake divides by its rate.
-HOLD_SHIFT = 0.45  # m a count: 3 cm a sample at 15
-HOLD_TURN = math.radians(300)  # a count: 20 degrees a sample at 15
+# made the hand jump up to 89 degrees in one sample. Per count, from motion.yaml embrace
+# (hold_shift, hold_turn) through poses.json; these when a poses file has none.
+HOLD = {"shift": 0.45, "turn": 300.0}
 # Out of reach (outside partner), his right hand slides along her back toward her left side, at
 # most this far, before it would leave her back (SOLVER "Embrace"; embrace.hand_slide in params).
 HAND_SLIDE = 0.15
@@ -1055,6 +1055,7 @@ def bake(
     # Pass 2: the pose.
     depth: dict[str, list[float]] = {"her": [], "his": []}
     steady: dict[str, tuple] = {}
+    hold = {**HOLD, **(poses.get("hold") or {})}
     for k in range(n):
         lp, lf = lead.pose_body(k)
         fp, ff = foll.pose_body(k)
@@ -1073,8 +1074,8 @@ def bake(
                 palm_,
                 fingers_,
                 body_["spine_03"],
-                HOLD_SHIFT / spc,
-                HOLD_TURN / spc,
+                hold["shift"] / spc,
+                math.radians(hold["turn"]) / spc,
             )
             t_["hold"][side_] = (palm_, fingers_, curl_)
         lead.pose_arms(lp, lf, lt, le)
