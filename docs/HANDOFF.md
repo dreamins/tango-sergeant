@@ -2844,3 +2844,14 @@ worse (3.4 to 6.8 cm: the hand moved toward her arm, the elbow did not). SOLVER 
 tracks run both ways from home, and the elbow moves with the hand (his out, hers up). Written
 from one still and the new `--trace`; not checked on the rig. PLAN status for P21 is "built,
 off; revision specified".
+
+## P21, third round: the arm's length drives the hand (Fable, 2026-12-07)
+
+13.1 as built was worse again (forward_ochos 9.7 / 6.9 cm against 8.0 / 3.4 off). The owner:
+"remember if the hand is not long enough it slides you are even allowed to hold partner by
+their bicep or smth, or on the opposite if its too long it can be close embrace reaching
+almost for other shoulder blade". SOLVER 13.2: a track position fits when the arm's reach is
+between 0.55 and 0.90 of its length and the forearm is clear; the hand goes to the nearest
+fitting position. Asked for behind `embrace.give_rule: reach` so the two rules can be traced
+side by side. Four trials on forward_ochos are recorded there (chest.limit 60 and 75,
+elbow_front -0.04): none of them is the fix. Tagged trial files deleted from out/anim.

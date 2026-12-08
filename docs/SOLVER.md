@@ -1310,3 +1310,48 @@ at the far negative end, the embrace is simply too close for that much turn, and
 
 Not checked on the rig by me: written from one still (forward_ochos, count 3.25, where her
 forearm passes through the top of his right shoulder with the hand at home) and the trace.
+
+### 13.2 What drives the hand: the arm's length **[to implement, behind `embrace.give_rule: reach`]**
+
+13.1 as built (b11918f, still off) was worse again in forward_ochos: her forearm 9.7 cm into
+him and his 6.9, against 8.0 and 3.4 with the rule off. His elbow going out did clear his arm
+where his hand was toward her arm (counts 3.3 to 3.6), but the "rigid arm" that was supposed
+to say where a hand wants to be does not: before count 0 her rigid hand moves straight off his
+back, at right angles to the track, and the nearest track point stays home.
+
+The owner, 2026-12-07: "remember if the hand is not long enough it slides you are even allowed
+to hold partner by their bicep or smth, or on the opposite if its too long it can be close
+embrace reaching almost for other shoulder blade".
+
+So the two-way tracks of 13.1 are right (the arm side down to the biceps, the back side to
+almost the far shoulder blade), and what moves a hand along its track is whether the arm fits:
+too short for where the hand is, it slides out toward the biceps; too long, it goes on round.
+The rule, replacing "Where the hand wants to be" of 13 and its rigid arm:
+
+- For a hand at track position `t`, let `r(t)` be the straight distance from the arm's own
+  shoulder joint to the wrist with the hand lying at `t`, as a share of the arm's length
+  (shoulder to wrist, straight).
+- `t` **fits** when `embrace.give_reach.lo <= r(t) <= embrace.give_reach.hi` (0.55 and 0.90:
+  an elbow bent between about 115 and 50 degrees) and the forearm is clear of the partner by
+  the bake's own clearance test with `rest` allowed.
+- The hand goes to the fitting `t` nearest to where it was at the last sample (home at the
+  first), searched over [-1, 1] within the 10 cm of track a sample may move. If no `t` in that
+  range fits, the one with the least violation, counting 1 cm of forearm inside the partner
+  as much as 0.03 of reach outside the band.
+- Home is preferred: when home itself fits, and the hand is within `give_from` of it, it goes
+  home. This is the dead zone; the hands must not wander in the walks.
+- Low-pass and speed limit as in 13. The elbow rules of 13.1 stay (his out on the arm side,
+  hers up on the back side), and the bake's clearance search still runs last.
+- `embrace.give_rule: rigid | reach` chooses between 13.1 and this, so both can be traced on
+  the same clip; `give_on` stays false in `motion.yaml` until one of them meets the numbers
+  wanted in 13.1.
+
+Trials of 2026-12-07 on forward_ochos, so they are not repeated (worst forearm into the
+partner, hers / his): rule off 8.0 / 3.4 cm; off with `chest.limit` 60: 7.4 / 3.6, and 75 the
+same; 13.1 on: 9.7 / 6.9; 13.1 on with `embrace.her_left.elbow_front` -0.04: 9.7 / 6.9; 13.1 on
+with `chest.limit` 60: 7.0 / 6.3. Her elbow's place in front of his shoulder is therefore not
+the cause, and a looser waist helps her arm by about 1 cm at most. At count 3.33 the facing
+error is 30.4 degrees whatever `chest.limit` is: she has pivoted 120 degrees at 0.35 m from
+him. If the reach rule also leaves her arm inside him there, the cause is the figure's pivot
+at that distance, and the place to look is the embrace opening during the pivot (the lean's
+`open`, 4.5, and the couple distance), not the arms.
