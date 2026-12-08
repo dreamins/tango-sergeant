@@ -1032,6 +1032,7 @@ figures:
   forward_ochos:
     name: Forward ochos (four, from the cross)
     verified: false
+    system: parallel-solo
     aliases: [fwd ochos, ochos adelante, front ochos]
     note: >-
       The notes: "Bk, side, side, fwd ochos x4 (4.5) -> resolution (QQS)" (seq1), "fwd ochos ->
@@ -1560,6 +1561,7 @@ figures:
   cadencia_right_turn:
     name: Cadencia turn to the right (with the hook)
     verified: false
+    system: parallel-solo
     aliases: [cadencia right, right turn, hook turn, cadencia derecha]
     note: >-
       The notes (seq4_corner): "Travelling bk ochos (corner)", "Cadencia L turn", "Cruzada →
@@ -1680,6 +1682,7 @@ figures:
   molinete_left:
     name: Molinete to the left (a whole turn)
     verified: false
+    system: parallel-solo
     aliases: [molinete, giro, molinete L, turn to the left]
     note: >-
       The notes (seq5): "…or: molinete (L) → TA close".
@@ -1826,6 +1829,7 @@ figures:
   molinete_right:
     name: Molinete to the right (a whole turn)
     verified: false
+    system: parallel-solo
     aliases: [molinete, giro, molinete R, turn to the right]
     note: >-
       The notes (seq5): "Fwd ochos → molinete (R) → fwd ochos → TA close".

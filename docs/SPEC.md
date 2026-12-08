@@ -177,7 +177,7 @@ above, an `explain` block, call scripts per level, and reference clips.
 For every figure: propose standard footwork, mark it `verified: false`, and include it in
 `tango footwork-sheet` for the owner to confirm with the teacher.
 
-### Parallel and cross system **[new, owner, 2026-12-07; to build: P25]**
+### Parallel and cross system **[new, owner, 2026-12-07; built: P25, 54c2643]**
 
 The owner: "there is parallel system and cross system. WE completely forgot. My classes are
 parallel", and: "yet we just need to name them or incorporate this".

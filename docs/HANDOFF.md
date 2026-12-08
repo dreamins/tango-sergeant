@@ -3099,3 +3099,10 @@ is filtered (`embrace.hold_shift` 0.45 m and `embrace.hold_turn` 300 degrees a c
 `motion.yaml` since bc60fa6). With the give off there were no flips, so the trigger was the
 hand's trip. The record and the numbers are in SOLVER 13.8, as reported by Opus; I did not
 measure them. Both clips pass the publish gate.
+
+## P25: the system is on the figures (Fable, 2026-12-08)
+
+With the field and the check built (54c2643), `system: parallel-solo` is on forward_ochos,
+cadencia_right_turn, molinete_left and molinete_right, the four the feet give; every other
+figure is parallel by default. No footwork changed, nothing to re-bake. Left for Opus: the
+export, the publish, and the look at the cruzada's page.
