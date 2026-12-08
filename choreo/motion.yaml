@@ -42,6 +42,7 @@ pivot:                       # SOLVER 4.2
   start: 0.30                # decided: fraction of the window
   end: 0.70                  # decided: fraction of the window
   heel_raise: 0.01
+  trail: 35                  # SOLVER 12, A3: the free foot of a one-foot pivot trails, heel up this much
 
 weight:                      # SOLVER 4.4
   before: 0.40               # decided: the shift starts this fraction of the window before the landing

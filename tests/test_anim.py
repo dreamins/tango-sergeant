@@ -16,6 +16,7 @@ from tango_sergeant.anim.output import plan_svg, poses_json, steps_json
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
 from tango_sergeant.anim.solve import (
+    Carried,
     ChestCue,
     Moving,
     Resting,
@@ -102,6 +103,28 @@ def test_the_leg_carrying_the_weight_keeps_its_bend(name):
             held = (share[foot] >= 0.7) & dp.contact[foot]
             if held.any():
                 assert length[held].max() <= MOTION.hips.reach_support + 1e-3
+
+
+@pytest.mark.parametrize("name", ["molinete_left", "molinete_right"])
+def test_the_free_foot_of_a_pivot_trails_on_its_toe(name):
+    # SOLVER 12, A3: through each of his one-foot pivots the free foot is heel up `trail`, its
+    # ball on the floor; between two of them in a run it stays up.
+    couple, poses = solved(LIB.figures[name])
+    lead = couple.leader
+    trail = math.radians(MOTION.pivot.trail)
+    seen = 0
+    for foot in ("LF", "RF"):
+        for c in lead.tracks[foot]:
+            if not (isinstance(c, Carried) and c.trail):
+                continue
+            seen += 1
+            span = c.spin.t1 - c.spin.t0
+            w = (poses.u > c.spin.t0 + 0.25 * span) & (poses.u < c.spin.t1 - 0.25 * span)
+            assert np.all(poses.leader.pitch[foot][w] <= -trail + 1e-6)
+            assert np.all(poses.leader.ball[foot][w, 2] < 1e-6)
+            if c.hold:
+                assert lead.foot(foot, c.spin.t1).pitch == pytest.approx(-trail)
+    assert seen >= 2
 
 
 @pytest.mark.parametrize("name", list(LIB.sequences))

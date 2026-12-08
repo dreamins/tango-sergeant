@@ -215,6 +215,20 @@ class Carried:
     start: FootPose
     collected: Vec
     yaw_end: float
+    # SOLVER 12, A3: through the pivot the foot trails on its toe, heel up ``trail`` radians:
+    # raised over the first fifth, lowered over the last, unless the foot already trails from
+    # the pivot before (``from_up``) or goes on into a step or another pivot (``hold``).
+    trail: float = 0.0
+    from_up: bool = False
+    hold: bool = False
+
+    def trailing(self, u: float) -> float:
+        if self.trail == 0.0:
+            return 0.0
+        p = progress(self.spin.t0, self.spin.t1, u)
+        up = 1.0 if self.from_up else smoothstep(0.0, 0.2, p)
+        down = 0.0 if self.hold else smoothstep(0.8, 1.0, p)
+        return -self.trail * up * (1.0 - down)
 
     @property
     def t0(self) -> float:
@@ -236,7 +250,8 @@ class Carried:
         yaw0 = self.start.yaw - a0
         yaw = yaw0 + (self.yaw_end - yaw0) * g + angle
         contact = self.start.contact if u <= self.begin else u >= self.spin.t1
-        return FootPose(x, y, 0.0, yaw, self.start.pitch * (1.0 - g), contact)
+        pitch = min(self.start.pitch * (1.0 - g), self.trailing(u))
+        return FootPose(x, y, 0.0, yaw, pitch, contact)
 
 
 @dataclass(frozen=True)
@@ -661,6 +676,14 @@ class Dancer:
             self.problems.append(
                 Problem("error", where, f"{self.role} {foot} starts moving before it has landed")
             )
+        prior = track[-1]
+        if isinstance(prior, Carried) and prior.trail and isinstance(motion, (Carried, Moving)):
+            # A trailing foot that goes on into another pivot or a step stays on its toe (A3).
+            track[-1] = prior = dataclasses.replace(prior, hold=True)
+            if isinstance(motion, Carried):
+                motion = dataclasses.replace(motion, from_up=True)
+            else:
+                motion = dataclasses.replace(motion, pitch0=prior.at(motion.a).pitch)
         track.append(motion)
         self.starts[foot].append(motion.t0)
         travels = not isinstance(motion, (Pivoting, Resting))
@@ -825,7 +848,14 @@ class Dancer:
                 begin = a + split.release * window
                 collected = self.collected_xy(foot, begin, free, self.heading)
                 yaw_end = self.heading + sigma(free) * math.radians(m.steps.turnout)
-                carry = Carried(spin, begin, self.foot(free, begin), collected, yaw_end)
+                carry = Carried(
+                    spin,
+                    begin,
+                    self.foot(free, begin),
+                    collected,
+                    yaw_end,
+                    math.radians(m.pivot.trail),
+                )
                 self._push(free, carry, where)
             self.turns.append(Turn(s0, s1, delta, shape, t_pivot if shape else None))
             if turn:

@@ -57,6 +57,7 @@ class PivotTiming(_M):
     start: float = 0.30  # fraction of the preparation window
     end: float = 0.70  # fraction of the preparation window
     heel_raise: float = 0.01
+    trail: float = 35.0  # degrees: the free foot of a one-foot pivot trails on its toe (A3)
 
 
 class Weight(_M):
