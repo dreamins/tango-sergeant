@@ -353,6 +353,8 @@ additions; neither moves a foot, a pelvis or a landing, so tests 1 to 13 are unt
   50 ms that nobody can see, and both must land on the count anyway. If the renders show her
   foot visibly leaving before the incline, shorten `lead_from` to `L − 0.80·w` before touching
   her timing.
+  **[audit]** Rule A2 (section 12) does touch the timing of her foot on back and side steps
+  after a slow, and moves the lead window earlier on those steps to match.
 
 ## 5. Solving the couple
 
@@ -1150,8 +1152,20 @@ after. The leader's body and foot arrive together, as now.
   the ones `steps.side` is to shorten (AUDIT finding 2).
 - The travel phase of 4.3 ends at `s = 1 − steps.early` (`early` = 0.20 of the window) instead of
   s = 1: the ball is at its target, on the floor, at landing pitch (toe first for `back`), and
-  waits there. `L[i]`, the count, the weight curve ω and the lead window of 4.8 do not move: this
-  is the choice of 4.8 kept (her weight is not delayed), with her foot made earlier instead.
+  waits there. `L[i]`, the count and the weight curve ω do not move: this is the choice of 4.8
+  kept (her weight is not delayed), with her foot made earlier instead.
+- **The lead moves with her foot.** On a step where this rule applies, the lead window of 4.8
+  is earlier by half of `early`: `lead_from = L − (lead.start + early/2)·w` and
+  `lead_at = L − (lead.at + early/2)·w`, so 0.80 and 0.60 with today's values, for both dancers
+  (it is one lead for the couple). At that `lead_at` her ball has covered 0.37 of its path
+  (0.40 without this rule and without A2), and his, whose travel is unchanged, about 0.2: the
+  upper bodies still go first, and test 14 holds as written. (The first version of this rule
+  said the lead window does not move; then her ball was at 0.63 at `lead_at` and test 14
+  failed on 21 clips. Measuring her ball against its touch time instead would have made the
+  test pass while the picture showed her foot leaving before the incline, which is the one
+  thing 4.8 exists to prevent.) The intention's `fall` still ends at `L[i]`. `steps.json`
+  carries the moved `lead.from` and `lead.at`; anything timed from them comes 0.1 of the window
+  earlier on these steps.
 - Contact is true from the touch. Test 1 (the foot is at its target at `L[i]`) holds; the foot
   speed limit must be re-checked because the same path takes 20% less time (quick back steps in
   travelling_back_ochos are the ones to watch: 3.4 m/s today against 4.0).
