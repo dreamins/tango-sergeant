@@ -3045,3 +3045,41 @@ verified: any render.
 Owner: "E.g. app should have parallel and cross. We can queue this for future": PLAN P26,
 future, parallel the default. He also named a channel his teacher recommended; its name is in
 `local/audit-sources.md` only, and its videos may be in cross system.
+
+## The salida against lesson video F (Fable, 2026-12-07)
+
+Lesson video F is from the channel the owner's teacher recommended (label map in
+`local/audit-sources.md`; captions by `tango ref captions`, local). A web lesson, not the
+teacher's check. I read the captions; I did not watch the video.
+
+**What it says of the simple salida (parallel system):** he steps back, she forward; "a big
+side step together", his "slightly bigger" and hers smaller because he wants to walk outside
+her; he goes "with my knee to find the space to land outside of her foot"; he keeps his
+pelvis in front of him and stays in front of his partner, not hip-forward; then "one, two,
+cross, change weight" and they finish together. For her: hips stay on the line of dance, and
+at the cross her hips stay parallel to his. Its second half is the salida in cross system
+(he changes weight alone on the side step and both go with the left leg): not ours, see SPEC
+section 5.
+
+**Against our figures.** The feet and their order agree: salida back / side / right forward
+outside, cruzada left forward / close while she crosses with weight. What differs is the side
+step: ours is 47 cm for him and 22 for her, more than twice hers, where the lesson says
+slightly bigger; all of his way outside is on that one step.
+
+**What I measured.** The 25 cm of the outside lane is the least the shoes allow: with 20 cm
+his right shoe is 2.4 cm into her right shoe on every outside step (walk_out, salida,
+baldosa, seq1), with 15 cm 7.3. So he cannot stand less far to her side while his right foot
+passes outside her right foot; that part is geometry, and the lesson's "land outside of her
+foot" is the same thing. What could change is WHEN he gets there: part of the way on the
+side step and the rest on the forward step, the foot travelling diagonally ("with my knee
+to find the space"). Today a lane change is all on one step, and all on the forward step it
+fails by 8.9 cm (his right foot through her standing right). A split would need a solver
+rule (the forward foot's path going round her foot) and is not specified: I do not know yet
+that this is what the owner calls broken.
+
+**Stills** of the salida as baked, for the owner to point at (local, `out/look/`): from above
+and from behind him at counts 2 and 4. At count 4 he is a body's half-width to her side with
+his shoulders turned some 20 degrees toward her.
+
+Not changed: anything. Open with the owner: what in the salida is broken (he said
+"completely broken at the moment" and no more).
