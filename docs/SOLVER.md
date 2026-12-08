@@ -1398,3 +1398,34 @@ forward_ochos (8.2 cm, every place out of band and into him) is not expected to 
 this: see the end of 13.2. If it is still there, P21 is done as far as the arms go, `give_on`
 can become true if no clip is worse than with it off, and the pivot at 0.35 m becomes its own
 item.
+
+### 13.4 Judging it by time, and the return **[to implement]**
+
+13.3 as built (cacf348, off; with two additions by Opus that stay: a hand whose home fits
+heads home even across places that do not, and the speed limit is an envelope both ways). A
+bug found on the way: the top-of-shoulder point of her track had been about 1 m off his
+shoulder, so every positive-side number for her arm in 13 to 13.2 is void.
+
+forward_ochos, traced every quarter count with the rule on: while she is turned (counts -0.7
+to 0.4 and 3.1 to 4.7) her forearm is 1.7 to 4.8 cm into him, where it was 7 to 8 with the rule
+off, and his arm is clear (+0.1 to +2.6); when they are square both hands are home and her arm
+is clear. walk_in: both hands home throughout, her arm 0.0 cm (0.8 off), his 1.8 (the same).
+Her home was found 8 cm from the wished point, on top of his shoulder. What is left are two
+single worst frames, her 7.3 cm at count -0.73 and his 6.4 at 5.07, which fall between the
+quarter-count samples: at 5.20 his hand is already home and the bake's own search is still
+settling (wrap 0.72 on its way to 0.35). `give_speed` 1.5 instead of 0.6 changes neither.
+
+- **The test for switching on is time, not the worst frame.** Per clip and per arm, print (a)
+  the counts spent with the forearm more than 2 cm into the partner and (b) the deepest value
+  held for at least 0.25 counts. `give_on` becomes true when neither (a) nor (b) is worse than
+  with the rule off in any clip (0.1 counts and 0.5 cm of tolerance). The single worst frame
+  stays in the note, as a warning when it is over 5 cm.
+- **The return waits for the couple to be nearly square.** A hand away from home starts back
+  only when the facing error is under `embrace.give_return_facing` (10 degrees) or its present
+  place has stopped fitting; going out is not delayed. This is for his hand crossing her side
+  while she is still turned.
+- If his 6.4 cm frame is still there after that, it is the bake's search settling after the
+  hand is home, not the track: say so, and leave it. It is three or four frames.
+- After this, P21 is finished as far as the arms go. What remains in forward_ochos (her arm 2
+  to 5 cm into him while she is turned 120 degrees at 0.35 m) is for the embrace opening in the
+  pivot, a separate item.

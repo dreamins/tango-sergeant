@@ -2865,3 +2865,13 @@ from the wished hand point toward the arm end at the square pose; a fitting hand
 place nearest home. The band stays 0.55 to 0.90. Her arm in the 120 degree pivot of
 forward_ochos is expected to remain and then becomes an item of its own (the embrace opening
 in the pivot), not an arm value.
+
+## P21, fifth round: judge by time over 2 cm (Fable, 2026-12-07)
+
+13.3 built (cacf348, off). Traced forward_ochos with the rule on: her arm 1.7 to 4.8 cm into
+him while she is turned (7 to 8 with it off), his clear, both home when square; walk_in
+untouched or better. Two single frames are worse than before (7.3 and 6.4 cm) and
+`give_speed` does not change them. SOLVER 13.4: the switch-on test is counts spent over 2 cm
+and the deepest value held 0.25 counts, not the worst frame; the return waits until the facing
+error is under 10 degrees. After that P21 is closed for the arms; the rest is the embrace
+opening in the pivot.
