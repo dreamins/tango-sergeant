@@ -2983,3 +2983,11 @@ depth goes from 4.2 to about 3.1 cm at every value, his gets worse (3.5 to 5.2 a
 open throughout is worse for both. The table and the reading are in SOLVER 14.1. No figure
 uses `open`; the field and `--step` stay. What remains in forward_ochos is recorded there as
 remaining: about 4 cm of her forearm into his shoulder while she is turned.
+
+## The molinete's start is confirmed (Fable, 2026-12-07)
+
+The owner was asked whether `molinete_right`'s start as built (his left forward about 18 cm
+while she steps back, then the hook) is what he meant, or whether she crosses before the hook:
+"Yes". Taken as yes to the start as written. The figure's note records it and the question is
+dropped. No footwork changed, no re-bake. Still `verified: false` until he has seen it in the
+app. seq5 is not blocked by it any more.

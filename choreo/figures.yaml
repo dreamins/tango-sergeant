@@ -1852,6 +1852,9 @@ figures:
       for it. Read with what he said on 2026-12-06 of the right turn ("you put your left foot
       forward, then hook your right and rotate in place"): as in the cruzada his left foot
       steps forward and the right comes up to it, but it hooks behind instead of closing.
+      Asked the same day whether that start (his left forward about 18 cm while she steps
+      back, then the hook) is what he meant, or whether she crosses before the hook, he
+      answered: "Yes". Taken as yes to the start as written; she does not cross.
       Here: from the usual start his left foot steps forward, a small step, and she steps
       back (quick); the right foot hooks behind the left and takes the weight (quick); he turns to the right through seven quicks; on the
       eighth step of hers his left foot reaches forward about 30 degrees to his left and takes
@@ -1859,13 +1862,12 @@ figures:
       left, with weight (slow). Thirteen counts, ending as figures usually end.
       His last step is taken WITH her eighth step, not after it. Written after it (as a ninth
       count of the turn) she has just stepped onto her right foot and has no free foot that
-      mirrors his: 11.8 cm of correction at the collect. Guesses: the reading of "crusada-like" (it could also mean that she crosses); that his step and her last
+      mirrors his: 11.8 cm of correction at the collect. Guesses: the size of his first step; that his step and her last
       step are the same count; the count; her steps; that the second half is on the right
       foot; that both collects take weight.
       The molinete to the left is not changed: of the left hook he said (as relayed,
       2026-12-06) that the foot does not step out, he just continues and collects.
-      OWNER / TEACHER: (1) is the "crusada-like thing" his left foot forward and then the
-      hook, and does she cross? (2) the count; (3) her steps; (4) is his last step with her last step?
+      OWNER / TEACHER: (1) the count; (2) her steps; (3) is his last step with her last step?
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
@@ -1875,7 +1877,7 @@ figures:
         cue: {short: "FORWARD", long: "Left foot forward, a small step, and stay on it"}
         lead: {short: "Chest forward", long: "Your chest goes toward her first, then the foot"}
         feel: {short: "He comes, back", long: "His chest comes toward you: reach back with the free leg"}
-        note: "owner: starts with a crusada-like thing; you put your left foot forward. A reading"
+        note: "owner: starts with a crusada-like thing; you put your left foot forward. Confirmed by the owner, 2026-12-07"
         verified: false
       - count: Q
         leader: {foot: RF, action: cross, cross: behind}
