@@ -97,6 +97,7 @@ HER_LEFT = {
     "elbow_front": 0.07,
     "elbow_out": 0.0,
     "rest": 0.0,
+    "lift_max": CLEAR_TRIES * CLEAR_STEP,
 }
 # The joined hands, palm to palm with the fingers up: palm centres this far apart (two hands'
 # half thickness each), the wrists this far under the grip; hers sits a little higher.
@@ -830,7 +831,9 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
             dancers[role] = Dancer(obj, data)
     lead, foll = dancers["leader"], dancers["follower"]
     her_left = poses.get("her_left")  # not `her`: that is her arm's clearance below
-    her_rest = {**HER_LEFT, **(her_left or {})}["rest"]
+    her_cfg = {**HER_LEFT, **(her_left or {})}
+    her_rest = her_cfg["rest"]
+    lift_tries = min(CLEAR_TRIES, round(her_cfg["lift_max"] / CLEAR_STEP))
     print(f"NOTE back depth leader {lead.back_depth:.3f} m, follower {foll.back_depth:.3f} m")
     short = {"leader": 0.0, "follower": 0.0}
     worst: dict = {"her arm": 0.0, "his arm": 0.0, "her part": "-", "his part": "-"}
@@ -848,7 +851,7 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
         # than that buys nothing but a strange hold. Her hand rises, then her elbow comes forward
         # over his shoulder; his hand goes round her back, then his elbow goes out.
         for key_, arm, tries, step in (
-            ("lift", "her", CLEAR_TRIES, CLEAR_STEP),
+            ("lift", "her", lift_tries, CLEAR_STEP),
             ("front", "her", CLEAR_TRIES, CLEAR_STEP),
             ("wrap", "his", WRAP_TRIES, WRAP_STEP),
             ("out", "his", CLEAR_TRIES, CLEAR_STEP),

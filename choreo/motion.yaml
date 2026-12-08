@@ -88,6 +88,7 @@ embrace:                     # hand targets, x forward, y left, in the frame nam
     elbow_front: 0.07                   # ... and this far in front of it
     elbow_out: 0.0                      # ... and this far to his right (round his shoulder)
     rest: 0.0                           # her arm may rest this deep on him before it is moved off
+    lift_max: 0.14                      # the bake lifts her hand at most this far to clear him
   max_frame_error: 0.05
   frame_error_counts: 0.25
 

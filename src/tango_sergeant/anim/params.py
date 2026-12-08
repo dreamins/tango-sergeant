@@ -110,6 +110,9 @@ class HerLeft(_M):
     elbow_out: float = 0.0  # ... and this far to his right: round the outside of his shoulder
     # Her arm may rest on him this deep (cloth, flesh) before the bake moves it clear of him.
     rest: float = 0.0
+    # The bake lifts her hand at most this far to keep her forearm out of him (it tried up to
+    # 0.14 m, for millimetres: a low arm round his shoulder needs a small cap).
+    lift_max: float = 0.14
 
 
 class Embrace(_M):
