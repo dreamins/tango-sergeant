@@ -2855,3 +2855,13 @@ between 0.55 and 0.90 of its length and the forearm is clear; the hand goes to t
 fitting position. Asked for behind `embrace.give_rule: reach` so the two rules can be traced
 side by side. Four trials on forward_ochos are recorded there (chest.limit 60 and 75,
 elbow_front -0.04): none of them is the fix. Tagged trial files deleted from out/anim.
+
+## P21, fourth round: home is found by reach (Fable, 2026-12-07)
+
+13.2 built (89afdb8, off): his arm clears in the ochos, so the reach rule works; but her home
+is a nearly straight arm (0.97 of its length), the back ends of both tracks are out of reach
+at 0.35 m, and a hand that fits never returns. SOLVER 13.3: home is the first fitting place
+from the wished hand point toward the arm end at the square pose; a fitting hand takes the
+place nearest home. The band stays 0.55 to 0.90. Her arm in the 120 degree pivot of
+forward_ochos is expected to remain and then becomes an item of its own (the embrace opening
+in the pivot), not an arm value.

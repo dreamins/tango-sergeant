@@ -1355,3 +1355,46 @@ error is 30.4 degrees whatever `chest.limit` is: she has pivoted 120 degrees at 
 him. If the reach rule also leaves her arm inside him there, the cause is the figure's pivot
 at that distance, and the place to look is the embrace opening during the pivot (the lean's
 `open`, 4.5, and the couple distance), not the arms.
+
+### 13.3 Home is found, and the hand goes back to it **[to implement, under `give_rule: reach`]**
+
+13.2 as built (89afdb8, off): his arm is clear through most of the ochos (+0.1 to +2.9 cm) with
+his hand at t +0.4 to +0.65, so the reach rule does what the owner described. Three things in
+the reach numbers (share of the arm's length at home / back end / arm end; standing square:
+his 0.85 / 1.04 / 0.38, hers 0.97 / 1.17 / 0.37):
+
+1. Her home is nearly a straight arm (0.97) and outside the band before anything moves. The
+   hand point of `embrace.her_left` was tuned by eye on a still (8f0dcdb), not by reach.
+2. The back ends are out of reach for both arms (1.04 to 1.17) at a pelvis distance of 0.35.
+   "Too long, on round toward the other shoulder blade" cannot happen with these bodies at
+   this distance. That is the owner's close embrace, which this couple is not in; the back
+   halves of the tracks stay in the rule and simply are not used until the couple is closer.
+3. His hand never came back: "nearest to where it was" keeps a fitting hand wherever it last
+   fitted (t +0.5 to +0.6 while they stand square at counts 5 to 7).
+
+Changes:
+
+- **Home is found, not given.** At the square standing pose that starts every clip, take the
+  wished hand point (today's targets) and move along the track toward the arm end until the
+  place fits (reach within the band, forearm clear with `rest`). That place is `t = 0` for the
+  clip; the wished point keeps its name as "wished". If the wished point fits, it is home. This
+  is the owner's sentence applied at rest: "if the hand is not long enough it slides". Print
+  how far home moved from the wished point, per arm, in the bake note; over 0.10 m is a
+  warning, because then the embrace values want looking at.
+- **The band stays 0.55 to 0.90.** A straight arm at home is the mannequin look; do not raise
+  `hi` to make today's home fit.
+- **A fitting hand goes home.** Among the fitting places within the 10 cm a sample may move,
+  take the one nearest to HOME, not nearest to the last place. With home fitting at the square
+  pose this brings both hands back whenever the couple is square again, and replaces the
+  dead-zone clause of 13.2 (keep `give_from` only as the distance within which the hand snaps
+  to home).
+- Nothing else changes: least violation when nothing fits, low-pass, speed limit, the elbows
+  of 13.1, the bake's search last.
+
+Wanted, as before, plus: |t| under 0.1 for both hands at counts 5 to 7 of forward_ochos and
+through walk_in; where each home lands (I expect her hand on the top or outside of his right
+shoulder, a few centimetres from the wished point). Her forearm at counts 3.3 to 3.6 of
+forward_ochos (8.2 cm, every place out of band and into him) is not expected to be cured by
+this: see the end of 13.2. If it is still there, P21 is done as far as the arms go, `give_on`
+can become true if no clip is worse than with it off, and the pivot at 0.35 m becomes its own
+item.
