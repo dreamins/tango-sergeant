@@ -546,6 +546,24 @@ right, left) and then turns to face him.
   weight it is 15°: at 20° his freed right foot and her left are 0.1 cm apart at count 1.20
   (test 7b fails), at 15° 1.5 cm, and the facing error is 31°. **[2026-12-07]** With his
   side step of 12 cm it is 10° (previous item).
+- **[to implement] `free: stay` on a hold.** As built (39c2234) the toe rule is: a freed foot
+  rests on its toe when the dancer's next step is a `change` onto it. A `hold` does not count,
+  because a free foot left out closes during a hold (4.3). In this figure that closes his
+  left foot on her fourth step, two counts before the weightless close written for it, and
+  the owner's "again doesn't collect" is lost. So: a `hold` may carry `free: stay` (either
+  role; on a `hold` only). The free foot then does not close during that hold: it stays where
+  it stands, and the toe rule applies to it through the hold (heel at half of `pitch.peel`,
+  ball on the floor) until that foot next moves or takes weight. A hold without the field
+  behaves as today, so no other figure changes; `tango anim compare` over all figures should
+  show that. Content, mine, when the field is in: the fourth leader step of `forward_ochos`
+  becomes `{action: hold, chest: 0, free: stay}`, and the close on the last step then has
+  its 24.5 cm to travel.
+- **The rocks get the toe rule too, and that is right.** By the rule as built the back foot
+  of a rock forward rests on its toe (cadencia_in_place, cadencia_in_place_right, hesitation,
+  the cadencia turns). In a rock the weight is over the front foot and the back heel comes
+  off the floor; a flat back foot there is the mannequin. Keep it. Not a teacher's check: the
+  owner judges it in the bake, and if it reads as too much, the amount (half of `pitch.peel`)
+  is what to lower, for the rocks only.
 - **[changed] A small pivot turns the support point with the foot.** A pivot of
   90° or less does not move the support point onto the ball (4.2). The ball stays where it is
   and the foot turns about it; the support point stays `support_back` behind the ball along the

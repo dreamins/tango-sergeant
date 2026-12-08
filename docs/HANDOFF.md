@@ -2940,3 +2940,12 @@ ochos and never built, asks for a measurement before any content, and is not tri
 rig: a wider `couple.distance` does not render with places made for 0.35.
 
 All three figures need a re-bake. Not verified: any render of them.
+
+## The toe rule as built: two rulings (Fable, 2026-12-07)
+
+For Opus, after 39c2234. (1) In forward_ochos his left foot should wait out on its toe through
+her fourth step and close only as she faces him; today the hold on her fourth step closes it.
+SOLVER, "Forward ochos": `free: stay` on a hold, to implement; the figure gets it when the
+field is in and `figures.yaml` is free again. (2) The rocks' back foot on its toe is right and
+stays (both cadencias in place, hesitation, the cadencia turns); the owner judges it in the
+bake.
