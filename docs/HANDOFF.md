@@ -2897,3 +2897,46 @@ The comparison over all figures failed on four (both back ochos, the half turn,
 side_step_right). Trace of back_ochos: his hand goes out at a facing error of 10 degrees and
 the damage is done on its way back. SOLVER 13.5: a hand stays home while the facing error is
 under 20 degrees. `give_on` stays false until `tango anim compare` passes on every figure.
+
+## The owner's three answers of 2026-12-07: ochos feet, the molinete's start, the half turn (Fable)
+
+**1. His feet in the forward ochos.** Owner: "I told you. There are two versions, one is he
+just shifts weight, one more common is he steps to side but doesn't collect then changes
+weight and again doesn't collect just slighly lifts the ball of foot." What he had said
+before (2026-12-06): "forward ochos in basics the guy is just standing, I think you are
+supposed to do a step ? then sort of just change weight?", and "both: I stand and pretty much
+change weight, and my foot that doesn't have the weight lifts a bit with the tips touching. As
+well as bringing foot in." The figure was the first version; it is now the common one: on her
+second step his left foot steps 12 cm to the left with weight, on her third his weight goes
+back onto the right foot where it stands, and as she faces him the left closes without weight.
+His chest 10 degrees (was 15), her places worked out again. Passes `anim check` alone and in
+seq1, rig sizes and default. Numbers, what failed and the one solver item (the toe rule for a
+freed foot that stays out) are in SOLVER, "Forward ochos". Guesses: which of her steps the
+side step goes with, and its size. L1 for his last step is "Left, face".
+
+**Two of Opus's tests are red with it**, as expected, because they describe the old feet:
+`test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis` and
+`test_the_foot_freed_by_a_change_in_place_rests_on_its_toe`. Committed locally, not pushed.
+
+**2. The molinete's start.** Owner: "Molinette starts with crusada-like thing, it should be in
+paper." The paper (`choreo/notes.yaml`) has no line that describes the start; its molinete
+lines are "Fwd ochos -> molinete (R) -> fwd ochos -> TA close" and "...or: molinete (L) -> TA
+close". Read together with his own "you put your left foot forward, then hook your right and
+rotate in place" (2026-12-06, said of the right turn): the cruzada's two steps for the leader
+are left forward and right closing; here the right hooks behind instead of closing.
+`molinete_right` now starts as figures usually start (he on his right, she on her left) with
+one more quick: his left foot forward 18 cm, she back; then the hook as before. Thirteen
+counts. Her places did not change. This answers how he comes onto his left foot out of the
+forward ochos, so seq5 can be written. It is a reading: "crusada-like" could also mean that
+she crosses. `molinete_left` is not changed.
+
+**3. cadencia_left_half_turn.** Owner, on shortening her long steps like the others: "May be".
+His rock is 10 cm instead of 18; her steps back are 37 and 31 cm instead of 42 and 37, her hip
+drop about 5 cm instead of 7.4, her fastest foot 3.2 m/s instead of 3.8. The turn and the count
+are the same. Recorded in the figure's note as a tentative yes.
+
+**P24** is specified: SOLVER section 14. It reuses the `open` field written for the back
+ochos and never built, asks for a measurement before any content, and is not tried on the
+rig: a wider `couple.distance` does not render with places made for 0.35.
+
+All three figures need a re-bake. Not verified: any render of them.

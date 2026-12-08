@@ -503,6 +503,31 @@ right, left) and then turns to face him.
   ball staying on the floor where it is, and lowers again as that foot next takes weight or
   moves. For every `change` in place, in every figure; the neutral start and a `close` stay
   flat. Judge it in the bake.
+- **[owner's answer of 2026-12-07; the toe rule to implement] He steps to the side and does
+  not collect.** Owner: "There are two versions, one is he just shifts weight, one more common
+  is he steps to side but doesn't collect then changes weight and again doesn't collect just
+  slighly lifts the ball of foot." The figure is now the common version. Leader steps:
+  `{action: hold, chest: -10}`, `{foot: LF, action: side, dir: L, chest: 10, place: {x: 0.0,
+  y: 0.12}}`, `{foot: RF, action: change, chest: -10, place: {x: 0.0, y: -0.12}}`,
+  `{action: hold, chest: 0}`, `{foot: LF, action: close, weight: none}`. The feet need no new
+  code: the `change` with a `place` that names the spot the foot already stands on is solved
+  as a replace (4.3), and nothing collects until the last step. What is to build: **the toe
+  rule above holds for every freed foot that stays where it stands, not only after a `change`
+  with the feet collected.** That is his right foot after the side step (24.5 cm from the
+  left) and his left after the replace: the heel rises to half of `pitch.peel` over the weight
+  shift, the ball stays on the floor, and it lowers as that foot next takes weight or moves.
+  "Lifts the ball of foot" is read as the same picture as his earlier "lifts a bit with the
+  tips touching" (heel up, toe down); asked.
+  Measured with the rig's sizes and the default ones: corrections 0.1 cm, shoe gap 0.8 cm, her
+  hip drop 2.5 cm, loop 0; alone and in seq1. The step is as big as the shoes allow: 12 cm
+  with his chest at 12 degrees, or 15 cm at 10, fails 7b (his standing shoe, her passing
+  one); 10 cm at 12 degrees passes with 0.6 cm. Stepping on the mirrored foot instead (left
+  as she goes to his right) passes at any size but takes her ochos away: her steps shrink to
+  3 to 10 cm, because his pelvis moves away from the side she steps to.
+  Two tests describe the old feet and are red with this content (for Opus):
+  `test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis` (his feet do not move:
+  the left now moves 0.12) and `test_the_foot_freed_by_a_change_in_place_rests_on_its_toe`
+  (two changes in place: now one replace and one side step).
 - **Where she lands.** Her required pelvis position (item 5) is `leader pelvis + R(hips yaw +
   chest) · (0.35, 0)`: 0.091 m to his right and 0.338 m in front for −15°, mirrored for +15°,
   straight in front for 0, from where his pelvis then is (it moves 0.125 m with each change of
@@ -519,7 +544,8 @@ right, left) and then turns to face him.
   20° the gap is 0.6 cm. The 25° of item 3 stays the aim for R2, and needs either a chest lead
   that ends as her pivot ends or his free foot drawn back. **[changed]** With his changes of
   weight it is 15°: at 20° his freed right foot and her left are 0.1 cm apart at count 1.20
-  (test 7b fails), at 15° 1.5 cm, and the facing error is 31°.
+  (test 7b fails), at 15° 1.5 cm, and the facing error is 31°. **[2026-12-07]** With his
+  side step of 12 cm it is 10° (previous item).
 - **[changed] A small pivot turns the support point with the foot.** A pivot of
   90° or less does not move the support point onto the ball (4.2). The ball stays where it is
   and the foot turns about it; the support point stays `support_back` behind the ball along the
@@ -1454,3 +1480,45 @@ which is what it is in every walk.
   forward_ochos (facing 30) as now. If travelling_back_ochos or the half turn pass 20 degrees
   and are still worse, send their traces; do not lower the test.
 - When `compare` passes on all figures, `give_on` becomes true and P21 is closed.
+
+## 14. The embrace opens in a large pivot (P24) **[to implement; not tried on the rig]**
+
+What is left after section 13: in forward_ochos, with the give on and the leader's feet as the
+owner now has them, her left forearm is more than 2 cm into him for 2.40 counts (deepest held
+4.2 cm) and his right into her for 1.43 counts (3.4 cm). His new feet changed nothing here
+(2.33 counts and 1.23 before). She is turned 120 degrees from one ocho step to the next with
+her pelvis 0.35 m from his, and at that distance no place on him fits her arm. Dancers open
+the embrace for the pivot and close it after.
+
+I could not measure the cure. `--set couple.distance=0.43` on forward_ochos does not render:
+her places were worked out for 0.35, so the correction is 2.8 cm (limit 2) and 5b fails. So
+everything below is a rule to build and then measure, not a result.
+
+- **The rule is `open`, as already written** in "Bigger back ochos on the spot" (section 4,
+  C2, never built): a leader field in metres, held until changed like `chest`, allowed on a
+  `hold`, a `change` and a `side`. Her required pelvis position is at `couple.distance + open`
+  along his chest's forward. It is reached with the chest lead (same smoothstep, same
+  interval) and given back the same way by `open: 0`.
+- **It is content, not a rule that fires by itself.** The figure says where the embrace opens,
+  because he leads it: he lets her out before her pivot and gathers her after. No automatic
+  opening from the size of a pivot; the zigzag's 90 degrees must not change by itself.
+- **The lean.** While `open` is above 0 the lean's `open` factor (4.5) goes to 0 over the same
+  interval: the chests part, both stand upright over their feet.
+- **Tests.** 5b (chest fronts) does not apply while `open` is above 0 or changing. Test 5's
+  distance band (0.25 to 0.50 m) and its facing limit stay as they are: `open` must stay under
+  0.15. Test 13 (corrections) stays: the places are worked out again for the open distance,
+  and that is mine.
+- **The hands.** Nothing new: the give of section 13 runs on the opened embrace as on any
+  other pose. Her found home (13.3) is still found at the square standing pose with `open` 0.
+- **First, measure.** Before any content changes, with the field built: forward_ochos with
+  `open` 0.05, 0.08 and 0.10 on his first step and `open: 0` on the fifth, the places left as
+  they are and tests 13 and 5b ignored for the trial (a `--set` or a flag of
+  `tango anim compare`, your choice), give on. Report per value the two "arm in time" lines.
+  If 0.10 does not bring her arm under 2 cm held, the opening is not the cure either: stop
+  there and say so, and P24 is closed as tried.
+- **Then the content (mine).** The smallest `open` that meets the acceptance, her places
+  worked out again, the cue and lead words for letting her out (SPEC first).
+
+Acceptance (as in PLAN): forward_ochos, neither forearm more than 2 cm into the partner for
+more than 0.25 counts; every figure without `open` identical to today, checked with
+`tango anim compare`. Parameters: none in `motion.yaml`; the value is in the figure.
