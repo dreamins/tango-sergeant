@@ -585,6 +585,9 @@ class Dancer:
         self.partner: Dancer | None = None
         self.landings: list[Landing] = []
         self.problems: list[Problem] = []
+        # This dancer's next step, set by the caller before each step: whether a freed foot
+        # stays where it stands (SOLVER, Forward ochos, the toe rule).
+        self.next_step: RoleStep | None = None
         turnout = math.radians(motion.steps.turnout)
         back = motion.weight.support_back
         free = other(weighted)
@@ -1112,14 +1115,24 @@ class Dancer:
         self, moving: Foot, freed: Foot, t0: float, t1: float, rs: RoleStep, rest: bool, where: str
     ) -> None:
         """Over a weight shift: a foot taking weight where it stands puts its heel down, and the
-        foot freed by a change in place, feet collected, rests on its toe (SOLVER, Forward
-        ochos). The solver's own steps back to neutral (``rest`` False) stay flat."""
+        foot freed by a change in place, feet collected, or by any step after which it stays
+        where it stands, rests on its toe (SOLVER, Forward ochos). The solver's own steps back
+        to neutral (``rest`` False) stay flat."""
         taking = self.foot(moving, t0)
         if taking.pitch != 0.0 and isinstance(self.tracks[moving][-1], (Still, Resting)):
             self._push(moving, Resting(taking, t0, t1, 0.0), where)
-        if rest and rs.action == "change" and self.free_collected(t1):
+        if rest and (
+            (rs.action == "change" and self.free_collected(t1)) or self._freed_stays(freed)
+        ):
             peel = -0.5 * math.radians(self.motion.pitch.peel)
             self._push(freed, Resting(self.foot(freed, t0), t0, t1, peel), where)
+
+    def _freed_stays(self, freed: Foot) -> bool:
+        """Whether a foot just freed stays where it stands until it takes weight again: the next
+        step changes weight onto it in place (SOLVER, Forward ochos: the toe rule for every freed
+        foot that stays). A hold is not enough: mid-stride the free foot closes on it."""
+        nxt = self.next_step
+        return nxt is not None and nxt.action == "change" and nxt.foot == freed
 
     def _settle_free(self, a: float, land: float, where: str) -> None:
         """Back to neutral: a free foot resting on its toe puts its heel down."""
@@ -1448,9 +1461,14 @@ def solve(
                         follower.turn_runs[i] = (times[k - 1], times[k], her_curve.share(k))
 
     def run(dancer: Dancer, adjust: Adjust | None, lanes: dict[str, float] | None) -> dict:
+        def role_of(j: int) -> RoleStep | None:
+            st = all_steps[j].step
+            return st.leader if dancer.role == "leader" else st.follower
+
         for i in real:
             s = all_steps[i]
-            role = s.step.leader if dancer.role == "leader" else s.step.follower
+            role = role_of(i)
+            dancer.next_step = role_of(i + 1) if i + 1 < len(all_steps) else None
             dancer.apply(i, s.land, wins[i], s.step.count, role, s.where(name), adjust, lanes)
         extra: dict[int, RoleStep] = {}
         start_foot = dancer.start_weighted

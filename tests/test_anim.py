@@ -480,16 +480,24 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
     poses = sample(couple, MOTION)
     spc = MOTION.samples_per_count
     u = -MOTION.first_window + np.arange(len(poses.leader.chest_yaw)) / spc
-    # His balls do not move and his hips do not turn: he only changes weight (SOLVER, Forward
-    # ochos); his pelvis goes to the side she steps to.
-    for foot in ("LF", "RF"):
-        balls = np.array([couple.leader.foot(foot, float(x)).xy for x in u])
-        assert np.abs(balls - balls[0]).max() < 1e-6
+    # The owner's common version (SOLVER, Forward ochos): his left steps to the side and does
+    # not collect, his weight goes back onto the right where it stands, and the left closes at
+    # the end. His right ball never moves and his hips do not turn; his pelvis goes to the side
+    # she steps to.
+    right = np.array([couple.leader.foot("RF", float(x)).xy for x in u])
+    assert np.abs(right - right[0]).max() < 1e-6
+    left = np.array([couple.leader.foot("LF", float(x)).xy for x in u])
+    assert 0.10 < np.linalg.norm(left - left[0], axis=1).max() < 0.14
     hips = np.array([couple.leader.yaw(float(x)) for x in u])
     assert np.abs(hips - hips[0]).max() < 1e-6
-    leads = [s.step.leader for s in couple.steps if s.step.leader is not None]
-    changes = [rs for rs in leads if rs.action == "change"]
-    assert [rs.foot for rs in changes] == ["LF", "RF"]
+    leads = [s.step.leader for s in couple.steps if s.kind == "content"]
+    assert [(rs.action, rs.foot if rs.action != "hold" else None) for rs in leads] == [
+        ("hold", None),
+        ("side", "LF"),
+        ("change", "RF"),
+        ("hold", None),
+        ("close", "LF"),
+    ]
     # Her pelvis is still through every pivot over 90 degrees; through a small one it stays
     # support_back from the still ball.
     for i, rec in enumerate(couple.follower.landings):
@@ -520,31 +528,50 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
 
 
 def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
-    # SOLVER, Forward ochos: after a change in place, feet collected, the freed foot's heel rises
-    # to half of pitch.peel with the ball where it is; it lowers as the foot takes weight again,
-    # and back at neutral. A rock with the feet apart (cadencia) stays flat.
+    # SOLVER, Forward ochos: a freed foot that stays where it stands (after his side step, and
+    # after the change back onto his right) rests on its toe: the heel rises to half of
+    # pitch.peel with the ball where it is; it lowers as the foot takes weight again or moves,
+    # and back at neutral.
     half = -0.5 * math.radians(MOTION.pitch.peel)
     couple = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
     lead = couple.leader
-    changes = [
+    shifts = [
         (s.land, s.step.leader.foot)
         for s in couple.steps
-        if s.step.leader is not None and s.step.leader.action == "change" and s.kind == "content"
+        if s.step.leader is not None
+        and s.step.leader.action in ("side", "change")
+        and s.kind == "content"
     ]
-    assert len(changes) == 2
-    for land, foot in changes:
+    assert len(shifts) == 2
+    # The right, freed by the side step, waits for the weight to come back: on its toe. The
+    # left, freed by the change, closes on the hold that follows (mid-stride, SOLVER 4.3): flat.
+    for (land, foot), tipped in zip(shifts, (True, False), strict=True):
         freed = "LF" if foot == "RF" else "RF"
-        before, after = lead.foot(freed, land - 1.0), lead.foot(freed, land + 0.9)
-        assert after.pitch == pytest.approx(half, abs=1e-6)
-        assert after.xy == pytest.approx(before.xy, abs=1e-9)
-        assert after.contact
-        assert lead.foot(foot, land + 0.9).pitch == pytest.approx(0.0, abs=1e-6)
+        rests = [
+            m
+            for m in lead.tracks[freed]
+            if isinstance(m, Resting) and m.t0 < land < m.t1 and m.pitch != 0.0
+        ]
+        assert [m.pitch for m in rests] == (pytest.approx([half]) if tipped else [])
+    # After the side step the right stays where it stands, on its toe, until it takes weight.
+    land, foot = shifts[0]
+    before, after = lead.foot("RF", land - 1.0), lead.foot("RF", land + 0.9)
+    assert after.pitch == pytest.approx(half, abs=1e-6)
+    assert after.xy == pytest.approx(before.xy, abs=1e-9)
+    assert after.contact
+    assert lead.foot("LF", land + 0.9).pitch == pytest.approx(0.0, abs=1e-6)
     end = couple.total_counts - 1e-6
     assert lead.foot("LF", end).pitch == 0.0 and lead.foot("RF", end).pitch == 0.0
+    # In a rock the foot freed by the first step stays where it stands until the weight comes
+    # back onto it, so it rests on its toe too; the foot freed by the rock back moves on.
     rock = solve_figure(LIB.figures["cadencia_in_place"], MOTION, lib=LIB)
-    for dancer in (rock.leader, rock.follower):
-        for foot in ("LF", "RF"):
-            assert not any(isinstance(m, Resting) for m in dancer.tracks[foot])
+    for dancer, freed in ((rock.leader, "RF"), (rock.follower, "LF")):
+        tipped = [m for m in dancer.tracks[freed] if isinstance(m, Resting) and m.pitch != 0.0]
+        assert [m.pitch for m in tipped] == pytest.approx([half])
+        assert not any(
+            isinstance(m, Resting) and m.pitch != 0.0
+            for m in dancer.tracks["LF" if freed == "RF" else "RF"]
+        )
 
 
 def half_turn() -> Figure:
