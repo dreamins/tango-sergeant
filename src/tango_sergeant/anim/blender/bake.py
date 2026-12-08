@@ -90,6 +90,11 @@ LEAD_ELBOW_DOWN = 0.0  # level with the hand: the arm rounds, it does not hang
 # Her left arm: over his right shoulder, the elbow resting on its front, the hand on his shoulder
 # blade, the fingers toward his spine.
 # Her left arm when poses.json does not say (motion.yaml embrace.her_left has the same).
+# The embrace gives (SOLVER 13), when poses.json does not say (motion.yaml embrace.give_*).
+GIVE = {"on": False, "from": 0.03, "speed": 0.6, "far_above_elbow": 0.05}
+GIVE_SMOOTH = 0.15  # counts: the low-pass on where each hand is along its track
+SQUARE = math.radians(3.0)  # chests this near face to face: the couple stands square
+
 HER_LEFT = {
     "right": 0.08,
     "below": 0.05,
@@ -816,7 +821,9 @@ class Recorder:
         }
 
 
-def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[int, dict]:
+def bake(
+    poses: dict, metrics: dict, recorder: Recorder | None = None, trace: bool = False
+) -> tuple[int, dict]:
     scene = bpy.context.scene
     spc = poses["samples_per_count"]
     scene.render.fps = spc
@@ -838,6 +845,12 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
     short = {"leader": 0.0, "follower": 0.0}
     worst: dict = {"her arm": 0.0, "his arm": 0.0, "her part": "-", "his part": "-"}
     keys = ("lift", "front", "out", "wrap")
+    give_cfg = {**GIVE, **(poses.get("give") or {})}
+    far = give_cfg["far_above_elbow"]
+    if give_cfg["on"]:
+        gives, give_peak = embrace_gives(lead, foll, n, spc, her_left, give_cfg)
+    else:
+        gives, give_peak = [{"his": 0.0, "her": 0.0}] * n, {"his": (0.0, 0), "her": (0.0, 0)}
     # Pass 1: how far each frame must move her hand, her elbow and his elbow so that her
     # forearm over his shoulder and his arm round her flank stay out of the partner.
     need = {key_: [0.0] * n for key_ in keys}
@@ -860,7 +873,9 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
             for i in range(tries + 1):
                 trial = {**adjust, key_: i * step}
                 lp, fp = dict(lp0), dict(fp0)
-                lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, trial, her_left)
+                lt, le, ft, fe = embrace(
+                    lead, lp, foll, fp, short, joined, trial, her_left, gives[k], None, far
+                )
                 lead.pose_arms(lp, lf, lt, le)
                 foll.pose_arms(fp, ff, ft, fe)
                 if arm == "her":  # resting on him up to `rest` deep counts as clear
@@ -884,7 +899,9 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
         joined = Vector(lead.data["hands"]["left"][k])
         adjust = {key_: smooth[key_][k] for key_ in keys}
         look_past(lead, lp, foll, fp)
-        lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, adjust, her_left)
+        lt, le, ft, fe = embrace(
+            lead, lp, foll, fp, short, joined, adjust, her_left, gives[k], None, far
+        )
         lead.pose_arms(lp, lf, lt, le)
         foll.pose_arms(fp, ff, ft, fe)
         her = clearance(foll.arm_points("l", fp), lead.probe, lp)
@@ -894,6 +911,13 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
             worst["her arm"], worst["her part"] = her[0], f"{her[1]}, count {count:.2f}"
         if his[0] < worst["his arm"]:
             worst["his arm"], worst["his part"] = his[0], f"{his[1]}, count {count:.2f}"
+        if trace and k % max(1, round(spc / 4)) == 0:
+            moves = " ".join(f"{key_} {adjust[key_]:.2f}" for key_ in keys)
+            print(
+                f"NOTE trace count {count:6.2f}: give his {gives[k]['his']:.2f} her "
+                f"{gives[k]['her']:.2f}; gap her {her[0] * 100:5.1f} cm ({her[1]}), his "
+                f"{his[0] * 100:5.1f} cm ({his[1]}); {moves}"
+            )
         # Her right hand before his left: his fingers close round it.
         for side, dancer, posed, hand in (
             ("right", lead, lp, lt),
@@ -912,6 +936,12 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
     print(
         f"NOTE embrace hands moved to stay in reach by up to {short['leader']:.3f} m (his right), "
         f"{short['follower']:.3f} m (her left)"
+    )
+    u0 = poses["u0"]
+    print(
+        "NOTE the embrace gives (SOLVER 13), furthest along the track: his hand "
+        f"{give_peak['his'][0]:.2f} (count {u0 + give_peak['his'][1] / spc:.2f}), hers "
+        f"{give_peak['her'][0]:.2f} (count {u0 + give_peak['her'][1] / spc:.2f})"
     )
     print(
         f"NOTE arms into the partner, worst left: her left {-worst['her arm'] * 100:.1f} cm "
@@ -1229,6 +1259,76 @@ def look_past(a: Dancer, ap: dict, b: Dancer, bp: dict) -> None:
     b.turn_head(bp, turns[1])
 
 
+def embrace_gives(
+    lead: Dancer, foll: Dancer, n: int, spc: float, her_left: dict | None, cfg: dict
+) -> tuple[list[dict[str, float]], dict[str, tuple[float, int]]]:
+    """Per sample, how far each resting hand has gone along its track (SOLVER 13), and the
+    furthest each goes (value, sample). Each arm stays fixed in its own chest frame since the
+    couple last stood square; the hand goes to the point of its track nearest to where that
+    rigid arm would put it, past a dead zone of ``from`` metres at home, at most ``speed``
+    metres a count along the track, low-passed over GIVE_SMOOTH counts."""
+    raw: dict[str, list[float]] = {"his": [0.0] * n, "her": [0.0] * n}
+    length: dict[str, list[float]] = {"his": [1.0] * n, "her": [1.0] * n}
+    local: dict[str, Vector | None] = {"his": None, "her": None}
+    last: dict[str, float] = {"his": 0.0, "her": 0.0}
+    dummy = {"leader": 0.0, "follower": 0.0}
+    for k in range(n):
+        lp, _ = lead.pose_body(k)
+        fp, _ = foll.pose_body(k)
+        joined = Vector(lead.data["hands"]["left"][k])
+        tracks: dict = {}
+        embrace(
+            lead,
+            lp,
+            foll,
+            fp,
+            dict(dummy),
+            joined,
+            None,
+            her_left,
+            None,
+            tracks,
+            cfg["far_above_elbow"],
+        )
+        lo, lfwd, lright = lead.chest(lp)
+        fo, ffwd, fright = foll.chest(fp)
+        square = lfwd.dot(-ffwd) >= math.cos(SQUARE)
+        for who, (o, f, r) in (("his", (lo, lfwd, lright)), ("her", (fo, ffwd, fright))):
+            track = tracks[who]
+            chest = Matrix((f, r, UP)).transposed().to_4x4()  # the owner's chest frame
+            chest.translation = o
+            if square or local[who] is None:
+                local[who] = chest.inverted() @ track[0]
+            rigid = chest @ local[who]
+            total = track_length(track)
+            at = nearest_on(track, rigid)
+            # Never a jump between the ends of a track that bends round a shoulder: the search
+            # stays within 10 cm of track of the last sample.
+            if abs(at - last[who]) > 0.10:
+                at = last[who] + math.copysign(0.10, at - last[who])
+            last[who] = at
+            span = max(total - cfg["from"], 1e-6)
+            raw[who][k] = min(max((at - cfg["from"]) / span, 0.0), 1.0)
+            length[who][k] = max(total, 1e-6)
+    gives: list[dict[str, float]] = [{} for _ in range(n)]
+    peak: dict[str, tuple[float, int]] = {}
+    w = max(int(round(GIVE_SMOOTH * spc / 2)), 0)
+    for who in ("his", "her"):
+        limited = list(raw[who])
+        for k in range(1, n):  # at most `speed` m a count along the track
+            step = cfg["speed"] / spc / length[who][k]
+            limited[k] = min(max(limited[k], limited[k - 1] - step), limited[k - 1] + step)
+        smooth = [
+            sum(limited[max(0, i - w) : i + w + 1]) / len(limited[max(0, i - w) : i + w + 1])
+            for i in range(n)
+        ]
+        for k in range(n):
+            gives[k][who] = smooth[k]
+        best = max(range(n), key=lambda i: smooth[i]) if n else 0
+        peak[who] = (smooth[best] if n else 0.0, best)
+    return gives, peak
+
+
 def settle(values: list[float], w: int) -> list[float]:
     """A running maximum over +-w samples, then a running mean over the same window: never
     below the input, and without steps."""
@@ -1322,6 +1422,66 @@ def within(target: Vector, shoulder: Vector, reach: float, toward: Vector) -> Ve
     return target.lerp(toward, hi)
 
 
+def track_length(track: list[Vector]) -> float:
+    return sum((b - a).length for a, b in zip(track, track[1:], strict=False))
+
+
+def track_point(track: list[Vector], s: float) -> Vector:
+    """The point ``s`` metres along a polyline (clamped to its ends)."""
+    for a, b in zip(track, track[1:], strict=False):
+        seg = (b - a).length
+        if s <= seg or b is track[-1]:
+            return a.lerp(b, min(max(s / seg, 0.0), 1.0)) if seg > 1e-9 else b.copy()
+        s -= seg
+    return track[-1].copy()
+
+
+def nearest_on(track: list[Vector], p: Vector) -> float:
+    """How far along a polyline its point nearest to ``p`` is, metres."""
+    best, at, run = math.inf, 0.0, 0.0
+    for a, b in zip(track, track[1:], strict=False):
+        seg = b - a
+        n = seg.length_squared
+        k = 0.0 if n < 1e-12 else min(max((p - a).dot(seg) / n, 0.0), 1.0)
+        d = (p - (a + seg * k)).length
+        if d < best:
+            best, at = d, run + k * math.sqrt(n)
+        run += math.sqrt(n)
+    return at
+
+
+def on_arm(
+    shoulder: Vector, elbow: Vector, upper: float, above: float, body: Vector, fingers: Vector
+) -> tuple[Vector, Vector, Vector]:
+    """A palm on the outside of an upper arm ``above`` short of the elbow: the wrist, the palm
+    (into the arm) and the fingers across it, turned the way ``fingers`` points."""
+    axis = elbow - shoulder
+    axis = axis.normalized() if axis.length > 1e-9 else -UP
+    point = shoulder + axis * max(upper - above, 0.0)
+    out = point - body  # away from the arm's owner
+    out = out - axis * out.dot(axis)
+    out = out.normalized() if out.length > 1e-9 else UP.copy()
+    across = axis.cross(out)
+    if across.dot(fingers) < 0:
+        across = -across
+    return point + out * (ARM_RADIUS["upper"] + HAND_DEPTH), -out, across
+
+
+def along_track(
+    track: list[Vector], t: float, home: tuple[Vector, Vector], far: tuple[Vector, Vector]
+) -> tuple[Vector, Vector, Vector]:
+    """The wrist ``t`` of the way along a track, its palm and fingers turned from home's to
+    the far end's (SOLVER 13)."""
+    if t <= 0.0:
+        return track[0], home[0], home[1]
+    wrist = track_point(track, t * track_length(track))
+    palm = home[0].lerp(far[0], t)
+    fingers = home[1].lerp(far[1], t)
+    palm = palm.normalized() if palm.length > 1e-6 else far[0]
+    fingers = fingers.normalized() if fingers.length > 1e-6 else far[1]
+    return wrist, palm, fingers
+
+
 def embrace(
     lead: Dancer,
     lp: dict[str, Matrix],
@@ -1331,12 +1491,20 @@ def embrace(
     joined_target: Vector,
     adjust: dict[str, float] | None = None,
     her_left: dict[str, float] | None = None,
+    give: dict[str, float] | None = None,
+    tracks: dict | None = None,
+    far_above: float = GIVE["far_above_elbow"],
 ) -> tuple[dict, dict, dict, dict]:
     """Wrist targets, elbow points and hand holds for both dancers at one sample.
 
     Returns (leader wrists, leader elbows, follower wrists, follower elbows); each wrists dict
     also carries "hold": side -> (palm normal, finger direction, curl).
+
+    The embrace gives (SOLVER 13): ``give`` says how far along its track each resting hand has
+    gone, "his" (his right hand on her) and "her" (her left hand on him), 0 home to 1 far.
+    ``tracks`` is filled with each track, home first, for the caller to measure against.
     """
+    give = give or {"his": 0.0, "her": 0.0}
     adjust = adjust or {"lift": 0.0, "front": 0.0, "out": 0.0, "wrap": 0.0}
     lo, lfwd, lright = lead.chest(lp)
     fo, ffwd, fright = foll.chest(fp)
@@ -1350,6 +1518,16 @@ def embrace(
     ft: dict = {"hold": {}}
     le: dict = {}
     fe: dict = {}
+    her = {**HER_LEFT, **(her_left or {})}
+    his_shoulder = lead.shoulder("right", lp)
+    # Her elbow: on his upper arm her forearm lies along it, so its rise fades as her hand
+    # goes down his arm (SOLVER 13).
+    fe["left"] = (
+        his_shoulder
+        + UP * (her["elbow_up"] * (1.0 - give["her"]) + adjust["front"] / 2)
+        + lfwd * (her["elbow_front"] + adjust["front"])
+        + lright * her["elbow_out"]
+    )
 
     # His right hand on her back.
     guess = round_her(
@@ -1371,6 +1549,25 @@ def embrace(
         foll.probe, fp, spot, inward, guess, sideways - UP * 0.25, shoulder, reach, -sideways
     )
     short["slide"] = max(short.get("slide", 0.0), slide)
+    # His track on her: round her left side to the outside of her left upper arm.
+    side_hit = foll.probe.hit(
+        fp,
+        fo - fright * 0.5 + UP * (wrist.z - fo.z),
+        fright,
+        fo - fright * foll.half_width + UP * (wrist.z - fo.z),
+    )
+    side = (
+        side_hit[0] + side_hit[1] * HAND_DEPTH
+        if side_hit is not None
+        else fo - fright * (foll.half_width + 0.06) + UP * (wrist.z - fo.z)
+    )
+    far, far_palm, far_fingers = on_arm(
+        foll.shoulder("left", fp), fe["left"], foll.lengths["arm_l"][0], far_above, fo, fingers
+    )
+    track = [wrist, side, far]
+    if tracks is not None:
+        tracks["his"] = track
+    wrist, palm, fingers = along_track(track, give["his"], (palm, fingers), (far_palm, far_fingers))
     lt["right"] = within(wrist, shoulder, reach, le["right"])
     short["leader"] = max(short["leader"], (lt["right"] - wrist).length)
     off = foll.probe.signed(fp, lt["right"]) - HAND_DEPTH
@@ -1379,18 +1576,24 @@ def embrace(
 
     # Her left arm over his right shoulder, the hand on his shoulder blade; where, from
     # motion.yaml embrace.her_left through poses.json (AUDIT finding 3).
-    her = {**HER_LEFT, **(her_left or {})}
-    his_shoulder = lead.shoulder("right", lp)
     height = UP * (his_shoulder.z - lo.z - her["below"] + adjust["lift"])
     guess = lo - lfwd * (lead.back_depth + HAND_DEPTH) + lright * her["right"] + height
     spot = lo + lright * her["right"] + height
     wrist, palm, fingers = on_back(lead.probe, lp, spot, lfwd, guess, -lright - UP * 0.6)
-    fe["left"] = (
-        his_shoulder
-        + UP * (her["elbow_up"] + adjust["front"] / 2)
-        + lfwd * (her["elbow_front"] + adjust["front"])
-        + lright * her["elbow_out"]
+    # Her track on him: over his right shoulder and down the outside of his upper arm.
+    top_hit = lead.probe.hit(lp, his_shoulder + UP * 0.4 + lright * 0.03, -UP, his_shoulder)
+    top = (
+        top_hit[0] + top_hit[1] * HAND_DEPTH
+        if top_hit is not None
+        else his_shoulder + UP * (ARM_RADIUS["upper"] + HAND_DEPTH)
     )
+    far, far_palm, far_fingers = on_arm(
+        his_shoulder, le["right"], lead.lengths["arm_r"][0], far_above, lo, fingers
+    )
+    track = [wrist, top, far]
+    if tracks is not None:
+        tracks["her"] = track
+    wrist, palm, fingers = along_track(track, give["her"], (palm, fingers), (far_palm, far_fingers))
     shoulder = foll.shoulder("left", fp)
     ft["left"] = within(wrist, shoulder, foll.reach("left") + PROTRACT, fe["left"])
     short["follower"] = max(short["follower"], (ft["left"] - wrist).length)
@@ -1575,7 +1778,9 @@ def render_stills(stem: Path, counts: list[float], poses: dict, view: str) -> li
     scene.render.image_settings.file_format = "PNG"
     paths = []
     for count in counts:
-        scene.frame_set(min(scene.frame_end, max(0, round(count * poses["samples_per_count"]))))
+        # Counts as everywhere else (the clip starts at u0, before count 0), not frames.
+        frame = round((count - poses["u0"]) * poses["samples_per_count"])
+        scene.frame_set(min(scene.frame_end, max(0, frame)))
         path = still_path(stem, count, view)
         scene.render.filepath = str(path)
         bpy.ops.render.render(write_still=True)
@@ -1604,7 +1809,7 @@ def main() -> None:
     stem = Path(argv[1]).resolve()
     metrics = json.loads((Path(bpy.data.filepath).parent / "rig_metrics.json").read_text())
     recorder = Recorder()
-    n, dancers = bake(poses, metrics, recorder)
+    n, dancers = bake(poses, metrics, recorder, trace="--trace" in argv)
     print("BAKED", n, "frames")
     quality(dancers, poses)
     anim = stem.with_suffix(".anim.json")

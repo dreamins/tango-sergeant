@@ -67,6 +67,13 @@ def poses_json(poses: Poses, motion: Motion | None = None) -> str:
     }
     if motion is not None:
         doc["her_left"] = motion.embrace.her_left.model_dump()
+        e = motion.embrace
+        doc["give"] = {
+            "on": e.give_on,
+            "from": e.give_from,
+            "speed": e.give_speed,
+            "far_above_elbow": e.give_far_above_elbow,
+        }
     return json.dumps(doc, separators=(",", ":"), sort_keys=True)
 
 

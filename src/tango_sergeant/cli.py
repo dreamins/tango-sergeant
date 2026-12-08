@@ -1108,6 +1108,13 @@ def anim_render(
         ),
     ] = False,
     sets: SetOption = None,
+    trace: Annotated[
+        bool,
+        typer.Option(
+            help="Print the embrace every quarter count: where each resting hand is along its "
+            "track, how far each arm is from the partner, and what the bake moved."
+        ),
+    ] = False,
     tag: Annotated[
         str | None,
         typer.Option(
@@ -1165,7 +1172,14 @@ def anim_render(
         (out / f"{stem}.steps.json").write_text(steps_json(couple, motion), encoding="utf-8")
         try:
             files = bake(
-                poses_path, out / stem, mp4=mp4, glb=glb, stills=still, view=view, log=typer.echo
+                poses_path,
+                out / stem,
+                mp4=mp4,
+                glb=glb,
+                stills=still,
+                view=view,
+                log=typer.echo,
+                trace=trace,
             )
         except BlenderError as exc:
             raise _fail(f"{name}: {exc}") from exc

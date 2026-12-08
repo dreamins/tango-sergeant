@@ -223,13 +223,14 @@ def bake(
     stills: list[float] | None = None,
     view: str = "side",
     log=print,
+    trace: bool = False,
 ) -> list[Path]:
     """Bake ``poses`` onto the characters; returns the files written. ``stills``: counts at
     which to render a still picture (``<stem>.c<count>.png``)."""
     blend = characters_dir() / "characters.blend"
     if not blend.exists():
         raise BlenderError("no characters yet: run `tango anim characters`")
-    flags = (["--mp4"] if mp4 else []) + (["--glb"] if glb else [])
+    flags = (["--mp4"] if mp4 else []) + (["--glb"] if glb else []) + (["--trace"] if trace else [])
     if stills:
         flags += ["--stills", ",".join(f"{c:g}" for c in stills), "--view", view]
     script = str(frozen_scripts() / "bake.py")

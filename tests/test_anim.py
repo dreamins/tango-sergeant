@@ -1008,3 +1008,5 @@ def test_her_left_arm_reaches_the_bake():
     )
     assert json.loads(poses_json(poses, tried))["her_left"]["elbow_up"] == -0.10
     assert "her_left" not in json.loads(poses_json(poses))
+    # ... and so do the embrace's give values (SOLVER 13), off until the rule is revised.
+    assert doc["give"] == {"on": False, "from": 0.03, "speed": 0.6, "far_above_elbow": 0.05}
