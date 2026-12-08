@@ -1577,6 +1577,34 @@ moved. What changed, and what sections 13 to 13.6 now mean:
   stroking: `embrace.give_leave_facing` up from 20 (fewer, larger turns only) before
   `give_on: false`.
 
+### 13.8 An arm never flips between samples **[to implement, bake; not measured by me]**
+
+The publish gate (204f0ae) refuses a clip in which a body bone turns more than 45 degrees
+between two samples, and forward_ochos fails it: her `lowerarm_l` turns 179 degrees in one
+sample (sample 80, count 0.67) and his `hand_r` 89 (sample 40, count -0.67); seq1 the same
+at the same moments of its ochos. Both are in the pivots, where the give sends the hands
+along their tracks.
+
+No motion value asks for this. `t` is low-passed and speed-limited (13), so the hand point
+moves a few millimetres a sample; a forearm that turns half round in one sample is the arm
+solve choosing its other answer (the elbow on the other side of the shoulder-to-hand line,
+or the forearm's twist taken the other way round), as her hand passes close to that line on
+top of his shoulder. So the rule is for the bake:
+
+- **Continuity of the elbow.** The elbow's side is carried from sample to sample: among the
+  arm's solutions for a hand point, take the one whose elbow is nearest the last sample's.
+  Where the wished pole (elbow out, up, forward) would put it on the other side, it goes
+  there over at least 0.25 counts, never in one sample.
+- **Continuity of twist and of the palm.** Forearm twist and hand rotation are taken as the
+  nearest rotation to the last sample's (no jump across 180 degrees); the palm's turn with
+  `t` (13, "The hand lies on the track") follows the smoothed `t`, not the raw one.
+- **The gate's 45 degrees stays** as the test. In the bake note, print the largest
+  per-sample turn of each arm bone and its count, so it is seen before publishing.
+- If the flips are still there with the give off (`--set embrace.give_on=false`), they are
+  older than P21 and this section is the whole fix. If they go away, the trigger is the
+  hand's trip and the cure is still continuity, not a smaller trip: do not raise
+  `give_leave_facing` to hide it.
+
 ## 14. The embrace opens in a large pivot (P24) **[built, measured, not used: see 14.1]**
 
 What is left after section 13: in forward_ochos, with the give on and the leader's feet as the

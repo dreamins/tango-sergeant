@@ -3083,3 +3083,11 @@ his shoulders turned some 20 degrees toward her.
 
 Not changed: anything. Open with the owner: what in the salida is broken (he said
 "completely broken at the moment" and no more).
+
+## forward_ochos and seq1 held off the site: an arm flips (Fable, 2026-12-07)
+
+The publish gate found her left forearm turning 179 degrees in one sample and his right hand
+89, in the pivots of the forward ochos. My ruling: it is the bake's arm solve changing its
+answer, not a motion value; SOLVER 13.8 has the rule (elbow side and twist carried from
+sample to sample). Not measured by me: `out/anim` was busy. To check first: whether the
+flips are there with the give off.
