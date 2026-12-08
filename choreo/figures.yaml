@@ -1095,9 +1095,9 @@ figures:
         note: "fwd ochos x4: third"
         verified: false
       - count: S
-        leader: {action: hold, chest: 0}
+        leader: {action: hold, chest: 0, free: stay}
         follower: {foot: LF, action: fwd, pivot: {degrees: -120}, place: {x: 0.067, y: -0.124}}
-        cue: {short: "OCHO", long: "Chest back to the front: she pivots and steps in front of you"}
+        cue: {short: "OCHO", long: "Chest back to the front: she pivots and steps in front of you. Your left foot stays out, on its toe"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
         note: "fwd ochos x4: fourth. Ends in front of him"

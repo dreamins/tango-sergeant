@@ -546,7 +546,7 @@ right, left) and then turns to face him.
   weight it is 15°: at 20° his freed right foot and her left are 0.1 cm apart at count 1.20
   (test 7b fails), at 15° 1.5 cm, and the facing error is 31°. **[2026-12-07]** With his
   side step of 12 cm it is 10° (previous item).
-- **[to implement] `free: stay` on a hold.** As built (39c2234) the toe rule is: a freed foot
+- **[built aca9e9f; in the figure] `free: stay` on a hold.** As built (39c2234) the toe rule is: a freed foot
   rests on its toe when the dancer's next step is a `change` onto it. A `hold` does not count,
   because a free foot left out closes during a hold (4.3). In this figure that closes his
   left foot on her fourth step, two counts before the weightless close written for it, and

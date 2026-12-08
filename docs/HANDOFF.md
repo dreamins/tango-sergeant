@@ -2949,3 +2949,9 @@ SOLVER, "Forward ochos": `free: stay` on a hold, to implement; the figure gets i
 field is in and `figures.yaml` is free again. (2) The rocks' back foot on its toe is right and
 stays (both cadencias in place, hesitation, the cadencia turns); the owner judges it in the
 bake.
+
+## forward_ochos: his left foot waits out (Fable, 2026-12-07)
+
+With `free: stay` built (aca9e9f), his fourth step is `{action: hold, chest: 0, free: stay}`:
+the left foot stays out on its toe through her fourth step and closes as she faces him. Needs
+the re-bake. Not verified: any render.
