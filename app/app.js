@@ -569,15 +569,22 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
   showCardCouple(figure, fig, learn, r);
   // Each step: the foot line, and under it the chest's part when it has one (SPEC 7, torso cues).
   const cue = r === "leader" ? "lead" : "feel";
-  $("explain-steps").replaceChildren(
-    ...(fig?.steps || []).map((s) => {
-      const li = el("li", `${s.count === "Q" ? "quick" : "slow"} · ${s[r]}`);
-      const torso = s[cue]?.long || s[cue]?.short;
-      if (torso) li.append(el("div", torso));
-      li.lastChild.className = torso ? "torso" : "";
-      return li;
-    }),
-  );
+  const stepItem = (s) => {
+    const li = el("li", `${s.count === "Q" ? "quick" : "slow"} · ${s[r]}`);
+    const torso = s[cue]?.long || s[cue]?.short;
+    if (torso) li.append(el("div", torso));
+    li.lastChild.className = torso ? "torso" : "";
+    return li;
+  };
+  // A figure shown with the one that leads into it lists those steps first, as the way in (SOLVER 16).
+  const lead = fig?.lead_in ? figureData.figures[fig.lead_in] : null;
+  const wayIn = (lead?.steps || []).map((s) => {
+    const li = stepItem(s);
+    li.classList.add("way-in");
+    return li;
+  });
+  if (wayIn.length) wayIn[0].prepend(el("div", `The way in: ${figureName(fig.lead_in)}`, { class: "way-in-label" }));
+  $("explain-steps").replaceChildren(...wayIn, ...(fig?.steps || []).map(stepItem));
   $("explain-unverified").hidden = !fig || fig.verified;
   $("explain-go").hidden = !(canResume || learn);
   $("explain-go").textContent = learn ? "Got it: drill" : "Resume";
@@ -695,7 +702,9 @@ async function showCardCouple(figure, fig, learn, r = role()) {
   const stops = stepStops(st.view.steps);
   const caption = (s) => {
     const step = st.view.steps[s.index];
-    const fs = fig.steps?.[step.step];
+    // A lead-in's steps are that figure's own (SOLVER 16).
+    const owner = step.kind === "entry" ? figureData.figures[step.figure] : fig;
+    const fs = owner?.steps?.[step.step];
     if (!fs) return st.view.setCaption();
     const partner = r === "leader" ? "follower" : "leader";
     const torso = (who) => {

@@ -28,7 +28,7 @@ from ..choreo.model import (
     Weights,
     other,
 )
-from ..choreo.validate import end_weights
+from ..choreo.validate import end_lane, end_weights
 from .curves import (
     Monotone,
     Vec,
@@ -1620,22 +1620,20 @@ def solve_drill(sequence: Sequence, lib: Library, motion: Motion, strict: bool =
     )
 
 
-def end_lane(figure: Figure) -> str:
-    lane = "inside"
-    for step in figure.steps:
-        if step.leader is not None and step.leader.action not in ("hold", "pivot"):
-            lane = step.leader.partner_side
-    return lane
-
-
 def solve_figure(
     figure: Figure, motion: Motion, strict: bool = True, lib: Library | None = None
 ) -> Couple:
     """Solve one figure from neutral, as a loop (SOLVER section 6).
 
-    A figure that ends outside partner, or with a dancer standing in a tight cross, or with the
-    leader's free foot ahead of him, is followed by an exit figure so that the clip can repeat.
+    A figure with a ``lead_in`` is preceded by that figure's steps, kind "entry" (SOLVER 16;
+    one level deep). A figure that ends outside partner, or with a dancer standing in a tight
+    cross, or with the leader's free foot ahead of him, is followed by an exit figure so that
+    the clip can repeat.
     """
+    lead = lib.figures.get(figure.lead_in) if (lib and figure.lead_in) else None
+    if figure.lead_in and lead is None:
+        raise SolveError(f"{figure.id}: no lead-in figure {figure.lead_in!r}")
+    # Whether it needs an exit is the figure's own business: judged on the figure alone.
     steps = figure_steps(figure)
     first = solve(figure.id, steps, figure.start, motion, motion.rest_counts.figure, False)
     content_end = float(figure.counts)
@@ -1665,5 +1663,12 @@ def solve_figure(
                 f"{figure.id}: ends outside partner, crossed or with the free foot ahead, and "
                 f"has no exit for the leader's free {free} (motion.yaml loop_exit)"
             )
-        steps += figure_steps(exit_fig, float(figure.counts), kind="exit")
-    return solve(figure.id, steps, figure.start, motion, motion.rest_counts.figure, strict)
+        steps += figure_steps(exit_fig, content_end, kind="exit")
+    start = figure.start
+    if lead is not None:
+        begin = float(lead.counts)
+        start = lead.start
+        steps = figure_steps(lead, kind="entry") + [
+            dataclasses.replace(s, land=s.land + begin) for s in steps
+        ]
+    return solve(figure.id, steps, start, motion, motion.rest_counts.figure, strict)

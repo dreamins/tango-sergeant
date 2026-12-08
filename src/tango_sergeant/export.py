@@ -40,6 +40,7 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
             "verified": fig.verified,
             "system": fig.system,
             "system_line": SYSTEM_LINES[fig.system],  # under the name (SPEC section 5)
+            "lead_in": fig.lead_in,  # its clip begins with this figure (SOLVER 16)
             "counts": fig.counts,
             "explain": fig.explain.model_dump(),
             "calls": {

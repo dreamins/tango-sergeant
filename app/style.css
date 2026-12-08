@@ -87,6 +87,8 @@ button:disabled { opacity: 0.5; }
 
 #footwork { font-size: clamp(1.1rem, 5.5vw, 2.2rem); color: var(--fg); min-height: 2.6em; }
 #explain-steps .torso { color: var(--dim); font-style: italic; font-size: 0.9em; }
+#explain-steps .way-in { color: var(--dim); }
+#explain-steps .way-in-label { font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; }
 #torso-text { font-size: clamp(0.95rem, 4.5vw, 1.6rem); color: var(--dim); font-style: italic; min-height: 1.3em; }
 #next { font-size: clamp(1rem, 5vw, 1.8rem); color: var(--dim); min-height: 1.4em; }
 #meta { display: flex; justify-content: space-between; color: var(--dim); font-size: 1rem; }

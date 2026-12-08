@@ -143,6 +143,9 @@ export function drillU(timeline, t) {
   return { u: (c - (starts[rep] ?? 0)) / per, rep };
 }
 
+// The steps the couple dances (a figure's lead-in, the figure, its exit); not padding or rest.
+const LED = new Set(["entry", "content", "exit"]);
+
 /** Animation time of a figure looping on its own at `secondsPerCount`, `elapsed` seconds in. */
 export function loopU(anim, elapsed, secondsPerCount) {
   const span = anim.uEnd - anim.u0;
@@ -159,7 +162,7 @@ export function footprints(anim, steps, u) {
   const phrase = Math.floor(Math.max(u, 0) / 8) * 8;
   const prints = [];
   for (const s of steps) {
-    if (s.u < phrase || s.u > u || (s.kind !== "content" && s.kind !== "exit")) continue;
+    if (s.u < phrase || s.u > u || !LED.has(s.kind)) continue;
     for (const role of ["leader", "follower"]) {
       const step = s[role];
       if (!step || step.action === "hold" || step.action === "pivot") continue; // no new print
@@ -194,7 +197,7 @@ export function chestAt(anim, role, i, f) {
 const STRIDE = 0.55; // a full (slow) stride, m: its lead arrow is FULL_ARROW long
 const FULL_ARROW = 0.3;
 const SHORT_ARROW = 0.1;
-const LED = new Set(["content", "exit"]);
+
 
 /**
  * The lead marks on the floor at `u` (SPEC 9, "Showing the lead"), under the leader's chest, in
@@ -231,7 +234,7 @@ export function leadMarks(anim, steps, u) {
 export function stepStops(steps) {
   const stops = [];
   steps.forEach((s, index) => {
-    if (s.kind !== "content") return;
+    if (s.kind !== "content" && s.kind !== "entry") return;
     if (s.lead && s.lead.at < s.u) stops.push({ u: s.lead.at, index, at: "lead" });
     stops.push({ u: s.u, index, at: "land" });
   });

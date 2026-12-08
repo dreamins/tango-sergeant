@@ -205,6 +205,55 @@ def end_weights(fig: Figure) -> dict[Role, Foot]:
     return weights
 
 
+def end_lane(fig: Figure) -> str:
+    """Where he is beside her after the figure: the partner_side of his last step that moves."""
+    lane = "inside"
+    for step in fig.steps:
+        if step.leader is not None and step.leader.action not in ("hold", "pivot"):
+            lane = step.leader.partner_side
+    return lane
+
+
+def start_lane(fig: Figure) -> str:
+    """Where the figure expects him beside her: the partner_side of his first step that moves."""
+    for step in fig.steps:
+        if step.leader is not None and step.leader.action not in ("hold", "pivot"):
+            return step.leader.partner_side
+    return "inside"
+
+
+def check_lead_in(fig: Figure, lib: Library) -> list[Problem]:
+    """SOLVER 16: the figure a clip begins with ends on the feet and in the lane this one
+    starts in."""
+    if fig.lead_in is None:
+        return []
+    where = f"figure {fig.id} lead_in"
+    lead = lib.figures.get(fig.lead_in)
+    if lead is None or lead.id == fig.id:
+        return [Problem("error", where, f"no other figure {fig.lead_in!r}")]
+    problems = []
+    ends = end_weights(lead)
+    for role in ROLES:
+        if ends[role] != fig.start.get(role):
+            problems.append(
+                Problem(
+                    "error",
+                    where,
+                    f"{lead.id} leaves the {role}'s weight on {ends[role]}, but {fig.id} "
+                    f"starts on {fig.start.get(role)}",
+                )
+            )
+    if end_lane(lead) != start_lane(fig):
+        problems.append(
+            Problem(
+                "error",
+                where,
+                f"{lead.id} ends {end_lane(lead)} partner, but {fig.id} starts {start_lane(fig)}",
+            )
+        )
+    return problems
+
+
 def blocks(sequence: Sequence) -> list[str | None]:
     """Figure id per item (a repeated figure counts once); None for inline steps and holds."""
     return [item.figure if isinstance(item, FigureRef) else None for item in sequence.items]
@@ -312,7 +361,7 @@ def validate(lib: Library) -> list[Problem]:
     # how_to_follow is new: expected everywhere once any figure has it.
     follow = any(fig.explain.how_to_follow.strip() for fig in lib.figures.values())
     for fig in lib.figures.values():
-        problems += check_figure(fig, follow)
+        problems += check_figure(fig, follow) + check_lead_in(fig, lib)
     for rule in lib.rules:
         unknown = [f for f in [rule.figure, *rule.allowed] if f not in lib.figures]
         if unknown:

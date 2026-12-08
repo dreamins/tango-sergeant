@@ -258,6 +258,9 @@ class Figure(Strict):
     # foot throughout) or parallel-solo (starts and ends parallel; one stands, pivots or
     # changes weight while the other steps, so for a while the feet are the same). Checked.
     system: System = "parallel"
+    # SOLVER 16: solved alone (its clip in the app), the figure is preceded by this figure's
+    # steps; in a drill it is ignored. Checked: the lead-in ends as this figure starts.
+    lead_in: str | None = None
     steps: list[Step] = Field(min_length=1)
     explain: Explain = Explain()
     calls: Calls = Calls()
