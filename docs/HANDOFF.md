@@ -3000,3 +3000,15 @@ the surface, new measures for a hand's path and for fingertips. I have not measu
 Two figures are worse for his arm by the 13.6 test (travelling_back_ochos, baldosa); accepted
 for now, to be looked at with the full numbers. Open for the owner: whether the hands' three
 trips in forward_ochos read as stroking; the knob is `embrace.give_leave_facing`.
+
+## The cruzada's step has to be bigger than the salida's last (Fable, 2026-12-07)
+
+Owner: "Gusto is that the crusada step is larger and more aggressive than salida last step of
+right foot". Both are the default stride today. Not changed yet: an explicit `place` on the
+cruzada's first step breaks the figure alone (it replaces the sideways part of going outside;
+25 cm of correction), so it needs a per-step `stride` factor: SOLVER section 15, for Opus.
+Trials in seq1 with the rig's sizes show the cost: her hips drop at the cross that follows,
+2.6 cm today, 5.5 at 0.48 m, 7.6 at 0.52, over the limit at 0.56. Intended content once the
+field exists: cruzada step 1 `stride: 1.2`, salida step 3 `stride: 0.9`, both roles. Open with
+the owner (asked by the coordinator, not answered): whether the cruzada's clip should show the
+salida before it.

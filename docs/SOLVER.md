@@ -1652,3 +1652,45 @@ her last pivot, not the opening. The stopping rule above applies: no content use
   (14). Not tried, and not proposed without the owner asking: a smaller pivot for her (her
   hips 60 degrees to either side today), which is footwork; or accepting it, since at the
   app's camera distances it is a forearm lying on a shoulder.
+
+## 15. A step's own length: `stride` **[to implement]**
+
+The owner, 2026-12-07, on the cruzada clip: "its not what they are doing he goes only with
+left... is THAT part a crusada, then it has to be gusto", and: "Gusto is that the crusada
+step is larger and more aggressive than salida last step of right foot". Today the salida's
+third step (his right, outside) and the cruzada's first (his left, outside) are both the
+default stride, so they are the same size.
+
+An explicit `place` cannot say it. Tried on the cruzada's first step, `place: {x: 0.45..0.60,
+y: 0}` for both roles: in seq1, after the salida, it solves (correction 0.1 cm); alone the
+figure fails, her landing 25 cm from where her footwork puts her, because alone the step
+also takes the couple into the outside lane and a default step gets that sideways part from
+the solver while a `place` replaces it. A `place` is also never scaled to the dancers.
+
+- **`stride` (either role; a number, 0.5 to 1.5; default 1).** Multiplies the length of that
+  step's default place along the direction of travel, after everything that makes the
+  default (the count's stride or `steps.side`, the scaling to the dancers, the lane). The
+  sideways part of a lane change is not multiplied. Allowed on `fwd`, `back` and `side`; not
+  together with `place`; not on `close`, `change`, `cross`, `pivot`, `hold`, `brush`.
+- Both roles carry it, like `place`: the content gives his step and her matching step the
+  same value, and test 13 says so when they do not describe the same movement.
+- Nothing else changes: lead timing, the path of the foot, the checks.
+
+**Content, mine, when the field is in** (values from trials with explicit places in seq1,
+the rig's sizes; her hip drop is at the cross that follows, limit 9 cm):
+
+| his cruzada step | her hip drop in seq1 |
+|---|---|
+| default (about 0.40 m on the rig) | 2.6 cm |
+| 0.45 | 4.1 |
+| 0.48 | 5.5 |
+| 0.50 | 6.5 |
+| 0.52 | 7.6 |
+| 0.56 | 9.9, fails |
+
+So the long step costs her at the cross, and there is room for about a fifth more, not for
+a lunge. Intended: cruzada step 1 `stride: 1.2` for both; salida step 3 `stride: 0.9` for
+both, so that the difference shows without her sitting into the cross (a ratio of 1.33).
+To be settled with the field, checked alone and in seq1 with the rig's sizes and the
+default. "More aggressive" is in the size only; nothing here drives the step harder in
+time, and I do not know that it should.
