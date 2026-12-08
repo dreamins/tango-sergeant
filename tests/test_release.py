@@ -112,3 +112,15 @@ def test_solve_never_writes_into_the_apps_folder():
     result = CliRunner().invoke(app, ["anim", "solve", "walk_in", "--out", "out/anim"])
     assert result.exit_code != 0
     assert "out/anim is the app's" in result.output
+
+
+def test_the_freshness_check_solves_as_the_render_does():
+    """The render solves with the characters' measured sizes; a check with the defaults called
+    every fresh clip changed (2026-12-08)."""
+    import inspect
+
+    from tango_sergeant import cli
+
+    src = inspect.getsource(cli.pages)
+    assert "rig_metrics()" in src and "_motion(metrics)" in src
+    assert "_motion(None)" not in src

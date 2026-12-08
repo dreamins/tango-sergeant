@@ -926,7 +926,7 @@ def pages(
     then waits until GitHub serves the new build and compares every file with what was staged."""
     from . import pages as site
     from . import release
-    from .anim.blender_run import anim_out
+    from .anim.blender_run import anim_out, rig_metrics
     from .apk import ApkError
     from .paths import out_dir
 
@@ -937,7 +937,13 @@ def pages(
         problems = release.mixed_clips(anim_out(), names) + release.jumpy_clips(anim_out(), names)
         if publish:
             problems = release.unpublished_sources() + problems
-            problems += release.stale_clips(anim_out(), names, _library(), _motion(None))
+            # Solved as the render solves: with the characters' measured sizes.
+            metrics = rig_metrics()
+            if metrics is None:
+                problems.append("no rig metrics: bake the characters first (tango anim setup)")
+            else:
+                motion = _motion(metrics)
+                problems += release.stale_clips(anim_out(), names, _library(), motion)
         for line in problems:
             typer.secho(f"FAIL {line}", fg=typer.colors.RED)
         build = site.stage(pack, dest)
