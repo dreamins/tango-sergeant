@@ -122,5 +122,5 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | P22 | spec written (SPEC section 11); `tango pages` and the empty-library state in progress (Opus); the sequence card to build |
 | P23 | in progress, ahead of P22 at the owner's request (Opus): the address route is built for the spike (`tango serve --pack`, `tango pack`, the manifest with per-build files and SHA-256, CORS for allowed pages, the origin-private-file-system store with verified and resumable downloads, the Drill packs section, drills playing with the computer off); to do: file packs, per-build delete and update, the APK storage back end, the content-build check, and the spike on the owner's phone. Changes P17: the APK is music-free and drills are downloaded, not bundled |
 | P24 | todo, not scheduled: needs its SOLVER text first (Fable) |
-| P25 | built (54c2643, code; the field is on the four `parallel-solo` figures). Acceptance to confirm on the site: the cruzada's page shows "Parallel system" |
+| P25 | done, 2026-12-08 (code 54c2643, content 78d60ab). Accepted on the live site: the cruzada's page shows "Parallel system", molinete_left "Parallel system; she steps alone in the middle" |
 | P26 | future, not scheduled |
