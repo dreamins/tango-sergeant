@@ -569,8 +569,8 @@ figures:
         note: "side"
         verified: false
       - count: S
-        leader: {foot: RF, action: fwd, partner_side: outside-right}
-        follower: {foot: LF, action: back, partner_side: outside-right}
+        leader: {foot: RF, action: fwd, partner_side: outside-right, stride: 0.9}
+        follower: {foot: LF, action: back, partner_side: outside-right, stride: 0.9}
         cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip. Chest stays on her"}
         lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
         feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
@@ -623,12 +623,12 @@ figures:
     end: {leader: RF, follower: LF}
     steps:
       - count: S
-        leader: {foot: LF, action: fwd, partner_side: outside-right}
-        follower: {foot: RF, action: back, partner_side: outside-right}
+        leader: {foot: LF, action: fwd, partner_side: outside-right, stride: 1.2}
+        follower: {foot: RF, action: back, partner_side: outside-right, stride: 1.2}
         cue: {short: "OUT", long: "Left foot forward, still outside her. Chest stays on her"}
         lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
         feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
-        note: "fwd (to the cross)"
+        note: "fwd (to the cross). Owner, 2026-12-07: larger and more aggressive than the salida's last step; a fifth longer here, a guess"
         verified: false
       - count: S
         leader: {foot: RF, action: close}

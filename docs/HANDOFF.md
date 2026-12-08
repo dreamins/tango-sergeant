@@ -3033,3 +3033,15 @@ places: 0.40 / 0.28 or 0.42 / 0.30 fail (13 cm of correction), and side steps of
 size with him going outside on the third step put his right shoe 8.9 cm into hers. If the
 complaint is that he stands beside her, the lever is the lane's width (a solver value, for
 every outside step), not the figure. The owner has to say what he sees first.
+
+## The cruzada's bigger step is in; both systems queued (Fable, 2026-12-07)
+
+With `stride` built (2fbcf8e): cruzada step 1 `stride: 1.2` and salida step 3 `stride: 0.9`,
+both roles, so the cruzada's step is a third longer than the salida's last. Passes alone and
+in seq1 with the rig's sizes and the default; her hip drop at the cross is 4.9 cm on the rig
+(was 2.6). Needs a re-bake of salida, cruzada and seq1. "More aggressive" is size only. Not
+verified: any render.
+
+Owner: "E.g. app should have parallel and cross. We can queue this for future": PLAN P26,
+future, parallel the default. He also named a channel his teacher recommended; its name is in
+`local/audit-sources.md` only, and its videos may be in cross system.

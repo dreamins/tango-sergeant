@@ -1653,7 +1653,7 @@ her last pivot, not the opening. The stopping rule above applies: no content use
   hips 60 degrees to either side today), which is footwork; or accepting it, since at the
   app's camera distances it is a forearm lying on a shoulder.
 
-## 15. A step's own length: `stride` **[to implement]**
+## 15. A step's own length: `stride` **[built 2fbcf8e; in the cruzada and the salida]**
 
 The owner, 2026-12-07, on the cruzada clip: "its not what they are doing he goes only with
 left... is THAT part a crusada, then it has to be gusto", and: "Gusto is that the crusada
@@ -1694,3 +1694,9 @@ both, so that the difference shows without her sitting into the cross (a ratio o
 To be settled with the field, checked alone and in seq1 with the rig's sizes and the
 default. "More aggressive" is in the size only; nothing here drives the step harder in
 time, and I do not know that it should.
+
+As built, and in the content since 2026-12-07: cruzada step 1 `stride: 1.2`, salida step 3
+`stride: 0.9`, both roles. Measured alone and in seq1, the rig's sizes / the default: no
+failure, corrections 0.1 cm, shoe gap 1.0 cm; her hip drop at the cross 4.9 / 6.2 cm (was
+2.6 / 2.5). Tried and not taken: 1.25 (5.8 / 7.2 cm) and 1.3 with 0.85 (6.8 / 8.3, near the
+9 cm limit with the default sizes).
