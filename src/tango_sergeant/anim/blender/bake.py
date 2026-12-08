@@ -101,6 +101,7 @@ GIVE = {
     "rule": "reach",
     "reach": {"lo": 0.55, "hi": 0.90},
 }
+TOP_NEAR = 0.15  # m: the top of his shoulder is this near his shoulder joint, or missed
 GIVE_TRY = 0.02  # m of track between the places the reach rule tries (13.2)
 GIVE_MOVE = 0.10  # m of track a hand may move from one sample to the next (13.1)
 GIVE_SHORT_OF_SHOULDER = 0.08  # the back side of a track ends this far short of the far shoulder
@@ -963,6 +964,20 @@ def bake(
         f"{short['follower']:.3f} m (her left)"
     )
     u0 = poses["u0"]
+    if give_cfg["on"] and give_cfg["rule"] == "reach":
+        for who, name in (("his", "his right hand"), ("her", "her left hand")):
+            found, side = HOMES[who]
+            legs = ", ".join(f"{d * 100:.0f}" for d in TRACK_LEGS[who])
+            print(
+                f"NOTE {name} home: {found * 100:.0f} cm from the wished point along the arm "
+                f"side (t {found / max(side, 1e-6):+.2f}; the track's legs, back end to arm end: "
+                f"{legs} cm)"
+            )
+            if found > GIVE_HOME_WARN:
+                print(
+                    f"NOTE warn: {name} home is {found * 100:.0f} cm from the wished point "
+                    "(embrace values to look at, SOLVER 13.3)"
+                )
     print(
         "NOTE the embrace gives (SOLVER 13), furthest along the track each way: his hand "
         + give_range(give_peak["his"], u0, spc)
@@ -1292,6 +1307,9 @@ def give_range(peak: tuple[float, int, float, int], u0: float, spc: float) -> st
     )
 
 
+TRACK_LEGS: dict[str, list[float]] = {}  # each track's legs at the clip's start, m
+HOMES: dict[str, tuple[float, float]] = {}  # found home (m from the wished point), side
+GIVE_HOME_WARN = 0.10  # a home found further than this from the wished point: a warning
 REACH: dict[int, dict] = {}  # sample -> REACH_SEEN, for the trace
 REACH_SEEN: dict[str, tuple[float, float, float]] = {}  # for the trace: reach at home, ends
 
@@ -1305,13 +1323,17 @@ def reach_place(
     cfg: dict,
     tracks: dict,
     now: dict[str, float],
+    home: float | None,
 ) -> tuple[float, float]:
     """Where a resting hand goes along its track by the reach rule (SOLVER 13.2), as signed
     metres from home, and the length of that side of the track. A place fits when the straight
     shoulder-to-wrist distance is within ``reach`` lo..hi of the arm's length and the forearm is
     clear of the partner (``rest`` deep allowed). Home when it fits and the hand is within
-    ``from`` of it; else the fitting place nearest to the last, within GIVE_MOVE of it; if none
-    fits, the least violation (1 cm into the partner as much as 0.03 of reach out of band)."""
+    ``from`` of it; else, of the fitting places within GIVE_MOVE of the last, the one nearest
+    home (13.3); if none fits, the least violation (1 cm into the partner as much as 0.03 of
+    reach out of band). With ``home`` None, home is found (13.3): from the wished point (0)
+    along the arm side to the first place that fits, or the least violation on that side.
+    Places are metres along the track from the wished point."""
     lead, lp0, lf = leader
     foll, fp0, ff = follower
     owner, side, arm = (lead, "right", "r") if who == "his" else (foll, "left", "l")
@@ -1350,19 +1372,41 @@ def reach_place(
         wrist = track_point(ahead, at) if at >= 0 else track_point(back, -at)
         return (wrist - shoulder).length / arm_length
 
-    REACH_SEEN[who] = (reach_of(0.0), reach_of(-behind), reach_of(forth))
-    if abs(last) <= cfg["from"] and band(0.0) == 0.0 and gap(0.0) >= 0.0:
-        return 0.0, forth
+    def fits(at: float) -> bool:
+        return band(at) == 0.0 and gap(at) >= 0.0
+
+    if home is None:
+        steps = [i * GIVE_TRY for i in range(int(forth / GIVE_TRY) + 1)]
+        found = next((at for at in steps if fits(at)), None)
+        return (found if found is not None else min(steps, key=violation)), forth
+    REACH_SEEN[who] = (reach_of(home), reach_of(-behind), reach_of(forth))
+    if abs(last - home) <= cfg["from"] and fits(home):
+        return home, forth
     places = {last} | {
         min(max(last + i * GIVE_TRY, -behind), forth)
         for i in range(-round(GIVE_MOVE / GIVE_TRY), round(GIVE_MOVE / GIVE_TRY) + 1)
     }
-    order = sorted(places, key=lambda at: (abs(at - last), abs(at)))
+    order = sorted(places, key=lambda at: (abs(at - home), abs(at - last)))
+    # Home fits: the hand goes back toward it, also across places that do not fit, or it would
+    # stay wherever it last fitted.
+    if fits(home):
+        return order[0], (forth if order[0] >= 0 else behind)
     for at in order:
         if band(at) == 0.0 and gap(at) >= 0.0:
             return at, (forth if at >= 0 else behind)
     best = min(order, key=violation)
     return best, (forth if best >= 0 else behind)
+
+
+def slew_envelope(values: list[float], steps: list[float]) -> list[float]:
+    """The least curve never below ``values`` whose change from a sample to the next is at most
+    ``steps``: a running maximum that falls (and rises, looking ahead) at that rate."""
+    out = list(values)
+    for k in range(1, len(out)):
+        out[k] = max(out[k], out[k - 1] - steps[k])
+    for k in range(len(out) - 2, -1, -1):
+        out[k] = max(out[k], out[k + 1] - steps[k])
+    return out
 
 
 def embrace_gives(
@@ -1386,10 +1430,19 @@ def embrace_gives(
         tracks: dict = {}
         embrace(lead, lp, foll, fp, dict(dummy), joined, None, her_left, None, tracks, cfg)
         if cfg["rule"] == "reach":
+            leader, follower = (lead, lp, lf), (foll, fp, ff)
+            if k == 0:  # home, found at the square pose that starts the clip (13.3)
+                for who in ("his", "her"):
+                    line = list(reversed(tracks[who][0])) + tracks[who][1][1:]
+                    TRACK_LEGS[who] = [(b - a).length for a, b in zip(line, line[1:], strict=False)]
+                    HOMES[who] = reach_place(
+                        who, leader, follower, joined, her_left, cfg, tracks, last, None
+                    )
+                    last[who] = HOMES[who][0]
             now = {who: last[who] for who in ("his", "her")}
             for who in ("his", "her"):
                 at, side = reach_place(
-                    who, (lead, lp, lf), (foll, fp, ff), joined, her_left, cfg, tracks, now
+                    who, leader, follower, joined, her_left, cfg, tracks, now, HOMES[who][0]
                 )
                 now[who] = last[who] = at
                 length[who][k] = max(side, 1e-6)
@@ -1423,10 +1476,12 @@ def embrace_gives(
     peak: dict[str, tuple[float, int, float, int]] = {}
     w = max(int(round(GIVE_SMOOTH * spc / 2)), 0)
     for who in ("his", "her"):
-        limited = list(raw[who])
-        for k in range(1, n):  # at most `speed` m a count along the track
-            step = cfg["speed"] / spc / length[who][k]
-            limited[k] = min(max(limited[k], limited[k - 1] - step), limited[k - 1] + step)
+        # At most `speed` m a count along the track, never short of where the hand must be: an
+        # envelope of each side of home, so the hand sets off before it is needed.
+        steps = [cfg["speed"] / spc / length[who][k] for k in range(n)]
+        out = slew_envelope([max(v, 0.0) for v in raw[who]], steps)
+        back = slew_envelope([max(-v, 0.0) for v in raw[who]], steps)
+        limited = [o - b for o, b in zip(out, back, strict=True)]
         smooth = [
             sum(limited[max(0, i - w) : i + w + 1]) / len(limited[max(0, i - w) : i + w + 1])
             for i in range(n)
@@ -1748,12 +1803,12 @@ def embrace(
     spot = lo + lright * her["right"] + height
     wrist, palm, fingers = on_back(lead.probe, lp, spot, lfwd, guess, -lright - UP * 0.6)
     # Her track on him: over his right shoulder and down the outside of his upper arm.
-    top_hit = lead.probe.hit(lp, his_shoulder + UP * 0.4 + lright * 0.03, -UP, his_shoulder)
-    top = (
-        top_hit[0] + top_hit[1] * HAND_DEPTH
-        if top_hit is not None
-        else his_shoulder + UP * (ARM_RADIUS["upper"] + HAND_DEPTH)
-    )
+    # The ray comes down on the top of his shoulder, a little inside the joint: outside it, where
+    # the surface leaves out his arm, it would fall past him. A hit far from the joint is a miss.
+    top = his_shoulder + UP * (ARM_RADIUS["upper"] + HAND_DEPTH)
+    top_hit = lead.probe.hit(lp, his_shoulder + UP * 0.4 - lright * 0.03, -UP, his_shoulder)
+    if top_hit is not None and (top_hit[0] - his_shoulder).length < TOP_NEAR:
+        top = top_hit[0] + top_hit[1] * HAND_DEPTH
     far, far_palm, far_fingers = on_arm(
         his_shoulder, elbow, lead.lengths["arm_r"][0], cfg["far_above_elbow"], lo, fingers
     )
