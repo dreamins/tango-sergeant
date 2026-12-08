@@ -924,6 +924,8 @@ class Dancer:
         self.lanes[index] = new_lane
 
         place = (rs.place.x, rs.place.y) if rs.place else self.default_place(rs, count)
+        if rs.stride is not None:  # SOLVER 15: before the lane's sideways part is added
+            place = (place[0] * rs.stride, place[1] * rs.stride)
         s = sigma(moving)
         offset = (place[0], place[1] + s * m.steps.collected + extra)
         ref = self.reference(standing, stand_time, stand)

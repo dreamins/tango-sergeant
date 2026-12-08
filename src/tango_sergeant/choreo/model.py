@@ -49,6 +49,9 @@ class Pivot(Strict):
 # step), and under how much, so the couple stays within test 5's distance band.
 OPEN_ACTIONS = ("hold", "change", "side", "close")
 OPEN_MAX = 0.15
+# SOLVER 15: a step's own length, a factor on its default place, on travelling steps only.
+STRIDE_ACTIONS = ("fwd", "back", "side")
+STRIDE_RANGE = (0.5, 1.5)
 
 
 class RoleStep(Strict):
@@ -73,6 +76,9 @@ class RoleStep(Strict):
     # Leader only: the embrace opens this far, metres, held until changed; her pelvis is wanted
     # at couple.distance + open along his chest (SOLVER 14). 0 closes it again.
     open: float | None = None
+    # This step's length as a share of its default (SOLVER 15): the cruzada's step longer than
+    # the salida's last. Not with `place`; the lane's sideways part is not scaled.
+    stride: float | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> RoleStep:
@@ -93,6 +99,14 @@ class RoleStep(Strict):
                 raise ValueError(f"'open' does not apply to action {self.action!r}")
             if not 0.0 <= self.open < OPEN_MAX:
                 raise ValueError(f"'open' must be from 0 to under {OPEN_MAX} m: {self.open}")
+        if self.stride is not None:
+            if self.action not in STRIDE_ACTIONS:
+                raise ValueError(f"'stride' does not apply to action {self.action!r}")
+            if self.place is not None:
+                raise ValueError("'stride' and 'place' together: a place is already the length")
+            lo, hi = STRIDE_RANGE
+            if not lo <= self.stride <= hi:
+                raise ValueError(f"'stride' must be from {lo} to {hi}: {self.stride}")
         if self.free is not None and self.action != "hold":
             raise ValueError("'free: stay' only applies to a hold")
         if self.cross is not None and self.action != "cross":
