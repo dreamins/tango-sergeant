@@ -3127,3 +3127,10 @@ material (half of F, parts of J) is left out, as the owner said.
 **Asked of Opus:** `tango ref captions` taking several ids, skipping those already fetched,
 waiting between requests and retrying a refusal later, so the other 28 can be fetched
 without hammering the host; and the measurement of S2.
+
+## The cruzada is "Salida + cruzada" (Fable, 2026-12-08)
+
+With `lead_in` built (10f1209): `cruzada` has `lead_in: salida` and the name "Salida +
+cruzada"; "cruzada" stays among its aliases and its L2 call is still "CRUZADA". Steps,
+drills and the card's id are unchanged. Needs a re-bake of the cruzada's clip. Not verified:
+any render.

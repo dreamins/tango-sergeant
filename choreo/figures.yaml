@@ -610,15 +610,23 @@ figures:
     clips: []
 
   cruzada:
-    name: Cruzada (walk to the cross)
+    name: Salida + cruzada
     verified: false
-    aliases: [cross, "fwd cross"]
+    lead_in: salida
+    aliases: [cruzada, cross, "fwd cross", walk to the cross]
     note: >-
       Added in C1 because seq1 needs it ("Bk, side, fwd cross (salida)"): steps 4 and 5 of the
       8-count basic. The leader walks one more step outside, then closes his right foot while the
       follower crosses left over right. It assumes the leader is already outside partner from the
       step before. No count in the notes; one slow per step is assumed. TEACHER: confirm the
       leader closes (does not cross), the count, and that the follower's cross takes weight.
+      Owner, 2026-12-08: "Cruzada lets start with salida, call it salida + cruzada." So the
+      figure's own clip starts with the salida (`lead_in`) and the name says so; the figure
+      itself is still these two steps, and in a drill the salida is written before it. Two
+      web lessons from the channel his teacher recommended (AUDIT, second round, F and G;
+      captions only, not the teacher's check) count the same thing one to eight: back, side
+      (the apertura), two steps outside, the cross on five with his close, then the
+      resolution; they have him close, not cross, and her cross take weight.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:

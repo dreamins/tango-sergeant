@@ -1750,7 +1750,7 @@ failure, corrections 0.1 cm, shoe gap 1.0 cm; her hip drop at the cross 4.9 / 6.
 2.6 / 2.5). Tried and not taken: 1.25 (5.8 / 7.2 cm) and 1.3 with 0.85 (6.8 / 8.3, near the
 9 cm limit with the default sizes).
 
-## 16. A figure shown with the figure that leads into it: `lead_in` **[to implement]**
+## 16. A figure shown with the figure that leads into it: `lead_in` **[built 10f1209; on the cruzada]**
 
 The owner, 2026-12-08: "Cruzada lets start with salida, call it salida + cruzada." Alone, the
 cruzada is two steps that begin outside partner, and nobody is taught it that way (AUDIT,
