@@ -89,10 +89,8 @@ LEAD_ELBOW_OUT = 0.07  # past her flank
 LEAD_ELBOW_DOWN = 0.0  # level with the hand: the arm rounds, it does not hang
 # Her left arm: over his right shoulder, the elbow resting on its front, the hand on his shoulder
 # blade, the fingers toward his spine.
-FOLL_HAND_RIGHT = 0.08
-FOLL_HAND_BELOW_SHOULDER = 0.05
-FOLL_ELBOW_UP = 0.07
-FOLL_ELBOW_FRONT = 0.07
+# Her left arm when poses.json does not say (motion.yaml embrace.her_left has the same).
+HER_LEFT = {"right": 0.08, "below": 0.05, "elbow_up": 0.07, "elbow_front": 0.07}
 # The joined hands, palm to palm with the fingers up: palm centres this far apart (two hands'
 # half thickness each), the wrists this far under the grip; hers sits a little higher.
 JOINED_GAP = 0.045
@@ -824,6 +822,7 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
             data["rest_angle"] = rest_angle(metrics[role])
             dancers[role] = Dancer(obj, data)
     lead, foll = dancers["leader"], dancers["follower"]
+    her_left = poses.get("her_left")  # not `her`: that is her arm's clearance below
     print(f"NOTE back depth leader {lead.back_depth:.3f} m, follower {foll.back_depth:.3f} m")
     short = {"leader": 0.0, "follower": 0.0}
     worst: dict = {"her arm": 0.0, "his arm": 0.0, "her part": "-", "his part": "-"}
@@ -850,7 +849,7 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
             for i in range(tries + 1):
                 trial = {**adjust, key_: i * step}
                 lp, fp = dict(lp0), dict(fp0)
-                lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, trial)
+                lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, trial, her_left)
                 lead.pose_arms(lp, lf, lt, le)
                 foll.pose_arms(fp, ff, ft, fe)
                 if arm == "her":
@@ -874,7 +873,7 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
         joined = Vector(lead.data["hands"]["left"][k])
         adjust = {key_: smooth[key_][k] for key_ in keys}
         look_past(lead, lp, foll, fp)
-        lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, adjust)
+        lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, adjust, her_left)
         lead.pose_arms(lp, lf, lt, le)
         foll.pose_arms(fp, ff, ft, fe)
         her = clearance(foll.arm_points("l", fp), lead.probe, lp)
@@ -1320,6 +1319,7 @@ def embrace(
     short: dict[str, float],
     joined_target: Vector,
     adjust: dict[str, float] | None = None,
+    her_left: dict[str, float] | None = None,
 ) -> tuple[dict, dict, dict, dict]:
     """Wrist targets, elbow points and hand holds for both dancers at one sample.
 
@@ -1366,16 +1366,18 @@ def embrace(
     short["off_back"] = max(short.get("off_back", 0.0), off)
     lt["hold"]["right"] = (palm, fingers, CURL_BACK)
 
-    # Her left arm over his right shoulder, the hand on his shoulder blade.
+    # Her left arm over his right shoulder, the hand on his shoulder blade; where, from
+    # motion.yaml embrace.her_left through poses.json (AUDIT finding 3).
+    her = {**HER_LEFT, **(her_left or {})}
     his_shoulder = lead.shoulder("right", lp)
-    height = UP * (his_shoulder.z - lo.z - FOLL_HAND_BELOW_SHOULDER + adjust["lift"])
-    guess = lo - lfwd * (lead.back_depth + HAND_DEPTH) + lright * FOLL_HAND_RIGHT + height
-    spot = lo + lright * FOLL_HAND_RIGHT + height
+    height = UP * (his_shoulder.z - lo.z - her["below"] + adjust["lift"])
+    guess = lo - lfwd * (lead.back_depth + HAND_DEPTH) + lright * her["right"] + height
+    spot = lo + lright * her["right"] + height
     wrist, palm, fingers = on_back(lead.probe, lp, spot, lfwd, guess, -lright - UP * 0.6)
     fe["left"] = (
         his_shoulder
-        + UP * (FOLL_ELBOW_UP + adjust["front"] / 2)
-        + lfwd * (FOLL_ELBOW_FRONT + adjust["front"])
+        + UP * (her["elbow_up"] + adjust["front"] / 2)
+        + lfwd * (her["elbow_front"] + adjust["front"])
     )
     shoulder = foll.shoulder("left", fp)
     ft["left"] = within(wrist, shoulder, foll.reach("left") + PROTRACT, fe["left"])

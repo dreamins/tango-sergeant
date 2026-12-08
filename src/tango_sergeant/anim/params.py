@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from ..paths import choreo_dir
 
@@ -99,23 +99,22 @@ class Couple(_M):
     max_correction: float = 0.15
 
 
+class HerLeft(_M):
+    """Where the bake puts her left hand and elbow on the rig (AUDIT finding 3), metres. The
+    solver's ``follower_left`` and ``elbow_pole`` only measure the frame; these are what is seen."""
+
+    right: float = 0.08  # her hand: this far to his right of his spine, on his shoulder blade
+    below: float = 0.05  # ... and this far below his right shoulder
+    elbow_up: float = 0.07  # her elbow: this far above his right shoulder
+    elbow_front: float = 0.07  # ... and this far in front of it
+
+
 class Embrace(_M):
     leader_right: tuple[float, float, float] = (-0.08, -0.06, -0.12)
     follower_left: tuple[float, float, float] = (-0.04, -0.22, -0.10)
     joined: tuple[float, float, float] = (0.25, 0.45, -0.17)
     elbow_pole: tuple[float, float, float] = (-0.10, 0.35, -0.25)
-    # One arm's own pole, by "<role>_<side>" (e.g. follower_left: her arm round his back hangs
-    # its elbow down and out); the others use elbow_pole (AUDIT finding 3).
-    elbow_poles: dict[str, tuple[float, float, float]] = Field(default_factory=dict)
-
-    @field_validator("elbow_poles")
-    @classmethod
-    def _arms(cls, v: dict) -> dict:
-        arms = {f"{r}_{s}" for r in ("leader", "follower") for s in ("left", "right")}
-        unknown = set(v) - arms
-        if unknown:
-            raise ValueError(f"elbow_poles: no such arm {sorted(unknown)}; one of {sorted(arms)}")
-        return v
+    her_left: HerLeft = Field(default_factory=lambda: HerLeft())
 
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25

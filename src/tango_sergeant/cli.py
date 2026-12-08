@@ -1009,7 +1009,7 @@ def anim_solve(
     report = check(couple, poses, motion)
     out.mkdir(parents=True, exist_ok=True)
     files = {
-        f"{name}.poses.json": poses_json(poses),
+        f"{name}.poses.json": poses_json(poses, motion),
         f"{name}.steps.json": steps_json(couple, motion),
         f"{name}.plan.svg": plan_svg(couple, poses),
     }
@@ -1109,12 +1109,12 @@ def anim_render(
     ] = False,
     sets: SetOption = None,
     tag: Annotated[
-        str,
+        str | None,
         typer.Option(
-            help="With --set: the files are <name>.<tag>.*, beside the app's, never in place of "
-            "them."
+            help="The files are <name>-<tag>.*, beside the app's, never in place of them "
+            '(with --set the tag is "try" unless given).'
         ),
-    ] = "try",
+    ] = None,
 ) -> None:
     """Solve with the characters' measurements, bake onto them and render out/anim/<name>.mp4."""
     from .anim.blender_run import BlenderError, anim_out, bake, rig_metrics
@@ -1143,7 +1143,9 @@ def anim_render(
         raise _fail("no characters yet: run `tango anim characters`")
     lib = _library()
     motion = _with(_motion(metrics), sets)
-    if sets and not re.fullmatch(r"[a-z0-9_-]+", tag):
+    if sets and tag is None:
+        tag = "try"
+    if tag is not None and not re.fullmatch(r"[a-z0-9_]+", tag):
         raise _fail(f"--tag {tag!r}: letters, digits, - and _ only")
     out = anim_out()
     out.mkdir(parents=True, exist_ok=True)
@@ -1156,9 +1158,10 @@ def anim_render(
             failed += 1
             if not despite_checks:
                 continue
-        stem = f"{name}.{tag}" if sets else name
+        # Not a dot: the bake names its files by swapping the last suffix.
+        stem = f"{name}-{tag}" if tag else name
         poses_path = out / f"{stem}.poses.json"
-        poses_path.write_text(poses_json(poses), encoding="utf-8")
+        poses_path.write_text(poses_json(poses, motion), encoding="utf-8")
         (out / f"{stem}.steps.json").write_text(steps_json(couple, motion), encoding="utf-8")
         try:
             files = bake(

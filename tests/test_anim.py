@@ -994,15 +994,16 @@ def test_14_every_step_has_a_lead_and_the_cruzada_close_settles():
         assert c["from"] < c["at"]
 
 
-def test_one_arm_can_have_its_own_elbow_pole():
-    # AUDIT finding 3: her arm round his back may hang its elbow its own way; the others keep
-    # elbow_pole, and a misspelt arm is refused.
-    emb = MOTION.embrace.model_copy(update={"elbow_poles": {"follower_left": (0.0, 0.3, -0.5)}})
-    own = MOTION.model_copy(update={"embrace": emb})
+def test_her_left_arm_reaches_the_bake():
+    # AUDIT finding 3: the bake places her left arm on his back by embrace.her_left, which goes
+    # to it in poses.json, so a value tried with --set shows in the render.
     couple = solve_figure(LIB.figures["walk_in"], MOTION, lib=LIB)
-    a, b = sample(couple, MOTION), sample(couple, own)
-    assert not np.allclose(a.follower.elbow["left"], b.follower.elbow["left"])
-    for role, side in (("follower", "right"), ("leader", "left"), ("leader", "right")):
-        assert np.array_equal(getattr(a, role).elbow[side], getattr(b, role).elbow[side])
-    with pytest.raises(ValidationError):
-        type(MOTION.embrace).model_validate({"elbow_poles": {"follower_elbow": (0, 0, 0)}})
+    poses = sample(couple, MOTION)
+    doc = json.loads(poses_json(poses, MOTION))
+    assert doc["her_left"] == MOTION.embrace.her_left.model_dump()
+    low = MOTION.embrace.her_left.model_copy(update={"elbow_up": -0.10})
+    tried = MOTION.model_copy(
+        update={"embrace": MOTION.embrace.model_copy(update={"her_left": low})}
+    )
+    assert json.loads(poses_json(poses, tried))["her_left"]["elbow_up"] == -0.10
+    assert "her_left" not in json.loads(poses_json(poses))

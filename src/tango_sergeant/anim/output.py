@@ -46,8 +46,9 @@ def _dancer(d: DancerPoses) -> dict:
     }
 
 
-def poses_json(poses: Poses) -> str:
-    """Per sample and dancer: pelvis (x, y, hip height), yaws, feet, hand and elbow targets.
+def poses_json(poses: Poses, motion: Motion | None = None) -> str:
+    """Per sample and dancer: pelvis (x, y, hip height), yaws, feet, hand and elbow targets;
+    with ``motion``, the values the bake places her left arm by (``embrace.her_left``).
 
     Sample k is at ``u = u0 + k / samples_per_count``. Deterministic: same input, same bytes.
     """
@@ -64,6 +65,8 @@ def poses_json(poses: Poses) -> str:
         "leader": _dancer(poses.leader),
         "follower": _dancer(poses.follower),
     }
+    if motion is not None:
+        doc["her_left"] = motion.embrace.her_left.model_dump()
     return json.dumps(doc, separators=(",", ":"), sort_keys=True)
 
 

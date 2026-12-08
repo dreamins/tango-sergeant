@@ -81,6 +81,11 @@ embrace:                     # hand targets, x forward, y left, in the frame nam
   # shoulder, the fingertips at her mouth.
   joined: [0.25, 0.45, -0.17]           # leader's frame; z from her eye height
   elbow_pole: [-0.10, 0.35, -0.25]      # from each shoulder: back, outward, down
+  her_left:                             # what the bake places her left arm by (AUDIT finding 3)
+    right: 0.08                         # her hand this far to his right of his spine
+    below: 0.05                         # ... this far below his right shoulder
+    elbow_up: 0.07                      # her elbow this far above his right shoulder
+    elbow_front: 0.07                   # ... and this far in front of it
   max_frame_error: 0.05
   frame_error_counts: 0.25
 
