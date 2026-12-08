@@ -543,9 +543,9 @@ def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
         and s.kind == "content"
     ]
     assert len(shifts) == 2
-    # The right, freed by the side step, waits for the weight to come back: on its toe. The
-    # left, freed by the change, closes on the hold that follows (mid-stride, SOLVER 4.3): flat.
-    for (land, foot), tipped in zip(shifts, (True, False), strict=True):
+    # The right, freed by the side step, waits for the weight to come back, and the left, freed
+    # by the change, waits out the hold (free: stay, "again doesn't collect"): both on the toe.
+    for (land, foot), tipped in zip(shifts, (True, True), strict=True):
         freed = "LF" if foot == "RF" else "RF"
         rests = [
             m
@@ -577,26 +577,23 @@ def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
 def test_a_hold_with_free_stay_leaves_the_free_foot_where_it_stands():
     # SOLVER, Forward ochos: "again doesn't collect". On a hold with free: stay his left, freed
     # by the change back onto his right, waits out the hold on its toe and closes only on the
-    # next step; a plain hold closes it mid-stride.
+    # next step; the same hold without it closes the foot mid-stride.
     fig = LIB.figures["forward_ochos"]
     steps = list(fig.steps)
     holds = [
         i for i, st in enumerate(steps) if st.leader is not None and st.leader.action == "hold"
     ]
     i = holds[-1]
-    assert steps[i + 1].leader.action == "close"
+    assert steps[i].leader.free == "stay" and steps[i + 1].leader.action == "close"
     steps[i] = steps[i].model_copy(
-        update={"leader": steps[i].leader.model_copy(update={"free": "stay"})}
+        update={"leader": steps[i].leader.model_copy(update={"free": None})}
     )
-    stay = fig.model_copy(update={"steps": steps})
+    stay, fig = fig, fig.model_copy(update={"steps": steps})
     half = -0.5 * math.radians(MOTION.pitch.peel)
     plain = solve_figure(fig, MOTION, strict=False, lib=LIB)
     kept = solve_figure(stay, MOTION, strict=False, lib=LIB)
-    hold = next(
-        s.land
-        for s in kept.steps
-        if s.kind == "content" and s.step is not None and s.step.leader is steps[i].leader
-    )
+    hold = [s.land for s in kept.steps if s.kind == "content"][i]
+    assert [s for s in kept.steps if s.kind == "content"][i].step.leader.free == "stay"
     spot = kept.leader.foot("LF", hold - 1.5)
     on_hold = kept.leader.foot("LF", hold)
     assert on_hold.xy == pytest.approx(spot.xy, abs=1e-9)
