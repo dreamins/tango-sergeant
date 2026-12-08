@@ -107,6 +107,9 @@ class HerLeft(_M):
     below: float = 0.05  # ... and this far below his right shoulder
     elbow_up: float = 0.07  # her elbow: this far above his right shoulder
     elbow_front: float = 0.07  # ... and this far in front of it
+    elbow_out: float = 0.0  # ... and this far to his right: round the outside of his shoulder
+    # Her arm may rest on him this deep (cloth, flesh) before the bake moves it clear of him.
+    rest: float = 0.0
 
 
 class Embrace(_M):

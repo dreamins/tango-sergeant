@@ -90,7 +90,14 @@ LEAD_ELBOW_DOWN = 0.0  # level with the hand: the arm rounds, it does not hang
 # Her left arm: over his right shoulder, the elbow resting on its front, the hand on his shoulder
 # blade, the fingers toward his spine.
 # Her left arm when poses.json does not say (motion.yaml embrace.her_left has the same).
-HER_LEFT = {"right": 0.08, "below": 0.05, "elbow_up": 0.07, "elbow_front": 0.07}
+HER_LEFT = {
+    "right": 0.08,
+    "below": 0.05,
+    "elbow_up": 0.07,
+    "elbow_front": 0.07,
+    "elbow_out": 0.0,
+    "rest": 0.0,
+}
 # The joined hands, palm to palm with the fingers up: palm centres this far apart (two hands'
 # half thickness each), the wrists this far under the grip; hers sits a little higher.
 JOINED_GAP = 0.045
@@ -823,6 +830,7 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
             dancers[role] = Dancer(obj, data)
     lead, foll = dancers["leader"], dancers["follower"]
     her_left = poses.get("her_left")  # not `her`: that is her arm's clearance below
+    her_rest = {**HER_LEFT, **(her_left or {})}["rest"]
     print(f"NOTE back depth leader {lead.back_depth:.3f} m, follower {foll.back_depth:.3f} m")
     short = {"leader": 0.0, "follower": 0.0}
     worst: dict = {"her arm": 0.0, "his arm": 0.0, "her part": "-", "his part": "-"}
@@ -852,8 +860,8 @@ def bake(poses: dict, metrics: dict, recorder: Recorder | None = None) -> tuple[
                 lt, le, ft, fe = embrace(lead, lp, foll, fp, short, joined, trial, her_left)
                 lead.pose_arms(lp, lf, lt, le)
                 foll.pose_arms(fp, ff, ft, fe)
-                if arm == "her":
-                    gap = clearance(foll.arm_points("l", fp), lead.probe, lp)[0]
+                if arm == "her":  # resting on him up to `rest` deep counts as clear
+                    gap = clearance(foll.arm_points("l", fp), lead.probe, lp)[0] + her_rest
                 else:
                     gap = clearance(lead.arm_points("r", lp), foll.probe, fp)[0]
                 tried.append(gap)
@@ -1378,6 +1386,7 @@ def embrace(
         his_shoulder
         + UP * (her["elbow_up"] + adjust["front"] / 2)
         + lfwd * (her["elbow_front"] + adjust["front"])
+        + lright * her["elbow_out"]
     )
     shoulder = foll.shoulder("left", fp)
     ft["left"] = within(wrist, shoulder, foll.reach("left") + PROTRACT, fe["left"])
