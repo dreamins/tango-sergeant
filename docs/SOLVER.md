@@ -1544,7 +1544,7 @@ every figure, and in forward_ochos his is over the line for 1.43 counts where it
   happens in motion, not at the square pose where home is found, so I cannot say it would
   work, and it would be a seventh round on 3 to 6 mm.
 
-## 14. The embrace opens in a large pivot (P24) **[to implement; not tried on the rig]**
+## 14. The embrace opens in a large pivot (P24) **[built, measured, not used: see 14.1]**
 
 What is left after section 13: in forward_ochos, with the give on and the leader's feet as the
 owner now has them, her left forearm is more than 2 cm into him for 2.40 counts (deepest held
@@ -1592,3 +1592,30 @@ everything below is a rule to build and then measure, not a result.
 Acceptance (as in PLAN): forward_ochos, neither forearm more than 2 cm into the partner for
 more than 0.25 counts; every figure without `open` identical to today, checked with
 `tango anim compare`. Parameters: none in `motion.yaml`; the value is in the figure.
+
+### 14.1 Measured: opening is not the cure. P24 is closed as tried (2026-12-07)
+
+`open` built (cf442d2, 80257e3) and measured on forward_ochos, give on, her places as they
+are, checks overridden. Time over 2 cm (counts) / deepest held 0.25 counts (cm):
+
+| open | her left | his right |
+|---|---|---|
+| none | 2.43 / 4.2 | 1.37 / 3.5 |
+| 0.05, back to 0 on her fourth step | 2.23 / 3.1 | 1.57 / 4.8 |
+| 0.08, the same | 1.87 / 3.2 | 1.50 / 3.9 |
+| 0.10, the same | 1.50 / 3.1 | 1.33 / 5.2 |
+| 0.10, back to 0 on her last pivot (open throughout) | 2.97 / 4.1 | 6.23 / 5.2 |
+
+Her held depth comes down by about 1 cm whatever the amount and never under 2; his gets
+worse, because with her further out his arm has to go round more of her; and open
+throughout is worse for both, so part of the gain in the middle rows is the closing during
+her last pivot, not the opening. The stopping rule above applies: no content uses `open`.
+
+- The field and `tango anim render --step` stay built. `open` is unused in `figures.yaml`;
+  the back ochos on the spot (section 4) are the other place it was written for, and they
+  are not being built either.
+- What is left in forward_ochos (her forearm about 4 cm into him for some two and a half
+  counts while she is turned) is therefore not the arms' tracks (13) and not the distance
+  (14). Not tried, and not proposed without the owner asking: a smaller pivot for her (her
+  hips 60 degrees to either side today), which is footwork; or accepting it, since at the
+  app's camera distances it is a forearm lying on a shoulder.

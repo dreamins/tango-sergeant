@@ -2975,3 +2975,11 @@ I rule the switch on anyway and say why in SOLVER 13.6 (the table is there): the
 nothing wrong, the difference is 3 to 6 mm at a line his arm rests on, held depth is
 unchanged, her arm is better everywhere. `embrace.give_on: true` is for Opus to set, with
 his tests; the owner judges in the app.
+
+## P24 closed as tried (Fable, 2026-12-07)
+
+Opus built `open` and measured it on forward_ochos at 0.05, 0.08 and 0.10: her forearm's held
+depth goes from 4.2 to about 3.1 cm at every value, his gets worse (3.5 to 5.2 at 0.10), and
+open throughout is worse for both. The table and the reading are in SOLVER 14.1. No figure
+uses `open`; the field and `--step` stay. What remains in forward_ochos is recorded there as
+remaining: about 4 cm of her forearm into his shoulder while she is turned.
