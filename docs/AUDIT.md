@@ -125,12 +125,32 @@ from the partner's: they are not looking at each other. "Nose to nose" was the e
 looking along the line of the two heads, which are 8 to 10 cm apart. What is left is that
 distance, and her arm.
 
+**Tried the same day, and left as it is.** The picture of her arm comes from `embrace.her_left`
+(hand `right` 0.08 and `below` 0.05 of his right shoulder, elbow `elbow_up` 0.07 and
+`elbow_front` 0.07); the solver's `follower_left` and `elbow_pole` only measure the frame. Six
+settings on `walk_in`, embrace views:
+
+| `elbow_up` / `below` / other | her forearm into him | what the bake then did |
+|---|---|---|
+| 0.07 / 0.05 (now) | 3.6 cm | hand up 14 cm, elbow forward 2 cm |
+| 0.03 / 0.08 | 5.4 cm | hand up 14 cm, elbow forward 9 cm |
+| 0.03 / 0.07, `elbow_front` 0.12 | 4.6 cm | hand up 14 cm, elbow forward 6 cm |
+| 0.00 / 0.08, `right` 0.04 | 4.0 cm | hand up 14 cm, elbow forward 12 cm |
+| −0.06 / 0.10 | 9.8 cm | nothing (the forearm passes through his shoulder) |
+| −0.12 / 0.14, `elbow_front` 0.10 | 8.5 cm | nothing (through his chest; hand at mid back) |
+
+The high arm is not a wrong number: with the chests together and her shoulder 12 cm below his,
+the only way past his right shoulder that these four values can describe is over it, and the
+bake already lifts her hand 14 cm to get there. Every lower setting puts the forearm into him.
+A real follower's arm goes round the outside of his shoulder and lies on his upper arm, elbow
+out to the side; that route needs the elbow moved sideways and the arm allowed to rest on him,
+which is **rig/pose (Opus)**, not a value. The current values stay.
+
 **Fix.**
-- **motion value (Fable):** her left hand target `embrace.follower_left` (lower and further out
-  along his shoulder) and her own elbow pole, `embrace.elbow_poles.follower_left` (built by
-  Opus), pointing down and out. To be tried on the embrace stills once the running re-bake is
-  done. The head yaws stay until the arm is settled; if the heads still crowd, the next step is
-  a sideways shift of the heads, which is **rig/pose (Opus)**.
+- **rig/pose (Opus):** a route for her left arm outside his right shoulder (an `elbow_out`
+  beside `elbow_up` and `elbow_front`, and resting contact on his upper arm not counted as
+  "into the partner"). Not urgent: it should not hold a re-bake.
+- **motion value (Fable):** none now. The head yaws stay.
 
 ### 5. A pivoting dancer is a post
 
@@ -196,7 +216,7 @@ hidden by the dress and the trousers from most angles.
 |---|---|---|---|
 | 1 | strides too long, she drops | Fable | stride 0.45 / 0.34, side 0.38; re-place C2 followers |
 | 2 | weighted leg straight | Opus | solver A1: built, no cost; what remains is his trouser leg |
-| 3 | heads and her left arm | Fable | head yaw checked (it works); her hand target and her own elbow pole |
+| 3 | heads and her left arm | Opus | head yaw works; her arm needs a route outside his shoulder (values tried, none better) |
 | 4 | foot and weight together | Opus | solver A2 |
 | 5 | pivoting dancer is a post | Opus | solver A3 |
 | 6 | flat stiletto | Opus | shoe mesh; solver A4 |
