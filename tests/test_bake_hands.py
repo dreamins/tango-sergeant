@@ -62,7 +62,13 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     and the per-sample nudges are gone (17.5): the arms are solved clear (17.3)."""
     assert "spot = round_her(foll.on_body(" in SOURCE
     assert "top = lead.shoulder_top(lp)" in SOURCE
-    assert "steady_hold(" in SOURCE and "clear_paths(lead, foll, n, spc, gives" in SOURCE
+    assert (
+        "steady_hold(" in SOURCE
+        and "clear_paths(\n                lead, foll, n, spc, gives" in SOURCE
+    )
+    # 17.9: her table runs about the home of 17.8's map, with its own turns of the elbow.
+    assert "her_table(lead, theirs, foll, fp, ff, line, her_cfg)" in SOURCE
+    assert 'clear_path(tables, wished["her"], HER_PHIS)' in SOURCE
     assert "lay_hand(" in SOURCE and "clear=True" in SOURCE
     # Until 17.3 meets 17.6 the passes before it stay the default, the solve on trial only.
     assert 'clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") in ("1", "2")' in SOURCE
