@@ -1,0 +1,80 @@
+name: play
+
+# The preview app for Google Play (SPEC 11, "A store build for the teacher"), built from the
+# published site and nothing else: the app's code from the commit the site was built from, the
+# figures, motion and voices from gh-pages. The site only changes through `tango pages --publish`,
+# so Play only ever gets what the site already serves. Run by hand: `gh workflow run play`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: "Play release status: draft (roll out in the Play Console) or completed"
+        type: choice
+        options: [draft, completed]
+        default: completed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play
+  cancel-in-progress: false
+
+jobs:
+  store:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+      - name: The app as the site was built from it
+        run: |
+          subject=$(git log -1 --format=%s origin/gh-pages)
+          source=$(printf '%s' "$subject" | sed -n 's/^Preview site from \([0-9a-f]\{7,40\}\).*/\1/p')
+          if [ -z "$source" ]; then echo "::error::gh-pages does not name its source commit: $subject"; exit 1; fi
+          echo "site: $subject"
+          rm -rf app && git checkout "$source" -- app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: npm ci --no-audit --no-fund
+        working-directory: mobile
+      - name: The preview's upload key
+        env:
+          KEYSTORE: ${{ secrets.STORE_KEYSTORE_B64 }}
+          PASSWORD: ${{ secrets.STORE_KEY_PASSWORD }}
+        run: |
+          keys="$RUNNER_TEMP/keys"
+          mkdir -p "$keys"
+          printf '%s' "$KEYSTORE" | base64 -d > "$keys/upload.jks"
+          jq -n --arg store "$keys/upload.jks" --arg password "$PASSWORD" \
+            '{store: $store, alias: "preview", password: $password}' > "$keys/store-signing.json"
+          echo "TANGO_KEYS=$keys" >> "$GITHUB_ENV"
+      - name: Build the app bundle
+        env:
+          TANGO_SYSTEM_TOOLS: "1"
+        run: uv run tango apk --store --from-pages site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tango-sergeant-preview
+          path: out/apk/tango-sergeant-preview.aab
+          retention-days: 14
+      - name: Upload to Google Play (internal testing)
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.tangosergeant.preview
+          releaseFiles: out/apk/tango-sergeant-preview.aab
+          track: internal
+          status: ${{ inputs.status }}

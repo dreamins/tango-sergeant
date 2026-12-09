@@ -8,6 +8,11 @@ portably into ``local/tools/apk/``, each archive pinned; ``tango apk`` stages th
 Capacitor project in ``mobile/``, builds it with Gradle and signs it with the local key.
 
 The APK holds commercial recordings for personal practice: it is never uploaded or shared.
+
+The **store build** (``--store``) is the music-free preview app for Google Play, signed with its
+own upload key (``store-signing.json``), never with the owner's own app key. It is built by the
+``play`` workflow on GitHub from the published site (``--from-pages``), with the runner's own JDK,
+Node and Android SDK (``TANGO_SYSTEM_TOOLS=1``), so Play only ever gets what the site serves.
 """
 
 from __future__ import annotations
@@ -15,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -195,6 +201,26 @@ def collect_store(out: Path | None = None, app: Path | None = None) -> Pack:
     return pack
 
 
+# The cache tag the site gives every file it fetches (``pages.stage``): "anim/x.anim.json?v=<hash>".
+_SITE_TAG = re.compile(r"\?v=[0-9a-f]{12}")
+
+
+def untag_site(site: Path, dest: Path) -> Path:
+    """The published site's content (a ``gh-pages`` checkout) as an ``out/`` folder again: its
+    ``out/`` copied to ``dest`` with the site's cache tags taken off ``figures.json``, so that
+    ``collect_store`` builds the store app from exactly what the site serves, and refuses what
+    the site would refuse. Returns ``dest``."""
+    source = site / "out"
+    if not (source / "figures.json").is_file():
+        raise ApkError(f"{site} is not a published preview: it has no out/figures.json")
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(source, dest)
+    figures = dest / "figures.json"
+    figures.write_text(_SITE_TAG.sub("", figures.read_text(encoding="utf-8")), encoding="utf-8")
+    return dest
+
+
 def report(pack: Pack) -> str:
     size = pack.size()
     lines = [
@@ -342,10 +368,37 @@ def _unpack(tool: Tool, log) -> Path:
     return target
 
 
+def system_tools() -> bool:
+    """``TANGO_SYSTEM_TOOLS=1``: the machine's own JDK, Node and Android SDK, as a GitHub runner
+    has them, instead of the portable ones in local/tools/apk."""
+    return os.environ.get("TANGO_SYSTEM_TOOLS") == "1"
+
+
+def npx() -> Path | str:
+    if system_tools():
+        return shutil.which("npx") or "npx"
+    return node_home() / ("npx.cmd" if os.name == "nt" else "bin/npx")
+
+
+def gradlew(android: Path) -> list:
+    """The Gradle wrapper in ``android`` for this platform, by its full path (Windows does not
+    look for a program in the folder it is started in)."""
+    return [android / "gradlew.bat"] if os.name == "nt" else ["sh", android / "gradlew"]
+
+
+def keytool() -> Path | str:
+    if system_tools():
+        return shutil.which("keytool") or "keytool"
+    return java_home() / "bin" / ("keytool.exe" if os.name == "nt" else "keytool")
+
+
 def tool_env() -> dict[str, str]:
     """The environment every tool runs in: the portable JDK, Node and SDK, Gradle's cache under
-    local/tools; nothing from the machine's own PATH comes first."""
+    local/tools; nothing from the machine's own PATH comes first. With system tools, the
+    machine's own environment as it is."""
     env = dict(os.environ)
+    if system_tools():
+        return env
     env["JAVA_HOME"] = str(java_home())
     env["ANDROID_HOME"] = env["ANDROID_SDK_ROOT"] = str(sdk_root())
     env["GRADLE_USER_HOME"] = str(apk_tools() / "gradle")
@@ -424,39 +477,58 @@ def run(
     return proc.stdout
 
 
-def signing() -> dict[str, str]:
-    props = keys_dir() / "signing.json"
+@dataclass(frozen=True)
+class Key:
+    props: str  # the file under local/keys/ that names the keystore, alias and password
+    keystore: str
+    alias: str
+    name: str
+
+
+# The owner's own app; and the store app's upload key, which Google Play knows the store app by.
+# The store key also lives in the repository's secrets for the `play` workflow: never the app key.
+APP_KEY = Key("signing.json", "tango-sergeant.jks", "tango", "CN=Tango Sergeant")
+STORE_KEY = Key(
+    "store-signing.json",
+    "tango-sergeant-preview-upload.jks",
+    "preview",
+    "CN=Tango Sergeant preview",
+)
+
+
+def signing(key: Key = APP_KEY) -> dict[str, str]:
+    props = keys_dir() / key.props
     if not props.exists():
-        raise ApkError("no signing key: run `tango apk setup`")
+        raise ApkError(f"no signing key ({key.props}): run `tango apk setup`")
     return json.loads(props.read_text(encoding="utf-8"))
 
 
-def make_key(log=print) -> bool:
-    """The app's signing key, once, in local/keys/ (never committed; keep a copy). Returns
-    whether it was made now."""
+def make_key(log=print, key: Key = APP_KEY) -> bool:
+    """A signing key, once, in local/keys/ (never committed; keep a copy). Returns whether it
+    was made now."""
     folder = keys_dir()
-    if (folder / "signing.json").exists():
+    if (folder / key.props).exists():
         return False
     folder.mkdir(parents=True, exist_ok=True)
-    store = folder / "tango-sergeant.jks"
+    store = folder / key.keystore
     password = secrets.token_urlsafe(24)
     run(
         [
-            java_home() / "bin" / "keytool.exe",
+            keytool(),
             "-genkeypair",
             "-keystore", store,
-            "-alias", "tango",
+            "-alias", key.alias,
             "-keyalg", "RSA",
             "-keysize", "4096",
             "-validity", "36500",
             "-storepass", password,
             "-keypass", password,
-            "-dname", "CN=Tango Sergeant",
+            "-dname", key.name,
         ],
-        log=log,
+        log=lambda line: log(line.split(" -storepass")[0] + " (passwords)"),
     )  # fmt: skip
-    (folder / "signing.json").write_text(
-        json.dumps({"store": str(store), "alias": "tango", "password": password}, indent=1),
+    (folder / key.props).write_text(
+        json.dumps({"store": str(store), "alias": key.alias, "password": password}, indent=1),
         encoding="utf-8",
     )
     log(f"made the signing key in {folder}: keep a copy of this folder, or updates stop installing")
@@ -480,6 +552,7 @@ def setup(accept: bool = False, log=print) -> None:
         log("Android SDK licence accepted")
     _unpack(PLATFORM_TOOLS, log)
     make_key(log)
+    make_key(log, STORE_KEY)
     mobile = mobile_dir()
     if (mobile / "package-lock.json").exists():
         run([node_home() / "npm.cmd", "ci", "--no-audit", "--no-fund"], cwd=mobile, log=log)
@@ -502,8 +575,8 @@ def build(pack: Pack, install: bool = False, log=print) -> Path:
     if not (mobile / "node_modules").exists():
         raise ApkError("the app's build tools are not installed: run `tango apk setup`")
     stage(pack, mobile / "www")
-    run([node_home() / "npx.cmd", "cap", "sync", "android"], cwd=mobile, log=log)
-    key = signing()
+    run([npx(), "cap", "sync", "android"], cwd=mobile, log=log)
+    key = signing(STORE_KEY if store else APP_KEY)
     commit = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
     ).stdout.strip()
@@ -511,7 +584,7 @@ def build(pack: Pack, install: bool = False, log=print) -> Path:
     android = mobile / "android"
     run(
         [
-            android / "gradlew.bat",
+            *gradlew(android),
             "--no-daemon",
             "bundleRelease" if store else "assembleRelease",
             f"-PtangoVersionCode={version_code()}",

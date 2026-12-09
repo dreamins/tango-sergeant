@@ -28,7 +28,7 @@ from . import compile as compile_mod
 from .choreo.load import LoadError
 from .choreo.sheet import describe, render_sheet
 from .grid import PHRASE_LEN, Grid
-from .paths import track_dir
+from .paths import out_dir, track_dir
 from .voice.personas import load_personas, personas_path
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
@@ -983,6 +983,14 @@ def apk_build(
             help="The music-free preview app for Google Play, as out/apk/*.aab (no recordings).",
         ),
     ] = False,
+    from_pages: Annotated[
+        Path | None,
+        typer.Option(
+            "--from-pages",
+            help="With --store: build from this checkout of the published site (gh-pages) "
+            "instead of out/, so Play gets exactly what the site serves (the `play` workflow).",
+        ),
+    ] = None,
 ) -> None:
     """Pack the built drills and the app, build and sign out/apk/tango-sergeant.apk; with
     --store, the separate music-free preview app as an app bundle for Google Play."""
@@ -995,13 +1003,17 @@ def apk_build(
             raise apk.ApkError(
                 "--store holds no drills: --track, --drill and --persona do not apply"
             )
-        pack = (
-            apk.collect_store()
-            if store
-            else apk.collect(tracks=track, drills=drill, personas=persona)
-        )
+        if from_pages is not None and not store:
+            raise apk.ApkError("--from-pages builds the store app: add --store")
+        if from_pages is not None:
+            content = apk.untag_site(from_pages, out_dir() / "apk" / "site-out")
+            pack = apk.collect_store(out=content)
+        elif store:
+            pack = apk.collect_store()
+        else:
+            pack = apk.collect(tracks=track, drills=drill, personas=persona)
         typer.echo(apk.report(pack))
-        made = apk.make_key()
+        made = apk.make_key(key=apk.STORE_KEY if store else apk.APP_KEY)
         path = apk.build(pack, install=install, log=typer.echo)
     except apk.ApkError as err:
         typer.echo(f"error: {err}", err=True)

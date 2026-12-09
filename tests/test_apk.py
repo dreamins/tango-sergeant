@@ -155,3 +155,43 @@ def test_the_store_build_is_the_music_free_preview(tree):  # noqa: F811
     assert not set(pack.files) & apk.NOT_PACKED
     with pytest.raises(apk.ApkError):
         apk.build(apk.Pack(library={"builds": [{"id": "x"}]}, store=True))
+
+
+def test_the_store_build_from_the_published_site_is_the_same_pack(tree, tmp_path):
+    """The `play` workflow builds from gh-pages: the site's cache tags come off, and the pack
+    is the one a build from out/ makes, file for file."""
+    from tango_sergeant import pages
+
+    out, app = tree
+    site = tmp_path / "site"
+    pages.stage(pages.collect(out, app), site)
+    assert "?v=" in (site / "out" / "figures.json").read_text(encoding="utf-8")
+
+    content = apk.untag_site(site, tmp_path / "site-out")
+    assert "?v=" not in (content / "figures.json").read_text(encoding="utf-8")
+    direct, published = apk.collect_store(out, app), apk.collect_store(content, app)
+    assert set(published.files) == set(direct.files)
+    assert published.library == direct.library
+    for asset, source in direct.files.items():
+        if asset.startswith("out/") and asset != "out/figures.json":
+            assert published.files[asset].read_bytes() == source.read_bytes(), asset
+
+
+def test_a_folder_that_is_not_the_site_is_refused(tmp_path):
+    with pytest.raises(apk.ApkError, match="not a published preview"):
+        apk.untag_site(tmp_path, tmp_path / "site-out")
+
+
+def test_the_store_app_has_its_own_upload_key():
+    """The store key goes into the repository's secrets: it is never the owner's app key."""
+    assert apk.STORE_KEY.props != apk.APP_KEY.props
+    assert apk.STORE_KEY.keystore != apk.APP_KEY.keystore
+
+
+def test_system_tools_are_the_machines_own(monkeypatch):
+    monkeypatch.setenv("TANGO_SYSTEM_TOOLS", "1")
+    monkeypatch.setenv("JAVA_HOME", "/runner/jdk")
+    assert apk.tool_env()["JAVA_HOME"] == "/runner/jdk"
+    android = Path("mobile/android")
+    wrapper = apk.gradlew(android)
+    assert wrapper[-1].name in ("gradlew", "gradlew.bat") and wrapper[-1].parent == android

@@ -207,6 +207,16 @@ dancers' look (body sliders, hair, clothes, shoes) is in `src/tango_sergeant/ani
 Keep a copy of `local/keys/`: without that key a new APK will not install over the old one, and the
 app has to be uninstalled first, which loses your levels (export them first).
 
+### The preview on Google Play
+
+The music-free preview is also a separate app on Google Play (internal testing), built by the
+`play` workflow from the published site and nothing else: `gh workflow run play` after
+`tango pages --publish`. It is signed with its own upload key (`local/keys/store-signing.json`,
+made by `tango apk setup`; never the key of your own APK) and needs three repository secrets:
+`STORE_KEYSTORE_B64` and `STORE_KEY_PASSWORD` for that key, `PLAY_SERVICE_ACCOUNT_JSON` for a
+service account with release rights in the Play Console. `tango apk --store --from-pages <gh-pages
+checkout>` makes the same bundle locally.
+
 Set `TANGO_OUT` to move the output directory. `music.opus` encodes are checked against the count grid;
 an offset above 5 ms is an error.
 
