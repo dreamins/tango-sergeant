@@ -3222,3 +3222,15 @@ cell (clear and over his) and the hand's height as a third side; the arm end is 
 No such cell is the owner's question (distance or hand place). The default bake stays the
 old passes; her home alone is the best result and is what the owner's stills show. Not
 verified: nothing here is run.
+
+## P27: his hand has no clear place at its height (Fable, 2026-12-09)
+
+His map (40d57b2): at the height his hand has now no pose of his right arm is clear of her
+with her arm over his; 8 cm lower, at her waist, a block of cells round his wished place is.
+SOLVER 17.11: my rule asking clear neighbours in height is withdrawn (the search does not
+move the height), so that cell is his home if the owner accepts the hand there; the other
+way is a smaller `couple.distance`. He has been asked, with stills, and has not answered.
+Meanwhile Opus runs 17.3's tables on three clips with that home (forward_ochos has her arm
+6.3 cm in without them) and gives his resting fingers the treatment of her thumb, at most
+15 degrees of opening. The default bake is still the old passes. Not verified by me: every
+number is Opus's.

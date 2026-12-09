@@ -2230,3 +2230,47 @@ decided by me.
 **Until his home is found** the default bake stays the old passes. Her home alone
 (`TANGO_CLEAR_SOLVE=2`) is the best so far and is what the owner's two stills show; it does
 not become the default before his verdict on the hand's place.
+
+### 17.11 His map: clear only with his hand 8 cm lower; the owner decides **[map built 40d57b2, numbers as reported by Opus; rulings mine]**
+
+His map of 17.10 (walk_in, square pose, her arm at her home), clear cells of 504 a height:
+4 cm higher 0; the present height 0 (his wished cell is 2 cm in); 4 cm lower 10; 8 cm lower
+43, a block round his wished place and turn (`t` -0.1 to +0.4, the elbow within 45 degrees
+of the wish). From `t` +0.5 on, and with the elbow turned 195 to 285 degrees, her arm is
+under his at every height. **At the height his hand has now there is no clear pose at all.**
+
+By the rule of 17.10 there is no home, because no clear cell has a clear neighbour in height
+and 8 cm lower was the lowest level made. **That part of my rule was too strict and is
+withdrawn**: the height is not something the table of 17.3 moves, so a home needs clear
+neighbours in `t` and `phi` only. By the rule so mended the home is the best cell Opus
+baked: 8 cm lower, his wished place and turn. One more level, 12 cm lower, is to be mapped,
+only to know whether 8 is the edge of what is clear or inside it.
+
+Baked at that cell with her arm at her home, no tables: walk_in both arms 0.0 cm, her arm at
+least 13.0 cm over his; molinete_left both clear but 2.6 cm for a moment (his forearm's end);
+forward_ochos her arm 6.3 cm into his upper arm at count 2.57 and 1.77 counts over 2 cm,
+where it was 0.6 with his arm at the old passes. From behind her his hand rests at her
+waist, left of her spine.
+
+**Rulings:**
+
+1. **The hand's place is the owner's** (asked, with both pairs of stills): his hand 8 cm
+   lower, at her waist, or the couple closer than 35 cm. A hand at her waist is lower than
+   a teacher would put it; a smaller distance changes every clip and every chest and foot
+   check and means her map and his made again. I do not choose between them. Nothing
+   becomes the default bake before he answers.
+2. **forward_ochos, her arm 6.3 cm.** This is not her home failing: at the square pose it
+   holds (walk_in 0.0). In her pivots his arm moves under hers and a home-only bake has
+   nothing to answer with; that is what 17.3's tables are for. They are to be run now on the
+   three clips with his best cell as his home (her table against his arm as solved, his
+   table with her arm in every cell as 17.10 says). It costs little and says whether the
+   search finishes the job, whichever way the owner decides. If her arm still exceeds 0.5 cm
+   in forward_ochos with both tables, the numbers come to me: that is the case 17.6 named,
+   her pivot asking for more than the arms can do.
+3. **His fingers: yes, as her thumb, with a limit.** A resting finger that starts inside
+   opens away from the palm only as far as it takes to come out, at most 15 degrees a joint
+   (fingers do not bend back further); then the others close until they touch, as built. If
+   15 degrees does not bring it out, the palm is laid wrong, and the cure is 17.4's first
+   step, the palm's plane from the surface under the wrist and the four knuckles, not more
+   opening. The same for her fingers on his shoulder (her index tip 3.1 cm in the pivots)
+   and for both hands of the grip (1.6 to 2.0 cm).
