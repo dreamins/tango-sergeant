@@ -3189,3 +3189,15 @@ shoulder as her arm's length gives. `elbow_front`, `elbow_out`, `elbow_up`, `res
 `lift_max` go out of use. Contact pairs are a list (17.7). Not verified: any of it; one
 number at the square pose is asked for before the build. The owner should see the first
 still: her hand moves from his back to his upper arm in every clip.
+
+## P27: the line withdrawn; her elbow out to the side, home from a map (Fable, 2026-12-09)
+
+Opus ran 17.7's wish alone (c1cee2d): her arm is over his now, but her forearm still goes
+8.7 cm through his shoulder cap, because her shoulder is 18.5 cm from his elbow and her upper
+arm is 23.6: her elbow cannot lie on his arm. SOLVER 17.8: her wrist on the arm leg of her
+track at `her_left.reach` 0.75 of her arm (the outside of his shoulder), her elbow out to his
+right and `her_left.elbow_drop` 35 degrees under level, and home taken from a map of the
+square pose (all of the track, the elbow all the way round): the clear cell with clear
+neighbours nearest the wish. No such cell stops the bake and is a question about the couple's
+distance for the owner. Not verified: the wish is my arithmetic on Opus's numbers and clears
+by 1 to 2 cm on paper. The owner has not been shown a still yet.

@@ -2086,3 +2086,60 @@ run on it. His hand in her back (3.7 to 4.2 cm) and the joined hands are 17.4 an
 The hand's place in the embrace changes for every clip, from his back to his upper arm: that
 is a change the owner will see at once, so the first still of it goes to him before the
 re-bake of everything.
+
+### 17.8 The line is wrong too: her elbow goes out to the side, and home is found on a map **[design; the geometry is Opus's measurement (c1cee2d), the rest is my arithmetic on it, not run]**
+
+17.7's wish was run alone (`TANGO_CLEAR_SOLVE=2`). Her arm is over his now (under for 0.03
+counts of walk_in, before 8.03), but her forearm still cuts 8.7 cm through his shoulder cap.
+The cause is one I did not see: at the square pose her left shoulder is only 18.5 cm from his
+right elbow, and her upper arm is 23.6 cm. In his chest frame (forward, right, up; cm): his
+shoulder (+5, +21, +24), his elbow (+23, +21, +7), her shoulder (+37, +16, +18). The line
+along his arm comes within 14 cm of her shoulder at his elbow's end, so her elbow can only
+meet it a third of the way from his shoulder, at his shoulder's height, and from there the
+forearm has nowhere to go but through the cap. **Her elbow cannot lie on his arm at this
+distance. 17.7's steps 1 to 3 are withdrawn**; its contact pairs and the rest stand. Neither
+her shoulder nor the couple's distance changes: her arm is longer than the room in front of
+her, so the elbow goes where there is room, out to his right. A follower's left elbow held
+out to the side, a little under her shoulder, is the frame as it is danced.
+
+**The wish, wrist first:**
+
+1. **Her wrist** is on the arm leg of her track (shoulder top to the outside of his upper
+   arm), never on the back leg at the square pose, at the point whose distance from her left
+   shoulder is `embrace.her_left.reach` of her arm's length (new wish, 0.75). By the numbers
+   above that is the outside of his shoulder cap, about (+6, +29, +24): her palm on the
+   outside of his shoulder, her fingers round behind it. Further from her (a turn) the wrist
+   goes down his arm, which is nearer to her; closer, it goes over the top toward his back:
+   the owner's rule, and the reach rule of 13.2 with one number in place of a band.
+2. **Her elbow** is on the circle her arm allows about the line from her shoulder to that
+   wrist, at the point toward `his right, lowered by embrace.her_left.elbow_drop` (new wish,
+   35 degrees under level). By my arithmetic about (+24, +35, +13): 14 cm outside his arm,
+   6 cm above his elbow. From there the forearm runs beside the outside of his upper arm up
+   to the cap, 10 to 12 cm from his arm's axis where the two radii need 9, and her upper arm
+   passes 11 cm over his forearm. That is clear by one or two centimetres on paper, which is
+   not enough to trust.
+
+**So home is not trusted to the wish: it is found on a map, once, at the square pose.** Every
+clip starts square (count -2), so the map and the home are the same for all 27.
+
+- The map: for `t` over the whole track (21 places) and `phi` round the whole circle (every
+  15 degrees, 0 at the wish of step 2), the deepest sphere of her limb, whether her arm is
+  under his, and her reach as a share of her arm. One sample, about 500 poses. It is printed
+  (`--trace`), so that what is possible at this distance is on the table and not guessed.
+- Home is the clear cell, with its eight neighbours clear as well, that is nearest the wish
+  (`t` of step 1 weighing five times `phi`). It is printed with the wrist's and the elbow's
+  place on him. If the wished cell is that cell, the wish was right.
+- If the map has no such cell, the bake stops there and the map comes to me. Then the
+  embrace at this distance has no clear pose for these two bodies, and that is a question
+  about `couple.distance` for the owner, not one to search round.
+
+17.3's table then runs about this home (`t` 0 and `phi` 0 are home), `phi` to 90 degrees
+either way. `elbow_front`, `elbow_out`, `elbow_up`, `rest`, `lift_max` stay out of use;
+`lie` of 17.7 is dropped before it was ever a value.
+
+**His right arm** (2.0 cm into her in walk_in, 5.6 in forward_ochos, forearm in her body) is
+not touched by this: it is 17.3's search for his arm, after hers has a home.
+
+**The owner's still waits one round.** The hand in the still of 17.7 (on his upper back,
+over the shoulder) is not where it will be; the first still he sees should be the home the
+map finds, from behind him and from his right.
