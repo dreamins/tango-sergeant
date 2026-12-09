@@ -3256,3 +3256,15 @@ thumb, the grip, the last lift) is laid against the partner's posed mesh; the pr
 the maps and tables, in which a hand counts only with wrist and knuckles. The grip is being
 built by Opus meanwhile. Still open with the owner: his hand at her waist or the couple
 closer. Not verified by me: every number is Opus's.
+
+## P27: resting hands clear; the grip redesigned (Fable, 2026-12-09)
+
+Under `TANGO_CLEAR_SOLVE=1` the resting hands and arms are clear by the posed mesh in
+walk_in, forward_ochos and molinete_left (`CLEAR_FAIL` 0, 65, 4 samples). The grip as I
+wrote it in 17.12 failed: the two palms are posed apart and are not parallel, so parting the
+wrists slid one over the other. SOLVER 17.14: her hand is placed from his palm's plane as
+posed, both turn to a shared normal if her wrist cannot follow, they part along that normal,
+and her fingers' tilt is chosen where they are least inside his. The 27 clips are run now
+with the grip flagged, to see arms, hands and the unsmoothed lifts everywhere. Open with the
+owner: his hand at her waist or the couple closer. Not verified by me: every number is
+Opus's; the grip design is not run.

@@ -2364,3 +2364,61 @@ either way.
 **Cost:** one evaluation and two surfaces per sample. If a clip takes more than twice what
 it takes now, say so before the 27 are run; the surfaces can then be made on every second
 sample for the search of step 3 and on every sample only for its last check.
+
+### 17.14 The resting hands are clear; the grip is built on one shared plane **[hands built acb69bf, 020910c, numbers as reported by Opus; the grip is design, not run]**
+
+With the hands laid against the posed mesh (17.13) and one fault mended on the way (a joint
+closing "until it touches" looked only at its own bone and carried the rest of the finger
+into the partner; now it turns the whole finger beyond it and stops when any bone touches),
+walk_in, forward_ochos, molinete_left by the posed mesh: `CLEAR_FAIL` 0, 65, 4 samples (266,
+566, 503 that morning); her hand 0.1, 0.7, 0.3 cm; his 0.2, 0.2, 0.2; her arm 0.0, 0.5, 0.0;
+his 0.0, 1.2, 1.0 (forearm in her side). No sample is further than 5 cm from its nearest
+face. The last step moved a wrist out by up to 4.5 and 4.7 cm in forward_ochos. About one
+and a half times the old bake time.
+
+**The grip as 17.12 wrote it does not work.** Parting the wrists along `across` leaves 1.3
+to 1.4 cm, finger in finger, and in forward_ochos the depth grows as the wrists part: the
+two palms are not parallel there (each hand is turned to its own wish and stopped by its own
+wrist's limit), so `across` slides one hand over the other. My rule took for granted that
+the two hands face each other. They are posed apart and never asked to.
+
+**The grip is one thing, not two hands.** Her hand is placed from his, as he is posed:
+
+1. **His left hand first**, open, as now. Then his palm's plane is *read from his posed
+   bones* (wrist, index knuckle, pinky knuckle), not taken from the wish: the wrist's limit
+   may have turned it.
+2. **Her palm on that plane.** Her palm's normal is against his; her palm's middle is
+   opposite his, the two palm radii apart (touching); her fingers lie in the plane, turned
+   from his by `GRIP_HERS_TILT`. Her wrist's place follows from that, her arm is solved to
+   it, her hand posed.
+3. **If her wrist's limit keeps her palm off that plane by more than 5 degrees**, the grip's
+   normal becomes the middle between his palm's and hers as posed, and both hands are posed
+   once more to that normal. Once; what is left is printed.
+4. **They part along that shared normal**, by the depth of palm in palm, if any is left.
+   Along the normal of two parallel palms the depth can only fall.
+5. **The fingers, hers before his.** With all fingers straight, her tilt is tried from 45 to
+   90 degrees in steps of 5 and the one taken at which her straight fingers are least inside
+   his hand, the nearest to 75 among equals: her fingers go over the web between his thumb
+   and index finger, and where that web is depends on the two hands. Then his fingers and
+   thumb close round her hand, then hers on his, each by the whole-finger rule.
+
+`GRIP_IN` after this is to be at most 0.3 cm (17.6). If finger still stands in finger, the
+pair and the tilt taken come to me.
+
+**The 27 clips are run now, with the grip as it is** (1.3 to 1.8 cm, flagged). I held them
+back for the grip in 17.12; that is withdrawn. Arms and resting hands are what the owner
+named, they are clear in three clips, and the run is what tells whether they are in all. To
+be watched in it and reported with the table:
+
+- the wrist's lift of the last step, which is not smoothed: where a hand's lift changes by
+  more than 1 cm from one sample to the next, the clip and count. If there are such, the
+  lift gets its upper envelope over the clip at the hold filter's speed (17.3) and the hands
+  are laid a second time at that lift; not before it is seen to be needed, it costs a second
+  laying pass.
+- his forearm in her side (1.0 to 1.2 cm): over the 0.5 cm of 17.6 and a contact pair, so
+  real. If it is so in most clips it belongs to his home's height and goes with the owner's
+  answer about his hand.
+- `HAND_OFF`, and her arm's and his in all 27 against the three.
+
+The owner sees the 27 when the grip is in, unless the grip takes more than this one round;
+then he sees them with the grip flagged and is told so.
