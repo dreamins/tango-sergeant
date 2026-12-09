@@ -25,10 +25,10 @@ jobs:
   store:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: gh-pages
           path: site
@@ -39,7 +39,7 @@ jobs:
           if [ -z "$source" ]; then echo "::error::gh-pages does not name its source commit: $subject"; exit 1; fi
           echo "site: $subject"
           rm -rf app && git checkout "$source" -- app
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -57,8 +57,10 @@ jobs:
         run: |
           keys="$RUNNER_TEMP/keys"
           mkdir -p "$keys"
-          printf '%s' "$KEYSTORE" | base64 -d > "$keys/upload.jks"
-          jq -n --arg store "$keys/upload.jks" --arg password "$PASSWORD" \
+          # A secret set from Windows may end in a line break: neither value can hold one.
+          printf '%s' "$KEYSTORE" | tr -d '\r\n' | base64 -d > "$keys/upload.jks"
+          password=$(printf '%s' "$PASSWORD" | tr -d '\r\n')
+          jq -n --arg store "$keys/upload.jks" --arg password "$password" \
             '{store: $store, alias: "preview", password: $password}' > "$keys/store-signing.json"
           echo "TANGO_KEYS=$keys" >> "$GITHUB_ENV"
       - name: Build the app bundle
