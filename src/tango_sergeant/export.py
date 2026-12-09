@@ -7,6 +7,7 @@ explanation clips (SPEC section 7: Ana is the default voice for L0).
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -129,7 +130,19 @@ def sequence_card(seq: Sequence, lib: Library) -> dict:
         "verified": seq.verified and all(lib.figures[f].verified for f in used),
         "counts": counts,
         "phrases": (padded[-1].end if padded else 0) // PHRASE_LEN,
+        "fingerprint": sequence_fingerprint(padded),
     }
+
+
+def sequence_fingerprint(steps: list[ExpandedStep]) -> str:
+    """What a drill made from the sequence depends on: its steps, feet and counts. A drill pack
+    records it per build, and the app refuses a build whose sequence here differs (SPEC 11,
+    "Drill packs"): its music and calls would not match the couple's steps."""
+    rows = [
+        [s.figure, s.step_in_figure, s.counts, describe(s.step.leader), describe(s.step.follower)]
+        for s in steps
+    ]
+    return hashlib.sha256(json.dumps(rows).encode("utf-8")).hexdigest()[:16]
 
 
 def _anim_files(anim: Path, name: str) -> dict[str, str]:

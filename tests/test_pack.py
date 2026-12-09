@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import threading
 import urllib.error
 import urllib.request
@@ -119,3 +120,65 @@ def test_a_stray_private_manifest_is_refused_too(tree):  # noqa: F811
     (app / "drills-manifest.json").write_text('{"format": 1, "private": true}', encoding="utf-8")
     with pytest.raises(ApkError, match="go public"):
         pages.collect(out, app)
+
+
+def test_a_file_pack_holds_the_chosen_builds_and_their_files(tree, monkeypatch):  # noqa: F811
+    import zipfile
+
+    out, app = tree
+    monkeypatch.setattr(pack, "out_dir", lambda: out)
+    m, blobs = pack.manifest(out, app, approved=[TRACK])
+    one = pack.choose(m, drills=["seq1"])
+    assert [b["sequence"] for b in one["builds"]] == ["seq1"]
+    dest = pack.write_file(one, blobs, out / "pack" / f"seq1{pack.EXTENSION}")
+    with zipfile.ZipFile(dest) as z:
+        names = set(z.namelist())
+        written = json.loads(z.read("manifest.json"))
+        assert written["private"] is True and written["id"] == m["id"]
+        wanted = {f["sha256"] for f in one["builds"][0]["files"]}
+        assert names == {"manifest.json"} | {f"files/{d}" for d in wanted}  # nothing of seq2
+        for d in wanted:
+            assert hashlib.sha256(z.read(f"files/{d}")).hexdigest() == d
+        assert all(i.compress_type == zipfile.ZIP_STORED for i in z.infolist())
+
+
+def test_a_file_pack_is_written_under_out_only(tree, monkeypatch, tmp_path):  # noqa: F811
+    out, app = tree
+    monkeypatch.setattr(pack, "out_dir", lambda: out)
+    m, blobs = pack.manifest(out, app, approved=[TRACK])
+    with pytest.raises(ValueError):
+        pack.write_file(m, blobs, tmp_path / "elsewhere" / "x.tangopack")
+
+
+def test_each_build_records_the_sequence_it_was_made_from(tree):  # noqa: F811
+    out, app = tree
+    figures = json.loads((out / "figures.json").read_text(encoding="utf-8"))
+    figures.setdefault("sequences", {})["seq1"] = {"id": "seq1", "fingerprint": "abc"}
+    (out / "figures.json").write_text(json.dumps(figures), encoding="utf-8")
+    m, _ = pack.manifest(out, app, approved=[TRACK])
+    prints = {b["sequence"]: b["fingerprint"] for b in m["builds"]}
+    assert prints["seq1"] == "abc" and prints["seq2"] is None
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_the_app_reads_a_file_pack_stored_or_compressed(tmp_path):
+    import subprocess
+    import zipfile
+    from pathlib import Path
+
+    contents = {
+        "manifest.json": b'{"format": 1}',
+        "files/a": b"x" * 5000,
+        "files/b": bytes(range(256)),
+    }
+    for compression in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+        path = tmp_path / f"p{compression}.tangopack"
+        with zipfile.ZipFile(path, "w", compression=compression) as z:
+            for name, data in contents.items():
+                z.writestr(name, data)
+        cli = Path(__file__).parent / "js" / "zip_cli.mjs"
+        run = subprocess.run(
+            [shutil.which("node"), str(cli), str(path)], capture_output=True, text=True, check=True
+        )
+        read = json.loads(run.stdout)
+        assert read == {n: hashlib.sha256(d).hexdigest() for n, d in contents.items()}

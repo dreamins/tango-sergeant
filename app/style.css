@@ -190,6 +190,9 @@ pre.diag { white-space: pre-wrap; word-break: break-word; font-size: .8em; backg
 .toggle button.on { background: #fff; color: #000; }
 .cross-note { color: #fc6; }
 .badge { color: #ffb3b3; }
+.pack-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin: 4px 0; }
+button.small { padding: 8px 12px; font-size: .95rem; }
+#pack-confirm { border: 1px solid var(--accent); border-radius: 10px; padding: 10px; color: var(--fg); }
 
 /* The Glossary's sequence rows. */
 #sequence-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }

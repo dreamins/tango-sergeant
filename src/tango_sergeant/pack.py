@@ -20,6 +20,7 @@ import hashlib
 import json
 import threading
 import time
+import zipfile
 from pathlib import Path
 
 from . import apk, pages
@@ -67,6 +68,8 @@ def manifest(
     app = (app or app_dir()).resolve()
     full = apk.collect(out, app, approved=approved)  # checks every file the drills need is there
     shared = set(pages.collect(out, app).files)  # the app has these already
+    figures = out / "figures.json"
+    sequences = json.loads(figures.read_text(encoding="utf-8")).get("sequences", {})
     blobs: dict[str, Path] = {}
     builds = []
     for b in full.library["builds"]:
@@ -86,13 +89,15 @@ def manifest(
                 "title": b["title"],
                 "track": b["track"],
                 "sequence": b["sequence"],
+                # the sequence as the drill was made from it: the app refuses the build when
+                # its own sequence differs (SPEC 11, "Drill packs")
+                "fingerprint": sequences.get(b["sequence"], {}).get("fingerprint"),
                 "revision": revision,
                 "size": sum(f["size"] for f in files),
                 "entry": b,  # the library.json entry the app lists
                 "files": files,
             }
         )
-    figures = out / "figures.json"
     m = {
         "format": FORMAT,
         "private": True,
@@ -118,6 +123,38 @@ def served(out: Path, app: Path) -> tuple[dict, dict[str, Path]]:
             value = manifest(out, app)
             _served[key] = (time.monotonic(), value)
         return value
+
+
+EXTENSION = ".tangopack"
+
+
+def choose(m: dict, drills: list[str] | None = None, tracks: list[str] | None = None) -> dict:
+    """The manifest with only the builds of these sequences and tracks (all when not given)."""
+    builds = [
+        b
+        for b in m["builds"]
+        if (not drills or b["sequence"] in drills) and (not tracks or b["track"] in tracks)
+    ]
+    return {**m, "builds": builds}
+
+
+def write_file(m: dict, blobs: dict[str, Path], dest: Path) -> Path:
+    """A file pack (SPEC 11, "From a file"): a zip of ``manifest.json`` and ``files/<sha256>``
+    for every file its builds use, stored as they are (the audio is compressed already), for
+    the app's "Add from file". Only ever under ``out/``."""
+    out = out_dir().resolve()
+    dest = dest.resolve()
+    if not dest.is_relative_to(out):
+        raise ValueError(f"a pack is written under {out} only")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    used = {f["sha256"] for b in m["builds"] for f in b["files"]}
+    tmp = dest.with_suffix(".part")
+    with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_STORED) as z:
+        z.writestr(MANIFEST, json.dumps(m, indent=1))
+        for digest in sorted(used):
+            z.write(blobs[digest], f"files/{digest}")
+    tmp.replace(dest)
+    return dest
 
 
 def report(m: dict, blobs: dict[str, Path]) -> str:

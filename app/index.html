@@ -92,8 +92,16 @@
           <input id="pack-address" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" />
         </label>
         <button id="pack-check">Add from address</button>
+        <label class="file">Or add from a file (made with <code>tango pack --file</code>)
+          <input id="pack-file" type="file" accept=".tangopack" />
+        </label>
+        <div id="pack-confirm" hidden>
+          <p id="pack-confirm-text"></p>
+          <div class="row"><button id="pack-confirm-yes" class="primary">Add</button><button id="pack-confirm-no">Cancel</button></div>
+        </div>
+        <p id="pack-source" class="hint"></p>
         <div id="pack-builds"></div>
-        <button id="pack-download" class="primary" hidden>Download</button>
+        <button id="pack-download" class="primary" hidden>Download the ticked ones</button>
         <p id="pack-status" class="hint"></p>
         <p id="pack-room" class="hint"></p>
         <button id="pack-delete" hidden>Delete all drills from this device</button>

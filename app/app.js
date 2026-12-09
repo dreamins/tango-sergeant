@@ -85,15 +85,12 @@ async function fetchJSON(path) {
 let preview = false; // the public site: figures and sequences, no music and no drills
 let sitePreview = false; // served as the public site (no videos), drills downloaded or not
 
+let refusedBuilds = []; // downloaded drills made for another version of the app (SPEC 11)
+
 async function loadLibrary() {
+  let library;
   try {
-    const library = await fetchJSON("library.json");
-    // The drills downloaded onto this device join those the server offers (SPEC 11, packs).
-    const here = new Set(library.builds.map((b) => b.id));
-    const local = (await packs.localBuilds().catch(() => [])).filter((b) => !here.has(b.id));
-    sitePreview = Boolean(library.preview);
-    preview = sitePreview && !local.length;
-    groups = groupBuilds([...library.builds, ...local]);
+    library = await fetchJSON("library.json");
   } catch {
     status("No drills found. Build one with `tango build`, then reload.");
     return;
@@ -102,6 +99,18 @@ async function loadLibrary() {
     figureData = await fetchJSON("figures.json");
   } catch {
     status("No figures.json: run `tango export`. Levels and explanations are unavailable.");
+  }
+  // The drills downloaded onto this device join those the server offers (SPEC 11, packs); a
+  // drill made from a sequence this app does not have, or has changed, is not offered.
+  const here = new Set(library.builds.map((b) => b.id));
+  const local = (await packs.localBuilds().catch(() => [])).filter((b) => !here.has(b.id));
+  refusedBuilds = local.filter((b) => packs.mismatch(b, figureData.sequences));
+  const playable = local.filter((b) => !packs.mismatch(b, figureData.sequences));
+  sitePreview = Boolean(library.preview);
+  preview = sitePreview && !playable.length;
+  groups = groupBuilds([...library.builds, ...playable]);
+  if (refusedBuilds.length) {
+    status(`${refusedBuilds.length} downloaded drill(s) were made for a different version of the app. Rebuild the pack.`);
   }
   $("build").replaceChildren(
     ...groups.map((g) => {
@@ -1323,8 +1332,87 @@ $("show-couple").addEventListener("change", () => {
 });
 // ---------- drill packs (SPEC 11) ----------
 
-const STATE_WORDS = { ready: "on this device", update: "update available", missing: "not downloaded" };
+const STATE_WORDS = {
+  ready: "on this device",
+  update: "update available",
+  missing: "not downloaded",
+  gone: "no longer in the pack",
+};
 let packManifest = null;
+
+/**
+ * Ask once more before a source is added, or before a file pack replaces the drills of another
+ * pack (SPEC 11): the text and one button, in the page (no browser dialog).
+ */
+function packConfirm(text, yes) {
+  return new Promise((resolve) => {
+    $("pack-confirm-text").textContent = text;
+    $("pack-confirm-yes").textContent = yes;
+    $("pack-confirm").hidden = false;
+    const done = (ok) => {
+      $("pack-confirm").hidden = true;
+      $("pack-confirm-yes").onclick = $("pack-confirm-no").onclick = null;
+      resolve(ok);
+    };
+    $("pack-confirm-yes").onclick = () => done(true);
+    $("pack-confirm-no").onclick = () => done(false);
+  });
+}
+
+/** The source line: the address or the file's name, and when it was last checked. */
+async function showSource() {
+  const { source } = await packs.deviceState();
+  const when = source?.checked ? ` · ${new Date(source.checked).toLocaleString()}` : "";
+  $("pack-source").textContent = source?.address
+    ? `From ${source.address}${when}`
+    : source?.file
+      ? `From the file ${source.file}${when}`
+      : "";
+  $("pack-check").textContent = source?.address ? "Check for updates" : "Add from address";
+}
+
+/**
+ * One row per build: name, track, size, state, and its own button (download, update, delete).
+ * `manifest` is the source's, or null to list only what is on the device (a file source, or
+ * the computer out of reach).
+ */
+async function drawPackRows(manifest) {
+  const state = await packs.deviceState();
+  const rows = manifest
+    ? packs.buildStates(manifest, state)
+    : Object.entries(state.builds).map(([id, b]) => ({ build: { id, ...b, ...b.entry, size: b.files.reduce((s, f) => s + f.size, 0) }, state: "ready" }));
+  const box = $("pack-builds");
+  box.replaceChildren();
+  for (const { build, state: st } of rows) {
+    const seq = build.sequence || build.entry?.sequence;
+    const name = figureData.sequences?.[seq]?.name || seq;
+    const half = (build.entry || build).half_time ? " · half time" : "";
+    const wrong = st !== "missing" && st !== "update" ? packs.mismatch(build, figureData.sequences) : "";
+    const row = el("div", "", { class: "pack-row" });
+    const label = el("label", "", { class: "check" });
+    const tick = el("input", "", { type: "checkbox", "data-id": build.id });
+    tick.checked = st === "missing" || st === "update";
+    tick.disabled = !manifest || st === "gone";
+    const words = wrong ? "made for a different version of the app: rebuild the pack" : STATE_WORDS[st];
+    label.append(tick, ` ${name}${half} · ${build.title || build.track} · ${packs.mb(build.size)} · ${words}`);
+    const action = st === "missing" ? "Download" : st === "update" ? "Update" : "Delete";
+    const b = el("button", action, { class: "small" });
+    b.disabled = (st === "missing" || st === "update") && !packManifest;
+    b.addEventListener("click", () =>
+      action === "Delete" ? deletePackBuilds([build.id]) : downloadPack([build.id]),
+    );
+    row.append(label, b);
+    box.append(row);
+  }
+  $("pack-download").hidden = !manifest || !rows.some((r) => r.state === "missing" || r.state === "update");
+  return rows;
+}
+
+async function deletePackBuilds(ids) {
+  await packs.remove(ids);
+  $("pack-status").textContent = "Deleted. Reloading…";
+  setTimeout(() => location.reload(), 600);
+}
 
 async function showRoom() {
   const r = await packs.room();
@@ -1336,35 +1424,29 @@ async function showRoom() {
 }
 
 async function showPackBuilds(address) {
-  const box = $("pack-builds");
-  box.replaceChildren();
+  $("pack-builds").replaceChildren();
   $("pack-download").hidden = true;
   status("");
   $("pack-status").textContent = "Checking…";
   try {
     packManifest = await packs.readSource(address);
   } catch (err) {
+    packManifest = null;
     $("pack-status").textContent = err.message;
+    await drawPackRows(null); // what is on the device still works
     return;
   }
-  const rows = packs.buildStates(packManifest, await packs.deviceState());
-  for (const { build, state } of rows) {
-    const name = figureData.sequences?.[build.sequence]?.name || build.sequence;
-    const half = build.entry.half_time ? " · half time" : "";
-    const tick = el("input", "", { type: "checkbox", "data-id": build.id });
-    tick.checked = state !== "ready";
-    const label = el("label", "", { class: "check" });
-    label.append(tick, ` ${name}${half} · ${build.title || build.track} · ${packs.mb(build.size)} · ${STATE_WORDS[state]}`);
-    box.append(label);
-  }
-  $("pack-download").hidden = !rows.length;
-  $("pack-status").textContent = rows.length
-    ? `${rows.length} builds in the pack. Ticked ones download; files shared between builds come once.`
+  await showSource();
+  const rows = await drawPackRows(packManifest);
+  const offered = rows.filter((r) => r.state !== "gone").length;
+  $("pack-status").textContent = offered
+    ? `${offered} builds in the pack. Ticked ones download; files shared between builds come once.`
     : "The pack is empty.";
 }
 
-async function downloadPack() {
-  const ids = new Set([...$("pack-builds").querySelectorAll("input:checked")].map((i) => i.dataset.id));
+async function downloadPack(only = null) {
+  if (!packManifest) return;
+  const ids = new Set(only || [...$("pack-builds").querySelectorAll("input:checked")].map((i) => i.dataset.id));
   const chosen = packManifest.builds.filter((b) => ids.has(b.id));
   if (!chosen.length) return;
   $("pack-download").disabled = true;
@@ -1385,8 +1467,16 @@ if (packs.supported()) {
   $("packs").hidden = false;
   $("pack-privacy").textContent = packs.PRIVACY;
   $("pack-address").value = settings.packAddress || "";
-  $("packs").addEventListener("toggle", () => $("packs").open && showRoom());
-  $("pack-check").addEventListener("click", () => {
+  $("packs").addEventListener("toggle", async () => {
+    if (!$("packs").open) return;
+    await showSource();
+    if (!packManifest) await drawPackRows(null);
+    if (refusedBuilds.length) {
+      $("pack-status").textContent = "Some drills here were made for a different version of the app. Rebuild the pack.";
+    }
+    showRoom();
+  });
+  $("pack-check").addEventListener("click", async () => {
     let address;
     try {
       address = packs.cleanAddress($("pack-address").value);
@@ -1394,16 +1484,36 @@ if (packs.supported()) {
       $("pack-status").textContent = err.message.startsWith("The address") ? err.message : "That is not an address.";
       return;
     }
+    // A new source: the privacy text once more, with a single Add button (SPEC 11).
+    if (address !== settings.packAddress && !(await packConfirm(packs.PRIVACY, "Add"))) return;
     settings.packAddress = address; // this device only
     save();
     showPackBuilds(address).then(showRoom);
   });
-  $("pack-download").addEventListener("click", downloadPack);
-  $("pack-delete").addEventListener("click", async () => {
-    await packs.remove();
-    $("pack-status").textContent = "Deleted. Reloading…";
-    setTimeout(() => location.reload(), 600);
+  $("pack-file").addEventListener("change", async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    try {
+      const pack = await packs.openPackFile(file);
+      if (!(await packConfirm(packs.PRIVACY, "Add"))) return;
+      if (pack.other) {
+        const n = Object.keys((await packs.deviceState()).builds).length;
+        const text = `This pack is not the one on this device. Its drills replace the ${n} drill(s) here.`;
+        if (!(await packConfirm(text, "Replace"))) return;
+      }
+      $("pack-status").textContent = "Reading the pack…";
+      await packs.importPack(pack, (done, total) => {
+        $("pack-status").textContent = `Adding: ${packs.mb(done)} of ${packs.mb(total)}`;
+      });
+      $("pack-status").textContent = `${pack.manifest.builds.length} build(s) on this device. Reloading…`;
+      setTimeout(() => location.reload(), 600);
+    } catch (err) {
+      $("pack-status").textContent = `${err.message} Nothing half-added is played; adding it again resumes.`;
+    }
   });
+  $("pack-download").addEventListener("click", () => downloadPack());
+  $("pack-delete").addEventListener("click", () => deletePackBuilds(null));
 }
 
 // The light 3D mode lives with the 3D view (couple.js), keyed by device, not in the settings.

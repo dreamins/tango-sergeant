@@ -86,7 +86,7 @@ export async function packFetch(url, init) {
 export async function localBuilds() {
   if (!supported()) return [];
   const state = await readState();
-  return Object.values(state.builds).map((b) => b.entry);
+  return Object.values(state.builds).map((b) => ({ ...b.entry, fingerprint: b.fingerprint || null }));
 }
 
 // ---------- the source ----------
@@ -120,12 +120,147 @@ export async function deviceState() {
   return readState();
 }
 
-/** Each manifest build's state on this device: ready, update, missing. */
+/**
+ * Each build's state on this device: ready, update, missing for the manifest's builds; gone for
+ * a build on the device the source no longer has (it stays playable until deleted).
+ */
 export function buildStates(manifest, state) {
-  return manifest.builds.map((b) => {
+  const rows = manifest.builds.map((b) => {
     const here = state.builds[b.id];
     return { build: b, state: !here ? "missing" : here.revision === b.revision ? "ready" : "update" };
   });
+  const listed = new Set(manifest.builds.map((b) => b.id));
+  for (const [id, here] of Object.entries(state.builds)) {
+    if (!listed.has(id)) rows.push({ build: { id, ...here, ...here.entry, size: size(here.files) }, state: "gone" });
+  }
+  return rows;
+}
+
+const size = (files) => files.reduce((s, f) => s + f.size, 0);
+
+/**
+ * Whether the app can play a build: its sequence is here and is the one the drill was made from
+ * (the pack records the sequence's fingerprint). "" when it can, else why not.
+ */
+export function mismatch(build, sequences) {
+  const seq = sequences?.[build.sequence || build.entry?.sequence];
+  if (!seq) return "This drill was made for a different version of the app. Rebuild the pack.";
+  if (build.fingerprint && seq.fingerprint && build.fingerprint !== seq.fingerprint) {
+    return "This drill was made for a different version of the app. Rebuild the pack.";
+  }
+  return "";
+}
+
+// ---------- a file pack (`tango pack --file`): a zip of manifest.json and files/<sha256> ----------
+
+const u16 = (v, at) => v.getUint16(at, true);
+const u32 = (v, at) => v.getUint32(at, true);
+
+/**
+ * The entries of a zip `blob` (a File), read from its central directory without loading the
+ * whole file: name -> { read() -> ArrayBuffer }. Stored and deflated entries.
+ */
+export async function readZip(blob) {
+  const tailSize = Math.min(blob.size, 65557);
+  const tail = new DataView(await blob.slice(blob.size - tailSize).arrayBuffer());
+  let end = -1;
+  for (let i = tailSize - 22; i >= 0; i--) {
+    if (u32(tail, i) === 0x06054b50) {
+      end = i;
+      break;
+    }
+  }
+  if (end < 0) throw new Error("That file is not a drill pack.");
+  const count = u16(tail, end + 10);
+  const dirSize = u32(tail, end + 12);
+  const dirAt = u32(tail, end + 16);
+  const dir = new DataView(await blob.slice(dirAt, dirAt + dirSize).arrayBuffer());
+  const names = new TextDecoder();
+  const entries = new Map();
+  for (let i = 0, p = 0; i < count; i++) {
+    if (u32(dir, p) !== 0x02014b50) throw new Error("That drill pack is damaged.");
+    const method = u16(dir, p + 10);
+    const packed = u32(dir, p + 20);
+    const n = u16(dir, p + 28);
+    const skip = n + u16(dir, p + 30) + u16(dir, p + 32);
+    const local = u32(dir, p + 42);
+    const name = names.decode(new Uint8Array(dir.buffer, dir.byteOffset + p + 46, n));
+    entries.set(name, {
+      async read() {
+        const head = new DataView(await blob.slice(local, local + 30).arrayBuffer());
+        const start = local + 30 + u16(head, 26) + u16(head, 28);
+        const data = blob.slice(start, start + packed);
+        if (method === 0) return data.arrayBuffer();
+        if (method === 8) return new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+        throw new Error("That drill pack is packed in a way this app cannot read.");
+      },
+    });
+    p += 46 + skip;
+  }
+  return entries;
+}
+
+function checkManifest(m) {
+  if (m?.format !== 1 || !m.private || !Array.isArray(m.builds)) throw new Error("That is not a drill pack this app can read.");
+  return m;
+}
+
+/** A file pack's manifest and entries, and whether it is the pack already on this device. */
+export async function openPackFile(file) {
+  const entries = await readZip(file);
+  const head = entries.get("manifest.json");
+  if (!head) throw new Error("That file is not a drill pack.");
+  const manifest = checkManifest(JSON.parse(new TextDecoder().decode(await head.read())));
+  const state = await readState();
+  const other = Boolean(state.source?.id && state.source.id !== manifest.id && Object.keys(state.builds).length);
+  return { manifest, entries, name: file.name, other };
+}
+
+/**
+ * Import everything a file pack holds (SPEC 11: importing takes all it holds). The same pack id
+ * is an update of the same pack; another one replaces the list (the caller has asked first).
+ */
+export async function importPack({ manifest, entries, name, other }, progress = () => {}) {
+  if (navigator.storage.persist) await navigator.storage.persist().catch(() => false);
+  const files = await folder("files");
+  const have = await present(files);
+  const wanted = new Map();
+  for (const b of manifest.builds) for (const f of b.files) if (!have.has(f.sha256)) wanted.set(f.sha256, f);
+  const total = size([...wanted.values()]);
+  await roomFor(total);
+  let done = 0;
+  for (const f of wanted.values()) {
+    const entry = entries.get(`files/${f.sha256}`);
+    if (!entry) throw new Error(`The pack is missing ${f.path}. Make it again with tango pack --file.`);
+    const data = await entry.read();
+    if ((await sha256(data)) !== f.sha256) throw new Error(`${f.path} is damaged in the pack file.`);
+    await writeFile(files, f.sha256, data);
+    done += f.size;
+    progress(done, total);
+  }
+  const state = await readState();
+  if (other) state.builds = {};
+  for (const b of manifest.builds) keep(state, b);
+  state.source = { file: name, checked: new Date().toISOString(), id: manifest.id };
+  await writeState(state);
+  await sweep(state);
+}
+
+function keep(state, b) {
+  state.builds[b.id] = {
+    revision: b.revision,
+    entry: b.entry,
+    files: b.files,
+    fingerprint: b.fingerprint || null,
+    at: new Date().toISOString(),
+  };
+}
+
+async function roomFor(total) {
+  const { quota = 0, usage = 0 } = (await navigator.storage.estimate?.()) || {};
+  if (quota && total > quota - usage) {
+    throw new Error(`Not enough room: ${mb(total)} needed, ${mb(quota - usage)} free.`);
+  }
 }
 
 // ---------- downloading ----------
@@ -153,11 +288,8 @@ export async function download(address, builds, progress = () => {}) {
   const wanted = new Map();
   for (const b of builds) for (const f of b.files) if (!have.has(f.sha256)) wanted.set(f.sha256, f);
   const queue = [...wanted.values()];
-  const total = queue.reduce((s, f) => s + f.size, 0);
-  const { quota = 0, usage = 0 } = (await navigator.storage.estimate?.()) || {};
-  if (quota && total > quota - usage) {
-    throw new Error(`Not enough room: ${mb(total)} needed, ${mb(quota - usage)} free.`);
-  }
+  const total = size(queue);
+  await roomFor(total);
   let done = 0;
   const worker = async () => {
     for (let f = queue.shift(); f; f = queue.shift()) {
@@ -172,9 +304,7 @@ export async function download(address, builds, progress = () => {}) {
   };
   await Promise.all(Array.from({ length: PARALLEL }, worker));
   const state = await readState();
-  for (const b of builds) {
-    state.builds[b.id] = { revision: b.revision, entry: b.entry, files: b.files, at: new Date().toISOString() };
-  }
+  for (const b of builds) keep(state, b);
   await writeState(state);
   await sweep(state);
 }

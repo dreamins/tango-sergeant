@@ -901,18 +901,45 @@ def serve(
 @app.command("pack")
 def pack_show(
     files: Annotated[bool, typer.Option(help="List every file in the pack.")] = False,
+    file: Annotated[
+        bool,
+        typer.Option(
+            "--file",
+            help="Write the pack as one file, out/pack/<name>.tangopack (Add from file).",
+        ),
+    ] = False,
+    drill: Annotated[
+        list[str] | None, typer.Option(help="Only this sequence's builds (repeatable).")
+    ] = None,
+    track: Annotated[
+        list[str] | None, typer.Option(help="Only builds on this track (repeatable).")
+    ] = None,
+    name: Annotated[str, typer.Option(help="The file's name, without .tangopack.")] = "drills",
 ) -> None:
     """Show the drill pack `tango serve --pack` offers: the owner's drills with their music, for
-    the app to download onto the owner's own devices (never published)."""
+    the app to download onto the owner's own devices (never published). With --file, write it
+    as one file to carry to a device that cannot reach the computer."""
     from .apk import ApkError
-    from .pack import allowed_origins, manifest, report
+    from .pack import EXTENSION, allowed_origins, choose, manifest, report, write_file
+    from .paths import out_dir
 
     try:
         m, blobs = manifest()
     except ApkError as err:
         typer.echo(f"error: {err}", err=True)
         raise typer.Exit(1) from err
-    typer.echo(report(m, blobs))
+    m = choose(m, drill, track)
+    if not m["builds"]:
+        typer.echo("error: no build matches --drill / --track", err=True)
+        raise typer.Exit(1)
+    typer.echo(
+        report(m, {f["sha256"]: blobs[f["sha256"]] for b in m["builds"] for f in b["files"]})
+    )
+    if file:
+        dest = write_file(m, blobs, out_dir() / "pack" / f"{name}{EXTENSION}")
+        typer.echo(f"wrote {dest} ({dest.stat().st_size / 2**20:.1f} MB)")
+        typer.echo("it holds your recordings: copy it to your own devices only, never share it")
+        return
     typer.echo(f"pages that may download it: {', '.join(sorted(allowed_origins()))}")
     if files:
         for b in m["builds"]:
