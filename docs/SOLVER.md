@@ -1799,3 +1799,212 @@ is the clip a figure is shown with when it is solved alone:
   is, so that the site never shows the new name over the old clip.
 - The clip grows from two steps to five; its loop still needs the resolution as exit
   (`loop_exit_cross`), unchanged.
+
+## 17. Nothing goes through the partner (P27) **[design, to implement; nothing here is measured]**
+
+The owner, 2026-12-08: "her hand is still poking through him", and he asks for one fix for all
+of it and not another tuned value. This section replaces the way the bake keeps the embracing
+arms out of the partner. Sections 13 to 13.9 stay as the description of where a hand *wishes*
+to be; from here on a wish is never keyed before it has been made clear of the partner.
+
+### 17.1 What the owner sees, and what the checks miss
+
+I rendered stills of the live content (salida + cruzada at counts 2 and 6.5; forward_ochos at
+counts 1, 3.5 and 5.5; views `behind_leader`, `embrace`, `embrace_other`, `hand`). What they
+show, as I read them (stills only, no measurement behind the reading):
+
+- **Her left arm comes round under his right arm.** In every still from behind him her forearm
+  comes out between his right upper arm and his ribs, or through that arm (a still cannot tell
+  which), and her hand lies on the right side of his back 10 to 20 cm below his shoulder. It
+  is meant to lie over his arm. In forward_ochos at count 3.5 the hand hangs at his waist,
+  off his back, the wrist coming out of his side.
+- **Her right hand and his left hand go through each other**: in forward_ochos at count 5.5
+  from `embrace_other` his fingers stand out through her hand and hers through his.
+- His right hand on her back looked right in the stills I took.
+
+The most likely thing the owner means is the first: forward_ochos (and seq1, which holds it),
+from behind him or from his right in the orbit, counts 3 to 5, where the bake itself reports
+her middle fingertip 8.8 cm inside him (count 4.80) and her forearm's end 3.6 cm inside
+(count 3.00). The joined hands are the second candidate, and they show in every figure. The
+design below covers both; which one he meant is worth one question to him, with two stills.
+
+**The checks do not cover what he sees.** What is measured now:
+
+| measured | against | missing |
+|---|---|---|
+| eight points of each embracing arm (`arm_points`): ARM_INTO | the partner's `Probe` surface, which leaves out every vertex of the partner's arms | the partner's arms: an arm through an arm, or through the gap the left-out arm leaves, reads as clear ("near a hole of the surface: outside after all") |
+| the four fingertips of each resting hand: FINGER_IN, FINGER_OFF | the same surface | the palm, the knuckles, the middle finger joints, the thumb; the partner's arm, where the hand rests at the arm end of its track |
+| nothing | | her right hand against his left; either hand against the partner's head and neck beyond the probe's nearest-bone guess |
+
+So a hand can be wholly inside his arm, or a palm inside his back with the fingertips out,
+and no warning says so. **The check is fixed first (17.2), alone, and its table for the 27
+clips is the baseline**: expect the numbers to get worse before anything is repaired.
+
+### 17.2 One measure of "inside the partner", used by the check and by the solver
+
+Two models, built once per dancer, used everywhere. The solver and the check call the same
+function, so that what is keyed and what is reported cannot disagree.
+
+**The obstacle (a partner's body), `Body.gap(posed, point, radius) -> (gap, outward)`:**
+
+- the torso, neck and head: the `Probe` as it is (rest mesh, nearest bone, `inside` vote);
+- **both arms and both hands as capsules**, which fill the holes the probe leaves: upper arm
+  and forearm (two capsules each, shoulder to elbow, elbow to wrist) with radii measured from
+  the mesh at load (the mean distance of the skin ring from the bone at each quarter of the
+  bone, clothes included; `_rings` already finds such rings), and the hand's capsules
+  (`Dancer.capsules`, already there);
+- `gap` is the least of all of them minus `radius`; `outward` is the direction that increases
+  it (the probe's finite-difference gradient as in `onto_surface`, or the capsule's normal).
+  Where the probe's sign cannot be trusted and no capsule is nearer than 3 cm, the point
+  counts as outside, as now; where a capsule is near, the capsule decides.
+
+**The limb (an embracing arm with its hand), `Dancer.limb(side, posed) -> [(point, radius, part)]`:**
+
+- the eight arm points of `arm_points` with their radii;
+- the hand: the wrist, the four knuckles, every finger and thumb joint and every tip, with
+  `PALM_RADIUS` and `FINGER_RADIUS` (the end points of `capsules`): about 30 spheres an arm.
+
+**Contact pairs.** A hand that rests touches what it rests on, so for the palm side of a
+resting hand against the body it rests on, and for the two joined hands against each other,
+the limit is the surface itself (gap 0 and no `SKIN_GAP`). Every other pair keeps `SKIN_GAP`.
+
+**What is reported**, per clip, each with its count and part, from this one measure:
+
+| name | what | warns over |
+|---|---|---|
+| `ARM_INTO` | deepest arm point in the partner's torso, head **or arms**; the time over the limit stays (13.4) | 2 cm now; 0.5 cm when 17.3 is built |
+| `FINGER_IN` | deepest sphere of a resting hand, **palm, knuckles, joints, thumb and tips**, in the partner's torso **or arm** | 1.5 cm now; 0.5 cm when 17.3 is built |
+| `FINGER_OFF` | as now, measured against torso and arm, and only while the palm is on (17.4) | 3 cm |
+| `GRIP_IN` (new) | deepest overlap of her right hand's capsules with his left hand's, the palm-to-palm pair left out | 0.3 cm |
+| `ARM_UNDER` (new) | samples at which her left arm is not above his right arm where they cross (17.3, the layering) | any |
+| `HAND_OFF` (new) | share of the clip's counts a resting palm is more than 2 cm off the body, and the longest such stretch | 17.6 |
+
+`--worst-still` takes its view from the part that is worst: `behind_leader` for her left hand
+or arm, `hand` for his right, `grip` for the joined hands, so that the still shows it.
+
+### 17.3 The arm is solved clear, not placed and then nudged
+
+Now a hand's target is placed, the arm is solved to it, and what goes into the partner is
+pushed about afterwards by values held over the clip (`lift`, `wrap`) or set per sample
+(`front`, `out`), by the gives, by `within` and by `onto_surface`. Each of these mends one
+figure. Instead, each resting arm has **three freedoms**, and the bake searches them for a pose
+with no sphere of the limb inside the partner:
+
+1. **`phi`, the elbow's swing** about the line from shoulder to wrist. The hand does not
+   move; this is the least visible change and is tried first.
+2. **`t`, the hand's place on its track** (13: back end -1, home 0, arm end +1). The hand
+   slides over the partner, as the gives do now.
+3. **`h`, the hand's height off the surface** along the surface's outward direction, 0 to
+   8 cm. The hand leaves the partner. This is the last freedom, and it always works in the
+   end: see the last step.
+
+The wish for each sample is what sections 13 to 13.9 give today: `t` from the reach rule
+(13.2, 13.3, 13.5, 13.9), `phi` from the elbow point (`her_left.elbow_*`, `elbow_pole`, the
+`LEAD_ELBOW_*` values), `h` 0. Per arm, per clip:
+
+- **A table.** For every sample, for `t` in 11 places from -1 to 1 and `phi` in 13 places
+  from -60 to +60 degrees about the wish, with `h` 0: lay the hand (17.4), solve the arm,
+  and note the deepest sphere of `limb` in `Body.gap`, and whether the layering holds (below).
+  A cell is *clear* when nothing is inside and the layering holds. About 150 poses of 30
+  spheres per sample and arm; the body poses are already there, only the arm is solved.
+- **A path.** Through the table, one cell per sample, by dynamic programming: least total of
+  the distance from the wish (`t` weighs five times `phi`: an elbow moves before a hand does)
+  plus the change from the sample before, a step being at most one cell of `t` and two of
+  `phi` (the speeds of `give_speed` and of the hold filter). A cell that is not clear costs
+  its depth times a weight so large that the path enters one only when no clear cell can be
+  reached in time. This is what replaces the look-ahead of `slew_envelope`: the path leaves
+  home early enough because it sees the whole clip.
+- **Smoothing, then the guarantee.** `t` and `phi` along the path are smoothed (`settle`), the
+  hold filter and the roll rule of 13.7 and 13.8 apply as now, and then, sample by sample, the
+  final pose is measured once more. Where any sphere is still inside, the wrist moves out
+  along `outward` by the depth (this is `h`), the hand is laid again, and the measure is
+  repeated, at most four times. `h` over the clip takes its upper envelope with the hold
+  filter's speed, so that a hand lifts and comes back smoothly and does not pop. **A sample
+  that is still inside after this is a failure of the bake, `CLEAR_FAIL`, with its count and
+  part**: it is printed as a check failure and the publish gate refuses the clip. Nothing is
+  keyed silently inside the partner.
+
+**The layering.** Her left arm lies over his right arm; his right arm goes under her left
+arm to her back. At the closest pair of points between her arm (shoulder, elbow, wrist) and
+his arm, hers is the higher one, by at least the two radii. A cell where this does not hold
+is not clear, whatever its depth, so the path cannot take her arm round under his, and it
+cannot pass from over to under between two samples. This is the rule that the stills of 17.1
+break.
+
+**Both arms.** His right arm is solved first against her body with her left arm at its wish,
+then hers against his body with his arm as solved, then his is measured once more and lifted
+if her arm moved into it. One round; no iteration to agreement.
+
+**The joined hands** need no search: the grip point is the solver's. Her hand is laid first,
+then his fingers and thumb close round it until they touch (as now, `against`), and then
+**her fingers close on his hand the same way**, against his hand's capsules. If `GRIP_IN` is
+still over its limit, the two wrists move apart along `across` by the depth.
+
+### 17.4 The hand is laid on the surface it finds
+
+A resting hand's direction now comes from one ray at the hand's spot and from the track's
+ends, and the fingers have a fixed curl. On a shoulder or an upper arm the surface curves
+away under the hand: the palm's far edge goes in and the fingertips stand off, the pinky in
+and the index off. Instead, `lay_hand(body, posed, wrist_wish, fingers_wish)`:
+
+1. **The palm's plane** from five points, not one: the surface points nearest the wrist and
+   the four knuckles as the hand would lie (`Body.gap` gives each its foot point); the palm
+   faces against the mean of their outward directions, and the wrist sits `HAND_DEPTH` off
+   the plane through them.
+2. **The wrist's limit decides how flat.** If the palm's direction asks for more than
+   `WRIST_BEND` from the forearm, the hand turns only as far as the wrist bends, and the
+   wrist moves out along `outward` until every palm sphere is clear. The heel of the hand
+   or the fingers then touch and the rest stands off: that is counted in `HAND_OFF`, and
+   in the table of 17.3 such a cell costs more than one where the hand lies flat, which is
+   what moves the hand along its track to where the wrist can lay it.
+3. **The fingers close until they touch**, joint by joint, each stopping at contact with
+   the body or at its most (`_curl` with the body as `against`, as his left hand already
+   does round hers), from straight to at most 35, 50, 30 degrees. No fingertip is inside,
+   and none stands off where a curl can reach the surface.
+
+`on_back`, `on_arm`, `along_track` keep giving the wish; `onto_surface` and the fixed
+`CURL_BACK` go.
+
+### 17.5 What is removed, and what the values become
+
+- Removed: the bake's pass 0 (`lift`, `wrap`) and pass 1 (`front`, `out`), `within`'s pull
+  of the wrist toward the elbow point, `onto_surface`, the "arm in the way" lift of her
+  hand's place. `look_past` and `steady_hold` stay.
+- The gives (13) stay as the wish for `t`; `give_leave_facing`, `give_return_facing`,
+  `give_speed` keep their meaning. If the path of 17.3 alone, with `t` wished at home, gives
+  the same or better numbers, the reach rule can go later: measure it, do not assume it.
+- `her_left.*`, `elbow_pole`, the `LEAD_ELBOW_*` values are wishes: they say how the
+  embrace looks when nothing is in the way, and no longer have to be tuned so that nothing is.
+- No footwork, no body pose, no pelvis and no foot key changes: only arm and hand bones.
+  `tango anim compare` against the bake before must show the feet and the pelvis identical.
+- Cost: about 150 arm poses per sample and arm. If a full bake grows by more than a half,
+  the table is built on every second sample and the path interpolated; the last step of
+  17.3 still measures every sample.
+
+### 17.6 Acceptance
+
+In this order, each step reported for all 27 clips with the rig's sizes and with the defaults:
+
+1. **The check alone (17.2), nothing else changed.** The table of `ARM_INTO`, `FINGER_IN`,
+   `FINGER_OFF`, `GRIP_IN`, `ARM_UNDER`, `HAND_OFF` per clip is the baseline. One
+   `--worst-still` per failing kind goes to the owner with the question of 17.1.
+2. **With 17.3 and 17.4 built**, in every clip, at every sample (not the held depth of 13.4):
+   - `CLEAR_FAIL`: none;
+   - `ARM_INTO` at most 0.5 cm, against torso, head and arms;
+   - `FINGER_IN` at most 0.5 cm, every sphere of both resting hands;
+   - `GRIP_IN` at most 0.3 cm;
+   - `ARM_UNDER`: none;
+   - `FINGER_OFF` at most 3 cm while the palm is on;
+   - `HAND_OFF`: each resting palm on the partner for at least 90 % of the clip's counts,
+     no stretch off longer than one count, never more than 8 cm off;
+   - the walks, side steps and weight changes (the clips with no turn): `t` stays at home
+     and `h` at 0 throughout, the hands do not move on the partner at all;
+   - unchanged from today's limits: no bone turns more than its limit per sample (13.8), the
+     hand-path warning (two swings of 1.5 cm), every solver check, feet and pelvis identical.
+3. **The owner looks in the app**, forward_ochos and seq1 first, from behind him and from
+   his right. The numbers do not accept it; he does.
+
+If step 2 cannot be met in a clip without `HAND_OFF` failing, that clip's footwork or hold
+asks for more than these arms can do (forward_ochos, her pivots, is where I expect it): the
+numbers come back to me, and anything that touches her pivot goes to the owner. The limits
+above are not loosened to pass.

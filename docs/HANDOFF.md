@@ -3162,3 +3162,17 @@ keeps Start off; the app always opens on Parallel. SPEC section 5 now says so in
   rig sizes and default; her and his hip drop in the figure go to 0. Stays `verified: false`.
 - AUDIT E1 and E2 are closed without change (Opus looked from above).
 Everything needs the re-bake. Not verified: any render.
+
+## Nothing goes through the partner: the design (Fable, 2026-12-08)
+
+SOLVER 17 and PLAN P27, for Opus to build; the owner asked for one fix and not another tuned
+value. From stills of the live content: her left arm comes round under his right arm (or
+through it) and her hand lies low on his right side; the joined hands go through each other.
+The present warnings miss both: the probe leaves out the partner's arms, only fingertips of
+the resting hands are measured, the joined hands not at all. So the check comes first (17.2)
+and its table is the baseline. Then each resting arm is searched over elbow swing, place on
+its track and height off the surface for a clear pose over the whole clip, her arm kept over
+his, with a last step that lifts the hand out and fails the bake if anything is still inside
+(17.3); hands are laid on the surface they find and fingers close until they touch (17.4).
+Acceptance numbers in 17.6. Not verified: all of it; the reading of the stills is by eye.
+Open with the owner: which hand he meant (two stills will settle it).
