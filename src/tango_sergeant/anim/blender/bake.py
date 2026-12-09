@@ -1340,8 +1340,7 @@ def find_her_home(
         f"{c(lp['upperarm_r'].translation)}, elbow {c(lp['lowerarm_r'].translation)}; the "
         f"wished cell {wished[0] * 100:.1f} cm in ({wished[1]}), under {wished[2]}"
     )
-    if trace or home is None:
-        print_map(rows, s_wish, home, where)
+    print_map(rows, s_wish, home, where, trace or home is None)
     if home is None:
         raise RuntimeError(
             "SOLVER 17.8: her map at the square pose has no clear cell with clear neighbours; "
@@ -1356,6 +1355,217 @@ def find_her_home(
         f"NOTE her home (17.8): t {HER_HOME['t']:.2f} {where(HER_HOME['t'])}, phi "
         f"{j * MAP_PHI_STEP} deg, reach {rows[i][j][3]:.2f}; {clear} of "
         f"{len(rows) * len(rows[0])} cells clear"
+    )
+
+
+# SOLVER 17.10: his home, on a map made with her arm at her home: his track's t, his elbow's
+# turn and his hand's height on her back (the present first, then lower, then higher).
+HIS_HOME: dict = {}
+MAP_FILE: dict = {}  # "path": where map_line() writes, beside the anim file
+
+
+def map_line(text: str, show: bool = True) -> None:
+    """A line of a map: into the maps file beside the anim file (kept when the bake stops), and
+    printed as a NOTE when ``show``."""
+    if "path" in MAP_FILE:
+        with MAP_FILE["path"].open("a", encoding="utf-8") as out:
+            out.write(text + "\n")
+    if show:
+        print("NOTE " + text)
+
+
+HIS_HEIGHTS = (0.0, -0.04, -0.08, 0.04)  # m from LEAD_HAND_UP, in order of preference
+HIS_MAP_TS = tuple(i / 10 - 1 for i in range(21))  # his track, back end -1, arm end 1
+HIS_HOME_T_MOST = 0.8  # from here on his hand is on her upper arm: a give, not a home
+
+
+def his_map(lead: Dancer, lp: dict, lf, foll: Dancer, her_posed: dict, her_hand, wish_at) -> dict:
+    """17.10's map: for each height, t and turn of his elbow, (his limb's depth in her, m; her
+    arm's depth in him; her arm under his). ``her_posed``: her pose with her arm at home;
+    ``her_hand``: its (palm, fingers); ``wish_at(t, up)``: embrace()'s answer there."""
+    her_shape = foll.body.shape(her_posed)
+    her_spheres = limb_spheres(foll, "left", her_posed, *her_hand)
+    shoulder = lead.shoulder("right", lp)
+    cells = {}
+    for h in HIS_HEIGHTS:
+        for i, t in enumerate(HIS_MAP_TS):
+            lt, le, _, _ = wish_at(t, LEAD_HAND_UP + h)
+            target, (palm, fingers, _) = lt["right"], lt["hold"]["right"]
+            for j in range(360 // MAP_PHI_STEP):
+                posed = dict(lp)
+                elbow = swing(le["right"], shoulder, target, math.radians(j * MAP_PHI_STEP))
+                lead.pose_arm("right", posed, lf, target, elbow)
+                his = foll.body.gaps(
+                    her_posed, limb_spheres(lead, "right", posed, palm, fingers), her_shape
+                )
+                hers = lead.body.gaps(posed, her_spheres, lead.body.shape(posed))
+                cells[h, i, j] = (
+                    -min(g for g, _ in his),
+                    -min(g for g, _ in hers),
+                    arm_under(foll, her_posed, lead, posed),
+                )
+    return cells
+
+
+def his_home_cell(cells: dict, t_wish: float) -> tuple[float, int, int] | None:
+    """17.10: the clear cell, its neighbours in t, phi and height clear, nearest the wish: the
+    present height first, then the lower ones, then the higher; t weighing MAP_T_COST of phi;
+    none from HIS_HOME_T_MOST on. A height past the map's ends has no neighbour to ask; a place
+    past the track's ends is not clear."""
+    nphi = 360 // MAP_PHI_STEP
+    levels = sorted(HIS_HEIGHTS)
+
+    def clear(h: float, i: int, j: int) -> bool:
+        if not 0 <= i < len(HIS_MAP_TS):
+            return False
+        mine, hers, under = cells[h, i, j % nphi]
+        return mine <= CLEAR_FAIL_DEPTH and hers <= CLEAR_FAIL_DEPTH and not under
+
+    i_wish = min(range(len(HIS_MAP_TS)), key=lambda i: abs(HIS_MAP_TS[i] - t_wish))
+    for h in HIS_HEIGHTS:
+        n = levels.index(h)
+        near = [levels[m] for m in (n - 1, n, n + 1) if 0 <= m < len(levels)]
+        best, home = math.inf, None
+        for i, t in enumerate(HIS_MAP_TS):
+            if t >= HIS_HOME_T_MOST - 1e-9:
+                continue
+            for j in range(nphi):
+                if not all(
+                    clear(g, i + a, j + b) for g in near for a in (-1, 0, 1) for b in (-1, 0, 1)
+                ):
+                    continue
+                cost = MAP_T_COST * abs(i - i_wish) + min(j, nphi - j)
+                if cost < best:
+                    best, home = cost, (h, i, j)
+        if home is not None:
+            return home
+    return None
+
+
+def best_his_cell(cells: dict, t_wish: float) -> tuple[float, int, int]:
+    """With no home: the clear cell (t short of HIS_HOME_T_MOST) with the most clear
+    neighbours in t and phi at its height, nearest the wish; the least deep cell if none is
+    clear."""
+    nphi = 360 // MAP_PHI_STEP
+    i_wish = min(range(len(HIS_MAP_TS)), key=lambda i: abs(HIS_MAP_TS[i] - t_wish))
+
+    def clear(h: float, i: int, j: int) -> bool:
+        if not 0 <= i < len(HIS_MAP_TS):
+            return False
+        mine, hers, under = cells[h, i, j % nphi]
+        return mine <= CLEAR_FAIL_DEPTH and hers <= CLEAR_FAIL_DEPTH and not under
+
+    ok = [k for k in cells if clear(*k) and HIS_MAP_TS[k[1]] < HIS_HOME_T_MOST - 1e-9]
+    if not ok:
+        return min(cells, key=lambda k: max(cells[k][0], cells[k][1]) + (0.1 if cells[k][2] else 0))
+    return max(
+        ok,
+        key=lambda k: (
+            sum(clear(k[0], k[1] + a, k[2] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)),
+            -(MAP_T_COST * abs(k[1] - i_wish) + min(k[2], nphi - k[2])),
+        ),
+    )
+
+
+def find_his_home(
+    lead: Dancer,
+    lp: dict,
+    lf,
+    foll: Dancer,
+    fp: dict,
+    ff,
+    wish_at,
+    her_cfg: dict,
+    t_wish: float,
+    trace: bool = False,
+) -> None:
+    """17.10: his map with her arm at her home (HER_HOME, found first), and his home into
+    HIS_HOME; the bake stops if the map has none."""
+    tracks: dict = {}
+    lt, le, _, _ = wish_at(t_wish, LEAD_HAND_UP, tracks)
+    mine = dict(lp)
+    lead.pose_arm("right", mine, lf, lt["right"], le["right"])
+    line = her_line(tracks)
+    wrist, elbow, palm, fingers = her_pose(
+        lead, mine, foll, fp, line, her_cfg, 0.0, lead.body.shape(mine)
+    )
+    her_posed = dict(fp)
+    foll.pose_arm("left", her_posed, ff, wrist, elbow)
+    cells = his_map(lead, lp, lf, foll, her_posed, (palm, fingers), wish_at)
+    home = his_home_cell(cells, t_wish)
+    o, f, r = foll.chest(fp)
+
+    def c(v: Vector) -> str:
+        d = v - o
+        return f"({d.dot(f) * 100:+.0f} fwd {d.dot(r) * 100:+.0f} right {d.z * 100:+.0f} up)"
+
+    nphi = 360 // MAP_PHI_STEP
+    for h in sorted(HIS_HEIGHTS, reverse=True):
+        clear = sum(
+            1
+            for i in range(len(HIS_MAP_TS))
+            for j in range(nphi)
+            if cells[h, i, j][0] <= CLEAR_FAIL_DEPTH
+            and cells[h, i, j][1] <= CLEAR_FAIL_DEPTH
+            and not cells[h, i, j][2]
+        )
+        map_line(
+            f"his map (17.10) hand {h * 100:+.0f} cm: {clear} of {len(HIS_MAP_TS) * nphi} "
+            "cells clear; rows t -1 (across her back) to 1 (her upper arm), columns phi 0 to "
+            f"{360 - MAP_PHI_STEP} by {MAP_PHI_STEP}; '.' clear, 'u' her arm under his, 'h' "
+            "her arm in his, else cm his limb in her"
+        )
+        for i, t in enumerate(HIS_MAP_TS):
+            marks = []
+            for j in range(nphi):
+                mine_, hers, under = cells[h, i, j]
+                mark = (
+                    "H"
+                    if home == (h, i, j)
+                    else "u"
+                    if under
+                    else f"{min(mine_ * 100, 99):.0f}"
+                    if mine_ > CLEAR_FAIL_DEPTH
+                    else "h"
+                    if hers > CLEAR_FAIL_DEPTH
+                    else "."
+                )
+                marks.append(f"{mark:>3}")
+            map_line(f"his map {h * 100:+.0f} t {t:+.1f}:" + "".join(marks), trace)
+    if home is None:
+        best = best_his_cell(cells, t_wish)
+        map_line(
+            f"his map: no home; the best cell hand {best[0] * 100:+.0f} cm, t "
+            f"{HIS_MAP_TS[best[1]]:+.1f}, phi {best[2] * MAP_PHI_STEP}: his limb "
+            f"{cells[best][0] * 100:.1f} cm in her, hers {cells[best][1] * 100:.1f} in him, "
+            f"under {cells[best][2]}"
+        )
+        map_line(
+            "his map, the best cell's depths: "
+            + "; ".join(
+                f"hand {k[0] * 100:+.0f} t {HIS_MAP_TS[k[1]]:+.1f} phi {k[2] * MAP_PHI_STEP}: "
+                f"his {cells[k][0] * 100:.1f} hers {cells[k][1] * 100:.1f} under {cells[k][2]}"
+                for k in sorted(
+                    cells, key=lambda k: max(cells[k][0], cells[k][1]) + (0.1 if cells[k][2] else 0)
+                )[:5]
+            )
+        )
+        if os.environ.get("TANGO_HIS_BEST") != "1":
+            raise RuntimeError(
+                "SOLVER 17.10: his map at the square pose has no clear cell with clear "
+                "neighbours; the bake stops here (the map and the best cell go to the designer; "
+                "TANGO_HIS_BEST=1 bakes at the best cell for its stills)"
+            )
+        print("NOTE warn: no home on his map; baked at the best cell, for its stills only")
+        home = best
+    h, i, j = home
+    HIS_HOME.update(t=HIS_MAP_TS[i], phi=math.radians(j * MAP_PHI_STEP), up=LEAD_HAND_UP + h)
+    lt, le, _, _ = wish_at(HIS_HOME["t"], HIS_HOME["up"])
+    shoulder = lead.shoulder("right", lp)
+    print(
+        f"NOTE his home (17.10): hand {h * 100:+.0f} cm, t {HIS_HOME['t']:+.1f}, phi "
+        f"{j * MAP_PHI_STEP} deg; wrist {c(lt['right'])}, elbow "
+        f"{c(swing(le['right'], shoulder, lt['right'], HIS_HOME['phi']))} in her chest frame"
     )
 
 
@@ -1513,12 +1723,16 @@ def map_home(rows: list, s_wish: float) -> tuple[int, int] | None:
     return home
 
 
-def print_map(rows: list, s_wish: float, home: tuple[int, int] | None, where) -> None:
-    """The map, a row per place of the track: '.' clear, 'u' her arm under his, else cm in."""
-    print(
-        "NOTE her map (17.8): rows t 0 (back end) to 1 (arm end), columns phi 0 to "
+def print_map(
+    rows: list, s_wish: float, home: tuple[int, int] | None, where, show: bool = True
+) -> None:
+    """The map, a row per place of the track: '.' clear, 'u' her arm under his, else cm in;
+    into the maps file, and printed when ``show``."""
+    map_line(
+        "her map (17.8): rows t 0 (back end) to 1 (arm end), columns phi 0 to "
         f"{360 - MAP_PHI_STEP} by {MAP_PHI_STEP} deg; '.' clear, 'u' under his arm, else cm "
-        f"in; the wish t {s_wish:.2f} phi 0"
+        f"in; the wish t {s_wish:.2f} phi 0",
+        show,
     )
     for i, row in enumerate(rows):
         cells = []
@@ -1535,10 +1749,11 @@ def print_map(rows: list, s_wish: float, home: tuple[int, int] | None, where) ->
             cells.append(f"{mark:>3}")
         t = i / (len(rows) - 1)
         deepest = max(row, key=lambda c: c[0])
-        print(
-            f"NOTE her map t {t:.2f} {where(t)} reach {row[0][3]:.2f}:"
+        map_line(
+            f"her map t {t:.2f} {where(t)} reach {row[0][3]:.2f}:"
             + "".join(cells)
-            + f"  | deepest {deepest[1]}"
+            + f"  | deepest {deepest[1]}",
+            show,
         )
 
 
@@ -1905,6 +2120,7 @@ def bake(
     table: dict = {}
     her_cfg = {**HER_LEFT, **(her_left or {})}
     HER_HOME.clear()
+    HIS_HOME.clear()
     if clear_solve:
         # SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi),
         # solved over the whole clip so that nothing of it is inside the partner.
@@ -1923,7 +2139,34 @@ def bake(
             fp, ff = foll.pose_body(k)
             joined = Vector(lead.data["hands"]["left"][k])
             look_past(lead, lp, foll, fp)
-            give = {"his": paths["his"][0][k], "her": 0.0}
+            if wish_only and not HIS_HOME:
+                # 17.8 and 17.10, at the square pose: her home, then his on a map with her
+                # arm at hers.
+                def wish_at(t, up, tracks=None, lp=lp, fp=fp, joined=joined):
+                    return embrace(
+                        lead,
+                        lp,
+                        foll,
+                        fp,
+                        {"leader": 0.0, "follower": 0.0},
+                        joined,
+                        None,
+                        her_left,
+                        {"his": t, "her": 0.0},
+                        tracks,
+                        give_cfg,
+                        clear=True,
+                        hand_up=up,
+                    )
+
+                if not HER_HOME:
+                    first: dict = {}
+                    lt0, le0, _, _ = wish_at(gives[k]["his"], LEAD_HAND_UP, first)
+                    mine0 = dict(lp)
+                    lead.pose_arm("right", mine0, lf, lt0["right"], le0["right"])
+                    find_her_home(lead, mine0, foll, fp, ff, her_line(first), her_cfg, trace)
+                find_his_home(lead, lp, lf, foll, fp, ff, wish_at, her_cfg, gives[k]["his"], trace)
+            give = {"his": HIS_HOME["t"] if wish_only else paths["his"][0][k], "her": 0.0}
             tracks: dict = {}
             lt, le, ft, fe = embrace(
                 lead,
@@ -1938,7 +2181,12 @@ def bake(
                 tracks,
                 give_cfg,
                 clear=True,
+                hand_up=HIS_HOME.get("up"),
             )
+            if wish_only:  # his elbow at home's turn
+                le["right"] = swing(
+                    le["right"], lead.shoulder("right", lp), lt["right"], HIS_HOME["phi"]
+                )
             for who, me, mine, targets, elbows, other, theirs in (
                 ("his", lead, lp, lt, le, foll, fp),
                 ("her", foll, fp, ft, fe, lead, lp),
@@ -3269,8 +3517,10 @@ def embrace(
     tracks: dict | None = None,
     give_cfg: dict | None = None,
     clear: bool = False,
+    hand_up: float | None = None,
 ) -> tuple[dict, dict, dict, dict]:
-    """Wrist targets, elbow points and hand holds for both dancers at one sample.
+    """Wrist targets, elbow points and hand holds for both dancers at one sample. ``hand_up``:
+    his hand's height on her back, LEAD_HAND_UP when not given (SOLVER 17.10's map).
 
     ``clear`` (SOLVER 17.3, 17.5): the resting hands' wishes only, for the solve that keeps
     the arms clear of the partner: no wrist pushed out of the partner (``onto_surface``) or
@@ -3318,16 +3568,14 @@ def embrace(
     # hand that rests does not travel over the partner's back (the owner).
     ro, rfwd = foll.head_rest("spine_03"), foll.forward
     rright = rfwd.cross(UP)
+    hand_up = LEAD_HAND_UP if hand_up is None else hand_up
     guess = round_her(
         foll.on_body(
             fp,
-            ro
-            - rfwd * (foll.back_depth + HAND_DEPTH)
-            - rright * LEAD_HAND_LEFT
-            + UP * LEAD_HAND_UP,
+            ro - rfwd * (foll.back_depth + HAND_DEPTH) - rright * LEAD_HAND_LEFT + UP * hand_up,
         )
     )
-    spot = round_her(foll.on_body(fp, ro - rright * LEAD_HAND_LEFT + UP * LEAD_HAND_UP))
+    spot = round_her(foll.on_body(fp, ro - rright * LEAD_HAND_LEFT + UP * hand_up))
     inward = wrap @ foll.turned(fp, rfwd)
     sideways = wrap @ foll.turned(fp, rright)
     wrist, palm, fingers = on_back(foll.probe, fp, spot, inward, guess, sideways - UP * 0.25)
@@ -3686,6 +3934,8 @@ def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1 :]
     poses = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
     stem = Path(argv[1]).resolve()
+    MAP_FILE["path"] = stem.with_suffix(".maps.txt")  # the maps of 17.8 and 17.10, in full
+    MAP_FILE["path"].unlink(missing_ok=True)
     metrics = json.loads((Path(bpy.data.filepath).parent / "rig_metrics.json").read_text())
     recorder = Recorder()
     n, dancers = bake(poses, metrics, recorder, trace="--trace" in argv)

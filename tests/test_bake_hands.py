@@ -83,6 +83,9 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     # A resting hand's thumb stops at contact too, laid toward the index if it starts inside.
     assert 'self._curl(f"thumb_0{j}_{s}", posed, palm, angle, None, stop)' in SOURCE
     assert "def _thumb_out(" in SOURCE
+    # 17.10: his map is made with her arm at her home, his hand's height a third side.
+    assert "def his_map(" in SOURCE and "HIS_HEIGHTS = (0.0, -0.04, -0.08, 0.04)" in SOURCE
+    assert "arm_under(foll, her_posed, lead, posed)" in SOURCE
     assert "smooth[key_] = [held[key_]] * n" in SOURCE
 
 

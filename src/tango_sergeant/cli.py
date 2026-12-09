@@ -1433,6 +1433,11 @@ def anim_render(
                 worst_still=worst_still,
             )
         except BlenderError as exc:
+            # The maps of SOLVER 17.8 and 17.10 are kept: a bake that stops for want of a home
+            # stops so that its map can be read.
+            for kept in staging.glob("*.maps.txt"):
+                os.replace(kept, out / kept.name)
+                typer.echo(f"kept {(out / kept.name).as_posix()}")
             shutil.rmtree(staging, ignore_errors=True)
             raise _fail(f"{name}: {exc}") from exc
         made = sorted(staging.iterdir())
