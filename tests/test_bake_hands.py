@@ -80,8 +80,10 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     # The probe knows the rim where the arm was cut out: under the surface near it, in doubt.
     assert "rim.update(base + i for i in kept & cut)" in SOURCE
     assert "if self.rim.find(loc)[2] < CAPSULE_NEAR:" in SOURCE
-    # A resting hand's thumb stops at contact too, laid toward the index if it starts inside.
-    assert 'self._curl(f"thumb_0{j}_{s}", posed, palm, angle, None, stop)' in SOURCE
+    # A thumb stops at contact too (a holding one at the hand it holds, 17.12), laid toward the
+    # index if it starts inside; every joint keeps the whole finger beyond it clear.
+    assert 'self._curl(f"thumb_0{j}_{s}", posed, palm, angle, against, stop)' in SOURCE
+    assert "for a0, a1 in chain:" in SOURCE and "def hand_part_depth(" in SOURCE
     assert "def _thumb_out(" in SOURCE
     # 17.10: his map is made with her arm at her home, his hand's height a third side.
     assert "def his_map(" in SOURCE and "HIS_HEIGHTS = (0.0, -0.04, -0.08, -0.12, 0.04)" in SOURCE

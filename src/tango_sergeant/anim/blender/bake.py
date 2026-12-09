@@ -180,7 +180,10 @@ HER_LEFT = {
 }
 # The joined hands, palm to palm with the fingers up: palm centres this far apart (two hands'
 # half thickness each), the wrists this far under the grip; hers sits a little higher.
-JOINED_GAP = 0.045
+JOINED_GAP = 0.045  # where the solver's grip puts the wrists; join_hands closes it (17.12)
+GRIP_APART_TRIES = 8  # the wrists moved apart by the depth found, until it is gone
+GRIP_APART_DONE = 0.0005  # 0.05 mm: the palms touch
+GRIP_APART_SHORT: list = [0.0, []]  # deepest the palms stayed in after the tries, and how
 JOINED_WRIST_DROP = 0.05
 JOINED_HERS_UP = -0.02
 # Their elbows hang down and out, a little behind the shoulder.
@@ -996,7 +999,7 @@ class Dancer:
         # what the hand rests on before any curl (under a palm laid over his shoulder), it is
         # first laid toward the index finger, only as far as it takes to come out.
         for j, angle in enumerate(THUMB_CURL, start=1):
-            self._curl(f"thumb_0{j}_{s}", posed, palm, angle, None, stop)
+            self._curl(f"thumb_0{j}_{s}", posed, palm, angle, against, stop)
             if j == 1 and stop is not None:
                 self._thumb_out(s, posed, stop)
 
@@ -1083,12 +1086,33 @@ class Dancer:
             return
         mine = FINGER_RADIUS[self.role]
         head = m.translation
+        # The finger from this joint to its tip, the bones beyond it straight as they are
+        # carried: turning this joint turns them all, so all of them must stay clear (a joint
+        # that curls only its own bone carries the rest of the finger into what it holds).
+        finger, j, s = name.split("_")
+        trial = dict(posed)
+        trial[name] = m
+        chain = [(head, head + along)]
+        for i in range(int(j) + 1, 4):
+            bone = f"{finger}_0{i}_{s}"
+            mb = trial[bone] = self.carried(bone, trial)
+            tb = mb.to_3x3() @ self.rest[bone].to_3x3().inverted()
+            chain.append(
+                (
+                    mb.translation,
+                    mb.translation + tb @ (self.tail[bone] - self.rest[bone].translation),
+                )
+            )
 
         def clear(angle: float) -> bool:
-            tip = head + Matrix.Rotation(angle, 3, bend.normalized()) @ along
-            if stop is not None and stop(head, tip):
-                return False
-            return all(segment_gap(head, tip, a, b) >= mine + r for a, b, r in against or ())
+            turn_ = Matrix.Rotation(angle, 3, bend.normalized())
+            for a0, a1 in chain:
+                a, b = head + turn_ @ (a0 - head), head + turn_ @ (a1 - head)
+                if stop is not None and stop(a, b):
+                    return False
+                if any(segment_gap(a, b, c, d) < mine + r for c, d, r in against or ()):
+                    return False
+            return True
 
         if not clear(0.0):
             # 17.11: a finger that starts inside what it rests on or holds opens away from the
@@ -2235,6 +2259,7 @@ def bake(
     her_cfg = {**HER_LEFT, **(her_left or {})}
     HER_HOME.clear()
     HIS_HOME.clear()
+    GRIP_APART_SHORT[:] = [0.0, []]
     if clear_solve:
         # SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi),
         # solved over the whole clip so that nothing of it is inside the partner.
@@ -2607,6 +2632,13 @@ def bake(
             "stayed at the expected point (a hand point off the partner's back?)"
         )
     CONTACTS["now"] = contacts  # reported by main(), after the posed mesh is measured (17.12)
+    if GRIP_APART_SHORT[0] > GRIP_APART_DONE:
+        print(
+            f"NOTE warn: the joined hands' palms still {GRIP_APART_SHORT[0] * 100:.1f} cm into "
+            f"each other after moving the wrists apart {GRIP_APART_TRIES} times (17.12); depth, "
+            "wrists apart along the grip, by try: "
+            + ", ".join(f"{d * 100:.1f}/{a * 100:.1f} cm" for d, a in GRIP_APART_SHORT[1])
+        )
     if FINGERS_OPEN_SHORT:
         print(
             "NOTE warn: finger joints still inside after opening 15 degrees (the palm laid "
@@ -3941,24 +3973,46 @@ def grip_depth(lead: Dancer, lp: dict, foll: Dancer, fp: dict) -> float:
     return depth
 
 
+def hand_part_depth(lead: Dancer, lp: dict, foll: Dancer, fp: dict) -> float:
+    """How far the joined hands' palms and first finger bones (the thumb's first bone, in the
+    palm, among them) are into each other: palm against palm too, they may touch, not cross."""
+    first = [len(FINGERS) + 3 * i for i in range(len(FINGERS) + 1)]  # each finger's 01, thumb's
+    keep = list(range(len(FINGERS))) + first
+    hers = [c for i, c in enumerate(foll.capsules("right", fp)) if i in keep]
+    his = [c for i, c in enumerate(lead.capsules("left", lp)) if i in keep]
+    return max(r1 + r2 - segment_gap(a0, a1, b0, b1) for a0, a1, r1 in hers for b0, b1, r2 in his)
+
+
 def join_hands(lead: Dancer, lp, lf, lt, le, foll: Dancer, fp, ff, ft, fe) -> None:
-    """The joined hands (17.3): hers laid on the grip, his fingers closing round it until they
-    touch, then hers closing on his the same way. Still into each other past GRIP_IN, the two
-    wrists move apart along the grip by the depth, once."""
-    for attempt in range(2):
-        palm, fingers, curl = ft["hold"]["right"]
-        foll.pose_hand("right", fp, palm, fingers, curl)
-        palm, fingers, curl = lt["hold"]["left"]
-        lead.pose_hand("left", lp, palm, fingers, curl, foll.capsules("right", fp))
-        foll.curl_fingers("right", fp, FINGER_MOST, lead.capsules("left", lp))
-        depth = grip_depth(lead, lp, foll, fp)
-        if depth <= GRIP_IN or attempt == 1:
-            return
-        across = -ft["hold"]["right"][0]  # from his hand toward hers
-        lt["left"] = lt["left"] - across * (depth / 2)
-        ft["right"] = ft["right"] + across * (depth / 2)
+    """The joined hands (SOLVER 17.12): both hands open, fingers straight, the wrists together;
+    the wrists moved apart along the grip until no palm and no first finger bone of one hand is
+    inside the other, so the gap comes from the hands; then his fingers and thumb close round
+    her hand until they touch, then hers on his the same way. A joint that still starts inside
+    opens (17.11) and is named in the FINGERS_OPEN_SHORT warning."""
+    across = -ft["hold"]["right"][0]  # from his hand toward hers
+    lt["left"] = lt["left"] + across * (JOINED_GAP / 2)
+    ft["right"] = ft["right"] - across * (JOINED_GAP / 2)
+    straight = (0.0, 0.0, 0.0)
+    tries = []  # (depth, how far apart the wrists are along the grip)
+    for _ in range(GRIP_APART_TRIES):
         lead.pose_arm("left", lp, lf, lt["left"], le["left"])
         foll.pose_arm("right", fp, ff, ft["right"], fe["right"])
+        palm, fingers, _ = ft["hold"]["right"]
+        foll.pose_hand("right", fp, palm, fingers, straight)
+        palm, fingers, _ = lt["hold"]["left"]
+        lead.pose_hand("left", lp, palm, fingers, straight)
+        depth = hand_part_depth(lead, lp, foll, fp)
+        apart = (fp["hand_r"].translation - lp["hand_l"].translation).dot(across)
+        tries.append((depth, apart))
+        if depth <= GRIP_APART_DONE:
+            break
+        lt["left"] = lt["left"] - across * (depth / 2)
+        ft["right"] = ft["right"] + across * (depth / 2)
+    else:
+        if depth > GRIP_APART_SHORT[0]:
+            GRIP_APART_SHORT[:] = [depth, tries]
+    lead.curl_fingers("left", lp, lt["hold"]["left"][2], foll.capsules("right", fp))
+    foll.curl_fingers("right", fp, ft["hold"]["right"][2], lead.capsules("left", lp))
 
 
 def joined_point(target: Vector, a: tuple[Vector, float], b: tuple[Vector, float]) -> Vector:
