@@ -181,28 +181,39 @@ def download_captions(video_id: str, directory: Path) -> list[Path]:
     directory.mkdir(parents=True, exist_ok=True)
     for old in directory.glob("captions.*"):
         old.unlink()
-    _yt_dlp(
-        "--no-playlist",
-        "--no-progress",
-        "--skip-download",
-        "--write-subs",
-        "--write-auto-subs",
-        "--sub-langs",
-        CAPTION_LANGS,
-        "--sub-format",
-        "vtt",
-        "-o",
-        str(directory / "captions"),
-        f"https://www.youtube.com/watch?v={video_id}",
-    )
+    try:
+        _yt_dlp(
+            "--no-playlist",
+            "--no-progress",
+            "--skip-download",
+            "--write-subs",
+            "--write-auto-subs",
+            "--sub-langs",
+            CAPTION_LANGS,
+            "--sub-format",
+            "vtt",
+            "-o",
+            str(directory / "captions"),
+            f"https://www.youtube.com/watch?v={video_id}",
+        )
+    except subprocess.CalledProcessError:
+        # The host often gives the English and then refuses the Spanish: keep what came.
+        if not any(directory.glob("captions.en*.vtt")):
+            raise
+    written = captions_text(directory)
+    if not written:
+        raise RuntimeError(f"no captions in English or Spanish for {video_id}")
+    return written
+
+
+def captions_text(directory: Path) -> list[Path]:
+    """Each ``captions.<lang>.vtt`` in ``directory`` as ``captions.<lang>.txt``."""
     written = []
     for vtt in sorted(directory.glob("captions.*.vtt")):
         lang = vtt.name.split(".")[1]
         text = directory / f"captions.{lang}.txt"
         text.write_text("\n".join(vtt_lines(vtt.read_text(encoding="utf-8"))) + "\n", "utf-8")
         written.append(text)
-    if not written:
-        raise RuntimeError(f"no captions in English or Spanish for {video_id}")
     return written
 
 

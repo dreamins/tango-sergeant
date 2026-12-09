@@ -269,7 +269,11 @@ def ref_captions(
     from .reference import ref_dir
 
     def fetched(vid: str) -> bool:
-        return not again and any(ref_dir(vid).glob("captions.*.txt"))
+        if again:
+            return False
+        if not any(ref_dir(vid).glob("captions.*.txt")):
+            fetch.captions_text(ref_dir(vid))  # downloaded before, never turned into text
+        return any(ref_dir(vid).glob("captions.*.txt"))
 
     try:
         todo = list(dict.fromkeys(v for v in video_ids if not fetched(v)))
