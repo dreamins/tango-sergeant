@@ -55,15 +55,17 @@ def test_a_hand_that_slides_once_is_not_a_stroke():
     assert swings == []
 
 
-def test_resting_hands_are_pinned_to_the_partner_and_held_for_the_clip():
+def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     """Their places are set on the partner's body (not from a level frame and the world's up,
-    which let her lean move his hand), and the bake's moves of a hand are one per clip (moved
-    frame by frame, his hand went 30 degrees round her back and back again)."""
-    assert re.search(r'^HAND_KEYS = \("lift", "wrap"\)$', SOURCE, re.M)
-    assert "smooth[key_] = [held[key_]] * n" in SOURCE
+    which let her lean move his hand) and held steady on it (13.8); the per-clip lift and wrap
+    and the per-sample nudges are gone (17.5): the arms are solved clear (17.3)."""
     assert "spot = round_her(foll.on_body(" in SOURCE
     assert "top = lead.shoulder_top(lp)" in SOURCE
-    assert SOURCE.count("onto_surface(") == 3  # defined once, used for both hands
+    assert "steady_hold(" in SOURCE and "clear_paths(lead, foll, n, spc, gives" in SOURCE
+    assert "lay_hand(" in SOURCE and "clear=True" in SOURCE
+    # Until 17.3 meets 17.6 the passes before it stay the default, the solve on trial only.
+    assert 'clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") == "1"' in SOURCE
+    assert "smooth[key_] = [held[key_]] * n" in SOURCE
 
 
 def test_the_worst_still_is_asked_of_blender_and_named(monkeypatch, tmp_path):
@@ -108,9 +110,7 @@ def test_baked_resting_hands_stay_on_the_partner(figure):
             r"[\d.]+ cm across; (\d+) swings",
             out,
         )
-        depths = re.findall(
-            r"(leader|follower) hand on the back: fingertip deepest into it ([\d.]+)", out
-        )
+        depths = re.findall(r"contact (her left|his right) hand: deepest ([\d.]+) cm", out)
         assert len(moves) == 2 and len(depths) == 2, out[-2000:]
         for role, along, swings in moves:
             assert float(along) <= constant("HAND_RANGE") * 100, (role, along)
@@ -121,3 +121,98 @@ def test_baked_resting_hands_stay_on_the_partner(figure):
     finally:
         for f in blender_run.anim_out().glob(f"{figure}-pytest_hands.*"):
             f.unlink()
+
+
+def test_the_longest_stretch_off_the_partner():
+    stretches = bake_function("stretches")
+    assert stretches([]) == 0
+    assert stretches([False, True, True, False, True, True, True, False]) == 3
+
+
+def test_the_worst_still_takes_its_view_from_the_bake(monkeypatch, tmp_path):
+    """SOLVER 17.2: with no --view, the bake picks the view that shows the worst part."""
+    seen = {}
+    (tmp_path / "characters.blend").write_bytes(b"")
+    worst = tmp_path / "x.behind_leader.worst.png"
+    monkeypatch.setattr(blender_run, "characters_dir", lambda: tmp_path)
+    monkeypatch.setattr(blender_run, "find_blender", lambda: tmp_path / "blender")
+    monkeypatch.setattr(blender_run, "frozen_scripts", lambda: tmp_path)
+
+    def run(exe, args):
+        seen["args"] = args
+        return f"NOTE worst still at count 4.87: her left hand 11.5 cm in\nPNG {worst}\n"
+
+    monkeypatch.setattr(blender_run, "_run", run)
+    files = blender_run.bake(
+        tmp_path / "x.poses.json", tmp_path / "x", mp4=False, view="auto", worst_still=True
+    )
+    assert seen["args"][seen["args"].index("--view") + 1] == "auto"
+    assert files == [worst]
+
+
+def test_the_one_measure_counts_the_partners_arms_and_the_whole_hand():
+    """SOLVER 17.2: the body a limb is measured against has both arms and hands as capsules,
+    and a hand is measured by its palm, knuckles, joints and tips, not its fingertips only."""
+    assert "class Body:" in SOURCE and "class Contacts:" in SOURCE
+    for name in ("ARM_INTO", "FINGER_IN", "FINGER_OFF", "GRIP_IN", "ARM_UNDER", "HAND_OFF"):
+        assert f'f"{name} ' in SOURCE, name
+    assert 'f"{side} hand"' in SOURCE and '"thumb base"' in SOURCE
+
+
+def clear_names() -> dict:
+    """The table's constants of bake.py, evaluated."""
+    names: dict = {"math": __import__("math")}
+    for name in ("CLEAR_TS", "CLEAR_PHIS", "CLEAR_T_COST", "CLEAR_INSIDE_COST", "CLEAR_UNDER_CM"):
+        line = re.search(rf"^{name} = (.+?)(  #.*)?$", SOURCE, re.M)
+        assert line, name
+        names[name] = eval(line.group(1), names)
+    return names
+
+
+def path_function():
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "clear_path")
+    names = clear_names()
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names["clear_path"], names
+
+
+def test_the_path_keeps_to_the_wish_where_everything_is_clear():
+    path, names = path_function()
+    nt, nphi = len(names["CLEAR_TS"]), len(names["CLEAR_PHIS"])
+    clear = [[(0.0, False)] * nphi for _ in range(nt)]
+    found = path([clear] * 4, [0.0, 0.0, 0.2, 0.2])
+    home, mid = names["CLEAR_TS"].index(0.0), nphi // 2
+    assert [j for _, j in found] == [mid] * 4  # the elbow is not swung for nothing
+    assert found[0][0] == home and found[-1][0] == home + 1
+
+
+def test_the_path_swings_the_elbow_round_what_is_in_the_way_before_moving_the_hand():
+    """17.3: phi is tried before t; a cell that is not clear is entered only when nothing clear
+    can be reached, and her arm under his is never clear."""
+    path, names = path_function()
+    nt, nphi = len(names["CLEAR_TS"]), len(names["CLEAR_PHIS"])
+    home, mid = names["CLEAR_TS"].index(0.0), nphi // 2
+    blocked = [[(0.0, False)] * nphi for _ in range(nt)]
+    blocked[home] = [(0.03, False)] * nphi
+    blocked[home][mid + 2] = (0.0, False)  # clear with the elbow swung 20 degrees
+    blocked[home][mid - 2] = (0.0, True)  # clear but under his arm
+    found = path([blocked], [0.0])
+    assert found == [(home, mid + 2)]
+    walled = [[(0.05, False)] * nphi for _ in range(nt)]
+    walled[home + 1][mid] = (0.0, False)
+    assert path([walled], [0.0]) == [(home + 1, mid)]
+
+
+def test_the_publish_gate_refuses_a_clip_left_inside_the_partner(tmp_path):
+    import json
+
+    from tango_sergeant import release
+
+    (tmp_path / "ok.anim.json").write_text(json.dumps({"roles": {}}), encoding="utf-8")
+    fail = {"samples": 3, "deepest_cm": 1.2, "where": "her: ring tip in the partner's body"}
+    (tmp_path / "bad.anim.json").write_text(
+        json.dumps({"roles": {}, "clear_fail": fail}), encoding="utf-8"
+    )
+    found = release.uncleared_clips(tmp_path, ["ok", "bad"])
+    assert len(found) == 1 and found[0].startswith("bad: 3 samples") and "--without bad" in found[0]

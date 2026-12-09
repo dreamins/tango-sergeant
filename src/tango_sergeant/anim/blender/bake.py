@@ -18,9 +18,11 @@ share the chest and head turns, and the toes stay flat on the floor while the he
 from __future__ import annotations
 
 import base64
+import collections
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -73,7 +75,21 @@ PROTRACT = 0.06  # how far a shoulder can come forward with its shoulder blade, 
 # The forearm tapers to the wrist, whose bone sits HAND_DEPTH off the back it lies on.
 ARM_RADIUS = {"upper": 0.045, "fore": (0.035, 0.031, 0.026, 0.016)}
 SKIN_GAP = 0.004
+ARM_PARTS = tuple(f"upper arm {k}%" for k in (40, 60, 80, 100)) + tuple(
+    f"forearm {k}%" for k in (25, 50, 75, 100)
+)
+# SOLVER 17.2, one measure of "inside the partner": the probe's surface for the torso, neck and
+# head, capsules for both arms and hands. Where the probe's sign is in doubt (near a hole the
+# left-out arms leave) a capsule this near decides; with none near, the point is outside.
+CAPSULE_NEAR = 0.03
+RING_HALF = 0.04  # share of a bone: the half width of the ring that measures an arm's radius
+PALM_ON = 0.02  # a resting palm further off the partner than this is off it (HAND_OFF)
+GRIP_IN = 0.003  # the joined hands into each other deeper than this, m (warning)
+HAND_ON_SHARE = 0.9  # a resting palm on the partner for at least this share of the counts
+HAND_OFF_LONGEST = 1.0  # ... never off for longer than this, counts
+HAND_OFF_MOST = 0.08  # ... and never further off than this, m
 ARM_BONE = re.compile(r"^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)")
+# The passes before SOLVER 17 (the bake's default until 17.3 passes its acceptance).
 CLEAR_STEP = 0.01  # each try moves the hand or elbow this far, m
 # His right hand goes round her back toward her left side, with his elbow, when she turns away
 # (ochos): held on her shoulder blade his arm would have to go through her (the owner: "the hand
@@ -119,11 +135,12 @@ GIVE = {
     "leave_facing": 20.0,
 }
 ARM_HELD = 0.25  # counts: the deepest an arm is into the partner for at least this long (13.4)
-ARM_SPIKE = 0.05  # m: a single frame deeper than this is a warning (13.4)
 ON_BACK_NEAR = 0.25  # m: a palm laid on the back lands this near the expected back, or missed
 LAST: dict = {}  # the last embrace() call's choices, for --trace
 # The clip's worst moment for a resting hand, for --worst-still: (count, what).
 WORST: dict = {}
+CLEAR_FAIL: dict = {}  # the clip's samples with a limb inside the partner, for the anim file
+CONTACT_TABLE: dict = {}  # the clip's SOLVER 17.2 measures, for the anim file
 ON_BACK_MISSES = [0]  # palms that found no back and stayed at the expected point
 TOP_NEAR = 0.15  # m: the top of his shoulder is this near his shoulder joint, or missed
 GIVE_TRY = 0.02  # m of track between the places the reach rule tries (13.2)
@@ -372,12 +389,8 @@ class Probe:
             names = {g.index: g.name for g in obj.vertex_groups}
             # The arms hang in the rest pose where the posed partner's arms and flanks go: leave
             # out every vertex that mostly follows an arm bone.
-            arm = [
-                bool(v.groups)
-                and ARM_BONE.match(names.get(max(v.groups, key=lambda g: g.weight).group, ""))
-                is not None
-                for v in mesh.vertices
-            ]
+            bones = dancer.rig.data.bones
+            arm = [ARM_BONE.match(main_bone(v, names, bones)) is not None for v in mesh.vertices]
             base = len(verts)
             verts.extend(mw @ v.co for v in mesh.vertices)
             faces.extend(
@@ -387,6 +400,49 @@ class Probe:
             )
             ev.to_mesh_clear()
         self.tree = BVHTree.FromPolygons(verts, faces)
+
+    def frames(self, posed: dict[str, Matrix]) -> list[tuple[Vector, Vector, Matrix]]:
+        """Each probe bone posed: (head, head to tail, rest-to-posed inverse), for many
+        queries against one pose (``signed_in``)."""
+        d = self.dancer
+        out = []
+        for name in self.BONES:
+            m = posed[name] if name in posed else d.carried(name, posed)
+            delta = m @ d.rest[name].inverted()
+            tail = delta @ d.tail[name]
+            out.append((m.translation.copy(), tail - m.translation, delta.inverted()))
+        return out
+
+    def signed_in(
+        self, frames: list[tuple[Vector, Vector, Matrix]], point: Vector
+    ) -> tuple[float, bool]:
+        """``signed`` against a pose's ``frames``, with the hole rule of ``inside``: a point
+        under the surface that the rays find outside is in doubt, near a hole the left-out
+        arms leave. Returns (distance, negative inside; in doubt)."""
+        best, inv = math.inf, None
+        for head, seg, m_inv in frames:
+            ll = seg.length_squared
+            k = 0.0 if ll < 1e-12 else min(max((point - head).dot(seg) / ll, 0.0), 1.0)
+            dist = (point - head - seg * k).length
+            if dist < best:
+                best, inv = dist, m_inv
+        q = inv @ point
+        loc, normal, _, dist = self.tree.find_nearest(q)
+        if loc is None:
+            return math.inf, False
+        if (q - loc).dot(normal) >= 0:
+            return dist, False
+        votes = 0
+        for direction in (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))):
+            crossings, origin = 0, q.copy()
+            for _ in range(64):
+                hit, *_ = self.tree.ray_cast(origin, direction, 4.0)
+                if hit is None:
+                    break
+                crossings += 1
+                origin = hit + direction * 1e-4
+            votes += crossings % 2
+        return (-dist, False) if votes >= 2 else (dist, True)
 
     def _frame(self, posed: dict[str, Matrix], point: Vector) -> Matrix:
         """Rest-to-posed transform of the bone nearest to ``point``."""
@@ -446,6 +502,161 @@ class Probe:
         return m @ loc, (m.to_3x3() @ normal).normalized()
 
 
+def main_bone(v, names: dict[int, str], bones) -> str:
+    """The bone a vertex follows most. Not its heaviest group: MakeHuman's meshes also carry
+    groups that are no bone ("Left", "Right", "Mid", helpers), at full weight, and those hid
+    every arm vertex of the body from the probe (found for SOLVER 17.2)."""
+    best, name = 0.0, ""
+    for g in v.groups:
+        n = names.get(g.group, "")
+        if g.weight > best and n in bones:
+            best, name = g.weight, n
+    return name
+
+
+def point_segment(p: Vector, a: Vector, b: Vector) -> tuple[float, Vector]:
+    """The distance from ``p`` to the segment ``a``-``b``, and the nearest point on it."""
+    ab = b - a
+    ll = ab.length_squared
+    k = 0.0 if ll < 1e-12 else min(max((p - a).dot(ab) / ll, 0.0), 1.0)
+    near = a + ab * k
+    return (p - near).length, near
+
+
+def arm_radii(dancer: Dancer) -> dict[str, dict[str, list[float]]]:
+    """Each arm's thickness at each quarter of the upper arm and of the forearm, clothes
+    included (SOLVER 17.2): the mean distance from the bone of the rest mesh's vertices that
+    follow it most. A quarter with no vertex keeps ARM_RADIUS."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    h = dancer.head_rest
+    bones = {}
+    for s in "lr":
+        bones[s, "upper"] = (h(f"upperarm_{s}"), h(f"lowerarm_{s}"))
+        bones[s, "fore"] = (h(f"lowerarm_{s}"), h(f"hand_{s}"))
+    sums = {key: [[0.0, 0] for _ in range(4)] for key in bones}
+    for obj in dancer.rig.children:
+        if obj.type != "MESH" or obj.get("MhObjectType") not in ("Basemesh", "Clothes"):
+            continue
+        names = {g.index: g.name for g in obj.vertex_groups}
+        ev = obj.evaluated_get(depsgraph)
+        mesh = ev.to_mesh()
+        mw = ev.matrix_world
+        for v in mesh.vertices:
+            name = main_bone(v, names, dancer.rig.data.bones)
+            part = (
+                "upper"
+                if name.startswith("upperarm")
+                else "fore"
+                if name.startswith("lowerarm")
+                else None
+            )
+            if part is None or name[-2:] not in ("_l", "_r"):
+                continue
+            a, b = bones[name[-1], part]
+            p = mw @ v.co
+            ab = b - a
+            k = (p - a).dot(ab) / max(ab.length_squared, 1e-12)
+            # A ring at the middle of each quarter (SOLVER 17.2), not the whole quarter: the
+            # quarter at the shoulder took in the shoulder's cap and read 7 cm.
+            q = min(int(k * 4), 3) if 0.0 <= k <= 1.0 else -1
+            if q >= 0 and abs(k - (q + 0.5) / 4) <= RING_HALF:
+                cell = sums[name[-1], part][q]
+                cell[0] += (p - (a + ab * k)).length
+                cell[1] += 1
+        ev.to_mesh_clear()
+    out: dict[str, dict[str, list[float]]] = {"l": {}, "r": {}}
+    for (s, part), cells in sums.items():
+        default = [ARM_RADIUS["upper"]] * 4 if part == "upper" else list(ARM_RADIUS["fore"])
+        out[s][part] = [c[0] / c[1] if c[1] else d for c, d in zip(cells, default, strict=True)]
+    return out
+
+
+class Body:
+    """A dancer's body as the partner's limbs meet it (SOLVER 17.2): the probe's surface for
+    the torso, neck and head, and capsules for both arms and both hands, which fill the holes
+    the probe leaves. The check and the solver both measure with it."""
+
+    def __init__(self, dancer: Dancer):
+        self.dancer = dancer
+
+    def capsules(self, posed: dict[str, Matrix]) -> list[tuple[Vector, Vector, float, str]]:
+        """Both arms, a capsule per quarter of each bone with its measured radius, and the
+        hands where their fingers are posed: (from, to, radius, part)."""
+        d = self.dancer
+
+        def at(name: str) -> Vector:
+            return (posed[name] if name in posed else d.carried(name, posed)).translation
+
+        out = []
+        for side, s in ARMS.items():
+            shoulder, elbow, wrist = at(f"upperarm_{s}"), at(f"lowerarm_{s}"), at(f"hand_{s}")
+            for part, a, b in (("upper arm", shoulder, elbow), ("forearm", elbow, wrist)):
+                radii = d.arm_radii[s]["upper" if part == "upper arm" else "fore"]
+                for i, r in enumerate(radii):
+                    out.append((a.lerp(b, i / 4), a.lerp(b, (i + 1) / 4), r, f"{side} {part}"))
+            if f"index_03_{s}" in posed:
+                out += [(a, b, r, f"{side} hand") for a, b, r in d.capsules(side, posed)]
+        return out
+
+    def shape(self, posed: dict[str, Matrix]) -> tuple:
+        """The body in one pose, for many queries: the probe's frames, and the capsules with
+        a bounding sphere each (middle, half length plus radius)."""
+        caps = [
+            (a, b, r, part, (a + b) / 2, (b - a).length / 2 + r)
+            for a, b, r, part in self.capsules(posed)
+        ]
+        return self.dancer.probe.frames(posed), caps
+
+    def gaps(
+        self, posed: dict[str, Matrix], spheres: list[tuple[Vector, float]], shape=None
+    ) -> list[tuple[float, str]]:
+        """Each sphere's gap from this body, negative inside it, and what of the body is
+        nearest: "body" (torso, neck, head) or an arm or hand. ``shape``: this pose's
+        ``shape``, when many calls share one pose."""
+        frames, caps = shape or self.shape(posed)
+        probe = self.dancer.probe
+        out = []
+        for point, radius in spheres:
+            best, what = math.inf, "body"
+            for a, b, r, part, mid, bound in caps:
+                if (point - mid).length - bound >= best:
+                    continue
+                g = point_segment(point, a, b)[0] - r
+                if g < best:
+                    best, what = g, part
+            d, doubt = probe.signed_in(frames, point)
+            if doubt and best < CAPSULE_NEAR:
+                d = math.inf  # near a hole of the surface: the capsule there decides
+            if d < best:
+                best, what = d, "body"
+            out.append((best - radius, what))
+        return out
+
+    def gap(
+        self, posed: dict[str, Matrix], point: Vector, radius: float, shape=None
+    ) -> tuple[float, Vector]:
+        """One sphere's gap, and the direction out of the body that increases it."""
+        shape = shape or self.shape(posed)
+        ((g, what),) = self.gaps(posed, [(point, radius)], shape)
+        if what != "body":
+            dist, near = min(
+                (point_segment(point, c[0], c[1]) for c in shape[1] if c[3] == what),
+                key=lambda x: x[0],
+            )
+            if dist > 1e-9:
+                return g, (point - near).normalized()
+        h = 0.002
+        grad = Vector(
+            [
+                self.gaps(posed, [(point + e * h, radius)], shape)[0][0]
+                - self.gaps(posed, [(point - e * h, radius)], shape)[0][0]
+                for e in (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)))
+            ]
+        )
+        ok = grad.length > 1e-9 and all(math.isfinite(x) for x in grad)
+        return g, grad.normalized() if ok else UP.copy()
+
+
 class Dancer:
     def __init__(self, rig: bpy.types.Object, data: dict):
         self.rig = rig
@@ -481,11 +692,32 @@ class Dancer:
                 knuckles.normalized(),
                 (across.cross(knuckles) * sign).normalized(),
             )
+        # The knuckles from the wrist at rest, along the hand and across it (SOLVER 17.4).
+        self.palm_rest = {}
+        for s in "lr":
+            knuckles, out = self.hand_rest[s]
+            across = knuckles.cross(out)
+            self.palm_rest[s] = [
+                (
+                    (h(f"{f}_01_{s}") - h(f"hand_{s}")).dot(knuckles),
+                    (h(f"{f}_01_{s}") - h(f"hand_{s}")).dot(across),
+                )
+                for f in FINGERS
+            ]
         self.back_depth = self._back_depth()
         eyes = [o for o in rig.children if o.type == "MESH" and "high-poly" in o.name]
         pts = [o.matrix_world @ v.co for o in eyes for v in o.data.vertices]
         self.eyes_rest = sum(pts, Vector()) / len(pts) if pts else self.head_rest("head")
         self.probe = Probe(self)
+        self.arm_radii = arm_radii(self)
+        print(
+            f"NOTE {self.role} arm radii (cm, shoulder to wrist): "
+            + "; ".join(
+                f"{s} " + " ".join(f"{r * 100:.1f}" for r in v["upper"] + v["fore"])
+                for s, v in self.arm_radii.items()
+            )
+        )
+        self.body = Body(self)
         for pb in rig.pose.bones:
             pb.rotation_mode = "QUATERNION"
         self.last_q: dict[str, Quaternion] = {}
@@ -672,10 +904,12 @@ class Dancer:
         fingers: Vector,
         curl: tuple[float, float, float],
         against: list[tuple[Vector, Vector, float]] | None = None,
+        stop=None,
     ) -> None:
         """Turn the hand so its palm faces ``palm``, sharing the turn with the forearm, point the
         fingers along ``fingers`` as far as the wrist bends, and curl them (round the capsules
-        ``against``, if given, stopping where they touch)."""
+        ``against``, if given, stopping where they touch; or, with ``stop(head, tip)``, from
+        straight until it says a finger bone touches, SOLVER 17.4)."""
         s = ARMS[side]
         lower, hand = f"lowerarm_{s}", f"hand_{s}"
         knuckles0, palm0 = self.hand_rest[s]
@@ -695,11 +929,23 @@ class Dancer:
         if bend > WRIST_BEND:
             point = axis.slerp(point, WRIST_BEND / bend)
         posed[hand] = aim(carried, turn @ knuckles0, turn @ palm0, point, palm)
+        self.curl_fingers(side, posed, curl, against, stop)
+
+    def curl_fingers(
+        self,
+        side: str,
+        posed: dict[str, Matrix],
+        curl: tuple[float, float, float],
+        against: list[tuple[Vector, Vector, float]] | None = None,
+        stop=None,
+    ) -> None:
+        """Curl the fingers of a placed hand anew, from straight (see ``pose_hand``)."""
+        s = ARMS[side]
         palm = self.palm(side, posed)  # as placed, made square to the fingers
         self._close_fingers(s, posed)
         for finger in FINGERS:
             for j, angle in enumerate(curl, start=1):
-                self._curl(f"{finger}_0{j}_{s}", posed, palm, angle, against)
+                self._curl(f"{finger}_0{j}_{s}", posed, palm, angle, against, stop)
         for j, angle in enumerate(THUMB_CURL, start=1):
             self._curl(f"thumb_0{j}_{s}", posed, palm, angle)
 
@@ -726,9 +972,11 @@ class Dancer:
         palm: Vector,
         degrees: float,
         against: list[tuple[Vector, Vector, float]] | None = None,
+        stop=None,
     ) -> None:
         """Curl a finger bone toward the palm by ``degrees``; with capsules to close
-        ``against``, only as far as it goes without entering one of them."""
+        ``against``, only as far as it goes without entering one of them; with ``stop``,
+        only as far as ``stop(head, tip)`` is false."""
         m = self.carried(name, posed)
         turn = m.to_3x3() @ self.rest[name].to_3x3().inverted()
         along = turn @ (self.tail[name] - self.rest[name].translation)
@@ -736,7 +984,7 @@ class Dancer:
         if bend.length < 1e-9:
             posed[name] = m
             return
-        if not against:
+        if not against and stop is None:
             posed[name] = rotate_about(m, bend, math.radians(degrees))
             return
         mine = FINGER_RADIUS[self.role]
@@ -744,7 +992,9 @@ class Dancer:
 
         def clear(angle: float) -> bool:
             tip = head + Matrix.Rotation(angle, 3, bend.normalized()) @ along
-            return all(segment_gap(head, tip, a, b) >= mine + r for a, b, r in against)
+            if stop is not None and stop(head, tip):
+                return False
+            return all(segment_gap(head, tip, a, b) >= mine + r for a, b, r in against or ())
 
         best = 0.0
         steps = max(1, round(degrees / GRASP_STEP))
@@ -804,38 +1054,73 @@ class Dancer:
         elbows: dict[str, Vector],
     ) -> None:
         """Both arms as two-bone chains: the wrist on its target, the elbow toward its point."""
-        for side, s in ARMS.items():
-            target = targets[side]
-            pole_point = elbows[side]
-            self.protract(s, posed, target)
-            upper = self.carried(f"upperarm_{s}", posed)
-            shoulder = upper.translation.copy()
-            l1, l2 = self.lengths[f"arm_{s}"]
-            pole = pole_point - shoulder
-            elbow = knee_point(shoulder, target, l1, l2, pole)
-            back = -fwd  # an elbow at rest points back
-            rest_dir = self.head_rest(f"lowerarm_{s}") - self.head_rest(f"upperarm_{s}")
-            carried_dir = upper.to_3x3() @ self.rest[f"upperarm_{s}"].to_3x3().inverted() @ rest_dir
-            # The point of the elbow faces away from the forearm. The pole only says where the
-            # elbow goes: it lies along the upper arm, so it cannot set the arm's roll (it rolled
-            # the upper arm up to 178 degrees and the elbow bent against its own skin).
-            up_dir = (elbow - shoulder).normalized()
-            fore = target - elbow
-            point = -(fore - up_dir * fore.dot(up_dir))
-            if point.length < 0.05 * fore.length:
-                point = pole  # the arm is straight: no bend to read the roll from
-            posed[f"upperarm_{s}"] = aim(upper, carried_dir, back, elbow - shoulder, point)
-            lower = self.carried(f"lowerarm_{s}", posed)
-            rest_dir = self.head_rest(f"hand_{s}") - self.head_rest(f"lowerarm_{s}")
-            carried_dir = lower.to_3x3() @ self.rest[f"lowerarm_{s}"].to_3x3().inverted() @ rest_dir
-            # The elbow is a hinge: the forearm turns only about it, the least turn that points
-            # it at the wrist. Aiming it with the pole for its roll, as the upper arm is, rolled
-            # it by anything up to half a turn: the pole lies along the arm there, and a forearm
-            # twisted 175 degrees against the upper arm pinched the elbow (the owner).
-            turn = carried_dir.rotation_difference(target - elbow).to_matrix().to_4x4()
-            moved = turn @ Matrix.Translation(-lower.translation) @ lower
-            moved.translation = lower.translation
-            posed[f"lowerarm_{s}"] = moved
+        for side in ARMS:
+            self.pose_arm(side, posed, fwd, targets[side], elbows[side])
+
+    def pose_arm(
+        self, side: str, posed: dict[str, Matrix], fwd: Vector, target: Vector, pole_point: Vector
+    ) -> None:
+        """One arm as a two-bone chain: the wrist on its target, the elbow toward its point."""
+        s = ARMS[side]
+        self.protract(s, posed, target)
+        upper = self.carried(f"upperarm_{s}", posed)
+        shoulder = upper.translation.copy()
+        l1, l2 = self.lengths[f"arm_{s}"]
+        pole = pole_point - shoulder
+        elbow = knee_point(shoulder, target, l1, l2, pole)
+        back = -fwd  # an elbow at rest points back
+        rest_dir = self.head_rest(f"lowerarm_{s}") - self.head_rest(f"upperarm_{s}")
+        carried_dir = upper.to_3x3() @ self.rest[f"upperarm_{s}"].to_3x3().inverted() @ rest_dir
+        # The point of the elbow faces away from the forearm. The pole only says where the
+        # elbow goes: it lies along the upper arm, so it cannot set the arm's roll (it rolled
+        # the upper arm up to 178 degrees and the elbow bent against its own skin).
+        up_dir = (elbow - shoulder).normalized()
+        fore = target - elbow
+        point = -(fore - up_dir * fore.dot(up_dir))
+        if point.length < 0.05 * fore.length:
+            point = pole  # the arm is straight: no bend to read the roll from
+        posed[f"upperarm_{s}"] = aim(upper, carried_dir, back, elbow - shoulder, point)
+        lower = self.carried(f"lowerarm_{s}", posed)
+        rest_dir = self.head_rest(f"hand_{s}") - self.head_rest(f"lowerarm_{s}")
+        carried_dir = lower.to_3x3() @ self.rest[f"lowerarm_{s}"].to_3x3().inverted() @ rest_dir
+        # The elbow is a hinge: the forearm turns only about it, the least turn that points
+        # it at the wrist. Aiming it with the pole for its roll, as the upper arm is, rolled
+        # it by anything up to half a turn: the pole lies along the arm there, and a forearm
+        # twisted 175 degrees against the upper arm pinched the elbow (the owner).
+        turn = carried_dir.rotation_difference(target - elbow).to_matrix().to_4x4()
+        moved = turn @ Matrix.Translation(-lower.translation) @ lower
+        moved.translation = lower.translation
+        posed[f"lowerarm_{s}"] = moved
+
+    def tip(self, name: str, posed: dict[str, Matrix]) -> Vector:
+        """The tail of a posed bone."""
+        m = posed[name] if name in posed else self.carried(name, posed)
+        turn = m.to_3x3() @ self.rest[name].to_3x3().inverted()
+        return m.translation + turn @ (self.tail[name] - self.rest[name].translation)
+
+    def limb(self, side: str, posed: dict[str, Matrix]) -> list[tuple[Vector, float, str]]:
+        """An embracing arm with its hand as spheres (point, radius, part), SOLVER 17.2: the
+        eight arm points, their radii widened by SKIN_GAP, then the hand (wrist, palm,
+        knuckles, every finger and thumb joint and tip), which may touch the partner. The palm
+        spheres are those whose part starts with "wrist", "palm" or ends with "knuckle"."""
+        s = ARMS[side]
+        out = [
+            (p, r + SKIN_GAP, part)
+            for (p, r), part in zip(self.arm_points(s, posed), ARM_PARTS, strict=True)
+        ]
+        wrist = posed[f"hand_{s}"].translation
+        out.append((wrist.copy(), PALM_RADIUS, "wrist"))
+        finger = FINGER_RADIUS[self.role]
+        for f in FINGERS:
+            knuckle = posed[f"{f}_01_{s}"].translation
+            out.append((wrist.lerp(knuckle, 0.5), PALM_RADIUS, f"palm ({f})"))
+            out.append((knuckle.copy(), PALM_RADIUS, f"{f} knuckle"))
+        out.append((posed[f"thumb_01_{s}"].translation.copy(), finger, "thumb base"))
+        for f in (*FINGERS, "thumb"):
+            for j in (2, 3):
+                out.append((posed[f"{f}_0{j}_{s}"].translation.copy(), finger, f"{f} joint {j}"))
+            out.append((self.tip(f"{f}_03_{s}", posed), finger, f"{f} tip"))
+        return out
 
     def arm_points(self, s: str, posed: dict[str, Matrix]) -> list[tuple[Vector, float]]:
         """Points along a posed arm with their radii: four on the upper arm, four on the forearm."""
@@ -872,6 +1157,272 @@ class Dancer:
 
 def rest_angle(body: dict) -> float:
     return math.asin(min(1.0, body["heel_height"] / body["ball_to_heel"]))
+
+
+# SOLVER 17.3, 17.4: each resting arm solved clear of the partner, the hand laid on what it
+# finds. Three freedoms an arm, tried in this order: the elbow's swing about the line from
+# shoulder to wrist (phi), the hand's place on its track (t), its height off the surface (h).
+CLEAR_TS = tuple(i / 5 - 1 for i in range(11))  # the track, back end -1, home 0, arm end 1
+CLEAR_PHIS = tuple(math.radians(10 * j - 60) for j in range(13))  # about the wished elbow
+CLEAR_EVERY = 2  # the table on every second sample; the path between them interpolated
+CLEAR_T_COST = 5.0  # a cell of t costs five of phi: an elbow moves before a hand does
+CLEAR_INSIDE_COST = 1000.0  # a cm inside: entered only when no clear cell can be reached
+CLEAR_UNDER_CM = 10.0  # her arm under his costs as much as this many cm inside
+CLEAR_LIFTS = 4  # the last step lifts a wrist out of what it is still in, at most so often
+CLEAR_LIFT_MOST = 0.08  # m: h, at most
+CLEAR_FAIL_DEPTH = 0.005  # m: any sphere of a limb still this deep fails the bake (CLEAR_FAIL)
+FINGER_MOST = (35.0, 50.0, 30.0)  # a resting hand's fingers close until they touch, at most
+RESTING = {"his": ("leader", "right"), "her": ("follower", "left")}
+HOME_CELL: dict = {}  # diagnosis: the home cell (t 0, phi 0) of the last table row
+TABLE_PARTS: dict = {"his": collections.Counter(), "her": collections.Counter()}  # diagnosis
+
+
+def swing(pole: Vector, shoulder: Vector, wrist: Vector, phi: float) -> Vector:
+    """An elbow point turned by ``phi`` about the line from shoulder to wrist."""
+    axis = wrist - shoulder
+    if abs(phi) < 1e-9 or axis.length < 1e-9:
+        return pole
+    return shoulder + Matrix.Rotation(phi, 3, axis.normalized()) @ (pole - shoulder)
+
+
+def palm_points(me: Dancer, side: str, wrist: Vector, palm: Vector, fingers: Vector) -> list:
+    """The wrist and the four knuckles of a hand at ``wrist``, palm toward ``palm``, the
+    fingers along ``fingers`` (SOLVER 17.4)."""
+    across = fingers.cross(palm)
+    return [wrist] + [wrist + fingers * a + across * b for a, b in me.palm_rest[ARMS[side]]]
+
+
+def lay_hand(
+    me: Dancer, side: str, other: Dancer, theirs: dict, shape, wrist: Vector, palm, fingers
+) -> tuple[Vector, Vector, Vector]:
+    """A resting hand laid on what it finds (SOLVER 17.4): the palm's plane from the body's
+    points nearest the wrist and the four knuckles, the palm against their mean outward
+    direction, the wrist HAND_DEPTH off that plane."""
+    feet, outs = [], []
+    for p in palm_points(me, side, wrist, palm, fingers):
+        g, out = other.body.gap(theirs, p, 0.0, shape)
+        if math.isfinite(g):
+            feet.append(p - out * g)
+            outs.append(out)
+    out = sum(outs, Vector())
+    if not feet or out.length < 1e-6:
+        return wrist, palm, fingers
+    out.normalize()
+    centre = sum(feet, Vector()) / len(feet)
+    wrist = wrist - out * (wrist - centre).dot(out) + out * HAND_DEPTH
+    along = fingers - out * fingers.dot(out)
+    return wrist, -out, along.normalized() if along.length > 1e-6 else fingers
+
+
+def arm_under(foll: Dancer, fp: dict, lead: Dancer, lp: dict) -> bool:
+    """Her left arm under his right where they cross, seen from above (17.3, the layering)."""
+    hers = [fp[f"{b}_l"].translation for b in ("upperarm", "lowerarm")]
+    hers.append(foll.carried("hand_l", fp).translation)
+    his = [lp[f"{b}_r"].translation for b in ("upperarm", "lowerarm")]
+    his.append(lead.carried("hand_r", lp).translation)
+    her_r = sum(foll.arm_radii["l"]["upper"] + foll.arm_radii["l"]["fore"]) / 8
+    his_r = sum(lead.arm_radii["r"]["upper"] + lead.arm_radii["r"]["fore"]) / 8
+    dz = arm_layer(hers, her_r, his, his_r)
+    return dz is not None and dz < 0
+
+
+def limb_spheres(me: Dancer, side: str, posed: dict, palm: Vector, fingers: Vector) -> list:
+    """An arm's eight points (radii widened by SKIN_GAP) and its palm, wrist and knuckles, as
+    the hand would lie on the arm as posed: the table's measure (the fingers close until they
+    touch, so they are left to the final pose)."""
+    s = ARMS[side]
+    wrist = me.carried(f"hand_{s}", posed).translation
+    out = [(p, r + SKIN_GAP) for p, r in me.arm_points(s, posed)]
+    return out + [(p, PALM_RADIUS) for p in palm_points(me, side, wrist, palm, fingers)]
+
+
+def arm_table(who: str, dancers: dict, mine: dict, fwd: Vector, theirs: dict, per_t: list):
+    """For one sample and one arm, every (t, phi) of the table: (depth of the limb in the
+    partner, m; her arm under his)."""
+    role, side = RESTING[who]
+    me = dancers[role]
+    other = dancers["follower" if role == "leader" else "leader"]
+    shape = other.body.shape(theirs)
+    at = 0 if role == "leader" else 2  # the wrists' place in embrace()'s answer
+    shoulder = me.shoulder(side, mine)
+    rows = []
+    HOME_CELL.clear()
+    for wish in per_t:
+        targets, elbows = wish[at], wish[at + 1]
+        target, (palm, fingers, _) = targets[side], targets["hold"][side]
+        row = []
+        for phi in CLEAR_PHIS:
+            posed = dict(mine)
+            me.pose_arm(side, posed, fwd, target, swing(elbows[side], shoulder, target, phi))
+            spheres = limb_spheres(me, side, posed, palm, fingers)
+            gaps = other.body.gaps(theirs, spheres, shape)
+            m = min(range(len(gaps)), key=lambda i, gaps=gaps: gaps[i][0])
+            # Within the acceptance limit counts as clear: an embracing forearm lies on the
+            # partner (17.6, ARM_INTO at most 0.5 cm).
+            depth = max(0.0, -gaps[m][0] - CLEAR_FAIL_DEPTH)
+            if depth > 0:
+                part = (ARM_PARTS + ("wrist",) + tuple(f"{f} knuckle" for f in FINGERS))[m]
+                TABLE_PARTS[who][f"{part} in {gaps[m][1]}"] += 1
+            # The layering is hers to keep: his table is made against her wished arm, which
+            # may itself be the arm under his (17.1), and his arm cannot mend that.
+            under = role == "follower" and arm_under(me, posed, other, theirs)
+            row.append((depth, under))
+            if wish is per_t[len(per_t) // 2] and phi == 0.0:
+                part = (ARM_PARTS + ("wrist",) + tuple(f"{f} knuckle" for f in FINGERS))[m]
+                HOME_CELL.update(depth=-gaps[m][0], part=f"{part} in {gaps[m][1]}")
+        rows.append(row)
+    return rows
+
+
+def clear_path(tables: list, wish: list[float]) -> list[tuple[int, int]]:
+    """The path through a clip's table, a cell (t, phi) per table sample, by dynamic
+    programming (17.3): least total of the distance from the wish plus the change from the
+    sample before, at most one cell of t and two of phi a step; a cell not clear costs its
+    depth, or the layering broken, so much that it is entered only when nothing clear can be
+    reached in time."""
+    nt, nphi, mid = len(CLEAR_TS), len(CLEAR_PHIS), len(CLEAR_PHIS) // 2
+    dt = CLEAR_TS[1] - CLEAR_TS[0]
+
+    def cell(m: int, i: int, j: int) -> float:
+        depth, under = tables[m][i][j]
+        inside = depth * 100 + (CLEAR_UNDER_CM if under else 0.0)
+        return (
+            CLEAR_T_COST * abs(CLEAR_TS[i] - wish[m]) / dt
+            + abs(j - mid)
+            + (CLEAR_INSIDE_COST * inside)
+        )
+
+    cost = [[cell(0, i, j) for j in range(nphi)] for i in range(nt)]
+    back = []
+    for m in range(1, len(tables)):
+        new = [[0.0] * nphi for _ in range(nt)]
+        ptr = [[(0, 0)] * nphi for _ in range(nt)]
+        for i in range(nt):
+            for j in range(nphi):
+                best, arg = math.inf, (i, j)
+                for i0 in range(max(0, i - 1), min(nt, i + 2)):
+                    for j0 in range(max(0, j - 2), min(nphi, j + 3)):
+                        c = cost[i0][j0] + CLEAR_T_COST * abs(i - i0) + abs(j - j0)
+                        if c < best:
+                            best, arg = c, (i0, j0)
+                new[i][j] = best + cell(m, i, j)
+                ptr[i][j] = arg
+        cost = new
+        back.append(ptr)
+    i, j = min(((i, j) for i in range(nt) for j in range(nphi)), key=lambda c: cost[c[0]][c[1]])
+    path = [(i, j)]
+    for ptr in reversed(back):
+        i, j = ptr[i][j]
+        path.append((i, j))
+    return path[::-1]
+
+
+def resample(ks: list[int], values: list[float], n: int) -> list[float]:
+    """Values at the samples ``ks``, to every sample, linearly."""
+    out = []
+    for k in range(n):
+        m = max(0, min(len(ks) - 2, next((i for i in range(len(ks)) if ks[i] > k), len(ks)) - 1))
+        a, b = ks[m], ks[min(m + 1, len(ks) - 1)]
+        u = 0.0 if b == a else min(max((k - a) / (b - a), 0.0), 1.0)
+        out.append(values[m] + (values[min(m + 1, len(ks) - 1)] - values[m]) * u)
+    return out
+
+
+def running_mean(values: list[float], w: int) -> list[float]:
+    n = len(values)
+    return [
+        sum(values[max(0, i - w) : i + w + 1]) / len(values[max(0, i - w) : i + w + 1])
+        for i in range(n)
+    ]
+
+
+def clear_paths(
+    lead: Dancer, foll: Dancer, n: int, spc: float, gives: list, her_left, give_cfg
+) -> tuple[dict[str, tuple[list[float], list[float]]], dict]:
+    """SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi) per
+    sample. His arm first against her body with her left arm at its wish, then hers against
+    his body with his arm as solved."""
+    dancers = {"leader": lead, "follower": foll}
+    ks = list(range(0, n, CLEAR_EVERY))
+    if ks[-1] != n - 1:
+        ks.append(n - 1)
+    dummy = {"leader": 0.0, "follower": 0.0}
+    cache = []
+    for k in ks:
+        lp, lf = lead.pose_body(k)
+        fp, ff = foll.pose_body(k)
+        look_past(lead, lp, foll, fp)
+        joined = Vector(lead.data["hands"]["left"][k])
+
+        def wish_at(give: dict, lp=lp, fp=fp, joined=joined) -> tuple:
+            return embrace(
+                lead,
+                lp,
+                foll,
+                fp,
+                dict(dummy),
+                joined,
+                None,
+                her_left,
+                give,
+                None,
+                give_cfg,
+                clear=True,
+            )
+
+        per_t = [wish_at({"his": t, "her": t}) for t in CLEAR_TS]
+        cache.append((lp, lf, fp, ff, wish_at(gives[k]), per_t))
+    wished = {who: [gives[k][who] for k in ks] for who in ("his", "her")}
+    paths: dict[str, list[tuple[int, int]]] = {}
+    tables = []
+    for lp, lf, fp, ff, wish, per_t in cache:
+        theirs = dict(fp)
+        foll.pose_arm("left", theirs, ff, wish[2]["left"], wish[3]["left"])
+        tables.append(arm_table("his", dancers, lp, lf, theirs, per_t))
+        if len(tables) % 15 == 1:
+            print(
+                f"NOTE clear table his, sample {ks[len(tables) - 1]}: home "
+                f"{HOME_CELL['depth'] * 100:.1f} cm in ({HOME_CELL['part']})"
+            )
+    paths["his"] = clear_path(tables, wished["his"])
+    stats = {"his": tables}
+    tables = []
+    for (lp, lf, fp, ff, _, per_t), (i, j) in zip(cache, paths["his"], strict=True):
+        theirs = dict(lp)
+        target, elbow = per_t[i][0]["right"], per_t[i][1]["right"]
+        shoulder = lead.shoulder("right", lp)
+        lead.pose_arm("right", theirs, lf, target, swing(elbow, shoulder, target, CLEAR_PHIS[j]))
+        tables.append(arm_table("her", dancers, fp, ff, theirs, per_t))
+        if len(tables) % 15 == 1:
+            print(
+                f"NOTE clear table her, sample {ks[len(tables) - 1]}: home "
+                f"{HOME_CELL['depth'] * 100:.1f} cm in ({HOME_CELL['part']})"
+            )
+    paths["her"] = clear_path(tables, wished["her"])
+    stats["her"] = tables
+    out = {}
+    w = max(int(round(CLEAR_SMOOTH * spc / 2)), 0)
+    mid = len(CLEAR_PHIS) // 2
+    for who, path in paths.items():
+        # Where the path keeps to the cell nearest the wish, the wish itself: the table's
+        # grid is no reason to move a hand.
+        t = [
+            wished[who][m] if abs(CLEAR_TS[i] - wished[who][m]) <= 0.1 else CLEAR_TS[i]
+            for m, (i, _) in enumerate(path)
+        ]
+        phi = [0.0 if j == mid else CLEAR_PHIS[j] for _, j in path]
+        out[who] = (running_mean(resample(ks, t, n), w), running_mean(resample(ks, phi, n), w))
+        clear = sum(1 for m, (i, j) in enumerate(path) if stats[who][m][i][j] == (0.0, False))
+        stats[f"{who} clear"] = clear / len(path)
+        best = [min(d for row in rows for d, _ in row) for rows in stats[who]]
+        cells = sum(len(row) for row in stats[who][0])
+        print(
+            f"NOTE clear table, {who}: the best cell {sum(best) / len(best) * 100:.1f} cm deep "
+            f"on average, {max(best) * 100:.1f} cm at most; what is inside, in cells of "
+            f"{cells * len(best)}: "
+            + ", ".join(f"{k} {v}" for k, v in TABLE_PARTS[who].most_common(6))
+        )
+    return out, stats
 
 
 class Recorder:
@@ -962,13 +1513,8 @@ def bake(
             dancers[role] = Dancer(obj, data)
     lead, foll = dancers["leader"], dancers["follower"]
     her_left = poses.get("her_left")  # not `her`: that is her arm's clearance below
-    her_cfg = {**HER_LEFT, **(her_left or {})}
-    her_rest = her_cfg["rest"]
-    lift_tries = min(CLEAR_TRIES, round(her_cfg["lift_max"] / CLEAR_STEP))
     print(f"NOTE back depth leader {lead.back_depth:.3f} m, follower {foll.back_depth:.3f} m")
     short = {"leader": 0.0, "follower": 0.0}
-    worst: dict = {"her arm": 0.0, "his arm": 0.0, "her part": "-", "his part": "-"}
-    keys = ("lift", "front", "out", "wrap")
     give_cfg = {**GIVE, **(poses.get("give") or {})}
     if give_cfg["on"]:
         gives, give_peak = embrace_gives(lead, foll, n, spc, her_left, give_cfg)
@@ -976,124 +1522,231 @@ def bake(
         gives = [{"his": 0.0, "her": 0.0}] * n
         give_peak = {"his": (0.0, 0, 0.0, 0), "her": (0.0, 0, 0.0, 0)}
 
-    def gap_of(k: int, trial: dict, arm: str) -> float:
-        lp, lf = lead.pose_body(k)
-        fp, ff = foll.pose_body(k)
-        joined = Vector(lead.data["hands"]["left"][k])
-        lt, le, ft, fe = embrace(
-            lead, lp, foll, fp, short, joined, trial, her_left, gives[k], None, give_cfg
-        )
-        lead.pose_arms(lp, lf, lt, le)
-        foll.pose_arms(fp, ff, ft, fe)
-        if arm == "her":  # resting on him up to `rest` deep counts as clear
-            return clearance(foll.arm_points("l", fp), lead.probe, lp)[0] + her_rest
-        return clearance(lead.arm_points("r", lp), foll.probe, fp)[0]
-
-    # Pass 0: the one place each resting hand keeps for the clip (her hand up, his hand round
-    # her): the amount that keeps that arm least deep in the partner over the clip, the least
-    # of those within HOLD_SLACK. Not the most any frame needs: further round her is not always
-    # clearer, and it put his forearm into her flank in other frames.
-    held = dict.fromkeys(keys, 0.0)
-    sampled = range(0, n, HOLD_EVERY)
-    for key_, arm, tries, step in (
-        ("lift", "her", lift_tries, CLEAR_STEP),
-        ("wrap", "his", WRAP_TRIES, WRAP_STEP),
-    ):
-        cost = [
-            sum(max(-gap_of(k, {**held, key_: i * step}, arm), 0.0) for k in sampled)
-            for i in range(tries + 1)
-        ]
-        best = min(cost)
-        held[key_] = (
-            next(i for i, c in enumerate(cost) if c <= best + HOLD_SLACK * len(sampled)) * step
-        )
-    # Pass 1: how far each frame must move her elbow and his elbow so that her forearm over his
-    # shoulder and his arm round her flank stay out of the partner, the hands where pass 0 put
-    # them.
-    need = {key_: [0.0] * n for key_ in keys}
-    for k in range(n):
-        lp0, lf = lead.pose_body(k)
-        fp0, ff = foll.pose_body(k)
-        joined = Vector(lead.data["hands"]["left"][k])
-        adjust = dict(held)
-        # Every amount is tried, and the least that comes within CLEAR_SLACK of the best is
-        # kept: the probe's last centimetres need not clear, and moving a hand or an elbow further
-        # than that buys nothing but a strange hold. Her hand rises, then her elbow comes forward
-        # over his shoulder; his hand goes round her back, then his elbow goes out.
-        for key_, arm, tries, step in (
-            ("front", "her", CLEAR_TRIES, CLEAR_STEP),
-            ("out", "his", CLEAR_TRIES, CLEAR_STEP),
-        ):
-            tried = []
-            for i in range(tries + 1):
-                trial = {**adjust, key_: i * step}
-                lp, fp = dict(lp0), dict(fp0)
-                lt, le, ft, fe = embrace(
-                    lead, lp, foll, fp, short, joined, trial, her_left, gives[k], None, give_cfg
-                )
-                lead.pose_arms(lp, lf, lt, le)
-                foll.pose_arms(fp, ff, ft, fe)
-                if arm == "her":  # resting on him up to `rest` deep counts as clear
-                    gap = clearance(foll.arm_points("l", fp), lead.probe, lp)[0] + her_rest
-                else:
-                    gap = clearance(lead.arm_points("r", lp), foll.probe, fp)[0]
-                tried.append(gap)
-                if gap >= 0:
-                    break
-            best = max(tried)
-            adjust[key_] = next(i for i, g in enumerate(tried) if g >= best - CLEAR_SLACK) * step
-        for key_ in keys:
-            need[key_][k] = adjust[key_]
-    # In time: never less than a frame needs, without steps (a 1 cm step a frame is a jump).
-    # The elbows follow what each frame needs; a resting hand does not: it takes the one place
-    # the whole clip needs and stays there. Moved frame by frame it strokes the partner's back
-    # (the owner).
-    smooth = {key_: settle(need[key_], int(CLEAR_SMOOTH * spc)) for key_ in keys}
-    for key_ in HAND_KEYS:
-        smooth[key_] = [held[key_]] * n
-    moved = {key_: max(smooth[key_], default=0.0) for key_ in keys}
-    # Pass 2: the pose.
-    depth: dict[str, list[float]] = {"her": [], "his": []}
-    steady: dict[str, tuple] = {}
+    # SOLVER 17.3 (in trial: TANGO_CLEAR_SOLVE=1) or the passes before it.
+    clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") == "1"
     hold = {**HOLD, **(poses.get("hold") or {})}
-    for k in range(n):
-        lp, lf = lead.pose_body(k)
-        fp, ff = foll.pose_body(k)
-        joined = Vector(lead.data["hands"]["left"][k])
-        adjust = {key_: smooth[key_][k] for key_ in keys}
-        look_past(lead, lp, foll, fp)
-        lt, le, ft, fe = embrace(
-            lead, lp, foll, fp, short, joined, adjust, her_left, gives[k], None, give_cfg
-        )
-        # SOLVER 13.8: each resting hand's target, steady on the body it rests on.
-        for key_, t_, side_, body_ in (("his", lt, "right", fp), ("her", ft, "left", lp)):
-            palm_, fingers_, curl_ = t_["hold"][side_]
-            (t_[side_], palm_, fingers_), steady[key_] = steady_hold(
-                steady.get(key_),
-                t_[side_],
-                palm_,
-                fingers_,
-                body_["spine_03"],
-                hold["shift"] / spc,
-                math.radians(hold["turn"]) / spc,
+    paths: dict = {}
+    lifts: dict = {}
+    table: dict = {}
+    if clear_solve:
+        # SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi),
+        # solved over the whole clip so that nothing of it is inside the partner.
+        paths, table = clear_paths(lead, foll, n, spc, gives, her_left, give_cfg)
+
+        def arms_at(k: int, steady: dict, lifts: dict | None) -> tuple:
+            """Sample ``k`` posed: the bodies, the resting hands laid on the partner (17.4) and
+            held steady (13.8), lifted by ``lifts``, and the arms solved; not yet the hands."""
+            lp, lf = lead.pose_body(k)
+            fp, ff = foll.pose_body(k)
+            joined = Vector(lead.data["hands"]["left"][k])
+            look_past(lead, lp, foll, fp)
+            give = {who: paths[who][0][k] for who in paths}
+            lt, le, ft, fe = embrace(
+                lead, lp, foll, fp, short, joined, None, her_left, give, None, give_cfg, clear=True
             )
-            t_["hold"][side_] = (palm_, fingers_, curl_)
-        lead.pose_arms(lp, lf, lt, le)
-        foll.pose_arms(fp, ff, ft, fe)
-        her = clearance(foll.arm_points("l", fp), lead.probe, lp)
-        his = clearance(lead.arm_points("r", lp), foll.probe, fp)
-        depth["her"].append(max(-her[0], 0.0))
-        depth["his"].append(max(-his[0], 0.0))
+            for who, me, mine, targets, elbows, other, theirs in (
+                ("his", lead, lp, lt, le, foll, fp),
+                ("her", foll, fp, ft, fe, lead, lp),
+            ):
+                side = RESTING[who][1]
+                palm, fingers, curl = targets["hold"][side]
+                shape = other.body.shape(theirs)
+                wrist, palm, fingers = lay_hand(
+                    me, side, other, theirs, shape, targets[side], palm, fingers
+                )
+                (wrist, palm, fingers), steady[who] = steady_hold(
+                    steady.get(who),
+                    wrist,
+                    palm,
+                    fingers,
+                    theirs["spine_03"],
+                    hold["shift"] / spc,
+                    math.radians(hold["turn"]) / spc,
+                )
+                if lifts is not None:
+                    wrist = wrist + theirs["spine_03"].to_3x3() @ lifts[who][k]
+                targets[side] = wrist
+                targets["hold"][side] = (palm, fingers, curl)
+                elbows[side] = swing(elbows[side], me.shoulder(side, mine), wrist, paths[who][1][k])
+            lead.pose_arms(lp, lf, lt, le)
+            foll.pose_arms(fp, ff, ft, fe)
+            return lp, lf, fp, ff, lt, le, ft, fe
+
+        def roles(who: str, lp, lf, fp, ff, lt, le, ft, fe) -> tuple:
+            if RESTING[who][0] == "leader":
+                return lead, lp, lf, lt, le, foll, fp
+            return foll, fp, ff, ft, fe, lead, lp
+
+        # The last step (17.3): where a limb is still inside, its wrist moves out of what it is in,
+        # at most CLEAR_LIFTS times: his, then hers, then his once more if hers moved into it.
+        raw = {who: [Vector()] * n for who in RESTING}
+        steady: dict[str, tuple] = {}
+        for k in range(n):
+            posed = arms_at(k, steady, None)
+            for who in ("his", "her", "his"):
+                me, mine, fwd, targets, elbows, other, theirs = roles(who, *posed)
+                side = RESTING[who][1]
+                shape = other.body.shape(theirs)
+                palm, fingers, _ = targets["hold"][side]
+                lift = Vector()
+                for _ in range(CLEAR_LIFTS):
+                    spheres = limb_spheres(me, side, mine, palm, fingers)
+                    gaps = other.body.gaps(theirs, spheres, shape)
+                    m = min(range(len(gaps)), key=lambda i, gaps=gaps: gaps[i][0])
+                    if gaps[m][0] >= -CLEAR_FAIL_DEPTH / 2:
+                        break
+                    g, out = other.body.gap(theirs, spheres[m][0], spheres[m][1], shape)
+                    step = out * (max(-g, 0.0) + 0.002)
+                    lift += step
+                    targets[side] = targets[side] + step
+                    me.pose_arm(side, mine, fwd, targets[side], elbows[side])
+                if lift.length > 0:
+                    raw[who][k] = raw[who][k] + theirs["spine_03"].to_3x3().inverted() @ lift
+        # h over the clip: its upper envelope at the hold filter's speed, so that a hand lifts and
+        # comes back smoothly and does not pop; the direction of the nearest lift.
+        lifts: dict[str, list[Vector]] = {}
+        for who in RESTING:
+            env = slew_envelope(
+                [min(v.length, CLEAR_LIFT_MOST) for v in raw[who]], [hold["shift"] / spc] * n
+            )
+            ways: list[Vector | None] = [
+                v.normalized() if v.length > 1e-6 else None for v in raw[who]
+            ]
+            last = None
+            for k in range(n):
+                ways[k] = last = ways[k] or last
+            last = None
+            for k in reversed(range(n)):
+                ways[k] = last = ways[k] or last
+            lifts[who] = [
+                (w or Vector()) * min(e, CLEAR_LIFT_MOST) for w, e in zip(ways, env, strict=True)
+            ]
+    else:
+        her_cfg = {**HER_LEFT, **(her_left or {})}
+        her_rest = her_cfg["rest"]
+        lift_tries = min(CLEAR_TRIES, round(her_cfg["lift_max"] / CLEAR_STEP))
+        keys = ("lift", "front", "out", "wrap")
+
+        def gap_of(k: int, trial: dict, arm: str) -> float:
+            lp, lf = lead.pose_body(k)
+            fp, ff = foll.pose_body(k)
+            joined = Vector(lead.data["hands"]["left"][k])
+            lt, le, ft, fe = embrace(
+                lead, lp, foll, fp, short, joined, trial, her_left, gives[k], None, give_cfg
+            )
+            lead.pose_arms(lp, lf, lt, le)
+            foll.pose_arms(fp, ff, ft, fe)
+            if arm == "her":  # resting on him up to `rest` deep counts as clear
+                return clearance(foll.arm_points("l", fp), lead.probe, lp)[0] + her_rest
+            return clearance(lead.arm_points("r", lp), foll.probe, fp)[0]
+
+        # Pass 0: the one place each resting hand keeps for the clip (her hand up, his hand round
+        # her): the amount that keeps that arm least deep in the partner over the clip, the least
+        # of those within HOLD_SLACK. Not the most any frame needs: further round her is not always
+        # clearer, and it put his forearm into her flank in other frames.
+        held = dict.fromkeys(keys, 0.0)
+        sampled = range(0, n, HOLD_EVERY)
+        for key_, arm, tries, step in (
+            ("lift", "her", lift_tries, CLEAR_STEP),
+            ("wrap", "his", WRAP_TRIES, WRAP_STEP),
+        ):
+            cost = [
+                sum(max(-gap_of(k, {**held, key_: i * step}, arm), 0.0) for k in sampled)
+                for i in range(tries + 1)
+            ]
+            best = min(cost)
+            held[key_] = (
+                next(i for i, c in enumerate(cost) if c <= best + HOLD_SLACK * len(sampled)) * step
+            )
+        # Pass 1: how far each frame must move her elbow and his elbow so that her forearm over his
+        # shoulder and his arm round her flank stay out of the partner, the hands where pass 0 put
+        # them.
+        need = {key_: [0.0] * n for key_ in keys}
+        for k in range(n):
+            lp0, lf = lead.pose_body(k)
+            fp0, ff = foll.pose_body(k)
+            joined = Vector(lead.data["hands"]["left"][k])
+            adjust = dict(held)
+            # Every amount is tried, and the least that comes within CLEAR_SLACK of the best
+            # is kept: the probe's last centimetres need not clear, and moving a hand or an
+            # elbow further than that buys nothing but a strange hold. Her hand rises, then her
+            # elbow comes forward over his shoulder; his hand goes round her back, then his
+            # elbow goes out.
+            for key_, arm, tries, step in (
+                ("front", "her", CLEAR_TRIES, CLEAR_STEP),
+                ("out", "his", CLEAR_TRIES, CLEAR_STEP),
+            ):
+                tried = []
+                for i in range(tries + 1):
+                    trial = {**adjust, key_: i * step}
+                    lp, fp = dict(lp0), dict(fp0)
+                    lt, le, ft, fe = embrace(
+                        lead, lp, foll, fp, short, joined, trial, her_left, gives[k], None, give_cfg
+                    )
+                    lead.pose_arms(lp, lf, lt, le)
+                    foll.pose_arms(fp, ff, ft, fe)
+                    if arm == "her":  # resting on him up to `rest` deep counts as clear
+                        gap = clearance(foll.arm_points("l", fp), lead.probe, lp)[0] + her_rest
+                    else:
+                        gap = clearance(lead.arm_points("r", lp), foll.probe, fp)[0]
+                    tried.append(gap)
+                    if gap >= 0:
+                        break
+                best = max(tried)
+                adjust[key_] = (
+                    next(i for i, g in enumerate(tried) if g >= best - CLEAR_SLACK) * step
+                )
+            for key_ in keys:
+                need[key_][k] = adjust[key_]
+        # In time: never less than a frame needs, without steps (a 1 cm step a frame is a jump).
+        # The elbows follow what each frame needs; a resting hand does not: it takes the one place
+        # the whole clip needs and stays there. Moved frame by frame it strokes the partner's back
+        # (the owner).
+        smooth = {key_: settle(need[key_], int(CLEAR_SMOOTH * spc)) for key_ in keys}
+        for key_ in HAND_KEYS:
+            smooth[key_] = [held[key_]] * n
+        moved = {key_: max(smooth[key_], default=0.0) for key_ in keys}
+
+        def old_arms_at(k: int, steady: dict) -> tuple:
+            """Sample ``k`` posed as before SOLVER 17: the hands where passes 0 and 1 put them."""
+            lp, lf = lead.pose_body(k)
+            fp, ff = foll.pose_body(k)
+            joined = Vector(lead.data["hands"]["left"][k])
+            adjust = {key_: smooth[key_][k] for key_ in keys}
+            look_past(lead, lp, foll, fp)
+            lt, le, ft, fe = embrace(
+                lead, lp, foll, fp, short, joined, adjust, her_left, gives[k], None, give_cfg
+            )
+            # SOLVER 13.8: each resting hand's target, steady on the body it rests on.
+            for key_, t_, side_, body_ in (("his", lt, "right", fp), ("her", ft, "left", lp)):
+                palm_, fingers_, curl_ = t_["hold"][side_]
+                (t_[side_], palm_, fingers_), steady[key_] = steady_hold(
+                    steady.get(key_),
+                    t_[side_],
+                    palm_,
+                    fingers_,
+                    body_["spine_03"],
+                    hold["shift"] / spc,
+                    math.radians(hold["turn"]) / spc,
+                )
+                t_["hold"][side_] = (palm_, fingers_, curl_)
+            lead.pose_arms(lp, lf, lt, le)
+            foll.pose_arms(fp, ff, ft, fe)
+            return lp, lf, fp, ff, lt, le, ft, fe
+
+    # The pose.
+    contacts = Contacts(spc, poses["u0"], gate=clear_solve)
+    steady = {}
+    for k in range(n):
+        posed = arms_at(k, steady, lifts) if clear_solve else old_arms_at(k, steady)
+        lp, lf, fp, ff, lt, le, ft, fe = posed
         count = poses["u0"] + k / spc
-        if her[0] < worst["her arm"]:
-            worst["her arm"], worst["her part"] = her[0], f"{her[1]}, count {count:.2f}"
-        if his[0] < worst["his arm"]:
-            worst["his arm"], worst["his part"] = his[0], f"{his[1]}, count {count:.2f}"
-        if trace and k % max(1, round(spc / 4)) == 0:
-            moves = " ".join(f"{key_} {adjust[key_]:.2f}" for key_ in keys)
+        if trace and clear_solve and k % max(1, round(spc / 4)) == 0:
+            her = clearance(foll.arm_points("l", fp), lead.probe, lp)
+            his = clearance(lead.arm_points("r", lp), foll.probe, fp)
+            spots = []
             # Each resting hand's target and where the arm put it, on the partner's upper back
             # (cm across, along the spine): a resting hand should stay put.
-            spots = []
             for who, tgt, mine, theirs, posed_mine, s_ in (
                 ("his", lt["right"], lead, fp, lp, "r"),
                 ("her", ft["left"], foll, lp, fp, "l"),
@@ -1101,19 +1754,18 @@ def bake(
                 frame = theirs["spine_03"].inverted()
                 a, b = frame @ tgt, frame @ mine.carried(f"hand_{s_}", posed_mine).translation
                 spots.append(
-                    f"{who} target {a.x * 100:+.1f},{a.y * 100:+.1f} hand "
-                    f"{b.x * 100:+.1f},{b.y * 100:+.1f}"
+                    f"{who} t {paths[who][0][k]:+.2f} (wish {gives[k][who]:+.2f}) elbow "
+                    f"{math.degrees(paths[who][1][k]):+.0f} deg lift "
+                    f"{lifts[who][k].length * 100:.1f} cm target {a.x * 100:+.1f},"
+                    f"{a.y * 100:+.1f} hand {b.x * 100:+.1f},{b.y * 100:+.1f}"
                 )
-            moves += "; " + "; ".join(spots)
-            moves += f"; her push {LAST['her push'] * 100:.1f} cm"
             facing = math.degrees(
                 math.acos(min(1.0, max(-1.0, lead.chest(lp)[1].dot(-foll.chest(fp)[1]))))
             )
             print(
-                f"NOTE trace count {count:6.2f}: facing {facing:4.1f} deg; give his "
-                f"{gives[k]['his']:+.2f} her "
-                f"{gives[k]['her']:+.2f}; gap her {her[0] * 100:5.1f} cm ({her[1]}), his "
-                f"{his[0] * 100:5.1f} cm ({his[1]}); {moves}"
+                f"NOTE trace count {count:6.2f}: facing {facing:4.1f} deg; gap her "
+                f"{her[0] * 100:5.1f} cm ({her[1]}), his {his[0] * 100:5.1f} cm ({his[1]}); "
+                + "; ".join(spots)
             )
             if k in REACH:
                 print(
@@ -1123,16 +1775,32 @@ def bake(
                         for who in ("his", "her")
                     )
                 )
-        # Her right hand before his left: his fingers close round it.
-        for side, dancer, posed, hand in (
-            ("right", lead, lp, lt),
-            ("left", foll, fp, ft),
-            ("right", foll, fp, ft),
-            ("left", lead, lp, lt),
-        ):
-            palm, fingers, curl = hand["hold"][side]
-            against = foll.capsules("right", fp) if dancer is lead and side == "left" else None
-            dancer.pose_hand(side, posed, palm, fingers, curl, against)
+        if clear_solve:
+            # The resting hands: the fingers close until they touch the partner (17.4).
+            for who in RESTING:
+                me, mine, _, targets, _, other, theirs = roles(who, *posed)
+                side = RESTING[who][1]
+                shape = other.body.shape(theirs)
+                radius = FINGER_RADIUS[me.role]
+
+                def touches(head, tip, other=other, theirs=theirs, shape=shape, radius=radius):
+                    return other.body.gaps(theirs, [(tip, radius)], shape)[0][0] < 0
+
+                palm, fingers, _ = targets["hold"][side]
+                me.pose_hand(side, mine, palm, fingers, FINGER_MOST, stop=touches)
+            join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe)
+        else:
+            # Her right hand before his left: his fingers close round it.
+            for side, dancer, posed_, hand in (
+                ("right", lead, lp, lt),
+                ("left", foll, fp, ft),
+                ("right", foll, fp, ft),
+                ("left", lead, lp, lt),
+            ):
+                palm, fingers, curl = hand["hold"][side]
+                against = foll.capsules("right", fp) if dancer is lead and side == "left" else None
+                dancer.pose_hand(side, posed_, palm, fingers, curl, against)
+        contacts.add(k, dancers, {"leader": lp, "follower": fp})
         lead.key(lp, k)
         foll.key(fp, k)
         if recorder is not None and k % ANIM_STEP == 0:
@@ -1168,36 +1836,28 @@ def bake(
             f"NOTE warn: {ON_BACK_MISSES[0]} times a hand found no back where it was put and "
             "stayed at the expected point (a hand point off the partner's back?)"
         )
-    for who, name in (("her", "her left"), ("his", "his right")):
-        long_, held = arm_into(depth[who], spc)
+    contacts.report()
+    if not clear_solve:
         print(
-            f"NOTE arm in time, {name}: {long_:.2f} counts more than {ARM_INTO * 100:.0f} cm into "
-            f"the partner; deepest held {ARM_HELD:g} counts {held * 100:.1f} cm"
+            "NOTE the bake moved, up to: her hand up "
+            f"{moved['lift']:.2f} m, her elbow forward {moved['front']:.2f} m, "
+            f"his elbow out {moved['out']:.2f} m, his hand round her back "
+            f"{math.degrees(moved['wrap']):.0f} deg"
         )
-        worst_frame = max(depth[who], default=0.0)
-        if worst_frame > ARM_SPIKE:
-            print(
-                f"NOTE warn: {name} arm {worst_frame * 100:.1f} cm into the partner for a moment "
-                "(SOLVER 13.4: the time and the held depth decide, not this frame)"
-            )
-    print(
-        f"NOTE arms into the partner, worst left: her left {-worst['her arm'] * 100:.1f} cm "
-        f"({worst['her part']}), his right {-worst['his arm'] * 100:.1f} cm ({worst['his part']}); "
-        f"moved up to: her hand up "
-        f"{moved['lift']:.2f} m, her elbow forward {moved['front']:.2f} m, "
-        f"his elbow out {moved['out']:.2f} m, his hand round her back "
-        f"{math.degrees(moved['wrap']):.0f} deg"
-    )
+    for who, name in (("his", "his right"), ("her", "her left")) if clear_solve else ():
+        t, phi = paths[who]
+        off_wish = max((abs(a - g[who]) for a, g in zip(t, gives, strict=True)), default=0.0)
+        h = max((v.length for v in lifts[who]), default=0.0)
+        print(
+            f"NOTE clear solve, {name} arm: the table clear at {table[f'{who} clear'] * 100:.0f} % "
+            f"of its path; the hand off its wished place on the track by up to {off_wish:.2f}, "
+            f"the elbow swung up to {max((abs(math.degrees(p)) for p in phi), default=0):.0f} "
+            f"deg, the hand lifted up to {h * 100:.1f} cm"
+        )
     print(
         f"NOTE his right hand slides along her back up to {short.get('slide', 0):.3f} m "
         f"(limit {HAND_SLIDE:.2f}); off her back up to {max(short.get('off_back', 0), 0):.3f} m"
     )
-    for who, key_ in (("her left", "her"), ("his right", "his")):
-        if -worst[f"{key_} arm"] > ARM_INTO:
-            print(
-                f"NOTE warn: {who} arm {-worst[f'{key_} arm'] * 100:.1f} cm into the partner "
-                f"({worst[f'{key_} part']}; over {ARM_INTO * 100:.0f} cm)"
-            )
     if short.get("off_back", 0) > ON_BACK:
         print(
             f"NOTE warn: his right hand leaves her back by up to {short['off_back']:.3f} m "
@@ -1298,14 +1958,9 @@ def _heads(d, depsgraph) -> list:
         if kind == "Hair":
             idx = list(range(len(mesh.vertices)))
         else:
-            head = obj.vertex_groups.get("head")
-            idx = [
-                v.index
-                for v in mesh.vertices
-                if head is not None
-                and v.groups
-                and max(v.groups, key=lambda g: g.weight).group == head.index
-            ]
+            names = {g.index: g.name for g in obj.vertex_groups}
+            bones = d.rig.data.bones
+            idx = [v.index for v in mesh.vertices if main_bone(v, names, bones) == "head"]
         ev.to_mesh_clear()
         if idx:
             out.append((obj, np.array(idx[::HEAD_EVERY], dtype=np.int64)))
@@ -1390,8 +2045,6 @@ def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
     scene = bpy.context.scene
     spc = poses["samples_per_count"]
     pinch = {role: {} for role in dancers}  # ring -> (share of rest, count)
-    finger = {role: (-math.inf, "-", 0.0) for role in dancers}
-    finger_in = {role: (0.0, "-", 0.0) for role in dancers}  # deepest inside the partner
     hand_path = {role: [] for role in dancers}  # (count, hand in the partner's spine_03 frame)
     pitch = {role: [math.inf, -math.inf] for role in dancers}
     chest = {role: (180.0, 0.0) for role in dancers}
@@ -1418,13 +2071,6 @@ def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
                     pinch[role][name] = (share, count, bend, twist)
             other = dancers[partner[role]]
             s = back_hand[role]
-            for f in FINGERS:
-                tip = d.rig.matrix_world @ d.rig.pose.bones[f"{f}_03_{s}"].tail
-                off = other.probe.signed(posed[partner[role]], tip)
-                if off > finger[role][0]:
-                    finger[role] = (off, f, count)
-                if -off > finger_in[role][0] and other.probe.inside(posed[partner[role]], tip):
-                    finger_in[role] = (-off, f, count)
             back = posed[partner[role]]["spine_03"]
             hand = d.rig.matrix_world @ d.rig.pose.bones[f"hand_{s}"].head
             hand_path[role].append((count, back.inverted() @ hand))
@@ -1470,28 +2116,6 @@ def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
                     f"its rest distance from the joint (under {limit * 100:.0f} %); bent "
                     f"{bend:.0f} deg, twisted {twist:.0f} deg"
                 )
-        off, f, c = finger[role]
-        print(
-            f"NOTE {role} hand on the back: fingertip furthest off it {off * 100:.1f} cm "
-            f"({f}, count {c:.2f})"
-        )
-        if off > FINGER_OFF:
-            warnings.append(
-                f"{role}: {f} fingertip {off * 100:.1f} cm off the partner's back at count "
-                f"{c:.2f} (over {FINGER_OFF * 100:.0f} cm)"
-            )
-        depth, f, c = finger_in[role]
-        print(
-            f"NOTE {role} hand on the back: fingertip deepest into it {depth * 100:.1f} cm "
-            f"({f}, count {c:.2f})"
-        )
-        if depth > FINGER_IN:
-            warnings.append(
-                f"{role}: {f} fingertip {depth * 100:.1f} cm into the partner at count {c:.2f} "
-                f"(over {FINGER_IN * 100:.1f} cm)"
-            )
-        if depth > WORST.get("depth", -math.inf):
-            WORST.update(depth=depth, count=c, what=f"{role} {f} fingertip {depth * 100:.1f} cm in")
         along, across, swings = hand_moves(hand_path[role])
         print(
             f"NOTE {role} hand on the back moves: {along * 100:.1f} cm along the spine, "
@@ -1566,6 +2190,237 @@ def arm_into(depth: list[float], spc: float) -> tuple[float, float]:
     w = max(1, round(ARM_HELD * spc))
     held = max((min(depth[i : i + w]) for i in range(len(depth) - w + 1)), default=0.0)
     return long_, held
+
+
+def stretches(flags: list[bool]) -> int:
+    """The longest run of true flags."""
+    longest = run = 0
+    for f in flags:
+        run = run + 1 if f else 0
+        longest = max(longest, run)
+    return longest
+
+
+def arm_layer(hers: list[Vector], her_r: float, his: list[Vector], his_r: float) -> float | None:
+    """Where her arm (shoulder, elbow, wrist) and his cross as seen from above, how far hers
+    lies above his (SOLVER 17.3, the layering); None where they do not cross."""
+    reach = her_r + his_r
+    low = None
+    for i in range(len(hers) - 1):
+        for j in range(12):
+            p = hers[i].lerp(hers[i + 1], (j + 0.5) / 12)
+            flat = Vector((p.x, p.y, 0.0))
+            for m in range(len(his) - 1):
+                a, b = his[m], his[m + 1]
+                fa, fb = Vector((a.x, a.y, 0.0)), Vector((b.x, b.y, 0.0))
+                dist, near = point_segment(flat, fa, fb)
+                if dist >= reach:
+                    continue
+                ab = fb - fa
+                k = 0.0 if ab.length_squared < 1e-12 else (near - fa).dot(ab) / ab.length_squared
+                dz = p.z - a.lerp(b, k).z
+                low = dz if low is None else min(low, dz)
+    return low
+
+
+class Contacts:
+    """SOLVER 17.2, what is reported: every keyed sample measured with the one measure, each
+    embracing limb against the partner's Body and the joined hands against each other."""
+
+    WHO = (("her", "her left", "follower", "left"), ("his", "his right", "leader", "right"))
+
+    def __init__(self, spc: float, u0: float, gate: bool = True):
+        self.spc, self.u0 = spc, u0
+        self.gate = gate  # CLEAR_FAIL fails the bake (17.3); off, the count is only reported
+        self.arm = {w[0]: [] for w in self.WHO}  # depth of the deepest arm point, per sample
+        self.worst_arm = {w[0]: (0.0, "-", 0.0) for w in self.WHO}
+        self.hand = {w[0]: (0.0, "-", 0.0) for w in self.WHO}  # deepest hand sphere
+        self.palm = {w[0]: [] for w in self.WHO}  # the palm's gap per sample
+        self.tip_off = {w[0]: (0.0, "-", 0.0) for w in self.WHO}  # while the palm is on
+        self.grip = (0.0, "-", 0.0)
+        self.under: list[float] = []  # counts where her arm is under his
+        self.layer = (math.inf, 0.0)  # her arm's least height over his where they cross
+        self.fails: list[tuple[float, str, str, float]] = []  # CLEAR_FAIL: count, arm, part, m
+
+    def add(self, k: int, dancers: dict, posed: dict) -> None:
+        count = self.u0 + k / self.spc
+        partner = {"leader": "follower", "follower": "leader"}
+        for who, _, role, side in self.WHO:
+            me, other = dancers[role], dancers[partner[role]]
+            spheres = me.limb(side, posed[role])
+            gaps = other.body.gaps(posed[partner[role]], [(p, r) for p, r, _ in spheres])
+            rows = [(g, part, what) for (g, what), (_, _, part) in zip(gaps, spheres, strict=True)]
+            arm, hand = rows[: len(ARM_PARTS)], rows[len(ARM_PARTS) :]
+            g, part, what = min(rows)
+            if -g > CLEAR_FAIL_DEPTH:
+                self.fails.append((count, who, f"{part} in the partner's {what}", -g))
+            g, part, what = min(arm)
+            self.arm[who].append(max(-g, 0.0))
+            if -g > self.worst_arm[who][0]:
+                self.worst_arm[who] = (-g, f"{part} in the partner's {what}", count)
+            g, part, what = min(hand)
+            if -g > self.hand[who][0]:
+                self.hand[who] = (-g, f"{part} in the partner's {what}", count)
+            palm = min(r[0] for r in hand if r[1] == "wrist" or "palm" in r[1] or "knuckle" in r[1])
+            self.palm[who].append(palm)
+            if palm <= PALM_ON:
+                finger = FINGER_RADIUS[role]
+                for g, part, _ in hand:
+                    if (
+                        part.endswith(" tip")
+                        and part != "thumb tip"
+                        and g + finger > self.tip_off[who][0]
+                    ):
+                        self.tip_off[who] = (g + finger, part, count)
+        lead, foll = dancers["leader"], dancers["follower"]
+        lp, fp = posed["leader"], posed["follower"]
+        hers, his = foll.capsules("right", fp), lead.capsules("left", lp)
+        for i, (a0, a1, r1) in enumerate(hers):
+            for j, (b0, b1, r2) in enumerate(his):
+                if i < len(FINGERS) and j < len(FINGERS):
+                    continue  # palm against palm: they touch
+                depth = r1 + r2 - segment_gap(a0, a1, b0, b1)
+                if depth > self.grip[0]:
+                    self.grip = (depth, f"capsules {i} of hers, {j} of his", count)
+        arm = [fp["upperarm_l"].translation, fp["lowerarm_l"].translation, fp["hand_l"].translation]
+        his_arm = [
+            lp["upperarm_r"].translation,
+            lp["lowerarm_r"].translation,
+            lp["hand_r"].translation,
+        ]
+        her_r = sum(foll.arm_radii["l"]["upper"] + foll.arm_radii["l"]["fore"]) / 8
+        his_r = sum(lead.arm_radii["r"]["upper"] + lead.arm_radii["r"]["fore"]) / 8
+        dz = arm_layer(arm, her_r, his_arm, his_r)
+        if dz is not None:
+            if dz < self.layer[0]:
+                self.layer = (dz, count)
+            if dz < 0:
+                self.under.append(count)
+
+    def report(self) -> list[str]:
+        """Print the measures (NOTE lines and one `contact table` line of JSON for the
+        table across clips); return the warnings."""
+        spc = self.spc
+        warn = []
+        table: dict = {}
+        for who, name, _, _ in self.WHO:
+            depth, where, c = self.worst_arm[who]
+            long_, held = arm_into(self.arm[who], spc)
+            print(
+                f"NOTE contact {name} arm: deepest {depth * 100:.1f} cm ({where}, count {c:.2f}); "
+                f"{long_:.2f} counts over {ARM_INTO * 100:.0f} cm, held {ARM_HELD:g} counts "
+                f"{held * 100:.1f} cm"
+            )
+            if depth > ARM_INTO:
+                warn.append(
+                    f"ARM_INTO {name} arm {depth * 100:.1f} cm into the partner ({where}, count "
+                    f"{c:.2f}; over {ARM_INTO * 100:.0f} cm)"
+                )
+            hd, hwhere, hc = self.hand[who]
+            print(f"NOTE contact {name} hand: deepest {hd * 100:.1f} cm ({hwhere}, count {hc:.2f})")
+            if hd > FINGER_IN:
+                warn.append(
+                    f"FINGER_IN {name} hand {hd * 100:.1f} cm into the partner ({hwhere}, count "
+                    f"{hc:.2f}; over {FINGER_IN * 100:.1f} cm)"
+                )
+            off, tip, tc = self.tip_off[who]
+            print(
+                f"NOTE contact {name} hand: fingertip furthest off while the palm is on "
+                f"{off * 100:.1f} cm ({tip}, count {tc:.2f})"
+            )
+            if off > FINGER_OFF:
+                warn.append(
+                    f"FINGER_OFF {name} {tip} {off * 100:.1f} cm off the partner at count {tc:.2f} "
+                    f"(over {FINGER_OFF * 100:.0f} cm)"
+                )
+            palm = self.palm[who]
+            flags = [g > PALM_ON for g in palm]
+            share = 1 - sum(flags) / max(len(flags), 1)
+            longest = stretches(flags) / spc
+            most = max(palm, default=0.0)
+            print(
+                f"NOTE contact {name} palm: on the partner {share * 100:.0f} % of the counts, "
+                f"longest off {longest:.2f} counts, furthest off {most * 100:.1f} cm"
+            )
+            if share < HAND_ON_SHARE or longest > HAND_OFF_LONGEST or most > HAND_OFF_MOST:
+                warn.append(
+                    f"HAND_OFF {name} palm on the partner {share * 100:.0f} % of the counts, off "
+                    f"for up to {longest:.2f} counts and up to {most * 100:.1f} cm (limits "
+                    f"{HAND_ON_SHARE * 100:.0f} %, {HAND_OFF_LONGEST:g} count, "
+                    f"{HAND_OFF_MOST * 100:.0f} cm)"
+                )
+            table[who] = {
+                "arm": round(depth * 100, 1),
+                "arm_at": round(c, 2),
+                "hand": round(hd * 100, 1),
+                "hand_at": round(hc, 2),
+                "hand_part": hwhere,
+                "tip_off": round(off * 100, 1),
+                "palm_on": round(share * 100),
+                "off_longest": round(longest, 2),
+                "off_most": round(most * 100, 1),
+            }
+        depth, where, c = self.grip
+        print(
+            f"NOTE contact joined hands: deepest {depth * 100:.1f} cm into each other ({where}, "
+            f"count {c:.2f})"
+        )
+        if depth > GRIP_IN:
+            warn.append(
+                f"GRIP_IN the joined hands {depth * 100:.1f} cm into each other at count {c:.2f} "
+                f"(over {GRIP_IN * 100:.1f} cm)"
+            )
+        low, lc = self.layer
+        under = len(self.under) / spc
+        print(
+            f"NOTE contact layering: her left arm under his right for {under:.2f} counts"
+            + (f" (first at count {self.under[0]:.2f})" if self.under else "")
+            + ("" if low == math.inf else f"; least height over it {low * 100:.1f} cm at {lc:.2f}")
+        )
+        if self.under:
+            warn.append(
+                f"ARM_UNDER her left arm under his right arm for {under:.2f} counts, from count "
+                f"{self.under[0]:.2f}"
+            )
+        if self.fails and not self.gate:
+            print(
+                f"NOTE contact: {len(self.fails)} samples have a limb more than "
+                f"{CLEAR_FAIL_DEPTH * 100:.1f} cm inside the partner (CLEAR_FAIL once 17.3 is "
+                "in use)"
+            )
+        if self.fails and self.gate:
+            worst = max(self.fails, key=lambda f: f[3])
+            first = self.fails[0]
+            warn.append(
+                f"CLEAR_FAIL {len(self.fails)} samples with a limb more than "
+                f"{CLEAR_FAIL_DEPTH * 100:.1f} cm inside the partner, from count {first[0]:.2f}; "
+                f"deepest {worst[3] * 100:.1f} cm ({worst[1]}: {worst[2]}, count {worst[0]:.2f})"
+            )
+            print(f"NOTE fail: {warn[-1]}")
+            CLEAR_FAIL.update(
+                samples=len(self.fails),
+                deepest_cm=round(worst[3] * 100, 1),
+                where=f"{worst[1]}: {worst[2]}, count {worst[0]:.2f}",
+            )
+        table["clear_fail"] = len(self.fails)
+        table["grip"] = round(depth * 100, 1)
+        table["under"] = round(under, 2)
+        print("NOTE contact table " + json.dumps(table, separators=(",", ":")))
+        CONTACT_TABLE.update(table)
+        # The still for --worst-still: the deepest of the three, with the view that shows it.
+        kinds = [
+            (self.hand["her"][0], self.hand["her"][2], "her left hand", "behind_leader"),
+            (self.worst_arm["her"][0], self.worst_arm["her"][2], "her left arm", "behind_leader"),
+            (self.hand["his"][0], self.hand["his"][2], "his right hand", "hand"),
+            (self.worst_arm["his"][0], self.worst_arm["his"][2], "his right arm", "hand"),
+            (self.grip[0], self.grip[2], "the joined hands", "grip"),
+        ]
+        d, c, what, view = max(kinds)
+        if d > 0:
+            WORST.update(depth=d, count=c, what=f"{what} {d * 100:.1f} cm in", view=view)
+        for w in warn:
+            print(f"NOTE warn: {w}")
+        return warn
 
 
 def give_range(peak: tuple[float, int, float, int], u0: float, spc: float) -> str:
@@ -1789,10 +2644,8 @@ def settle(values: list[float], w: int) -> list[float]:
 def clearance(points: list[tuple[Vector, float]], probe: Probe, posed: dict) -> tuple[float, str]:
     """The least gap between an arm and the partner's surface (negative: into it), and which
     part of the arm it is: how far along the upper arm or the forearm."""
-    parts = [f"upper arm {k}%" for k in (40, 60, 80, 100)]
-    parts += [f"forearm {k}%" for k in (25, 50, 75, 100)]
     best, part = math.inf, "fore"
-    for (pt, radius), name in zip(points, parts, strict=True):
+    for (pt, radius), name in zip(points, ARM_PARTS, strict=True):
         d = probe.signed(posed, pt)
         if d < 0 and not probe.inside(posed, pt):
             d = -d  # near a hole of the surface (the arms are left out): outside after all
@@ -2002,8 +2855,13 @@ def embrace(
     give: dict[str, float] | None = None,
     tracks: dict | None = None,
     give_cfg: dict | None = None,
+    clear: bool = False,
 ) -> tuple[dict, dict, dict, dict]:
     """Wrist targets, elbow points and hand holds for both dancers at one sample.
+
+    ``clear`` (SOLVER 17.3, 17.5): the resting hands' wishes only, for the solve that keeps
+    the arms clear of the partner: no wrist pushed out of the partner (``onto_surface``) or
+    pulled toward the elbow (``within``).
 
     Returns (leader wrists, leader elbows, follower wrists, follower elbows); each wrists dict
     also carries "hold": side -> (palm normal, finger direction, curl).
@@ -2111,12 +2969,13 @@ def embrace(
     wrist, palm, fingers = along_track(
         track, give["his"], (palm, fingers), ((back_palm, back_fingers), (far_palm, far_fingers))
     )
-    wrist, palm, fingers = onto_surface(foll.probe, fp, wrist, palm, fingers)
+    if not clear:
+        wrist, palm, fingers = onto_surface(foll.probe, fp, wrist, palm, fingers)
     # His elbow goes out with his hand toward her arm, so that his forearm comes to it from
     # outside her (13.1); her track keeps his elbow where it was.
     elbow = le["right"].copy()
     le["right"] = le["right"] + lright * cfg["elbow_out"] * max(give["his"], 0.0)
-    lt["right"] = within(wrist, shoulder, reach, le["right"])
+    lt["right"] = wrist if clear else within(wrist, shoulder, reach, le["right"])
     short["leader"] = max(short["leader"], (lt["right"] - wrist).length)
     off = foll.probe.signed(fp, lt["right"]) - HAND_DEPTH
     short["off_back"] = max(short.get("off_back", 0.0), off)
@@ -2164,10 +3023,12 @@ def embrace(
         track, give["her"], (palm, fingers), ((back_palm, back_fingers), (far_palm, far_fingers))
     )
     before = wrist
-    wrist, palm, fingers = onto_surface(lead.probe, lp, wrist, palm, fingers)
+    if not clear:
+        wrist, palm, fingers = onto_surface(lead.probe, lp, wrist, palm, fingers)
     LAST["her push"] = (wrist - before).length
     shoulder = foll.shoulder("left", fp)
-    ft["left"] = within(wrist, shoulder, foll.reach("left") + PROTRACT, fe["left"])
+    reach = foll.reach("left") + PROTRACT
+    ft["left"] = wrist if clear else within(wrist, shoulder, reach, fe["left"])
     short["follower"] = max(short["follower"], (ft["left"] - wrist).length)
     ft["hold"]["left"] = (palm, fingers, CURL_BACK)
 
@@ -2202,6 +3063,39 @@ def embrace(
         - ffwd * JOINED_ELBOW_BACK
     )
     return lt, le, ft, fe
+
+
+def grip_depth(lead: Dancer, lp: dict, foll: Dancer, fp: dict) -> float:
+    """How far the joined hands are into each other, the palm-to-palm pairs left out
+    (GRIP_IN)."""
+    hers, his = foll.capsules("right", fp), lead.capsules("left", lp)
+    depth = 0.0
+    for i, (a0, a1, r1) in enumerate(hers):
+        for j, (b0, b1, r2) in enumerate(his):
+            if i < len(FINGERS) and j < len(FINGERS):
+                continue  # palm against palm: they touch
+            depth = max(depth, r1 + r2 - segment_gap(a0, a1, b0, b1))
+    return depth
+
+
+def join_hands(lead: Dancer, lp, lf, lt, le, foll: Dancer, fp, ff, ft, fe) -> None:
+    """The joined hands (17.3): hers laid on the grip, his fingers closing round it until they
+    touch, then hers closing on his the same way. Still into each other past GRIP_IN, the two
+    wrists move apart along the grip by the depth, once."""
+    for attempt in range(2):
+        palm, fingers, curl = ft["hold"]["right"]
+        foll.pose_hand("right", fp, palm, fingers, curl)
+        palm, fingers, curl = lt["hold"]["left"]
+        lead.pose_hand("left", lp, palm, fingers, curl, foll.capsules("right", fp))
+        foll.curl_fingers("right", fp, FINGER_MOST, lead.capsules("left", lp))
+        depth = grip_depth(lead, lp, foll, fp)
+        if depth <= GRIP_IN or attempt == 1:
+            return
+        across = -ft["hold"]["right"][0]  # from his hand toward hers
+        lt["left"] = lt["left"] - across * (depth / 2)
+        ft["right"] = ft["right"] + across * (depth / 2)
+        lead.pose_arm("left", lp, lf, lt["left"], le["left"])
+        foll.pose_arm("right", fp, ff, ft["right"], fe["right"])
 
 
 def joined_point(target: Vector, a: tuple[Vector, float], b: tuple[Vector, float]) -> Vector:
@@ -2389,6 +3283,9 @@ def main() -> None:
     # What this motion was baked from: the poses file's hash (output.fingerprint), so that a
     # steps.json from another solve is never shown or published with it.
     doc["source"] = hashlib.sha256(Path(argv[0]).read_bytes()).hexdigest()[:16]
+    doc["contacts"] = dict(CONTACT_TABLE)  # SOLVER 17.2, for `tango anim contacts`
+    if CLEAR_FAIL:  # SOLVER 17.3: the publish gate refuses the clip
+        doc["clear_fail"] = dict(CLEAR_FAIL)
     anim.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     print("ANIM", anim)
     if "--glb" in argv:
@@ -2402,19 +3299,29 @@ def main() -> None:
             else []
         )
         view = argv[argv.index("--view") + 1] if "--view" in argv else "side"
-        stage(poses, view)
-        if view == "hand":  # her hair covers his hand
-            for obj in bpy.data.objects:
+        # "auto": the stills from the side, the worst still from where its part shows (17.2).
+        auto = view == "auto"
+
+        def set_view(v: str) -> None:
+            stage(poses, v)
+            for obj in bpy.data.objects:  # her hair covers his hand
                 if obj.name.startswith("follower.") and obj.get("MhObjectType") == "Hair":
-                    obj.hide_render = True
-        for path in render_stills(stem, counts, poses, view):
-            print("PNG", path)
+                    obj.hide_render = v == "hand"
+
+        if counts:
+            view = "side" if auto else view
+            set_view(view)
+            for path in render_stills(stem, counts, poses, view):
+                print("PNG", path)
         if worst:
-            # Where a resting hand's fingertip is deepest in the partner, else mid-clip.
+            # The deepest of a resting hand, an embracing arm or the joined hands in the
+            # partner, else mid-clip.
             count = WORST.get(
                 "count", poses["u0"] + poses["samples"] / poses["samples_per_count"] / 2
             )
             print(f"NOTE worst still at count {count:.2f}: {WORST.get('what', 'mid-clip')}")
+            view = WORST.get("view", "side") if auto else view
+            set_view(view)
             (path,) = render_stills(stem, [count], poses, view)
             target = path.with_name(f"{stem.name}{'' if view == 'side' else '.' + view}.worst.png")
             path.replace(target)

@@ -138,6 +138,21 @@ def jumpy_clips(anim: Path, names: list[str]) -> list[str]:
     return problems
 
 
+def uncleared_clips(anim: Path, names: list[str]) -> list[str]:
+    """Clips whose bake left a limb inside the partner (SOLVER 17.3, CLEAR_FAIL)."""
+    problems = []
+    for name in names:
+        doc = json.loads((anim / f"{name}.anim.json").read_text(encoding="utf-8-sig"))
+        fail = doc.get("clear_fail")
+        if fail:
+            problems.append(
+                f"{name}: {fail['samples']} samples with a limb inside the partner (deepest "
+                f"{fail['deepest_cm']:.1f} cm, {fail['where']}): fix and re-bake, or publish "
+                f"--without {name}"
+            )
+    return problems
+
+
 def site_url(root: Path | None = None) -> str:
     """The GitHub Pages address of origin."""
     url = subprocess.run(

@@ -1064,6 +1064,7 @@ def pages(
         pack = site.collect(without=without or ())
         names = release.clip_names(pack.files)
         problems = release.mixed_clips(anim_out(), names) + release.jumpy_clips(anim_out(), names)
+        problems += release.uncleared_clips(anim_out(), names)
         if publish:
             problems = release.unpublished_sources() + problems
             # Solved as the render solves: with the characters' measured sizes.
@@ -1325,17 +1326,19 @@ def anim_render(
     worst_still: Annotated[
         bool,
         typer.Option(
-            help="Also render a still at the clip's worst moment for a resting hand (its "
-            "fingertip deepest in the partner): <name>[.<view>].worst.png."
+            help="Also render a still at the clip's worst moment: a resting hand, an embracing "
+            "arm or the joined hands deepest in the partner (SOLVER 17.2), from the view that "
+            "shows it unless --view is given: <name>.<view>.worst.png."
         ),
     ] = False,
     view: Annotated[
-        str,
+        str | None,
         typer.Option(
             help="Camera for the stills: side, other, embrace, embrace_other, top, "
-            "behind_leader, behind_follower, feet, feet_other, faces, faces_other, hand or grip."
+            "behind_leader, behind_follower, feet, feet_other, faces, faces_other, hand or grip "
+            "(default: side; the worst still, its own)."
         ),
-    ] = "side",
+    ] = None,
     despite_checks: Annotated[
         bool,
         typer.Option(
@@ -1380,7 +1383,7 @@ def anim_render(
         "hand",
         "grip",
     )
-    if view not in views:
+    if view is not None and view not in views:
         raise _fail(f"unknown view {view!r}: one of {', '.join(views)}")
     metrics = rig_metrics()
     if metrics is None:
@@ -1424,7 +1427,7 @@ def anim_render(
                 mp4=mp4,
                 glb=glb,
                 stills=still,
-                view=view,
+                view=view or "auto",
                 log=typer.echo,
                 trace=trace,
                 worst_still=worst_still,
@@ -1534,6 +1537,23 @@ def _print_report(report) -> None:
         typer.secho(f"  warn {line}", fg=typer.colors.YELLOW)
     for line in report.notes:
         typer.echo(f"  note {line}")
+
+
+@anim_app.command("contacts")
+def anim_contacts(
+    names: Annotated[
+        list[str] | None, typer.Argument(help="Clips; default: every baked figure and sequence.")
+    ] = None,
+    tag: Annotated[str | None, typer.Option(help="Read the clips baked with this --tag.")] = None,
+) -> None:
+    """How far each embracing arm and hand, and the joined hands, go into the partner, per clip
+    (SOLVER 17.2), from the baked anim files: cm at the deepest @ its count."""
+    from .anim.blender_run import anim_out
+    from .anim.contacts import table
+
+    lib = _library()
+    for line in table(anim_out(), names or [*lib.figures, *lib.sequences], tag):
+        typer.echo(line)
 
 
 @anim_app.command("sheet")

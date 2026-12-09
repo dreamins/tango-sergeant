@@ -27,3 +27,13 @@ def test_worse_beyond_the_tolerance_only():
     # More time at the 2 cm line, held no deeper (SOLVER 13.6): not worse.
     assert worse(before, {"her left": (3.73, 7.5), "his right": (3.6, 3.4)}) == []
     assert worse(before, {"her left": (0.0, 0.0)}) == ["his right: not measured"]
+
+
+def test_the_lines_of_the_one_measure_are_read():
+    lines = [
+        "  NOTE contact her left arm: deepest 8.8 cm (forearm 100% in the partner's right "
+        "upper arm, count 4.80); 1.25 counts over 2 cm, held 0.25 counts 6.1 cm",
+        "  NOTE contact his right arm: deepest 1.0 cm (upper arm 40% in the partner's body, "
+        "count 2.00); 0.00 counts over 2 cm, held 0.25 counts 0.4 cm",
+    ]
+    assert arm_times(lines) == {"her left": (1.25, 6.1), "his right": (0.0, 0.4)}

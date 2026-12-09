@@ -245,9 +245,16 @@ def bake(
         if line.startswith("NOTE "):
             log(f"  {line[5:]}")
     files = [stem.with_suffix(s) for s, on in ((".mp4", mp4), (".glb", glb)) if on]
-    tag = "" if view == "side" else f".{view}"
+    # "auto": the stills from the side, the worst still from the view the bake picks for it.
+    tag = "" if view in ("side", "auto") else f".{view}"
     files += [stem.with_name(f"{stem.name}{tag}.c{c:g}.png") for c in stills or []]
-    if worst_still:
+    if worst_still and view == "auto":
+        files += [
+            Path(line[4:].strip())
+            for line in out.splitlines()
+            if line.startswith("PNG ") and line.rstrip().endswith(".worst.png")
+        ]
+    elif worst_still:
         files.append(stem.with_name(f"{stem.name}{tag}.worst.png"))
     return files
 

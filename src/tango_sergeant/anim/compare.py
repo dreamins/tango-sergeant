@@ -11,8 +11,10 @@ from __future__ import annotations
 import re
 
 ARMS = ("her left", "his right")
+# The bake's line since SOLVER 17.2 (the partner's arms counted too), and the line before it.
 LINE = re.compile(
-    r"arm in time, (her left|his right): ([\d.]+) counts more than .* deepest held "
+    r"(?:contact (her left|his right) arm: .*?; ([\d.]+) counts over .* held "
+    r"|arm in time, (her left|his right): ([\d.]+) counts more than .* deepest held )"
     r"[\d.]+ counts ([\d.]+) cm"
 )
 TOLERANCE_COUNTS = 0.1
@@ -28,7 +30,8 @@ def arm_times(lines: list[str]) -> dict[str, tuple[float, float]]:
     for line in lines:
         m = LINE.search(line)
         if m:
-            found[m.group(1)] = (float(m.group(2)), float(m.group(3)))
+            arm, time = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+            found[arm] = (float(time), float(m.group(5)))
     return found
 
 
