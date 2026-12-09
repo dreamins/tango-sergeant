@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildStates, cleanAddress, mismatch } from "../../app/packs.js";
+import { autoPicks, buildStates, cleanAddress, mismatch } from "../../app/packs.js";
 
 const file = (sha, size = 10) => ({ path: `out/${sha}`, size, sha256: sha });
 const build = (id, revision, files = [file("a")]) => ({
@@ -41,4 +41,18 @@ test("a pack address is https or this device", () => {
   assert.equal(cleanAddress(" https://box.example.ts.net/pack/ "), "https://box.example.ts.net");
   assert.equal(cleanAddress("http://localhost:8765"), "http://localhost:8765");
   assert.throws(() => cleanAddress("http://192.168.1.5:8765"), /https/);
+});
+
+test("the automatic update takes changed and new drills, never one deleted here", () => {
+  const manifest = {
+    builds: [
+      { id: "a", revision: "1" }, // on the device, unchanged
+      { id: "b", revision: "2" }, // on the device, rebuilt on the computer
+      { id: "c", revision: "1" }, // new in the pack
+      { id: "d", revision: "1" }, // deleted on this device
+    ],
+  };
+  const state = { builds: { a: { revision: "1" }, b: { revision: "1" } }, declined: ["d"] };
+  assert.deepEqual(autoPicks(manifest, state).map((b) => b.id), ["b", "c"]);
+  assert.deepEqual(autoPicks(manifest, { builds: {} }).map((b) => b.id), ["a", "b", "c", "d"]);
 });

@@ -1533,6 +1533,37 @@ if (packs.supported()) {
   });
   $("pack-download").addEventListener("click", () => downloadPack());
   $("pack-delete").addEventListener("click", () => deletePackBuilds(null));
+  // The automatic update: on opening and on coming back to the app, quietly. A computer out of
+  // reach says nothing (the drills here still play); new drills reload the page once it is on
+  // a screen that can be left (never in a drill, the quiz or a rating).
+  let lastAuto = 0;
+  let autoRunning = false;
+  const autoPacks = async () => {
+    // Never while a drill plays: an update sweeps the files the old revision used.
+    if (autoRunning || Date.now() - lastAuto < 120_000 || placeLink() === null) return;
+    autoRunning = true;
+    lastAuto = Date.now();
+    try {
+      const got = await packs.autoUpdate((done, total) => {
+        status(`Updating drills from your computer: ${packs.mb(done)} of ${packs.mb(total)}`);
+      });
+      if (!got.length) return;
+      status(`${got.length} drill(s) updated from your computer.`);
+      const reloadWhenFree = () => {
+        if (placeLink() === null) return setTimeout(reloadWhenFree, 5000);
+        history.replaceState(null, "", placeLink() === "#" ? location.pathname : placeLink());
+        location.reload();
+      };
+      reloadWhenFree();
+    } catch (err) {
+      if ($("packs").open) $("pack-status").textContent = err.message;
+      else status("");
+    } finally {
+      autoRunning = false;
+    }
+  };
+  autoPacks();
+  document.addEventListener("visibilitychange", () => document.hidden || autoPacks());
 }
 
 // The light 3D mode lives with the 3D view (couple.js), keyed by device, not in the settings.

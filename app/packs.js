@@ -254,6 +254,7 @@ function keep(state, b) {
     fingerprint: b.fingerprint || null,
     at: new Date().toISOString(),
   };
+  if (state.declined) state.declined = state.declined.filter((id) => id !== b.id); // wanted again
 }
 
 async function roomFor(total) {
@@ -309,12 +310,50 @@ export async function download(address, builds, progress = () => {}) {
   await sweep(state);
 }
 
-/** Remove builds from this device (all with no ids), and the files no build uses any more. */
+/**
+ * Remove builds from this device (all with no ids), and the files no build uses any more. A
+ * build removed here is not fetched again by the automatic update; downloading it by hand
+ * takes it back.
+ */
 export async function remove(ids = null) {
   const state = await readState();
-  for (const id of ids || Object.keys(state.builds)) delete state.builds[id];
+  const declined = new Set(state.declined || []);
+  for (const id of ids || Object.keys(state.builds)) {
+    delete state.builds[id];
+    declined.add(id);
+  }
+  state.declined = [...declined];
   await writeState(state);
   await sweep(state);
+}
+
+// ---------- the automatic update (owner decision, 2026-12-09: "we need to have pack autoupdates") ----------
+
+/**
+ * What the automatic update fetches from `manifest`: every build on the device whose revision
+ * changed, and every build the pack has that this device has not got and was not deleted here.
+ */
+export function autoPicks(manifest, state) {
+  const declined = new Set(state.declined || []);
+  return manifest.builds.filter((b) => {
+    const here = state.builds[b.id];
+    return here ? here.revision !== b.revision : !declined.has(b.id);
+  });
+}
+
+/**
+ * With an address source: read its manifest and download what `autoPicks` chooses. Returns the
+ * builds fetched (empty when nothing changed). Throws when the computer cannot be reached or a
+ * download fails; what was already here is kept and still plays.
+ */
+export async function autoUpdate(progress = () => {}) {
+  if (!supported()) return [];
+  const { source } = await readState();
+  if (!source?.address) return [];
+  const manifest = await readSource(source.address);
+  const picks = autoPicks(manifest, await readState());
+  if (picks.length) await download(source.address, picks, progress);
+  return picks;
 }
 
 async function sweep(state) {
