@@ -45,6 +45,13 @@
           <option value="follower">Follower</option>
         </select>
       </label>
+      <label>System
+        <select id="system">
+          <option value="parallel">Parallel</option>
+          <option value="cross">Cross · not implemented yet</option>
+        </select>
+      </label>
+      <p class="hint cross-note" hidden></p>
       <p id="plan" class="hint"></p>
       <button id="start" class="primary">Start</button>
       <button id="open-figures">Figures and levels</button>
@@ -107,6 +114,8 @@
     <main id="figures" class="screen" hidden>
       <h2>Figures</h2>
       <p class="hint">L0 learn it first · L1 every step called (half time until 2 Clean runs) · L2 name 4 counts ahead · L3 just in time</p>
+      <div id="system-switch" class="toggle"><button data-system="parallel">Parallel system</button><button data-system="cross">Cross system</button></div>
+      <p class="cross-note" hidden></p>
       <details id="systems">
         <summary>Parallel and cross system</summary>
         <p><b>Parallel system:</b> the partners stand on opposite feet (he on his left, she on her

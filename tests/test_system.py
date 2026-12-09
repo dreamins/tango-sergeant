@@ -84,3 +84,15 @@ def test_the_app_and_the_sheet_name_the_system():
     assert data["figures"]["cruzada"]["system_line"] == "Parallel system"
     assert all(s.get("system_line") == "Parallel system" for s in data["sequences"].values())
     assert "Parallel system" in render_sheet(LIB, include_verified=True)
+
+
+def test_the_app_has_a_system_switch_and_cross_says_it_is_not_there_yet():
+    """The owner, 2026-12-08: a parallel/cross switch; cross says it is not implemented."""
+    from pathlib import Path
+
+    app = Path(__file__).parents[1] / "app"
+    html = (app / "index.html").read_text(encoding="utf-8")
+    js = (app / "app.js").read_text(encoding="utf-8")
+    assert 'id="system"' in html and 'id="system-switch"' in html
+    assert "not implemented yet" in html and "Cross system is not implemented yet" in js
+    assert 'setSystem("parallel")' in js  # opens on parallel

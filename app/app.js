@@ -1159,6 +1159,26 @@ for (const b of $("explain-role").children) {
     showExplain(explainFigure);
   });
 }
+// Parallel or cross system (the owner, 2026-12-08): everything here is parallel; cross is a
+// switch that says so. Not kept between visits: the app always opens on parallel.
+const CROSS_NOTE =
+  "Cross system is not implemented yet. Every figure and drill here is in parallel system.";
+function setSystem(value) {
+  const cross = value === "cross";
+  $("system").value = value;
+  for (const b of $("system-switch").children) b.classList.toggle("on", b.dataset.system === value);
+  for (const p of document.querySelectorAll(".cross-note")) {
+    p.textContent = CROSS_NOTE;
+    p.hidden = !cross;
+  }
+  $("figure-list").hidden = cross;
+  $("start").disabled = cross;
+}
+$("system").addEventListener("change", () => setSystem($("system").value));
+for (const b of $("system-switch").children) {
+  b.addEventListener("click", () => setSystem(b.dataset.system));
+}
+setSystem("parallel");
 $("open-figures").addEventListener("click", showFigures);
 $("figures-back").addEventListener("click", () => {
   describePlan();

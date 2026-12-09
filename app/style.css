@@ -188,6 +188,7 @@ pre.diag { white-space: pre-wrap; word-break: break-word; font-size: .8em; backg
 .toggle { display: flex; gap: 4px; margin: 4px 0 12px; }
 .toggle button { flex: 1; margin: 0; }
 .toggle button.on { background: #fff; color: #000; }
+.cross-note { color: #fc6; }
 
 /* The build fingerprint: which files this page shows (it reloads itself when they change). */
 #watermark { position: fixed; right: 6px; bottom: 4px; font-size: 11px; color: #fff5; pointer-events: none; z-index: 9; font-family: monospace; }
