@@ -82,6 +82,19 @@ ARM_PARTS = tuple(f"upper arm {k}%" for k in (40, 60, 80, 100)) + tuple(
 # head, capsules for both arms and hands. Where the probe's sign is in doubt (near a hole the
 # left-out arms leave) a capsule this near decides; with none near, the point is outside.
 CAPSULE_NEAR = 0.03
+# SOLVER 17.7, the contact pairs: an embracing arm's points that may lie on the partner (limit
+# the surface, no SKIN_GAP), and on what: her forearm and elbow on his right upper arm, his
+# forearm on her back and left side.
+ARM_CONTACT = {
+    "follower": (
+        frozenset(("upper arm 100%", "forearm 25%", "forearm 50%", "forearm 75%", "forearm 100%")),
+        frozenset(("right upper arm",)),
+    ),
+    "leader": (
+        frozenset(("forearm 25%", "forearm 50%", "forearm 75%", "forearm 100%")),
+        frozenset(("body",)),
+    ),
+}
 RING_HALF = 0.04  # share of a bone: the half width of the ring that measures an arm's radius
 PALM_ON = 0.02  # a resting palm further off the partner than this is off it (HAND_OFF)
 GRIP_IN = 0.003  # the joined hands into each other deeper than this, m (warning)
@@ -158,6 +171,7 @@ HER_LEFT = {
     "elbow_out": 0.0,
     "rest": 0.0,
     "lift_max": CLEAR_TRIES * CLEAR_STEP,
+    "lie": 30.0,  # SOLVER 17.7: her forearm lies on his upper arm this far from straight up
 }
 # The joined hands, palm to palm with the fingers up: palm centres this far apart (two hands'
 # half thickness each), the wrists this far under the grip; hers sits a little higher.
@@ -611,22 +625,29 @@ class Body:
         self, posed: dict[str, Matrix], spheres: list[tuple[Vector, float]], shape=None
     ) -> list[tuple[float, str]]:
         """Each sphere's gap from this body, negative inside it, and what of the body is
-        nearest: "body" (torso, neck, head) or an arm or hand. ``shape``: this pose's
-        ``shape``, when many calls share one pose."""
+        nearest: "body" (torso, neck, head) or an arm or hand. A sphere is (point, radius) or
+        (point, radius, skin, contact): ``skin`` is kept off every part of the body except
+        those in ``contact``, which it may lie on (SOLVER 17.7, the contact pairs).
+        ``shape``: this pose's ``shape``, when many calls share one pose."""
         frames, caps = shape or self.shape(posed)
         probe = self.dancer.probe
         out = []
-        for point, radius in spheres:
-            best, what = math.inf, "body"
+        for sphere in spheres:
+            point, radius = sphere[0], sphere[1]
+            skin, contact = (sphere[2], sphere[3]) if len(sphere) > 2 else (0.0, ())
+            best, what, near = math.inf, "body", math.inf
             for a, b, r, part, mid, bound in caps:
-                if (point - mid).length - bound >= best:
+                if (point - mid).length - bound - skin >= best:
                     continue
-                g = point_segment(point, a, b)[0] - r
+                dist = point_segment(point, a, b)[0] - r
+                near = min(near, dist)
+                g = dist - (0.0 if part in contact else skin)
                 if g < best:
                     best, what = g, part
             d, doubt = probe.signed_in(frames, point)
-            if doubt and best < CAPSULE_NEAR:
+            if doubt and near < CAPSULE_NEAR:
                 d = math.inf  # near a hole of the surface: the capsule there decides
+            d -= 0.0 if "body" in contact else skin
             if d < best:
                 best, what = d, "body"
             out.append((best - radius, what))
@@ -871,15 +892,18 @@ class Dancer:
         """Where a palm lies on top of the right shoulder: found once in the rest pose, a ray
         down a little inside the joint (outside it the surface leaves out the arm), and carried
         with the collarbone. Found again each frame, a miss now and then moved the point and her
-        hand jumped 7 cm."""
+        hand jumped 7 cm. The probe leaves the arm out, so the ray can fall through where the
+        arm was into the armpit: a hit below the joint is no top, and the top is then the
+        upper arm's ring above the joint."""
         if getattr(self, "_top", None) is None:
             shoulder = self.head_rest("upperarm_r")
             right = self.forward.cross(UP)
             hit = self.probe.hit(self.rest, shoulder + UP * 0.4 - right * 0.03, -UP, shoulder)
-            if hit is not None and (hit[0] - shoulder).length < TOP_NEAR:
+            if hit is not None and (hit[0] - shoulder).length < TOP_NEAR and hit[0].z > shoulder.z:
                 self._top = hit[0] + hit[1] * HAND_DEPTH
             else:
-                self._top = shoulder + UP * (ARM_RADIUS["upper"] + HAND_DEPTH)
+                self._top = shoulder + UP * (self.arm_radii["r"]["upper"][0] + HAND_DEPTH)
+            print(f"NOTE his shoulder top {(self._top - shoulder).z * 100:+.1f} cm over the joint")
         return self.on_body(posed, self._top, "clavicle_r")
 
     def turned(self, posed: dict[str, Matrix], v: Vector, bone: str = "spine_03") -> Vector:
@@ -1105,8 +1129,7 @@ class Dancer:
         spheres are those whose part starts with "wrist", "palm" or ends with "knuckle"."""
         s = ARMS[side]
         out = [
-            (p, r + SKIN_GAP, part)
-            for (p, r), part in zip(self.arm_points(s, posed), ARM_PARTS, strict=True)
+            (p, r, part) for (p, r), part in zip(self.arm_points(s, posed), ARM_PARTS, strict=True)
         ]
         wrist = posed[f"hand_{s}"].translation
         out.append((wrist.copy(), PALM_RADIUS, "wrist"))
@@ -1214,6 +1237,79 @@ def lay_hand(
     return wrist, -out, along.normalized() if along.length > 1e-6 else fingers
 
 
+HER_WISH: list = []  # (count, her_on_his_arm()) per sample, for the report of 17.7
+
+
+def her_on_his_arm(
+    lead: Dancer, lp: dict, foll: Dancer, fp: dict, lie: float, track: list[Vector]
+) -> dict:
+    """Her left arm's wish of SOLVER 17.7, built on his right upper arm as solved. The line: his
+    upper arm moved off its axis by his radius there and her forearm's, ``lie`` degrees from
+    straight up toward his outside. Her elbow: the point of the line her upper arm's length from
+    her shoulder, the one nearer his elbow (the nearest point if none reaches; never past his
+    elbow). Her wrist: her forearm's length on, along the line toward his shoulder, and past the
+    line's end over his shoulder top along her track (``track``: home spot, shoulder top, ...)."""
+    s_his, e_his = lp["upperarm_r"].translation, lp["lowerarm_r"].translation
+    axis = (e_his - s_his).normalized()
+    up = (UP - axis * UP.dot(axis)).normalized()
+    side = axis.cross(up)
+    if side.dot(lead.chest(lp)[2]) < 0:
+        side = -side
+    out = up * math.cos(math.radians(lie)) + side * math.sin(math.radians(lie))
+    his_r = lead.arm_radii["r"]["upper"]
+    her_r = sum(foll.arm_radii["l"]["fore"]) / 4
+
+    def radius(k: float) -> float:  # his upper arm's, between the rings at the quarters
+        x = min(max(k * 4 - 0.5, 0.0), 3.0)
+        i = min(int(x), 2)
+        return his_r[i] + (his_r[i + 1] - his_r[i]) * (x - i)
+
+    def at(k: float) -> Vector:
+        return s_his + (e_his - s_his) * k + out * (radius(k) + her_r)
+
+    shoulder = foll.shoulder("left", fp)
+    upper, fore = foll.lengths["arm_l"]
+    steps = 400
+    ks = [1.0 - i / steps for i in range(steps + 1)]  # from his elbow toward his shoulder
+    reach = [(at(k) - shoulder).length - upper for k in ks]
+    k_elbow = next(
+        (ks[i] for i in range(steps) if (reach[i] >= 0) != (reach[i + 1] >= 0)),
+        ks[min(range(steps + 1), key=lambda i: abs(reach[i]))],
+    )
+    elbow = at(k_elbow)
+    wrist, k_wrist, on_line = None, None, True
+    for k in ks:
+        if k < k_elbow and (at(k) - elbow).length >= fore:
+            wrist, k_wrist = at(k), k
+            break
+    if wrist is None:  # past the line's end: over his shoulder top toward the spot on his back
+        on_line = False
+        path = [at(0.0), track[1], track[0]]
+        for a, b in zip(path, path[1:], strict=False):
+            for i in range(1, 101):
+                p = a.lerp(b, i / 100)
+                if (p - elbow).length >= fore:
+                    wrist = p
+                    break
+            if wrist is not None:
+                break
+        wrist = wrist or path[-1]
+    back = -lead.chest(lp)[1]
+    fingers = back - out * back.dot(out)
+    fingers = fingers.normalized() if fingers.length > 1e-6 else back
+    return {
+        "elbow": elbow,
+        "wrist": wrist,
+        "palm": -out,
+        "fingers": fingers,
+        "k_elbow": k_elbow,
+        "k_wrist": k_wrist,
+        "on_line": on_line,
+        "elbow_off": (elbow - shoulder).length - upper,
+        "wrist_to_shoulder": (wrist - s_his).length,
+    }
+
+
 def arm_under(foll: Dancer, fp: dict, lead: Dancer, lp: dict) -> bool:
     """Her left arm under his right where they cross, seen from above (17.3, the layering)."""
     hers = [fp[f"{b}_l"].translation for b in ("upperarm", "lowerarm")]
@@ -1232,8 +1328,19 @@ def limb_spheres(me: Dancer, side: str, posed: dict, palm: Vector, fingers: Vect
     touch, so they are left to the final pose)."""
     s = ARMS[side]
     wrist = me.carried(f"hand_{s}", posed).translation
-    out = [(p, r + SKIN_GAP) for p, r in me.arm_points(s, posed)]
-    return out + [(p, PALM_RADIUS) for p in palm_points(me, side, wrist, palm, fingers)]
+    out = [(p, r, part) for (p, r), part in zip(me.arm_points(s, posed), ARM_PARTS, strict=True)]
+    out += [(p, PALM_RADIUS, "palm") for p in palm_points(me, side, wrist, palm, fingers)]
+    return measured(me.role, out)
+
+
+def measured(role: str, spheres: list[tuple[Vector, float, str]]) -> list:
+    """A limb's spheres as Body.gaps takes them: the arm's points keep SKIN_GAP off the partner
+    except where 17.7 lets them lie on it; the hand may touch anything it rests on."""
+    lie, on = ARM_CONTACT[role]
+    return [
+        (p, r, SKIN_GAP, on if part in lie else ()) if part in ARM_PARTS else (p, r, 0.0, ())
+        for p, r, part in spheres
+    ]
 
 
 def arm_table(who: str, dancers: dict, mine: dict, fwd: Vector, theirs: dict, per_t: list):
@@ -1523,15 +1630,23 @@ def bake(
         give_peak = {"his": (0.0, 0, 0.0, 0), "her": (0.0, 0, 0.0, 0)}
 
     # SOLVER 17.3 (in trial: TANGO_CLEAR_SOLVE=1) or the passes before it.
-    clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") == "1"
+    clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") in ("1", "2")
+    # "2": her arm on the wish of 17.7 alone, with no search and no lift (the check 17.7 asks
+    # for before 17.3 is run on it).
+    wish_only = os.environ.get("TANGO_CLEAR_SOLVE") == "2"
     hold = {**HOLD, **(poses.get("hold") or {})}
     paths: dict = {}
     lifts: dict = {}
     table: dict = {}
+    her_cfg = {**HER_LEFT, **(her_left or {})}
     if clear_solve:
         # SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi),
         # solved over the whole clip so that nothing of it is inside the partner.
-        paths, table = clear_paths(lead, foll, n, spc, gives, her_left, give_cfg)
+        if wish_only:
+            paths = {who: ([0.0] * n, [0.0] * n) for who in RESTING}
+            table = {"his clear": 0.0, "her clear": 0.0}
+        else:
+            paths, table = clear_paths(lead, foll, n, spc, gives, her_left, give_cfg)
 
         def arms_at(k: int, steady: dict, lifts: dict | None) -> tuple:
             """Sample ``k`` posed: the bodies, the resting hands laid on the partner (17.4) and
@@ -1541,14 +1656,36 @@ def bake(
             joined = Vector(lead.data["hands"]["left"][k])
             look_past(lead, lp, foll, fp)
             give = {who: paths[who][0][k] for who in paths}
+            tracks: dict = {}
             lt, le, ft, fe = embrace(
-                lead, lp, foll, fp, short, joined, None, her_left, give, None, give_cfg, clear=True
+                lead,
+                lp,
+                foll,
+                fp,
+                short,
+                joined,
+                None,
+                her_left,
+                give,
+                tracks,
+                give_cfg,
+                clear=True,
             )
             for who, me, mine, targets, elbows, other, theirs in (
                 ("his", lead, lp, lt, le, foll, fp),
                 ("her", foll, fp, ft, fe, lead, lp),
             ):
                 side = RESTING[who][1]
+                if who == "her" and wish_only:
+                    # 17.7: her forearm on his arm as solved (just above), her hand where it ends.
+                    wish = her_on_his_arm(lead, lp, foll, fp, her_cfg["lie"], tracks["her"][1])
+                    targets[side], elbows[side] = wish["wrist"], wish["elbow"]
+                    targets["hold"][side] = (
+                        wish["palm"],
+                        wish["fingers"],
+                        targets["hold"][side][2],
+                    )
+                    HER_WISH.append((poses["u0"] + k / spc, wish))
                 palm, fingers, curl = targets["hold"][side]
                 shape = other.body.shape(theirs)
                 wrist, palm, fingers = lay_hand(
@@ -1568,8 +1705,37 @@ def bake(
                 targets[side] = wrist
                 targets["hold"][side] = (palm, fingers, curl)
                 elbows[side] = swing(elbows[side], me.shoulder(side, mine), wrist, paths[who][1][k])
+                if who == "his":  # hers lies on his arm as solved
+                    lead.pose_arm("right", lp, lf, lt["right"], le["right"])
             lead.pose_arms(lp, lf, lt, le)
             foll.pose_arms(fp, ff, ft, fe)
+            if wish_only:
+                w = HER_WISH[-1][1]
+                w["elbow_miss"] = (fp["lowerarm_l"].translation - w["elbow"]).length
+                w["wrist_miss"] = (foll.carried("hand_l", fp).translation - w["wrist"]).length
+                w["target_miss"] = (ft["left"] - w["wrist"]).length
+                if k == 0:  # the geometry at the first (square) sample, in his chest frame
+                    o, f, r = lead.chest(lp)
+
+                    def c(v: Vector) -> str:
+                        d = v - o
+                        a, b, u = d.dot(f) * 100, d.dot(r) * 100, d.z * 100
+                        return f"({a:+.0f} fwd {b:+.0f} right {u:+.0f} up)"
+
+                    s_h, e_h = lp["upperarm_r"].translation, lp["lowerarm_r"].translation
+                    print(
+                        f"NOTE her wish geometry: his shoulder {c(s_h)} elbow {c(e_h)}; her "
+                        f"shoulder {c(foll.shoulder('left', fp))}; wished elbow {c(w['elbow'])} "
+                        f"wrist {c(w['wrist'])}; posed elbow {c(fp['lowerarm_l'].translation)} "
+                        f"wrist {c(foll.carried('hand_l', fp).translation)}; shoulder top "
+                        f"{c(tracks['her'][1][1])}, back spot {c(tracks['her'][1][0])}"
+                    )
+                    for (pt, rad), part in zip(foll.arm_points("l", fp), ARM_PARTS, strict=True):
+                        dist, _ = point_segment(pt, s_h, e_h)
+                        print(
+                            f"NOTE her wish geometry: her {part} {c(pt)}, {dist * 100:.1f} cm "
+                            f"from his upper arm's axis (radius {rad * 100:.1f})"
+                        )
             return lp, lf, fp, ff, lt, le, ft, fe
 
         def roles(who: str, lp, lf, fp, ff, lt, le, ft, fe) -> tuple:
@@ -1589,7 +1755,7 @@ def bake(
                 shape = other.body.shape(theirs)
                 palm, fingers, _ = targets["hold"][side]
                 lift = Vector()
-                for _ in range(CLEAR_LIFTS):
+                for _ in range(0 if wish_only else CLEAR_LIFTS):
                     spheres = limb_spheres(me, side, mine, palm, fingers)
                     gaps = other.body.gaps(theirs, spheres, shape)
                     m = min(range(len(gaps)), key=lambda i, gaps=gaps: gaps[i][0])
@@ -1837,6 +2003,24 @@ def bake(
             "stayed at the expected point (a hand point off the partner's back?)"
         )
     contacts.report()
+    if wish_only and HER_WISH:
+        # 17.7's check: where her elbow and wrist land along his upper arm (k: 0 his shoulder,
+        # 1 his elbow), every half count.
+        step = max(1, round(spc / 2))
+        for count, w in HER_WISH[::step]:
+            where = (
+                f"wrist on the line at k {w['k_wrist']:.2f}"
+                if w["on_line"]
+                else "wrist past his shoulder, over its top"
+            )
+            print(
+                f"NOTE her wish {count:6.2f}: elbow at k {w['k_elbow']:.2f} "
+                f"({w['elbow_off'] * 100:+.1f} cm from her upper arm's reach), {where}, "
+                f"{w['wrist_to_shoulder'] * 100:.1f} cm from his shoulder joint; posed, the "
+                f"elbow {w.get('elbow_miss', 0) * 100:.1f} cm and the wrist "
+                f"{w.get('wrist_miss', 0) * 100:.1f} cm off the wish (the laid target "
+                f"{w.get('target_miss', 0) * 100:.1f} cm)"
+            )
     if not clear_solve:
         print(
             "NOTE the bake moved, up to: her hand up "
@@ -2248,7 +2432,7 @@ class Contacts:
         for who, _, role, side in self.WHO:
             me, other = dancers[role], dancers[partner[role]]
             spheres = me.limb(side, posed[role])
-            gaps = other.body.gaps(posed[partner[role]], [(p, r) for p, r, _ in spheres])
+            gaps = other.body.gaps(posed[partner[role]], measured(role, spheres))
             rows = [(g, part, what) for (g, what), (_, _, part) in zip(gaps, spheres, strict=True)]
             arm, hand = rows[: len(ARM_PARTS)], rows[len(ARM_PARTS) :]
             g, part, what = min(rows)

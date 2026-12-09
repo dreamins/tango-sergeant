@@ -64,7 +64,12 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert "steady_hold(" in SOURCE and "clear_paths(lead, foll, n, spc, gives" in SOURCE
     assert "lay_hand(" in SOURCE and "clear=True" in SOURCE
     # Until 17.3 meets 17.6 the passes before it stay the default, the solve on trial only.
-    assert 'clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") == "1"' in SOURCE
+    assert 'clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") in ("1", "2")' in SOURCE
+    # "2" is the check of 17.7: her forearm's wish built on his arm, no search, no lift.
+    assert 'wish_only = os.environ.get("TANGO_CLEAR_SOLVE") == "2"' in SOURCE
+    assert "def her_on_his_arm(" in SOURCE and "range(0 if wish_only else CLEAR_LIFTS)" in SOURCE
+    # The probe leaves the arm out: a shoulder-top hit below the joint fell into the armpit.
+    assert "hit[0].z > shoulder.z" in SOURCE
     assert "smooth[key_] = [held[key_]] * n" in SOURCE
 
 
