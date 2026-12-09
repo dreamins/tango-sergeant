@@ -3245,3 +3245,14 @@ mesh and goes by that (the probe stays for the search; it gets a two-bone blend 
 two disagree by more than 0.5 cm where the solver acts); the grip is rebuilt from open hands
 moved apart until they clear; then the 27 clips locally for the owner. Still open with him:
 his hand at her waist or the couple closer. Not verified by me: every number is Opus's.
+
+## P27: the probe hid the hands; they go to the posed mesh (Fable, 2026-12-09)
+
+The second look (37c2cdc) shows the probe up to 10 cm wrong at the hands: her thumb is 6 cm
+inside his shoulder, read as outside, because her home is at the hole the probe has at his
+shoulder. SOLVER 17.13: no further rule at the hole. After the arms are solved and keyed
+with open hands, the scene is evaluated once per sample and every hand (palm, fingers,
+thumb, the grip, the last lift) is laid against the partner's posed mesh; the probe keeps
+the maps and tables, in which a hand counts only with wrist and knuckles. The grip is being
+built by Opus meanwhile. Still open with the owner: his hand at her waist or the couple
+closer. Not verified by me: every number is Opus's.

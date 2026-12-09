@@ -2317,3 +2317,50 @@ one bone while her spine bends, and the dress stands off the skin.
    partner for depths that were not there would be the first thing the owner sees. Not
    before 1 and 3: with the fingers as they are he would be judging what is known to be
    unfinished.
+
+### 17.13 The hands are laid against the posed mesh; the probe only searches for arms **[second look built 37c2cdc, numbers as reported by Opus; the ruling is design, not run]**
+
+The second look of 17.12 is built, and the probe is wrong where the hands are, by up to
+10 cm: her thumb's tip is 5.9 to 6.5 cm inside his shoulder where the probe reads 0.6 to
+2.2 cm outside (and the stills agree with the posed mesh: the thumb cannot be seen, it is
+in him); his fingers at her side in molinete_left 3.5 to 6.2 cm in where the probe reads 1.7
+to 4.1 cm out. `CLEAR_FAIL` by the posed mesh: 266, 566, 503 samples. The arms agree. So
+this is what the owner saw, and the probe was hiding it.
+
+The cause is in what the probe is: a torso with a hole at each shoulder, and her home is on
+his shoulder, at the hole. Inside or outside cannot be told at a hole; the parity vote gave
+a false 4.4 cm once, the rim rule that cured it now passes a true 6 cm. Each further rule
+at the rim would be the next tuned value. **The probe is not mended there.**
+
+**The ruling: the first of the three ways offered, made cheap by its order.** The partner's
+mesh does not depend on the hand that is being laid on it, only on the partner's own bones.
+So, per sample:
+
+1. Bodies and all four arms are solved as now (the tables of 17.3, the probe and capsules),
+   and keyed with the hands open.
+2. **One evaluation of the scene, and from it one surface per dancer**: the evaluated meshes,
+   skin and clothes, as the second look already reads them.
+3. **Every hand is laid against that surface**: the palm's plane, the fingers and the thumb
+   closing until they touch or opening to come out (17.4, 17.11), her fingers and his in the
+   grip, and the last step of 17.3 (the wrist moved out while anything of the hand is
+   inside). All their trials ask the surface of step 2, which no trial changes. Where the
+   last step moves a wrist, the arm is solved again and the partner's surface is *not* made
+   again: one round, and the second look after the bake reports what is left.
+4. The thumb of a draped hand closes to the index finger all the way if that is what brings
+   it out; the limit of 15 degrees is for opening a finger backward, not for this.
+
+**What the probe still does:** the maps and the tables, that is the search for the arms'
+place, where it agrees with the posed mesh. In them **the hand counts only with its wrist
+and four knuckles**; fingers and thumb are left to step 3, so that a finger the probe
+misreads no longer decides where an arm goes. The rim rule stays as it is; the two homes
+are not mapped again unless the 27 clips' second look shows an arm off.
+
+**The caveat about sign** (the skin under the clothes is deleted, clothes are open shells,
+the side comes from the nearest face's normal) is accepted for depths of a few centimetres,
+which is all a hand has. It is to be printed whenever the nearest face is further than 5 cm:
+there the side is not to be trusted, and such a sample is reported, not silently counted
+either way.
+
+**Cost:** one evaluation and two surfaces per sample. If a clip takes more than twice what
+it takes now, say so before the 27 are run; the surfaces can then be made on every second
+sample for the search of step 3 and on every sample only for its last check.
