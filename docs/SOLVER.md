@@ -1626,6 +1626,20 @@ cm into her; the arms' worst frame 7.0 / 6.4 -> 6.9 / 6.1 cm; the hands' travel 
 The clip and seq1 pass the publish gate. What is left (her arm and fingertips into him
 while she is turned) is the case of 14.1, which continuity was never going to cure.
 
+### 13.9 The hand leaves home past 14 degrees, not 20 **[motion value, 2026-12-08; measured by Opus]**
+
+`embrace.give_leave_facing` 20 -> 14. `tango anim compare`, time over 2 cm (counts) and depth
+held 0.25 counts (cm): forward_ochos, her left 1.60 -> 1.40 and 2.6 -> 2.5, his right 1.43 ->
+1.20 and 4.0 -> 3.0; back_ochos, travelling_back_ochos and cadencia_left_half_turn unchanged;
+no clip worse. In the embrace still at count 3.2 her forearm no longer cuts into his
+shoulder. Tried and not taken: 8 with the return at 4 (both back ochos worse, the hand
+leaving in turns too small to need it, as in 13.5), and a faster `give_speed` (no change).
+The hysteresis is now out above 14, back below 10.
+
+Also looked at with it (AUDIT, E1 and E2): the joined hands at 0.18 instead of 0.25 and the
+elbow pole forward. In a top view the hands already sit about half way between the two and
+the elbows are level with the shoulders; the trial barely changed the picture. No change.
+
 ## 14. The embrace opens in a large pivot (P24) **[built, measured, not used: see 14.1]**
 
 What is left after section 13: in forward_ochos, with the give on and the leader's feet as the

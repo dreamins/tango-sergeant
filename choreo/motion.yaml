@@ -90,7 +90,7 @@ embrace:                     # hand targets, x forward, y left, in the frame nam
   give_rule: reach                      # 13.2: the arm's fit moves the hand (rigid: 13.1)
   give_reach: {lo: 0.55, hi: 0.90}      # 13.2: shoulder-to-wrist share of the arm that fits
   give_return_facing: 10.0              # 13.4: a hand starts home once the chests are this square
-  give_leave_facing: 20.0               # 13.5: a hand at home leaves only past this facing error
+  give_leave_facing: 14.0               # 13.5: a hand at home leaves only past this facing error (was 20; SOLVER 13.9)
   hold_shift: 0.45                      # 13.8: m a count a resting hand's target moves on the partner, at most
   hold_turn: 300.0                      # 13.8: degrees a count it turns, at most
   her_left:                             # what the bake places her left arm by (AUDIT finding 3)

@@ -3152,3 +3152,13 @@ Owner decision, built by Opus: a "System" select on the first screen and a Paral
 toggle on the Figures screen; Cross says it is not implemented yet, hides the figure list and
 keeps Start off; the app always opens on Parallel. SPEC section 5 now says so in place of
 "No setting, no filter", and PLAN P26 notes that only the cross-system content is left.
+
+## Two values changed before the next full bake (Fable, 2026-12-08)
+
+- `embrace.give_leave_facing` 20 -> 14, on Opus's measurement (SOLVER 13.9): forward_ochos
+  better for both arms, no clip worse.
+- `baldosa`: the first step 34 cm instead of 45, the two outside steps 16 and 18 (AUDIT D1:
+  three lessons say a small back step, and so does our own text). Passes alone and in seq1b,
+  rig sizes and default; her and his hip drop in the figure go to 0. Stays `verified: false`.
+- AUDIT E1 and E2 are closed without change (Opus looked from above).
+Everything needs the re-bake. Not verified: any render.
