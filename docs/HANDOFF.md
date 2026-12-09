@@ -3268,3 +3268,17 @@ and her fingers' tilt is chosen where they are least inside his. The 27 clips ar
 with the grip flagged, to see arms, hands and the unsmoothed lifts everywhere. Open with the
 owner: his hand at her waist or the couple closer. Not verified by me: every number is
 Opus's; the grip design is not run.
+
+## P27: all clips run; lift and grip, second round (Fable, 2026-12-09)
+
+Under `TANGO_CLEAR_SOLVE=1` (b6e8964) 20 of the 23 measured clips have no sample inside the
+partner by the posed mesh, and her arm is never under his; forward_ochos,
+travelling_back_ochos and molinete_left keep his forearm 1.0 to 1.2 cm in her side. Two of
+my rulings in 17.14 failed as built (a08ba42): the lift's smoothing (speed above the jump
+limit, direction not smoothed) and the grip (tilt chosen by a wrong measure, a shared normal
+her wrist cannot reach). SOLVER 17.15: the lift is smoothed as a vector at a new value
+`embrace.lift_speed` 0.20 m a count; the grip's plane and her tilt are chosen among
+candidates by the wrists' limits, her hand sits toward his thumb, thumbs open first and
+close last; a still decides before the numbers. To do: the four drills into
+`anim contacts`. The owner is judging a local bake with the grip flagged; his answer about
+his hand's place is still open. Not verified by me: every number is Opus's.

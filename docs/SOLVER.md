@@ -2422,3 +2422,66 @@ be watched in it and reported with the table:
 
 The owner sees the 27 when the grip is in, unless the grip takes more than this one round;
 then he sees them with the grip flagged and is told so.
+
+### 17.15 All clips: arms and resting hands hold. The lift as a vector; the grip by what the wrists can do **[27 clips run b6e8964, 17.14 built a08ba42, numbers as reported by Opus; rulings are design, not run]**
+
+**The 23 clips that `anim contacts` measures** (the four drills are not in it yet; they are
+to be, seq1 holds forward_ochos): `CLEAR_FAIL` by the posed mesh 0 in 20 clips, 65 in
+forward_ochos, 15 in travelling_back_ochos, 4 in molinete_left. Her arm 0.0 cm everywhere
+but forward_ochos (0.5); never under his. His arm 0.0 but in those three (1.0 to 1.2 cm,
+forearm in her side). Her hand 0.1 to 0.7, his 0.0 to 0.2. `HAND_OFF` only in forward_ochos
+(his palm on 89 % against 90). The grip 1.3 to 1.8 cm everywhere. The baseline of 17.7 was
+7 to 9 cm in every clip.
+
+**The lift.** The last step's lift jumps more than 1 cm between samples in 11 clips (mostly
+his hand, 1.0 to 1.9 cm; her hand up to 3.5 cm in forward_ochos). 17.14's smoothing changed
+nothing, for two reasons Opus found, both mine: the hold filter's speed is 1.5 cm a sample,
+above the 1 cm I called a jump; and only the lift's length was smoothed while its direction
+jumped. Ruling:
+
+- The lift is a vector, and it is smoothed as one: its length takes the upper envelope at
+  `embrace.lift_speed`, a new value, **0.20 m a count** (0.7 cm a sample at 30); its
+  direction is the mean of the needed lifts' directions over a quarter count either side,
+  each weighed by its length.
+- The hands are laid again at that lift. What the last step still has to add after that is
+  not smoothed, and is reported.
+- The second pass is run only in a clip whose first pass has a jump over 1 cm.
+
+**The grip.** 17.14 as built leaves 1.7 cm and two flat palms, a high five. Parting along
+the shared normal works (0.01 to 0.12 cm palm in palm). Two things do not:
+
+- *The tilt.* I had it chosen where her straight fingers are least inside his hand. That
+  picks 45 degrees, the end of the range, where her fingers lie across his and stop his from
+  closing. The measure was wrong: her fingers belong over the web between his thumb and
+  index finger, nearly across his hand, and what is in the way there is the two thumbs.
+- *Her wrist.* In forward_ochos her palm stays up to 46 degrees off the shared plane. The
+  middle between two wished normals is not a normal that both wrists can reach.
+
+Ruling, replacing steps 3 and 5 of 17.14 (steps 1, 2 and 4 stay):
+
+1. **The plane and the tilt are chosen by what both wrists can do.** A hand's fingers can
+   point at most `WRIST_BEND` from its forearm. Candidates: the grip's normal turned from
+   `across` about the vertical by -30 to +30 degrees in steps of 10, her tilt from 60 to 90
+   in steps of 5. Taken is the candidate nearest (`across`, 75) at which his fingers and
+   hers are both within `WRIST_BEND` less 5 degrees of their forearms; if none is, the one
+   with the least excess, and the excess is printed. The choice is carried from sample to
+   sample by the hold filter, as a hand's place is.
+2. **Her hand sits toward his thumb.** Along her fingers' direction her palm is moved from
+   opposite his palm's middle until her knuckles are 1 cm short of the edge of his palm
+   between his index knuckle and the base of his thumb: her fingers then reach past that
+   edge and have something to close round.
+3. **Thumbs open first and close last.** Before her hand is placed, both thumbs are opened
+   away from their palms (his in his palm's plane, away from his index; hers lifted off his
+   palm), up to 45 degrees. Then, in this order, each by the whole-finger rule: her four
+   fingers close over the web onto the back of his hand (to at most 70, 60, 40 degrees);
+   his four fingers close round the edge of her hand; his thumb closes onto her fingers;
+   her thumb closes beside his.
+4. **A still before the numbers**: walk_in, view `grip`, at the square pose. If it reads
+   as a hand held and not as two palms, then `GRIP_IN` over all clips; at most 0.3 cm
+   (17.6). This is the second round of the grip; if it does not hold, the still and the
+   pairs come to me and the owner is told the grip is not done.
+
+**For the owner now** (Opus bakes the 27 on a08ba42, local, grip flagged): what he asked
+about, her hand and both arms, is what he is to judge; the grip and the three clips with his
+forearm in her side are named to him as open. His answer on his hand's place (at her waist,
+or the couple closer) is still wanted and decides whether these homes stay.
