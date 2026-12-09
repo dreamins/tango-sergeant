@@ -2177,3 +2177,56 @@ this distance for these two bodies.
 3. His right arm (2.0, 5.6, 2.2 cm into her; his hand 2.3, 4.6, 3.9 cm) and the joined hands
    (about 2 cm) are that table and 17.4, as planned. If his arm's map at the square pose
    shows what hers did, no clear cell at his home, it comes to me as hers did.
+
+### 17.10 His arm's wish is impossible as well: a map for him, made together with her home **[design; the table is Opus's (db064e4), the reasoning mine, not run]**
+
+Built since 17.9 (970b177, db064e4): her thumb stops at contact; the probe knows the rim of
+the holes its arms leave, and near the rim the capsule decides (a thumb read 4.4 cm inside
+that was 0.9 cm outside); 17.3's table about her home. At her home alone her arm is 0.0 and
+0.6 cm in, her hand 0.5 and 3.1 cm (walk_in, forward_ochos).
+
+**His table at the square pose has no clear cell at his home or anywhere but the arm end of
+his track**: 1 to 2 cm past the limit at home, 1 to 11 cm along the rest, his forearm's
+middle in her body and its wrist end in her left upper arm. The path took the arm end, his
+hand slid the whole track, her arm came under his again, and the result was worse than her
+home alone (walk_in 291 samples of `CLEAR_FAIL`, forward_ochos 650). Opus stopped there, as
+17.9 asked.
+
+**Why.** It is the same fault as hers. His elbow cannot come further forward than his upper
+arm is long, 30 cm in front of his chest at the most, and her left side is 37 cm in front of
+it. His hand is wished at her spine (13.1). A straight forearm from an elbow that is still in
+front of her side to a hand at the middle of her back goes through her side: an arm cannot
+bend round her. At this distance his hand does not reach her spine with a clear arm. In an
+open hold it lies on the left of her back, on or below her left shoulder blade, and the map
+is to say where.
+
+**The decision: a map for his arm, as hers, with three differences.**
+
+1. **Her arm is in it.** The map is made with her arm at her home (17.9). A cell is clear
+   only if his limb is clear of her, **and** her arm at her home is clear of his arm in that
+   cell and over it. 17.7 said his table need not know the layering: withdrawn. The same
+   holds for his table of 17.3 at every sample: a cell that puts her arm under his, or into
+   it, is not clear.
+2. **The hand's height is a third side of the map.** His track runs at one height on her
+   back (`LEAD_HAND_UP`), and his forearm has to pass under her upper arm on the way, which
+   is a question of height more than of place. The map is made at the present height and at
+   4 and 8 cm lower and 4 cm higher: `t` over the whole track in 21 places, the elbow round
+   the whole circle every 15 degrees, four heights, about 2000 poses, once.
+3. **The arm end does not count as home.** Cells from `t` +0.8 on (his hand on her upper
+   arm) are left out of the choice of home: that is where a give goes, not where the hold
+   rests.
+
+Home is, as hers, the clear cell with all its neighbours clear (in `t`, `phi` and height)
+that is nearest the wish; the present height is preferred, then the lower ones. It is
+printed with his wrist's and elbow's place on her, and the map with it. Her map is not made
+again: her home sits on the top of his shoulder, which his elbow's swing hardly moves; the
+bake at both homes then says whether that holds (her arm's numbers must stay those of 17.9).
+
+**If his map has no such cell, it comes to me with the stills of the best cell**, and then
+it is the owner's question: the couple stands 35 cm apart (`couple.distance`) with his hand
+wished on her back, and one of the two has to give. That is not searched round and not
+decided by me.
+
+**Until his home is found** the default bake stays the old passes. Her home alone
+(`TANGO_CLEAR_SOLVE=2`) is the best so far and is what the owner's two stills show; it does
+not become the default before his verdict on the hand's place.

@@ -3210,3 +3210,15 @@ of his shoulder blade. Baked there, her arm is 0.0 to 0.6 cm in and never under 
 walk_in, forward_ochos and molinete_left. Open: her thumb 6 cm in (17.4, to be done before
 the table), his right arm and hand 2 to 6 cm into her, the joined hands 2 cm. The owner has
 two stills and has not answered. Not verified by me: all numbers are Opus's.
+
+## P27: his arm needs its own home (Fable, 2026-12-09)
+
+With her home found, 17.3's table was run (db064e4) and made things worse: his right arm has
+no clear cell at his home at the square pose (1 to 2 cm past the limit, forearm in her side
+and under her upper arm), the path took the arm end of his track and her arm went under his
+again. SOLVER 17.10: his hand is wished at her spine and at 35 cm his elbow cannot come round
+her side, so his home is found on a map like hers, with her arm at her home part of every
+cell (clear and over his) and the hand's height as a third side; the arm end is not a home.
+No such cell is the owner's question (distance or hand place). The default bake stays the
+old passes; her home alone is the best result and is what the owner's stills show. Not
+verified: nothing here is run.
