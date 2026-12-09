@@ -7,7 +7,10 @@ const cap = globalThis.Capacitor;
 /** Running inside the Android app, not in a browser. */
 export const isApp = Boolean(cap?.isNativePlatform?.());
 
-const plugin = (name) => (isApp ? cap.registerPlugin(name) : null);
+// The app has no bundler, so @capacitor/core and its `registerPlugin` are never loaded: the native
+// bridge alone puts each installed plugin on `Capacitor.Plugins`. A plugin that is not installed
+// is null, and its browser path is used.
+const plugin = (name) => (isApp ? (cap.registerPlugin?.(name) ?? cap.Plugins?.[name] ?? null) : null);
 const Tango = plugin("TangoNative");
 const App = plugin("App");
 const Share = plugin("Share");

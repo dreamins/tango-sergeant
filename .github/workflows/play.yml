@@ -4,6 +4,7 @@ name: play
 # published site and nothing else: the app's code from the commit the site was built from, the
 # figures, motion and voices from gh-pages. The site only changes through `tango pages --publish`,
 # so Play only ever gets what the site already serves. Run by hand: `gh workflow run play`.
+# `-f app=branch` takes app/ from the branch instead, for a fix to the app's code alone.
 
 on:
   workflow_dispatch:
@@ -13,6 +14,11 @@ on:
         type: choice
         options: [draft, completed]
         default: completed
+      app:
+        description: "The app's code: from the commit the site was built from, or from the branch run (a fix to app/ alone, for content the site already serves)"
+        type: choice
+        options: [site, branch]
+        default: site
 
 permissions:
   contents: read
@@ -38,6 +44,11 @@ jobs:
           source=$(printf '%s' "$subject" | sed -n 's/^Preview site from \([0-9a-f]\{7,40\}\).*/\1/p')
           if [ -z "$source" ]; then echo "::error::gh-pages does not name its source commit: $subject"; exit 1; fi
           echo "site: $subject"
+          if [ "${{ inputs.app }}" = branch ]; then
+            echo "app: $(git log -1 --format='%h %s'), changed since the site's source:"
+            git diff --stat "$source" HEAD -- app
+            exit 0
+          fi
           rm -rf app && git checkout "$source" -- app
       - uses: actions/setup-java@v5
         with:
