@@ -54,3 +54,6 @@ def test_the_page_has_the_sequence_card_and_the_glossary_tabs():
     assert 'from "./sequence.js"' in js
     # "Drill this" is absent in the preview, not greyed
     assert '$("seq-drill").hidden = preview ||' in js
+    # a reload onto a new build comes back to the sequence, and keeps a link not yet opened
+    assert "#sequence=${encodeURIComponent(seqCard.id)}" in js
+    assert 'here === "#" && location.hash ? location.hash' in js

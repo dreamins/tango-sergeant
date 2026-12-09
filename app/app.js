@@ -1651,7 +1651,9 @@ function pageIsCurrent(now) {
   const tries = Number(sessionStorage.getItem(key) || 0);
   if (tries < 2) {
     sessionStorage.setItem(key, String(tries + 1));
-    const place = placeLink() || location.hash;
+    // Before the link has opened its screen the page is still on the first one: keep the link.
+    const here = placeLink();
+    const place = here === "#" && location.hash ? location.hash : here || location.hash;
     const query = new URLSearchParams(location.search);
     query.set("build", now);
     location.replace(`${location.pathname}?${query}${place && place !== "#" ? place : ""}`);
@@ -1664,7 +1666,8 @@ function pageIsCurrent(now) {
 
 /** Where the page stands, as a link that reopens it there after the reload. */
 function placeLink() {
-  if (!$("figures").hidden) return "#figures";
+  if (!$("figures").hidden) return glossaryTab === "sequences" ? "#sequences" : "#figures";
+  if (!$("sequence").hidden && seqCard) return `#sequence=${encodeURIComponent(seqCard.id)}`;
   if (!$("explain").hidden && explainMode === "card") {
     return `#card=${encodeURIComponent(explainFigure)}&role=${cardRole || role()}`;
   }
