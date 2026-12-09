@@ -84,7 +84,11 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert 'self._curl(f"thumb_0{j}_{s}", posed, palm, angle, None, stop)' in SOURCE
     assert "def _thumb_out(" in SOURCE
     # 17.10: his map is made with her arm at her home, his hand's height a third side.
-    assert "def his_map(" in SOURCE and "HIS_HEIGHTS = (0.0, -0.04, -0.08, 0.04)" in SOURCE
+    assert "def his_map(" in SOURCE and "HIS_HEIGHTS = (0.0, -0.04, -0.08, -0.12, 0.04)" in SOURCE
+    # 17.11: a resting or holding finger that starts inside opens, at most 15 degrees a joint;
+    # his home needs clear neighbours in t and phi only.
+    assert "FINGER_OPEN_MOST = 15.0" in SOURCE and "if not clear(0.0):" in SOURCE
+    assert "clear(h, i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)" in SOURCE
     assert "arm_under(foll, her_posed, lead, posed)" in SOURCE
     assert "smooth[key_] = [held[key_]] * n" in SOURCE
 

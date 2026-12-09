@@ -51,6 +51,8 @@ THUMB_CURL = (0.0, 12.0, 12.0)
 # CURL_GRIP_HIS): curled by a fixed amount they went through it, their tips standing out of the
 # back of her hand like stubs (the owner). Her hand as capsules: palm and fingers, radii in m.
 GRASP_STEP = 5.0  # degrees per try
+FINGER_OPEN_MOST = 15.0  # degrees a joint, at most (SOLVER 17.11): past it the palm is laid wrong
+FINGERS_OPEN_SHORT: collections.Counter = collections.Counter()  # joints 15 degrees did not free
 FINGER_RADIUS = {"leader": 0.009, "follower": 0.008}
 PALM_RADIUS = 0.012  # her palm, wrist to each knuckle
 FINGER_CLOSE = 1.0  # how much of the rest spread between the fingers is closed
@@ -1086,6 +1088,18 @@ class Dancer:
                 return False
             return all(segment_gap(head, tip, a, b) >= mine + r for a, b, r in against or ())
 
+        if not clear(0.0):
+            # 17.11: a finger that starts inside what it rests on or holds opens away from the
+            # palm only as far as it takes to come out, at most FINGER_OPEN_MOST a joint.
+            opened = 0.0
+            for i in range(1, round(FINGER_OPEN_MOST / GRASP_STEP) + 1):
+                opened = -math.radians(GRASP_STEP * i)
+                if clear(opened):
+                    break
+            else:
+                FINGERS_OPEN_SHORT[f"{self.role} {name}"] += 1
+            posed[name] = rotate_about(m, bend, opened)
+            return
         best = 0.0
         steps = max(1, round(degrees / GRASP_STEP))
         for i in range(1, steps + 1):
@@ -1374,7 +1388,8 @@ def map_line(text: str, show: bool = True) -> None:
         print("NOTE " + text)
 
 
-HIS_HEIGHTS = (0.0, -0.04, -0.08, 0.04)  # m from LEAD_HAND_UP, in order of preference
+# m from LEAD_HAND_UP, in order of preference; -0.12 only to see where the clear region ends
+HIS_HEIGHTS = (0.0, -0.04, -0.08, -0.12, 0.04)
 HIS_MAP_TS = tuple(i / 10 - 1 for i in range(21))  # his track, back end -1, arm end 1
 HIS_HOME_T_MOST = 0.8  # from here on his hand is on her upper arm: a give, not a home
 
@@ -1408,12 +1423,11 @@ def his_map(lead: Dancer, lp: dict, lf, foll: Dancer, her_posed: dict, her_hand,
 
 
 def his_home_cell(cells: dict, t_wish: float) -> tuple[float, int, int] | None:
-    """17.10: the clear cell, its neighbours in t, phi and height clear, nearest the wish: the
-    present height first, then the lower ones, then the higher; t weighing MAP_T_COST of phi;
-    none from HIS_HOME_T_MOST on. A height past the map's ends has no neighbour to ask; a place
-    past the track's ends is not clear."""
+    """17.10 as 17.11 mends it: the clear cell, its neighbours in t and phi clear (the table
+    never moves the height), nearest the wish: the present height first, then the lower ones,
+    then the higher; t weighing MAP_T_COST of phi; none from HIS_HOME_T_MOST on. A place past
+    the track's ends is not clear."""
     nphi = 360 // MAP_PHI_STEP
-    levels = sorted(HIS_HEIGHTS)
 
     def clear(h: float, i: int, j: int) -> bool:
         if not 0 <= i < len(HIS_MAP_TS):
@@ -1423,16 +1437,12 @@ def his_home_cell(cells: dict, t_wish: float) -> tuple[float, int, int] | None:
 
     i_wish = min(range(len(HIS_MAP_TS)), key=lambda i: abs(HIS_MAP_TS[i] - t_wish))
     for h in HIS_HEIGHTS:
-        n = levels.index(h)
-        near = [levels[m] for m in (n - 1, n, n + 1) if 0 <= m < len(levels)]
         best, home = math.inf, None
         for i, t in enumerate(HIS_MAP_TS):
             if t >= HIS_HOME_T_MOST - 1e-9:
                 continue
             for j in range(nphi):
-                if not all(
-                    clear(g, i + a, j + b) for g in near for a in (-1, 0, 1) for b in (-1, 0, 1)
-                ):
+                if not all(clear(h, i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
                     continue
                 cost = MAP_T_COST * abs(i - i_wish) + min(j, nphi - j)
                 if cost < best:
@@ -1790,9 +1800,13 @@ def measured(role: str, spheres: list[tuple[Vector, float, str]]) -> list:
     ]
 
 
-def arm_table(who: str, dancers: dict, mine: dict, fwd: Vector, theirs: dict, per_t: list):
+def arm_table(
+    who: str, dancers: dict, mine: dict, fwd: Vector, theirs: dict, per_t: list, hers=None
+):
     """For one sample and one arm, every (t, phi) of the table: (depth of the limb in the
-    partner, m; her arm under his)."""
+    partner, m; her arm under his). ``hers`` (his table, 17.10): her hand's (palm, fingers) with
+    her arm posed at home in ``theirs``: a cell is clear only if her arm is clear of his there
+    too, and over it."""
     role, side = RESTING[who]
     me = dancers[role]
     other = dancers["follower" if role == "leader" else "leader"]
@@ -1817,9 +1831,12 @@ def arm_table(who: str, dancers: dict, mine: dict, fwd: Vector, theirs: dict, pe
             if depth > 0:
                 part = (ARM_PARTS + ("wrist",) + tuple(f"{f} knuckle" for f in FINGERS))[m]
                 TABLE_PARTS[who][f"{part} in {gaps[m][1]}"] += 1
-            # The layering is hers to keep: his table is made against her wished arm, which
-            # may itself be the arm under his (17.1), and his arm cannot mend that.
-            under = role == "follower" and arm_under(me, posed, other, theirs)
+            if hers is not None:  # 17.10: her arm at home in every cell of his
+                her_gaps = me.body.gaps(posed, limb_spheres(other, "left", theirs, *hers))
+                depth = max(depth, -min(g for g, _ in her_gaps) - CLEAR_FAIL_DEPTH)
+                under = arm_under(other, theirs, me, posed)
+            else:
+                under = role == "follower" and arm_under(me, posed, other, theirs)
             row.append((depth, under))
             if wish is per_t[len(per_t) // 2] and phi == 0.0:
                 part = (ARM_PARTS + ("wrist",) + tuple(f"{f} knuckle" for f in FINGERS))[m]
@@ -1890,6 +1907,11 @@ def running_mean(values: list[float], w: int) -> list[float]:
     ]
 
 
+def his_t(gives: list, k: int) -> float:
+    """His wished place on his track at sample ``k``: the give of 13.2 about his home (17.10)."""
+    return min(max(gives[k]["his"] - gives[0]["his"] + HIS_HOME["t"], -1.0), 1.0)
+
+
 def clear_paths(
     lead: Dancer,
     foll: Dancer,
@@ -1931,29 +1953,60 @@ def clear_paths(
                 tracks,
                 give_cfg,
                 clear=True,
+                hand_up=HIS_HOME.get("up"),
             )
 
-        per_t = [wish_at({"his": t, "her": 0.0}) for t in CLEAR_TS]
-        tracks: dict = {}
-        wish = wish_at({"his": gives[k]["his"], "her": 0.0}, tracks)
-        line = her_line(tracks)
-        if not HER_HOME:  # the map, at the square pose that starts every clip
+        if not HER_HOME:  # the maps, at the square pose that starts every clip
+            tracks0: dict = {}
+            wish0 = wish_at({"his": gives[k]["his"], "her": 0.0}, tracks0)
             mine = dict(lp)
-            lead.pose_arm("right", mine, lf, wish[0]["right"], wish[1]["right"])
-            find_her_home(lead, mine, foll, fp, ff, line, her_cfg, trace)
+            lead.pose_arm("right", mine, lf, wish0[0]["right"], wish0[1]["right"])
+            find_her_home(lead, mine, foll, fp, ff, her_line(tracks0), her_cfg, trace)
+
+            def wish_his(t, up, tracks=None, lp=lp, fp=fp, joined=joined):
+                return embrace(
+                    lead,
+                    lp,
+                    foll,
+                    fp,
+                    dict(dummy),
+                    joined,
+                    None,
+                    her_left,
+                    {"his": t, "her": 0.0},
+                    tracks,
+                    give_cfg,
+                    clear=True,
+                    hand_up=up,
+                )
+
+            find_his_home(lead, lp, lf, foll, fp, ff, wish_his, her_cfg, gives[k]["his"], trace)
+        shoulder = lead.shoulder("right", lp)
+
+        def at_home(answer: tuple, shoulder=shoulder) -> tuple:
+            """embrace()'s answer with his elbow at his home's turn (17.10)."""
+            answer[1]["right"] = swing(
+                answer[1]["right"], shoulder, answer[0]["right"], HIS_HOME["phi"]
+            )
+            return answer
+
+        per_t = [at_home(wish_at({"his": t, "her": 0.0})) for t in CLEAR_TS]
+        tracks: dict = {}
+        wish = at_home(wish_at({"his": his_t(gives, k), "her": 0.0}, tracks))
+        line = her_line(tracks)
         cache.append((lp, lf, fp, ff, wish, per_t, line))
-    wished = {"his": [gives[k]["his"] for k in ks], "her": [0.0] * len(ks)}
+    wished = {"his": [his_t(gives, k) for k in ks], "her": [0.0] * len(ks)}
     paths: dict[str, list[tuple[int, int]]] = {}
     tables = []
     for lp, lf, fp, ff, wish, per_t, line in cache:
         theirs = dict(fp)
         mine = dict(lp)  # her hand is laid on him with his arm at its wish
         lead.pose_arm("right", mine, lf, wish[0]["right"], wish[1]["right"])
-        wrist, elbow, _, _ = her_pose(
+        wrist, elbow, palm, fingers = her_pose(
             lead, mine, foll, fp, line, her_cfg, 0.0, lead.body.shape(mine)
         )
         foll.pose_arm("left", theirs, ff, wrist, elbow)
-        tables.append(arm_table("his", dancers, lp, lf, theirs, per_t))
+        tables.append(arm_table("his", dancers, lp, lf, theirs, per_t, (palm, fingers)))
         if len(tables) % 15 == 1:
             print(
                 f"NOTE clear table his, sample {ks[len(tables) - 1]}: home "
@@ -2183,7 +2236,7 @@ def bake(
                 clear=True,
                 hand_up=HIS_HOME.get("up"),
             )
-            if wish_only:  # his elbow at home's turn
+            if HIS_HOME:  # his elbow at home's turn (17.10)
                 le["right"] = swing(
                     le["right"], lead.shoulder("right", lp), lt["right"], HIS_HOME["phi"]
                 )
@@ -2493,6 +2546,11 @@ def bake(
             "stayed at the expected point (a hand point off the partner's back?)"
         )
     contacts.report()
+    if FINGERS_OPEN_SHORT:
+        print(
+            "NOTE warn: finger joints still inside after opening 15 degrees (the palm laid "
+            "wrong, 17.11): " + ", ".join(f"{k} x{v}" for k, v in FINGERS_OPEN_SHORT.most_common(8))
+        )
     if THUMB_SEEN:
         print(
             "NOTE thumbs laid toward the index: "

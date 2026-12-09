@@ -1440,6 +1440,11 @@ def anim_render(
                 typer.echo(f"kept {(out / kept.name).as_posix()}")
             shutil.rmtree(staging, ignore_errors=True)
             raise _fail(f"{name}: {exc}") from exc
+        if not (staging / f"{stem}.anim.json").exists():
+            # Blender can end without an error and without baking (a script that does not
+            # compile): the clip is not swapped in, the last good one stays.
+            shutil.rmtree(staging, ignore_errors=True)
+            raise _fail(f"{name}: Blender ended without baking (no anim file was written)")
         made = sorted(staging.iterdir())
         for f in made:
             os.replace(f, out / f.name)
