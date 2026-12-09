@@ -3,6 +3,7 @@ hand went inside him). The bake runs inside Blender, so its pure parts are taken
 source here; the real bake is checked when Blender is present (`pytest -m blender`)."""
 
 import ast
+import math
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -67,7 +68,7 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert 'clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") in ("1", "2")' in SOURCE
     # "2" is the check of 17.7: her forearm's wish built on his arm, no search, no lift.
     assert 'wish_only = os.environ.get("TANGO_CLEAR_SOLVE") == "2"' in SOURCE
-    assert "def her_on_his_arm(" in SOURCE and "range(0 if wish_only else CLEAR_LIFTS)" in SOURCE
+    assert "def find_her_home(" in SOURCE and "range(0 if wish_only else CLEAR_LIFTS)" in SOURCE
     # The probe leaves the arm out: a shoulder-top hit below the joint fell into the armpit.
     assert "hit[0].z > shoulder.z" in SOURCE
     assert "smooth[key_] = [held[key_]] * n" in SOURCE
@@ -221,3 +222,30 @@ def test_the_publish_gate_refuses_a_clip_left_inside_the_partner(tmp_path):
     )
     found = release.uncleared_clips(tmp_path, ["ok", "bad"])
     assert len(found) == 1 and found[0].startswith("bad: 3 samples") and "--without bad" in found[0]
+
+
+def home_function():
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "map_home")
+    names = {"math": math}
+    for name in ("MAP_T_COST", "CLEAR_FAIL_DEPTH"):
+        line = re.search(rf"^{name} = (.+?)(  #.*)?$", SOURCE, re.M)
+        names[name] = eval(line.group(1), names)
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names["map_home"]
+
+
+def test_home_is_the_clear_cell_with_clear_neighbours_nearest_the_wish():
+    """SOLVER 17.8: a clear cell with an inside neighbour is no home; t weighs five of phi;
+    phi wraps round the circle; no home at all stops the bake (None)."""
+    home = home_function()
+    clear, inside, under = (0.0, "", False, 0.7), (0.05, "", False, 0.7), (0.0, "", True, 0.7)
+    rows = [[clear] * 24 for _ in range(21)]
+    assert home(rows, 0.5) == (10, 0)
+    rows[10][1] = inside  # the wished cell's neighbour inside: the wish is not home
+    assert home(rows, 0.5) == (10, 23)  # the other way round the circle, phi -15 deg
+    rows = [[clear] * 24 for _ in range(21)]
+    for j in (23, 0, 1):
+        rows[9][j] = under  # under his arm is not clear either
+    assert home(rows, 0.5) == (10, 3)  # phi 45 deg (3) before one place of t on (11, 0: 5)
+    assert home([[inside] * 24 for _ in range(21)], 0.5) is None
