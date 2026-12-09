@@ -392,11 +392,13 @@ class Probe:
 
     def __init__(self, dancer: Dancer):
         from mathutils.bvhtree import BVHTree
+        from mathutils.kdtree import KDTree
 
         self.dancer = dancer
         depsgraph = bpy.context.evaluated_depsgraph_get()
         verts: list[Vector] = []
         faces: list[tuple[int, ...]] = []
+        rim: set[int] = set()  # where the left-out arm was cut away: kept and left-out faces meet
         for obj in dancer.rig.children:
             if obj.type != "MESH" or obj.get("MhObjectType") not in ("Basemesh", "Clothes"):
                 continue
@@ -410,13 +412,23 @@ class Probe:
             arm = [ARM_BONE.match(main_bone(v, names, bones)) is not None for v in mesh.vertices]
             base = len(verts)
             verts.extend(mw @ v.co for v in mesh.vertices)
-            faces.extend(
-                tuple(base + i for i in poly.vertices)
-                for poly in mesh.polygons
-                if not any(arm[i] for i in poly.vertices)
-            )
+            kept: set[int] = set()
+            cut: set[int] = set()
+            for poly in mesh.polygons:
+                if any(arm[i] for i in poly.vertices):
+                    cut.update(poly.vertices)
+                else:
+                    faces.append(tuple(base + i for i in poly.vertices))
+                    kept.update(poly.vertices)
+            rim.update(base + i for i in kept & cut)
             ev.to_mesh_clear()
         self.tree = BVHTree.FromPolygons(verts, faces)
+        self.rim = KDTree(max(len(rim), 1))
+        for n, i in enumerate(sorted(rim)):
+            self.rim.insert(verts[i], n)
+        if not rim:
+            self.rim.insert(Vector((1e6, 1e6, 1e6)), 0)
+        self.rim.balance()
 
     def frames(self, posed: dict[str, Matrix]) -> list[tuple[Vector, Vector, Matrix]]:
         """Each probe bone posed: (head, head to tail, rest-to-posed inverse), for many
@@ -434,8 +446,9 @@ class Probe:
         self, frames: list[tuple[Vector, Vector, Matrix]], point: Vector
     ) -> tuple[float, bool]:
         """``signed`` against a pose's ``frames``, with the hole rule of ``inside``: a point
-        under the surface that the rays find outside is in doubt, near a hole the left-out
-        arms leave. Returns (distance, negative inside; in doubt)."""
+        under the surface is in doubt where its nearest surface is within CAPSULE_NEAR of the
+        rim the left-out arms leave, or where the rays find it outside. Returns (distance,
+        negative inside; in doubt)."""
         best, inv = math.inf, None
         for head, seg, m_inv in frames:
             ll = seg.length_squared
@@ -449,6 +462,8 @@ class Probe:
             return math.inf, False
         if (q - loc).dot(normal) >= 0:
             return dist, False
+        if self.rim.find(loc)[2] < CAPSULE_NEAR:
+            return dist, True
         votes = 0
         for direction in (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))):
             crossings, origin = 0, q.copy()
@@ -973,8 +988,56 @@ class Dancer:
         for finger in FINGERS:
             for j, angle in enumerate(curl, start=1):
                 self._curl(f"{finger}_0{j}_{s}", posed, palm, angle, against, stop)
+        # The thumb closes as the fingers do, only until it touches (17.4); where it stands in
+        # what the hand rests on before any curl (under a palm laid over his shoulder), it is
+        # first laid toward the index finger, only as far as it takes to come out.
         for j, angle in enumerate(THUMB_CURL, start=1):
-            self._curl(f"thumb_0{j}_{s}", posed, palm, angle)
+            self._curl(f"thumb_0{j}_{s}", posed, palm, angle, None, stop)
+            if j == 1 and stop is not None:
+                self._thumb_out(s, posed, stop)
+
+    def _thumb_points(self, s: str, posed: dict[str, Matrix], first: Matrix) -> list:
+        """The thumb's three bones, (head, tail), straight from ``first`` (thumb_01)."""
+        trial = dict(posed)
+        out = []
+        for j in (1, 2, 3):
+            name = f"thumb_0{j}_{s}"
+            m = first if j == 1 else self.carried(name, trial)
+            trial[name] = m
+            turn = m.to_3x3() @ self.rest[name].to_3x3().inverted()
+            out.append(
+                (
+                    m.translation,
+                    m.translation + turn @ (self.tail[name] - self.rest[name].translation),
+                )
+            )
+        return out
+
+    def _thumb_out(self, s: str, posed: dict[str, Matrix], stop) -> None:
+        """Turn thumb_01 toward the index finger, step by step, until no bone of the thumb
+        touches (``stop``); at most until it lies along the index."""
+        name, index = f"thumb_01_{s}", f"index_01_{s}"
+
+        def along(bone: str, m: Matrix) -> Vector:
+            turn = m.to_3x3() @ self.rest[bone].to_3x3().inverted()
+            return turn @ (self.tail[bone] - self.rest[bone].translation)
+
+        m = posed[name]
+        thumb, toward = along(name, m), along(index, self.carried(index, posed))
+        axis = thumb.cross(toward)
+        if axis.length < 1e-9:
+            return
+        total = thumb.angle(toward, 0.0)
+        steps = max(1, round(math.degrees(total) / GRASP_STEP))
+        for i in range(steps + 1):
+            turned = rotate_about(m, axis, total * i / steps)
+            if not any(stop(a, b) for a, b in self._thumb_points(s, posed, turned)):
+                posed[name] = turned
+                THUMB_SEEN[f"{i}/{steps}"] += 1
+                return
+        posed[name] = rotate_about(m, axis, total)
+        hits = [stop(a, b) for a, b in self._thumb_points(s, posed, posed[name])]
+        THUMB_SEEN[f"never ({math.degrees(total):.0f} deg; bones in {hits})"] += 1
 
     def _close_fingers(self, s: str, posed: dict[str, Matrix]) -> None:
         """Draw the fingers toward the middle one: the rest pose spreads them like a fan."""
@@ -1243,6 +1306,7 @@ def lay_hand(
 # SOLVER 17.8: her home, found once on a map at the square pose (sample 0) of every clip: the
 # track's fraction and the elbow's turn from the wish. Both stay the same for the clip.
 HER_HOME: dict = {}
+THUMB_SEEN: collections.Counter = collections.Counter()  # diagnosis: how far thumbs turned
 MAP_TS = 21  # places along her whole track
 MAP_PHI_STEP = 15  # degrees: the elbow round the whole circle
 MAP_T_COST = 5.0  # a place of t weighs five of phi
@@ -2111,6 +2175,11 @@ def bake(
             "stayed at the expected point (a hand point off the partner's back?)"
         )
     contacts.report()
+    if THUMB_SEEN:
+        print(
+            "NOTE thumbs laid toward the index: "
+            + ", ".join(f"{k} x{v}" for k, v in THUMB_SEEN.most_common(8))
+        )
     if not clear_solve:
         print(
             "NOTE the bake moved, up to: her hand up "

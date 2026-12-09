@@ -71,6 +71,12 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert "def find_her_home(" in SOURCE and "range(0 if wish_only else CLEAR_LIFTS)" in SOURCE
     # The probe leaves the arm out: a shoulder-top hit below the joint fell into the armpit.
     assert "hit[0].z > shoulder.z" in SOURCE
+    # The probe knows the rim where the arm was cut out: under the surface near it, in doubt.
+    assert "rim.update(base + i for i in kept & cut)" in SOURCE
+    assert "if self.rim.find(loc)[2] < CAPSULE_NEAR:" in SOURCE
+    # A resting hand's thumb stops at contact too, laid toward the index if it starts inside.
+    assert 'self._curl(f"thumb_0{j}_{s}", posed, palm, angle, None, stop)' in SOURCE
+    assert "def _thumb_out(" in SOURCE
     assert "smooth[key_] = [held[key_]] * n" in SOURCE
 
 
