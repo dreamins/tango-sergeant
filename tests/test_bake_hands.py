@@ -95,6 +95,11 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
         "def posed_measure(" in SOURCE
         and "contacts.posed(posed_measure(dancers, contacts))" in SOURCE
     )
+    # 17.13: the hands are keyed open, then laid against the partner's posed surface, one
+    # evaluation a sample; a part read inside with the nearest face over 5 cm is not trusted.
+    assert "class PosedSurface:" in SOURCE and "POSED_TRUST = 0.05" in SOURCE
+    assert "surface = {d.role: PosedSurface(d, depsgraph) for d in (lead, foll)}" in SOURCE
+    assert "lay_hand(me, side, on.gap, targets[side], palm, fingers)" in SOURCE
     assert "clear(h, i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)" in SOURCE
     assert "arm_under(foll, her_posed, lead, posed)" in SOURCE
     assert "smooth[key_] = [held[key_]] * n" in SOURCE

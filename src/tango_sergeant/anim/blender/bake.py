@@ -25,6 +25,7 @@ import math
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 import bpy
@@ -1323,14 +1324,15 @@ def palm_points(me: Dancer, side: str, wrist: Vector, palm: Vector, fingers: Vec
 
 
 def lay_hand(
-    me: Dancer, side: str, other: Dancer, theirs: dict, shape, wrist: Vector, palm, fingers
+    me: Dancer, side: str, gap, wrist: Vector, palm, fingers
 ) -> tuple[Vector, Vector, Vector]:
     """A resting hand laid on what it finds (SOLVER 17.4): the palm's plane from the body's
     points nearest the wrist and the four knuckles, the palm against their mean outward
-    direction, the wrist HAND_DEPTH off that plane."""
+    direction, the wrist HAND_DEPTH off that plane. ``gap(point)``: (signed distance from the
+    surface, outward direction), the probe's or the posed mesh's (17.13)."""
     feet, outs = [], []
     for p in palm_points(me, side, wrist, palm, fingers):
-        g, out = other.body.gap(theirs, p, 0.0, shape)
+        g, out = gap(p)
         if math.isfinite(g):
             feet.append(p - out * g)
             outs.append(out)
@@ -1402,60 +1404,74 @@ def find_her_home(
 # turn and his hand's height on her back (the present first, then lower, then higher).
 HIS_HOME: dict = {}
 CONTACTS: dict = {}  # "now": this bake's Contacts, for main() to measure on the posed mesh
+POSED_TRUST = 0.05  # 17.13: a point read inside with the nearest face further: side not trusted
+
+
+class PosedSurface:
+    """SOLVER 17.13: one dancer's skin and clothes as evaluated at one frame, the surface the
+    partner's hands are laid against and the second look measures on. The side comes from the
+    nearest face's normal (clothes are open shells, the skin under them deleted)."""
+
+    def __init__(self, dancer: Dancer, depsgraph) -> None:
+        from mathutils.bvhtree import BVHTree
+
+        self.trees = []
+        for o in dancer.rig.children:
+            if o.type == "MESH" and o.get("MhObjectType") in ("Basemesh", "Clothes"):
+                world = o.matrix_world.copy()
+                self.trees.append(
+                    (
+                        BVHTree.FromObject(o, depsgraph),
+                        world,
+                        world.inverted(),
+                        world.to_3x3().inverted().transposed(),
+                        o.name.split(".", 1)[-1],
+                    )
+                )
+
+    def nearest(self, point: Vector) -> tuple[float, Vector, str, bool]:
+        """(signed distance in metres, negative inside; the outward direction; the mesh; whether
+        the side can be trusted: not where the nearest face is over POSED_TRUST away)."""
+        best = None
+        for tree, world, inv, normals, mesh in self.trees:
+            q = inv @ point
+            loc, normal, _, _ = tree.find_nearest(q)
+            if loc is None:
+                continue
+            dist = (point - world @ loc).length
+            if best is None or dist < best[0]:
+                best = (dist, (normals @ normal).normalized(), (q - loc).dot(normal) >= 0, mesh)
+        if best is None:
+            return math.inf, UP.copy(), "-", True
+        dist, out, outside, mesh = best
+        return (dist if outside else -dist), out, mesh, dist <= POSED_TRUST
+
+    def gap(self, point: Vector, radius: float = 0.0) -> tuple[float, Vector]:
+        g, out, _, _ = self.nearest(point)
+        return g - radius, out
 
 
 def posed_measure(dancers: dict, contacts: Contacts) -> dict:
     """SOLVER 17.12: each kept sample's spheres against the partner's meshes as rendered at
     that frame (skin and clothes, evaluated with the bake's keys): (sample, who) -> [(gap,
-    part)], the gap the sphere's distance from the nearest surface, negative inside, less its
-    radius and skin."""
-    from mathutils.bvhtree import BVHTree
-
+    part, mesh, the probe's gap, trusted)], the gap the sphere's distance from the nearest
+    surface, negative inside, less its radius and skin."""
     scene = bpy.context.scene
     role_of = {w[0]: w[2] for w in Contacts.WHO}
     partner = {"leader": "follower", "follower": "leader"}
-    meshes = {
-        role: [
-            o
-            for o in d.rig.children
-            if o.type == "MESH" and o.get("MhObjectType") in ("Basemesh", "Clothes")
-        ]
-        for role, d in dancers.items()
-    }
     out = {}
     for k in sorted(contacts.keep):
         scene.frame_set(k)
         depsgraph = bpy.context.evaluated_depsgraph_get()
-        trees: dict[str, list] = {}
+        surfaces: dict[str, PosedSurface] = {}
         for who, spheres in contacts.keep[k].items():
             other = partner[role_of[who]]
-            if other not in trees:
-                trees[other] = [
-                    (
-                        BVHTree.FromObject(o, depsgraph),
-                        o.matrix_world.copy(),
-                        o.matrix_world.inverted(),
-                        o.name.split(".", 1)[-1],
-                    )
-                    for o in meshes[other]
-                ]
+            if other not in surfaces:
+                surfaces[other] = PosedSurface(dancers[other], depsgraph)
             rows = []
             for point, radius, skin, part, probe in spheres:
-                best = None
-                for tree, world, inv, mesh in trees[other]:
-                    q = inv @ point
-                    loc, normal, _, _ = tree.find_nearest(q)
-                    if loc is None:
-                        continue
-                    # In metres, whatever the object's scale; the side from the face's normal.
-                    dist = (point - world @ loc).length
-                    signed = dist if (q - loc).dot(normal) >= 0 else -dist
-                    if best is None or dist < best[0]:
-                        best = (dist, signed, mesh)
-                if best is None:
-                    rows.append((math.inf, part, "-", probe))
-                    continue
-                rows.append((best[1] - radius - skin, part, best[2], probe))
+                g, _, mesh, trusted = surfaces[other].nearest(point)
+                rows.append((g - radius - skin, part, mesh, probe, trusted or g >= 0))
             out[k, who] = rows
     return out
 
@@ -1716,7 +1732,7 @@ def her_hand_at(
     fingers = -lead.chest(lp)[1]
     fingers = fingers - palm * fingers.dot(palm)
     fingers = fingers.normalized() if fingers.length > 1e-6 else UP
-    return lay_hand(foll, "left", lead, lp, shape, wrist, palm, fingers)
+    return lay_hand(foll, "left", lambda p: lead.body.gap(lp, p, 0.0, shape), wrist, palm, fingers)
 
 
 def her_base(foll: Dancer, fp: dict, line: list[Vector], cfg: dict) -> float:
@@ -2345,7 +2361,14 @@ def bake(
                 palm, fingers, curl = targets["hold"][side]
                 shape = other.body.shape(theirs)
                 wrist, palm, fingers = lay_hand(
-                    me, side, other, theirs, shape, targets[side], palm, fingers
+                    me,
+                    side,
+                    lambda p, other=other, theirs=theirs, shape=shape: other.body.gap(
+                        theirs, p, 0.0, shape
+                    ),
+                    targets[side],
+                    palm,
+                    fingers,
                 )
                 (wrist, palm, fingers), steady[who] = steady_hold(
                     steady.get(who),
@@ -2530,8 +2553,10 @@ def bake(
             return lp, lf, fp, ff, lt, le, ft, fe
 
     # The pose.
-    contacts = Contacts(spc, poses["u0"], gate=clear_solve)
+    contacts = Contacts(spc, poses["u0"], gate=clear_solve, keep_all=clear_solve)
     steady = {}
+    stored: list[tuple] = []  # 17.13: each sample's poses, the hands laid after the loop
+    began = time.monotonic()
     for k in range(n):
         posed = arms_at(k, steady, lifts) if clear_solve else old_arms_at(k, steady)
         lp, lf, fp, ff, lt, le, ft, fe = posed
@@ -2571,19 +2596,17 @@ def bake(
                     )
                 )
         if clear_solve:
-            # The resting hands: the fingers close until they touch the partner (17.4).
-            for who in RESTING:
-                me, mine, _, targets, _, other, theirs = roles(who, *posed)
-                side = RESTING[who][1]
-                shape = other.body.shape(theirs)
-                radius = FINGER_RADIUS[me.role]
-
-                def touches(head, tip, other=other, theirs=theirs, shape=shape, radius=radius):
-                    return other.body.gaps(theirs, [(tip, radius)], shape)[0][0] < 0
-
-                palm, fingers, _ = targets["hold"][side]
-                me.pose_hand(side, mine, palm, fingers, FINGER_MOST, stop=touches)
-            join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe)
+            # 17.13: keyed with every hand open; they are laid on the posed meshes below.
+            straight = (0.0, 0.0, 0.0)
+            for side, dancer, posed_, hand in (
+                ("right", lead, lp, lt),
+                ("left", lead, lp, lt),
+                ("left", foll, fp, ft),
+                ("right", foll, fp, ft),
+            ):
+                palm, fingers, _ = hand["hold"][side]
+                dancer.pose_hand(side, posed_, palm, fingers, straight)
+            stored.append(posed)
         else:
             # Her right hand before his left: his fingers close round it.
             for side, dancer, posed_, hand in (
@@ -2595,12 +2618,72 @@ def bake(
                 palm, fingers, curl = hand["hold"][side]
                 against = foll.capsules("right", fp) if dancer is lead and side == "left" else None
                 dancer.pose_hand(side, posed_, palm, fingers, curl, against)
-        contacts.add(k, dancers, {"leader": lp, "follower": fp})
+            contacts.add(k, dancers, {"leader": lp, "follower": fp})
         lead.key(lp, k)
         foll.key(fp, k)
-        if recorder is not None and k % ANIM_STEP == 0:
+        if not clear_solve and recorder is not None and k % ANIM_STEP == 0:
             recorder.add("leader", lead, lp)
             recorder.add("follower", foll, fp)
+    if clear_solve:
+        # SOLVER 17.13: per sample, one evaluation of the scene and from it each dancer's
+        # surface; every hand laid against the partner's, which no trial changes: the palm's
+        # plane, the fingers and thumb closing until they touch, the wrist moved out while
+        # anything of the hand is in (the arm solved again, the surface not made again), then
+        # the grip. One round: the second look reports what is left.
+        arms = time.monotonic() - began
+        scene = bpy.context.scene
+        settled: dict[str, tuple] = {}
+        out_most = {who: 0.0 for who in RESTING}
+        for k, posed in enumerate(stored):
+            lp, lf, fp, ff, lt, le, ft, fe = posed
+            scene.frame_set(k)
+            depsgraph = bpy.context.evaluated_depsgraph_get()
+            surface = {d.role: PosedSurface(d, depsgraph) for d in (lead, foll)}
+            for who in RESTING:
+                me, mine, fwd, targets, elbows, other, theirs = roles(who, *posed)
+                side = RESTING[who][1]
+                on = surface[other.role]
+                palm, fingers, _ = targets["hold"][side]
+                wrist, palm, fingers = lay_hand(me, side, on.gap, targets[side], palm, fingers)
+                (wrist, palm, fingers), settled[who] = steady_hold(
+                    settled.get(who),
+                    wrist,
+                    palm,
+                    fingers,
+                    theirs["spine_03"],
+                    hold["shift"] / spc,
+                    math.radians(hold["turn"]) / spc,
+                )
+                radius = FINGER_RADIUS[me.role]
+
+                def touches(head, tip, on=on, radius=radius):
+                    return on.gap(tip, radius)[0] < 0
+
+                start = wrist
+                for _ in range(CLEAR_LIFTS + 1):
+                    me.pose_arm(side, mine, fwd, wrist, elbows[side])
+                    me.pose_hand(side, mine, palm, fingers, FINGER_MOST, stop=touches)
+                    deepest = min(
+                        (on.gap(p, r) for p, r, _ in me.limb(side, mine)[len(ARM_PARTS) :]),
+                        key=lambda gap: gap[0],
+                    )
+                    if deepest[0] >= -CLEAR_FAIL_DEPTH / 2:
+                        break
+                    wrist = wrist + deepest[1] * (-deepest[0] + 0.002)
+                out_most[who] = max(out_most[who], (wrist - start).length)
+                targets[side] = wrist
+            join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe)
+            contacts.add(k, dancers, {"leader": lp, "follower": fp})
+            lead.key(lp, k)
+            foll.key(fp, k)
+            if recorder is not None and k % ANIM_STEP == 0:
+                recorder.add("leader", lead, lp)
+                recorder.add("follower", foll, fp)
+        print(
+            f"NOTE hands laid on the posed meshes (17.13): {time.monotonic() - began - arms:.0f} s "
+            f"(the bodies and arms {arms:.0f} s); the wrist moved out of the partner up to his "
+            f"{out_most['his'] * 100:.1f} cm, hers {out_most['her'] * 100:.1f} cm"
+        )
     print(
         f"NOTE embrace hands moved to stay in reach by up to {short['leader']:.3f} m (his right), "
         f"{short['follower']:.3f} m (her left)"
@@ -3041,8 +3124,10 @@ class Contacts:
 
     WHO = (("her", "her left", "follower", "left"), ("his", "his right", "leader", "right"))
 
-    def __init__(self, spc: float, u0: float, gate: bool = True):
+    def __init__(self, spc: float, u0: float, gate: bool = True, keep_all: bool = False):
         self.spc, self.u0 = spc, u0
+        self.keep_all = keep_all  # 17.13: every sample gets the second look, not only failing ones
+        self.untrusted: list[tuple[float, str, str, float]] = []  # read inside, side in doubt
         self.gate = gate  # CLEAR_FAIL fails the bake (17.3); off, the count is only reported
         self.arm = {w[0]: [] for w in self.WHO}  # depth of the deepest arm point, per sample
         self.worst_arm = {w[0]: (0.0, "-", 0.0) for w in self.WHO}
@@ -3084,7 +3169,7 @@ class Contacts:
             if -g > self.hand[who][0]:
                 self.hand[who] = (-g, f"{part} in the partner's {what}", count)
                 keep = True
-            if keep:
+            if keep or self.keep_all:
                 self.keep.setdefault(k, {})[who] = [
                     (p.copy(), r, 0.0 if on else skin, part, g)
                     for (p, r, skin, on), (_, _, part), (g, _) in zip(
@@ -3146,7 +3231,13 @@ class Contacts:
             def said(row: tuple) -> str:
                 return f"{row[1]} in the partner's {row[2]} (posed)"
 
-            for g, part, _, probe in rows:
+            doubt = [r for r in rows if not r[4]]
+            if doubt:
+                g, part, mesh, _, _ = min(doubt)
+                self.untrusted.append((count, who, f"{part} in the partner's {mesh}", -g))
+            # Untrusted rows count neither way: as clear, with their gap left out.
+            rows = [r if r[4] else (math.inf, *r[1:]) for r in rows]
+            for g, part, _, probe, _ in rows:
                 # How far the probe is off the posed mesh, where either finds the sphere in.
                 if min(g, probe) < 0 and math.isfinite(g) and math.isfinite(probe):
                     key = f"{who} {part}"
@@ -3278,6 +3369,15 @@ class Contacts:
             )
         table["clear_fail"] = len(self.fails)
         table["probe_fails"] = self.probe.get("fails", len(self.fails))
+        if self.untrusted:
+            worst = max(self.untrusted, key=lambda u: u[3])
+            print(
+                f"NOTE warn: {len(self.untrusted)} samples with a part read inside the partner "
+                f"over {POSED_TRUST * 100:.0f} cm from the nearest face: the side not trusted, "
+                f"not counted (17.13); deepest {worst[3] * 100:.1f} cm ({worst[1]}: {worst[2]}, "
+                f"count {worst[0]:.2f})"
+            )
+        table["untrusted"] = len(self.untrusted)
         off = sorted(self.probe_off.items(), key=lambda kv: -kv[1][0])
 
         def inout(gap: float) -> str:
