@@ -99,7 +99,14 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     # evaluation a sample; a part read inside with the nearest face over 5 cm is not trusted.
     assert "class PosedSurface:" in SOURCE and "POSED_TRUST = 0.05" in SOURCE
     assert "surface = {d.role: PosedSurface(d, depsgraph) for d in (lead, foll)}" in SOURCE
-    assert "lay_hand(me, side, on.gap, targets[side], palm, fingers)" in SOURCE
+
+    # 17.14: the grip on one plane read from his bones, her tilt searched; the lift smoothed
+    # over the clip and the hands laid again where it jumps.
+    assert (
+        "def palm_plane(" in SOURCE
+        and "GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 45.0, 90.0, 5.0" in SOURCE
+    )
+    assert "def lift_envelope(" in SOURCE and "_, out_most, jumps = lay(smooth)" in SOURCE
     assert "clear(h, i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)" in SOURCE
     assert "arm_under(foll, her_posed, lead, posed)" in SOURCE
     assert "smooth[key_] = [held[key_]] * n" in SOURCE

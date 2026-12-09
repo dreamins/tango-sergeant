@@ -184,7 +184,12 @@ HER_LEFT = {
 JOINED_GAP = 0.045  # where the solver's grip puts the wrists; join_hands closes it (17.12)
 GRIP_APART_TRIES = 8  # the wrists moved apart by the depth found, until it is gone
 GRIP_APART_DONE = 0.0005  # 0.05 mm: the palms touch
-GRIP_APART_SHORT: list = [0.0, []]  # deepest the palms stayed in after the tries, and how
+GRIP_APART_SHORT = [0.0]  # deepest the palms stayed in after parting (printed)
+GRIP_PLANE_OFF = math.radians(5)  # 17.14: her palm further off his plane: both to the middle
+GRIP_PLANE_LEFT = [0.0]  # the most her palm was left off the shared plane (printed)
+GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 45.0, 90.0, 5.0  # her tilt tried (degrees)
+GRIP_TILT_EQUAL = 0.0005  # depths within this are equal: the tilt nearest GRIP_HERS_TILT
+GRIP_TILTS: collections.Counter = collections.Counter()  # the tilts taken, for the report
 JOINED_WRIST_DROP = 0.05
 JOINED_HERS_UP = -0.02
 # Their elbows hang down and out, a little behind the shoulder.
@@ -2277,7 +2282,8 @@ def bake(
     her_cfg = {**HER_LEFT, **(her_left or {})}
     HER_HOME.clear()
     HIS_HOME.clear()
-    GRIP_APART_SHORT[:] = [0.0, []]
+    GRIP_APART_SHORT[0] = GRIP_PLANE_LEFT[0] = 0.0
+    GRIP_TILTS.clear()
     if clear_solve:
         # SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi),
         # solved over the whole clip so that nothing of it is inside the partner.
@@ -2424,23 +2430,7 @@ def bake(
                     raw[who][k] = raw[who][k] + theirs["spine_03"].to_3x3().inverted() @ lift
         # h over the clip: its upper envelope at the hold filter's speed, so that a hand lifts and
         # comes back smoothly and does not pop; the direction of the nearest lift.
-        lifts: dict[str, list[Vector]] = {}
-        for who in RESTING:
-            env = slew_envelope(
-                [min(v.length, CLEAR_LIFT_MOST) for v in raw[who]], [hold["shift"] / spc] * n
-            )
-            ways: list[Vector | None] = [
-                v.normalized() if v.length > 1e-6 else None for v in raw[who]
-            ]
-            last = None
-            for k in range(n):
-                ways[k] = last = ways[k] or last
-            last = None
-            for k in reversed(range(n)):
-                ways[k] = last = ways[k] or last
-            lifts[who] = [
-                (w or Vector()) * min(e, CLEAR_LIFT_MOST) for w, e in zip(ways, env, strict=True)
-            ]
+        lifts = {who: lift_envelope(raw[who], hold["shift"] / spc) for who in RESTING}
     else:
         her_cfg = {**HER_LEFT, **(her_left or {})}
         her_rest = her_cfg["rest"]
@@ -2631,68 +2621,109 @@ def bake(
         # surface; every hand laid against the partner's, which no trial changes: the palm's
         # plane, the fingers and thumb closing until they touch, the wrist moved out while
         # anything of the hand is in (the arm solved again, the surface not made again), then
-        # the grip. One round: the second look reports what is left.
+        # the grip. 17.14: where that lift jumps between samples, it is smoothed over the clip
+        # (17.3's envelope) and the hands are laid a second time at it.
         arms = time.monotonic() - began
         scene = bpy.context.scene
-        settled: dict[str, tuple] = {}
-        out_most = {who: 0.0 for who in RESTING}
-        last_lift: dict[str, Vector] = {}
-        LIFT_JUMPS.clear()
-        for k, posed in enumerate(stored):
-            lp, lf, fp, ff, lt, le, ft, fe = posed
-            scene.frame_set(k)
-            depsgraph = bpy.context.evaluated_depsgraph_get()
-            surface = {d.role: PosedSurface(d, depsgraph) for d in (lead, foll)}
-            for who in RESTING:
-                me, mine, fwd, targets, elbows, other, theirs = roles(who, *posed)
-                side = RESTING[who][1]
-                on = surface[other.role]
-                palm, fingers, _ = targets["hold"][side]
-                wrist, palm, fingers = lay_hand(me, side, on.gap, targets[side], palm, fingers)
-                (wrist, palm, fingers), settled[who] = steady_hold(
-                    settled.get(who),
-                    wrist,
-                    palm,
-                    fingers,
-                    theirs["spine_03"],
-                    hold["shift"] / spc,
-                    math.radians(hold["turn"]) / spc,
-                )
-                radius = FINGER_RADIUS[me.role]
 
-                def touches(head, tip, on=on, radius=radius):
-                    return on.gap(tip, radius)[0] < 0
+        def snapshot(posed: tuple) -> tuple:
+            def copy(t: dict) -> dict:
+                return {key: v.copy() if isinstance(v, Vector) else v for key, v in t.items()}
 
-                start = wrist
-                for _ in range(CLEAR_LIFTS + 1):
-                    me.pose_arm(side, mine, fwd, wrist, elbows[side])
-                    me.pose_hand(side, mine, palm, fingers, FINGER_MOST, stop=touches)
-                    deepest = min(
-                        (on.gap(p, r) for p, r, _ in me.limb(side, mine)[len(ARM_PARTS) :]),
-                        key=lambda gap: gap[0],
+            return copy(posed[4]), copy(posed[6])  # lt, ft: the wrists as the arms put them
+
+        originals = [snapshot(posed) for posed in stored]
+
+        def lay(given: dict | None) -> tuple[dict, dict, list]:
+            """One laying pass; ``given``: who -> the lift per sample (partner's upper-spine
+            frame) to lay at, or None to find it. (lifts found, out most, jumps)."""
+            settled: dict[str, tuple] = {}
+            found = {who: [] for who in RESTING}
+            out_most = {who: 0.0 for who in RESTING}
+            jumps, last = [], {}
+            for k, posed in enumerate(stored):
+                lp, lf, fp, ff, lt, le, ft, fe = posed
+                for target, original in zip((lt, ft), originals[k], strict=True):
+                    target.update(
+                        {
+                            key: v.copy() if isinstance(v, Vector) else v
+                            for key, v in original.items()
+                        }
                     )
-                    if deepest[0] >= -CLEAR_FAIL_DEPTH / 2:
-                        break
-                    wrist = wrist + deepest[1] * (-deepest[0] + 0.002)
-                out_most[who] = max(out_most[who], (wrist - start).length)
-                # 17.14: the lift is not smoothed over the clip; where it changes by more than
-                # LIFT_JUMP from one sample to the next, the hand would be seen to jump.
-                lift = theirs["spine_03"].to_3x3().inverted() @ (wrist - start)
-                if who in last_lift and (lift - last_lift[who]).length > LIFT_JUMP:
-                    LIFT_JUMPS.append((poses["u0"] + k / spc, who, (lift - last_lift[who]).length))
-                last_lift[who] = lift
-                targets[side] = wrist
-            join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe)
-            contacts.add(k, dancers, {"leader": lp, "follower": fp})
-            lead.key(lp, k)
-            foll.key(fp, k)
-            if recorder is not None and k % ANIM_STEP == 0:
-                recorder.add("leader", lead, lp)
-                recorder.add("follower", foll, fp)
+                scene.frame_set(k)
+                depsgraph = bpy.context.evaluated_depsgraph_get()
+                surface = {d.role: PosedSurface(d, depsgraph) for d in (lead, foll)}
+                for who in RESTING:
+                    me, mine, fwd, targets, elbows, other, theirs = roles(who, *posed)
+                    side = RESTING[who][1]
+                    on = surface[other.role]
+                    frame = theirs["spine_03"].to_3x3()
+                    palm, fingers, _ = targets["hold"][side]
+                    wrist, palm, fingers = lay_hand(me, side, on.gap, targets[side], palm, fingers)
+                    (wrist, palm, fingers), settled[who] = steady_hold(
+                        settled.get(who),
+                        wrist,
+                        palm,
+                        fingers,
+                        theirs["spine_03"],
+                        hold["shift"] / spc,
+                        math.radians(hold["turn"]) / spc,
+                    )
+                    radius = FINGER_RADIUS[me.role]
+
+                    def touches(head, tip, on=on, radius=radius):
+                        return on.gap(tip, radius)[0] < 0
+
+                    start = wrist
+                    if given is not None:
+                        wrist = wrist + frame @ given[who][k]
+                    for _ in range(1 if given is not None else CLEAR_LIFTS + 1):
+                        me.pose_arm(side, mine, fwd, wrist, elbows[side])
+                        me.pose_hand(side, mine, palm, fingers, FINGER_MOST, stop=touches)
+                        deepest = min(
+                            (on.gap(p, r) for p, r, _ in me.limb(side, mine)[len(ARM_PARTS) :]),
+                            key=lambda gap: gap[0],
+                        )
+                        if given is not None or deepest[0] >= -CLEAR_FAIL_DEPTH / 2:
+                            break
+                        wrist = wrist + deepest[1] * (-deepest[0] + 0.002)
+                    out_most[who] = max(out_most[who], (wrist - start).length)
+                    lift = frame.inverted() @ (wrist - start)
+                    found[who].append(lift)
+                    if who in last and (lift - last[who]).length > LIFT_JUMP:
+                        jumps.append((poses["u0"] + k / spc, who, (lift - last[who]).length))
+                    last[who] = lift
+                    targets[side] = wrist
+                join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe)
+                contacts.add(k, dancers, {"leader": lp, "follower": fp})
+                lead.key(lp, k)
+                foll.key(fp, k)
+                if recorder is not None and k % ANIM_STEP == 0:
+                    recorder.add("leader", lead, lp)
+                    recorder.add("follower", foll, fp)
+            return found, out_most, jumps
+
+        found, out_most, jumps = lay(None)
+        before = len(jumps)
+        if jumps:
+            # Laid again at the smoothed lift: what the first pass keyed, recorded and
+            # measured is replaced.
+            contacts = Contacts(spc, poses["u0"], gate=clear_solve, keep_all=clear_solve)
+            if recorder is not None:
+                recorder.__init__()
+            smooth = {who: lift_envelope(found[who], hold["shift"] / spc) for who in RESTING}
+            _, out_most, jumps = lay(smooth)
+        LIFT_JUMPS[:] = jumps
         print(
             f"NOTE hands laid on the posed meshes (17.13): {time.monotonic() - began - arms:.0f} s "
             f"(the bodies and arms {arms:.0f} s); the wrist moved out of the partner up to his "
             f"{out_most['his'] * 100:.1f} cm, hers {out_most['her'] * 100:.1f} cm"
+            + (
+                f"; the lift jumped more than {LIFT_JUMP * 100:.0f} cm {before} times, smoothed "
+                "over the clip and the hands laid again (17.14)"
+                if before
+                else ""
+            )
         )
     print(
         f"NOTE embrace hands moved to stay in reach by up to {short['leader']:.3f} m (his right), "
@@ -2725,12 +2756,12 @@ def bake(
             "stayed at the expected point (a hand point off the partner's back?)"
         )
     CONTACTS["now"] = contacts  # reported by main(), after the posed mesh is measured (17.12)
-    if GRIP_APART_SHORT[0] > GRIP_APART_DONE:
+    if GRIP_TILTS:
         print(
-            f"NOTE warn: the joined hands' palms still {GRIP_APART_SHORT[0] * 100:.1f} cm into "
-            f"each other after moving the wrists apart {GRIP_APART_TRIES} times (17.12); depth, "
-            "wrists apart along the grip, by try: "
-            + ", ".join(f"{d * 100:.1f}/{a * 100:.1f} cm" for d, a in GRIP_APART_SHORT[1])
+            "NOTE the grip (17.14): her tilt taken "
+            + ", ".join(f"{t:g} deg x{c}" for t, c in sorted(GRIP_TILTS.items()))
+            + f"; her palm off the shared plane up to {math.degrees(GRIP_PLANE_LEFT[0]):.0f} deg; "
+            f"palm in palm after parting up to {GRIP_APART_SHORT[0] * 100:.2f} cm"
         )
     if FINGERS_OPEN_SHORT:
         print(
@@ -3206,7 +3237,7 @@ class Contacts:
                     continue  # palm against palm: they touch
                 depth = r1 + r2 - segment_gap(a0, a1, b0, b1)
                 if depth > self.grip[0]:
-                    self.grip = (depth, f"capsules {i} of hers, {j} of his", count)
+                    self.grip = (depth, f"her {grip_names(i)} in his {grip_names(j)}", count)
         arm = [fp["upperarm_l"].translation, fp["lowerarm_l"].translation, fp["hand_l"].translation]
         his_arm = [
             lp["upperarm_r"].translation,
@@ -3541,6 +3572,22 @@ def reach_place(
             return at, (forth if at >= 0 else behind)
     best = min(order, key=violation)
     return best, (forth if best >= 0 else behind)
+
+
+def lift_envelope(raw: list[Vector], speed: float) -> list[Vector]:
+    """A wrist's lift over the clip (SOLVER 17.3): its length's upper envelope at ``speed`` a
+    sample, at most CLEAR_LIFT_MOST, the direction of the nearest lift; a hand lifts and comes
+    back smoothly and does not pop."""
+    n = len(raw)
+    env = slew_envelope([min(v.length, CLEAR_LIFT_MOST) for v in raw], [speed] * n)
+    ways: list[Vector | None] = [v.normalized() if v.length > 1e-6 else None for v in raw]
+    last = None
+    for k in range(n):
+        ways[k] = last = ways[k] or last
+    last = None
+    for k in reversed(range(n)):
+        ways[k] = last = ways[k] or last
+    return [(w or Vector()) * min(e, CLEAR_LIFT_MOST) for w, e in zip(ways, env, strict=True)]
 
 
 def slew_envelope(values: list[float], steps: list[float]) -> list[float]:
@@ -4101,34 +4148,118 @@ def hand_part_depth(lead: Dancer, lp: dict, foll: Dancer, fp: dict) -> float:
     return max(r1 + r2 - segment_gap(a0, a1, b0, b1) for a0, a1, r1 in hers for b0, b1, r2 in his)
 
 
+def palm_plane(me: Dancer, side: str, posed: dict) -> tuple[Vector, Vector, Vector, Vector]:
+    """A posed hand's palm read from its bones (SOLVER 17.14): (the palm's middle, the normal
+    out of the palm, the fingers' direction in the plane, toward the thumb in the plane), from
+    the wrist and the index and pinky knuckles."""
+    s = ARMS[side]
+    w = posed[f"hand_{s}"].translation
+    i, p = posed[f"index_01_{s}"].translation, posed[f"pinky_01_{s}"].translation
+    normal = (i - w).cross(p - w).normalized()
+    if normal.dot(me.palm(side, posed)) < 0:
+        normal = -normal
+    fingers = (i + p) / 2 - w
+    fingers = (fingers - normal * fingers.dot(normal)).normalized()
+    thumb = posed[f"thumb_01_{s}"].translation - w
+    thumb = thumb - normal * thumb.dot(normal) - fingers * thumb.dot(fingers)
+    thumb = thumb.normalized() if thumb.length > 1e-6 else fingers.cross(normal)
+    return (w + i + p) / 3, normal, fingers, thumb
+
+
+def grip_names(i: int) -> str:
+    """A hand capsule's name (Dancer.capsules' order)."""
+    if i < len(FINGERS):
+        return f"palm to the {FINGERS[i]} knuckle"
+    k = i - len(FINGERS)
+    return f"{(*FINGERS, 'thumb')[k // 3]} {k % 3 + 1}"
+
+
+def finger_depth(lead: Dancer, lp: dict, foll: Dancer, fp: dict) -> float:
+    """How far her fingers and thumb (straight) are inside his hand (17.14, her tilt)."""
+    his = lead.capsules("left", lp)
+    return max(
+        r1 + r2 - segment_gap(a0, a1, b0, b1)
+        for a0, a1, r1 in foll.capsules("right", fp)[len(FINGERS) :]
+        for b0, b1, r2 in his
+    )
+
+
 def join_hands(lead: Dancer, lp, lf, lt, le, foll: Dancer, fp, ff, ft, fe) -> None:
-    """The joined hands (SOLVER 17.12): both hands open, fingers straight, the wrists together;
-    the wrists moved apart along the grip until no palm and no first finger bone of one hand is
-    inside the other, so the gap comes from the hands; then his fingers and thumb close round
-    her hand until they touch, then hers on his the same way. A joint that still starts inside
-    opens (17.11) and is named in the FINGERS_OPEN_SHORT warning."""
-    across = -ft["hold"]["right"][0]  # from his hand toward hers
-    lt["left"] = lt["left"] + across * (JOINED_GAP / 2)
-    ft["right"] = ft["right"] - across * (JOINED_GAP / 2)
+    """The joined hands, one grip on one plane (SOLVER 17.14): his left hand open, its palm's
+    plane read from his bones; her palm on that plane, against his, her fingers in it turned
+    toward his thumb; where her wrist's limit keeps her palm off it, both hands to the middle
+    normal, once; parted along the shared normal by the depth of palm in palm; her tilt the
+    one where her straight fingers are least in his hand; then his fingers and thumb close
+    round hers, then hers on his, each by the whole-finger rule."""
     straight = (0.0, 0.0, 0.0)
-    tries = []  # (depth, how far apart the wrists are along the grip)
-    for _ in range(GRIP_APART_TRIES):
-        lead.pose_arm("left", lp, lf, lt["left"], le["left"])
-        foll.pose_arm("right", fp, ff, ft["right"], fe["right"])
-        palm, fingers, _ = ft["hold"]["right"]
-        foll.pose_hand("right", fp, palm, fingers, straight)
-        palm, fingers, _ = lt["hold"]["left"]
+    his_wrist = lt["left"]
+    lead.pose_arm("left", lp, lf, his_wrist, le["left"])
+    palm, fingers, _ = lt["hold"]["left"]
+    lead.pose_hand("left", lp, palm, fingers, straight)
+    rest = foll.palm_rest["r"]
+    along = (rest[0][0] + rest[-1][0]) / 3  # her palm's middle from her wrist, at rest
+    aside = (rest[0][1] + rest[-1][1]) / 3
+
+    def place_her(normal: Vector, tilt: float) -> tuple[Vector, Vector]:
+        """Her hand on his palm's plane with ``normal`` out of his palm: her wrist and arm."""
+        middle, _, his_fingers, toward_thumb = palm_plane(lead, "left", lp)
+        hers = his_fingers * math.cos(tilt) + toward_thumb * math.sin(tilt)
+        hers = (hers - normal * hers.dot(normal)).normalized()
+        mid = middle + normal * (2 * PALM_RADIUS)
+        across = hers.cross(-normal)
+        wrist = mid - hers * along - across * aside
+        foll.pose_arm("right", fp, ff, wrist, fe["right"])
+        foll.pose_hand("right", fp, -normal, hers, straight)
+        return wrist, hers
+
+    def grip_at(tilt: float) -> tuple:
+        """Steps 1 to 4 at her tilt: (depth of her fingers in his hand, his wrist, her wrist,
+        the shared normal, her fingers, his fingers, the angle left between the palms)."""
+        lead.pose_arm("left", lp, lf, his_wrist, le["left"])
         lead.pose_hand("left", lp, palm, fingers, straight)
-        depth = hand_part_depth(lead, lp, foll, fp)
-        apart = (fp["hand_r"].translation - lp["hand_l"].translation).dot(across)
-        tries.append((depth, apart))
-        if depth <= GRIP_APART_DONE:
-            break
-        lt["left"] = lt["left"] - across * (depth / 2)
-        ft["right"] = ft["right"] + across * (depth / 2)
-    else:
-        if depth > GRIP_APART_SHORT[0]:
-            GRIP_APART_SHORT[:] = [depth, tries]
+        _, normal, his_fingers, _ = palm_plane(lead, "left", lp)
+        wrist, hers = place_her(normal, tilt)
+        off = foll.palm("right", fp).angle(-normal, 0.0)
+        if off > GRIP_PLANE_OFF:
+            # Her wrist kept her palm off his plane: both to the middle normal, once.
+            normal = (normal - foll.palm("right", fp)).normalized()
+            his_fingers = (his_fingers - normal * his_fingers.dot(normal)).normalized()
+            lead.pose_hand("left", lp, normal, his_fingers, straight)
+            _, normal, his_fingers, _ = palm_plane(lead, "left", lp)
+            wrist, hers = place_her(normal, tilt)
+            off = foll.palm("right", fp).angle(-normal, 0.0)
+        mine = his_wrist
+        for _ in range(GRIP_APART_TRIES):
+            depth = hand_part_depth(lead, lp, foll, fp)
+            if depth <= GRIP_APART_DONE:
+                break
+            # Along the shared normal of two parallel palms the depth can only fall.
+            mine = mine - normal * (depth / 2)
+            wrist = wrist + normal * (depth / 2)
+            lead.pose_arm("left", lp, lf, mine, le["left"])
+            lead.pose_hand("left", lp, normal, his_fingers, straight)
+            foll.pose_arm("right", fp, ff, wrist, fe["right"])
+            foll.pose_hand("right", fp, -normal, hers, straight)
+        left = hand_part_depth(lead, lp, foll, fp)
+        return finger_depth(lead, lp, foll, fp), mine, wrist, normal, hers, his_fingers, off, left
+
+    tried = []
+    for step in range(round((GRIP_TILT_MOST - GRIP_TILT_LEAST) / GRIP_TILT_STEP) + 1):
+        tilt = GRIP_TILT_LEAST + step * GRIP_TILT_STEP
+        tried.append((grip_at(math.radians(tilt)), tilt))
+    least = min(t[0][0] for t in tried)
+    (depth, mine, wrist, normal, hers, his_fingers, off, left), tilt = min(
+        (t for t in tried if t[0][0] <= least + GRIP_TILT_EQUAL),
+        key=lambda t: abs(t[1] - math.degrees(GRIP_HERS_TILT)),
+    )
+    GRIP_TILTS[tilt] += 1
+    GRIP_PLANE_LEFT[0] = max(GRIP_PLANE_LEFT[0], off)
+    GRIP_APART_SHORT[0] = max(GRIP_APART_SHORT[0], left)
+    lt["left"], ft["right"] = mine, wrist
+    lead.pose_arm("left", lp, lf, mine, le["left"])
+    lead.pose_hand("left", lp, normal, his_fingers, straight)
+    foll.pose_arm("right", fp, ff, wrist, fe["right"])
+    foll.pose_hand("right", fp, -normal, hers, straight)
     lead.curl_fingers("left", lp, lt["hold"]["left"][2], foll.capsules("right", fp))
     foll.curl_fingers("right", fp, ft["hold"]["right"][2], lead.capsules("left", lp))
 
