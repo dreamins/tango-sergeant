@@ -6,6 +6,7 @@ import { decodeAnim, drillU, loopU, StaleApp, stepStops } from "./motion.js";
 import { appVersion, endRun, exportFile, isApp, keepScreenOn, onBack, startRun } from "./native.js";
 import * as packs from "./packs.js";
 import { screenAt } from "./plan.js";
+import { chipOf, headline, noteLine, sequenceChips, stepAt, stepRows, chipLabel } from "./sequence.js";
 import { LEVELS, Progress, QUIZ_ANSWERS, RATINGS } from "./progress.js";
 import {
   chooseBuild,
@@ -66,6 +67,7 @@ function show(screen) {
     $("explain-video")?.pause(); // never plays behind another screen
     cancelAnimationFrame(cardLoop);
   }
+  if (screen !== "sequence") cancelAnimationFrame(seqLoop);
   window.scrollTo(0, 0);
 }
 
@@ -122,10 +124,13 @@ function showPreview() {
   $("start").hidden = true;
   $("plan").hidden = true;
   $("open-figures").textContent = "Figures";
+  const sequences = el("button", "Sequences", { id: "open-sequences" });
+  sequences.addEventListener("click", () => showFigures("sequences"));
+  $("open-figures").before(sequences);
   const box = el("section", "", { id: "preview-intro" });
   box.append(
     el("h2", "Preview: no music"),
-    el("p", "Every figure in 3D, step by step: open one, then tap the picture to stop at each step."),
+    el("p", "Every figure and sequence, in 3D, step by step. Tap a sequence to watch it; tap any step to stop there."),
     el(
       "p",
       "The drills, with music and a voice calling the steps, are in the full app and are not part of this preview.",
@@ -164,8 +169,15 @@ function decodeOrReload(doc) {
 let link = null;
 function openLink() {
   const p = new URLSearchParams(location.hash.slice(1));
-  if (p.has("figures")) {
-    showFigures();
+  if (p.has("figures") || p.has("sequences")) {
+    showFigures(p.has("sequences") ? "sequences" : "figures");
+    return true;
+  }
+  const sid = p.get("sequence");
+  if (sid && figureData.sequences?.[sid]) {
+    const at = p.get("at");
+    link = { view: p.get("view"), role: p.get("role") };
+    showSequence(sid, { at: at === null ? null : Number(at) });
     return true;
   }
   const id = p.get("card");
@@ -661,8 +673,12 @@ let cardLead = null; // re-applies the setting to the card's couple
  * it (SPEC 9, "Showing the lead"): two stops a step, the lead moment with the torso lines, then
  * the landing with the footwork; the play button carries on from there.
  */
+let cardU = null; // where the figure card's couple is, for "Copy a note"
+let cardSteps = null;
+
 async function showCardCouple(figure, fig, learn, r = role()) {
   cancelAnimationFrame(cardLoop);
+  cardU = cardSteps = null;
   const video = $("explain-video");
   video.pause();
   video.hidden = true;
@@ -734,11 +750,13 @@ async function showCardCouple(figure, fig, learn, r = role()) {
     st.view.setPaused(false);
   };
   st.view.setPaused(false);
+  cardSteps = st.view.steps;
   const tick = (now) => {
     cardLoop = requestAnimationFrame(tick);
-    if (hold !== null) return st.view.update(hold, 0);
-    if (stop !== null) return st.view.update(stops[stop].u, rep0);
+    if (hold !== null) return st.view.update((cardU = hold), 0);
+    if (stop !== null) return st.view.update((cardU = stops[stop].u), rep0);
     const { u, rep } = loopU(st.anim, (now - start) / 1000, secondsPerCount);
+    cardU = u;
     st.view.update(u, rep);
   };
   cardLoop = requestAnimationFrame(tick);
@@ -776,6 +794,11 @@ function explainBack() {
     finishRun();
   } else if (explainMode === "learn") {
     nextLearnCard(); // drilled as L1 this time, stays L0
+  } else if (seqReturn) {
+    // Opened from a sequence's chip: back to the same step of the sequence (SPEC 11).
+    const { id, u } = seqReturn;
+    seqReturn = null;
+    showSequence(id, { at: u });
   } else {
     show("figures");
   }
@@ -869,7 +892,41 @@ function endQuiz() {
 }
 // ---------- figures and levels ----------
 
-function showFigures() {
+let glossaryTab = "figures";
+
+/** The Glossary's two tabs, Figures and Sequences, in every build (SPEC 11). */
+function setGlossaryTab(tab) {
+  glossaryTab = tab;
+  for (const b of $("glossary-tabs").children) b.classList.toggle("on", b.dataset.tab === tab);
+  $("figure-list").hidden = tab !== "figures";
+  $("sequence-list").hidden = tab !== "sequences";
+}
+
+const NOT_CHECKED = "not checked by a teacher";
+
+/** A sequence's row: its name, length and figures, and the badge unless all of it is checked. */
+function sequenceRow(seq) {
+  const li = el("li");
+  const open = el("button", seq.name || seq.id);
+  open.addEventListener("click", () => showSequence(seq.id));
+  const figures = seq.figures?.length || 0;
+  const meta = [
+    seq.counts ? `${seq.counts} counts, ${seq.phrases} phrase${seq.phrases === 1 ? "" : "s"}` : "",
+    `${figures} figure${figures === 1 ? "" : "s"}`,
+  ].filter(Boolean);
+  const line = el("p", meta.join(" · "), { class: "hint" });
+  if (!seq.verified) line.append(el("span", ` · ${NOT_CHECKED}`, { class: "badge" }));
+  li.append(open, line);
+  return li;
+}
+
+function showFigures(tab = glossaryTab) {
+  $("sequence-list").replaceChildren(
+    ...Object.values(figureData.sequences || {})
+      .filter((seq) => seq.anim || seq.items)
+      .map(sequenceRow),
+  );
+  setGlossaryTab(tab);
   $("figure-list").replaceChildren(
     ...Object.values(figureData.figures).map((fig) => {
       const select = el("select", "", { "aria-label": `${fig.name} level` });
@@ -888,6 +945,300 @@ function showFigures() {
   );
   show("figures");
 }
+
+// ---------- the sequence card (SPEC 11) ----------
+
+let seqLoop = 0;
+let seqCard = null; // { id, seq, steps, chips, st, start, pausedAt, rep0, index }
+let seqRole = null; // the card's own leader/follower switch, like the figure card's
+let seqReturn = null; // { id, u }: a figure opened from the card returns here
+
+const seqRoleNow = () => (seqRole ||= ["leader", "follower"].includes(role()) ? role() : "leader");
+const seqSecondsPerCount = () => ($("seq-half").checked ? 1.2 : 0.6);
+
+/** Copy a note (SPEC 11, "Feedback"): the share sheet on a phone, else the clipboard. */
+async function copyNote(text, out) {
+  const box = $(out);
+  box.hidden = false;
+  box.textContent = text;
+  try {
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      await navigator.share({ text });
+      return;
+    }
+    await navigator.clipboard.writeText(text);
+    box.textContent = `Copied: ${text}`;
+  } catch (err) {
+    if (err?.name === "AbortError") return; // the share sheet closed
+    box.textContent = `Select and copy this line: ${text}`;
+  }
+}
+
+/** The figure being danced, named above the viewer, its chip lit and its line in the list. */
+function seqShowStep(index) {
+  const c = seqCard;
+  if (!c || c.index === index) return;
+  c.index = index;
+  const r = seqRoleNow();
+  const head = headline(c.chips, c.steps, index, figureData.figures, r, figureName);
+  $("seq-figure").textContent = head.figure;
+  $("seq-step").textContent = head.step;
+  const chip = chipOf(c.chips, index);
+  const row = $("seq-chips");
+  for (const b of row.children) {
+    const on = Number(b.dataset.chip) === chip;
+    b.classList.toggle("on", on);
+    if (on && chip !== c.chip) {
+      // The row scrolls sideways to keep the chip in view; the page itself never moves.
+      const [br, rr] = [b.getBoundingClientRect(), row.getBoundingClientRect()];
+      row.scrollBy({ left: br.left + br.width / 2 - (rr.left + rr.width / 2), behavior: "smooth" });
+    }
+  }
+  c.chip = chip;
+  $("seq-open").disabled = chip < 0 || !c.chips[chip].figure;
+  for (const li of $("seq-steps").querySelectorAll("li")) {
+    li.classList.toggle("on", Number(li.dataset.index) === index);
+  }
+}
+
+/** The step list for the card's role, grouped under the figures, each line a jump. */
+function seqDrawLists() {
+  const c = seqCard;
+  const r = seqRoleNow();
+  for (const b of $("seq-role").children) b.classList.toggle("on", b.dataset.role === r);
+  $("seq-chips").replaceChildren(
+    ...c.chips.map((chip, k) => {
+      const checked = chip.figure ? figureData.figures[chip.figure]?.verified !== false : true;
+      const b = el("button", `${chipLabel(chip, figureName)}${checked ? "" : " •"}`, {
+        "data-chip": String(k),
+        title: checked ? "" : NOT_CHECKED,
+      });
+      b.disabled = chip.first < 0;
+      b.addEventListener("click", () => seqJump(chip.first));
+      return b;
+    }),
+  );
+  $("seq-steps").replaceChildren(
+    ...stepRows(c.chips, c.steps, figureData.figures, r, figureName).map((group) => {
+      const box = el("section");
+      const title = el("h3", group.title);
+      if (!group.verified) title.append(el("span", ` · ${NOT_CHECKED}`, { class: "badge" }));
+      const list = el("ol", "", { class: "steps" });
+      list.append(
+        ...group.rows.map((row) => {
+          const li = el("li", row.text, { "data-index": String(row.index) });
+          li.addEventListener("click", () => seqJump(row.index));
+          return li;
+        }),
+      );
+      box.append(title, list);
+      return box;
+    }),
+  );
+  const at = c.index;
+  c.index = null;
+  if (at !== null && at !== undefined) seqShowStep(at);
+}
+
+/** The owner's lines, verbatim, and under each item how it was read (SPEC 11, "From the notes"). */
+function seqDrawNotes(seq) {
+  const box = $("seq-notes-text");
+  box.replaceChildren();
+  if (seq.notes?.length) {
+    const lines = el("blockquote");
+    lines.append(...seq.notes.map((n) => el("p", n)));
+    box.append(el("h3", "The notes"), lines);
+  }
+  const read = (seq.items || []).filter((i) => (i.note || "").trim());
+  if (read.length) {
+    box.append(el("h3", "How each part was read"));
+    const list = el("ol");
+    list.append(
+      ...(seq.items || []).map((item) => {
+        const li = el("li");
+        li.append(el("b", chipLabel(item, figureName)));
+        if ((item.note || "").trim()) li.append(el("div", item.note));
+        return li;
+      }),
+    );
+    box.append(list);
+  }
+  $("seq-notes").hidden = !box.childElementCount;
+}
+
+/** Pause the card's couple at `u`, with the step-by-step caption there. */
+function seqPauseAt(u) {
+  const c = seqCard;
+  if (!c) return;
+  c.pausedAt = u;
+  if (!c.st) return seqShowStep(stepAt(c.steps, u));
+  c.st.view.setPaused(true, true);
+  const index = stepAt(c.steps, u);
+  const step = c.steps[index];
+  const fs = step?.figure ? figureData.figures[step.figure]?.steps?.[step.step] : null;
+  const r = seqRoleNow();
+  const partner = r === "leader" ? "follower" : "leader";
+  if (!fs || step.kind !== "content") c.st.view.setCaption(step?.kind === "content" ? "Stand still" : "rest");
+  else if (step.lead && Math.abs(u - step.lead.at) < 1e-6) {
+    const torso = (who) => fs[who === "leader" ? "lead" : "feel"]?.long || fs[who === "leader" ? "lead" : "feel"]?.short || "";
+    c.st.view.setCaption(torso(r), torso(partner));
+  } else c.st.view.setCaption(`${fs.count === "Q" ? "quick" : "slow"} · ${fs[r]}`, fs[partner]);
+}
+
+/** Tapping a chip or a line: that step's landing, paused. */
+function seqJump(index) {
+  const c = seqCard;
+  if (!c || index < 0 || !c.steps[index]) return;
+  seqPauseAt(c.steps[index].u);
+}
+
+async function showSequence(id, { at = null } = {}) {
+  const seq = figureData.sequences?.[id];
+  if (!seq) return;
+  cancelAnimationFrame(seqLoop);
+  const pick = link;
+  link = null;
+  $("seq-name").textContent = seq.name || id;
+  const figures = seq.figures?.length || 0;
+  const meta = [
+    seq.system_line,
+    seq.counts ? `${seq.counts} counts, ${seq.phrases} phrase${seq.phrases === 1 ? "" : "s"}` : "",
+    `${figures} figure${figures === 1 ? "" : "s"}`,
+    seq.verified ? "" : NOT_CHECKED,
+  ].filter(Boolean);
+  $("seq-meta").textContent = meta.join(" · ");
+  $("seq-copied").hidden = true;
+  $("seq-figure").textContent = "";
+  $("seq-step").textContent = "";
+  seqDrawNotes(seq);
+  // "Drill this" only when this build has a drill of the sequence; in the preview it is absent.
+  $("seq-drill").hidden = preview || !groups.some((g) => g.sequence === id);
+  $("seq-3d-off").hidden = true;
+  seqCard = { id, seq, steps: [], chips: [], st: null, start: performance.now(), pausedAt: at, rep0: 0, index: null };
+  show("sequence");
+  const st = await coupleStage("seq-3d", seq, seq.verified);
+  if (seqCard?.id !== id || $("sequence").hidden) return; // moved on meanwhile
+  let steps = st?.view.steps;
+  if (!steps && seq.anim_steps) steps = (await fetchJSON(seq.anim_steps).catch(() => ({ steps: [] }))).steps;
+  seqCard.steps = steps || [];
+  seqCard.chips = sequenceChips(seq, seqCard.steps);
+  seqCard.st = st;
+  seqDrawLists();
+  if (!st) {
+    if (figureData.model && seq.anim) $("seq-3d-off").hidden = false;
+    seqShowStep(stepAt(seqCard.steps, at ?? 0));
+    return;
+  }
+  const box = $("seq-3d");
+  for (const p of [pick?.view, pick?.role || seqRoleNow()].filter(Boolean)) {
+    box.querySelector(`.couple-group button[data-id="${CSS.escape(p)}"]`)?.click();
+  }
+  st.view.setShowLead(showLeadFor(false));
+  const stops = stepStops(st.view.steps);
+  // Tapping the picture: the next of the two stops a step (SPEC 9), from where it is now.
+  st.view.renderer.domElement.onclick = () => {
+    const c = seqCard;
+    if (!stops.length || !c) return;
+    let from = c.pausedAt;
+    if (from === null) {
+      const now = loopU(st.anim, (performance.now() - c.start) / 1000, seqSecondsPerCount());
+      c.rep0 = now.rep;
+      from = now.u;
+    }
+    const next = stops.find((s) => s.u > from + 1e-6) || stops[0];
+    seqPauseAt(next.u);
+  };
+  st.view.onPlay = () => {
+    // Carry on from the pause: the loop's clock set so that it is there now.
+    const c = seqCard;
+    const span = st.anim.uEnd - st.anim.u0;
+    const elapsed = (c.pausedAt - st.anim.u0 + c.rep0 * span) * seqSecondsPerCount();
+    c.start = performance.now() - elapsed * 1000;
+    c.pausedAt = null;
+    st.view.setPaused(false);
+  };
+  if (at !== null) seqPauseAt(at);
+  else st.view.setPaused(false);
+  const tick = (now) => {
+    seqLoop = requestAnimationFrame(tick);
+    const c = seqCard;
+    let u = c.pausedAt;
+    let rep = c.rep0;
+    if (u === null) ({ u, rep } = loopU(st.anim, (now - c.start) / 1000, seqSecondsPerCount()));
+    st.view.update(u, rep);
+    seqShowStep(stepAt(c.steps, u));
+  };
+  seqLoop = requestAnimationFrame(tick);
+}
+
+/** Where the sequence card is now, as a step index. */
+function seqIndexNow() {
+  const c = seqCard;
+  if (!c) return -1;
+  if (c.index !== null) return c.index;
+  return stepAt(c.steps, c.pausedAt ?? 0);
+}
+
+$("seq-copy").addEventListener("click", () => {
+  const c = seqCard;
+  if (!c) return;
+  const text = noteLine({
+    where: c.id,
+    steps: c.steps,
+    index: seqIndexNow(),
+    figures: figureData.figures,
+    role: seqRoleNow(),
+    figureName,
+    build: pageBuild,
+  });
+  copyNote(text, "seq-copied");
+});
+$("explain-copy").addEventListener("click", () => {
+  const r = cardRole || role();
+  const steps = cardSteps || [];
+  const where = explainFigure;
+  const text =
+    steps.length && cardU !== null
+      ? noteLine({ where, steps, index: stepAt(steps, cardU), figures: figureData.figures, role: r, figureName, build: pageBuild })
+      : `${where} (${figureName(where)}). Build ${pageBuild || "local"}.`;
+  copyNote(text, "explain-copied");
+});
+$("seq-open").addEventListener("click", () => {
+  const c = seqCard;
+  if (!c) return;
+  const index = seqIndexNow();
+  const chip = c.chips[chipOf(c.chips, index)];
+  if (!chip?.figure) return;
+  seqReturn = { id: c.id, u: c.pausedAt ?? c.steps[index]?.u ?? 0 };
+  showExplain(chip.figure);
+});
+for (const b of $("seq-role").children) {
+  b.addEventListener("click", () => {
+    seqRole = b.dataset.role;
+    $("seq-3d").querySelector(`.couple-group button[data-id="${CSS.escape(seqRole)}"]`)?.click();
+    if (seqCard) seqDrawLists();
+    if (seqCard?.pausedAt !== null && seqCard?.st) seqPauseAt(seqCard.pausedAt);
+  });
+}
+$("seq-half").addEventListener("change", () => {
+  // Keep the couple where it is: the loop's clock rescaled to the new speed.
+  const c = seqCard;
+  if (!c?.st || c.pausedAt !== null) return;
+  const old = $("seq-half").checked ? 0.6 : 1.2;
+  const { u, rep } = loopU(c.st.anim, (performance.now() - c.start) / 1000, old);
+  const span = c.st.anim.uEnd - c.st.anim.u0;
+  c.start = performance.now() - (u - c.st.anim.u0 + rep * span) * seqSecondsPerCount() * 1000;
+});
+$("seq-drill").addEventListener("click", () => {
+  const g = groups.find((x) => x.sequence === seqCard?.id);
+  if (!g) return;
+  $("build").value = g.id;
+  $("build").dispatchEvent(new Event("change"));
+  describePlan();
+  show("setup");
+});
+$("seq-back").addEventListener("click", () => showFigures("sequences"));
+for (const b of $("glossary-tabs").children) b.addEventListener("click", () => setGlossaryTab(b.dataset.tab));
 
 // ---------- drawing ----------
 
@@ -1171,7 +1522,7 @@ function setSystem(value) {
     p.textContent = CROSS_NOTE;
     p.hidden = !cross;
   }
-  $("figure-list").hidden = cross;
+  $("glossary").hidden = cross;
   $("start").disabled = cross;
 }
 $("system").addEventListener("change", () => setSystem($("system").value));
@@ -1247,6 +1598,10 @@ function backPressed() {
   }
   if (!$("explain").hidden) {
     explainBack();
+    return true;
+  }
+  if (!$("sequence").hidden) {
+    showFigures("sequences");
     return true;
   }
   if (!$("figures").hidden || !$("quiz").hidden) {

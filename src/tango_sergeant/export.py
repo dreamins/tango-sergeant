@@ -10,9 +10,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .choreo import Library
-from .choreo.model import SYSTEM_LINES
+from .choreo import ExpandedStep, Library, expand_sequence, pad_to_phrase
+from .choreo.model import SYSTEM_LINES, FigureRef, HoldItem, Sequence
 from .choreo.sheet import describe
+from .compile import role_texts
+from .grid import PHRASE_LEN
 from .paths import out_dir
 
 FIGURES = "figures.json"
@@ -61,8 +63,11 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
                     "follower": describe(s.follower),
                     "verified": s.verified,
                     "note": s.note,
+                    # Each role's L1 line, as the voice says it ("Left, rock"): shown on the
+                    # sequence card and in a copied note (SPEC 11).
+                    "l1": _l1_lines(lib, fid, i),
                 }
-                for s in fig.steps
+                for i, s in enumerate(fig.steps)
             ],
             "explain_clips": {},
         }
@@ -77,6 +82,7 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
                 {item.figure for item in seq.items if hasattr(item, "figure")},
                 key=list(lib.figures).index,
             ),
+            **sequence_card(seq, lib),
         }
         for sid, seq in lib.sequences.items()
     }
@@ -90,6 +96,40 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
     if (anim / MODEL).exists():
         data["model"] = f"anim/{MODEL}"  # tango anim model
     return data
+
+
+def _l1_lines(lib: Library, fid: str, i: int) -> dict[str, str]:
+    """Step ``i`` of figure ``fid`` as each role's voice says it at L1 (compile.role_texts)."""
+    s = ExpandedStep(index=i, start=0, step=lib.figures[fid].steps[i], figure=fid, step_in_figure=i)
+    return {r: role_texts(s, lib, r)[0] for r in ("leader", "follower")}
+
+
+def sequence_card(seq: Sequence, lib: Library) -> dict:
+    """What the sequence card shows besides the motion (SPEC 11, "The sequence card"): its items
+    in order, each with how many steps it is in the expanded sequence (so the app can tell which
+    item a step of the bake belongs to), the owner's lines and how each item was read, its length,
+    and whether it and every figure in it are checked by a teacher."""
+    items = []
+    for item in seq.items:
+        if isinstance(item, FigureRef):
+            fig = lib.figures[item.figure]
+            entry = {"figure": item.figure, "reps": item.reps, "steps": item.reps * len(fig.steps)}
+        elif isinstance(item, HoldItem):
+            entry = {"hold": item.hold, "steps": item.hold}
+        else:
+            entry = {"own_steps": len(item.steps), "steps": len(item.steps)}
+        items.append({**entry, "note": item.note})
+    steps = expand_sequence(seq, lib.figures)
+    counts = steps[-1].end if steps else 0
+    padded = pad_to_phrase(steps)
+    used = {i["figure"] for i in items if "figure" in i}
+    return {
+        "items": items,
+        "notes": list(seq.notes),
+        "verified": seq.verified and all(lib.figures[f].verified for f in used),
+        "counts": counts,
+        "phrases": (padded[-1].end if padded else 0) // PHRASE_LEN,
+    }
 
 
 def _anim_files(anim: Path, name: str) -> dict[str, str]:

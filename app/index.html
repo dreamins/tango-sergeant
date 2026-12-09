@@ -125,8 +125,45 @@
           exist in either, with different feet for the leader.</p>
         <p>These drills are in parallel system.</p>
       </details>
-      <ul id="figure-list"></ul>
+      <div id="glossary">
+        <div id="glossary-tabs" class="toggle"><button data-tab="figures">Figures</button><button data-tab="sequences">Sequences</button></div>
+        <ul id="figure-list"></ul>
+        <ul id="sequence-list" hidden></ul>
+      </div>
       <button id="figures-back">Back</button>
+    </main>
+
+    <main id="sequence" class="screen" hidden>
+      <!-- SPEC 11, "The sequence card": the sequence's own bake, the figure and step above it,
+           the figures along the way under it, the steps and the owner's notes below. -->
+      <div id="seq-title">
+        <h2 id="seq-name"></h2>
+        <p id="seq-meta" class="hint"></p>
+      </div>
+      <div id="seq-now">
+        <div id="seq-figure"></div>
+        <div id="seq-step"></div>
+      </div>
+      <div id="seq-3d" class="stage" hidden></div>
+      <div id="seq-3d-off" class="stage-off" hidden>
+        <p>The 3D picture can't start on this device.</p>
+        <p class="hint">Settings, 3D check, shows why.</p>
+      </div>
+      <div id="seq-chips"></div>
+      <div class="row">
+        <button id="seq-open">Open figure</button>
+        <button id="seq-copy">Copy a note</button>
+      </div>
+      <p id="seq-copied" class="hint" hidden></p>
+      <div id="seq-role" class="toggle"><button data-role="leader">Leader</button><button data-role="follower">Follower</button></div>
+      <label class="check"><input type="checkbox" id="seq-half" /> Half speed</label>
+      <div id="seq-steps"></div>
+      <details id="seq-notes">
+        <summary>From the notes</summary>
+        <div id="seq-notes-text"></div>
+      </details>
+      <button id="seq-drill" hidden>Drill this</button>
+      <button id="seq-back">Back</button>
     </main>
 
     <main id="explain" class="screen" hidden>
@@ -152,6 +189,8 @@
       <p id="explain-unverified" class="hint">Footwork and teaching texts are not yet checked by a teacher.</p>
       <button id="explain-go" class="primary">Resume</button>
       <button id="explain-listen">Listen</button>
+      <button id="explain-copy">Copy a note</button>
+      <p id="explain-copied" class="hint" hidden></p>
       <button id="explain-back">Back</button>
     </main>
 

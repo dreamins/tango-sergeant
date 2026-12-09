@@ -189,6 +189,34 @@ pre.diag { white-space: pre-wrap; word-break: break-word; font-size: .8em; backg
 .toggle button { flex: 1; margin: 0; }
 .toggle button.on { background: #fff; color: #000; }
 .cross-note { color: #fc6; }
+.badge { color: #ffb3b3; }
+
+/* The Glossary's sequence rows. */
+#sequence-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+#sequence-list button { width: 100%; text-align: left; padding: 12px 14px; }
+#sequence-list .hint { margin: 4px 2px 0; }
+
+/* The sequence card (SPEC 11): the figure and the step in large type above the picture, the
+   figures along the way under it in a row that scrolls sideways, the step list below. */
+#seq-title h2 { margin: 0; }
+#seq-now { min-height: 4.2rem; }
+#seq-figure { font-size: clamp(1.4rem, 6.5vw, 2.4rem); font-weight: 800; line-height: 1.1; min-height: 1.1em; }
+#seq-step { font-size: clamp(1.1rem, 5vw, 1.8rem); color: var(--accent); min-height: 1.2em; }
+#sequence .stage { max-width: none; max-height: 50vh; }
+#sequence .couple-caption { top: 30px; }
+#seq-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+#seq-chips button { flex: none; width: auto; padding: 8px 12px; font-size: .95rem; border-radius: 999px; }
+#seq-chips button.on { background: var(--accent); color: #000; border-color: var(--accent); }
+#seq-steps h3 { margin-top: 14px; }
+#seq-steps ol { margin: 0; padding-left: 1.6em; }
+#seq-steps li { cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+#seq-steps li.on { background: #fff2; color: #fff; }
+#seq-notes blockquote { margin: 0; padding-left: .8em; border-left: 3px solid #444; color: var(--fg); font-family: monospace; }
+#seq-notes blockquote p { margin: .2em 0; }
+#seq-notes ol { padding-left: 1.4em; }
+#seq-notes li { margin: .4em 0; }
+#seq-notes li div { color: var(--dim); }
+#seq-copied, #explain-copied { user-select: text; word-break: break-word; }
 
 /* The build fingerprint: which files this page shows (it reloads itself when they change). */
 #watermark { position: fixed; right: 6px; bottom: 4px; font-size: 11px; color: #fff5; pointer-events: none; z-index: 9; font-family: monospace; }
