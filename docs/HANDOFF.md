@@ -3201,3 +3201,12 @@ square pose (all of the track, the elbow all the way round): the clear cell with
 neighbours nearest the wish. No such cell stops the bake and is a question about the couple's
 distance for the owner. Not verified: the wish is my arithmetic on Opus's numbers and clears
 by 1 to 2 cm on paper. The owner has not been shown a still yet.
+
+## P27: her arm has a home (Fable, 2026-12-09)
+
+Opus built 17.8 (343de7d). The map of the square pose has no clear cell anywhere on his back;
+home is the front of the top of his shoulder cap (SOLVER 17.9), her hand draped onto the top
+of his shoulder blade. Baked there, her arm is 0.0 to 0.6 cm in and never under his in
+walk_in, forward_ochos and molinete_left. Open: her thumb 6 cm in (17.4, to be done before
+the table), his right arm and hand 2 to 6 cm into her, the joined hands 2 cm. The owner has
+two stills and has not answered. Not verified by me: all numbers are Opus's.

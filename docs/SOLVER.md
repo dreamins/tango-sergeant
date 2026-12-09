@@ -2143,3 +2143,37 @@ not touched by this: it is 17.3's search for his arm, after hers has a home.
 **The owner's still waits one round.** The hand in the still of 17.7 (on his upper back,
 over the shoulder) is not where it will be; the first still he sees should be the home the
 map finds, from behind him and from his right.
+
+### 17.9 The home the map found **[built 343de7d, home only; numbers as reported by Opus]**
+
+The map of 17.8 has a home: 109 of its 504 cells are clear, all of them from his shoulder top
+down the outside of his upper arm (`t` 0.60 to 1.00 of the whole track) with her elbow from
+the wish round to about 195 degrees. Nothing on his back is clear: from the old home spot to
+just behind the top her arm is under his or 2 to 12 cm in, and further across it is out of
+reach. So the hand on his back at shoulder height, which every clip had, is not possible at
+this distance for these two bodies.
+
+- The wish landed on the **top** of his shoulder, (+6, +21, +31) in his chest frame, not on
+  the outside of the cap as my arithmetic had: coming from the arm end, the track reaches
+  0.75 of her arm there first. The wished cell is 2.0 cm in.
+- **Home: `t` 0.70, elbow 45 degrees on from the wish, wrist (+8, +21, +29), reach 0.74**:
+  the front of the top of his shoulder cap, her hand draped over it onto the top of his
+  shoulder blade, fingers down, her forearm over the top of his shoulder.
+- Baked at that home with nothing else (no table, no lift), old to now: walk_in her arm 7.3
+  to 0.0 cm, under his arm 8.03 counts to 0; forward_ochos 8.8 to 0.6 cm (count 3.53), 14.03
+  counts to 0; molinete_left 0.0 cm and 0. Her arm is 6.0 to 8.6 cm above his at the least.
+- The owner has the two stills for his verdict on the hand's place.
+
+**What follows, in this order:**
+
+1. **17.4 for her hand before 17.3's table.** Her thumb's tip is 5.6 to 6.5 cm in his body:
+   the thumb curls toward his neck and its stop does not see the body. The table measures
+   the whole limb, hand included, so a hand that is laid wrong makes cells read as not clear
+   that are. The thumb of a draped hand lies along the index finger, closed to it, and stops
+   at contact like the fingers.
+2. **17.3's table about this home** (`t` 0 and `phi` 0 are home), his arm first. `phi` to 90
+   degrees either way stays inside the clear band on the side toward the wish and leaves it
+   after about 150 degrees on the other, which is as it should be.
+3. His right arm (2.0, 5.6, 2.2 cm into her; his hand 2.3, 4.6, 3.9 cm) and the joined hands
+   (about 2 cm) are that table and 17.4, as planned. If his arm's map at the square pose
+   shows what hers did, no clear cell at his home, it comes to me as hers did.
