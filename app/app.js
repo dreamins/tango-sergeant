@@ -132,24 +132,43 @@ function showPreview() {
   for (const id of ["build", "persona", "level", "speed", "calls"]) $(id).closest("label").hidden = true;
   $("start").hidden = true;
   $("plan").hidden = true;
-  $("open-figures").textContent = "Figures";
-  const sequences = el("button", "Sequences", { id: "open-sequences" });
+  // What only a drill uses (screen timing against the music, the step tick, the quiz) has nothing
+  // to do here.
+  for (const id of ["calib", "tick", "pan", "show-couple"]) $(id).closest("label").hidden = true;
+  $("calib").closest("label").nextElementSibling.hidden = true; // its hint
+  $("redo-quiz").hidden = true;
+  const tile = (title, sub) => {
+    const b = el("button");
+    b.append(el("span", title, { class: "tile-title" }), el("span", sub, { class: "tile-sub" }));
+    return b;
+  };
+  const sequences = tile("Sequences", "Whole sequences in 3D, step by step");
+  sequences.id = "open-sequences";
   sequences.addEventListener("click", () => showFigures("sequences"));
-  $("open-figures").before(sequences);
+  const figures = $("open-figures");
+  figures.replaceChildren(...tile("Figures", "Every figure, its steps and how it is led").childNodes);
+  const tiles = el("div", "", { class: "tiles" });
+  figures.before(tiles);
+  tiles.append(sequences, figures);
   const box = el("section", "", { id: "preview-intro" });
   box.append(
     el("h2", "Preview: no music"),
     el("p", "Every figure and sequence, in 3D, step by step. Tap a sequence to watch it; tap any step to stop there."),
-    el(
-      "p",
-      "The drills, with music and a voice calling the steps, are in the full app and are not part of this preview.",
-    ),
     el("p", "Most of the footwork here has not been checked by a teacher yet. Each figure says whether it has."),
   );
+  // Nothing to download: every figure and its motion came with the page or the app.
+  const ready = el(
+    "p",
+    "All figures and sequences are already here; nothing to download. Drills with music and a voice " +
+      "come as drill packs from your own computer (Drill packs, below).",
+    { class: "ready" },
+  );
+  if (!packs.supported()) ready.textContent = "All figures and sequences are already here; nothing to download.";
   const licences = el("a", "Licences", { href: "assets/LICENSES.md" });
-  $("open-figures").after(el("p", "", { class: "hint" }));
-  $("open-figures").nextElementSibling.append(licences);
-  if (packs.supported()) $("open-figures").after(el("p", "Have a drill pack? Add it under Drill packs below.", { class: "hint" }));
+  tiles.after(ready);
+  $("status").before(el("p", "", { class: "hint" }));
+  $("status").previousElementSibling.append(licences);
+  $("packs").querySelector("summary").textContent = "Drill packs · music from your computer";
   $("setup").querySelector("h1").after(box);
 }
 
