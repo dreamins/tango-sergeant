@@ -74,6 +74,27 @@ jobs:
           jq -n --arg store "$keys/upload.jks" --arg password "$password" \
             '{store: $store, alias: "preview", password: $password}' > "$keys/store-signing.json"
           echo "TANGO_KEYS=$keys" >> "$GITHUB_ENV"
+      - name: Maven Central through Google's mirror
+        # Maven Central answers runners with 429 (too many requests) for hours at a time; Google's
+        # copy of it serves the same files. Only the address changes, so the build is the same.
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/central-mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def redirect = { repos ->
+            repos.withType(MavenArtifactRepository).configureEach { repo ->
+              if (repo.url.toString().startsWith('https://repo.maven.apache.org')) repo.url = mirror
+            }
+          }
+          beforeSettings { settings ->
+            redirect(settings.pluginManagement.repositories)
+            redirect(settings.dependencyResolutionManagement.repositories)
+          }
+          beforeProject { project ->
+            redirect(project.buildscript.repositories)
+            redirect(project.repositories)
+          }
+          EOF
       - name: Build the app bundle
         env:
           TANGO_SYSTEM_TOOLS: "1"
