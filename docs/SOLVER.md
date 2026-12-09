@@ -1636,6 +1636,13 @@ shoulder. Tried and not taken: 8 with the return at 4 (both back ochos worse, th
 leaving in turns too small to need it, as in 13.5), and a faster `give_speed` (no change).
 The hysteresis is now out above 14, back below 10.
 
+**Tried after that and thrown out: leaving early.** The hand left home when the chests would
+be past 14 degrees within the next 0.25 counts (a trial setting, `embrace.give_lead`),
+compared over every figure (Opus): 22 unchanged, forward_ochos worse for his right arm
+(1.20 -> 1.37 counts over 2 cm, 3.0 -> 3.4 cm held), her left the same. So the wait at the
+angle is not what keeps the arms in the partner in the ochos; do not try it again. The code
+was reverted. What is left there is the case of 14.1.
+
 Also looked at with it (AUDIT, E1 and E2): the joined hands at 0.18 instead of 0.25 and the
 elbow pole forward. In a top view the hands already sit about half way between the two and
 the elbows are level with the shoulders; the trial barely changed the picture. No change.
