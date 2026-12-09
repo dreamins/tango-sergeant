@@ -1405,6 +1405,8 @@ def find_her_home(
 HIS_HOME: dict = {}
 CONTACTS: dict = {}  # "now": this bake's Contacts, for main() to measure on the posed mesh
 POSED_TRUST = 0.05  # 17.13: a point read inside with the nearest face further: side not trusted
+LIFT_JUMP = 0.01  # 17.14: a hand's lift changing more than this between samples is reported
+LIFT_JUMPS: list = []  # (count, who, m)
 
 
 class PosedSurface:
@@ -2634,6 +2636,8 @@ def bake(
         scene = bpy.context.scene
         settled: dict[str, tuple] = {}
         out_most = {who: 0.0 for who in RESTING}
+        last_lift: dict[str, Vector] = {}
+        LIFT_JUMPS.clear()
         for k, posed in enumerate(stored):
             lp, lf, fp, ff, lt, le, ft, fe = posed
             scene.frame_set(k)
@@ -2671,6 +2675,12 @@ def bake(
                         break
                     wrist = wrist + deepest[1] * (-deepest[0] + 0.002)
                 out_most[who] = max(out_most[who], (wrist - start).length)
+                # 17.14: the lift is not smoothed over the clip; where it changes by more than
+                # LIFT_JUMP from one sample to the next, the hand would be seen to jump.
+                lift = theirs["spine_03"].to_3x3().inverted() @ (wrist - start)
+                if who in last_lift and (lift - last_lift[who]).length > LIFT_JUMP:
+                    LIFT_JUMPS.append((poses["u0"] + k / spc, who, (lift - last_lift[who]).length))
+                last_lift[who] = lift
                 targets[side] = wrist
             join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe)
             contacts.add(k, dancers, {"leader": lp, "follower": fp})
@@ -3378,6 +3388,14 @@ class Contacts:
                 f"count {worst[0]:.2f})"
             )
         table["untrusted"] = len(self.untrusted)
+        table["lift_jumps"] = len(LIFT_JUMPS)
+        if LIFT_JUMPS:
+            worst = sorted(LIFT_JUMPS, key=lambda j: -j[2])[:6]
+            print(
+                f"NOTE warn: a hand's lift jumps more than {LIFT_JUMP * 100:.0f} cm between "
+                f"samples {len(LIFT_JUMPS)} times (17.14); largest: "
+                + ", ".join(f"{w} {m * 100:.1f} cm at {c:.2f}" for c, w, m in worst)
+            )
         off = sorted(self.probe_off.items(), key=lambda kv: -kv[1][0])
 
         def inout(gap: float) -> str:

@@ -1335,7 +1335,8 @@ def anim_render(
         str | None,
         typer.Option(
             help="Camera for the stills: side, other, embrace, embrace_other, top, "
-            "behind_leader, behind_follower, feet, feet_other, faces, faces_other, hand or grip "
+            "behind_leader, behind_follower, feet, feet_other, faces, faces_other, hand, grip or "
+            "shoulder "
             "(default: side; the worst still, its own)."
         ),
     ] = None,
