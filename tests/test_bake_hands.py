@@ -88,6 +88,11 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     # 17.11: a resting or holding finger that starts inside opens, at most 15 degrees a joint;
     # his home needs clear neighbours in t and phi only.
     assert "FINGER_OPEN_MOST = 15.0" in SOURCE and "if not clear(0.0):" in SOURCE
+    # 17.12: what is reported is measured again on the partner's posed meshes, after the bake.
+    assert (
+        "def posed_measure(" in SOURCE
+        and "contacts.posed(posed_measure(dancers, contacts))" in SOURCE
+    )
     assert "clear(h, i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)" in SOURCE
     assert "arm_under(foll, her_posed, lead, posed)" in SOURCE
     assert "smooth[key_] = [held[key_]] * n" in SOURCE

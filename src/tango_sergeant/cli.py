@@ -1382,6 +1382,7 @@ def anim_render(
         "faces_other",
         "hand",
         "grip",
+        "shoulder",
     )
     if view is not None and view not in views:
         raise _fail(f"unknown view {view!r}: one of {', '.join(views)}")

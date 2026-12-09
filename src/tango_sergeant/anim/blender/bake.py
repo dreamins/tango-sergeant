@@ -215,10 +215,12 @@ VIEWS = {
     "hand": ((0.35, 1.2, 0.05), 60, 1.2),
     # The joined hands, close, from outside them: the grip in front, the faces behind it.
     "grip": ((0.05, 0.75, 0.05), 50, None),
+    # Her left hand on his shoulder, from above and behind it: the thumb between them shows.
+    "shoulder": ((-0.15, 0.15, 0.45), 40, None),
 }
 # Views that follow a point in the leader's chest frame (offset x forward, y left) instead of
 # the midpoint in world axes: the joined hands, wherever the couple faces.
-FOLLOW = {"grip": ("leader", "left")}
+FOLLOW = {"grip": ("leader", "left"), "shoulder": ("follower", "left")}
 
 
 def rot_z(angle: float) -> Matrix:
@@ -1375,6 +1377,65 @@ def find_her_home(
 # SOLVER 17.10: his home, on a map made with her arm at her home: his track's t, his elbow's
 # turn and his hand's height on her back (the present first, then lower, then higher).
 HIS_HOME: dict = {}
+CONTACTS: dict = {}  # "now": this bake's Contacts, for main() to measure on the posed mesh
+
+
+def posed_measure(dancers: dict, contacts: Contacts) -> dict:
+    """SOLVER 17.12: each kept sample's spheres against the partner's meshes as rendered at
+    that frame (skin and clothes, evaluated with the bake's keys): (sample, who) -> [(gap,
+    part)], the gap the sphere's distance from the nearest surface, negative inside, less its
+    radius and skin."""
+    from mathutils.bvhtree import BVHTree
+
+    scene = bpy.context.scene
+    role_of = {w[0]: w[2] for w in Contacts.WHO}
+    partner = {"leader": "follower", "follower": "leader"}
+    meshes = {
+        role: [
+            o
+            for o in d.rig.children
+            if o.type == "MESH" and o.get("MhObjectType") in ("Basemesh", "Clothes")
+        ]
+        for role, d in dancers.items()
+    }
+    out = {}
+    for k in sorted(contacts.keep):
+        scene.frame_set(k)
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        trees: dict[str, list] = {}
+        for who, spheres in contacts.keep[k].items():
+            other = partner[role_of[who]]
+            if other not in trees:
+                trees[other] = [
+                    (
+                        BVHTree.FromObject(o, depsgraph),
+                        o.matrix_world.copy(),
+                        o.matrix_world.inverted(),
+                        o.name.split(".", 1)[-1],
+                    )
+                    for o in meshes[other]
+                ]
+            rows = []
+            for point, radius, skin, part, probe in spheres:
+                best = None
+                for tree, world, inv, mesh in trees[other]:
+                    q = inv @ point
+                    loc, normal, _, _ = tree.find_nearest(q)
+                    if loc is None:
+                        continue
+                    # In metres, whatever the object's scale; the side from the face's normal.
+                    dist = (point - world @ loc).length
+                    signed = dist if (q - loc).dot(normal) >= 0 else -dist
+                    if best is None or dist < best[0]:
+                        best = (dist, signed, mesh)
+                if best is None:
+                    rows.append((math.inf, part, "-", probe))
+                    continue
+                rows.append((best[1] - radius - skin, part, best[2], probe))
+            out[k, who] = rows
+    return out
+
+
 MAP_FILE: dict = {}  # "path": where map_line() writes, beside the anim file
 
 
@@ -2545,7 +2606,7 @@ def bake(
             f"NOTE warn: {ON_BACK_MISSES[0]} times a hand found no back where it was put and "
             "stayed at the expected point (a hand point off the partner's back?)"
         )
-    contacts.report()
+    CONTACTS["now"] = contacts  # reported by main(), after the posed mesh is measured (17.12)
     if FINGERS_OPEN_SHORT:
         print(
             "NOTE warn: finger joints still inside after opening 15 degrees (the palm laid "
@@ -2960,6 +3021,12 @@ class Contacts:
         self.under: list[float] = []  # counts where her arm is under his
         self.layer = (math.inf, 0.0)  # her arm's least height over his where they cross
         self.fails: list[tuple[float, str, str, float]] = []  # CLEAR_FAIL: count, arm, part, m
+        # SOLVER 17.12: the spheres of every failing sample and of each worst case, measured
+        # again on the partner's posed mesh after the bake (posed_measure); sample -> who ->
+        # [(point, radius, skin, part, the probe's gap)].
+        self.keep: dict[int, dict[str, list]] = {}
+        self.probe: dict[str, float] = {}  # the probe's worst numbers, beside the posed mesh's
+        self.probe_off: dict[str, tuple[float, float, float]] = {}  # part: off, posed, count
 
     def add(self, k: int, dancers: dict, posed: dict) -> None:
         count = self.u0 + k / self.spc
@@ -2967,19 +3034,31 @@ class Contacts:
         for who, _, role, side in self.WHO:
             me, other = dancers[role], dancers[partner[role]]
             spheres = me.limb(side, posed[role])
-            gaps = other.body.gaps(posed[partner[role]], measured(role, spheres))
+            weighed = measured(role, spheres)
+            gaps = other.body.gaps(posed[partner[role]], weighed)
             rows = [(g, part, what) for (g, what), (_, _, part) in zip(gaps, spheres, strict=True)]
             arm, hand = rows[: len(ARM_PARTS)], rows[len(ARM_PARTS) :]
+            keep = False
             g, part, what = min(rows)
             if -g > CLEAR_FAIL_DEPTH:
                 self.fails.append((count, who, f"{part} in the partner's {what}", -g))
+                keep = True
             g, part, what = min(arm)
             self.arm[who].append(max(-g, 0.0))
             if -g > self.worst_arm[who][0]:
                 self.worst_arm[who] = (-g, f"{part} in the partner's {what}", count)
+                keep = True
             g, part, what = min(hand)
             if -g > self.hand[who][0]:
                 self.hand[who] = (-g, f"{part} in the partner's {what}", count)
+                keep = True
+            if keep:
+                self.keep.setdefault(k, {})[who] = [
+                    (p.copy(), r, 0.0 if on else skin, part, g)
+                    for (p, r, skin, on), (_, _, part), (g, _) in zip(
+                        weighed, spheres, gaps, strict=True
+                    )
+                ]
             palm = min(r[0] for r in hand if r[1] == "wrist" or "palm" in r[1] or "knuckle" in r[1])
             self.palm[who].append(palm)
             if palm <= PALM_ON:
@@ -3016,6 +3095,41 @@ class Contacts:
             if dz < 0:
                 self.under.append(count)
 
+    def posed(self, found: dict[tuple[int, str], list[tuple[float, str]]]) -> None:
+        """17.12: the posed mesh decides. ``found``: (sample, who) -> [(gap, part, mesh, the
+        probe's gap)] for every
+        kept sample, on the partner's skin and clothes as rendered. The worst arm and hand and
+        the CLEAR_FAIL samples are taken from it; the probe's worst stay beside them."""
+        for who, _, _, _ in self.WHO:
+            self.probe[f"{who} arm"] = self.worst_arm[who][0]
+            self.probe[f"{who} hand"] = self.hand[who][0]
+            self.worst_arm[who] = (0.0, "-", 0.0)
+            self.hand[who] = (0.0, "-", 0.0)
+        self.probe["fails"] = len(self.fails)
+        self.fails = []
+        for (k, who), rows in sorted(found.items()):
+            count = self.u0 + k / self.spc
+            arm, hand = rows[: len(ARM_PARTS)], rows[len(ARM_PARTS) :]
+
+            def said(row: tuple) -> str:
+                return f"{row[1]} in the partner's {row[2]} (posed)"
+
+            for g, part, _, probe in rows:
+                # How far the probe is off the posed mesh, where either finds the sphere in.
+                if min(g, probe) < 0 and math.isfinite(g) and math.isfinite(probe):
+                    key = f"{who} {part}"
+                    if abs(g - probe) > self.probe_off.get(key, (0.0,))[0]:
+                        self.probe_off[key] = (abs(g - probe), g, probe, count)
+            g = min(rows)
+            if -g[0] > CLEAR_FAIL_DEPTH:
+                self.fails.append((count, who, said(g), -g[0]))
+            g = min(arm)
+            if -g[0] > self.worst_arm[who][0]:
+                self.worst_arm[who] = (-g[0], said(g), count)
+            g = min(hand)
+            if -g[0] > self.hand[who][0]:
+                self.hand[who] = (-g[0], said(g), count)
+
     def report(self) -> list[str]:
         """Print the measures (NOTE lines and one `contact table` line of JSON for the
         table across clips); return the warnings."""
@@ -3025,9 +3139,11 @@ class Contacts:
         for who, name, _, _ in self.WHO:
             depth, where, c = self.worst_arm[who]
             long_, held = arm_into(self.arm[who], spc)
+            probe = self.probe.get(f"{who} arm")
             print(
-                f"NOTE contact {name} arm: deepest {depth * 100:.1f} cm ({where}, count {c:.2f}); "
-                f"{long_:.2f} counts over {ARM_INTO * 100:.0f} cm, held {ARM_HELD:g} counts "
+                f"NOTE contact {name} arm: deepest {depth * 100:.1f} cm ({where}, count {c:.2f}"
+                + ("" if probe is None else f"; the probe {probe * 100:.1f} cm")
+                + f"); {long_:.2f} counts over {ARM_INTO * 100:.0f} cm, held {ARM_HELD:g} counts "
                 f"{held * 100:.1f} cm"
             )
             if depth > ARM_INTO:
@@ -3036,7 +3152,12 @@ class Contacts:
                     f"{c:.2f}; over {ARM_INTO * 100:.0f} cm)"
                 )
             hd, hwhere, hc = self.hand[who]
-            print(f"NOTE contact {name} hand: deepest {hd * 100:.1f} cm ({hwhere}, count {hc:.2f})")
+            probe = self.probe.get(f"{who} hand")
+            print(
+                f"NOTE contact {name} hand: deepest {hd * 100:.1f} cm ({hwhere}, count {hc:.2f}"
+                + ("" if probe is None else f"; the probe {probe * 100:.1f} cm")
+                + ")"
+            )
             if hd > FINGER_IN:
                 warn.append(
                     f"FINGER_IN {name} hand {hd * 100:.1f} cm into the partner ({hwhere}, count "
@@ -3069,6 +3190,8 @@ class Contacts:
                     f"{HAND_OFF_MOST * 100:.0f} cm)"
                 )
             table[who] = {
+                "probe_arm": round(self.probe.get(f"{who} arm", depth) * 100, 1),
+                "probe_hand": round(self.probe.get(f"{who} hand", hd) * 100, 1),
                 "arm": round(depth * 100, 1),
                 "arm_at": round(c, 2),
                 "hand": round(hd * 100, 1),
@@ -3122,6 +3245,27 @@ class Contacts:
                 where=f"{worst[1]}: {worst[2]}, count {worst[0]:.2f}",
             )
         table["clear_fail"] = len(self.fails)
+        table["probe_fails"] = self.probe.get("fails", len(self.fails))
+        off = sorted(self.probe_off.items(), key=lambda kv: -kv[1][0])
+
+        def inout(gap: float) -> str:
+            return f"{abs(gap) * 100:.1f} {'in' if gap < 0 else 'out'}"
+
+        if off:
+            print(
+                "NOTE contact: the probe off the posed mesh (where either finds a part in), "
+                "worst: "
+                + "; ".join(
+                    f"{key} {d * 100:.1f} cm (posed {inout(g)}, probe {inout(pr)}, count {c:.2f})"
+                    for key, (d, g, pr, c) in off[:10]
+                )
+            )
+            table["probe_off"] = round(off[0][1][0] * 100, 1)
+        if "fails" in self.probe:
+            print(
+                f"NOTE contact: on the posed mesh {len(self.fails)} samples over "
+                f"{CLEAR_FAIL_DEPTH * 100:.1f} cm, the probe {self.probe['fails']} (17.12)"
+            )
         table["grip"] = round(depth * 100, 1)
         table["under"] = round(under, 2)
         print("NOTE contact table " + json.dumps(table, separators=(",", ":")))
@@ -3998,6 +4142,9 @@ def main() -> None:
     recorder = Recorder()
     n, dancers = bake(poses, metrics, recorder, trace="--trace" in argv)
     print("BAKED", n, "frames")
+    contacts = CONTACTS["now"]
+    contacts.posed(posed_measure(dancers, contacts))
+    contacts.report()
     quality(dancers, poses)
     anim = stem.with_suffix(".anim.json")
     doc = recorder.document(poses)
