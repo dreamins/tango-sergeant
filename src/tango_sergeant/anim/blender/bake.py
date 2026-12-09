@@ -1253,6 +1253,7 @@ def rest_angle(body: dict) -> float:
 # shoulder to wrist (phi), the hand's place on its track (t), its height off the surface (h).
 CLEAR_TS = tuple(i / 5 - 1 for i in range(11))  # the track, back end -1, home 0, arm end 1
 CLEAR_PHIS = tuple(math.radians(10 * j - 60) for j in range(13))  # about the wished elbow
+HER_PHIS = tuple(math.radians(15 * j - 90) for j in range(13))  # 17.8: about her home, +-90 deg
 CLEAR_EVERY = 2  # the table on every second sample; the path between them interpolated
 CLEAR_T_COST = 5.0  # a cell of t costs five of phi: an elbow moves before a hand does
 CLEAR_INSIDE_COST = 1000.0  # a cm inside: entered only when no clear cell can be reached
@@ -1347,7 +1348,9 @@ def find_her_home(
             "the bake stops here (the map goes to the designer: a question of couple.distance)"
         )
     i, j = home
-    HER_HOME.update(t=i / (MAP_TS - 1), phi=math.radians(j * MAP_PHI_STEP))
+    HER_HOME.update(
+        t=i / (MAP_TS - 1), phi=math.radians(j * MAP_PHI_STEP), shift=i / (MAP_TS - 1) - s_wish
+    )
     clear = sum(1 for row in rows for d, _, u, _ in row if d <= CLEAR_FAIL_DEPTH and not u)
     print(
         f"NOTE her home (17.8): t {HER_HOME['t']:.2f} {where(HER_HOME['t'])}, phi "
@@ -1409,6 +1412,47 @@ def her_hand_at(
     fingers = fingers - palm * fingers.dot(palm)
     fingers = fingers.normalized() if fingers.length > 1e-6 else UP
     return lay_hand(foll, "left", lead, lp, shape, wrist, palm, fingers)
+
+
+def her_base(foll: Dancer, fp: dict, line: list[Vector], cfg: dict) -> float:
+    """Her home's place on her track at this pose: the reach rule of 17.8 step 1, carried by
+    the home's offset from the wish at the square pose."""
+    s = her_wish_place(foll, fp, line, cfg["reach"]) + HER_HOME["shift"]
+    return min(max(s, 0.0), 1.0)
+
+
+def her_pose(
+    lead: Dancer, lp: dict, foll: Dancer, fp: dict, line: list[Vector], cfg: dict, t: float, shape
+) -> tuple[Vector, Vector, Vector, Vector]:
+    """Her left arm at ``t`` of the table about home (0 home, -1 the back end, 1 the arm end),
+    the elbow at home's turn: wrist, elbow, palm, fingers. The table's own turn is ``swing``."""
+    base = her_base(foll, fp, line, cfg)
+    s = base + t * (base if t < 0 else 1.0 - base)
+    wrist, palm, fingers = her_hand_at(lead, lp, foll, line, s, shape)
+    drop = math.radians(cfg["elbow_drop"])
+    elbow = her_elbow(foll, fp, wrist, lead.chest(lp)[2], drop, HER_HOME["phi"])
+    return wrist, elbow, palm, fingers
+
+
+def her_table(
+    lead: Dancer, lp: dict, foll: Dancer, fp: dict, ff, line: list[Vector], cfg: dict
+) -> list[list[tuple[float, bool]]]:
+    """17.3 about her home (17.9): for each t and phi of HER_PHIS, (depth of her limb in him
+    beyond CLEAR_FAIL_DEPTH, m; her arm under his), his arm as solved."""
+    shape = lead.body.shape(lp)
+    shoulder = foll.shoulder("left", fp)
+    rows = []
+    for t in CLEAR_TS:
+        wrist, elbow, palm, fingers = her_pose(lead, lp, foll, fp, line, cfg, t, shape)
+        row = []
+        for phi in HER_PHIS:
+            posed = dict(fp)
+            foll.pose_arm("left", posed, ff, wrist, swing(elbow, shoulder, wrist, phi))
+            gaps = lead.body.gaps(lp, limb_spheres(foll, "left", posed, palm, fingers), shape)
+            depth = max(0.0, -min(g for g, _ in gaps) - CLEAR_FAIL_DEPTH)
+            row.append((depth, arm_under(foll, posed, lead, lp)))
+        rows.append(row)
+    return rows
 
 
 def her_map(
@@ -1569,13 +1613,13 @@ def arm_table(who: str, dancers: dict, mine: dict, fwd: Vector, theirs: dict, pe
     return rows
 
 
-def clear_path(tables: list, wish: list[float]) -> list[tuple[int, int]]:
+def clear_path(tables: list, wish: list[float], phis: tuple = CLEAR_PHIS) -> list[tuple[int, int]]:
     """The path through a clip's table, a cell (t, phi) per table sample, by dynamic
     programming (17.3): least total of the distance from the wish plus the change from the
     sample before, at most one cell of t and two of phi a step; a cell not clear costs its
     depth, or the layering broken, so much that it is entered only when nothing clear can be
     reached in time."""
-    nt, nphi, mid = len(CLEAR_TS), len(CLEAR_PHIS), len(CLEAR_PHIS) // 2
+    nt, nphi, mid = len(CLEAR_TS), len(phis), len(phis) // 2
     dt = CLEAR_TS[1] - CLEAR_TS[0]
 
     def cell(m: int, i: int, j: int) -> float:
@@ -1632,11 +1676,20 @@ def running_mean(values: list[float], w: int) -> list[float]:
 
 
 def clear_paths(
-    lead: Dancer, foll: Dancer, n: int, spc: float, gives: list, her_left, give_cfg
+    lead: Dancer,
+    foll: Dancer,
+    n: int,
+    spc: float,
+    gives: list,
+    her_left,
+    give_cfg,
+    her_cfg: dict,
+    trace: bool = False,
 ) -> tuple[dict[str, tuple[list[float], list[float]]], dict]:
     """SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi) per
-    sample. His arm first against her body with her left arm at its wish, then hers against
-    his body with his arm as solved."""
+    sample. His arm first against her body with her left arm at its home (17.8, found here on
+    the map at the first sample), then hers about that home against his body with his arm as
+    solved (17.9)."""
     dancers = {"leader": lead, "follower": foll}
     ks = list(range(0, n, CLEAR_EVERY))
     if ks[-1] != n - 1:
@@ -1649,7 +1702,7 @@ def clear_paths(
         look_past(lead, lp, foll, fp)
         joined = Vector(lead.data["hands"]["left"][k])
 
-        def wish_at(give: dict, lp=lp, fp=fp, joined=joined) -> tuple:
+        def wish_at(give: dict, tracks=None, lp=lp, fp=fp, joined=joined) -> tuple:
             return embrace(
                 lead,
                 lp,
@@ -1660,52 +1713,76 @@ def clear_paths(
                 None,
                 her_left,
                 give,
-                None,
+                tracks,
                 give_cfg,
                 clear=True,
             )
 
-        per_t = [wish_at({"his": t, "her": t}) for t in CLEAR_TS]
-        cache.append((lp, lf, fp, ff, wish_at(gives[k]), per_t))
-    wished = {who: [gives[k][who] for k in ks] for who in ("his", "her")}
+        per_t = [wish_at({"his": t, "her": 0.0}) for t in CLEAR_TS]
+        tracks: dict = {}
+        wish = wish_at({"his": gives[k]["his"], "her": 0.0}, tracks)
+        line = her_line(tracks)
+        if not HER_HOME:  # the map, at the square pose that starts every clip
+            mine = dict(lp)
+            lead.pose_arm("right", mine, lf, wish[0]["right"], wish[1]["right"])
+            find_her_home(lead, mine, foll, fp, ff, line, her_cfg, trace)
+        cache.append((lp, lf, fp, ff, wish, per_t, line))
+    wished = {"his": [gives[k]["his"] for k in ks], "her": [0.0] * len(ks)}
     paths: dict[str, list[tuple[int, int]]] = {}
     tables = []
-    for lp, lf, fp, ff, wish, per_t in cache:
+    for lp, lf, fp, ff, wish, per_t, line in cache:
         theirs = dict(fp)
-        foll.pose_arm("left", theirs, ff, wish[2]["left"], wish[3]["left"])
+        mine = dict(lp)  # her hand is laid on him with his arm at its wish
+        lead.pose_arm("right", mine, lf, wish[0]["right"], wish[1]["right"])
+        wrist, elbow, _, _ = her_pose(
+            lead, mine, foll, fp, line, her_cfg, 0.0, lead.body.shape(mine)
+        )
+        foll.pose_arm("left", theirs, ff, wrist, elbow)
         tables.append(arm_table("his", dancers, lp, lf, theirs, per_t))
         if len(tables) % 15 == 1:
             print(
                 f"NOTE clear table his, sample {ks[len(tables) - 1]}: home "
                 f"{HOME_CELL['depth'] * 100:.1f} cm in ({HOME_CELL['part']})"
             )
+    if trace:  # his table at the square pose, as her map: '.' clear, else cm beyond the limit
+        print(
+            "NOTE his table at the square pose: rows t -1 (her back, toward her spine's far "
+            "side) to 1 (the arm end), columns phi -60 to 60 by 10 deg"
+        )
+        for t, row in zip(CLEAR_TS, tables[0], strict=True):
+            print(
+                f"NOTE his table t {t:+.1f}:"
+                + "".join(f"{'.' if d <= 0 else f'{min(d * 100, 99):.0f}':>3}" for d, _ in row)
+            )
     paths["his"] = clear_path(tables, wished["his"])
     stats = {"his": tables}
     tables = []
-    for (lp, lf, fp, ff, _, per_t), (i, j) in zip(cache, paths["his"], strict=True):
+    for (lp, lf, fp, ff, _, per_t, line), (i, j) in zip(cache, paths["his"], strict=True):
         theirs = dict(lp)
         target, elbow = per_t[i][0]["right"], per_t[i][1]["right"]
         shoulder = lead.shoulder("right", lp)
         lead.pose_arm("right", theirs, lf, target, swing(elbow, shoulder, target, CLEAR_PHIS[j]))
-        tables.append(arm_table("her", dancers, fp, ff, theirs, per_t))
+        tables.append(her_table(lead, theirs, foll, fp, ff, line, her_cfg))
         if len(tables) % 15 == 1:
+            home = tables[-1][len(CLEAR_TS) // 2][len(HER_PHIS) // 2]
             print(
                 f"NOTE clear table her, sample {ks[len(tables) - 1]}: home "
-                f"{HOME_CELL['depth'] * 100:.1f} cm in ({HOME_CELL['part']})"
+                f"{home[0] * 100:.1f} cm in beyond the limit, under {home[1]}"
             )
-    paths["her"] = clear_path(tables, wished["her"])
+    paths["her"] = clear_path(tables, wished["her"], HER_PHIS)
     stats["her"] = tables
     out = {}
     w = max(int(round(CLEAR_SMOOTH * spc / 2)), 0)
-    mid = len(CLEAR_PHIS) // 2
     for who, path in paths.items():
+        phis = HER_PHIS if who == "her" else CLEAR_PHIS
+        mid = len(phis) // 2
         # Where the path keeps to the cell nearest the wish, the wish itself: the table's
         # grid is no reason to move a hand.
         t = [
             wished[who][m] if abs(CLEAR_TS[i] - wished[who][m]) <= 0.1 else CLEAR_TS[i]
             for m, (i, _) in enumerate(path)
         ]
-        phi = [0.0 if j == mid else CLEAR_PHIS[j] for _, j in path]
+        phi = [0.0 if j == mid else phis[j] for _, j in path]
         out[who] = (running_mean(resample(ks, t, n), w), running_mean(resample(ks, phi, n), w))
         clear = sum(1 for m, (i, j) in enumerate(path) if stats[who][m][i][j] == (0.0, False))
         stats[f"{who} clear"] = clear / len(path)
@@ -1835,7 +1912,9 @@ def bake(
             paths = {who: ([0.0] * n, [0.0] * n) for who in RESTING}
             table = {"his clear": 0.0, "her clear": 0.0}
         else:
-            paths, table = clear_paths(lead, foll, n, spc, gives, her_left, give_cfg)
+            paths, table = clear_paths(
+                lead, foll, n, spc, gives, her_left, give_cfg, her_cfg, trace
+            )
 
         def arms_at(k: int, steady: dict, lifts: dict | None) -> tuple:
             """Sample ``k`` posed: the bodies, the resting hands laid on the partner (17.4) and
@@ -1844,7 +1923,7 @@ def bake(
             fp, ff = foll.pose_body(k)
             joined = Vector(lead.data["hands"]["left"][k])
             look_past(lead, lp, foll, fp)
-            give = {who: paths[who][0][k] for who in paths}
+            give = {"his": paths["his"][0][k], "her": 0.0}
             tracks: dict = {}
             lt, le, ft, fe = embrace(
                 lead,
@@ -1865,25 +1944,16 @@ def bake(
                 ("her", foll, fp, ft, fe, lead, lp),
             ):
                 side = RESTING[who][1]
-                if who == "her" and wish_only:
-                    # 17.8: her home found on the map at the square pose, then kept: the same
-                    # place of her track and the same turn of her elbow at every sample.
+                if who == "her":
+                    # 17.8 and 17.9: her arm about the home found on the map at the square
+                    # pose, at the table's t (the table's phi is swung below).
                     line = her_line(tracks)
                     if not HER_HOME:
                         find_her_home(lead, lp, foll, fp, ff, line, her_cfg, trace)
-                    shape = lead.body.shape(lp)
-                    wrist, palm, fingers = her_hand_at(lead, lp, foll, line, HER_HOME["t"], shape)
-                    targets[side], elbows[side] = (
-                        wrist,
-                        her_elbow(
-                            foll,
-                            fp,
-                            wrist,
-                            lead.chest(lp)[2],
-                            math.radians(her_cfg["elbow_drop"]),
-                            HER_HOME["phi"],
-                        ),
+                    wrist, elbows[side], palm, fingers = her_pose(
+                        lead, lp, foll, fp, line, her_cfg, paths["her"][0][k], lead.body.shape(lp)
                     )
+                    targets[side] = wrist
                     targets["hold"][side] = (palm, fingers, targets["hold"][side][2])
                 palm, fingers, curl = targets["hold"][side]
                 shape = other.body.shape(theirs)
