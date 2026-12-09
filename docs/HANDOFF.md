@@ -3176,3 +3176,16 @@ his, with a last step that lifts the hand out and fails the bake if anything is 
 (17.3); hands are laid on the surface they find and fingers close until they touch (17.4).
 Acceptance numbers in 17.6. Not verified: all of it; the reading of the stills is by eye.
 Open with the owner: which hand he meant (two stills will settle it).
+
+## P27: the wish was impossible; her forearm lies on his arm (Fable, 2026-12-09)
+
+Opus built the measure (de2b891) and mended a probe fault on the way. The baseline: in every
+clip her left forearm is 7 to 9 cm inside his right upper arm and under it, walks included,
+and the search of SOLVER 17.3 cannot clear it, because her elbow is wished in front of his
+shoulder and her hand behind it. SOLVER 17.7 changes the wish, not the search: her forearm
+lies on a line along his upper arm (new wish `embrace.her_left.lie`, 30 degrees), her elbow
+where her upper arm reaches that line, her wrist a forearm on, on his upper arm or over his
+shoulder as her arm's length gives. `elbow_front`, `elbow_out`, `elbow_up`, `rest`,
+`lift_max` go out of use. Contact pairs are a list (17.7). Not verified: any of it; one
+number at the square pose is asked for before the build. The owner should see the first
+still: her hand moves from his back to his upper arm in every clip.

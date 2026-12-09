@@ -2008,3 +2008,81 @@ If step 2 cannot be met in a clip without `HAND_OFF` failing, that clip's footwo
 asks for more than these arms can do (forward_ochos, her pivots, is where I expect it): the
 numbers come back to me, and anything that touches her pivot goes to the owner. The limits
 above are not loosened to pass.
+
+### 17.7 The baseline, and the decision: her forearm lies on his arm **[step 1 built de2b891, numbers as reported by Opus; the rest is design, not measured]**
+
+**Step 1 as built (Opus, de2b891)**, with what differs from 17.2, all of it accepted:
+
+- A probe fault older than this section: a vertex's bone was taken from its heaviest vertex
+  group, and the meshes carry groups that are not bones at weight 1, so no arm vertex was ever
+  left out of a probe and her arms hung at rest inside hers. Probe and the head measure now
+  take the heaviest *bone* group. Every number from before this is not comparable.
+- Arm radii from rings 8 % of the bone wide at the middle of each quarter (whole quarters took
+  in the shoulder cap): hers 5.4 4.1 3.8 3.6, 3.4 3.2 2.7 2.0 cm; his 6.3 6.0 5.3 4.9, 4.8 4.2
+  3.5 to 3.8 2.6 cm, shoulder to wrist.
+- `ARM_UNDER`: where her arm is within the two radii of his in plan, her centre must be the
+  higher one; the overlap itself is left to `ARM_INTO`. Looser than my "higher by the two
+  radii", and right: mine flagged arms lying side by side.
+- `tango anim contacts` prints the table; each clip's numbers are in its anim file.
+
+**The baseline** (old passes, mended probe, every sample): in all 27 clips, the walks and the
+weight changes too, her left forearm is 7.2 to 9.3 cm inside his right upper arm and under it
+for the whole clip; her hand 2.7 to 3.1 cm in (10.6 in forward_ochos and seq1); his right arm
+2.5 cm in, 6.3 to 6.9 in eight clips; his hand 3.7 to 4.2 cm in, 9.7 to 9.8 in those eight;
+the joined hands 1.8 to 2.0 cm into each other everywhere; palms on all the time. So what the
+owner sees is in every clip. 17.1 named the ochos: that was too narrow.
+
+**The trial of 17.3** (behind `TANGO_CLEAR_SOLVE=1`): at the square pose the wished cell is
+4 to 7 cm inside and no elbow swing within 60 degrees clears it; the path runs to the ends of
+the track and the lift saturates. The search is sound; **the wish is impossible**. Her elbow
+is wished in front of his shoulder (`elbow_front`, `elbow_out`, `elbow_up`) and her hand on
+his back at shoulder height (`right`, `below`): the straight forearm between the two goes
+through his shoulder. No freedom of 17.3 mends a wish that starts inside.
+
+**The decision.** Neither a higher hand nor a fourth freedom: the wish is built on his arm,
+so that it is clear and over his arm before any search. This is the practice hold as it is
+danced at this distance, and the owner's own rule (her hand on his upper arm if her arm is
+short, toward his shoulder blade if it is long):
+
+1. **The line.** His right upper arm as solved, shoulder to elbow, moved off its axis by his
+   radius there plus her forearm's radius there (the contact, no gap), in the direction
+   `lie` degrees from straight up toward his outside, measured about his arm's axis. `lie` is
+   a new wish, `embrace.her_left.lie`, 30. Her forearm's axis lies on this line.
+2. **Her elbow** is the point of the line at her upper arm's length from her left shoulder
+   (shoulder protracted as now): of the two, the one nearer his elbow. If the line is out of
+   reach, the nearest point of it, and her arm is straighter. It is not allowed below the
+   point over his elbow.
+3. **Her wrist** is her forearm's length on from her elbow: along the line while that ends
+   short of his shoulder cap (her palm on the outside of his upper arm, fingers toward his
+   back), and past it along her present track over the shoulder top toward the spot on his
+   back, at the point of the track that is her forearm's length from her elbow. The spot of
+   `right` and `below` stays as that track's far end. **Home is this wrist**: found by her
+   arm's length, as 13.3 wanted, and not by a search.
+4. `elbow_front`, `elbow_out`, `elbow_up`, `rest`, `lift_max` go out of use.
+
+In the table of 17.3 her `phi` 0 is the elbow on the line and positive `phi` lifts it off his
+arm (never below the line: that is under his arm); `t` 0 is the wrist of step 3. His right arm
+is solved first, as now, since hers lies on it; his table need not know the layering.
+
+**Contact pairs** (the question put to me): yes, and by list. The limit is the surface, with
+the 0.5 cm of 17.6 and no `SKIN_GAP`, for: a resting palm and fingers on what they rest on;
+the joined hands; **her left forearm and elbow on his right upper arm**; **his right forearm
+on her back and left side**. Every other pair keeps `SKIN_GAP` (an arm against the partner's
+head or chest, her upper arm against his forearm, either arm against the partner's other arm).
+
+Also accepted from the trial: a cell clear within 0.5 cm; the running mean in place of
+`settle`; the exact wished `t` kept inside the wished cell; 75 s a clip.
+
+**Before building all of it**, one number decides whether this is right: with the old passes
+off and the wish of steps 1 to 3 at the square pose (forward_ochos count -2, and walk_in),
+print where her elbow and wrist land along his arm and the deepest `ARM_INTO`, `FINGER_IN`
+and `ARM_UNDER` for both arms. I expect her arm clear and over, her hand on his upper arm
+5 to 10 cm short of his shoulder, and his arm's 6 to 7 cm gone with it (the report says it is
+the same crossing seen from his side). If her elbow cannot reach the line, or her upper arm
+goes into his forearm where both leave his elbow, the numbers come back to me before 17.3 is
+run on it. His hand in her back (3.7 to 4.2 cm) and the joined hands are 17.4 and the grip of
+17.3, not this.
+
+The hand's place in the embrace changes for every clip, from his back to his upper arm: that
+is a change the owner will see at once, so the first still of it goes to him before the
+re-bake of everything.

@@ -125,4 +125,4 @@ footwork sheet can happen at any time after C1 and again after C2; corrections g
 | P24 | todo, not scheduled: needs its SOLVER text first (Fable) |
 | P25 | done, 2026-12-08 (code 54c2643, content 78d60ab). Accepted on the live site: the cruzada's page shows "Parallel system", molinete_left "Parallel system; she steps alone in the middle" |
 | P26 | future, not scheduled. The switch itself is in the app since 2026-12-08 (owner decision; SPEC section 5): Cross says it is not implemented yet. What P26 still means: the cross-system figures and what the switch then shows |
-| P27 | todo: design in SOLVER 17 (Fable, 2026-12-08), nothing built or measured. Step 1 is the check alone. |
+| P27 | step 1 built (de2b891): the measure and `tango anim contacts`. Baseline: her left forearm is inside and under his right upper arm in all 27 clips, because the wished embrace itself puts it there. Decision in SOLVER 17.7 (Fable, 2026-12-09): her forearm lies on his upper arm, her hand found by her arm's length; one number at the square pose first, then 17.3 and 17.4 on that wish. |
