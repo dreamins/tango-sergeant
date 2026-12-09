@@ -3,7 +3,7 @@
 
 import { Engine } from "./engine.js";
 import { decodeAnim, drillU, loopU, StaleApp, stepStops } from "./motion.js";
-import { appVersion, endRun, exportFile, isApp, keepScreenOn, onBack, startRun } from "./native.js";
+import { appVersion, endRun, exportFile, isApp, keepScreenOn, lastExit, onBack, startRun } from "./native.js";
 import * as packs from "./packs.js";
 import { screenAt } from "./plan.js";
 import { chipOf, headline, noteLine, sequenceChips, stepAt, stepRows, chipLabel } from "./sequence.js";
@@ -148,11 +148,9 @@ function showPreview() {
   const figures = $("open-figures");
   figures.replaceChildren(...tile("Figures", "Every figure, its steps and how it is led").childNodes);
   const tiles = el("div", "", { class: "tiles" });
-  figures.before(tiles);
   tiles.append(sequences, figures);
   const box = el("section", "", { id: "preview-intro" });
   box.append(
-    el("h2", "Preview: no music"),
     el("p", "Every figure and sequence, in 3D, step by step. Tap a sequence to watch it; tap any step to stop there."),
     el("p", "Most of the footwork here has not been checked by a teacher yet. Each figure says whether it has."),
   );
@@ -165,11 +163,11 @@ function showPreview() {
   );
   if (!packs.supported()) ready.textContent = "All figures and sequences are already here; nothing to download.";
   const licences = el("a", "Licences", { href: "assets/LICENSES.md" });
-  tiles.after(ready);
   $("status").before(el("p", "", { class: "hint" }));
   $("status").previousElementSibling.append(licences);
   $("packs").querySelector("summary").textContent = "Drill packs · music from your computer";
-  $("setup").querySelector("h1").after(box);
+  // The two ways in first, under what this is; the role and system after them.
+  $("setup").querySelector("h1").after(box, tiles, ready);
 }
 
 /**
@@ -1387,7 +1385,7 @@ async function showSource() {
     : source?.file
       ? `From the file ${source.file}${when}`
       : "";
-  $("pack-check").textContent = source?.address ? "Check for updates" : "Add from address";
+  $("pack-check").textContent = source?.address ? "Check for new drills" : "Download the drills";
 }
 
 /**
@@ -1506,8 +1504,21 @@ if (packs.supported()) {
     // A new source: the privacy text once more, with a single Add button (SPEC 11).
     if (address !== settings.packAddress && !(await packConfirm(packs.PRIVACY, "Add"))) return;
     settings.packAddress = address; // this device only
+    $("pack-address").value = address;
     save();
-    showPackBuilds(address).then(showRoom);
+    $("pack-check").disabled = true;
+    try {
+      await showPackBuilds(address);
+      showRoom();
+      // One tap: every drill that is new or changed comes down now, as the automatic update
+      // would take it (a drill deleted here stays deleted: its row's Download brings it back).
+      if (!packManifest) return;
+      const wanted = packs.autoPicks(packManifest, await packs.deviceState()).map((b) => b.id);
+      if (wanted.length) await downloadPack(wanted);
+      else $("pack-status").textContent = "Every drill in the pack is already on this device.";
+    } finally {
+      $("pack-check").disabled = false;
+    }
   });
   $("pack-file").addEventListener("change", async (ev) => {
     const file = ev.target.files[0];
@@ -1738,6 +1749,12 @@ restoreSettings();
 loadLibrary();
 appVersion().then((v) => {
   if (v) $("version").textContent = `Version ${v}`;
+});
+// The app crashed or lost its page last time: say so, in full, so a screenshot shows why.
+lastExit().then((text) => {
+  if (!text) return;
+  const box = el("pre", `${text}`, { class: "diag" });
+  $("status").before(el("p", "The app stopped unexpectedly last time. What Android said:", { class: "hint" }), box);
 });
 onBack(backPressed);
 

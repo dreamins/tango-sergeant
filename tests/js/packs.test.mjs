@@ -41,6 +41,9 @@ test("a pack address is https or this device", () => {
   assert.equal(cleanAddress(" https://box.example.ts.net/pack/ "), "https://box.example.ts.net");
   assert.equal(cleanAddress("http://localhost:8765"), "http://localhost:8765");
   assert.throws(() => cleanAddress("http://192.168.1.5:8765"), /https/);
+  // As typed on a phone: no scheme, a capital first letter.
+  assert.equal(cleanAddress("Box.example.ts.net"), "https://box.example.ts.net");
+  assert.equal(cleanAddress("HTTPS://Box.example.ts.net/pack"), "https://box.example.ts.net");
 });
 
 test("the automatic update takes changed and new drills, never one deleted here", () => {

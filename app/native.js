@@ -72,8 +72,10 @@ function silentWav(seconds = 1, rate = 8000) {
  * in the app a call, another player or the headset unplugged calls `interrupt`.
  */
 export async function startRun(title, { toggle, what, interrupt }) {
-  await endRun();
   if (Tango) {
+    // The native side replaces the run before this one itself and keeps its playback service:
+    // stopping that service and starting it again at once can close the app.
+    for (const l of listeners) await l.remove();
     listeners = await Promise.all([
       Tango.addListener("toggle", () => toggle()),
       Tango.addListener("what", () => what()),
@@ -81,6 +83,7 @@ export async function startRun(title, { toggle, what, interrupt }) {
     ]);
     return Tango.startRun({ title });
   }
+  await endRun();
   if (!keepAlive) {
     keepAlive = new Audio(silentWav());
     keepAlive.loop = true;
@@ -136,6 +139,19 @@ export async function exportFile(name, text) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * How the app ended last time when it crashed or lost its page (the native side keeps it, and
+ * hands it over once), or null.
+ */
+export async function lastExit() {
+  if (!Tango?.lastExit) return null;
+  try {
+    return (await Tango.lastExit()).text || null;
+  } catch {
+    return null; // a native side from before lastExit
+  }
 }
 
 /** The app's version and build date (Settings), or null in a browser. */

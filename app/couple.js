@@ -16,7 +16,7 @@ import { boneRotation, chestAt, footprints, frameAt, leadMarks, loopPower, loopU
 
 export const VIEWS = { behind: "Behind me", couple: "Couple", feet: "Feet", floor: "Floor" };
 export const ROLES = { leader: "Leader", follower: "Follower", both: "Both" };
-const COLOURS = { leader: 0x2f6fd6, follower: 0xd6336c };
+const COLOURS = { leader: 0xece7df, follower: 0xcf3e2e }; // the app's ink and its one red
 const FADED = 0.45; // opacity of the partner not selected
 const BACKGROUND = 0x2b2724;
 const FLOOR_SIZE = 200; // m: far past the fog, so the floor never shows an edge

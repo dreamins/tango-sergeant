@@ -92,7 +92,10 @@ export async function localBuilds() {
 // ---------- the source ----------
 
 export function cleanAddress(text) {
-  const address = text.trim().replace(/\/+$/, "").replace(/\/pack$/, "");
+  let address = text.trim().replace(/\/+$/, "").replace(/\/pack$/, "");
+  // Typed on a phone: the scheme can be left out, and the keyboard capitalises the first letter.
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(address)) address = `https://${address}`;
+  address = address.replace(/^[a-z]+:\/\/[^/]+/i, (origin) => origin.toLowerCase());
   const url = new URL(address); // throws on nonsense
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   if (url.protocol !== "https:" && !local) throw new Error("The address must start with https://");
@@ -105,7 +108,10 @@ export async function readSource(address) {
   try {
     r = await fetch(`${address}/pack/manifest.json`, { cache: "no-store" });
   } catch (err) {
-    throw new Error(`Can't reach the computer (${err.message}). The drills on this device still work.`);
+    throw new Error(
+      `Can't reach ${address} (${err.message}). Check the address, that the computer runs ` +
+        "`tango serve --pack`, and that Tailscale is on here. The drills on this device still work.",
+    );
   }
   if (!r.ok) throw new Error(r.status === 404 ? "No drill pack there: start the server with `tango serve --pack`." : `The computer answered ${r.status}.`);
   const m = await r.json();

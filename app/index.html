@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0e080a" />
+    <meta name="theme-color" content="#111010" />
     <title>Tango Sergeant</title>
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -14,7 +14,8 @@
   </head>
   <body>
     <main id="setup" class="screen">
-      <h1><img class="mark" src="icons/icon.svg" alt="" />Tango Sergeant</h1>
+      <h1>Tango Sergeant</h1>
+      <div class="form">
       <label>Drill <select id="build"></select></label>
       <label>Voice <select id="persona"></select></label>
       <label>Calls
@@ -51,6 +52,7 @@
           <option value="cross">Cross · not implemented yet</option>
         </select>
       </label>
+      </div>
       <p class="hint cross-note" hidden></p>
       <p id="plan" class="hint"></p>
       <button id="start" class="primary">Start</button>
@@ -91,18 +93,18 @@
         <label>Your computer's address
           <input id="pack-address" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" />
         </label>
-        <button id="pack-check">Add from address</button>
-        <label class="file">Or add from a file (made with <code>tango pack --file</code>)
-          <input id="pack-file" type="file" accept=".tangopack" />
-        </label>
+        <button id="pack-check" class="primary">Download the drills</button>
         <div id="pack-confirm" hidden>
           <p id="pack-confirm-text"></p>
           <div class="row"><button id="pack-confirm-yes" class="primary">Add</button><button id="pack-confirm-no">Cancel</button></div>
         </div>
+        <p id="pack-status" class="hint"></p>
         <p id="pack-source" class="hint"></p>
         <div id="pack-builds"></div>
-        <button id="pack-download" class="primary" hidden>Download the ticked ones</button>
-        <p id="pack-status" class="hint"></p>
+        <button id="pack-download" hidden>Download the ticked ones</button>
+        <label class="file">Or add from a file (made with <code>tango pack --file</code>)
+          <input id="pack-file" type="file" accept=".tangopack" />
+        </label>
         <p id="pack-room" class="hint"></p>
         <button id="pack-delete" hidden>Delete all drills from this device</button>
       </details>

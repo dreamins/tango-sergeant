@@ -4,11 +4,13 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
+import android.util.Log;
 import android.view.WindowManager;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
@@ -42,11 +44,26 @@ public class TangoNativePlugin extends Plugin {
             });
     }
 
+    /**
+     * How the app ended last time, if it crashed or lost its page (MainActivity keeps it), once:
+     * {text} or {} when it ended normally.
+     */
+    @PluginMethod
+    public void lastExit(PluginCall call) {
+        Context context = getContext();
+        SharedPreferences prefs = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE);
+        String text = prefs.getString(MainActivity.LAST_EXIT, null);
+        prefs.edit().remove(MainActivity.LAST_EXIT).apply();
+        JSObject result = new JSObject();
+        if (text != null) result.put("text", text);
+        call.resolve(result);
+    }
+
     @PluginMethod
     public void startRun(PluginCall call) {
         String title = call.getString("title", "Drill");
         Context context = getContext();
-        endRunQuietly();
+        releaseSession(); // a run before this one; its playback service stays
 
         AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         AudioAttributes attributes = new AudioAttributes.Builder()
@@ -112,8 +129,17 @@ public class TangoNativePlugin extends Plugin {
             ContextCompat.RECEIVER_NOT_EXPORTED
         );
 
-        Intent service = new Intent(context, PlaybackService.class).putExtra("title", title);
-        ContextCompat.startForegroundService(context, service);
+        PlaybackService.wanted = true;
+        if (!PlaybackService.running) {
+            Intent service = new Intent(context, PlaybackService.class).putExtra("title", title);
+            try {
+                ContextCompat.startForegroundService(context, service);
+            } catch (RuntimeException e) {
+                // Not allowed from the background (a headset press with the screen off): the run
+                // plays on without it rather than the app closing.
+                Log.w("TangoSergeant", "playback service not started", e);
+            }
+        }
         call.resolve();
     }
 
@@ -129,6 +155,18 @@ public class TangoNativePlugin extends Plugin {
     }
 
     private void endRunQuietly() {
+        releaseSession();
+        Context context = getContext();
+        PlaybackService.wanted = false;
+        // A service still on its way stops itself once in the foreground (see PlaybackService).
+        if (PlaybackService.running) {
+            PlaybackService.running = false;
+            context.stopService(new Intent(context, PlaybackService.class));
+        }
+    }
+
+    /** The media session, audio focus and headset receiver of a run. */
+    private void releaseSession() {
         Context context = getContext();
         if (session != null) {
             session.setActive(false);
@@ -140,10 +178,11 @@ public class TangoNativePlugin extends Plugin {
             focus = null;
         }
         if (noisy != null) {
-            context.unregisterReceiver(noisy);
+            try {
+                context.unregisterReceiver(noisy);
+            } catch (IllegalArgumentException ignored) {} // already gone
             noisy = null;
         }
-        context.stopService(new Intent(context, PlaybackService.class));
     }
 
     private void emit(String event, String why) {
