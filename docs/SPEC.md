@@ -209,7 +209,14 @@ parallel", and: "yet we just need to name them or incorporate this".
   A drill's header shows "Parallel system" when all its figures are. Names and spoken calls do
   not change: "Cruzada" stays "Cruzada". The Glossary gets one entry, "Parallel and cross
   system", with the two definitions above and the sentence "These drills are in parallel
-  system." No setting, no filter.
+  system."
+- **The system switch [owner decision, 2026-12-08; built].** The first screen has a "System"
+  select and the Figures screen a Parallel / Cross toggle. The app always opens on Parallel.
+  Choosing Cross shows "Cross system is not implemented yet. Every figure and drill here is
+  in parallel system.", hides the figure list and keeps Start off: the switch says where
+  cross system will be, and nothing can be played under it until cross-system figures exist
+  (PLAN P26). It is not remembered between visits. (This replaces "No setting, no filter",
+  which was the first wording of this section.)
 - Not verified by a teacher: the definitions are standard usage; that the classes are
   parallel is the owner's own statement.
 

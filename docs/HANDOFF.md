@@ -3145,3 +3145,10 @@ half way between the two and the elbows in front of the body, for Opus to measur
 touch a motion value. Recorded as differences where the owner's class or notes decide: his
 feet and the way in for the forward ochos, the giro's pattern. The lessons' "half turn" is
 the medio giro, a different figure from our cadencia half turn.
+
+## The system switch is in SPEC (Fable, 2026-12-08)
+
+Owner decision, built by Opus: a "System" select on the first screen and a Parallel / Cross
+toggle on the Figures screen; Cross says it is not implemented yet, hides the figure list and
+keeps Start off; the app always opens on Parallel. SPEC section 5 now says so in place of
+"No setting, no filter", and PLAN P26 notes that only the cross-system content is left.
