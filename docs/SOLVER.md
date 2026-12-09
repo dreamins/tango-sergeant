@@ -2274,3 +2274,46 @@ waist, left of her spine.
    step, the palm's plane from the surface under the wrist and the four knuckles, not more
    opening. The same for her fingers on his shoulder (her index tip 3.1 cm in the pivots)
    and for both hands of the grip (1.6 to 2.0 cm).
+
+### 17.12 The arms are clear; the hands, and a second look at every reported depth **[arms built under `TANGO_CLEAR_SOLVE=1`, numbers as reported by Opus; the rest design, not run]**
+
+With both homes (her 17.9, his 8 cm lower; the level 12 cm lower has fewer clear cells, so 8
+is inside the clear region) and both tables of 17.3, in walk_in, forward_ochos and
+molinete_left: her arm 0.0, 0.2, 0.0 cm; his 0.0, 0.9 (a moment, forearm in her side), 0.2;
+her arm never under his. forward_ochos needs no word from the owner about her pivot. What is
+left is hands: hers 0.1, 2.8, 0.2 cm; his 2.1, 3.1, 8.0; the grip 1.7, 2.0, 1.7; and
+`CLEAR_FAIL` at 241, 562, 472 samples, all of them hands.
+
+His resting fingers opened the full 15 degrees and still read 1.3 to 2.8 cm in, while the
+close still shows them lying on her dress at her waist, not in it. Fitting the palm to the
+surface under the fingertips as well made two clips worse and one better, and was reverted.
+Opus reads the depth there as partly the measure: at her waist a point goes to rest through
+one bone while her spine bends, and the dress stands off the skin.
+
+**Rulings:**
+
+1. **Every reported worst depth is measured a second time, against the posed mesh itself.**
+   The probe is a rest mesh carried by the nearest bone: fast enough to search with, wrong
+   where the body bends. The solver keeps it. The check, for each worst case it reports
+   (deepest arm point, deepest hand sphere, furthest fingertip off, per dancer), and for
+   every sample counted as `CLEAR_FAIL`, measures that one point again at that sample
+   against the partner's evaluated meshes, skin and clothes as rendered (`_coords` already
+   reads them). Both numbers are printed; **the warning, the acceptance of 17.6 and
+   `CLEAR_FAIL` go by the posed mesh**. This does not wait for the owner: it is right
+   wherever the hand ends up, and it says today whether his 2 to 8 cm are there.
+2. **The probe gets the blend of the two nearest bones only if that second look says so**:
+   if at the points the solver acts on the probe is off the posed mesh by more than 0.5 cm.
+   Then the solver is lifting hands for depths that are not there, which is worse than a
+   wrong report. If the two agree, his fingers are in her, and it comes back to me with the
+   numbers.
+3. **The grip next, whatever the owner answers**: it is the same at any distance. In
+   `join_hands`: both hands open first, fingers straight; the two wrists moved apart along
+   `across` until no palm capsule and no first finger joint of one hand is inside the other
+   (the gap comes from the hands, not from `JOINED_GAP`); then his fingers and thumb close
+   round her hand until they touch, as built; then hers close on his the same way. Joints
+   that still start inside after that are reported by name.
+4. **Then the 27 clips** under `TANGO_CLEAR_SOLVE=1`, local, not the default, not
+   published, with `HAND_OFF` in the table: a hand the last step of 17.3 lifted off the
+   partner for depths that were not there would be the first thing the owner sees. Not
+   before 1 and 3: with the fingers as they are he would be judging what is known to be
+   unfinished.

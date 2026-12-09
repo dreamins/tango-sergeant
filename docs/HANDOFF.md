@@ -3234,3 +3234,14 @@ Meanwhile Opus runs 17.3's tables on three clips with that home (forward_ochos h
 6.3 cm in without them) and gives his resting fingers the treatment of her thumb, at most
 15 degrees of opening. The default bake is still the old passes. Not verified by me: every
 number is Opus's.
+
+## P27: arms clear, hands left (Fable, 2026-12-09)
+
+Under `TANGO_CLEAR_SOLVE=1` (not the default) both arms are clear and hers is over his in
+walk_in, forward_ochos and molinete_left. Left: his resting fingers read 2 to 8 cm in her at
+her waist, where the still shows them on her dress; her index 2.8 cm in the pivots; the grip
+2 cm. SOLVER 17.12: the check measures every reported worst depth again against the posed
+mesh and goes by that (the probe stays for the search; it gets a two-bone blend only if the
+two disagree by more than 0.5 cm where the solver acts); the grip is rebuilt from open hands
+moved apart until they clear; then the 27 clips locally for the owner. Still open with him:
+his hand at her waist or the couple closer. Not verified by me: every number is Opus's.
