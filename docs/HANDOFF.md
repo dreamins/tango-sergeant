@@ -3134,3 +3134,14 @@ With `lead_in` built (10f1209): `cruzada` has `lead_in: salida` and the name "Sa
 cruzada"; "cruzada" stays among its aliases and its L2 call is still "CRUZADA". Steps,
 drills and the card's id are unchanged. Needs a re-bake of the cruzada's clip. Not verified:
 any render.
+
+## The channel review, second part (Fable, 2026-12-08)
+
+AUDIT, "Second round, continued". 28 more lessons from captions, read by three helper agents
+and spot-checked by me (the baldosa, the giro pattern, the joined hands). No footwork
+changed. To act on: D1, the baldosa's first step should be small (content, mine; values to
+try are in the table; waits for a free tree and a re-bake); E1 and E2, the joined hands
+half way between the two and the elbows in front of the body, for Opus to measure before I
+touch a motion value. Recorded as differences where the owner's class or notes decide: his
+feet and the way in for the forward ochos, the giro's pattern. The lessons' "half turn" is
+the medio giro, a different figure from our cadencia half turn.

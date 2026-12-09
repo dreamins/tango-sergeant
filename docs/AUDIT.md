@@ -254,7 +254,7 @@ the family they belong to.
 | cadencia_left_turn, _left_half_turn, _right_turn | family: cadencia | as cadencia, turning as a block | knees soft, the turn comes through the standing leg | A1 |
 | molinete_left, molinete_right | stills; D | he is a post on straight legs; she circles close and upright | he turns on one ball with the other foot trailing; her steps are long with a bending knee | A3, A1; her arm (rank 3) |
 
-## Second round: the lessons of the channel the owner's teacher recommended (2026-12-08, partial)
+## Second round: the lessons of the channel the owner's teacher recommended (2026-12-08; first part)
 
 The owner asked for every figure and drill to be set against that channel's lessons, staying
 in parallel system. This is the part that could be done: of 36 lessons picked from the
@@ -321,3 +321,73 @@ molinete as a figure, the half turns, the cadencias and the hesitation (no lesso
 title for those two), and the embrace lessons. So of the drills only seq1's salida, cruzada
 and resolution are reviewed; warmup, seq1b and seq2 are not. The list of lessons waiting is
 in `local/audit-sources.md`.
+
+## Second round, continued: the other 28 lessons (2026-12-08)
+
+The captions of 28 more lessons came in (labels K to AL; four lessons have none and stay
+unread). **How this part was done, and how far to trust it:** three helper agents each read a
+group of caption files against `figures.yaml` and reported differences with quotes; I
+checked against the caption text myself only the quotes behind D1, D3 and E1 below. Captions
+only, nothing watched; the captions drop and mishear words. Cross-system material is
+flagged and left out, as the owner said. Nothing here changes `verified: false`, and no
+footwork was changed.
+
+| labels | lessons | bears on |
+|---|---|---|
+| K to Q | seven on walking | walk_in, walk_out; warmup, seq1b, seq2 |
+| R, S | two on the side step | side steps, baldosa |
+| T | the baldosa | baldosa, seq1b |
+| U | the change of weight | weight changes, warmup |
+| V to Y | four on ochos | forward_ochos, back ochos |
+| Z to AC | four on pivots | every pivot |
+| AD | the follower's giro | molinetes |
+| AE, AF | two on the half turn | cadencia turns (see D5) |
+| AG | a cross with two ways out | cruzada |
+| AH to AK | four on the embrace | the couple's embrace |
+| AL | parallel and cross system | SPEC section 5 |
+
+### What agrees
+
+- **The walks** (K, M, N): he starts on his right and she on her left; the chest goes before
+  the foot; she reaches back with the free leg before her weight goes. Ours.
+- **The baldosa** (T) is the owner's own account step for step: back, the side step with his
+  longer "because I want to walk outside of her", his right foot outside "for one two
+  steps", the side step, finish together; all in close embrace.
+- **Going outside on the side step** is taught in T, R, AF and AE as in F and G: the lane is
+  taken there, as ours is. So S1 (above) is about how much longer his side step is, not
+  about where the lane is taken.
+- **Pivots** (W, Y, Z to AC): weight fully on the foot, then torso, hips, pivot, then the
+  step; the free leg stays on the floor. Ours, and S2.
+- **The embrace** (AH, AJ): his hand finds her back; the closed side gives and the open side
+  (the joined hands) stays still; the chests press evenly. Ours since SOLVER 13.
+- **The systems** (AL) are defined as SPEC section 5 has them: cross system is entered by his
+  "secret" change of weight; in parallel the torsos stay in front of each other even when
+  he walks outside.
+
+### What differs
+
+| # | finding | source | whose |
+|---|---|---|---|
+| D1 | **Baldosa, the first step is small.** "a small forward step ... a small step back", then the side step "longer" (T); R and S say the same of the back step. Ours: 45 cm back, longer than his 40 cm side step, and our own explain text says to keep it small. The box has to close (his left foot returns where it started), so a shorter back step means shorter outside steps (21 and 24 cm now). To try: back 0.34, outside 0.16 and 0.18. A size, not footwork. | T, R, S | content (mine), after the owner's look at the present one |
+| D2 | **Forward ochos, his feet.** The one lesson that says what he does has him hold on his left foot with the right leg behind for two small ochos out of the walk (V); none has him step to the side. Ours is the owner's "more common" version from his class and stays. | V | none: the owner's class is the rule |
+| D3 | **Forward ochos, the way in.** Ours starts from her cross (the notes' rule "start going to the cross"). X enters from the side step and a pivot, V from the walk. The notes' own seq1 line reads "Bk, side, side, fwd ochos", which is nearer X than the rule; this is the figure's open question 1. | X, V | the owner or the teacher |
+| D4 | **The giro's steps for her.** AD: "back, side, forward, back, side, forward ... always the same pattern", and "pivot and then back". Ours: side, forward, side, back, with an even 45 degrees on every step. The caption very probably dropped a "side" (the usual pattern is forward, side, back, side, which is ours in another order); what it does add is that she pivots before the back step, where ours turns evenly. | AD | solver or content, low: only if the owner finds her molinete steps wrong |
+| D5 | **"Half turn" means two things.** AE and AF teach the medio giro: the side step, one step outside, she goes back, side, forward round him. Our cadencia_left_half_turn is the rock turn of the notes' "Cadencia L turn". Different figures; ours is not wrong by this. The medio giro is not in the notes and is not added. | AE, AF | none |
+| D6 | **The cruzada in AG** has him take one step outside and wait while she takes two; it calls itself "probably very different from what you have learned in class". A variation; ours follows G and the owner. | AG | none |
+| E1 | **The joined hands are half way between the two of them:** "equal distance between his shoulder and my shoulder ... in between the two of us" (AK). Ours: `embrace.joined` is 0.25 m forward of him. Whether that is the middle on these characters has to be measured. | AK | Opus to measure; a motion value (mine) if it is off |
+| E2 | **"Always the elbow is in front of your body. So if you don't see your elbow anymore, something is wrong"** (AH), and on the open side the elbow "down and relaxed" (AI). Ours: `embrace.elbow_pole` points 10 cm BACK from each shoulder. To look at in a top view. | AH, AI | Opus to check the bake; a motion value (mine) if the elbows are behind the body |
+| E3 | Things the lessons teach that the solver does not model: how the foot lands (she toes first and never on the heel; he heel first), her landing a fraction after him, the straight unlocked free leg. Realism items, small; the first is finding 6's neighbour. | K, M, N, P | solver, not scheduled |
+
+### Cross system, flagged and left out
+
+The back ochos and the walking ochos of V; the second versions in AE and AF; the entry in U;
+the side-step figures of R and S once he "does not change his weight". V's walking ochos
+have her cross behind without pivoting, which is not our travelling back ochos and is not
+taken over.
+
+### What is still not reviewed
+
+No lesson was found for the cadencia in place, the hesitation or the resolution's own steps
+(the lessons say only "we resolve", "we finish together"), so seq2 is reviewed for its walks
+only and seq1b for the baldosa only. The warm-up's side step and changes of weight agree as
+far as U and R go. Four lessons have no captions.
