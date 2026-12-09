@@ -60,7 +60,7 @@ public class TangoNativePlugin extends Plugin {
                 // A short "may duck" loss (a notification sound) changes nothing; any other loss
                 // pauses the run as one headset press does, and it never resumes by itself.
                 if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                    notify("interrupt", "focus");
+                    emit("interrupt", "focus");
                 }
             })
             .build();
@@ -72,17 +72,17 @@ public class TangoNativePlugin extends Plugin {
                 // The framework turns a headset button's double press into "skip to next".
                 @Override
                 public void onPlay() {
-                    notify("toggle", "play");
+                    emit("toggle", "play");
                 }
 
                 @Override
                 public void onPause() {
-                    notify("toggle", "pause");
+                    emit("toggle", "pause");
                 }
 
                 @Override
                 public void onSkipToNext() {
-                    notify("what", "next");
+                    emit("what", "next");
                 }
             }
         );
@@ -102,7 +102,7 @@ public class TangoNativePlugin extends Plugin {
         noisy = new BroadcastReceiver() {
             @Override
             public void onReceive(Context c, Intent intent) {
-                notify("interrupt", "unplugged");
+                emit("interrupt", "unplugged");
             }
         };
         ContextCompat.registerReceiver(
@@ -146,7 +146,7 @@ public class TangoNativePlugin extends Plugin {
         context.stopService(new Intent(context, PlaybackService.class));
     }
 
-    private void notify(String event, String why) {
+    private void emit(String event, String why) {
         JSObject data = new JSObject();
         data.put("why", why);
         notifyListeners(event, data);

@@ -145,3 +145,13 @@ def test_the_version_code_rises_with_the_build_time():
     assert apk.version_code(1767225600 + 60) == 1
     assert apk.version_code(1800000000) < 2**31 - 1
     assert apk.version_code(1800000060) == apk.version_code(1800000000) + 1
+
+
+def test_the_store_build_is_the_music_free_preview(tree):  # noqa: F811
+    out, app = tree
+    pack = apk.collect_store(out, app)
+    assert pack.store and pack.library == {"builds": [], "preview": True}
+    assert not [a for a in pack.files if "/drills/" in a or a.endswith("music.opus")]
+    assert not set(pack.files) & apk.NOT_PACKED
+    with pytest.raises(apk.ApkError):
+        apk.build(apk.Pack(library={"builds": [{"id": "x"}]}, store=True))

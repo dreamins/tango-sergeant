@@ -976,14 +976,30 @@ def apk_build(
     persona: Annotated[
         list[str] | None, typer.Option(help="Only this persona (repeatable).")
     ] = None,
+    store: Annotated[
+        bool,
+        typer.Option(
+            "--store",
+            help="The music-free preview app for Google Play, as out/apk/*.aab (no recordings).",
+        ),
+    ] = False,
 ) -> None:
-    """Pack the built drills and the app, build and sign out/apk/tango-sergeant.apk."""
+    """Pack the built drills and the app, build and sign out/apk/tango-sergeant.apk; with
+    --store, the separate music-free preview app as an app bundle for Google Play."""
     if ctx.invoked_subcommand is not None:
         return
     from . import apk
 
     try:
-        pack = apk.collect(tracks=track, drills=drill, personas=persona)
+        if store and (track or drill or persona):
+            raise apk.ApkError(
+                "--store holds no drills: --track, --drill and --persona do not apply"
+            )
+        pack = (
+            apk.collect_store()
+            if store
+            else apk.collect(tracks=track, drills=drill, personas=persona)
+        )
         typer.echo(apk.report(pack))
         made = apk.make_key()
         path = apk.build(pack, install=install, log=typer.echo)
@@ -991,6 +1007,9 @@ def apk_build(
         typer.echo(f"error: {err}", err=True)
         raise typer.Exit(1) from err
     typer.echo(f"wrote {path.as_posix()} ({path.stat().st_size / 2**20:.1f} MB)")
+    if store:
+        typer.echo("The preview app, without music: for Google Play (internal testing).")
+        return
     typer.echo("It holds the recordings: for your own phone only; never upload or share it.")
     if made:
         typer.echo("A new signing key was made: export your progress before installing over.")

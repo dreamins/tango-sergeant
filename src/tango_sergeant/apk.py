@@ -30,6 +30,12 @@ from .serve import INDEX, app_dir, build_index
 
 APP_ID = "app.tangosergeant"  # fixed for good: another id is another app with empty progress
 APK_NAME = "tango-sergeant.apk"
+# The store build (SPEC 11, "A store build for the teacher"): the music-free pack of the public
+# preview and nothing else, a separate app that says "preview" in its name, as an app bundle for
+# Google Play. Drills reach it as drill packs, like the page.
+STORE_ID = "app.tangosergeant.preview"
+STORE_LABEL = "Tango Sergeant (preview)"
+AAB_NAME = "tango-sergeant-preview.aab"
 WARN_BYTES = 200 * 2**20
 # The browser preview's own files: not in the app (SPEC 11, "The service worker").
 NOT_PACKED = {"sw.js", "manifest.webmanifest"}
@@ -54,6 +60,7 @@ class Pack:
     drills: list[str] = field(default_factory=list)
     personas: list[str] = field(default_factory=list)
     figures: list[str] = field(default_factory=list)
+    store: bool = False  # the music-free store build (collect_store)
 
     def size(self) -> int:
         return sum(p.stat().st_size for p in self.files.values()) + len(self.library_bytes())
@@ -174,6 +181,18 @@ def add_figures(pack: Pack, out: Path, add, clips: set[str]) -> None:
     for clip in sorted(clips):
         add(f"out/voice/{clip}", out / "voice" / clip)
     pack.figures = sorted(figures.get("figures", {}))
+
+
+def collect_store(out: Path | None = None, app: Path | None = None) -> Pack:
+    """The store build's pack: the public preview's (``pages.collect``, which refuses any
+    recording, timeline or drill pack), without the browser-only files."""
+    from .pages import collect as site
+
+    pack = site(out, app)
+    for name in NOT_PACKED:
+        pack.files.pop(name, None)
+    pack.store = True
+    return pack
 
 
 def report(pack: Pack) -> str:
@@ -358,13 +377,25 @@ def licence_accepted() -> bool:
     return (sdk_root() / "licenses" / LICENCE).exists()
 
 
+# Our SHA-1 of the licence text -> the fingerprint sdkmanager records for that same text
+# (the Android SDK licence of January 16, 2019; seen in sdkmanager's own licence file).
+SDK_LICENCE_HASHES = {
+    "9002c006f4b8d9a16e715a9fa4df30ddb8abf9d9": "24333f8a63b6825ea9c5514f83c2829b004d1fee",
+}
+
+
 def accept_licence(text: str) -> None:
     """Record the owner's acceptance as sdkmanager does (the SHA-1 of the licence text), so
     Gradle may install the SDK platform and build tools it needs."""
     folder = sdk_root() / "licenses"
     folder.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha1(text.strip().encode("utf-8")).hexdigest()  # noqa: S324 (sdkmanager's format)
-    (folder / LICENCE).write_text(f"\n{digest}", encoding="utf-8")
+    # Gradle checks Google's own fingerprint of the licence, which is not the SHA-1 of the text as
+    # the index serves it: the one sdkmanager records for the same text is written with it.
+    known = SDK_LICENCE_HASHES.get(digest)
+    (folder / LICENCE).write_text(
+        "\n" + "\n".join(h for h in (digest, known) if h), encoding="utf-8"
+    )
 
 
 def run(
@@ -460,7 +491,13 @@ def version_code(now: float | None = None) -> int:
 
 
 def build(pack: Pack, install: bool = False, log=print) -> Path:
-    """Stage the pack, sync the Capacitor project, build and sign the APK; returns its path."""
+    """Stage the pack, sync the Capacitor project, build and sign the APK; returns its path. A
+    store pack (``collect_store``) builds the separate preview app as an app bundle (.aab)."""
+    store = pack.store
+    if store and (pack.library.get("builds") or not pack.library.get("preview")):
+        raise ApkError("a store build holds the music-free preview only")
+    if store and install:
+        raise ApkError("the store build goes to Google Play, not over USB")
     mobile = mobile_dir()
     if not (mobile / "node_modules").exists():
         raise ApkError("the app's build tools are not installed: run `tango apk setup`")
@@ -476,9 +513,10 @@ def build(pack: Pack, install: bool = False, log=print) -> Path:
         [
             android / "gradlew.bat",
             "--no-daemon",
-            "assembleRelease",
+            "bundleRelease" if store else "assembleRelease",
             f"-PtangoVersionCode={version_code()}",
             f"-PtangoVersionName={name}",
+            *(["-PtangoStore=true"] if store else []),
             f"-Pandroid.injected.signing.store.file={key['store']}",
             f"-Pandroid.injected.signing.store.password={key['password']}",
             f"-Pandroid.injected.signing.key.alias={key['alias']}",
@@ -487,10 +525,15 @@ def build(pack: Pack, install: bool = False, log=print) -> Path:
         cwd=android,
         log=lambda line: log(line.split(" -Pandroid.injected")[0] + " (signing options)"),
     )
-    built = android / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
+    outputs = android / "app" / "build" / "outputs"
+    built = (
+        outputs / "bundle" / "release" / "app-release.aab"
+        if store
+        else outputs / "apk" / "release" / "app-release.apk"
+    )
     if not built.exists():
         raise ApkError(f"gradle finished but there is no {built}")
-    target = out_dir().resolve() / "apk" / APK_NAME
+    target = out_dir().resolve() / "apk" / (AAB_NAME if store else APK_NAME)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(built, target)
     if install:
