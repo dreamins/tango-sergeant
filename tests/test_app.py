@@ -143,6 +143,22 @@ def test_the_app_keeps_no_cache_and_reloads_when_rebuilt():
             assert (ROOT / "app" / module).exists(), f"{module} (imported by {js.name})"
 
 
+def test_no_handler_takes_the_event_for_its_own_argument():
+    """`addEventListener("click", showFigures)` gave showFigures the click as its tab: the
+    Figures button opened an empty list on the site and in the app. A function that takes
+    arguments is wired through an arrow that passes them; a handler meant to get the event names
+    its parameter e or event."""
+    first = r"\s*(?:async\s*)?\(?\s*([\w{[])(\w*)"
+    for js in (ROOT / "app").glob("*.js"):
+        text = js.read_text(encoding="utf-8")
+        found = re.findall(r"function\s+(\w+)\s*\(\s*([\w{[])(\w*)", text)
+        arrows = r"(?:const|let)\s+(\w+)\s*=" + first + r"[^()=;]*\)?\s*=>"
+        found += re.findall(arrows, text)
+        takes_args = {name for name, a, b in found if a + b not in ("e", "ev", "event")}
+        for name in re.findall(r"addEventListener\(\s*\"[\w:-]+\"\s*,\s*(\w+)\s*[,)]", text):
+            assert name not in takes_args, f"{js.name}: {name} is given the event as its argument"
+
+
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_js_unit_tests():
     result = subprocess.run(

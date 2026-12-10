@@ -12,7 +12,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "./vendor/three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "./vendor/three/examples/jsm/utils/SkeletonUtils.js";
 import { RoomEnvironment } from "./vendor/three/examples/jsm/environments/RoomEnvironment.js";
-import { boneRotation, chestAt, footprints, frameAt, leadMarks, loopPower, loopU, pelvisAt, yawAt } from "./motion.js";
+import { chestAt, footprints, frameAt, leadMarks, loopPower, loopU, pelvisAt, yawAt } from "./motion.js";
+import { Rig as BaseRig } from "./rig.js";
 
 export const VIEWS = { behind: "Behind me", couple: "Couple", feet: "Feet", floor: "Floor" };
 export const ROLES = { leader: "Leader", follower: "Follower", both: "Both" };
@@ -223,53 +224,14 @@ function depthProxy(mesh) {
   return proxy;
 }
 
-class Rig {
+/** A dancer: the skeleton (rig.js) and the meshes it moves. */
+class Rig extends BaseRig {
   constructor(root, names) {
-    this.root = root;
+    super(root, names);
     this.meshes = [];
     root.traverse((o) => {
       if (o.isMesh && !o.userData.depthProxy) this.meshes.push(o);
     });
-    const wanted = new Set(names);
-    const found = new Map();
-    root.traverse((o) => {
-      if (!o.isBone) return;
-      let name = o.name;
-      if (!wanted.has(name)) {
-        const m = name.match(/^(.*)_\d+$/); // three.js makes the second rig's names unique
-        if (m && wanted.has(m[1])) name = m[1];
-      }
-      if (wanted.has(name) && !found.has(name)) found.set(name, o);
-    });
-    const missing = names.filter((n) => !found.has(n));
-    if (missing.length) throw new Error(`the model lacks bones: ${missing.slice(0, 5).join(", ")}`);
-    this.index = new Map(names.map((n, i) => [found.get(n), i]));
-    this.order = [];
-    root.traverse((o) => {
-      if (o.isBone) this.order.push(o);
-    });
-    this.pelvis = found.get("pelvis");
-  }
-
-  /** Rest transforms in `space` (the world group's frame), taken once at load. */
-  measure(space) {
-    const inv = new THREE.Matrix4().copy(space.matrixWorld).invert();
-    this.restLocal = new Map();
-    this.restRot = new Map();
-    this.restScale = new Map();
-    this.parentFixed = new Map(); // a bone's non-bone parent (the armature), in `space`
-    for (const b of this.order) {
-      this.restLocal.set(b, b.matrix.clone());
-      const w = new THREE.Matrix4().multiplyMatrices(inv, b.matrixWorld);
-      const p = new THREE.Vector3();
-      const q = new THREE.Quaternion();
-      const s = new THREE.Vector3();
-      w.decompose(p, q, s);
-      this.restRot.set(b, q);
-      this.restScale.set(b, s);
-      if (!b.parent.isBone) this.parentFixed.set(b, new THREE.Matrix4().multiplyMatrices(inv, b.parent.matrixWorld));
-    }
-    this.world = new Map(this.order.map((b) => [b, new THREE.Matrix4()]));
   }
 
   /**
@@ -766,39 +728,12 @@ export class CoupleView {
     }
   }
 
-  pose(role, i, f) {
-    const rig = this.rigs[role];
-    const q = [0, 0, 0, 0];
-    const dq = new THREE.Quaternion();
-    const pos = new THREE.Vector3();
-    const tmp = new THREE.Matrix4();
-    const inv = new THREE.Matrix4();
-    const [px, py, pz] = pelvisAt(this.anim, role, i, f);
-    for (const b of rig.order) {
-      const parent = b.parent.isBone ? rig.world.get(b.parent) : rig.parentFixed.get(b);
-      const w = rig.world.get(b);
-      const k = rig.index.get(b);
-      if (k === undefined) {
-        w.multiplyMatrices(parent, rig.restLocal.get(b));
-      } else {
-        boneRotation(this.anim, role, k, i, f, q);
-        dq.set(q[1], q[2], q[3], q[0]).multiply(rig.restRot.get(b));
-        if (b === rig.pelvis) pos.set(px, py, pz);
-        else pos.setFromMatrixPosition(tmp.multiplyMatrices(parent, rig.restLocal.get(b)));
-        w.compose(pos, dq, rig.restScale.get(b));
-      }
-      inv.copy(parent).invert();
-      tmp.multiplyMatrices(inv, w);
-      tmp.decompose(b.position, b.quaternion, b.scale);
-    }
-  }
-
   /** Show the couple at animation time `u` in repetition `rep`. */
   update(u, rep = 0) {
     if (!this.anim || !this.rigs) return;
     this.last = [u, rep];
     const [i, f] = frameAt(this.anim, u);
-    for (const role of ["leader", "follower"]) this.pose(role, i, f);
+    for (const role of ["leader", "follower"]) this.rigs[role].pose(this.anim, role, i, f);
     const loop = loopPower(this.anim.loop, rep);
     this.travel.matrix.makeRotationZ(loop.yaw).setPosition(loop.x, loop.y, 0);
     this.world.updateMatrixWorld(true);

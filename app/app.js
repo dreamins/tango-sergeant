@@ -1701,7 +1701,7 @@ for (const b of $("system-switch").children) {
   b.addEventListener("click", () => setSystem(b.dataset.system));
 }
 setSystem("parallel");
-$("open-figures").addEventListener("click", showFigures);
+$("open-figures").addEventListener("click", () => showFigures("figures")); // not the click event as the tab
 $("figures-back").addEventListener("click", () => {
   describePlan();
   show("setup");
