@@ -108,7 +108,11 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
         and "GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 60, 90, 5" in SOURCE
         and "carry.update(yaw=yaw, tilt=tilt)" in SOURCE
     )
-    assert "def lift_envelope(" in SOURCE and "_, out_most, jumps = lay(smooth)" in SOURCE
+    assert "def lift_envelope(" in SOURCE and "lay(smooth, elbow_smooth)" in SOURCE
+    # The arm too, on the posed mesh as the gate measures it: his elbow opens out of her side
+    # (the wrist moves where the point is near it), smoothed over the clip and laid again.
+    assert "arm = arm_deepest(me, side, mine, on)" in SOURCE
+    assert "elbow_envelope(elbow_found[who], lift_speed / spc, round(spc / 4))" in SOURCE
     # 17.15: at the smoothed lift the last step still lifts while anything of the hand is in
     # (one pass at the smooth lift left his pinky 0.6 cm in her dress), and says how far.
     assert "lift_envelope(found[who], lift_speed / spc, round(spc / 4))" in SOURCE

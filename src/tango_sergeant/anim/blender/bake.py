@@ -1423,6 +1423,38 @@ LIFT_JUMP = 0.01  # 17.14: a hand's lift changing more than this between samples
 LIFT_SPEED = 0.20  # m a count: embrace.lift_speed when the poses file has none (17.15)
 LIFT_EXTRA = {"his": 0.0, "her": 0.0}  # 17.15: the most the last step added past the smooth lift
 LIFT_JUMPS: list = []  # (count, who, m)
+# The arm out of the partner on the posed mesh: as she pivots, her side turns into his forearm
+# where no cell of his table is clear; his elbow opens away from her (his hand stays on her
+# back), each try by the depth over the point's share of the elbow's move.
+ELBOW_TRIES = 6
+ELBOW_STEP_MOST = 0.04  # m: one try's elbow move, at most
+ELBOW_MOST = 0.15  # m: the smoothed elbow move, at most
+ELBOW_LEVER_LEAST = 0.3  # a point moving less than this share of the elbow's move: the wrist moves
+ELBOW_EXTRA = {"his": 0.0, "her": 0.0}  # the most the last step moved an elbow past the smooth
+# An arm is moved until it at most lies on the surface: hers is laid after his against the same
+# evaluation, and her side's mesh moves with her arm by up to half a centimetre (forward_ochos).
+ARM_CLEAR_AT = 0.0
+ELBOW_GAIN_LEAST = 0.001  # m: an elbow move that took the arm out by less: the wrist moves next
+RECHECKED = [0]  # samples where his elbow moved again after her arm was laid (printed)
+
+
+def arm_deepest(me: Dancer, side: str, posed: dict, on: PosedSurface):
+    """The arm's deepest point inside the partner's posed mesh past ARM_CLEAR_AT, as
+    the publish gate measures it (17.7's contact parts without SKIN_GAP, untrusted readings
+    left out): (depth past the surface less radius and skin, the outward direction, the share
+    of the elbow's move that point makes), or None when the arm is clear."""
+    lie, _ = ARM_CONTACT[me.role]
+    levers = (0.4, 0.6, 0.8, 1.0, 0.75, 0.5, 0.25, 0.0)
+    best = None
+    points = me.arm_points(ARMS[side], posed)
+    for (p, r), part, lever in zip(points, ARM_PARTS, levers, strict=True):
+        g, out, _, trusted = on.nearest(p)
+        if not trusted and g < 0:
+            continue
+        depth = -(g - r - (0.0 if part in lie else SKIN_GAP))
+        if depth > ARM_CLEAR_AT and (best is None or depth > best[0]):
+            best = (depth, out, lever)
+    return best
 
 
 class PosedSurface:
@@ -2295,6 +2327,8 @@ def bake(
     HER_HOME.clear()
     HIS_HOME.clear()
     LIFT_EXTRA.update(his=0.0, her=0.0)
+    ELBOW_EXTRA.update(his=0.0, her=0.0)
+    RECHECKED[0] = 0
     GRIP_APART_SHORT[0] = GRIP_PLANE_LEFT[0] = GRIP_EXCESS[0] = 0.0
     GRIP_TILTS.clear()
     if clear_solve:
@@ -2643,22 +2677,49 @@ def bake(
             def copy(t: dict) -> dict:
                 return {key: v.copy() if isinstance(v, Vector) else v for key, v in t.items()}
 
-            return copy(posed[4]), copy(posed[6])  # lt, ft: the wrists as the arms put them
+            # lt, ft: the wrists as the arms put them; le, fe: the elbows' points
+            return copy(posed[4]), copy(posed[6]), copy(posed[5]), copy(posed[7])
 
         originals = [snapshot(posed) for posed in stored]
 
-        def lay(given: dict | None) -> tuple[dict, dict, list]:
+        def recheck_his_arm(k: int, posed: tuple) -> None:
+            """His arm looked at again on her surface with her arm as laid: hers is laid after
+            his, and her side's mesh moves with her arm (his forearm 0.7 cm in her in the
+            forward ochos, where it was clear of her surface before her arm moved)."""
+            lead.key(posed[0], k)
+            foll.key(posed[2], k)
+            scene.frame_set(k)
+            hers = PosedSurface(foll, bpy.context.evaluated_depsgraph_get())
+            me, mine, fwd, targets, elbows, _, _ = roles("his", *posed)
+            side = RESTING["his"][1]
+            moved = False
+            for _ in range(ELBOW_TRIES):
+                arm = arm_deepest(me, side, mine, hers)
+                if arm is None or arm[2] < ELBOW_LEVER_LEAST:
+                    break
+                depth, out, lever = arm
+                elbow = mine[f"lowerarm_{ARMS[side]}"].translation
+                elbows[side] = elbow + out * min((depth + 0.002) / lever, ELBOW_STEP_MOST)
+                me.pose_arm(side, mine, fwd, targets[side], elbows[side])
+                moved = True
+            # The wrist stays where it is, and the hand with it (laid again here, his pinky
+            # went 2.8 cm into her dress).
+            RECHECKED[0] += moved
+
+        def lay(given: dict | None, elbow_given: dict | None = None) -> tuple:
             """One laying pass; ``given``: who -> the lift per sample (partner's upper-spine
-            frame) to lay at, or None to find it. (lifts found, out most, jumps)."""
+            frame) to lay at, or None to find it; ``elbow_given``: who -> the elbow's move per
+            sample (own upper-spine frame). (lifts found, out most, jumps, elbow moves found)."""
             settled: dict[str, tuple] = {}
             grip: dict = {}  # the grip's plane and tilt, carried from sample to sample (17.15)
             rate = hold["turn"] / spc
             found = {who: [] for who in RESTING}
+            elbow_found = {who: [] for who in RESTING}
             out_most = {who: 0.0 for who in RESTING}
             jumps, last = [], {}
             for k, posed in enumerate(stored):
                 lp, lf, fp, ff, lt, le, ft, fe = posed
-                for target, original in zip((lt, ft), originals[k], strict=True):
+                for target, original in zip((lt, ft, le, fe), originals[k], strict=True):
                     target.update(
                         {
                             key: v.copy() if isinstance(v, Vector) else v
@@ -2693,18 +2754,47 @@ def bake(
                     if given is not None:
                         wrist = wrist + frame @ given[who][k]
                     smooth_at = wrist
+                    own = mine["spine_03"].to_3x3()
+                    me.pose_arm(side, mine, fwd, wrist, elbows[side])
+                    elbow0 = mine[f"lowerarm_{ARMS[side]}"].translation.copy()
+                    if elbow_given is not None:
+                        elbows[side] = elbow0 + own @ elbow_given[who][k]
                     # 17.15: at the smoothed lift too, the last step goes on while anything of
                     # the hand is in; what it adds there is not smoothed, and is reported.
-                    for _ in range(CLEAR_LIFTS + 1):
+                    # The arm itself (the forearm in her side as she pivots): its elbow moves
+                    # out of what it is in, or, near the wrist, the wrist does.
+                    was = math.inf  # the arm's depth before the last elbow move
+                    for _ in range(CLEAR_LIFTS + 1 + ELBOW_TRIES):
                         me.pose_arm(side, mine, fwd, wrist, elbows[side])
                         me.pose_hand(side, mine, palm, fingers, FINGER_MOST, stop=touches)
                         deepest = min(
                             (on.gap(p, r) for p, r, _ in me.limb(side, mine)[len(ARM_PARTS) :]),
                             key=lambda gap: gap[0],
                         )
-                        if deepest[0] >= -CLEAR_FAIL_DEPTH / 2:
+                        if deepest[0] < -CLEAR_FAIL_DEPTH / 2:
+                            wrist = wrist + deepest[1] * (-deepest[0] + 0.002)
+                            continue
+                        arm = arm_deepest(me, side, mine, on)
+                        if arm is None:
                             break
-                        wrist = wrist + deepest[1] * (-deepest[0] + 0.002)
+                        depth, out, lever = arm
+                        # Near the wrist, or where the elbow's last move did not take the arm
+                        # out (it turns about the line from shoulder to wrist, and that line
+                        # can point out of her): the wrist moves.
+                        if lever < ELBOW_LEVER_LEAST or depth > was - ELBOW_GAIN_LEAST:
+                            wrist = wrist + out * (depth + 0.002)
+                            was = math.inf
+                            continue
+                        was = depth
+                        elbow = mine[f"lowerarm_{ARMS[side]}"].translation
+                        step = min((depth + 0.002) / lever, ELBOW_STEP_MOST)
+                        elbows[side] = elbow + out * step
+                    elbow = mine[f"lowerarm_{ARMS[side]}"].translation
+                    elbow_found[who].append(own.inverted() @ (elbow - elbow0))
+                    if elbow_given is not None:
+                        ELBOW_EXTRA[who] = max(
+                            ELBOW_EXTRA[who], (elbow - elbow0 - own @ elbow_given[who][k]).length
+                        )
                     if given is not None:
                         LIFT_EXTRA[who] = max(LIFT_EXTRA[who], (wrist - smooth_at).length)
                     out_most[who] = max(out_most[who], (wrist - start).length)
@@ -2715,19 +2805,23 @@ def bake(
                     last[who] = lift
                     targets[side] = wrist
                 join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe, grip, rate)
+                recheck_his_arm(k, posed)
                 contacts.add(k, dancers, {"leader": lp, "follower": fp})
                 lead.key(lp, k)
                 foll.key(fp, k)
                 if recorder is not None and k % ANIM_STEP == 0:
                     recorder.add("leader", lead, lp)
                     recorder.add("follower", foll, fp)
-            return found, out_most, jumps
+            return found, out_most, jumps, elbow_found
 
-        found, out_most, jumps = lay(None)
+        found, out_most, jumps, elbow_found = lay(None)
         before = len(jumps)
-        if jumps:
-            # Laid again at the smoothed lift: what the first pass keyed, recorded and
-            # measured is replaced.
+        elbow_most = {
+            who: max((v.length for v in moves), default=0.0) for who, moves in elbow_found.items()
+        }
+        if jumps or any(elbow_most.values()):
+            # Laid again at the smoothed lift and elbow: what the first pass keyed, recorded
+            # and measured is replaced.
             contacts = Contacts(spc, poses["u0"], gate=clear_solve, keep_all=clear_solve)
             if recorder is not None:
                 recorder.__init__()
@@ -2735,7 +2829,18 @@ def bake(
             smooth = {
                 who: lift_envelope(found[who], lift_speed / spc, round(spc / 4)) for who in RESTING
             }
-            _, out_most, jumps = lay(smooth)
+            elbow_smooth = {
+                who: elbow_envelope(elbow_found[who], lift_speed / spc, round(spc / 4))
+                for who in RESTING
+            }
+            _, out_most, jumps, _ = lay(smooth, elbow_smooth)
+            print(
+                f"NOTE the elbows moved out of the partner up to his {elbow_most['his'] * 100:.1f}"
+                f" cm, hers {elbow_most['her'] * 100:.1f} cm, smoothed over the clip and laid "
+                f"again; the last step added past that up to his "
+                f"{ELBOW_EXTRA['his'] * 100:.1f} cm, hers {ELBOW_EXTRA['her'] * 100:.1f} cm; "
+                f"his elbow moved again after her arm was laid in {RECHECKED[0]} samples"
+            )
         LIFT_JUMPS[:] = jumps
         print(
             f"NOTE hands laid on the posed meshes (17.13): {time.monotonic() - began - arms:.0f} s "
@@ -3600,13 +3705,17 @@ def reach_place(
     return best, (forth if best >= 0 else behind)
 
 
-def lift_envelope(raw: list[Vector], speed: float, around: int = 0) -> list[Vector]:
+def lift_envelope(
+    raw: list[Vector], speed: float, around: int = 0, most: float | None = None
+) -> list[Vector]:
     """A wrist's lift over the clip (SOLVER 17.3): its length's upper envelope at ``speed`` a
-    sample, at most CLEAR_LIFT_MOST; its direction the nearest lift's, or with ``around``
-    (17.15) the mean of the lifts' directions that many samples either side, each weighed by
-    its length. A hand lifts and comes back smoothly and does not pop."""
+    sample, at most ``most`` (CLEAR_LIFT_MOST); its direction the nearest lift's, or with
+    ``around`` (17.15) the mean of the lifts' directions that many samples either side, each
+    weighed by its length. A hand lifts and comes back smoothly and does not pop. The same
+    for an elbow's move out of the partner (elbow_envelope)."""
     n = len(raw)
-    env = slew_envelope([min(v.length, CLEAR_LIFT_MOST) for v in raw], [speed] * n)
+    most = CLEAR_LIFT_MOST if most is None else most
+    env = slew_envelope([min(v.length, most) for v in raw], [speed] * n)
     if around:
         raw = [sum(raw[max(0, k - around) : k + around + 1], Vector()) for k in range(n)]
     ways: list[Vector | None] = [v.normalized() if v.length > 1e-6 else None for v in raw]
@@ -3616,7 +3725,13 @@ def lift_envelope(raw: list[Vector], speed: float, around: int = 0) -> list[Vect
     last = None
     for k in reversed(range(n)):
         ways[k] = last = ways[k] or last
-    return [(w or Vector()) * min(e, CLEAR_LIFT_MOST) for w, e in zip(ways, env, strict=True)]
+    return [(w or Vector()) * min(e, most) for w, e in zip(ways, env, strict=True)]
+
+
+def elbow_envelope(raw: list[Vector], speed: float, around: int = 0) -> list[Vector]:
+    """An elbow's move out of the partner over the clip, smoothed as a wrist's lift is, at
+    most ELBOW_MOST: the elbow opens and closes again over her pivot, it does not pop."""
+    return lift_envelope(raw, speed, around, ELBOW_MOST)
 
 
 def slew_envelope(values: list[float], steps: list[float]) -> list[float]:

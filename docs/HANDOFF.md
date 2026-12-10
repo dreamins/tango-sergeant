@@ -3309,3 +3309,18 @@ pivots no cell of the table is clear. That is past what the bake can do with the
 the owner's answer on his hand's place (17.11) is still open. The publish gate refuses those four;
 the owner's phone and the site still have the bakes from before P27 (her forearm through his back
 in every clip) until they pass or are published without them.
+
+## P27: his forearm out of her side by the elbow, on the posed mesh (Opus, 2026-12-10)
+
+The owner asked for the fix instead of the wait, so the four clips above are solved in the bake:
+the posed-mesh laying pass (17.13) now looks at the arm, not only the hand. Where an arm point is
+inside the partner's posed mesh (17.7's contact parts lying on it at most), the elbow opens out of
+her by the depth over that point's share of the elbow's move (`arm_deepest`, at most 4 cm a try);
+near the wrist, or where an elbow move does not take the arm out, the wrist moves instead. The
+elbow's move is smoothed over the clip as the lift is (`elbow_envelope`, at `lift_speed`) and the
+hands laid again; after her arm is laid, his arm is looked at once more on her surface as keyed
+(her side's mesh moves with her arm). His hand is not laid again there: that put his pinky 2.8 cm
+into her dress. forward_ochos, seq1, travelling_back_ochos and molinete_left: his arm 0.0 cm,
+CLEAR_FAIL 0, no bone jumps. His elbow opens up to about 4 cm in her pivots. Still for Fable: the
+grip still (above), and the owner's 17.11 question on his hand's place, if the open elbow does not
+read right in the app.
