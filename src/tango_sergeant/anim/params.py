@@ -146,6 +146,8 @@ class Embrace(_M):
     # 13.8: the most a resting hand's target moves and turns on the partner's body, per count.
     hold_shift: float = Field(0.45, gt=0.0, le=2.0)  # m
     hold_turn: float = Field(300.0, gt=0.0, le=1080.0)  # degrees
+    # 17.15: the fastest the wrist's lift out of the partner grows or shrinks, per count.
+    lift_speed: float = Field(0.20, gt=0.0, le=2.0)  # m
 
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25

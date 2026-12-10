@@ -3282,3 +3282,30 @@ candidates by the wrists' limits, her hand sits toward his thumb, thumbs open fi
 close last; a still decides before the numbers. To do: the four drills into
 `anim contacts`. The owner is judging a local bake with the grip flagged; his answer about
 his hand's place is still open. Not verified by me: every number is Opus's.
+
+## P27: SOLVER 17.15 built; his forearm in four clips is for Fable (Opus, 2026-12-09)
+
+Built under `TANGO_CLEAR_SOLVE=1`, all 27 clips baked with it:
+
+- **The lift (17.15).** Smoothed as a vector at `embrace.lift_speed` (0.20 m a count), the
+  direction the length-weighted mean over a quarter count either side. One thing added: at the
+  smoothed lift the last step still lifts while anything of the hand is in (one pass at the
+  smooth lift left his pinky tip 0.5 to 0.6 cm in her dress in salida, cruzada and
+  cadencia_left_turn, the publish gate's only failures there). Lift jumps over 1 cm: 0 in 26
+  clips, 1 in seq1.
+- **The grip (17.15, the draft of the morning, unchanged).** `GRIP_IN` 0.0 cm in 22 clips, 0.1
+  to 0.2 in warmup, forward_ochos, seq1, 0.5 in travelling_back_ochos (17.6: 0.3). It also ends
+  the flip of her right arm in forward_ochos (upper arm 64 degrees in one sample with 17.14's
+  per-sample tilt; none over the gate's limit now). **The still does not read as a hand held**
+  (`out/anim/walk_in-grip.grip.c0.png`): her fingers lie across his web, his fingers barely
+  close, his thumb stands straight out. Better than 17.14 (fingers interlaced, 1.7 cm in), not
+  done: by 17.15 step 4 it comes to you.
+
+**For Fable: his right forearm in her side.** `CLEAR_FAIL` by the posed mesh is 0 in 23 clips;
+left are forward_ochos 61 samples (1.2 cm), seq1 48 (1.2, its forward ochos), travelling_back_ochos
+17 (1.0), molinete_left 3 (0.9). His table is clear at only 58 % of the path in forward_ochos (84
+in travelling_back_ochos), with the hand lifted to 5 cm and the elbow swung 19 degrees: in her
+pivots no cell of the table is clear. That is past what the bake can do with the values it has;
+the owner's answer on his hand's place (17.11) is still open. The publish gate refuses those four;
+the owner's phone and the site still have the bakes from before P27 (her forearm through his back
+in every clip) until they pass or are published without them.

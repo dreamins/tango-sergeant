@@ -100,13 +100,19 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert "class PosedSurface:" in SOURCE and "POSED_TRUST = 0.05" in SOURCE
     assert "surface = {d.role: PosedSurface(d, depsgraph) for d in (lead, foll)}" in SOURCE
 
-    # 17.14: the grip on one plane read from his bones, her tilt searched; the lift smoothed
-    # over the clip and the hands laid again where it jumps.
+    # 17.14, 17.15: the grip on one plane read from his bones; the plane and her tilt chosen by
+    # what both wrists can do and carried from sample to sample; the lift smoothed over the
+    # clip and the hands laid again where it jumps.
     assert (
         "def palm_plane(" in SOURCE
-        and "GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 45.0, 90.0, 5.0" in SOURCE
+        and "GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 60, 90, 5" in SOURCE
+        and "carry.update(yaw=yaw, tilt=tilt)" in SOURCE
     )
     assert "def lift_envelope(" in SOURCE and "_, out_most, jumps = lay(smooth)" in SOURCE
+    # 17.15: at the smoothed lift the last step still lifts while anything of the hand is in
+    # (one pass at the smooth lift left his pinky 0.6 cm in her dress), and says how far.
+    assert "lift_envelope(found[who], lift_speed / spc, round(spc / 4))" in SOURCE
+    assert "LIFT_EXTRA[who] = max(LIFT_EXTRA[who], (wrist - smooth_at).length)" in SOURCE
     assert "clear(h, i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)" in SOURCE
     assert "arm_under(foll, her_posed, lead, posed)" in SOURCE
     assert "smooth[key_] = [held[key_]] * n" in SOURCE
@@ -165,6 +171,54 @@ def test_baked_resting_hands_stay_on_the_partner(figure):
     finally:
         for f in blender_run.anim_out().glob(f"{figure}-pytest_hands.*"):
             f.unlink()
+
+
+class Vec:
+    """Enough of mathutils.Vector for lift_envelope: 2D is plenty."""
+
+    def __init__(self, x: float = 0.0, y: float = 0.0):
+        self.x, self.y = x, y
+
+    def __add__(self, o):
+        return Vec(self.x + o.x, self.y + o.y)
+
+    __radd__ = __add__
+
+    def __mul__(self, k: float):
+        return Vec(self.x * k, self.y * k)
+
+    @property
+    def length(self) -> float:
+        return math.hypot(self.x, self.y)
+
+    def normalized(self):
+        return self * (1 / self.length)
+
+
+def envelope_function():
+    tree = ast.parse(SOURCE)
+    names: dict = {"Vector": Vec, "CLEAR_LIFT_MOST": constant("CLEAR_LIFT_MOST")}
+    for fn in ("lift_envelope", "slew_envelope"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names["lift_envelope"]
+
+
+def test_the_lift_is_smoothed_as_a_vector():
+    """SOLVER 17.15: the length never below what was needed and changing at most ``speed`` a
+    sample; with ``around`` the direction is the length-weighted mean of its neighbours', so a
+    lift that flips between two directions no longer pops."""
+    envelope = envelope_function()
+    raw = [Vec(), Vec(0.02, 0.0), Vec(), Vec(), Vec()]
+    smooth = envelope(raw, 0.005)
+    assert [round(v.length, 4) for v in smooth] == [0.015, 0.02, 0.015, 0.01, 0.005]
+    flips = [Vec(0.01, 0.001 * (-1) ** k) for k in range(6)]
+    plain = envelope(flips, 0.005)
+    mean = envelope(flips, 0.005, around=2)
+    assert max(abs(a.y - b.y) for a, b in zip(plain, plain[1:], strict=False)) > 0.0015
+    assert max(abs(a.y - b.y) for a, b in zip(mean, mean[1:], strict=False)) < 0.001
+    for got, need in zip(mean, flips, strict=True):
+        assert got.length >= need.length - 1e-12
 
 
 def test_the_longest_stretch_off_the_partner():
