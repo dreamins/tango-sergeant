@@ -25,9 +25,12 @@ def opened(amount: float):
 
 
 def test_she_is_wanted_further_out_while_the_embrace_is_open():
-    plain = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
+    # The figure opens the embrace itself since 2026-12-10 (steps 0 and 3), so the plain one is
+    # the figure with that opening taken out.
+    plain = opened(0.0)
     wide = opened(0.08)
-    assert not plain.opens and len(wide.opens) == 2
+    assert not any(o.offset for o in plain.opens)
+    assert [o.offset for o in wide.opens] == [0.08, 0.0, 0.0]
 
     def gap(c, u):
         return math.dist(c.leader.pelvis(u), c.follower.pelvis(u))

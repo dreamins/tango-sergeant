@@ -3349,3 +3349,65 @@ owner's choice: all four forms, forward and back, each in place and travelling (
 the part the owner calls the hard part (his pivot at the centre while she goes round). No
 channel F molinete lesson is in the local list yet: find one, take the figure and its count from
 it, and check whether it is cross or parallel system (the owner's classes are parallel).
+
+## For Opus: ochos with their pivot, molinetes on one foot (Fable, 2026-12-10)
+
+Answers the two sections above. Content and documents only, plus three test fixtures (below).
+
+**What changed in `choreo/figures.yaml`** (all `verified: false`; each figure's note says what
+is a guess and what is asked of the owner):
+
+- `forward_ochos` (in place): his feet unchanged; her hips a quarter turn each side (pivots
+  90, -180, 180, -180, 90; were 60 and 120); his chest 12; the embrace opens 8 cm on her
+  first step and closes on her last (`open`).
+- `back_ochos` (in place again; it walked forward since 2026-12-07): he steps to the side and
+  then only changes weight, feet apart; she steps back across him with the same quarter
+  turns; `open` as above.
+- `travelling_back_ochos` (the zigzag, the travelling back form by the owner's decision): his
+  feet unchanged; her hips 60 each side (were 45). 75 fails 7b; see SOLVER 18.2.
+- `travelling_forward_ochos` (new, `parallel-solo`): forward_ochos with his two steps going
+  to the side and 18 cm back. Not in the class notes; a guess throughout. Not in any drill.
+- `molinete_left`: the hook and the turn on two feet are gone. He steps to the left, turns a
+  whole turn on the left foot in eight quicks with the right collected beside it, closes the
+  right with weight. She: side with him, then back, side, forward, side twice, with a pivot
+  of 60 before each back and forward step.
+- `molinete_right`: the owner's start (left foot forward) and end (left reaches 30 degrees,
+  both collect) kept; the hook is a close beside the left with weight; seven pivots on the
+  right foot; her steps as before with the 60-degree pivots; she collects while he closes.
+- `choreo/motion.yaml`: `chest.limit` 45 to 60 (SOLVER 18.1).
+- `choreo/drills.yaml`: unchanged; seq1 still uses `forward_ochos` and passes.
+
+**The owner's molinete complaint**, as he corrected it: "his foot goes through his foot
+because the pose is incorrect". Cause: content. The hook put the free foot across the
+standing foot and the turn then ran with both shoes in one place
+(`own_shoe_gap_min_leader` -9.0 cm). Now -0.1 cm (characters' sizes). A second thing I found
+on the way is real but is not what he meant: the carried foot's shoe is tipped into the floor
+by `pivot.trail` (SOLVER 18.4, item 1).
+
+**Tests I touched** (fixtures bound to the old content; say if you want them otherwise):
+`tests/test_system.py` (the parallel-solo set gains `travelling_forward_ochos`),
+`tests/test_open.py` (forward_ochos now opens by itself, so "plain" is the figure with the
+opening set to 0), `tests/test_anim.py` (the "5b out of a small pivot" half of the test now
+solves `travelling_back_ochos`, where the first pivot is still a small one).
+
+**For Opus to build**, in this order:
+
+1. Re-bake the six figures and seq1 for the app (`tango anim render`), walk them in the app,
+   and only then anything is published. I rendered tagged stills only.
+2. SOLVER 18.3: the own-shoes test 7c, report first for all clips. This is the measure the
+   owner asked for ("his foot goes through his foot"); the bake should print the same
+   distance from the shoe meshes beside the solver's capsules.
+3. SOLVER 18.4: the shoe above the floor in a tipped foot (bake), then the free foot tucked
+   against the standing ankle in a pivot of 90 degrees or more (`pivot.tuck`).
+4. SOLVER 18.2: `open` on `fwd` and `back`, then try the zigzag at 75 degrees.
+5. SOLVER 18.5: her chest ahead of her hips in a large pivot.
+
+**Checked** (`solve` and `check` with the characters' sizes and the default sizes): all six
+figures pass every test, corrections 0.0 to 0.1 cm; `tango anim check` passes for all figures
+and seq1; `tango choreo check` 0 errors. Stills, tag `fable`: forward_ochos, back_ochos,
+travelling_forward_ochos and travelling_back_ochos from `side`; the molinetes are listed in
+SOLVER 18.6 with what they showed.
+
+**For the owner** (questions carried in the figures' notes): does the class's molinete have
+the hook, and where in the turn; does the class dance forward ochos that travel, and which
+way does the leader go; his feet in the back ochos in place; the counts.

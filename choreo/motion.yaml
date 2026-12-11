@@ -58,7 +58,7 @@ hips:
   smooth: 0.15               # low-pass width in counts
 
 chest:
-  limit: 45                  # chest yaw stays within this of the hips
+  limit: 60                  # chest yaw stays within this of the hips (was 45; SOLVER 18: the ochos' half-turn pivots)
 
 lead:                        # SOLVER 4.8: the upper bodies go, then the feet
   start: 0.70                # lead_from = L - 0.70 w

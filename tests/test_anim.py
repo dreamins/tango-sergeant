@@ -797,6 +797,9 @@ def test_5b_allows_her_turned_foot_before_a_turn_in_place():
     report = check(couple, sample(couple, MOTION), MOTION)
     assert any(n.startswith("5b before a turn in place") for n in report.notes)
     # The same on the way out: her first pivot, out of neutral, until she lands on the other foot.
+    # In the zigzag, where that pivot is still a small one (forward_ochos' is a quarter turn).
+    couple = solve_figure(LIB.figures["travelling_back_ochos"], MOTION, strict=False, lib=LIB)
+    report = check(couple, sample(couple, MOTION), MOTION)
     out = pivots_out(couple)
     first = next(r for r in couple.follower.landings if r.pivot is not None)
     assert out and out[0][0] == first.pivot[0] and out[0][1] == first.land

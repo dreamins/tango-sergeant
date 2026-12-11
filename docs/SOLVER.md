@@ -2485,3 +2485,133 @@ Ruling, replacing steps 3 and 5 of 17.14 (steps 1, 2 and 4 stay):
 about, her hand and both arms, is what he is to judge; the grip and the three clips with his
 forearm in her side are named to him as open. His answer on his hand's place (at her waist,
 or the couple closer) is still wanted and decides whether these homes stay.
+
+## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
+
+The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",
+"this is just walks and turns", and of the molinetes: "his foot goes through his foot because
+the pose is incorrect, same issue expression is missing, just feet and half done". This
+section says what content now does without any solver change (18.1), and what the solver and
+the bake have to gain (18.2 to 18.6). Numbers in 18.1 are from `solve` and `check` run on the
+changed YAML with the characters' sizes (`rig_metrics.json`) and with the default sizes; the
+rest is design, not run.
+
+### 18.1 What content does now **[content, built; numbers measured]**
+
+The 45-degree limit on her hips (section "Back ochos") came from one case: the leader walking
+forward into her with `fwd` steps and no opening. With the leader on `side`, `change` and
+`hold` steps and the embrace 8 cm open (`open`, section 14), a quarter turn each side passes
+every test:
+
+| figure | his steps | her hips each side | facing error (limit 45) | partners' shoes 7b | her hip drop (limit 9) |
+|---|---|---|---|---|---|
+| forward_ochos | hold, side, change, hold, close | 90 | 44 | 3.7 cm clear | 1.6 cm |
+| back_ochos | side, change, change, change, close | 90 | 44 | 8.1 cm clear | 2.7 cm |
+| travelling_forward_ochos (new) | hold, side-and-back twice, hold, close | 90 | 45 | 1.1 cm clear | 1.7 cm |
+| travelling_back_ochos | fwd four times (unchanged) | 60 (was 45) | 21 | 1.5 cm clear | 5.6 cm |
+
+`chest.limit` went from 45 to 60 in `choreo/motion.yaml`: with her hips a quarter turn from
+him and a twist of 45 her chest is 45 degrees and more off him and test 5 fails (59 degrees at
+a twist limit of 45, 44 at 60). The value is one for both roles; the leader's `chest` in
+content never exceeds 15, so only she uses the new room. All figures and the four drills pass
+`tango anim check` at 60, with both sets of sizes.
+
+The molinetes: the leader no longer hooks and no longer turns on two feet. He stands on one
+foot, the other collected beside it, and turns in eight (left) or seven (right) one-foot
+pivots of 45 degrees. The measure `own_shoe_gap_min_leader` went from -9.0 cm (two shoes in
+one place from the hook on) to -0.1 cm with the characters' sizes and -0.7, -0.8 cm with the
+default sizes. Her steps round him now carry a pivot of 60 degrees before each forward and
+back step (hips along the circle, chest to him) and back to square for each side step.
+
+### 18.2 `open` on forward and back steps **[to build]**
+
+Section 14 allows `open` only on `hold`, `change`, `side` and `close`. The travelling back
+ochos keep the leader's forward steps (the teacher's rule and the owner's words), so the
+embrace cannot open there, and her turn stops at 60 degrees: at 75 his left shoe is 1.2 cm
+into her left shoe at count 0.27 (7b).
+
+- Allow `open` on `fwd` and `back`. The offset is applied as in section 14: reached over the
+  step's weight shift, held until the next `open`.
+- Acceptance: travelling_back_ochos with `open: 0.08` on his first step, `open: 0` on his
+  last, her pivots 75, -150, 150, -75 and her places refitted to zero correction passes all
+  tests with both sets of sizes. If 7b still fails, the smallest opening that passes is
+  reported, and the figure stays at 60.
+
+### 18.3 Each dancer's own shoes are a test **[to build; the measure exists]**
+
+`own_shoe_gap_min_<role>` is computed and never tested. It is what the owner saw in the
+molinete. Today, after the content change:
+
+| | leader | follower |
+|---|---|---|
+| all four ochos | 0.7 cm clear (zigzag: -8.8) | -9.0 to -8.5 cm |
+| both molinetes | -0.1 cm | -9.0 cm |
+
+- New test 7c: a dancer's own two shoes (the capsules of 7b) do not overlap by more than
+  0.5 cm in plan while both balls are within 2 cm of the floor. A foot passing over the other
+  with its ball higher than that is not a contact.
+- Exempt by name: a `cross` step's landing and the standing time after it (the cruzada's feet
+  touch by design); the exemption ends when either foot next moves.
+- Report first, as with 17.2: the table per clip (worst overlap, count, which step) for all
+  figures and drills, before anything is changed. I expect three sources and they are told
+  apart by the count: (a) the free foot carried through a pivot of more than 90 degrees
+  (every ocho here), (b) a foot passing the standing foot on a diagonal step (the zigzag's
+  leader, -8.8), (c) the default sizes' collected stance (-0.7).
+- Acceptance: 7c passes in every figure and drill with both sets of sizes, exemptions listed.
+
+### 18.4 The free foot in a pivot: beside the standing foot, and the shoe above the floor **[to build]**
+
+A3 carries the free foot rigidly with the standing foot and tips it heel-up by `pivot.trail`
+(35 degrees). Two things are wrong with that in the baked picture.
+
+1. **The shoe goes into the floor.** molinete_left at count 8, view `feet_other`: with
+   `pivot.trail` 35 the leader's carried shoe is tipped far past what a shoe bends and its
+   toe box is cut off by the floor; with `--set pivot.trail=0` both shoes are flat and whole.
+   The solver's numbers are clean (ball at 0 to 2 cm, pitch -35), so this is in the bake: the
+   toe bone is laid flat only while the ball is under 1 cm, and the man's shoe does not bend
+   at the ball the way the bone does. Fix in the bake, not by lowering the pitch: a tipped
+   foot turns about the line of the ball, the toe box stays flat on the floor, and the mesh
+   in front of the ball follows the toe bone. Measure, per role and clip: the lowest vertex of
+   each shoe over all samples. Acceptance: never lower than 0.3 cm under the floor, in every
+   figure and drill.
+2. **Collected is not carried.** In a pivot of more than 90 degrees the free foot rides
+   round at its collected offset (12 cm to the side) and the two shoes sweep through each
+   other (18.3, source a). A dancer brings the free foot in against the standing ankle,
+   heel up, knee beside knee, and it turns with her as one column: this is most of what makes
+   an ocho read as an ocho. For a one-foot pivot of 90 degrees or more: over the first 0.25
+   of the pivot the free ball moves to `pivot.tuck` (new, 0.07 m) from the standing ball,
+   on the side of the free leg, and stays there in the standing foot's frame; over the last
+   0.2 it leaves along the next step's line. Acceptance: 7c holds through every pivot of the
+   four ochos; the free knee is within 6 cm of the standing knee at mid-pivot (still: back_ochos,
+   view `feet`, count 3).
+
+### 18.5 Her hips lead her chest out of a pivot **[to build, small]**
+
+The lessons give the order "torso, hips, leg": his chest turns, hers goes with it, her hips
+unwind under it, the leg arrives last. Today her hips and chest turn over the same interval.
+In a follower's pivot of 90 degrees or more her chest starts at the pivot's start and her
+hips 0.15 of the pivot later, both ending together. Acceptance: at 0.3 of each half-turn in
+forward_ochos her twist is at least 20 degrees larger than with both starting together, and
+tests 5 and 5b still pass.
+
+### 18.6 What I looked at **[stills, 2026-12-10]**
+
+- molinete_left before the change, `feet_other`, counts 1 to 9: at count 3 (two-foot pivot)
+  his legs are one mass; at 6.5 to 8.5 the carried foot is tipped into the floor. With
+  `pivot.trail=0`, counts 6.5 and 8: both shoes flat, clear of the floor.
+- forward_ochos, back_ochos, travelling_forward_ochos after the change, view `side`, counts 1
+  to 8: she turns her back to the camera and her side to him between steps and crosses in
+  front of him, chest twisted toward him, arms longer while the embrace is open; her feet
+  are together at counts 2, 6 and 8. The couple no longer reads as walking. The side view
+  does not show what 18.3 measures (her shoes through each other during the turn); that
+  needs view `feet` at counts 2.5 and 4.5, not rendered.
+- molinete_left after the change, `feet_other`, counts 1 to 9.5: his standing shoe is flat and
+  whole all the way round and the two shoes are no longer in one place; the carried shoe
+  beside it is still tipped with its front in the floor from count 4 to 8 (18.4, item 1) and
+  leans on the standing shoe. Her legs cross on the back and forward steps.
+- molinete_right after the change, `side`, counts 1 to 9.5: she goes round him with her
+  legs crossing and her chest to him, the embrace longer; he turns on the spot with the free
+  knee bent in beside the standing one.
+- Not looked at closely: the hands in the opened embrace. `check` warns that his right hand
+  misses its point by up to 18 cm and her left by up to 16 cm for one to two counts in the
+  ochos; that is section 17's ground and is for the bake's own tests to judge.

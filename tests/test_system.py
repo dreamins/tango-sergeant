@@ -60,9 +60,15 @@ def test_a_figure_that_ends_in_cross_is_an_error():
     assert "does not start and end in parallel" in system_errors(fig)[0].message
 
 
-def test_the_library_is_parallel_but_for_the_four_where_she_steps_alone():
+def test_the_library_is_parallel_but_for_those_where_she_steps_alone():
     solo = {fid for fid, f in LIB.figures.items() if feet_system(f) == "parallel-solo"}
-    assert solo == {"forward_ochos", "cadencia_right_turn", "molinete_left", "molinete_right"}
+    assert solo == {
+        "forward_ochos",
+        "travelling_forward_ochos",
+        "cadencia_right_turn",
+        "molinete_left",
+        "molinete_right",
+    }
     assert all(feet_system(f) != "cross" for f in LIB.figures.values())
 
 
