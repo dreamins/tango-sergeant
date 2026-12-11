@@ -3411,3 +3411,35 @@ SOLVER 18.6 with what they showed.
 **For the owner** (questions carried in the figures' notes): does the class's molinete have
 the hook, and where in the turn; does the class dance forward ochos that travel, and which
 way does the leader go; his feet in the back ochos in place; the counts.
+
+## For Opus: SOLVER 18.5 rewritten, "torso, hips, leg" (Fable, 2026-12-10)
+
+The owner: "Ocho is one of most pretty moves with grace and expressive. this is just walks
+and turns." Your finding stands: her chest is pinned to her hips at `chest.limit` before
+and after every pivot, so no delay can make it lead. SOLVER 18.5 is replaced. I ran it as a
+prototype outside the repository (patched functions, `checks.check` on the result): every
+figure and drill passes with both sets of sizes. Nothing was rendered.
+
+Build in this order, one commit each, `tango anim check` on all figures and drills with
+both sets of sizes after each:
+
+1. **A, `hips.release`** (25, `release_from` 40, `release_full` 90): her pelvis yaw gains
+   `release · sin(d) · smoothstep(from, full, |d|)`, `d` from her heading to him. A pure
+   function of where he is; her chest's base becomes her hips with it. Expect test 5's
+   facing figure in forward_ochos to go from 44 to about 26 on this step alone.
+2. **B, `chest.ahead`** (0.15) **and `chest.stretch`** (15), `chest.lead_from` 45: the
+   interval rule in `_chest`. Do not build "go to the pivot's end value early": it fails
+   test 5 in back_ochos (49 degrees).
+3. **C, `pivot.late`** (1.4, `late_from` 90): one curve for the `Spin` and its `Turn`.
+4. **Test 15** (a to d) in `checks.py`, and the identity test with the three values off.
+5. Re-bake the six figures and seq1; `tango anim contacts` against the bakes before; the
+   stills listed in 18.5 (views `side` and `feet`, counts 2.3, 2.6, 3.0, 3.4), tagged,
+   beside today's. The owner judges those; nothing is published before.
+6. **D, `head.turn`**: last, default 0, only after the owner has seen 5.
+
+Back to me if: any figure fails with the values as written (send the test, count and the
+three values that pass, if any); the standing knee follows the pelvis instead of the foot
+in the stills; the waist pinches at 75 degrees (try `chest.stretch` 10 first and say so).
+
+Not verified by me: the look; the bake's reading of a pelvis turned from its standing
+foot; the contacts after the change; the molinetes beyond "the checks pass".

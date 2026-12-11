@@ -2620,14 +2620,194 @@ A3 carries the free foot rigidly with the standing foot and tips it heel-up by `
      the partner is there (going round put her foot 8 cm into his in the molinete). It passes
      over, lifted 2.2 cm (`OVER_LIFT`), which keeps the free toe under the 1.5 cm the lessons
      allow in a pivot. Collected points are never inside the box's side (`solve.beside`).
-### 18.5 Her hips lead her chest out of a pivot **[to build, small]**
+### 18.5 Torso, hips, leg: her chest goes first and her hips come back to him **[to build]**
 
-The lessons give the order "torso, hips, leg": his chest turns, hers goes with it, her hips
-unwind under it, the leg arrives last. Today her hips and chest turn over the same interval.
-In a follower's pivot of 90 degrees or more her chest starts at the pivot's start and her
-hips 0.15 of the pivot later, both ending together. Acceptance: at 0.3 of each half-turn in
-forward_ochos her twist is at least 20 degrees larger than with both starting together, and
-tests 5 and 5b still pass.
+Replaces the first version (kept at the end of this section with what Opus measured).
+Everything numbered here was run as a prototype outside the repository, by patching
+`pose._chest`, `pose.contra_twist`, `solve.Turn.at` and `solve.Spin.angle` in a scratch
+script and running `checks.check` on the result: all figures and the four drills, default
+sizes and the characters' sizes, no failure. No still was rendered: the look is unjudged.
+
+**Why the first version could not work.** In forward_ochos today (third step, her foot
+turning from -180 to 0 degrees over counts 2.6 to 3.4, him at about -78 from her):
+
+| count | her foot and hips | her chest | twist | off him |
+|---|---|---|---|---|
+| 2.0 to 2.6, over her foot | -180 | -120 | 60, at the limit | 30 rising to 44 |
+| 2.8 | -152 | -92 | 60 | 16 |
+| 2.9 to 3.2 | -123 to -28 | -78, on him | 45 to -50 | his error only |
+| 3.4 | 0 | -60 | -60, at the limit | 25 |
+
+Her hips are a quarter turn from him and more (she has stepped past him, so he is 104
+degrees from her hips' heading), her waist gives 60, and so her chest is pinned to her hips
+at the limit before and after every pivot. A pinned chest cannot go first; it can only be
+carried. Two things are missing, and neither is a delay:
+
+1. **Her hips are not her foot.** The solver has one heading for the standing foot, the
+   pelvis and the base of the chest. A dancer standing on a foot that points a quarter turn
+   away from her partner does not keep her pelvis there: the standing leg turns in the hip
+   joint and the pelvis comes part of the way back to him. That, with the waist, is the
+   dissociation of an ocho: foot 90 out, hips about 65, chest on him. (My reading of the
+   lessons' "the hips turn, the chest stays"; it is not measured from a still. The owner
+   judges it, and `hips.release` 0 is today's picture.)
+2. **Her waist winds up before the turn.** His chest turns; hers goes with it against hips
+   that have not moved yet; the hips then go under it. For that short time the twist is
+   more than the resting limit.
+
+**A. Her hips give toward him: `hips.release`.** For the follower, at every sample, with
+`d` the angle from her heading (the standing foot's line, `Dancer.yaw`) to him (the line
+from her pelvis to his, as in `_chest`), clamped to plus or minus 90 degrees:
+
+`release = hips.release · sin(d) · smoothstep(hips.release_from, hips.release_full, |d|)`
+
+and her pelvis is `heading + contra + release`. Defaults `release: 25` degrees,
+`release_from: 40`, `release_full: 90`. It has no memory and no gate: a function of where
+he is. Under 40 degrees it is nothing, so the walks do not change, outside partner
+included (he is about 35 degrees off there; the cruzada's metrics did not move); at 60
+(the zigzag) it is a few degrees, her hips swinging 104 where they swung 120; at a
+quarter turn and beyond, 25. Her feet, her landings, her pelvis position and the corrections do
+not change: only the pelvis's yaw, with it the hip joints (8.5 cm from the axis, so up to
+3.6 cm of travel each) and so the legs' reach and her hip height.
+- Where: `pose._dancer` (beside `contra_twist`, a new top-level `hip_release(d, u, partner
+  pelvis, motion)`; it needs the partner's pelvis positions, which `sample` has before
+  either dancer is posed: compute both `pelvis_xy` first). The leader gets none.
+- The chest's base is then her hips with the release, not the bare heading: `_chest` is
+  called with `heading + release` for her. (Contra stays out of it, as today.)
+- Through a half-turn the pelvis turns about 134 degrees while the foot turns 180: slower
+  than the foot at both ends, with it through the middle 80 degrees.
+
+**B. Her chest goes first: `chest.ahead` and `chest.stretch`.** Today: the chest is the
+point nearest to him inside `hips ± chest.limit`. New, for the follower, from
+`chest.ahead · w` before a pivot of `chest.lead_from` degrees or more (of the foot) until
+that pivot ends, `w` the step's preparation window:
+
+- take her hips (with A) from now to `chest.ahead · w` from now, not past the pivot's end:
+  the lowest and highest heading in that stretch of time, `h_lo` and `h_hi`;
+- her chest may be anywhere in `[h_lo − limit, h_hi + limit]`, cut to
+  `hips now ± (limit + chest.stretch)`;
+- it is the point of that interval nearest to him.
+
+Defaults `ahead: 0.15` (0.3 counts before a slow's pivot, 0.15 before a quick's),
+`stretch: 15` degrees, `lead_from: 45`. Outside those intervals nothing changes. The rule
+never takes her chest further from him than today's does, because today's interval is
+inside the new one. (The first thing I tried, "the chest goes at once to where the pivot
+will leave it", fails test 5 in back_ochos with 49 degrees: there the pivot's end is the
+worst moment and going there early is going away from him. The interval rule cannot do
+that.) It is continuous: the interval's ends move continuously, and at both ends of the
+time span it is today's interval.
+- Where: `pose._chest` gains the look-ahead (it needs `u`, the pivot intervals from
+  `couple.follower.landings[i].pivot` and each step's window, as `lead.windows` gives
+  them). Keep the interval arithmetic in one top-level function without the couple, so a
+  test can feed it a hips curve.
+- His chest is untouched (`CHEST_LEAD`, 0.10 to 0.60 of the window). The order in a slow
+  step of forward_ochos is then: his chest from 0.10, her chest from 0.15, her foot from
+  0.30, her landing on the count.
+
+**C. The pivot starts slowly: `pivot.late`.** A one-foot pivot of `pivot.late_from` (90)
+degrees or more, not part of a run and not a couple turn, turns by
+`delta · smoothstep(p ^ pivot.late)`, `p` its progress 0 to 1, `late: 1.4`; 1.0 is today's
+curve. The same curve for the `Spin` and its `Turn` (they must stay one function, or the
+foot and the heading part). Half the turn is done at 0.61 of the interval, not 0.50: the
+hips wait, then whip. It also takes the top off her foot speed in forward_ochos (3.64 to
+3.38 m/s), because the carried foot is nearer the tuck when the turn is fastest.
+- Where: `solve.Spin.angle` and `solve.Turn.at`, `shape` None only. As prototyped it also
+  bent a `turn` of 90 degrees or more; every figure passed either way.
+
+**What it gives** (prototype; forward_ochos, the same step as the table above):
+
+| count | her foot | her hips | her chest | twist | |
+|---|---|---|---|---|---|
+| 2.0 to 2.3 | -180 | -155 | -95 | 60 | over her foot, still: the pause |
+| 2.4 to 2.6 | -180 | -155 | -95 to -80 | 60 to 75 | her chest turns alone, 15 degrees |
+| 2.8 | -170 | -145 | -78, on him | 67 | the foot has begun |
+| 3.0 | -122 | -122 | -78 | 44 | hips with the foot, chest still in the room |
+| 3.2 | -46 | -46 | -78 | -32 | |
+| 3.4 | 0 | -20 | -77 | -57 | hips already giving back to him |
+| 4.0 | 0 | -25 | -85 | -60 | |
+
+Her chest turns 17 degrees in the room where it turned 60, and all of it before her foot
+has done a tenth of its turn; her hips swing 134 under it; her foot 180.
+
+| figure | chests off each other, today → new (limit 45) | her foot m/s (limit 4.0) | her hip drop cm (limit 9) |
+|---|---|---|---|
+| forward_ochos | 44.0 → 25.7 | 3.64 → 3.38 | 1.2 → 2.8 |
+| back_ochos | 43.8 → 25.6 | 3.21 → 3.17 | 2.3 → 0.9 |
+| travelling_forward_ochos | 44.6 → 24.0 | 3.30 → 3.23 | 1.2 → 2.9 |
+| travelling_back_ochos | 21.4 → 20.0 | 3.62 → 3.66 | 4.9 → 4.9 |
+| molinete_left | 29.7 → 29.7 | 3.00 → 3.00 | 4.9 → 5.0 |
+| molinete_right | 38.9 → 38.9 | 3.95 → 3.95 | 4.3 → 4.3 |
+| seq1 | 44.0 → 36.2 | 3.64 → 3.38 | 6.2 → 6.2 |
+
+Default sizes; with the characters' sizes the same columns are within 0.3 of these except
+hip drops (forward 2.9, back 1.2, zigzag 5.6, molinete_left 4.6). Every other figure and
+drill passes; I compared the walks and the cruzada, which did not move, and not each of
+the rest line by line. The molinetes' worst facing moment is not one this rule reaches;
+whose chest it is I did not look up. In the back ochos her chest does not go first and should not:
+it stays on him while her hips turn away under it (1.5 to 6 degrees of its 15 to 23 by the
+middle of the pivot) and gives last. That is the same rule, not an exception.
+
+**D. Her head stays with him: `head.turn`** (design, not run; build it last, default 0
+until the owner has seen A to C). Today her head is her chest plus a fixed -25. New:
+`head = chest + head.follower + clip(angle from her chest to him, ± head.turn)`, `turn:
+20`. While her chest is on him nothing changes; where it is carried off him (the end of
+each pivot, up to 25 degrees) her face makes up to 20 of it. The bake's
+head-and-hair-into-the-partner check decides whether it stays.
+
+**New test 15, "torso, hips, leg"** (section 8; `checks.py`), for every follower's
+one-foot pivot of `chest.lead_from` degrees or more, with "hips" her heading plus release:
+- 15a, the waist: her twist (chest minus hips) is within `chest.limit` everywhere, except
+  from `chest.ahead · w` before such a pivot to its end, where it is within `chest.limit +
+  chest.stretch`, and over `chest.limit` for at most 0.3 of the window (measured 0.23).
+- 15b, the chest is not led away: from `chest.ahead · w` before the pivot to its end, her
+  chest's angle off him is never more than the larger of its values at the two ends of
+  that span, plus 1 degree.
+- 15c, chest first, where it has somewhere to go: if her chest is more than 10 degrees
+  off him at the start of the span, then when her standing foot has made a tenth of its
+  turn her chest has made at least 80% of what it makes by the middle of the pivot
+  (forward_ochos: 100%, 17.0 of 17.0; today 48%, 20.2 of 42.0), and at least 10 degrees
+  of it before the foot starts (15.0; today 0).
+- 15d, a metric: the share of her free ball's path covered when her hips are half way
+  ("the leg arrives last"); printed, no limit until it has been looked at.
+- With `hips.release` 0, `chest.ahead` 0 and `pivot.late` 1 every pose is identical to
+  today's (a test: byte-identical `poses.json` for forward_ochos).
+
+**Acceptance.**
+- `uv run tango anim check` passes for every figure and drill, default and characters'
+  sizes, with test 15 in it; `uv run pytest` green. Tests that assert her pelvis yaw equals
+  her heading in a pivot, or a twist of at most `chest.limit` at every sample, describe
+  the old rule: change them to 15a and say which in the handoff.
+- Test 5's facing figure is at most 30 degrees in forward_ochos, back_ochos and
+  travelling_forward_ochos (prototype 25.7, 25.6, 24.0; today 44). Test 5's limit stays
+  45; 5b unchanged (it passed in every clip).
+- Her foot speed in molinete_right stays under 4.0 (3.95 today, untouched by this).
+- In each half-turn of forward_ochos her chest turns at most 30 degrees in the room
+  (prototype 17 to 18; today 60).
+- `tango anim contacts` after the re-bake: no arm deeper in the partner than before by
+  more than the tolerance of `tango anim compare` in the six figures and seq1. Her chest
+  moves at other times now, and the arms belong to the chests (17.3's tables are searched
+  per clip, so they follow).
+- Stills for the owner, forward_ochos, tagged, beside today's: view `side` and view
+  `feet` at counts 2.3 (the pause: foot a quarter out, hips less, chest on him), 2.6
+  (chest turned, foot not yet), 3.0 (mid-turn) and 3.4. To look for: the standing knee
+  stays over the standing toes while the pelvis is turned 25 degrees from the foot (the
+  turn belongs in the hip joint; a knee that follows the pelvis is a bake fault), and
+  the waist at 75 degrees does not pinch the mesh. If it does, `chest.stretch` comes down
+  first, to 10.
+- Each part can be seen alone: `tango anim render forward_ochos --set hips.release=0 --tag
+  norelease`, the same for `chest.ahead=0` and `pivot.late=1`.
+
+**Not in this section, and why.** A longer pause before the step: the slow's two counts
+are already an arrival (0.6), a pivot (0.8) and a step (0.6), and `pivot.start`/`end` are
+decided for all figures; B and C make the pause visible inside those times, by keeping
+her foot and hips still while her chest turns. The embrace's give in the pivot: section
+13 and 17 own the arms, and with the chests 26 degrees apart instead of 44 they have less
+to do; measure before designing more. A higher free leg or an embellishment: 18.4 keeps
+her toe under 1.5 cm in a pivot, as the lessons do. A deeper zigzag: 18.2, content.
+
+**The first version (withdrawn).** "In a follower's pivot of 90 degrees or more her chest
+starts at the pivot's start and her hips 0.15 of the pivot later, both ending together.
+Acceptance: at 0.3 of each half-turn in forward_ochos her twist is at least 20 degrees
+larger than with both starting together, and tests 5 and 5b still pass."
 
 **Tried (2026-12-10), not kept: the acceptance cannot be met as written.** Her chest is
 not driven: it is her hips' heading turned toward his pelvis, clipped at `chest.limit` (60).
@@ -2637,6 +2817,7 @@ only carries her chest round later with them (her first, smaller pivot: twist -1
 -5 with). Tests 5 and 5b pass either way. For the order "torso, hips, leg" to show, her
 chest has to lead on its own: turned by his chest's turn (17.x's lead), or her limit raised
 in pivots, and her hips follow it. That is a design call (Fable).
+
 ### 18.6 What I looked at **[stills, 2026-12-10]**
 
 - molinete_left before the change, `feet_other`, counts 1 to 9: at count 3 (two-foot pivot)
