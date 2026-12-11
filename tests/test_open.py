@@ -58,7 +58,7 @@ def test_both_stand_upright_while_it_is_open():
 def test_open_is_his_and_bounded():
     assert RoleStep(action="hold", open=0.1).open == 0.1
     for bad in (
-        {"foot": "LF", "action": "fwd", "open": 0.05},
+        {"foot": "LF", "action": "cross", "open": 0.05},
         {"action": "hold", "open": 0.15},
         {"action": "hold", "open": -0.01},
     ):

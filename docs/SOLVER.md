@@ -2537,6 +2537,19 @@ into her left shoe at count 0.27 (7b).
   tests with both sets of sizes. If 7b still fails, the smallest opening that passes is
   reported, and the figure stays at 60.
 
+**Built (2026-12-10): `open` is allowed on `fwd` and `back`. No opening passes at 75; the
+figure stays at 60.** Her pivots 75, -150, 150, -75, her places refitted to zero correction
+for each opening, default sizes:
+
+| open | 7b shoes | 5 chests | 11 her hips low | 6 her pelvis, her RF |
+|---|---|---|---|---|
+| 0.08 | 1.8 cm, his LF in hers, count 0.23 | 0.54 m | 10.6 cm | 2.52, 4.38 m/s |
+| 0.11 | 1.7 cm, same | 0.56 m | 12.5 cm | 2.56, 4.39 m/s |
+| 0.14 | 1.8 cm, his RF in hers, count 3.60 | 0.59 m | 14.5 cm | 2.61, 4.41 m/s |
+
+Opening does not cure 7b (the contact is at his first quick step, before the embrace has
+opened) and makes 5 and 11 worse: at 75 her steps are a stride longer on the same counts.
+A deeper zigzag needs slower counts or shorter steps for her (content, Fable).
 ### 18.3 Each dancer's own shoes are a test **[to build; the measure exists]**
 
 `own_shoe_gap_min_<role>` is computed and never tested. It is what the owner saw in the
@@ -2616,6 +2629,14 @@ hips 0.15 of the pivot later, both ending together. Acceptance: at 0.3 of each h
 forward_ochos her twist is at least 20 degrees larger than with both starting together, and
 tests 5 and 5b still pass.
 
+**Tried (2026-12-10), not kept: the acceptance cannot be met as written.** Her chest is
+not driven: it is her hips' heading turned toward his pelvis, clipped at `chest.limit` (60).
+At 0.3 of each of the four half-turns of forward_ochos her twist is already at the limit,
+-60, 60, -60, 60 degrees, with or without the lag; delaying her hips by 0.15 of the pivot
+only carries her chest round later with them (her first, smaller pivot: twist -16 without,
+-5 with). Tests 5 and 5b pass either way. For the order "torso, hips, leg" to show, her
+chest has to lead on its own: turned by his chest's turn (17.x's lead), or her limit raised
+in pivots, and her hips follow it. That is a design call (Fable).
 ### 18.6 What I looked at **[stills, 2026-12-10]**
 
 - molinete_left before the change, `feet_other`, counts 1 to 9: at count 3 (two-foot pivot)
