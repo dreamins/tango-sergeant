@@ -3328,3 +3328,24 @@ read right in the app.
 
 The owner wants the ochos as their own exercises, each in both forms: forward ochos in place and
 travelling, back ochos in place and travelling (the zigzag). This is C2 figure content, for Fable.
+## For Fable: the ochos are not ochos, and the molinetes cannot be danced (owner, 2026-12-10)
+
+Owner, on the app after ffae950: "ochos don't look like ochos. She is just walking back. None of
+them look like ochos", and: "The molinettes are physically impossible, leads foot goes through
+floor and it is the hard part." He asks Fable to work from a video of reference channel F (the
+one his teacher recommended; `local/audit-sources.md`, never named here).
+
+**Ochos (C2, R2).** Measured on the bakes: her hips turn at most 45 degrees either side of facing
+him in back_ochos and travelling_back_ochos, 60 in forward_ochos, so a change of side is 90 to 120
+degrees and her steps go mostly straight back. An ocho is a cross step and about a half turn on the
+standing foot between steps, her feet collected through the pivot, her chest staying with his and
+her hips turning past it; that is what draws the eight. The 45 was chosen because 60 dropped her
+hips 10 cm and their shoes met (checks 11 and 7b, back_ochos note): the solver will need to allow
+the full pivot, which is a design question for SOLVER as much as content. Channel F has four ocho
+lessons with captions in `out/ref/` (V to Y in the local list) and the pivots (Z to AC). The
+owner's choice: all four forms, forward and back, each in place and travelling (above).
+
+**Molinetes.** The leader's foot goes through the floor in molinete_left and molinete_right, at
+the part the owner calls the hard part (his pivot at the centre while she goes round). No
+channel F molinete lesson is in the local list yet: find one, take the figure and its count from
+it, and check whether it is cross or parallel system (the owner's classes are parallel).
