@@ -136,9 +136,14 @@ def crossed_spans(landings: list) -> list[tuple[float, float]]:
     spans = []
     for i, r in enumerate(ordered):
         if r.action == "cross":
-            end = ordered[i + 1].land if i + 1 < len(ordered) else math.inf
-            spans.append((r.land, end))
+            # Pivots and holds on the crossed feet (an unwind) keep them crossed: until a foot
+            # next steps.
+            later = [x for x in ordered[i + 1 :] if x.action not in STAY_CROSSED]
+            spans.append((r.land, later[0].land if later else math.inf))
     return spans
+
+
+STAY_CROSSED = ("pivot", "hold")
 
 
 def own_shoes(

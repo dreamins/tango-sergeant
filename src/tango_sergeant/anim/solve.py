@@ -286,7 +286,7 @@ def lifted(lift: float, tau: float, over: bool = False) -> float:
     up at once and held across (an arc is still low where it crosses)."""
     if not over:
         return lift * math.sin(math.pi * tau)
-    return lift * smoothstep(0.0, 0.12, tau) * (1.0 - smoothstep(0.8, 1.0, tau))
+    return lift * smoothstep(0.0, 0.08, tau) * (1.0 - smoothstep(0.9, 1.0, tau))
 
 
 def goes_over(a: Vec, b: Vec, fwd: Vec) -> bool:
@@ -519,15 +519,19 @@ class Moving:
                         self.p0, self.p1, self.m0, self.m1a, tau
                     )
                     z = lifted(self.lift1, tau, self.over[0])
+                    if self.over[1]:  # up already where the way over the other foot begins
+                        z = max(z, self.lift2 * smoothstep(0.5, 1.0, tau))
                 else:
                     tau = (g - self.split) / (1.0 - self.split)
                     local = detour(self.p1, self.p2, self.fwd, tau) or hermite(
                         self.p1, self.p2, self.m1b, self.m2, tau
                     )
                     z = lifted(self.lift2, tau, self.over[1])
+                    if self.over[1]:
+                        z = self.lift2 * (1.0 - smoothstep(0.9, 1.0, tau))
             elif self.mode == "cross":
                 local = bezier2(self.p0, self.control, self.p2, g)
-                z = self.lift2 * math.sin(math.pi * g)
+                z = lifted(self.lift2, g, self.over[1])
             else:
                 local = detour(self.p0, self.p2, self.fwd, g) or lerp(self.p0, self.p2, g)
                 z = lifted(self.lift2, g, self.over[1])
@@ -1254,9 +1258,10 @@ class Dancer:
             lift2 = lift if dist(p0, p2) > 0.01 else 0.0
             rise_by = m.pitch.carry_from_collected
         over = (False, False)
-        if mode != "cross" and lift > 0.0:
+        if lift > 0.0:
             # SOLVER 18.4: a way across the standing foot that cannot go round its heel passes
-            # over the foot, low: the lessons keep the free toe at the floor in a pivot.
+            # over the foot, low: the lessons keep the free toe at the floor in a pivot. Into
+            # a cross it goes in front of the standing toes, and over them.
             if mode == "path":
                 over = (goes_over(p0, p1, fwd), goes_over(p1, p2, fwd))
             else:
