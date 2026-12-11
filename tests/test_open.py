@@ -18,19 +18,23 @@ LIB = load_library()
 
 
 def opened(amount: float):
+    # The figure's own openings (steps 0 to 2, a different amount on each side of him since
+    # SOLVER 18.7) are all set to the one amount.
     lib = _with_steps(
-        LIB, [f"forward_ochos.0.leader.open={amount}", "forward_ochos.4.leader.open=0"]
+        LIB,
+        [f"forward_ochos.{i}.leader.open={amount}" for i in range(3)]
+        + ["forward_ochos.4.leader.open=0"],
     )
     return solve_figure(lib.figures["forward_ochos"], MOTION, strict=False, lib=lib)
 
 
 def test_she_is_wanted_further_out_while_the_embrace_is_open():
-    # The figure opens the embrace itself since 2026-12-10 (steps 0 and 3), so the plain one is
+    # The figure opens the embrace itself since 2026-12-10 (steps 0 to 3), so the plain one is
     # the figure with that opening taken out.
     plain = opened(0.0)
     wide = opened(0.08)
     assert not any(o.offset for o in plain.opens)
-    assert [o.offset for o in wide.opens] == [0.08, 0.0, 0.0]
+    assert [o.offset for o in wide.opens] == [0.08, 0.08, 0.08, 0.0, 0.0]
 
     def gap(c, u):
         return math.dist(c.leader.pelvis(u), c.follower.pelvis(u))

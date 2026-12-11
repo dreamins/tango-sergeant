@@ -3477,3 +3477,45 @@ sizes) and `uv run pytest` (504 passed). Nothing rendered; the three figures nee
 
 Questions for the owner or teacher are in the three figures' notes (her second step in
 the half turn: cross or rock; what she does on his hook).
+
+## For Opus: the embrace has a reach (SOLVER 18.7) (Fable, 2026-12-10)
+
+The gate's five refused clips are forward_ochos, travelling_forward_ochos, back_ochos,
+molinete_right and seq1. molinete_left and warmup pass (`tango anim contacts`: 0 fails);
+the brief had the molinetes and the drills swapped. 18.5 is not the cause and stays.
+
+**Cause, measured in the solver.** `R`, her left shoulder joint to his right shoulder
+joint, with the characters' sizes: every passing clip stays under 47 cm, every failing one
+went over 51 (her arm is 45.3, his 50.0). The arms could not reach, and the tables of 17
+thrashed. Two reasons: his scripted chest finishes its turn while she still stands on the
+old side, and the opening was the same on his left, where his right arm is the short one.
+
+**Done, content (`choreo/figures.yaml`, still `verified: false`, footwork unchanged):**
+`open` per leader step is now forward_ochos 0.08, 0.03, 0.07, 0; travelling_forward_ochos
+0.08, 0.03, 0.08, 0; back_ochos 0.03, 0.08, 0.06, 0; molinete_right 0.04 (was 0.08).
+Her places refitted, corrections 0.0 to 0.1 cm, `tango anim check` passes with both sets
+of sizes. `tests/test_open.py` sets all three openings of forward_ochos in its helper.
+
+**Yours to build:**
+1. `chest.keep` (10 degrees; 180 is today), the formula in 18.7 A: in `pose.sample`, for
+   the leader, after his led chest is blended and before the head and the lean; a
+   top-level function; `params.py` and `motion.yaml`. The solve is not touched.
+2. Test 16 (section 8): `R` at most the mean of the two `arm_length`s, and `R` as a
+   metric in `tango anim check`. With `--rig` and without `chest.keep`, forward_ochos,
+   seq1 and molinete_right fail it (47.9, 47.9, 50.6 against 47.7), so it goes in with 1.
+3. Measure, per the acceptance list of 18.7: `tango anim check` on everything with both
+   sizes; test 5's facing figure; byte-identical poses for the clips where the rule is
+   idle; then re-bake the four ochos, both molinetes, seq1 and the drills that hold them
+   under `TANGO_CLEAR_SOLVE=1` and run `tango anim contacts`. Expected `R` after both
+   parts: forward_ochos 47.0, seq1 46.9, travelling_forward_ochos 46.4, back_ochos 45.5,
+   molinete_right 44.5, molinete_left 45.0.
+
+**Back to me** if a clip still fails: the counts of its failing samples, `R` there, and
+the part. forward_ochos is the nearest to the edge (47.0 at count 4.37).
+
+**Not explained.** molinete_right was reported as passing before 3069e97. Its `R` is
+the same with that commit's change to step 9 taken back (54 cm), so I do not think that
+change is what broke it; I have not seen the earlier bake's numbers.
+
+**Not verified.** Nothing is baked. `R` sorts the 28 bakes correctly but no clip lies
+between 47 and 52 cm, so the true line is somewhere in that gap.

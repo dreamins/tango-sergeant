@@ -1070,6 +1070,10 @@ glTF time uses 1 second per count at 30 fps; the app converts.
     4.8 (the feet and pelvis always are). Every step has a `lead` block whose `kind` matches the
     rule of 4.8; in the cruzada the close is `settle` and nothing in the figure is `stop`.
 
+16. **Reach [new, to build with 18.7]:** the distance from her left shoulder joint to his
+    right shoulder joint is at most the mean of the two `arm_length`s at every sample. Printed
+    as a metric with the count of its largest value. (Test 15 is in 18.5.)
+
 ## 9. Known limits and tuning order
 
 The model gets feet, weight, frame and timing right. It does not model sway, breathing, musical
@@ -2871,3 +2875,168 @@ in pivots, and her hips follow it. That is a design call (Fable).
 - Not looked at closely: the hands in the opened embrace. `check` warns that his right hand
   misses its point by up to 18 cm and her left by up to 16 cm for one to two counts in the
   ochos; that is section 17's ground and is for the bake's own tests to judge.
+
+### 18.7 The embrace has a reach: his chest stays with her, and the opening is smaller on his left **[content built and measured in the solver; `chest.keep` and test 16 to build; nothing baked]**
+
+**What failed.** The publish gate (`CLEAR_FAIL`, bakes of 76cb381 under
+`TANGO_CLEAR_SOLVE=1`) refuses five clips: forward_ochos (50 samples), travelling_forward_ochos
+(37), back_ochos (9), molinete_right (74) and seq1 (53, its forward ochos). molinete_left and
+warmup pass (`tango anim contacts`, 0 fails each; the report that reached me had the two
+molinetes and the two drills the wrong way round). So 18.5 is not the cause of anything here:
+molinete_left passes with it on and with it off, and 18.5 stays as built.
+
+**Why: the arms are too short for where the bodies are.** One number from the solver's poses
+separates the failing clips from all the others: `R`, the distance from her left shoulder
+joint to his right shoulder joint. These two joints carry the two resting arms, and each hand
+rests near the other's shoulder. Characters' sizes; her arm is 45.3 cm and his 50.0
+(`arm_length`); standing square `R` is 35.8:
+
+| clip | largest `R` | counts over 45 cm | gate |
+|---|---|---|---|
+| walks, side steps, cadencias | 36 to 37 | 0 | pass |
+| salida, baldosa, cruzada | 43.7 to 44.4 | 0 | pass |
+| molinete_left | 45.0 | 0 | pass |
+| travelling_back_ochos | 46.9 | 1.13 | pass |
+| travelling_forward_ochos | 51.8 | 2.17 | fail |
+| back_ochos | 51.9 | 2.17 | fail |
+| forward_ochos, seq1 | 52.7 | 2.27 | fail |
+| molinete_right | 54.4 | 4.53 | fail |
+
+Every clip that passes stays under 47 cm and every clip that fails goes over 51, and the
+deepest samples of the failing clips are where `R` is largest (forward_ochos: counts 2.6 to
+4.4, the failures at 2.77, 3.80, 4.13, 4.37). At 52 cm her hand cannot reach his shoulder at
+all and his cannot reach her back (the bake's own note: "his right arm reaches 0.485 m; her
+back needs up to 0.563 m"). The tables of 17.3 then search for a clear pose where there is
+none, and the last step throws wrists and elbows about by 15 to 18 cm. No rule for the hands
+mends that; sections 13 and 17 are not changed.
+
+Two things make `R` that large, and neither is danced:
+
+1. **His chest leaves her behind.** His `chest` is scripted, and it turns to the new side
+   over 0.10 to 0.60 of the window while she still stands on the old side, so for about a
+   count she is 24 degrees to the left of where his chest points (forward_ochos, counts 2.8
+   to 4.0; 39 degrees in molinete_right, where his chest runs ahead of a turn to the right
+   all the way round). On his left that is the bad side: his right shoulder is turned away
+   from her. A leader's chest leads by a little and takes her with it; it never points
+   somewhere she is not, because the frame is what carries the lead ("Embrace and
+   dissociation", point 2: the two chests keep facing each other).
+2. **The opening is the same on both sides.** Square at 0.43 m `R` is already 43.7, at the
+   edge of her arm. On his right her left shoulder is the near one and there is room; on
+   his left it is the far one and there is none.
+
+**What does not cure it** (solver, both sets of sizes, her places refitted each time):
+- No opening: her first and last steps land 8 cm into her own shoe (she has 7 cm to travel)
+  and 7b fails. 4 cm: 4 cm into her own shoe. The opening is needed for her feet.
+- A larger `chest` (18, 24, 30): worse in every test (7b, 5, 11).
+- A smaller `chest` (8, 5): `R` 50.1 and 48.1, and at 5 her own shoes overlap 2.4 cm.
+- The chest's turn later in the window (`CHEST_LEAD` 0.25 to 0.95, 0.40 to 1.0): `R` 51.4
+  and 50.4.
+
+**A. His chest stays with her: `chest.keep`** (to build; prototyped by patching
+`pose.sample` in a scratch script, `checks.check` on all figures and drills, both sets of
+sizes, no failure). For the leader, at every sample, after his led chest is blended in
+(`pose.sample`, before the head and the lean):
+
+```
+bearing = atan2(her pelvis - his pelvis)                 in plan
+off     = wrap(bearing - chest)                          + : she is to his left
+chest   = chest + off - clip(off, -keep, +keep)
+chest   = heading + clip(wrap(chest - heading), -chest.limit, +chest.limit)
+```
+
+`chest.keep: 10` degrees, both sides (one number: on his right the arm is crowded where on
+his left it is short). The line is not in `choreo/motion.yaml` yet: the loader refuses a key
+it does not know, so it goes in with the field in `params.py`. His head keeps its offset from the chest. Where the scripted chest is
+within 10 degrees of her, nothing changes. Keep it in one top-level function without the
+couple (`chest_keep(chest, heading, own_xy, partner_xy, keep, limit)`), so a test can feed
+it curves.
+- It does not touch the solve: her landings are still placed in the frame of his *scripted*
+  chest (item 5 of "Embrace and dissociation"), and at a landing she stands in front of it,
+  so the rule is idle there. Corrections, feet and pelvis paths are identical; only his
+  chest and head yaw, and with them his shoulders, the lean's `open` factor and the arms.
+- What it looks like: before her pivot his chest turns 10 degrees toward the new side, the
+  lead; it waits there while she turns; it goes on as she steps across, 10 degrees ahead of
+  her, and arrives when she does. Today it has finished its whole turn before she has moved.
+- Test 5's facing figure, default sizes, today → prototype: forward_ochos 25.7 → 16.7,
+  back_ochos 25.6 → 18.9, travelling_forward_ochos 24.0 → 17.7, travelling_back_ochos 20.0
+  → 10.0, molinete_left 29.7 → 10.0, molinete_right 38.9 → 10.0, seq1 36.2 → 17.1. What is
+  left over 10 is her chest (her waist at its limit just after a landing), not his.
+- His chest turns faster in the molinetes while it catches up (126 and 156 degrees a count,
+  60 and 110 today); test 6 passes.
+- `chest.keep: 180` is today's solver: a test, byte-identical `poses.json` for
+  forward_ochos and molinete_right.
+
+**B. The opening by side** (content, in `choreo/figures.yaml` now; `tango anim check` passes
+for the four figures and seq1 with both sets of sizes, corrections 0.0 to 0.1 cm; her own
+shoes, test 7c, within 0.5 cm of what they were: forward_ochos 0.7 → 1.0 cm at her last
+step, molinete_right 0.8 → 1.2 at count 5.57 and 2.1 → 1.8 at 1.40, the other two as before):
+
+| figure | `open` per leader step, was | now |
+|---|---|---|
+| forward_ochos | 0.08 held, 0 on the fourth | 0.08, **0.03** (his left), 0.07, 0 |
+| travelling_forward_ochos | the same | 0.08, **0.03** (his left), 0.08, 0 |
+| back_ochos | 0.08 held, 0 on the fourth | **0.03** (his left), 0.08, **0.06** (his left), 0 |
+| molinete_right | 0.08 for the whole turn | 0.04 |
+
+Her places are refitted. In the forward ochos her second step comes 5 cm in toward him and
+her third goes 4 or 5 cm out again. In back_ochos the second left landing keeps 6 cm,
+because her last step comes in from it and at 3 cm lands 2.4 cm into her own shoe.
+molinete_left is not changed (`R` 45.0). An opening that differs by side is my guess from the
+arm lengths, not from a lesson: the figures' notes say so.
+
+**What A and B give** (largest `R` in cm and counts over 45 cm; characters' sizes; A is the
+prototype):
+
+| clip | 76cb381 | B alone (main now) | A and B |
+|---|---|---|---|
+| forward_ochos | 52.7, 2.27 | 47.9, 1.87 | 47.0, 0.70 |
+| seq1 | 52.7, 2.20 | 47.9, 1.77 | 46.9, 0.60 |
+| travelling_forward_ochos | 51.8, 2.17 | 46.9, 1.30 | 46.4, 0.47 |
+| back_ochos | 51.9, 2.17 | 47.0, 0.43 | 45.5, 0.20 |
+| molinete_right | 54.4, 4.53 | 50.6, 1.40 | 44.5, 0.00 |
+| molinete_left | 45.0, 0.00 | the same | 45.0, 0.00 |
+| travelling_back_ochos | 46.9, 1.13 | the same | 46.9, 1.13 |
+
+All seven end inside what passes today. forward_ochos is the nearest to the edge (47.0 at
+count 4.37, her landing on his right while her waist is still at its limit).
+
+**New test 16, "reach"** (section 8, `checks.py`, a failure): at every sample `R` is at most
+the mean of the two dancers' `arm_length`. With the characters' sizes that is 47.7 cm; with
+the default sizes (placeholders, 59 cm) it does not bind, and `R` is printed as a metric
+(`tango anim check`: "shoulders up to 47.0 cm at count 4.37"). On main today forward_ochos,
+seq1 and molinete_right fail it with `--rig` (47.9, 47.9, 50.6): it passes when A is built,
+so build A first or switch the test on with it.
+
+**Acceptance.**
+- `tango anim check` passes for every figure and drill with both sets of sizes, tests 15
+  and 16 in it; test 5's facing figure at most 20 in the four ochos and seq1 and at most
+  10.5 in both molinetes; `uv run pytest` green.
+- `poses.json` is byte-identical to today's for every clip whose facing figure is 0 today
+  (the walks, salida, cruzada, baldosa, cadencias): `chest.keep` is idle there.
+- Re-bake under `TANGO_CLEAR_SOLVE=1` the four ochos, both molinetes, seq1 and any drill
+  holding one of them. `tango anim contacts`: `CLEAR_FAIL` 0 and lift jumps 0 in all 28
+  clips. To report with it, no limit set yet: the bake's "his right arm reaches … her back
+  needs up to …" for forward_ochos, and each resting hand's path on the partner's back
+  (20 to 22 cm with 13 to 15 swings today; I expect about what travelling_back_ochos has).
+- The owner walks forward_ochos, back_ochos and molinete_right in the app before anything
+  is published.
+
+**If a clip still fails after A and B**, send me, for that clip, the counts of the failing
+samples with `R` at those counts and the part. If `R` is over 46 there, it is still reach:
+the levers are `chest.keep` 6 and, in forward_ochos, 0.06 on his third step (her own shoes
+then overlap 1.5 to 2 cm, which is why it is not taken now). If `R` is under 44 there, it is
+something this section does not explain, and the gate's limit is not loosened to pass.
+
+**What I answered about the hands** (the question put to me: what do the arms do in an
+opened embrace while she pivots a quarter turn each side). Her chest stays toward him
+through the pivot (18.5), so her back does not turn under his hand and his shoulder does not
+turn under hers: with the bodies within reach, both hands stay at home, and the give of 13
+has nothing to do. When the couple is further apart than the arms, his hand goes toward her
+side and upper arm and hers down his upper arm (13.2, the owner's rule); that still stands,
+with its 0.15 m, for the moments A and B leave. It is not how an ocho is held together: the
+chests are.
+
+**Not verified.** Nothing is baked: `R` is a measure of the solver's poses that sorts the 28
+bakes of 76cb381 correctly, with no clip between 47 and 52 cm, so where the line really is
+between those two is not known. The look of his chest waiting and then going with her is
+unjudged. The site and the phone keep their old bakes until the gate passes.
