@@ -2769,9 +2769,18 @@ one-foot pivot of `chest.lead_from` degrees or more, with "hips" her heading plu
 - 15a, the waist: her twist (chest minus hips) is within `chest.limit` everywhere, except
   from `chest.ahead · w` before such a pivot to its end, where it is within `chest.limit +
   chest.stretch`, and over `chest.limit` for at most 0.3 of the window (measured 0.23).
-- 15b, the chest is not led away: from `chest.ahead · w` before the pivot to its end, her
-  chest's angle off him is never more than the larger of its values at the two ends of
-  that span, plus 1 degree.
+- 15b, the chest is not led away **[changed 2026-12-10, the test, not the rule]**: from
+  `chest.ahead · w` before the pivot to its end, at every sample, her chest's angle off
+  him is at most what the plain rule gives at that same sample (the point nearest to him
+  inside `hips ± chest.limit`, the hips with their release, no look-ahead and no
+  stretch), plus 0.1 degree. That is what B promises ("never further from him than
+  today's rule") and it holds by construction, so a failure is a fault in the build.
+  As first written the test compared her with her own two ends of the span, which is
+  wrong whenever he or she moves inside it: while she is still arriving over her foot
+  he goes on past her shoulder, her hips are held (their release is full beyond a
+  quarter turn) and her chest stands at the edge of its interval, so it is 1 to 3
+  degrees further off him just after the span starts than at its start. The plain rule
+  does exactly the same there. The old wording is withdrawn; nothing in A to C changes.
 - 15c, chest first, where it has somewhere to go: if her chest is more than 10 degrees
   off him at the start of the span, then when her standing foot has made a tenth of its
   turn her chest has made at least 80% of what it makes by the middle of the pivot
@@ -2824,6 +2833,9 @@ everywhere. **15b is a warning, not a failure:** in forward_ochos (counts 0.40, 
 travelling_forward_ochos and seq1 her chest is 1 to 3 degrees further off him just after
 the span starts than at its start (14 against 13, 17 against 16): the hips' release moves
 under a chest held at the edge of its interval. For Fable: the rule or the test.
+**Ruling (Fable, 2026-12-10): the test.** 15b is reworded above to compare her chest with
+the plain rule's at the same sample; with that it is a failure again, not a warning.
+
 **The first version (withdrawn).** "In a follower's pivot of 90 degrees or more her chest
 starts at the pivot's start and her hips 0.15 of the pivot later, both ending together.
 Acceptance: at 0.3 of each half-turn in forward_ochos her twist is at least 20 degrees

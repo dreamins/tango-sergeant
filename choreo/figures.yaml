@@ -1425,8 +1425,13 @@ figures:
       step and 70 into the third (the slow one), each dancer turning on the foot he or she
       stands on: 180 in all. With 60 on the second step her foot has to move faster than the
       solver allows on a quick (check 6: 4.07 m/s, limit 4.0), hence 50 and 70. She goes
-      round him and takes real steps; he stays close to his spot. His right foot comes down
-      12 cm to his right of the line, to keep the shoes apart. All of it a guess from the
+      round him and takes real steps; he stays close to his spot. Until 2026-12-10 his right
+      foot came down 12 cm to his right of the line, to keep the partners' shoes apart; his
+      weight going that far to his right undid her way round him, and her left foot came
+      down on her own right shoe (4 cm ahead of its ball, 9 cm of shoe in shoe). Now his
+      right foot goes 8 cm back beside the left, and her left foot lands across in front of
+      her right, 11 cm to its right and level with it: a small front cross, which the next
+      turn undoes. The partners' shoes are 1.8 cm apart. All of it a guess from the
       video and the owner's words: the split of the turn, the count, the close with weight.
       Owner, 2026-12-07, asked whether her long steps should be made shorter like the other
       figures': "May be". So his rock is 10 cm, not 18: her two steps back go from 42 and 37
@@ -1434,7 +1439,9 @@ figures:
       The quarter turn (cadencia_left_turn) is the same idea with small feet and is the
       easier one; owner, 2026-12-06, on keeping both figures: "Keep both I guess".
       OWNER / TEACHER: (1) the count; (2) does it end closed with the weight on the right?
-      (3) is a pause danced after it, as in the video (about four counts)?
+      (3) is a pause danced after it, as in the video (about four counts)? (4) her second
+      step: does her left foot cross in front of her right, or does she rock back onto the
+      left where it stands?
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
@@ -1447,8 +1454,8 @@ figures:
         note: "video: left forward, the couple already turning"
         verified: false
       - count: Q
-        leader: {foot: RF, action: back, pivot: {degrees: 50}, place: {x: -0.10, y: -0.12}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: 50}, place: {x: 0.044, y: -0.12}}
+        leader: {foot: RF, action: back, pivot: {degrees: 50}, place: {x: -0.08, y: 0.0}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: 50}, place: {x: 0.024, y: -0.240}}
         cue: {short: "TURN", long: "Keep turning left on the left foot: the right comes round and down behind you, and takes the weight"}
         lead: {short: "Axis back, turning", long: "Bring your body back over the back foot while your chest turns left; the foot comes round under you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
@@ -1739,6 +1746,15 @@ figures:
       eight counts. My guesses: half a turn in four parts (asked, not answered); her four
       steps (the grapevine the web gives for the molinete, HANDOFF S12, not a teacher's
       check); the count; that she changes weight on his hook; the touch at the end.
+      2026-12-10: his hook takes his weight to his left, and her change with it has to go
+      the same way: her left foot comes down on the far side of her right. With the hook
+      as it was (7 cm back, 12.5 across) it came down 8 cm across, on her own shoe. The
+      hook is now 4 cm back and 18.5 across, her left foot lands 14 cm across her right and
+      clear of it, and the partners' shoes are 1.0 cm apart; a hook less wide puts her on
+      her shoe, one wider puts her next step into his left shoe. Written as a cross
+      instead, her foot goes round through his. So her step is called a change and looks
+      like a small cross: a guess, like the hook's size.
+      OWNER / TEACHER: (3) on his hook, does she change weight in place, cross, or wait?
       OWNER / TEACHER: (1) after the hook, how far round, and on what count? (2) her steps
       while he turns.
     start: {leader: RF, follower: LF}
@@ -1753,16 +1769,16 @@ figures:
         note: "owner: you put your left foot forward"
         verified: false
       - count: Q
-        leader: {foot: RF, action: cross, cross: behind}
-        follower: {foot: LF, action: change, place: {x: 0.003, y: -0.207}}
+        leader: {foot: RF, action: cross, cross: behind, place: {x: -0.04, y: 0.31}}
+        follower: {foot: LF, action: change, place: {x: 0.003, y: -0.267}}
         cue: {short: "HOOK", long: "Hook the right foot behind the left and take the weight on it"}
         lead: {short: "Onto the hook", long: "Let your body settle onto the hooked foot; your chest stays facing her"}
         feel: {short: "He shifts, shift", long: "His body settles over the other foot: change at the same moment"}
-        note: "owner: then hook your right; 'Yes you change weight'. Her change with it: a guess"
+        note: "owner: then hook your right; 'Yes you change weight'. Her change with it: a guess; it lands across her right foot"
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: RF, action: fwd, turn: -45, place: {x: -0.079, y: 0.42}}
+        follower: {foot: RF, action: fwd, turn: -45, place: {x: -0.111, y: 0.431}}
         cue: {short: "PIVOT", long: "Turn to the right on both feet: she steps forward, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
@@ -1778,7 +1794,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: RF, action: back, turn: -45, place: {x: -0.044, y: 0.354}}
+        follower: {foot: RF, action: back, turn: -45, place: {x: -0.039, y: 0.354}}
         cue: {short: "PIVOT", long: "Keep turning right on both feet: she steps back, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
@@ -1786,7 +1802,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.026, y: 0.114}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, place: {x: -0.014, y: 0.141}}
         cue: {short: "PIVOT", long: "The last of the turn: your feet have come uncrossed and you are over the right again; she steps to the side"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, round", long: "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"}
@@ -2067,6 +2083,11 @@ figures:
       closes and closes again at the collect. New guesses: all of that paragraph beyond the
       lesson's one-foot turn; his chest (10 degrees ahead, from her first forward step);
       how far her hips turn; how far the embrace opens (8 cm).
+      2026-12-10: her last step back was written with a turn of her hips over a left foot
+      that stayed as it stood, 55 degrees off, and her right foot came down behind that
+      heel, shoe in shoe (7.8 cm). It is not a back cross: she faces him for it. She now
+      turns on the left foot first (a pivot of 45 with him) and steps straight back, the
+      right foot 18 cm behind and 12.5 beside the left.
       OWNER: does the class's molinete have the hook, and where in the turn?
       OWNER / TEACHER: (1) the count; (2) her steps; (3) is his last step with her last step?
     start: {leader: RF, follower: LF}
@@ -2146,7 +2167,7 @@ figures:
         verified: false
       - count: S
         leader: {foot: LF, action: fwd, chest: 0, turn: -45, place: {x: 0.17, y: 0.10}}
-        follower: {foot: RF, action: back, turn: -45, place: {x: -0.170, y: -0.015}}
+        follower: {foot: RF, action: back, pivot: {degrees: -45}, place: {x: -0.170, y: -0.015}}
         cue: {short: "OUT", long: "Left foot reaches forward, about 30 degrees to your left, and takes your weight: the turn ends here and she has room"}
         lead: {short: "Give her room", long: "Step forward and out to the left, away from her path, and take her with you"}
         feel: {short: "He comes, back", long: "He steps toward you: face him and step straight back"}

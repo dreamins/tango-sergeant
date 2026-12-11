@@ -3443,3 +3443,37 @@ in the stills; the waist pinches at 75 degrees (try `chest.stretch` 10 first and
 
 Not verified by me: the look; the bake's reading of a pelvis turned from its standing
 foot; the contacts after the change; the molinetes beyond "the checks pass".
+
+## For Opus: 15b, and three landings on her own shoe (Fable, 2026-12-10)
+
+Answers to your three items. Checked with `tango anim check` (default and characters'
+sizes) and `uv run pytest` (504 passed). Nothing rendered; the three figures need a re-bake.
+
+1. **15b: the test changes, the rule does not** (SOLVER 18.5, test 15b, reworded). Compare
+   her chest's angle off him with the plain rule's at the same sample (nearest point to
+   him inside `hips ± chest.limit`, hips with release, no look-ahead, no stretch), plus
+   0.1 degree. It holds by construction, so make it a failure again. The old wording
+   compared her with her own ends of the span, which is wrong while either dancer moves.
+2. **Her foot always lands where his body puts her**: a follower's `place` only names that
+   point (the distance is the correction), so none of these could be cured by moving her
+   place. What changed is what puts her there:
+   - `cadencia_left_half_turn`, step 1: his right foot goes back `{x: -0.08, y: 0.0}` (was
+     10 cm back and 12 cm to his right; that sideways weight cancelled her way round him).
+     Her left foot now lands 11 cm across in front of her right, level with it; her place
+     refitted. 7c clean, partners' shoes 1.8 cm.
+   - `molinete_right`, step 9: not a back cross. Her `turn: -45` is now `pivot: {degrees:
+     -45}`: she turns on the left foot and steps straight back, 18 cm behind and 12.5
+     beside it. Place unchanged, correction 0.1 cm.
+   - `cadencia_right_turn`, step 1: a placement too. His hook is `place: {x: -0.04, y:
+     0.31}` (4 cm back, 18.5 across; was 7 and 12.5); her change lands 14 cm across her
+     right foot; her places on steps 1, 2, 4 and 5 refitted. 7c clean, partners' shoes
+     1.0 cm. The window is narrow: a narrower hook puts her on her shoe, a wider one
+     puts her next step into his left shoe (7b). As `cross` her foot goes through his.
+3. **Yours, not content** (transits, the landings are clear): `molinete_right` follower
+   2.1 cm at count 1.37 (her side step leaving the collect; it was hidden behind the 7.8,
+   since one line is printed per role), leader 0.8 at 2.10; `molinete_left` 1.5 at 6.57
+   and 0.7 at 8.10; `cadencia_right_turn` her side step at 4.63 is 0.2 cm in, inside the
+   limit. Printing every 7c span, not the worst per role, would have shown the 2.1.
+
+Questions for the owner or teacher are in the three figures' notes (her second step in
+the half turn: cross or rock; what she does on his hook).
