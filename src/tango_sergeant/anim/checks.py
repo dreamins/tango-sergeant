@@ -182,7 +182,8 @@ def torso_hips_leg(
     15a the waist: her chest within chest.limit of her hips (heading with the release),
     within limit + stretch in the spans before and through her large pivots and over limit
     there for at most 0.3 of the step's window. 15b her chest is not led away from him in a
-    span. 15c where her chest starts a span over 10 degrees off him, it turns at least 10
+    span: never further off him than the plain rule (hips +- limit) at the same
+    moment. 15c where her chest starts a span over 10 degrees off him, it turns at least 10
     degrees before her standing foot does, and by a tenth of the foot's turn has made 80% of
     what it makes by the pivot's middle. 15d a metric: her free ball's share of its path when
     her hips are half way round."""
@@ -194,6 +195,9 @@ def torso_hips_leg(
     twist = np.arctan2(np.sin(foll.chest_yaw - hips), np.cos(foll.chest_yaw - hips))
     aim = np.arctan2(his[:, 1] - own[:, 1], his[:, 0] - own[:, 0])
     off = np.abs(np.arctan2(np.sin(aim - foll.chest_yaw), np.cos(aim - foll.chest_yaw)))
+    # The plain rule (no look-ahead, no stretch): nearest him within hips +- limit.
+    to_him = np.arctan2(np.sin(aim - hips), np.cos(aim - hips))
+    plain = np.clip(np.abs(to_him) - math.radians(c.limit), 0.0, None)
     limit, stretch = math.radians(c.limit), math.radians(c.stretch)
     spans = chest_spans(couple, motion)
     inside = np.zeros(len(u), dtype=bool)
@@ -218,7 +222,7 @@ def torso_hips_leg(
         idx = np.flatnonzero(span)
         if not len(idx):
             continue
-        a, b = idx[0], idx[-1]
+        a = idx[0]
         if np.abs(twist[span]).max() > limit + stretch + tol:
             out.append(
                 (
@@ -238,15 +242,15 @@ def torso_hips_leg(
                     f"{0.3 * window:.2f})",
                 )
             )
-        worst = max(off[a], off[b]) + math.radians(1.0)
-        if off[span].max() > worst:
-            j = idx[int(np.argmax(off[span]))]
+        # 15b: never further off him than the plain rule would leave her at the same moment.
+        over_plain = off[span] - plain[span]
+        if over_plain.max() > math.radians(0.1):
+            j = idx[int(np.argmax(over_plain))]
             out.append(
                 (
-                    "warn",
-                    f"15b her chest led away from him: {math.degrees(off[j]):.0f} "
-                    f"degrees off at count {u[j]:.2f} (ends {math.degrees(off[a]):.0f}, "
-                    f"{math.degrees(off[b]):.0f})",
+                    "fail",
+                    f"15b her chest led away from him: {math.degrees(off[j]):.1f} degrees off "
+                    f"at count {u[j]:.2f}, the plain rule {math.degrees(plain[j]):.1f}",
                 )
             )
         # 15c, chest first.
