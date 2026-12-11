@@ -3324,3 +3324,7 @@ into her dress. forward_ochos, seq1, travelling_back_ochos and molinete_left: hi
 CLEAR_FAIL 0, no bone jumps. His elbow opens up to about 4 cm in her pivots. Still for Fable: the
 grip still (above), and the owner's 17.11 question on his hand's place, if the open elbow does not
 read right in the app.
+## Owner decision: the ochos as separate exercises (2026-12-10)
+
+The owner wants the ochos as their own exercises, each in both forms: forward ochos in place and
+travelling, back ochos in place and travelling (the zigzag). This is C2 figure content, for Fable.
