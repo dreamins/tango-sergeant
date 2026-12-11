@@ -148,19 +148,37 @@ STAY_CROSSED = ("pivot", "hold")
 
 def own_shoes(
     d: DancerPoses, role: str, motion: Motion, u: np.ndarray, landings: list
-) -> tuple[float, int, str]:
-    """SOLVER 18.3, test 7c: the deepest overlap of a dancer's own two shoes in plan while both
-    balls are within ``own_shoe_low`` of the floor, outside the crossed spans: (overlap in m,
-    sample, the step it happened in)."""
+) -> list[tuple[float, int, str]]:
+    """SOLVER 18.3, test 7c: the overlaps of a dancer's own two shoes in plan while both balls
+    are within ``own_shoe_low`` of the floor, outside the crossed spans. One entry per run of
+    samples deeper than ``own_shoe_overlap``, deepest first: (overlap in m, its deepest sample,
+    the step it happened in). The deepest overlap overall comes first even when it is within
+    the limit, so the list is empty only when the shoes never overlap."""
     gap = _own_shoe_gaps(d, role, motion, motion.checks.own_shoe_low)
     for t0, t1 in crossed_spans(landings):
         gap = np.where((u >= t0) & (u < t1), np.inf, gap)
-    if not gap.size or not np.isfinite(gap).any():
-        return 0.0, 0, ""
-    k = int(np.argmin(gap))
-    step = max((r for r in landings if r.land <= u[k]), key=lambda r: r.land, default=None)
-    text = f"step {step.index + 1} ({step.action})" if step is not None else "the start"
-    return max(-float(gap[k]), 0.0), k, text
+    if not gap.size or not np.isfinite(gap).any() or gap.min() >= 0.0:
+        return []
+
+    def entry(k: int) -> tuple[float, int, str]:
+        step = max((r for r in landings if r.land <= u[k]), key=lambda r: r.land, default=None)
+        text = f"step {step.index + 1} ({step.action})" if step is not None else "the start"
+        return -float(gap[k]), k, text
+
+    deep = -gap > motion.checks.own_shoe_overlap
+    runs, k = [], 0
+    while k < len(gap):
+        if deep[k]:
+            end = k
+            while end + 1 < len(gap) and deep[end + 1]:
+                end += 1
+            runs.append(entry(k + int(np.argmin(gap[k : end + 1]))))
+            k = end + 1
+        else:
+            k += 1
+    if not runs:
+        runs.append(entry(int(np.argmin(gap))))
+    return sorted(runs, key=lambda r: -r[0])
 
 
 def pelvis_gap(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
@@ -540,13 +558,14 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     u = np.asarray(poses.u)
     for d, role in ((lead, "leader"), (foll, "follower")):
         landings = couple.dancer(role).landings  # type: ignore[arg-type]
-        depth, k, step = own_shoes(d, role, motion, u, landings)
-        metrics[f"own_shoe_overlap_{role}"] = depth
-        if depth > c.own_shoe_overlap:
-            (fail if c.own_shoe_fails else warn).append(
-                f"7c own shoes: the {role}'s shoes {depth * 100:.1f} cm into each other at "
-                f"{at(poses.u[k])}, {step} (limit {c.own_shoe_overlap * 100:.1f})"
-            )
+        runs = own_shoes(d, role, motion, u, landings)
+        metrics[f"own_shoe_overlap_{role}"] = runs[0][0] if runs else 0.0
+        for depth, k, step in runs:
+            if depth > c.own_shoe_overlap:
+                (fail if c.own_shoe_fails else warn).append(
+                    f"7c own shoes: the {role}'s shoes {depth * 100:.1f} cm into each other "
+                    f"at {at(poses.u[k])}, {step} (limit {c.own_shoe_overlap * 100:.1f})"
+                )
 
     # 15. Torso, hips, leg (SOLVER 18.5): her chest goes first in her large pivots.
     for kind, text in torso_hips_leg(couple, poses, motion, metrics):
