@@ -2606,6 +2606,17 @@ A3 carries the free foot rigidly with the standing foot and tips it heel-up by `
    four ochos; the free knee is within 6 cm of the standing knee at mid-pivot (still: back_ochos,
    view `feet`, count 3).
 
+   **Built (2026-12-10), part 1.** The bake measures, every third sample, the lowest shoe
+   vertex per role under a flat foot and under a tipped one (heel up over 10 degrees; both
+   shoes are one mesh, each vertex goes to the nearer ball): a NOTE, a warning past 0.3 cm,
+   and `shoe_floor` in the anim file. The toes now bend at the ball only as far as keeps
+   every point of the shoe's sole in front of the ball on the floor (`toes_above_floor`),
+   at any ball height; before, they lay flat only while the ball was under 1 cm. His oxford
+   is weighted to the toe bone in front of the ball but reaches 3.6 cm past the bone's tip,
+   so the sole points are taken from the shoe mesh. molinete_left: his tipped shoe -1.13 cm
+   before, -0.18 after. Hers is -0.35 tipped and -0.43 flat: that is her stiletto's heel
+   tip from the character build (0.77 cm under the floor at rest), not a tipped foot; it is
+   left to a build of the characters.
    **Built (2026-12-10), part 2, with three departures.**
    - `pivot.tuck` is 0.11 m, not 0.07: ball to ball, two shoes are 9 cm wide, and at 0.07 the
      shoes overlap by 2.5 cm in back_ochos.
@@ -2804,6 +2815,15 @@ her foot and hips still while her chest turns. The embrace's give in the pivot: 
 to do; measure before designing more. A higher free leg or an embellishment: 18.4 keeps
 her toe under 1.5 cm in a pivot, as the lessons do. A deeper zigzag: 18.2, content.
 
+**Built (2026-12-10): A, B, C and test 15; D not yet.** Test 5's facing figure, default
+sizes, exactly the prototype's: forward_ochos 25.7, back_ochos 25.6,
+travelling_forward_ochos 24.0, travelling_back_ochos 20.0, molinetes 29.7 and 38.9, seq1
+36.2 (all three off: 44.0, 43.8, 44.6, 21.4, 29.7, 38.9, 44.0, and the identity test
+holds). Every figure and drill passes with both sets of sizes; 15a and 15c pass
+everywhere. **15b is a warning, not a failure:** in forward_ochos (counts 0.40, 4.37),
+travelling_forward_ochos and seq1 her chest is 1 to 3 degrees further off him just after
+the span starts than at its start (14 against 13, 17 against 16): the hips' release moves
+under a chest held at the edge of its interval. For Fable: the rule or the test.
 **The first version (withdrawn).** "In a follower's pivot of 90 degrees or more her chest
 starts at the pivot's start and her hips 0.15 of the pivot later, both ending together.
 Acceptance: at 0.3 of each half-turn in forward_ochos her twist is at least 20 degrees

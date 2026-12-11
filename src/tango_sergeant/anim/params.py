@@ -70,6 +70,8 @@ class PivotTiming(_M):
     # pivot, without stopping when the two are equal.
     step_tuck_in: float = 0.65
     step_tuck_out: float = 0.65
+    late: float = 1.4  # SOLVER 18.5, C: a one-foot pivot of late_from or more starts slowly
+    late_from: float = 90.0
 
 
 class Weight(_M):
@@ -84,12 +86,21 @@ class Hips(_M):
     reach_support: float = 0.975  # the leg under the body keeps its bend (SOLVER 12, A1)
     smooth: float = 0.15
     contra: float = 6.0  # degrees: the pelvis turns with the stepping leg (SOLVER 4.4)
+    # SOLVER 18.5, A: her pelvis gives back toward him over the standing foot, degrees.
+    release: float = 25.0
+    release_from: float = 40.0  # degrees from her heading to him: none below
+    release_full: float = 90.0  # all of it from here
 
 
 class Chest(_M):
     limit: float = 45.0
     max_lean: float = 7.0  # degrees: the torso leans toward the partner (SOLVER 4.5)
     press: float = 0.01  # m: how far the chests press into each other at the lean
+    # SOLVER 18.5, B: before and through her pivots of lead_from degrees or more her chest may
+    # take the twist her hips allow up to ahead (of the window) later, and stretch beyond limit.
+    ahead: float = 0.15
+    stretch: float = 15.0
+    lead_from: float = 45.0
 
 
 class Lead(_M):

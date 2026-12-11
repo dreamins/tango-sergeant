@@ -51,6 +51,8 @@ pivot:                       # SOLVER 4.2
   tuck_out: 0.2              # and leaves for the next step over this last fraction
   step_tuck_in: 0.65         # a step that pivots comes from a stride away: through its tuck here,
   step_tuck_out: 0.65        # without stopping (equal: no hold)
+  late: 1.4                  # SOLVER 18.5, C: a one-foot pivot of late_from deg or more turns by
+  late_from: 90              # smoothstep(p ^ late): the hips wait, then whip (1: eased evenly)
 
 weight:                      # SOLVER 4.4
   before: 0.40               # decided: the shift starts this fraction of the window before the landing
@@ -62,9 +64,15 @@ hips:
   reach: 0.995               # neither leg is stretched beyond reach * leg
   reach_support: 0.975       # ... and the leg carrying the weight not beyond this (SOLVER 12, A1)
   smooth: 0.15               # low-pass width in counts
+  release: 25                # SOLVER 18.5, A: her pelvis gives back toward him over the standing foot,
+  release_from: 40           # degrees, from none when he is this far from her heading
+  release_full: 90           # to all of it here
 
 chest:
   limit: 60                  # chest yaw stays within this of the hips (was 45; SOLVER 18: the ochos' half-turn pivots)
+  ahead: 0.15                # SOLVER 18.5, B: before her pivots of lead_from deg or more her chest may take
+  stretch: 15                # the twist her hips allow this much of the window later, and this many deg more
+  lead_from: 45
 
 lead:                        # SOLVER 4.8: the upper bodies go, then the feet
   start: 0.70                # lead_from = L - 0.70 w

@@ -345,3 +345,21 @@ def test_home_is_the_clear_cell_with_clear_neighbours_nearest_the_wish():
         rows[9][j] = under  # under his arm is not clear either
     assert home(rows, 0.5) == (10, 3)  # phi 45 deg (3) before one place of t on (11, 0: 5)
     assert home([[inside] * 24 for _ in range(21)], 0.5) is None
+
+
+def test_each_shoe_vertex_counts_for_the_nearer_foot_flat_or_tipped():
+    # SOLVER 18.4, 1: both shoes are one mesh; a vertex goes to the nearer ball in plan.
+    import numpy as np
+
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "shoe_lows")
+    names = {"SHOE_TIPPED": math.radians(10), "math": math}
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    feet = {
+        "LF": {"ball": [[0.0, 0.1, 0.0]], "pitch": [0.0]},
+        "RF": {"ball": [[0.0, -0.1, 0.02]], "pitch": [-math.radians(35)]},
+    }
+    co = np.array([[0.02, 0.1, -0.001], [0.0, 0.12, 0.01], [0.05, -0.1, -0.006]])
+    lows = names["shoe_lows"](co, feet, 0)
+    assert lows["flat"] == pytest.approx(-0.001)
+    assert lows["tipped"] == pytest.approx(-0.006)

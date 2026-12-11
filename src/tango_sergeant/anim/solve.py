@@ -137,6 +137,14 @@ class FootPose:
 # Motions of one foot
 
 
+def late_curve(t0: float, t1: float, u: float, late: float) -> float:
+    """0..1 over [t0, t1], eased in and out; with ``late`` over 1 it starts slowly and half is
+    done after the middle (SOLVER 18.5, C: the hips wait, then whip)."""
+    if late == 1.0:
+        return smoothstep(t0, t1, u)
+    return smoothstep(0.0, 1.0, progress(t0, t1, u) ** late)
+
+
 @dataclass(frozen=True)
 class Spin:
     """A rotation about a fixed point (the standing ball) over ``[t0, t1]``: eased in and out,
@@ -147,11 +155,12 @@ class Spin:
     center: Vec
     delta: float
     shape: Callable[[float], float] | None = None
+    late: float = 1.0  # SOLVER 18.5, C: a large one-foot pivot starts slowly
 
     def angle(self, u: float) -> float:
         if self.shape is not None:
             return self.delta * self.shape(u)
-        return self.delta * smoothstep(self.t0, self.t1, u)
+        return self.delta * late_curve(self.t0, self.t1, u, self.late)
 
 
 @dataclass(frozen=True)
@@ -600,11 +609,12 @@ class Turn:
     delta: float
     shape: Callable[[float], float] | None = None  # in a run of pivots: its share of the curve
     step: tuple[float, float] | None = None  # in a run: the interval it would have on its own
+    late: float = 1.0  # SOLVER 18.5, C: the same curve as its Spin
 
     def at(self, u: float) -> float:
         if self.shape is not None:
             return self.delta * self.shape(u)
-        return self.delta * smoothstep(self.t0, self.t1, u)
+        return self.delta * late_curve(self.t0, self.t1, u, self.late)
 
     def stepwise(self, u: float) -> float:
         if self.step is not None:
@@ -954,7 +964,10 @@ class Dancer:
             # In a run the foot turns over the run's curve; the body's timing stays t_pivot.
             s0, s1, shape, part = self.runs.get(index, (*t_pivot, None, "single"))
             stand = self.foot(foot, s0)
-            spin = Spin(s0, s1, stand.xy, delta, shape)
+            one_foot = rs.pivot.feet != "both"  # type: ignore[union-attr]
+            spin = Spin(
+                s0, s1, stand.xy, delta, shape, self._late(delta, shape) if one_foot else 1.0
+            )
             free = other(foot)
 
             def before(f: Foot) -> FootMotion:
@@ -1021,7 +1034,9 @@ class Dancer:
                     tucked=times,
                 )
                 self._push(free, carry, where)
-            self.turns.append(Turn(s0, s1, delta, shape, t_pivot if shape else None))
+            self.turns.append(
+                Turn(s0, s1, delta, shape, t_pivot if shape else None, late=spin.late)
+            )
             if turn:
                 self.turns.append(Turn(a, land, turn))
             self.heading += delta + turn
@@ -1049,11 +1064,11 @@ class Dancer:
         if rs.pivot:
             stand_time = t_pivot[0]
             stand = self.foot(standing, t_pivot[0])
-            spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta)
+            spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta, late=self._late(delta))
             prior = self.tracks[standing][-1]
             self._pivot_support(standing, a, t_pivot[0], delta)
             self._push(standing, Pivoting(spin, stand, heel_pitch, prior), where)
-            self.turns.append(Turn(t_pivot[0], t_pivot[1], delta))
+            self.turns.append(Turn(t_pivot[0], t_pivot[1], delta, late=spin.late))
             record.pivot = t_pivot
         if turn:
             t0, t1, shape = self.turn_runs.get(index, (a, land, None))
@@ -1281,6 +1296,12 @@ class Dancer:
             if spin is not None and mode == "path" and abs(math.degrees(delta)) >= m.pivot.tuck_from
             else None,
         )
+
+    def _late(self, delta: float, shape: object = None) -> float:
+        """SOLVER 18.5, C: pivot.late for a one-foot pivot of late_from degrees or more, not
+        in a run (``shape``); else 1, today's curve."""
+        pv = self.motion.pivot
+        return pv.late if shape is None and abs(math.degrees(delta)) >= pv.late_from else 1.0
 
     def tuck_times(
         self, spin: Spin, after: float, step: bool = False

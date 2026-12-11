@@ -14,7 +14,16 @@ import numpy as np
 from ..choreo.model import Foot, other
 from .curves import wrap
 from .params import Motion
-from .pose import FEET, DancerPoses, Poses, embrace_open, embrace_shut, facing_errors
+from .pose import (
+    FEET,
+    DancerPoses,
+    Poses,
+    chest_spans,
+    embrace_open,
+    embrace_shut,
+    facing_errors,
+    hip_release,
+)
 from .solve import Couple, pivots_out, turns_in_place
 
 # 5b: her weight still settling on a foot turned on its still ball (SOLVER 8, 5b).
@@ -158,6 +167,134 @@ def chest_front_gap(lead: DancerPoses, foll: DancerPoses, lb, fb) -> np.ndarray:
     carries the upper spine forward, less both chest depths (SOLVER 8, test 5b)."""
     forward = lb.torso * np.sin(lead.lean) + fb.torso * np.sin(foll.lean)
     return pelvis_gap(lead, foll) - forward - lb.chest_depth - fb.chest_depth
+
+
+def torso_hips_leg(
+    couple: Couple, poses: Poses, motion: Motion, metrics: dict
+) -> list[tuple[str, str]]:
+    """SOLVER 18.5, test 15, on the follower: (kind, text) for each problem found.
+
+    15a the waist: her chest within chest.limit of her hips (heading with the release),
+    within limit + stretch in the spans before and through her large pivots and over limit
+    there for at most 0.3 of the step's window. 15b her chest is not led away from him in a
+    span. 15c where her chest starts a span over 10 degrees off him, it turns at least 10
+    degrees before her standing foot does, and by a tenth of the foot's turn has made 80% of
+    what it makes by the pivot's middle. 15d a metric: her free ball's share of its path when
+    her hips are half way round."""
+    c = motion.chest
+    lead, foll = poses.leader, poses.follower
+    u = np.asarray(poses.u)
+    own, his = foll.pelvis[:, :2], lead.pelvis[:, :2]
+    hips = foll.heading + hip_release(foll.heading, own, his, motion.hips)
+    twist = np.arctan2(np.sin(foll.chest_yaw - hips), np.cos(foll.chest_yaw - hips))
+    aim = np.arctan2(his[:, 1] - own[:, 1], his[:, 0] - own[:, 0])
+    off = np.abs(np.arctan2(np.sin(aim - foll.chest_yaw), np.cos(aim - foll.chest_yaw)))
+    limit, stretch = math.radians(c.limit), math.radians(c.stretch)
+    spans = chest_spans(couple, motion)
+    inside = np.zeros(len(u), dtype=bool)
+    for start, end, _ in spans:
+        inside |= (u >= start) & (u <= end)
+    out: list[tuple[str, str]] = []
+    tol = 1e-6
+    k = int(np.argmax(np.where(inside, 0.0, np.abs(twist))))
+    metrics["twist_max_follower"] = float(np.degrees(np.abs(twist).max()))
+    if not inside[k] and abs(twist[k]) > limit + tol:
+        out.append(
+            (
+                "fail",
+                f"15a waist: her twist {math.degrees(abs(twist[k])):.0f} degrees "
+                f"at count {u[k]:.2f} (limit {c.limit:.0f})",
+            )
+        )
+    spc = motion.samples_per_count
+    legs, firsts = [], []
+    for (start, end, ahead), rec in zip(spans, _span_landings(couple, motion), strict=True):
+        span = (u >= start) & (u <= end)
+        idx = np.flatnonzero(span)
+        if not len(idx):
+            continue
+        a, b = idx[0], idx[-1]
+        if np.abs(twist[span]).max() > limit + stretch + tol:
+            out.append(
+                (
+                    "fail",
+                    f"15a waist: her twist over {c.limit + c.stretch:.0f} degrees "
+                    f"before the pivot at count {rec.pivot[0]:.2f}",
+                )
+            )
+        window = ahead / c.ahead
+        over = float((np.abs(twist[span]) > limit + tol).sum()) / spc
+        if over > 0.3 * window + 1.0 / spc:
+            out.append(
+                (
+                    "fail",
+                    f"15a waist: her twist over the limit for {over:.2f} counts "
+                    f"before the pivot at count {rec.pivot[0]:.2f} (at most "
+                    f"{0.3 * window:.2f})",
+                )
+            )
+        worst = max(off[a], off[b]) + math.radians(1.0)
+        if off[span].max() > worst:
+            j = idx[int(np.argmax(off[span]))]
+            out.append(
+                (
+                    "warn",
+                    f"15b her chest led away from him: {math.degrees(off[j]):.0f} "
+                    f"degrees off at count {u[j]:.2f} (ends {math.degrees(off[a]):.0f}, "
+                    f"{math.degrees(off[b]):.0f})",
+                )
+            )
+        # 15c, chest first.
+        p0, p1 = poses.index(rec.pivot[0]), poses.index(rec.pivot[1])
+        stand = foll.foot_yaw[other(rec.foot)] if rec.foot else None
+        if stand is not None and off[a] > math.radians(10.0) and p1 > p0:
+            turn = stand[p0 : p1 + 1] - stand[p0]
+            whole = turn[-1] if abs(turn[-1]) > 1e-9 else 1.0
+            tenth = p0 + int(np.argmax(turn / whole >= 0.1))
+            mid = (p0 + p1) // 2
+            moved = np.abs(
+                np.arctan2(
+                    np.sin(foll.chest_yaw - foll.chest_yaw[a]),
+                    np.cos(foll.chest_yaw - foll.chest_yaw[a]),
+                )
+            )
+            share = moved[tenth] / moved[mid] if moved[mid] > 1e-9 else 1.0
+            firsts.append(float(share))
+            if math.degrees(moved[p0]) < 10.0 or share < 0.8:
+                out.append(
+                    (
+                        "fail",
+                        f"15c chest first: before the pivot at count "
+                        f"{rec.pivot[0]:.2f} her chest turns {math.degrees(moved[p0]):.0f} "
+                        f"degrees (at least 10) and by a tenth of the foot's turn "
+                        f"{share * 100:.0f}% of its turn to mid-pivot (at least 80%)",
+                    )
+                )
+        # 15d, the leg last: a metric.
+        if rec.foot:
+            h = hips[p0 : p1 + 1] - hips[p0]
+            hw = h[-1] if abs(h[-1]) > 1e-9 else 1.0
+            half = p0 + int(np.argmax(h / hw >= 0.5))
+            w0 = poses.index(rec.land - window)
+            path = foll.ball[rec.foot][w0 : poses.index(rec.land) + 1, :2]
+            seg = np.linalg.norm(np.diff(path, axis=0), axis=1)
+            if seg.sum() > 0.03 and half > w0:
+                legs.append(float(seg[: half - w0].sum() / seg.sum()))
+    metrics["leg_at_half_hips_follower"] = max(legs, default=0.0)
+    metrics["chest_first_follower"] = min(firsts, default=1.0)
+    return out
+
+
+def _span_landings(couple: Couple, motion: Motion) -> list:
+    """Her landings whose pivots make chest_spans, in the same order."""
+    out = []
+    for rec in couple.follower.landings:
+        step = couple.steps[rec.index].step.follower
+        if rec.pivot is None or step is None or step.pivot is None:
+            continue
+        if abs(step.pivot.degrees) >= motion.chest.lead_from and motion.chest.ahead != 0.0:
+            out.append(rec)
+    return out
 
 
 def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
@@ -401,6 +538,10 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
                 f"7c own shoes: the {role}'s shoes {depth * 100:.1f} cm into each other at "
                 f"{at(poses.u[k])}, {step} (limit {c.own_shoe_overlap * 100:.1f})"
             )
+
+    # 15. Torso, hips, leg (SOLVER 18.5): her chest goes first in her large pivots.
+    for kind, text in torso_hips_leg(couple, poses, motion, metrics):
+        (fail if kind == "fail" else warn).append(text)
 
     # 13. Follower corrections stay small (the C1 limit; every library figure is C1 today).
     corrections = [r.correction for r in couple.follower.landings if r.correction is not None]

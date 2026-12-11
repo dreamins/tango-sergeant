@@ -740,6 +740,22 @@ class Dancer:
                 (h(f"hand_{s}") - h(f"lowerarm_{s}")).length,
             )
         self.tail = {b.name: rig.matrix_world @ b.tail_local for b in rig.data.bones}
+        # SOLVER 18.4, 1: the sole in front of each ball at rest (the rest foot stands flat and
+        # faces -Y), every point of the shoe within TOE_SOLE of the floor there; at least the
+        # toe bone's tip on the floor. His oxford reaches 3.6 cm past the bone.
+        self.toe_sole = {}
+        shoes = [o for o in rig.children if o.type == "MESH" and is_shoe(o.name)]
+        for s, sign in (("l", 1.0), ("r", -1.0)):
+            tip = self.tail[f"ball_{s}"]
+            ball_y = rig.matrix_world @ rig.data.bones[f"ball_{s}"].head_local
+            points = [Vector((tip.x, tip.y, 0.0))]
+            for o in shoes:
+                for v in o.data.vertices:
+                    w = o.matrix_world @ v.co
+                    if (w.x > 0) == (sign > 0) and w.y < ball_y.y and w.z < TOE_SOLE:
+                        points.append(w)
+            inv = self.rest[f"ball_{s}"].inverted()
+            self.toe_sole[s] = [inv @ p for p in points[:: max(1, len(points) // 60)]]
         # The hand at rest: toward the knuckles, and out of the palm (index to pinky across the
         # knuckles, crossed with the fingers; a mirror image for the right hand).
         self.hand_rest = {}
@@ -904,7 +920,10 @@ class Dancer:
                 t = toes.translation.copy()
                 toes = q.to_matrix().to_4x4()
                 toes.translation = t
-            posed[f"ball_{s}"] = toes
+            # SOLVER 18.4, 1: a tipped foot turns about the ball; its toes bend up only as far
+            # as keeps the sole under the toe tip on the floor, not through it.
+            lateral = UP.cross(foot_fwd).normalized()
+            posed[f"ball_{s}"] = toes_above_floor(toes, self.toe_sole[s], lateral)
         return posed, fwd
 
     def gaze(self, posed: dict[str, Matrix]) -> tuple[Vector, Vector]:
@@ -2966,6 +2985,72 @@ GAZE_PITCH = (-12.0, 6.0)  # the line of sight, degrees from level
 GAZE_CHEST = 30.0  # the least angle between the line of sight and the partner's chest, degrees
 GAZE_HEAD = 30.0  # ...and the partner's eyes: looking past them (LOOK_PAST, less slack)
 QUALITY_EVERY = 3  # every third sample is measured
+SHOE_UNDER = 0.003  # m: SOLVER 18.4, 1: no shoe vertex lower than this under the floor
+SHOE_FLOOR: dict = {}  # role -> the lowest shoe vertex, for the anim file
+
+
+SHOE_TIPPED = math.radians(10)  # a foot this far heel-up is tipped
+TOE_BEND_MOST = math.radians(70)  # the toes bend up at the ball no further than this
+TOE_SOLE = 0.012  # m: at rest, shoe vertices this low in front of the ball are its sole
+
+
+def toes_above_floor(toes: Matrix, sole: list, lateral: Vector) -> Matrix:
+    """``toes`` (the posed toe bone) turned about its head and the foot's ``lateral`` axis, the
+    least that puts every point of ``sole`` (in the bone's rest frame: the shoe's sole in front
+    of the ball) at or above the floor; unchanged if they are, or as far as TOE_BEND_MOST."""
+
+    def low(m: Matrix) -> float:
+        return min((m @ p).z for p in sole)
+
+    if low(toes) >= 0.0:
+        return toes
+    head = toes.translation.copy()
+
+    def turned(angle: float) -> Matrix:
+        m = Matrix.Rotation(angle, 4, lateral) @ toes
+        m.translation = head
+        return m
+
+    # Which way lifts the sole, then the least angle that way (bisection).
+    small = math.radians(1)
+    sign = 1.0 if low(turned(small)) > low(turned(-small)) else -1.0
+    lo, hi = 0.0, TOE_BEND_MOST
+    if low(turned(sign * hi)) < 0.0:
+        return turned(sign * hi)
+    for _ in range(16):
+        mid = (lo + hi) / 2
+        if low(turned(sign * mid)) >= 0.0:
+            hi = mid
+        else:
+            lo = mid
+    return turned(sign * hi)
+
+
+def shoe_lows(co, feet: dict, k: int) -> dict:
+    """The lowest z of a shoe mesh's vertices (both shoes are one mesh) at sample ``k``, each
+    vertex given to the nearer ball in plan, by the foot's state: {"flat"|"tipped": m}."""
+    import numpy as np
+
+    balls = {f: np.array(feet[f]["ball"][k][:2]) for f in ("LF", "RF")}
+    near_left = np.linalg.norm(co[:, :2] - balls["LF"], axis=1) < np.linalg.norm(
+        co[:, :2] - balls["RF"], axis=1
+    )
+    out: dict = {}
+    for f, mine in (("LF", near_left), ("RF", ~near_left)):
+        if not mine.any():
+            continue
+        z = float(co[mine, 2].min())
+        kind = "tipped" if -feet[f]["pitch"][k] > SHOE_TIPPED else "flat"
+        out[kind] = min(out.get(kind, math.inf), z)
+    return out
+
+
+def is_shoe(name: str) -> bool:
+    """The shoes among a dancer's clothes (dancers.json: the last item, oxfords or booties)."""
+    low = name.lower()
+    return "shoe" in low or "bootie" in low
+
+
 ARM_INTO = 0.02  # an embracing arm deeper than this in the partner, m (warning)
 HEAD_INTO = 0.01  # a head (or her hair) inside the partner's head or body deeper than this, m
 HEAD_EVERY = 6  # every sixth vertex of a head or hair is measured
@@ -3119,6 +3204,9 @@ def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
     back_hand = {"leader": "r", "follower": "l"}
     partner = {"leader": "follower", "follower": "leader"}
     head_into = {role: (-math.inf, 0.0) for role in dancers}  # deepest in the partner, count
+    # SOLVER 18.4, 1: per role, the lowest shoe vertex (m, count) under a flat foot and under a
+    # tipped one (heel up more than SHOE_TIPPED), each vertex given to the nearer ball.
+    floor = {role: {"flat": (math.inf, 0.0), "tipped": (math.inf, 0.0)} for role in dancers}
     for k in frames:
         scene.frame_set(k)
         count = poses["u0"] + k / spc
@@ -3129,6 +3217,12 @@ def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
         }
         for role, d in dancers.items():
             coords = {o.name: _coords(o, depsgraph) for o in body[role]}
+            feet = poses[role]["feet"]
+            for o in body[role]:
+                if is_shoe(o.name):
+                    for kind, z in shoe_lows(coords[o.name], feet, k).items():
+                        if z < floor[role][kind][0]:
+                            floor[role][kind] = (z, count)
             for name, bone, obj, idx, rest_r in rings[role]:
                 co = coords[obj.name]
                 centre = np.array(posed[role][bone].translation)
@@ -3194,6 +3288,21 @@ def _quality_frames(dancers, poses, frames, body, rings, heads) -> list[str]:
                 f"{role}: the hand on the partner's back moves {along * 100:.1f} cm along the "
                 f"spine with {len(swings)} swings (limits {HAND_RANGE * 100:.0f} cm, "
                 f"{HAND_SWINGS} swings of {HAND_SWING * 100:.1f} cm)"
+            )
+        (zf, cf), (zt, ct) = floor[role]["flat"], floor[role]["tipped"]
+        SHOE_FLOOR[role] = {
+            "flat_cm": round(zf * 100, 2) if math.isfinite(zf) else None,
+            "tipped_cm": round(zt * 100, 2) if math.isfinite(zt) else None,
+            "tipped_at": round(ct, 2),
+        }
+        print(
+            f"NOTE {role} shoes, lowest vertex: flat {zf * 100:.2f} cm (count {cf:.2f}), "
+            f"tipped {zt * 100:.2f} cm (count {ct:.2f})"
+        )
+        if zt < -SHOE_UNDER:
+            warnings.append(
+                f"{role}: a tipped shoe {-zt * 100:.1f} cm under the floor at count {ct:.2f} "
+                f"(over {SHOE_UNDER * 100:.1f} cm, SOLVER 18.4)"
             )
         depth, c = head_into[role]
         points = sum(len(idx) for _, idx in heads[role])
@@ -4643,6 +4752,7 @@ def main() -> None:
     # steps.json from another solve is never shown or published with it.
     doc["source"] = hashlib.sha256(Path(argv[0]).read_bytes()).hexdigest()[:16]
     doc["contacts"] = dict(CONTACT_TABLE)  # SOLVER 17.2, for `tango anim contacts`
+    doc["shoe_floor"] = dict(SHOE_FLOOR)  # SOLVER 18.4, 1
     if CLEAR_FAIL:  # SOLVER 17.3: the publish gate refuses the clip
         doc["clear_fail"] = dict(CLEAR_FAIL)
     anim.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")

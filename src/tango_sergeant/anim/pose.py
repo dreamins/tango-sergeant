@@ -14,7 +14,7 @@ import numpy as np
 
 from ..choreo.model import Role
 from .curves import erode_smooth, smoothstep, wrap
-from .lead import intention, leads
+from .lead import intention, leads, windows
 from .params import Body, Motion
 from .solve import Couple, Dancer, Problem, chest_at, other
 
@@ -260,11 +260,34 @@ def contra_twist(d: Dancer, u: np.ndarray, degrees: float) -> np.ndarray:
     return psi
 
 
-def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list[Problem]) -> dict:
+def hip_release(heading: np.ndarray, own: np.ndarray, partner: np.ndarray, h) -> np.ndarray:
+    """SOLVER 18.5, A: how far her pelvis gives back toward him from her heading (the standing
+    foot's line), radians, per sample: release * sin(d) * smoothstep(from, full, |d|), ``d``
+    the angle from her heading to him, clamped to a quarter turn. The turn is in her hip joint."""
+    if h.release == 0.0:
+        return np.zeros(len(heading))
+    aim = np.arctan2(partner[:, 1] - own[:, 1], partner[:, 0] - own[:, 0])
+    d = np.clip(np.arctan2(np.sin(aim - heading), np.cos(aim - heading)), -math.pi / 2, math.pi / 2)
+    ramp = _ease(math.radians(h.release_from), math.radians(h.release_full), np.abs(d))
+    return math.radians(h.release) * np.sin(d) * ramp
+
+
+def _dancer(
+    d: Dancer,
+    motion: Motion,
+    u: np.ndarray,
+    where: str,
+    problems: list[Problem],
+    pelvis_xy: np.ndarray,
+    partner_xy: np.ndarray,
+) -> dict:
     body = d.body
-    pelvis_xy = np.array([d.pelvis(float(t)) for t in u])
     heading = np.array([d.yaw(float(t)) for t in u])
-    pelvis_yaw = heading + contra_twist(d, u, motion.hips.contra)
+    # Her hips: the heading given back toward him (18.5, A); the chest turns from them.
+    hips = heading
+    if d.role == "follower":
+        hips = heading + hip_release(heading, pelvis_xy, partner_xy, motion.hips)
+    pelvis_yaw = hips + contra_twist(d, u, motion.hips.contra)
     lower = np.array([d.lower_at(float(t)) for t in u])
     stand = standing_height(body, motion)
     wanted = stand - lower
@@ -312,6 +335,7 @@ def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list
         pelvis_xy=pelvis_xy,
         pelvis_yaw=pelvis_yaw,
         heading=heading,
+        hips=hips,
         height=height,
         stand=stand,
         lower=lower,
@@ -326,11 +350,63 @@ def _dancer(d: Dancer, motion: Motion, u: np.ndarray, where: str, problems: list
 
 
 def _chest(
-    pelvis_yaw: np.ndarray, own: np.ndarray, partner: np.ndarray, limit: float
+    pelvis_yaw: np.ndarray,
+    own: np.ndarray,
+    partner: np.ndarray,
+    limit: float,
+    u: np.ndarray | None = None,
+    spans: list[tuple[float, float, float]] | None = None,
+    stretch: float = 0.0,
 ) -> np.ndarray:
     aim = np.arctan2(partner[:, 1] - own[:, 1], partner[:, 0] - own[:, 0])
     rel = np.array([wrap(a - h) for a, h in zip(aim, pelvis_yaw, strict=True)])
-    return pelvis_yaw + np.clip(rel, -limit, limit)
+    if u is None or not spans:
+        return pelvis_yaw + np.clip(rel, -limit, limit)
+    return pelvis_yaw + chest_ahead(pelvis_yaw, rel, u, spans, limit, stretch)
+
+
+def chest_ahead(
+    hips: np.ndarray,
+    rel: np.ndarray,
+    u: np.ndarray,
+    spans: list[tuple[float, float, float]],
+    limit: float,
+    stretch: float,
+) -> np.ndarray:
+    """SOLVER 18.5, B: her chest's turn from her hips, per sample, ``rel`` the angle from her
+    hips to him. Inside a span (start, end, ahead) it may lie anywhere the hips will allow
+    from now to ``ahead`` later (not past ``end``): [min hips - limit, max hips + limit] over
+    that time, relative to now, cut to plus or minus (limit + stretch); the point of it
+    nearest him. Elsewhere, within plus or minus limit, as before."""
+    out = np.clip(rel, -limit, limit)
+    most = limit + stretch
+    for start, end, ahead in spans:
+        for k in np.flatnonzero((u >= start) & (u <= end)):
+            now = (u >= u[k]) & (u <= min(u[k] + ahead, end))
+            lo = max(float(hips[now].min() - hips[k]) - limit, -most)
+            hi = min(float(hips[now].max() - hips[k]) + limit, most)
+            here = min(max(float(rel[k]), lo), hi)
+            if abs(rel[k] - here) < abs(rel[k] - out[k]):
+                out[k] = here
+    return out
+
+
+def chest_spans(couple: Couple, motion: Motion) -> list[tuple[float, float, float]]:
+    """SOLVER 18.5, B: (start, end, ahead) for each of her pivots of chest.lead_from degrees or
+    more: from chest.ahead of the step's window before the pivot to its end."""
+    c = motion.chest
+    if c.ahead == 0.0:
+        return []
+    wins = windows(couple)
+    spans = []
+    for rec in couple.follower.landings:
+        step = couple.steps[rec.index].step.follower
+        if rec.pivot is None or step is None or step.pivot is None:
+            continue
+        if abs(step.pivot.degrees) >= c.lead_from:
+            ahead = c.ahead * wins[rec.index]
+            spans.append((rec.pivot[0] - ahead, rec.pivot[1], ahead))
+    return spans
 
 
 def facing_errors(lead: dict | DancerPoses, foll: dict | DancerPoses) -> np.ndarray:
@@ -392,14 +468,33 @@ def sample(couple: Couple, motion: Motion) -> Poses:
     n = couple.total_counts * spc + 1
     u = -float(couple.first_window) + np.arange(n) / spc
     problems = list(couple.problems)
-    raw = {
-        role: _dancer(couple.dancer(role), motion, u, couple.name, problems)  # type: ignore[arg-type]
+    pelvis = {
+        role: np.array([couple.dancer(role).pelvis(float(t)) for t in u])  # type: ignore[arg-type]
         for role in ("leader", "follower")
     }
+    raw = {
+        role: _dancer(
+            couple.dancer(role),  # type: ignore[arg-type]
+            motion,
+            u,
+            couple.name,
+            problems,
+            pelvis[role],
+            pelvis[partner],
+        )
+        for role, partner in (("leader", "follower"), ("follower", "leader"))
+    }
     limit = math.radians(motion.chest.limit)
+    spans = chest_spans(couple, motion)
+    stretch = math.radians(motion.chest.stretch)
     for role, partner in (("leader", "follower"), ("follower", "leader")):
         r, p = raw[role], raw[partner]
-        r["chest_yaw"] = _chest(r["heading"], r["pelvis_xy"], p["pelvis_xy"], limit)
+        if role == "follower":
+            r["chest_yaw"] = _chest(
+                r["hips"], r["pelvis_xy"], p["pelvis_xy"], limit, u, spans, stretch
+            )
+        else:
+            r["chest_yaw"] = _chest(r["heading"], r["pelvis_xy"], p["pelvis_xy"], limit)
         if role == "leader" and couple.chest:
             # His led chest (SOLVER 4.4, item 4): his hips plus the offset, blended in from
             # the aiming rule as far as it is led.
