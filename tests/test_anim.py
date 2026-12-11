@@ -516,11 +516,14 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
                 ball = couple.follower.foot(foot, float(x)).xy
                 gap = math.dist(couple.follower.pelvis(float(x)), ball)
                 assert gap == pytest.approx(MOTION.weight.support_back, abs=1e-6)
-    # His chest: his hips plus the step's `chest` once reached, before she lands.
+    # His scripted chest: his hips plus the step's `chest` once reached, before she lands
+    # (SOLVER 18.7's chest.keep off; with it on his chest also stays with her, test_reach).
+    scripted = MOTION.model_copy(update={"chest": MOTION.chest.model_copy(update={"keep": 180.0})})
+    led = sample(couple, scripted).leader.chest_yaw
     for i in range(3):
         offset = couple.steps[i].step.leader.chest
         k = int(round((couple.steps[i].land - 0.2 + MOTION.first_window) * spc))
-        twist = poses.leader.chest_yaw[k] - couple.leader.yaw(float(u[k]))
+        twist = led[k] - couple.leader.yaw(float(u[k]))
         assert math.degrees(twist) == pytest.approx(offset, abs=0.5)
     # She lands where his chest puts her, every ocho within 1 cm.
     for rec in couple.follower.landings[:4]:

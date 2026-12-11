@@ -365,6 +365,29 @@ def _chest(
     return pelvis_yaw + chest_ahead(pelvis_yaw, rel, u, spans, limit, stretch)
 
 
+def chest_keep(
+    chest: np.ndarray,
+    heading: np.ndarray,
+    own_xy: np.ndarray,
+    partner_xy: np.ndarray,
+    keep: float,
+    limit: float,
+) -> np.ndarray:
+    """SOLVER 18.7, A: his chest never points more than ``keep`` (radians) away from the
+    bearing to her pelvis, and stays within ``limit`` of his hips. Idle where it already does."""
+    d = np.asarray(partner_xy)[:, :2] - np.asarray(own_xy)[:, :2]
+    bearing = np.arctan2(d[:, 1], d[:, 0])
+    off = np.arctan2(np.sin(bearing - chest), np.cos(bearing - chest))
+    over = np.abs(off) > keep
+    if not over.any():
+        return chest
+    out = chest + off - np.clip(off, -keep, keep)
+    twist = np.arctan2(np.sin(out - heading), np.cos(out - heading))
+    # Within the waist's limit of his hips, keeping the chest's turns (no 2 pi jumps).
+    out = out + np.clip(twist, -limit, limit) - twist
+    return np.where(over, out, chest)
+
+
 def chest_ahead(
     hips: np.ndarray,
     rel: np.ndarray,
@@ -502,6 +525,15 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             scripted = r["heading"] + led[:, 0]
             gap = np.arctan2(np.sin(scripted - r["chest_yaw"]), np.cos(scripted - r["chest_yaw"]))
             r["chest_yaw"] = r["chest_yaw"] + led[:, 1] * gap
+        if role == "leader":
+            r["chest_yaw"] = chest_keep(
+                r["chest_yaw"],
+                r["heading"],
+                r["pelvis_xy"],
+                p["pelvis_xy"],
+                math.radians(motion.chest.keep),
+                limit,
+            )
         r["head_yaw"] = r["chest_yaw"] + math.radians(motion.head[role])
     _lean(raw["leader"], raw["follower"], motion, embrace_shut(couple, u))
     intent = intention(leads(couple, motion), u, motion)

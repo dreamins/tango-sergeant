@@ -101,6 +101,8 @@ class Chest(_M):
     ahead: float = 0.15
     stretch: float = 15.0
     lead_from: float = 45.0
+    # SOLVER 18.7, A: his chest never points more than this (degrees) away from her pelvis.
+    keep: float = 180.0
 
 
 class Lead(_M):

@@ -2876,7 +2876,7 @@ in pivots, and her hips follow it. That is a design call (Fable).
   misses its point by up to 18 cm and her left by up to 16 cm for one to two counts in the
   ochos; that is section 17's ground and is for the bake's own tests to judge.
 
-### 18.7 The embrace has a reach: his chest stays with her, and the opening is smaller on his left **[content built and measured in the solver; `chest.keep` and test 16 to build; nothing baked]**
+### 18.7 The embrace has a reach: his chest stays with her, and the opening is smaller on his left **[built: content, `chest.keep` and test 16; baked under 17.3, see the Built note]**
 
 **What failed.** The publish gate (`CLEAR_FAIL`, bakes of 76cb381 under
 `TANGO_CLEAR_SOLVE=1`) refuses five clips: forward_ochos (50 samples), travelling_forward_ochos
@@ -3040,3 +3040,14 @@ chests are.
 bakes of 76cb381 correctly, with no clip between 47 and 52 cm, so where the line really is
 between those two is not known. The look of his chest waiting and then going with her is
 unjudged. The site and the phone keep their old bakes until the gate passes.
+
+**Built (Opus, 2026-12-10).** `chest_keep` in `pose.py` (leader only, after the led chest,
+before the head), `chest.keep: 10` in `motion.yaml`; idle, it returns the very array it was
+given, so `keep: 180` is the solver before it. Test 16 (`shoulder_reach`) is a failure and
+prints "shoulders up to ... cm" in `tango anim check`. Largest `R` with the characters' sizes
+equals the prototype's table: forward_ochos 47.0 (count 4.37), seq1 46.9, travelling_back_ochos
+46.9, travelling_forward_ochos 46.4, back_ochos 45.5, molinete_left 45.0, molinete_right 44.5.
+Every figure and drill passes `tango anim check` with both sets of sizes. One thing differs from
+the text: the rule is not quite idle at her landings; in forward_ochos his chest is 11.0, 9.7
+and 7.7 degrees of its scripted 12 there, reaching it after she lands. `test_anim`'s check of
+his scripted chest runs with `keep: 180`.

@@ -181,6 +181,11 @@ def own_shoes(
     return sorted(runs, key=lambda r: -r[0])
 
 
+def shoulder_reach(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
+    """SOLVER 18.7, test 16: per sample, her left shoulder joint to his right one (m)."""
+    return np.linalg.norm(foll.shoulder["left"] - lead.shoulder["right"], axis=1)
+
+
 def pelvis_gap(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
     return np.linalg.norm(lead.pelvis[:, :2] - foll.pelvis[:, :2], axis=1)
 
@@ -570,6 +575,18 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     # 15. Torso, hips, leg (SOLVER 18.5): her chest goes first in her large pivots.
     for kind, text in torso_hips_leg(couple, poses, motion, metrics):
         (fail if kind == "fail" else warn).append(text)
+
+    # 16. Reach (SOLVER 18.7): her left shoulder joint and his right are never further apart
+    # than the mean of the two arms.
+    reach = shoulder_reach(lead, foll)
+    k = int(np.argmax(reach))
+    arms = (couple.leader.body.arm_length + couple.follower.body.arm_length) / 2
+    metrics["reach_max"], metrics["reach_at"] = float(reach[k]), float(u[k])
+    if reach[k] > arms + 1e-9:
+        fail.append(
+            f"16 reach: her left and his right shoulder {reach[k] * 100:.1f} cm apart at "
+            f"{at(poses.u[k])} (the arms' mean {arms * 100:.1f})"
+        )
 
     # 13. Follower corrections stay small (the C1 limit; every library figure is C1 today).
     corrections = [r.correction for r in couple.follower.landings if r.correction is not None]

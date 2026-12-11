@@ -1549,6 +1549,11 @@ def _print_report(report) -> None:
             if "chest_gap_min" in m
             else ""
         )
+        + (
+            f", shoulders up to {m['reach_max'] * 100:.1f} cm at count {m['reach_at']:.2f}"
+            if "reach_max" in m
+            else ""
+        )
         + "".join(
             f", {role}'s free toe in pivots up to {m[k] * 100:.1f} cm"
             for role in ("leader", "follower")

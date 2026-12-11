@@ -73,6 +73,7 @@ chest:
   ahead: 0.15                # SOLVER 18.5, B: before her pivots of lead_from deg or more her chest may take
   stretch: 15                # the twist her hips allow this much of the window later, and this many deg more
   lead_from: 45
+  keep: 10                   # SOLVER 18.7, A: his chest stays within this of the bearing to her pelvis
 
 lead:                        # SOLVER 4.8: the upper bodies go, then the feet
   start: 0.70                # lead_from = L - 0.70 w
