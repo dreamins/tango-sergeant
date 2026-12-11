@@ -45,6 +45,12 @@ pivot:                       # SOLVER 4.2
   end: 0.70                  # decided: fraction of the window
   heel_raise: 0.01
   trail: 35                  # SOLVER 12, A3: the free foot of a one-foot pivot trails, heel up this much
+  tuck: 0.11                 # SOLVER 18.4: in pivots of tuck_from deg or more the free ball comes in to this
+  tuck_from: 90              # from the standing ball (m), on the free leg's side,
+  tuck_in: 0.25              # by this fraction of the pivot,
+  tuck_out: 0.2              # and leaves for the next step over this last fraction
+  step_tuck_in: 0.65         # a step that pivots comes from a stride away: through its tuck here,
+  step_tuck_out: 0.65        # without stopping (equal: no hold)
 
 weight:                      # SOLVER 4.4
   before: 0.40               # decided: the shift starts this fraction of the window before the landing

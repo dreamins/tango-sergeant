@@ -205,6 +205,106 @@ class Pivoting:
         )
 
 
+# SOLVER 18.4: a free foot that has to get to the other side of the standing one does not go
+# through it. Its ball must be this far ahead of or behind the standing ball for the two shoes
+# to miss each other (a toe, a heel's reach and a shoe's width); a way that starts or ends
+# that far out goes round, keeping out there, and one that does not is lifted over (OVER_LIFT).
+CLEAR_AHEAD = 0.30
+CLEAR_BEHIND = 0.30
+CLEAR_SIDE = 0.10  # m: beside it, ball to ball (two shoes' half widths and a little)
+
+OVER_LIFT = 0.022  # m: the ball's height at the middle of a step that passes over the other foot
+
+
+def _frame(v: Vec, fwd: Vec) -> Vec:
+    return v[0] * fwd[0] + v[1] * fwd[1], v[1] * fwd[0] - v[0] * fwd[1]
+
+
+def _enters(a: Vec, b: Vec) -> bool:
+    """Whether the segment ``a``-``b`` (standing foot's frame: x forward, y left) passes
+    through the standing shoe's keep-out box (Liang-Barsky)."""
+    lo, hi = 0.0, 1.0
+    d = (b[0] - a[0], b[1] - a[1])
+    for p, q in (
+        (-d[0], a[0] + CLEAR_BEHIND),
+        (d[0], CLEAR_AHEAD - a[0]),
+        (-d[1], a[1] + CLEAR_SIDE),
+        (d[1], CLEAR_SIDE - a[1]),
+    ):
+        if abs(p) < 1e-12:
+            if q <= 0.0:
+                return False
+            continue
+        r = q / p
+        if p < 0.0:
+            lo = max(lo, r)
+        else:
+            hi = min(hi, r)
+        if lo >= hi:
+            return False
+    return True
+
+
+def _corner(a: Vec, b: Vec) -> Vec | None:
+    """The corner of a way round behind the heel: one of the keep-out box's two back corners,
+    the one that makes the shorter way with neither leg through the box; None if neither
+    does. Never round the toes: the partner is there, and in front of her own toes a dancer
+    passes close, the foot lifted a little (goes_over)."""
+    best, length = None, math.inf
+    for side in (CLEAR_SIDE, -CLEAR_SIDE):
+        c = (-CLEAR_BEHIND - 1e-6, side * (1.0 + 1e-6))
+        if _enters(a, c) or _enters(c, b):
+            continue
+        here = math.dist(a, c) + math.dist(c, b)
+        if here < length:
+            best, length = c, here
+    return best
+
+
+def beside(p: Vec, fwd: Vec, s: float, tuck: float | None = None) -> Vec:
+    """The collect point ``p`` (relative to the standing ball) moved out to the free foot's side
+    ``s`` (+1 left) by at least CLEAR_SIDE, or to ``tuck`` from the standing ball's line in a
+    large pivot (SOLVER 18.4). Placed from the support point it fell inside the standing shoe
+    (10 cm behind the ball, 8 cm out, in the molinete)."""
+    x, y = _frame(p, fwd)
+    y = s * (tuck if tuck is not None else max(s * y, CLEAR_SIDE))
+    left = (-fwd[1], fwd[0])
+    return (fwd[0] * x + left[0] * y, fwd[1] * x + left[1] * y)
+
+
+def lifted(lift: float, tau: float, over: bool = False) -> float:
+    """The ball's height along a leg: an arc, or, for a leg lifted ``over`` the other foot,
+    up at once and held across (an arc is still low where it crosses)."""
+    if not over:
+        return lift * math.sin(math.pi * tau)
+    return lift * smoothstep(0.0, 0.12, tau) * (1.0 - smoothstep(0.8, 1.0, tau))
+
+
+def goes_over(a: Vec, b: Vec, fwd: Vec) -> bool:
+    """The way passes through the standing shoe and cannot go round it: it is lifted over."""
+    fa, fb = _frame(a, fwd), _frame(b, fwd)
+    return _enters(fa, fb) and _corner(fa, fb) is None
+
+
+def detour(a: Vec, b: Vec, fwd: Vec, p: float) -> Vec | None:
+    """The free ball at progress ``p`` (0..1, eased by the caller) from ``a`` to ``b``, both
+    relative to the standing ball; ``fwd`` the standing foot's forward, a unit vector. None
+    (the caller's own curve) unless the way passes through the standing shoe and can go round
+    it by one corner: then it does. Straight, the free shoe went up to 9 cm into the standing
+    one in the ochos, the salida and the walks."""
+    fa, fb = _frame(a, fwd), _frame(b, fwd)
+    if not _enters(fa, fb):
+        return None
+    c = _corner(fa, fb)
+    if c is None:
+        return None
+    l1, l2 = math.dist(fa, c), math.dist(c, fb)
+    s = p * (l1 + l2)
+    x, y = lerp(fa, c, s / l1) if s <= l1 and l1 > 1e-12 else lerp(c, fb, (s - l1) / max(l2, 1e-12))
+    left = (-fwd[1], fwd[0])
+    return (fwd[0] * x + left[0] * y, fwd[1] * x + left[1] * y)
+
+
 @dataclass(frozen=True)
 class Carried:
     """The free foot during a pivot: it collects and is carried around the standing ball
@@ -221,6 +321,12 @@ class Carried:
     trail: float = 0.0
     from_up: bool = False
     hold: bool = False
+    fwd: Vec = (1.0, 0.0)  # the standing foot's forward in the frame before the pivot (18.4)
+    # SOLVER 18.4: in a large pivot the foot is in at ``tuck`` (frame before the pivot) by the
+    # first time, turns there with the standing leg and goes out to ``collected`` from the
+    # second; None: it collects over the whole pivot.
+    tuck: Vec | None = None
+    tucked: tuple[float, float] | None = None
 
     def trailing(self, u: float) -> float:
         if self.trail == 0.0:
@@ -243,9 +349,16 @@ class Carried:
         # In a run the turn may have begun before the foot leaves the floor: its start is taken
         # back into the frame before the pivot, so it sets off from where it is.
         a0 = self.spin.angle(self.begin)
-        g = minjerk(progress(self.begin, self.spin.t1, u))
         start = rotate(-a0, sub(self.start.xy, self.spin.center))
-        local = lerp(start, sub(self.collected, self.spin.center), g)
+        end = sub(self.collected, self.spin.center)
+        if self.tuck is None or self.tucked is None:
+            g = minjerk(progress(self.begin, self.spin.t1, u))
+            local = detour(start, end, self.fwd, g) or lerp(start, end, g)
+        else:
+            tuck = sub(self.tuck, self.spin.center)
+            g = minjerk(progress(self.begin, self.tucked[0], u))
+            local = detour(start, tuck, self.fwd, g) or lerp(start, tuck, g)
+            local = lerp(local, end, minjerk(progress(self.tucked[1], self.spin.t1, u)))
         x, y = add(self.spin.center, rotate(angle, local))
         yaw0 = self.start.yaw - a0
         yaw = yaw0 + (self.yaw_end - yaw0) * g + angle
@@ -316,6 +429,28 @@ class Moving:
     # Her back and side steps: the foot is down at its target from here, before the count, and
     # waits there for the body (SOLVER 12, A2). None: it touches on the count.
     touch: float | None = None
+    fwd: Vec = (1.0, 0.0)  # the standing foot's forward in the frame before the pivot (18.4)
+    # SOLVER 18.4: a step with a large pivot reaches its tuck (p1) by the first time, holds it
+    # while the body turns and sets off for p2 at the second. None: one motion through p1.
+    tucked: tuple[float, float] | None = None
+    over: tuple[bool, bool] = (False, False)  # SOLVER 18.4: leg lifted over the standing foot
+
+    def _travel(self, q: float, u: float) -> float:
+        """Progress along the path, 0..1 (``split`` at p1), at time ``u``."""
+        if self.tucked is None or self.mode != "path":
+            return minjerk(q)
+        h0, h1 = self.tucked
+        if h1 <= h0:
+            # No hold: one motion, through p1 at h0 without stopping (time warped about h0).
+            qs = minjerk_inverse(self.split)
+            if u < h0:
+                return minjerk(qs * progress(self.t_r, h0, u))
+            return minjerk(qs + (1.0 - qs) * progress(h0, self.arrive_at, u))
+        if u < h0:
+            return self.split * minjerk(progress(self.t_r, h0, u))
+        if u < h1 or h1 >= self.arrive_at:
+            return self.split
+        return self.split + (1.0 - self.split) * minjerk(progress(h1, self.arrive_at, u))
 
     @property
     def arrive_at(self) -> float:
@@ -365,23 +500,28 @@ class Moving:
         else:
             contact = False
             q = progress(self.t_r, self.arrive_at, u)
-            g = minjerk(q)
+            g = self._travel(q, u)
             yaw = self.yaw0 + self.dyaw * g
             if self.mode == "path":
                 if g < self.split:
                     tau = g / self.split
-                    local = hermite(self.p0, self.p1, self.m0, self.m1a, tau)
-                    z = self.lift1 * math.sin(math.pi * tau)
+                    # SOLVER 18.4: round the standing shoe, not through it.
+                    local = detour(self.p0, self.p1, self.fwd, tau) or hermite(
+                        self.p0, self.p1, self.m0, self.m1a, tau
+                    )
+                    z = lifted(self.lift1, tau, self.over[0])
                 else:
                     tau = (g - self.split) / (1.0 - self.split)
-                    local = hermite(self.p1, self.p2, self.m1b, self.m2, tau)
-                    z = self.lift2 * math.sin(math.pi * tau)
+                    local = detour(self.p1, self.p2, self.fwd, tau) or hermite(
+                        self.p1, self.p2, self.m1b, self.m2, tau
+                    )
+                    z = lifted(self.lift2, tau, self.over[1])
             elif self.mode == "cross":
                 local = bezier2(self.p0, self.control, self.p2, g)
                 z = self.lift2 * math.sin(math.pi * g)
             else:
-                local = lerp(self.p0, self.p2, g)
-                z = self.lift2 * math.sin(math.pi * g)
+                local = detour(self.p0, self.p2, self.fwd, g) or lerp(self.p0, self.p2, g)
+                z = lifted(self.lift2, g, self.over[1])
             arrive = smoothstep(1.0 - self.flat, 1.0, q)
             rise = smoothstep(0.0, self.rise_by, q)
             pitch = -self.peel * rise * (1.0 - arrive) + self.end_pitch * arrive
@@ -861,6 +1001,13 @@ class Dancer:
                 self._push(foot, Pivoting(spin, stand, heel_pitch, before(foot), part), where)
                 begin = a + split.release * window
                 collected = self.collected_xy(foot, begin, free, self.heading)
+                # SOLVER 18.4: beside the standing shoe, not in it; in a large pivot, in close.
+                large = abs(rs.pivot.degrees) >= m.pivot.tuck_from  # type: ignore[union-attr]
+                fwd = (math.cos(stand.yaw), math.sin(stand.yaw))
+                out = sub(collected, spin.center)
+                collected = add(spin.center, beside(out, fwd, sigma(free)))
+                times = self.tuck_times(spin, begin) if large else None
+                tuck = add(spin.center, beside(out, fwd, sigma(free), m.pivot.tuck))
                 yaw_end = self.heading + sigma(free) * math.radians(m.steps.turnout)
                 carry = Carried(
                     spin,
@@ -869,6 +1016,9 @@ class Dancer:
                     collected,
                     yaw_end,
                     math.radians(m.pivot.trail),
+                    fwd=fwd,
+                    tuck=tuck if times else None,
+                    tucked=times,
                 )
                 self._push(free, carry, where)
             self.turns.append(Turn(s0, s1, delta, shape, t_pivot if shape else None))
@@ -1049,6 +1199,10 @@ class Dancer:
         p0 = sub(current.xy, center)
         collected = add(ref, rotate(heading, (0.0, s * m.steps.collected)))
         p1 = rotate(-delta, sub(collected, center))
+        fwd = (math.cos(stand.yaw), math.sin(stand.yaw))
+        p1 = beside(
+            p1, fwd, s, m.pivot.tuck if abs(math.degrees(delta)) >= m.pivot.tuck_from else None
+        )
         p2 = rotate(-delta, sub(target, center))
         l1, l2 = dist(p0, p1), dist(p1, p2)
         if rs.action == "cross" or out_of_cross:
@@ -1084,6 +1238,16 @@ class Dancer:
             lift1 = 0.0
             lift2 = lift if dist(p0, p2) > 0.01 else 0.0
             rise_by = m.pitch.carry_from_collected
+        over = (False, False)
+        if mode != "cross" and lift > 0.0:
+            # SOLVER 18.4: a way across the standing foot that cannot go round its heel passes
+            # over the foot, low: the lessons keep the free toe at the floor in a pivot.
+            if mode == "path":
+                over = (goes_over(p0, p1, fwd), goes_over(p1, p2, fwd))
+            else:
+                over = (False, goes_over(p0, p2, fwd))
+            lift1 = max(lift1, OVER_LIFT) if over[0] else lift1
+            lift2 = max(lift2, OVER_LIFT) if over[1] else lift2
         return Moving(
             a=a,
             t_r=a + release * window,
@@ -1111,7 +1275,24 @@ class Dancer:
             end_pitch=-math.radians(m.pitch.back_reach) if rs.action == "back" else 0.0,
             flat=m.pitch.flat_fraction,
             contact0=current.contact,
+            fwd=fwd,
+            over=over,
+            tucked=self.tuck_times(spin, a + release * window, step=True)
+            if spin is not None and mode == "path" and abs(math.degrees(delta)) >= m.pivot.tuck_from
+            else None,
         )
+
+    def tuck_times(
+        self, spin: Spin, after: float, step: bool = False
+    ) -> tuple[float, float] | None:
+        """SOLVER 18.4: when the free ball is in at its tuck and when it leaves, in a pivot of
+        tuck_from degrees or more; None if the foot leaves the floor too late for it. A step
+        that pivots (``step``) comes from a stride away and has until mid-pivot."""
+        pv = self.motion.pivot
+        span = spin.t1 - spin.t0
+        h0 = spin.t0 + (pv.step_tuck_in if step else pv.tuck_in) * span
+        h1 = spin.t0 + (pv.step_tuck_out if step else 1.0 - pv.tuck_out) * span
+        return (h0, h1) if h0 > after + 0.05 * span and h1 >= h0 else None
 
     def _rest_toes(
         self, moving: Foot, freed: Foot, t0: float, t1: float, rs: RoleStep, rest: bool, where: str

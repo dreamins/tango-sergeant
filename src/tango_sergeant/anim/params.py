@@ -60,6 +60,16 @@ class PivotTiming(_M):
     end: float = 0.70  # fraction of the preparation window
     heel_raise: float = 0.01
     trail: float = 35.0  # degrees: the free foot of a one-foot pivot trails on its toe (A3)
+    # SOLVER 18.4: in a one-foot pivot of tuck_from degrees or more the free ball comes in to
+    # tuck from the standing ball (collected is further out); the shoes' width is 2 x 4.5 cm.
+    tuck: float = 0.11
+    tuck_from: float = 90.0
+    tuck_in: float = 0.25  # fraction of the pivot by which the free ball is in at its tuck
+    tuck_out: float = 0.2  # and the last fraction, over which it leaves for the next step
+    # A step that pivots starts a stride away: its ball passes the tuck at this fraction of the
+    # pivot, without stopping when the two are equal.
+    step_tuck_in: float = 0.65
+    step_tuck_out: float = 0.65
 
 
 class Weight(_M):
@@ -234,6 +244,12 @@ class Checks(_M):
     shoe_half_width: float = 0.045
     shoe_low: float = 0.08
     shoe_gap: float = 0.005  # the least gap allowed between partners' shoes, m
+    # SOLVER 18.3, test 7c: a dancer's own shoes, while both balls are within own_shoe_low of
+    # the floor, overlap in plan by no more than own_shoe_overlap (a warning until every clip
+    # passes, then own_shoe_fails).
+    own_shoe_low: float = 0.02
+    own_shoe_overlap: float = 0.005
+    own_shoe_fails: bool = False
     chest_gap: tuple[float, float] = (-0.02, 0.01)  # 5b: chest fronts in line, m
     landing: float = 0.001
     sliding: float = 0.001

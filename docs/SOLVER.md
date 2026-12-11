@@ -2559,6 +2559,14 @@ molinete. Today, after the content change:
   leader, -8.8), (c) the default sizes' collected stance (-0.7).
 - Acceptance: 7c passes in every figure and drill with both sets of sizes, exemptions listed.
 
+**Built (2026-12-10), a warning for now** (`checks.own_shoe_fails` turns it into a failure).
+Before 18.4, -9.0 cm in every ocho, both molinetes, both cadencia turns, the salida's and the
+walk-out's forward steps (source (b) is wider than the zigzag: any straight way across the
+standing shoe). After 18.4, default sizes: the four ochos -1.1 to -2.4 cm, the walks -0.4 to
+-2.1; still large: cadencia_left_half_turn (her back step, -9.0), cadencia_right_turn (his
+first step, -9.0), both molinetes (her back cross, -6.2 and -8.0), the cruzada's back step
+(-5.1). Those are next; then 7c fails.
+
 ### 18.4 The free foot in a pivot: beside the standing foot, and the shoe above the floor **[to build]**
 
 A3 carries the free foot rigidly with the standing foot and tips it heel-up by `pivot.trail`
@@ -2585,6 +2593,20 @@ A3 carries the free foot rigidly with the standing foot and tips it heel-up by `
    four ochos; the free knee is within 6 cm of the standing knee at mid-pivot (still: back_ochos,
    view `feet`, count 3).
 
+   **Built (2026-12-10), part 2, with three departures.**
+   - `pivot.tuck` is 0.11 m, not 0.07: ball to ball, two shoes are 9 cm wide, and at 0.07 the
+     shoes overlap by 2.5 cm in back_ochos.
+   - A pivot inside a step (`Moving` with a spin, the forward and travelling ochos) starts a
+     stride from the standing foot, 40 cm, and reaching the tuck by 0.25 of the pivot put the
+     foot at 6 m/s (test 6). There the ball passes through the tuck at 0.65 of the pivot
+     (`pivot.step_tuck_in`, `step_tuck_out`) without stopping. 0.5 put her foot halfway along
+     its path before his lead (test 14).
+   - Any free foot, in a pivot or a step, whose way crosses the standing shoe goes round
+     behind the heel by the nearer back corner of a keep-out box (30 cm behind the standing
+     ball, 10 cm to each side; `solve.detour`). In front of the toes it does not go round:
+     the partner is there (going round put her foot 8 cm into his in the molinete). It passes
+     over, lifted 2.2 cm (`OVER_LIFT`), which keeps the free toe under the 1.5 cm the lessons
+     allow in a pivot. Collected points are never inside the box's side (`solve.beside`).
 ### 18.5 Her hips lead her chest out of a pivot **[to build, small]**
 
 The lessons give the order "torso, hips, leg": his chest turns, hers goes with it, her hips

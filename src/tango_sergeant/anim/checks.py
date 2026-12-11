@@ -102,16 +102,51 @@ def _shoe_gap(lead: DancerPoses, foll: DancerPoses, motion: Motion) -> tuple[flo
     return best, where
 
 
-def _own_shoe_gap(d: DancerPoses, role: str, motion: Motion) -> float:
-    """The least gap between a dancer's two shoes while both are low."""
+def _own_shoe_gaps(d: DancerPoses, role: str, motion: Motion, low_at: float) -> np.ndarray:
+    """Per sample, the gap between a dancer's two shoes in plan while both balls are lower than
+    ``low_at`` (elsewhere infinite)."""
     c = motion.checks
     body = motion.rig.body(role)
     a1, b1 = _shoe(d, "LF", body, c)
     a2, b2 = _shoe(d, "RF", body, c)
     gap = segment_distance(a1, b1, a2, b2) - 2 * c.shoe_half_width
-    low = (d.ball["LF"][:, 2] < c.shoe_low) & (d.ball["RF"][:, 2] < c.shoe_low)
-    gap = np.where(low, gap, np.inf)
+    low = (d.ball["LF"][:, 2] < low_at) & (d.ball["RF"][:, 2] < low_at)
+    return np.where(low, gap, np.inf)
+
+
+def _own_shoe_gap(d: DancerPoses, role: str, motion: Motion) -> float:
+    """The least gap between a dancer's two shoes while both are low."""
+    gap = _own_shoe_gaps(d, role, motion, motion.checks.shoe_low)
     return float(gap.min()) if gap.size else math.inf
+
+
+def crossed_spans(landings: list) -> list[tuple[float, float]]:
+    """SOLVER 18.3: from each ``cross`` landing until the dancer's next landing, the feet touch
+    by design (the cruzada) and test 7c does not look."""
+    ordered = sorted(landings, key=lambda r: r.land)
+    spans = []
+    for i, r in enumerate(ordered):
+        if r.action == "cross":
+            end = ordered[i + 1].land if i + 1 < len(ordered) else math.inf
+            spans.append((r.land, end))
+    return spans
+
+
+def own_shoes(
+    d: DancerPoses, role: str, motion: Motion, u: np.ndarray, landings: list
+) -> tuple[float, int, str]:
+    """SOLVER 18.3, test 7c: the deepest overlap of a dancer's own two shoes in plan while both
+    balls are within ``own_shoe_low`` of the floor, outside the crossed spans: (overlap in m,
+    sample, the step it happened in)."""
+    gap = _own_shoe_gaps(d, role, motion, motion.checks.own_shoe_low)
+    for t0, t1 in crossed_spans(landings):
+        gap = np.where((u >= t0) & (u < t1), np.inf, gap)
+    if not gap.size or not np.isfinite(gap).any():
+        return 0.0, 0, ""
+    k = int(np.argmin(gap))
+    step = max((r for r in landings if r.land <= u[k]), key=lambda r: r.land, default=None)
+    text = f"step {step.index + 1} ({step.action})" if step is not None else "the start"
+    return max(-float(gap[k]), 0.0), k, text
 
 
 def pelvis_gap(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
@@ -355,6 +390,17 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     if gap < c.shoe_gap:
         k, text = where
         fail.append(f"7b shoes: {-gap * 100:.1f} cm overlap, {text} at {at(poses.u[k])}")
+    # 7c. A dancer's own two shoes (SOLVER 18.3): reported first, a failure once every clip passes.
+    u = np.asarray(poses.u)
+    for d, role in ((lead, "leader"), (foll, "follower")):
+        landings = couple.dancer(role).landings  # type: ignore[arg-type]
+        depth, k, step = own_shoes(d, role, motion, u, landings)
+        metrics[f"own_shoe_overlap_{role}"] = depth
+        if depth > c.own_shoe_overlap:
+            (fail if c.own_shoe_fails else warn).append(
+                f"7c own shoes: the {role}'s shoes {depth * 100:.1f} cm into each other at "
+                f"{at(poses.u[k])}, {step} (limit {c.own_shoe_overlap * 100:.1f})"
+            )
 
     # 13. Follower corrections stay small (the C1 limit; every library figure is C1 today).
     corrections = [r.correction for r in couple.follower.landings if r.correction is not None]
