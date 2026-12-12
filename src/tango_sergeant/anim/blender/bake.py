@@ -1602,6 +1602,9 @@ RECHECK_ROUNDS = 3  # the second look, his then hers, at most so often while eit
 # pose_hand: sample -> (bend asked, elevation e, D, m, psi, whether the rule turned the laid
 # fingers), radians but m.
 HIS_WRIST: dict[int, tuple] = {}
+# ... and with --trace, as keyed (the last try): those, the clamped fingers' angle from the palm
+# given and the roll pose_hand chose.
+HIS_LAST: dict[int, tuple] = {}
 
 
 HAND_BONE = re.compile(r"(hand|thumb|index|middle|ring|pinky)(_\d\d)?_(?P<s>[lr])$")
@@ -2957,6 +2960,7 @@ def bake(
             sample (own upper-spine frame). (lifts found, out most, jumps, elbow moves found)."""
             settled: dict[str, tuple] = {}
             HIS_WRIST.clear()  # the last laying's
+            HIS_LAST.clear()
             POLE_HELD.clear()
             turns: dict = {who: {} for who in RESTING}  # 17.16: past WRIST_POLE, the turn kept
             grip: dict = {}  # the grip's plane and tilt, carried from sample to sample (17.15)
@@ -3040,6 +3044,14 @@ def bake(
                             if terms[0] >= HIS_WRIST.get(k, (-1.0,))[0]:
                                 HIS_WRIST[k] = (*terms, hand is not fingers)
                         me.pose_hand(side, mine, palm, hand, FINGER_MOST, stop=touches)
+                        if who == "his" and trace:
+                            # As keyed (the last try): the fingers as pose_hand pointed them
+                            # against the palm it was given, and the roll it chose.
+                            a_, f_ = axis.normalized(), hand.normalized()
+                            if terms[0] > WRIST_BEND:
+                                f_ = a_.slerp(f_, WRIST_BEND / terms[0])
+                            HIS_LAST[k] = (*terms, hand is not fingers, f_.angle(palm, 0.0))
+                            HIS_LAST[k] += (me.rolls.get(side, 0.0),)
                         deepest = min(
                             (on.gap(p, r) for p, r, _ in me.limb(side, mine)[len(ARM_PARTS) :]),
                             key=lambda gap: gap[0],
@@ -3130,10 +3142,13 @@ def bake(
             acted = sorted(k for k, terms in HIS_WRIST.items() if terms[5])
 
             def at(k: int) -> str:
-                e, d, m, psi = HIS_WRIST[k][1:5]
+                return at_terms(k, HIS_WRIST[k])
+
+            def at_terms(k: int, terms: tuple) -> str:
+                e, d, m, psi = terms[1:5]
                 return (
                     f"count {poses['u0'] + k / spc:.2f}, sample {k}: bend asked "
-                    f"{math.degrees(HIS_WRIST[k][0]):.0f}, e {math.degrees(e):.0f}, D "
+                    f"{math.degrees(terms[0]):.0f}, e {math.degrees(e):.0f}, D "
                     f"{math.degrees(d):+.0f}, psi {math.degrees(psi):+.0f}, m {m:.2f}, t "
                     f"{paths['his'][0][k]:+.2f}, phi {math.degrees(paths['his'][1][k]):+.0f} deg"
                 )
@@ -3161,6 +3176,13 @@ def bake(
                     if k in HIS_WRIST
                 )
             )
+            for k in sorted(HIS_LAST):
+                print(
+                    f"NOTE trace his wrist (17.16) {at_terms(k, HIS_LAST[k])}; "
+                    f"{'turned' if HIS_LAST[k][5] else 'as laid'}, the fingers "
+                    f"{math.degrees(HIS_LAST[k][6]):.0f} deg from the palm, roll "
+                    f"{math.degrees(HIS_LAST[k][7]):+.0f} deg"
+                )
             print(
                 f"NOTE his wrist (17.16): the rule turned his laid fingers in {len(acted)} "
                 f"samples" + (f" (the first: {at(acted[0])})" if acted else "") + "; his "
