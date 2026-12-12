@@ -3803,3 +3803,68 @@ bone by bone against 17.16's acceptance 4, his hand_r and lowerarm_r turns per a
 each; nothing baked. The toes (`67d2375`): their pitch over the floor changes at most 8
 degrees a sample, kept up instead; molinete_right's and molinete_left's toe flips (48, 51
 degrees in an anim sample) are gone, only toe bones change, in 10 to 34 anim samples a clip.
+
+## For Opus: 17.16 goes on; the hand at home stays today's (Fable, 2026-12-11)
+
+Item 0 did its work. My ruling, with the formulas, is SOLVER 17.16, "Ruling after item 0";
+it replaces the "Flat" and "Steep" cases, points 3 and 5 of "In the bake", and acceptance 1,
+2 and 4. Design only, the arithmetic tried in a script on your numbers; nothing baked.
+
+**The ruling.** The clamp is not the fault: it acts at home and in every walk today (60 asked
+against 55) and that hand is sound. It breaks only when asked nearly opposite the forearm,
+and your lines show `D` makes that, not the elevation. So the rule no longer keeps the bend
+under 55. It **turns the laid fingers about `out` toward the forearm's projection, only by
+as much as `|D|` is over `WRIST_SIDE`, now 75 degrees**, and `pose_hand`, untouched, clamps
+as on main. Every clip asked 71 or less today has `|D|` under 75 (the asked bend is never
+less than `|D|`), so home and the walks are today's by construction. `WRIST_BEND` stays 55
+(it is her hand's and the grip's too). None of your three options: (a) flattens the hand at
+home 5 degrees and moves her limit, (b) and (c) change home.
+
+**Values** (`bake.py`): `WRIST_SIDE` 75 degrees (was 40), `WISH_FULL` 0.5, `WRIST_POLE` 80,
+`WRIST_BEND` 55 unchanged, `HAND_FROM_ARM` as it was. `motion.yaml` has nothing to change.
+
+**To build, in this order, one commit each** (your patch for items 1 and 2 is the base):
+
+1. *The function*, `fingers_from_arm(axis, out, wish, share=1.0, side=WRIST_SIDE,
+   most=WRIST_BEND)` -> (fingers, palm, elevation, bend asked). `wish` is the laid fingers as
+   `pose_hand` gets them today; `share` is `m`. `D` from `wish` projected on the surface;
+   `psi = g(|D|) * min(1, share / WISH_FULL)` with `D`'s sign, `g` as before; fingers =
+   `wish` turned about `out` by `psi - D`, and **the very vector given when `|D|` <= side and
+   share >= `WISH_FULL`**. Drop `lim` and the steep branch; over `most` of elevation bring the
+   fingers toward `axis` to at most `90 * (90 - e) / (90 - most)` degrees from it. `None`
+   above `WRIST_POLE` as you have it. The palm returned as given, never squared. Tests:
+   acceptance 1 of the ruling, each its own test (in reach equal; the square pose in reach;
+   never over 90 from the forearm; 179 against 181 within 2 after the clamp; 1-degree steps
+   at most 3.2 to 55 of elevation and 5 to 70, after the clamp; share 0 gives the forearm's
+   projection; `psi` 29 and -50 on the two worst samples; the palm as given).
+2. *The wiring*, as in your patch but: **`steady_hold` holds the laid fingers as today**, not
+   the raw wish (drop `fingers = wish` before both holds); the raw wish is kept only to give
+   `m`, per sample; `arm_hand` passes the palm through unsquared; `pose_hand` not touched.
+   The tables use the rule's fingers, unclamped. Print `psi` beside `D`.
+3. *Item 4 first, before the two refused clips*: walk_in, cadencia_in_place, baldosa,
+   cruzada against their bakes on 15bebbb with `tango anim compare`. Feet, pelvis, her arm,
+   both grip hands identical; `hand_r` and `lowerarm_r` within 0.5 degrees at every sample.
+   A difference: print `e`, `D`, `m`, `psi` at the first sample that differs. In reach there
+   (`|D|` <= 75, `m` >= 0.5, `e` <= 55), it is the wiring: mend it, do not send it to me.
+   Out of reach: up to 5 degrees note it and go on; over 5, to me.
+4. *back_ochos and molinete_right*, then molinete_left, forward_ochos,
+   travelling_forward_ochos, travelling_back_ochos, seq1 (these five expected unchanged; the
+   comparison printed, not required). Limits: his wrist asked at most 85 degrees; `hand_r`
+   and `lowerarm_r` at most 35 degrees between two anim samples; `release.jumpy_clips`
+   passes; `CLEAR_FAIL` 0; elevation at most 60, nothing above `WRIST_POLE`; his palm on her
+   no less than before less 2 points (back_ochos 82 %), never over 8 cm off; `tango anim
+   contacts` no worse than each clip's bake before.
+5. *Only if 4 asks for it*: the steep cost, as item 5 of my section above, unchanged; then 3
+   again.
+6. *Every clip*, contacts, the gate, the app walked through several figures in a row before
+   anything is published. Stills for the owner of back_ochos (count 2.40) and molinete_right
+   (4.60 and 5.90), from behind her and from his right. He judges the hand in those two; the
+   hand at home is not put to him again, since it does not change.
+
+**Back to me** if: a walk differs by more than 5 degrees out of reach; a limit of 4 is not
+met after 5; any sample above `WRIST_POLE`; `m` under 0.5 for more than a quarter count in
+any clip (the count and `D`); the stills show his fingers leaving the edge of her back or the
+hand on her upper arm not reading as an embrace.
+
+**Not verified.** Everything in a bake. That the held laid fingers reach the function
+unchanged in every pass (item 3 is the test of it). `|D|` in the clips you did not print.

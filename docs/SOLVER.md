@@ -2509,7 +2509,7 @@ about, her hand and both arms, is what he is to judge; the grip and the three cl
 forearm in her side are named to him as open. His answer on his hand's place (at her waist,
 or the couple closer) is still wanted and decides whether these homes stay.
 
-### 17.16 His resting hand takes its fingers from his forearm **[design, to build; the cause is as measured by Opus, the anim files and poses read by me, the rule's arithmetic tried in a script, not in a bake]**
+### 17.16 His resting hand takes its fingers from his forearm **[design, to build; revised after item 0, see "Ruling after item 0" at the end, which replaces the two cases, the bake's points 3 and 5 and acceptance 1, 2 and 4; the cause is as measured by Opus, the anim files and poses read by me, the rule's arithmetic tried in a script, not in a bake]**
 
 **What fails.** The publish gate (`release.jumpy_clips`, no body bone more than 45 degrees
 between two anim samples) refuses back_ochos and molinete_right: his right hand, on her back,
@@ -2556,6 +2556,10 @@ direction from the track as today, not yet projected. From them:
   that projection before it is normalised (1: the wish lies in the surface; 0: it stands on
   it and says nothing);
 - `D`, the angle from `u` to `v` about `out`, -180 to 180.
+
+*The two cases that follow, "Flat" and "Steep", are as first designed and are replaced by
+"Ruling after item 0" at the end of this section: they would have turned his hand at the
+square pose. They stay for the record.*
 
 **Flat, `e` at most `WRIST_BEND`.** The fingers lie in the surface, at `psi` from `u` toward
 `v`, and the palm is `-out`:
@@ -2711,6 +2715,124 @@ characters' sizes (`TANGO_CLEAR_SOLVE=1`):
   swept through 70 degrees of elevation at every heading and wish: 2.6 degrees of hand a
   degree), not committed or baked: they wait for the ruling on home. `tango anim compare
   --before <tag> [--after <tag>]` (item 4's tool) is built (`87cf7d3`).
+
+**Ruling after item 0 (Fable, 2026-12-11): the hand at home stays today's; the rule turns
+the wish only where it is out of reach, and the clamp stays the last word.** Design; the
+arithmetic tried in a script on item 0's numbers, nothing baked.
+
+*What item 0 showed.* The rule as first written aimed to keep the asked bend under
+`WRIST_BEND` so that `pose_hand`'s clamp was never reached. But the clamp is reached today at
+the square pose (60 asked against 55), and in every walk, and nothing is wrong there: it
+brings the fingers 5 degrees toward a forearm that comes at her back 38 degrees steep, and
+that hand is the one the owner has judged through 17.4 to 17.15. The clamp is not the fault.
+It breaks at one place only, a direction asked nearly opposite the forearm (130 and 166
+degrees), and item 0 shows that `D` makes those, not the elevation. So the first design cured
+more than was ill, and paid for it with the hand at home.
+
+*Not chosen.* A wider cone (`WRIST_BEND` 64, `WRIST_SIDE` 50): `WRIST_BEND` is also her
+hand's limit and the grip's (`GRIP_BEND_SPARE`), and with it his fingers at home would lie 5
+degrees flatter than today: a change at home for no reason in the dance. The wish at home
+turned toward his forearm, or the hand at home accepted as turning 13 to 15 degrees: both
+change a hand that is sound in every other clip to mend two.
+
+*The rule now.* At the hand, with the arm posed: `axis` and `out` as above; `laid`, the
+fingers exactly as `pose_hand` is given them today (`lay_hand`'s, held by `steady_hold`);
+`m`, the share of the raw wish in the surface as `lay_hand` found it (its `along` before it
+is normalised). `e`, `u` and `D` as above, `D` taken from `laid` projected onto the surface.
+
+- `g(|D|)` = `|D|` up to `WRIST_SIDE`, **now 75 degrees**; beyond it `WRIST_SIDE * (180 -
+  |D|) / (180 - WRIST_SIDE)`, to nothing when the wish is opposite the forearm;
+- `psi` = `g * min(1, m / WISH_FULL)` (`WISH_FULL` 0.5), with the sign of `D`;
+- the fingers are **`laid` turned about `out` by `psi - D`**: toward the forearm's
+  projection by as much as the wish is out of reach. Where `|D|` is at most 75 and `m` at
+  least 0.5 that turn is nothing, and the function returns the very vector it was given;
+- over `WRIST_BEND` of elevation the fingers are also brought toward `axis` until they are
+  no more than `90 * (90 - e) / (90 - WRIST_BEND)` degrees from it: 90 at the edge, where it
+  changes nothing (they are never over 90 from the forearm), a straight wrist at 90. Above
+  `WRIST_POLE` (80) the function gives `None` and the hand keeps its turn, as written;
+- the palm is returned as given, never made square here: `pose_hand` does that as it always
+  has, and takes its roll from the palm as given.
+
+`pose_hand` is main's, clamp and all, and is given these fingers. They are never more than 90
+degrees from the forearm (`cos e * cos psi` is not negative while `psi` is under 90), so the
+turn the clamp makes is always defined: 90 degrees and more away from where it breaks.
+
+*Why 75.* The asked bend is `acos(cos e * cos D)`, never less than `|D|`. Every clip asked 71
+degrees or less today (all those of item 0's list but back_ochos and molinete_right)
+therefore has `|D|` under 75 at every sample, and his hand in them is today's, sample for
+sample, as long as `m` is at least 0.5 and the elevation at most 55. With 60 instead, baldosa
+and cruzada (asked 69 and 70) would turn up to 3.5 degrees. The change is confined to the two
+clips that are refused and to the samples where the wish has gone round behind his forearm.
+
+*Tried in a script* (plain tuples, the clamp applied after; not in a bake): the square pose
+(`e` 38.5, `D` -50, `m` 0.97), walk_in's largest (`e` 35, `D` -53) and `e` 38 with `D` 64 and
+75 give today's posed hand to 0.000 degrees. back_ochos' worst sample (`e` 28, `D` +139):
+`psi` 29, asked 40, was 130. molinete_right's (`e` 8, `D` -110): `psi` -50, asked 50, was
+166. The wish 179 against 181 degrees round: posed hands 1.4 degrees apart, at any elevation
+and share. For one degree of forearm turned any way, the posed hand turns at most 2.4 degrees
+up to 45 of elevation, 3.0 up to 55, 3.4 up to 60, 4.5 up to 70 (`(1 + 75/105) / cos e` and
+a little; the first design had 2.6 up to 70). For a degree of wish, 3.1; of surface, 3.0.
+His forearm has to turn 11 degrees against her back in one anim sample, at 55 of elevation,
+before the hand turns the 35 of the acceptance; item 0 has his forearm at 8 to 39.
+
+*In the bake*, replacing points 3 and 5 of "In the bake" above; 1, 2, 4 and 6 stand:
+
+- `fingers_from_arm(axis, out, wish, share=1.0, side=WRIST_SIDE, most=WRIST_BEND)` ->
+  (fingers, palm, elevation, bend asked), `wish` being `laid`. No cone term (`lim`) and no
+  separate steep case.
+- **`steady_hold` holds what it holds today**: the wrist, the palm and the laid fingers. The
+  first design held the raw wish instead, which changes what is held in the walks. Only `m`
+  comes from the raw wish, per sample, unheld.
+- The tables measure the knuckles with the rule's fingers, unclamped as today: in reach they
+  are the same vector as today's, so the paths of the walks do not move.
+- `pose_hand` is not touched at all. The report of the largest asked bend stays, with `psi`
+  beside `D` in item 0's lines.
+
+*What changes to the eye.* At home and in the walks: nothing, by construction. In back_ochos
+and molinete_right, from where the wished direction passes 75 degrees round from his forearm
+on her back, his fingers stop following it and come back toward his forearm, to lie along it
+when the wish is behind it; the palm stays on its place. At back_ochos' worst sample the
+fingers are 110 degrees from where they were wished and 29 from his forearm: the hand lies on
+her upper arm along his own arm. That look is for the owner, in the app.
+
+*Acceptance*, replacing 1, 2 and 4 above; 3 follows 2's limits, 5 stands:
+
+1. *The rule alone.* In reach (`|D|` at most 75, share at least 0.5, `e` at most 55) the
+   function returns the vector given, equal, not near. The square pose's numbers (`e` 38.5,
+   `D` -50, share 0.97) are in reach. The fingers are never over 90 degrees from the forearm
+   for any `axis`, `out`, `wish` and share below `WRIST_POLE`. With the wish 179 and 181
+   degrees round, the two answers, clamped to `WRIST_BEND` as `pose_hand` does, are within 2
+   degrees. A forearm turned in steps of 1 degree, any way: the clamped fingers at most 3.2
+   degrees from the step before up to 55 of elevation, at most 5 up to 70. A share of 0 gives
+   the forearm's projection. `e` 28, `D` +139, share 0.79 gives `psi` 29 (within 1 degree);
+   `e` 8, `D` -110, share 0.66 gives -50. The palm comes back as given.
+2. *back_ochos and molinete_right.* His wrist asked at most 85 degrees (today 130 and 166;
+   the limit of 55 for the asked bend is withdrawn, the clamp takes the rest as it does at
+   home). `hand_r` and `lowerarm_r` at most 35 degrees between two anim samples;
+   `release.jumpy_clips` passes; `CLEAR_FAIL` 0 (back_ochos has one sample today, beside the
+   flip); elevation at most 60, nothing above `WRIST_POLE`; his palm on her no less than
+   before less 2 points (back_ochos 82 % on 15bebbb), never more than 8 cm off.
+4. *Nothing else changes*, walk_in, cadencia_in_place, baldosa and cruzada, by `tango anim
+   compare`: feet, pelvis, her arm and both grip hands identical; **`hand_r` and `lowerarm_r`
+   within 0.5 degrees of the bake before at every sample** (expected: none). The same
+   comparison is printed for molinete_left, forward_ochos, travelling_forward_ochos,
+   travelling_back_ochos and seq1 (asked 66 to 71 today, so expected the same), where it is
+   reported, not required. A difference in a walk is a fault of the wiring before it is one
+   of the design: find the first sample that differs and print `e`, `D`, `m` and `psi` there.
+   If `|D|` is at most 75, `m` at least 0.5 and `e` at most 55 there, the wiring changed
+   something (what is held, the palm, the order); mend it. If not, the rule acted in a walk:
+   up to 5 degrees it is noted and the build goes on; over 5 it comes to me with those
+   numbers and a still from behind her.
+
+The owner is not asked to judge the hand at home again: it does not change. He judges his
+hand in back_ochos and molinete_right, from behind her and from his right, at the counts
+that flipped.
+
+**Not known.** Whether `|D|` stays under 75 in the clips item 0 did not print (the bake's
+report says: any clip asked 75 or less is untouched). Whether `m` falls under 0.5 anywhere
+outside the two clips. Whether back_ochos' `CLEAR_FAIL` goes with the flip. Whether the hand
+lying along his forearm on her upper arm reads as an embrace: if it does not, the cure is in
+where the hand goes (the arm end of his track), not in this rule.
 
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
