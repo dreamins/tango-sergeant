@@ -3228,3 +3228,26 @@ their numbers, and if they are worse, raise `flow.from` for them and say so.
 **Not verified.** None of A to C is run. The speeds in A are arithmetic on a smoothstep.
 Whether the pelvis can leave the ball during a half turn without the standing leg reading
 as sliding is for the stills to show.
+
+**Built (Opus, 2026-12-11): test 17, a metric.** `checks.flow` (`flow_runs`, `flow_measure`;
+`solve.flow_pivot` is the definition above, `flow.from` in `motion.yaml`). A run starts at the
+landing before its first step, since the pivot turns in that step's window. The turn is of
+`pelvis_yaw` (her release and the contra twist in it); "still" is the longest stretch at a
+time. Printed by `tango anim check` as "hips turn up to ... deg a count, still ... counts",
+each limit broken as a note, a failure once `checks.flow_fails`. Before A to C (the same with
+both sizes):
+
+| clip | her hips, deg a count | his | her pelvis still, counts | his |
+|---|---|---|---|---|
+| forward_ochos | 324 | 120 | 0.93 | 1.00 |
+| travelling_forward_ochos | 339 | 94 | 0.93 | 0.97 |
+| back_ochos | 394 | 0 | 0.90 | 0.53 |
+| travelling_back_ochos | 520 | 18 | 0.47 | 0.67 |
+| seq1 | 324 | 120 | 0.93 | 1.07 |
+| molinete_left | 290 | 60 | 0.20 | 8.43 |
+| molinete_right | 290 | 76 | 0.07 | 6.73 |
+| cadencia_left_half_turn | 260 | 260 | 0.13 | 0.30 |
+
+The molinetes' and the cadencia half turn's pivots qualify too (hers, and in the cadencia
+both). In the molinetes he turns on the spot through the whole run by design, so (b) cannot
+hold for him there whatever A to C do.

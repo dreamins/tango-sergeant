@@ -105,6 +105,13 @@ class Chest(_M):
     keep: float = 180.0
 
 
+class Flow(_M):
+    """SOLVER 18.9: the pivot is part of the step. A flow pivot is a one-foot pivot of ``from``
+    degrees or more on a step that takes weight, the step before having taken weight too."""
+
+    from_: float = Field(45.0, alias="from")
+
+
 class Lead(_M):
     """The lead comes first (SOLVER 4.8): a window before each landing, as fractions of the
     step's preparation window, and the upper bodies' incline toward a travelling step."""
@@ -266,6 +273,13 @@ class Checks(_M):
     own_shoe_low: float = 0.02
     own_shoe_overlap: float = 0.005
     own_shoe_fails: bool = False
+    # SOLVER 18.9, test 17: through a run of flow pivots neither pelvis turns faster than
+    # flow_turn degrees a count nor is slower than flow_still_speed m a count for more than
+    # flow_still counts at a time (a metric until flow_fails).
+    flow_turn: float = 260.0
+    flow_still_speed: float = 0.05
+    flow_still: float = 0.25
+    flow_fails: bool = False
     chest_gap: tuple[float, float] = (-0.02, 0.01)  # 5b: chest fronts in line, m
     landing: float = 0.001
     sliding: float = 0.001
@@ -288,6 +302,7 @@ class Motion(_M):
     weight: Weight = Weight()
     hips: Hips = Hips()
     chest: Chest = Chest()
+    flow: Flow = Flow()
     lead: Lead = Lead()
     head: dict[str, float] = Field(default_factory=lambda: {"leader": 20.0, "follower": -25.0})
     couple: Couple = Couple()

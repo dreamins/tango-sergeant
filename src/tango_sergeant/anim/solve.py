@@ -684,6 +684,53 @@ def couple_turn(step: Step) -> bool:
     return a * b > 0 and abs(a) + abs(b) > COUPLE_TURN_MIN
 
 
+def flow_pivot(rs: RoleStep | None, before: RoleStep | None, least: float) -> bool:
+    """SOLVER 18.9: a one-foot pivot of ``least`` degrees or more on a step that takes weight
+    (not `action: pivot`), where the step ``before`` took weight too (not out of a hold, a rest
+    or the clip's start: ``before`` None)."""
+    return (
+        rs is not None
+        and before is not None
+        and rs.pivot is not None
+        and rs.pivot.feet != "both"
+        and rs.action != "pivot"
+        and rs.transfers
+        and before.transfers
+        and abs(rs.pivot.degrees) >= least
+    )
+
+
+def flow_steps(steps: list[SolveStep], role: Role, least: float) -> set[int]:
+    """The indices of ``steps`` on which ``role`` makes a flow pivot (SOLVER 18.9)."""
+    return {
+        i
+        for i in range(1, len(steps))
+        if steps[i].kind != "rest"
+        and steps[i - 1].kind != "rest"
+        and flow_pivot(getattr(steps[i].step, role), getattr(steps[i - 1].step, role), least)
+    }
+
+
+def flow_runs(
+    steps: list[SolveStep], first_window: float, least: float
+) -> list[tuple[float, float]]:
+    """SOLVER 18.9, test 17: (first landing, last landing) of each run of consecutive steps on
+    which either dancer makes a flow pivot. A pivot turns in its step's window, so a run starts
+    at the landing before its first step."""
+    flows = flow_steps(steps, "leader", least) | flow_steps(steps, "follower", least)
+    wins = _windows(steps, first_window)
+    runs: list[tuple[float, float]] = []
+    last = None
+    for i in sorted(flows):
+        start, end = steps[i].land - wins[i], steps[i].land
+        if last is not None and last == i - 1:
+            runs[-1] = (runs[-1][0], end)
+        else:
+            runs.append((start, end))
+        last = i
+    return runs
+
+
 def level_with(point: Vec, reference: Vec, heading: float) -> Vec:
     """Move ``point`` along ``heading`` until it is level with ``reference`` (tight cross)."""
     h = (math.cos(heading), math.sin(heading))

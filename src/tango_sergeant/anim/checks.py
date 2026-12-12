@@ -24,7 +24,7 @@ from .pose import (
     facing_errors,
     hip_release,
 )
-from .solve import Couple, pivots_out, turns_in_place
+from .solve import Couple, flow_runs, pivots_out, turns_in_place
 
 # 5b: her weight still settling on a foot turned on its still ball (SOLVER 8, 5b).
 SETTLING = 0.005
@@ -317,6 +317,67 @@ def torso_hips_leg(
     return out
 
 
+def flow_measure(
+    u: np.ndarray, d: DancerPoses, runs: list[tuple[float, float]], still_speed: float, spc: int
+) -> tuple[float, float, float, float]:
+    """SOLVER 18.9, test 17, for one dancer over the runs of flow pivots: (fastest turn of the
+    pelvis in degrees a count, its count; longest time in counts at a stretch with the pelvis
+    slower than ``still_speed`` m a count, the count it starts)."""
+    yaw = np.degrees(np.unwrap(d.pelvis_yaw))
+    turn = np.abs(np.diff(yaw)) * spc
+    speed = np.linalg.norm(np.diff(d.pelvis[:, :2], axis=0), axis=1) * spc
+    fastest, fast_at, longest, still_at = 0.0, math.nan, 0.0, math.nan
+    for t0, t1 in runs:
+        idx = np.flatnonzero((u[:-1] >= t0 - 1e-9) & (u[1:] <= t1 + 1e-9))
+        if not len(idx):
+            continue
+        k = idx[int(np.argmax(turn[idx]))]
+        if turn[k] > fastest:
+            fastest, fast_at = float(turn[k]), float(u[k])
+        run = 0
+        for k in idx:
+            run = run + 1 if speed[k] < still_speed else 0
+            if run / spc > longest:
+                longest, still_at = run / spc, float(u[k - run + 1])
+    return fastest, fast_at, longest, still_at
+
+
+def flow(couple: Couple, poses: Poses, motion: Motion, metrics: dict) -> list[str]:
+    """SOLVER 18.9, test 17: from the first landing to the last of each run of steps with flow
+    pivots neither pelvis turns faster than checks.flow_turn degrees a count nor stays slower
+    than checks.flow_still_speed for more than checks.flow_still counts at a time. Returns the
+    problems found; the numbers go into ``metrics``."""
+    c = motion.checks
+    runs = flow_runs(couple.steps, couple.first_window, motion.flow.from_)
+    if not runs:
+        return []
+    u = np.asarray(poses.u)
+    out = []
+    turn, still = 0.0, 0.0
+    for role in ("leader", "follower"):
+        fastest, fast_at, longest, still_at = flow_measure(
+            u,
+            poses.dancer(role),
+            runs,
+            c.flow_still_speed,
+            poses.samples_per_count,  # type: ignore[arg-type]
+        )
+        metrics[f"{role}.flow_turn"], metrics[f"{role}.flow_still"] = fastest, longest
+        turn, still = max(turn, fastest), max(still, longest)
+        if fastest > c.flow_turn:
+            out.append(
+                f"17 flow: the {role}'s hips turn {fastest:.0f} degrees a count at count "
+                f"{fast_at:.2f} (limit {c.flow_turn:.0f})"
+            )
+        if longest > c.flow_still + 1e-9:
+            out.append(
+                f"17 flow: the {role}'s pelvis is still for {longest:.2f} counts from count "
+                f"{still_at:.2f} (limit {c.flow_still:.2f})"
+            )
+    metrics["flow_turn_max"], metrics["flow_still_max"] = turn, still
+    return out
+
+
 def _span_landings(couple: Couple, motion: Motion) -> list:
     """Her landings whose pivots make chest_spans, in the same order."""
     out = []
@@ -587,6 +648,11 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
             f"16 reach: her left and his right shoulder {reach[k] * 100:.1f} cm apart at "
             f"{at(poses.u[k])} (the arms' mean {arms * 100:.1f})"
         )
+
+    # 17. Flow (SOLVER 18.9): nobody stops and no hips whip through a run of flow pivots; a
+    # metric until checks.flow_fails.
+    for text in flow(couple, poses, motion, metrics):
+        (fail if c.flow_fails else notes).append(text)
 
     # 13. Follower corrections stay small (the C1 limit; every library figure is C1 today).
     corrections = [r.correction for r in couple.follower.landings if r.correction is not None]

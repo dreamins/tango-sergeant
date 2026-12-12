@@ -2,11 +2,22 @@
 
 import math
 
+import numpy as np
 import pytest
 
+from tango_sergeant.anim.checks import check, flow_measure
 from tango_sergeant.anim.params import load_motion
-from tango_sergeant.anim.solve import solve_figure
+from tango_sergeant.anim.pose import sample
+from tango_sergeant.anim.solve import (
+    figure_steps,
+    flow_pivot,
+    flow_runs,
+    flow_steps,
+    solve_drill,
+    solve_figure,
+)
 from tango_sergeant.choreo import load_library
+from tango_sergeant.choreo.model import RoleStep
 
 LIB = load_library()
 MOTION = load_motion()
@@ -48,3 +59,64 @@ def test_aim_next_pivot_moves_her_landings_only_where_he_pivots_alone():
         assert targets(name, AIM_OWN) == targets(name, AIM_NEXT)
     own, nxt = targets("forward_ochos", AIM_OWN), targets("forward_ochos", AIM_NEXT)
     assert max(math.dist(a, b) for a, b in zip(own, nxt, strict=True)) > 0.03
+
+
+def _rs(action, degrees=None, **extra):
+    data = {"foot": "LF", "action": action, **extra}
+    if degrees is not None:
+        data["pivot"] = {"degrees": degrees}
+    return RoleStep.model_validate(data)
+
+
+def test_a_flow_pivot_is_one_foot_on_a_weight_step_after_a_weight_step():
+    walked = _rs("fwd")
+    assert flow_pivot(_rs("fwd", 45), walked, 45.0)
+    assert flow_pivot(_rs("close", -64), walked, 45.0)
+    assert not flow_pivot(_rs("fwd", 44), walked, 45.0)  # too small
+    assert not flow_pivot(_rs("fwd", 90), None, 45.0)  # the clip's start
+    assert not flow_pivot(_rs("fwd", 90), _rs("hold"), 45.0)  # out of a hold
+    assert not flow_pivot(_rs("pivot", 90), walked, 45.0)  # a turn in place
+    assert not flow_pivot(_rs("close", 90, weight="none"), walked, 45.0)  # takes no weight
+
+
+def test_flow_runs_go_from_the_landing_before_to_the_last_landing():
+    steps = figure_steps(LIB.figures["forward_ochos"])
+    # Her first pivot is out of the clip's start; her next three, and his 52 and -64, flow.
+    assert flow_steps(steps, "follower", 45.0) == {1, 2, 3}
+    assert flow_steps(steps, "leader", 45.0) == {1, 2}
+    assert flow_runs(steps, MOTION.first_window, 45.0) == [(0.0, 6.0)]
+    assert flow_runs(steps, MOTION.first_window, 360.0) == []
+    # In seq1 the cross before the ochos takes weight: her first pivot flows too.
+    couple = solve_drill(LIB.sequences["seq1"], LIB, MOTION)
+    first = next(i for i, s in enumerate(couple.steps) if s.figure == "forward_ochos")
+    assert first in flow_steps(couple.steps, "follower", 45.0)
+
+
+def test_flow_measure_finds_the_fastest_turn_and_the_longest_stop():
+    spc = 10
+    u = np.arange(0, 4.0 + 1e-9, 1 / spc)
+
+    class D:
+        pass
+
+    d = D()
+    x = np.where(u < 1.0, u * 0.2, np.where(u < 2.0, 0.2, 0.2 + (u - 2.0) * 0.2))
+    d.pelvis = np.column_stack([x, np.zeros_like(u), np.ones_like(u)])
+    d.pelvis_yaw = np.radians(np.where(u < 3.0, 0.0, (u - 3.0) * 300.0))
+    fastest, fast_at, still, still_at = flow_measure(u, d, [(0.0, 4.0)], 0.05, spc)
+    assert fastest == pytest.approx(300.0)
+    assert fast_at >= 3.0
+    assert still == pytest.approx(1.0) and still_at == pytest.approx(1.0)
+    # Outside the runs nothing counts.
+    assert flow_measure(u, d, [(2.0, 2.9)], 0.05, spc)[0] == 0.0
+
+
+def test_test_17_is_a_metric_until_flow_fails():
+    couple = solve_figure(LIB.figures["back_ochos"], MOTION, lib=LIB)
+    poses = sample(couple, MOTION)
+    report = check(couple, poses, MOTION)
+    assert report.metrics["flow_turn_max"] > 0.0 and "flow_still_max" in report.metrics
+    assert not [f for f in report.failures if f.startswith("17")]
+    strict = _with(MOTION, "checks", flow_turn=1.0, flow_fails=True)
+    report = check(couple, poses, strict)
+    assert [f for f in report.failures if f.startswith("17 flow")]

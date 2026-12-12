@@ -1169,7 +1169,7 @@ def _with(motion, sets: list[str] | None):
         return motion
     import yaml
 
-    data = motion.model_dump()
+    data = motion.model_dump(by_alias=True)  # flow.from, as motion.yaml spells it
     for item in sets:
         key, eq, raw = item.partition("=")
         if not eq or not key:
@@ -1552,6 +1552,12 @@ def _print_report(report) -> None:
         + (
             f", shoulders up to {m['reach_max'] * 100:.1f} cm at count {m['reach_at']:.2f}"
             if "reach_max" in m
+            else ""
+        )
+        + (
+            f", hips turn up to {m['flow_turn_max']:.0f} deg a count, still "
+            f"{m['flow_still_max']:.2f} counts"
+            if "flow_turn_max" in m
             else ""
         )
         + "".join(
