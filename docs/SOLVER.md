@@ -3157,7 +3157,7 @@ Item 2, her first forward-ocho landing alone and in seq1, target minus her own f
 frame: before x +0.66 y +0.28 and x -0.93 y -0.30 cm, 1.69 cm apart; with item 1 x +6.72 y
 -0.35 and x +6.92 y -0.27, 0.22 cm apart. It goes, as expected.
 
-### 18.9 Flow: the pivot is part of the step, and nobody stops **[built (test 17 a metric, A, B, C) and on since 2026-12-11 with her places refitted: see "Flow is on"; the free foot and test 17 (b) to build]**
+### 18.9 Flow: the pivot is part of the step, and nobody stops **[built (test 17 a metric, A, B, C) and on since 2026-12-11 with her places refitted: see "Flow is on"; the free foot built, see its note; test 17 (b) to build]**
 
 The owner, 2026-12-11: "Zigzag ochos doesn't look very "flowy" it's jerking movements".
 
@@ -3424,3 +3424,62 @@ her pelvis still through a large pivot) are solved with `BEFORE_FLOW` (flow off,
 his next pivot), since they test what flow replaces; forward_ochos' pins follow the content
 (his hips 36 degrees end to end, his feet within 20 cm, which flow pivots flow); her free toe
 in a pivot is bounded at 2 cm (1.6 measured, 1.4 before).
+
+**Built (Opus, 2026-12-11): the free foot near the standing foot ("For Opus", 1), with three
+departures.** `Moving.near` and `solve.near_span`; `flow.near`, `near_frame`, `near_ease`,
+`near_turn` in `params.py` (not in `motion.yaml`; `flow.near: 0` is the solver as committed
+before it, `poses.json` byte-identical for every clip with both sizes). For the free foot of a
+flow pivot that tucks (18.4: `pivot.tuck_from`, 90 degrees or more): from where its ball comes
+within `near` (1) shoe length (ball to heel and `checks.shoe_toe`: 22 cm for her) of the
+standing ball until it is that far out again after the tuck, its heading is the standing
+shoe's and the step's turnout; then it turns to its landing heading by the landing. From where
+it comes within `near_frame` of the standing ball it turns with the standing shoe, and its way
+to the tuck goes from where it is then (no jump) to the tuck, round the keep-out (or over it),
+in the standing shoe's current frame (`Moving.near_start`); outside that it comes in as before
+(the pivot's turn times the square of its share of the way in). A foot that sets off that near
+(forward_ochos' first step, 11 cm; travelling_forward_ochos', 8 cm) goes over to turning with
+the standing shoe from its release, over `near_ease` (0.15) of its travel.
+
+Departures, each measured:
+- **Only pivots that tuck.** The molinetes' flow pivots (45 to 60 degrees, no tuck) land
+  her free foot 55 degrees off the standing shoe (a side step round him): held parallel while
+  near, it had to turn 50 degrees in the last 5 cm of its step and the heel swept through the
+  standing shoe (7c, molinete_right 1.8 -> 5.2 cm). The 60-degree pivot in
+  travelling_back_ochos is left as well. The molinetes are byte-identical.
+- **The frame from 0.6 of a shoe length (13 cm for her), the heading from a whole one.**
+  Turning with the standing shoe from 22 cm out carries the foot round at that radius while
+  the standing foot turns fastest: in travelling_forward_ochos her last step's foot was 54% of
+  its way along at his lead (test 14 fails over 50%; 47% before). From 13 cm it is 49% (both
+  sizes). Her own shoes measure the same within 0.1 cm either way.
+- **Her heading goes over evenly from the release, not at once.** For a foot coming in from
+  further out it is the standing shoe's when it comes within the shoe length or by `near_turn`
+  (0.45) of its travel, whichever is later. Taken by the time it came near, her heading turned
+  30 degrees in 0.3 count in forward_ochos, the reach no longer lifted her heel as the foot
+  went over the standing one, and her free toe rose to 1.80 cm (the limit given was 1.7).
+
+Her own shoes in each other (7c, worst anywhere in the clip, cm; default sizes / measured
+rig), before -> after:
+
+| clip | before | after |
+|---|---|---|
+| forward_ochos | 5.2 / 4.9 | 0.9 / 0.8 |
+| back_ochos | 5.5 / 5.1 | 0.8 / 0.6 |
+| travelling_back_ochos | 1.4 / 1.3 | 0.8 / 0.6 |
+| seq1 | 5.2 / 4.9 | 1.3 / 1.0 (at count 26.50, a back step outside the ochos; at the ochos 0.9 / 0.6) |
+| travelling_forward_ochos | 9.0 / 9.0 | 5.6 / 5.2 |
+
+travelling_forward_ochos stays over 2 cm because of where she lands, not how the foot comes
+in: her first step lands her right ball 7.7 cm beside her left, 4.7 / 4.5 cm of shoe in shoe
+while she stands on both (count 0), and her second lands her left 26 cm ahead with its toe
+2.5 / 2.0 cm over her right heel (count 2). As her standing foot turns before the free foot
+has come near, the overlap grows to 5.4 (count 0.27) and 5.6 (count 2.50). Her places are
+content: Fable's.
+
+Unchanged or within what was asked, both sizes: tests 1 to 16 pass on all 28 clips (`tango
+anim check`, `pytest`); every clip without a flow pivot that tucks is byte-identical, and so
+are the molinetes and the cadencia half turn; her largest correction is unchanged (test 13);
+partners' shoes (7b) unchanged (forward_ochos 5.0 -> 5.1 cm clear); her fastest foot (test 6)
+forward_ochos 2.5 -> 2.2 m/s, travelling_forward_ochos 2.8 -> 2.8 / 3.0, the rest unchanged.
+Her free toe in a pivot (`pivot_free_toe_max`): forward_ochos 1.60 -> 1.66 / 1.55 -> 1.55,
+seq1 1.62 -> 1.66 / 1.62, travelling_forward_ochos 1.38 -> 1.44 / 1.22 -> 1.30;
+back_ochos stays at 1.71, as before this. Not baked: nobody has looked at it.

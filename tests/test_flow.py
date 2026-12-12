@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from tango_sergeant.anim.checks import check, flow_measure
+from tango_sergeant.anim.curves import progress, rotate
 from tango_sergeant.anim.output import poses_json
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
@@ -17,6 +18,7 @@ from tango_sergeant.anim.solve import (
     flow_pivot,
     flow_runs,
     flow_steps,
+    near_span,
     pass_velocities,
     solve_drill,
     solve_figure,
@@ -234,6 +236,102 @@ def test_her_pelvis_passes_over_the_ball_and_does_not_wait():
     couple = solve_figure(LIB.figures["back_ochos"], held, lib=LIB)
     report = check(couple, sample(couple, held), held)
     assert report.metrics["follower.flow_still"] > 0.5
+
+
+def test_near_span_finds_where_the_ball_comes_within_reach_and_leaves_it():
+    # In from 40 cm in front along a straight line to a tuck 11 cm beside, out 40 cm behind.
+    p0, p1, p2 = (0.40, 0.0), (0.0, 0.11), (-0.40, 0.0)
+
+    def path(g):
+        if g < 0.5:
+            t = g / 0.5
+            return (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t)
+        t = (g - 0.5) / 0.5
+        return (p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t)
+
+    at, out = near_span(path, 0.5, 0.22)
+    assert 0.0 < at < 0.5 < out < 1.0
+    assert math.hypot(*path(at)) <= 0.22 < math.hypot(*path(at - 0.01))
+    assert math.hypot(*path(out)) > 0.22 >= math.hypot(*path(out - 0.01))
+    assert near_span(path, 0.5, 0.5) == (0.0, 1.0)  # sets off near and stays near
+    assert near_span(path, 0.5, 0.05) == (0.5, 0.5)  # never near: at the tuck, as before
+
+
+def _flow_foot(name, index, motion=FLOW):
+    couple = solve_figure(LIB.figures[name], motion, lib=LIB)
+    foll = couple.follower
+    rec = next(r for r in foll.landings if r.index == index)
+    moving = next(m for m in foll.tracks[rec.foot] if isinstance(m, Moving) and m.land == rec.land)
+    return foll, rec, moving
+
+
+def test_near_the_standing_foot_the_free_foot_is_in_its_frame():
+    # back_ochos, her second step: in from a stride, a half turn on the standing foot.
+    foll, rec, m = _flow_foot("back_ochos", 2)
+    standing = "LF" if rec.foot == "RF" else "RF"
+    assert m.near_yaw is not None and m.near_start is not None
+    assert 0.0 < m.near_at < m.split < m.near_out <= 1.0
+    assert m._travel(progress(m.t_r, m.land, m.time_at(0.3)), m.time_at(0.3)) == pytest.approx(0.3)
+    turnout = math.radians(FLOW.steps.turnout) * (1 if rec.foot == "LF" else -1)
+    u0, u1 = m.time_at(m.near_at), m.time_at(m.split)
+    assert m.t_r < m.near_until < u1
+    for k in range(1, 20):
+        u = u0 + (u1 - u0) * k / 20
+        free, stand = m.at(u), foll.foot(standing, u)
+        # The heading is the standing shoe's and the turnout, once it has turned over ...
+        if u >= m.near_until:
+            assert math.remainder(free.yaw - stand.yaw - turnout, math.tau) == pytest.approx(0.0)
+        # ... and the ball is on its way to the tuck in the standing shoe's current frame.
+        g = m._travel(progress(m.t_r, m.land, u), u)
+        here = rotate(-m.spin.angle(u), (free.x - stand.x, free.y - stand.y))
+        assert here == pytest.approx(m._near_way(g), abs=1e-9)
+    tuck = m.at(m.time_at(m.split))
+    stand = foll.foot(standing, m.time_at(m.split))
+    assert rotate(-m.spin.angle(m.time_at(m.split)), (tuck.x - stand.x, tuck.y - stand.y)) == (
+        pytest.approx(m.p1)
+    )
+    # No jump where it comes near; on its target at the landing, turned all the way.
+    a, b = m.at(u0 - 1e-7), m.at(u0 + 1e-7)
+    assert (a.x, a.y, a.yaw) == pytest.approx((b.x, b.y, b.yaw), abs=1e-4)
+    end = m.at(m.land)
+    assert (end.x, end.y, end.yaw) == pytest.approx((*m.target, m.yaw_end))
+
+
+def test_a_free_foot_that_sets_off_near_goes_over_to_turning_with_the_standing_foot():
+    # forward_ochos, her first step: the free foot starts beside the standing one.
+    foll, rec, m = _flow_foot("forward_ochos", 1)
+    standing = "LF" if rec.foot == "RF" else "RF"
+    assert m.near_at == 0.0 and m.near_start is None
+    assert m.near_until == pytest.approx(m.t_r + FLOW.flow.near_ease * (m.land - m.t_r))
+    a, b = m.at(m.t_r - 1e-7), m.at(m.t_r + 1e-7)
+    assert (a.x, a.y, a.yaw) == pytest.approx((b.x, b.y, b.yaw), abs=1e-4)
+    u = m.near_until + 0.05
+    free, stand = m.at(u), foll.foot(standing, u)
+    turnout = math.radians(FLOW.steps.turnout) * (1 if rec.foot == "LF" else -1)
+    assert math.remainder(free.yaw - stand.yaw - turnout, math.tau) == pytest.approx(0.0)
+
+
+def test_a_smaller_pivot_and_near_0_keep_the_foot_as_before():
+    # travelling_back_ochos pivots 60 degrees on one step: under tuck_from, no tuck, no rule.
+    couple = solve_figure(LIB.figures["travelling_back_ochos"], FLOW, lib=LIB)
+    flows = [m for t in couple.follower.tracks.values() for m in t if getattr(m, "comes_in", 0)]
+    small = [m for m in flows if abs(math.degrees(m.spin.delta)) < FLOW.pivot.tuck_from]
+    assert small and len(small) < len(flows)
+    for m in flows:
+        assert (m.near_yaw is None) == (m in small)
+    off = _with(FLOW, "flow", near=0.0)
+    _, _, m = _flow_foot("back_ochos", 2, off)
+    assert m.comes_in and m.near_yaw is None
+
+
+@pytest.mark.parametrize("name", ["forward_ochos", "back_ochos", "travelling_back_ochos"])
+def test_her_own_shoes_stay_apart_through_flow_pivots(name):
+    # SOLVER 18.9, for Opus 1: 7c back to 2 cm or less (5.2, 5.5 and 1.4 cm before).
+    couple = solve_figure(LIB.figures[name], MOTION, lib=LIB)
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert report.metrics["own_shoe_overlap_follower"] <= 0.02
+    assert report.metrics["follower.pivot_free_toe_max"] <= 0.0175
+    assert report.ok
 
 
 def test_he_keeps_moving_while_she_turns():

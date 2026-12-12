@@ -124,6 +124,18 @@ class Flow(_M):
     # arrival, with no hold, and arrives this share of the step after its landing.
     keep_moving: bool = True
     arrive: float = 0.5
+    # SOLVER 18.9, for Opus 1: the free foot of a flow pivot that tucks, while its ball is
+    # within ``near`` shoe lengths (ball to heel and the toe) of the standing ball, has the
+    # standing shoe's heading and the turnout (0: off, as before), gone over to evenly from
+    # its release: by ``near_ease`` of its travel if it sets off that near, else when it comes
+    # near or by ``near_turn`` of its travel, whichever is later (sooner, her toe rose to 1.8
+    # cm over the standing foot). Within ``near_frame`` shoe lengths it turns with the standing
+    # shoe, its way to the tuck and the keep-out in that shoe's current frame (from a whole
+    # shoe length, her foot was 54% along its way at his lead: test 14).
+    near: float = Field(1.0, ge=0.0)
+    near_ease: float = Field(0.15, ge=0.0, le=1.0)
+    near_turn: float = Field(0.45, ge=0.0, le=1.0)
+    near_frame: float = Field(0.6, ge=0.0)
 
 
 class Lead(_M):

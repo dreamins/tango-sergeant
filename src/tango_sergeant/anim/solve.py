@@ -43,6 +43,7 @@ from .curves import (
     scale,
     smoothstep,
     sub,
+    wrap,
 )
 from .params import Body, Motion
 
@@ -314,6 +315,30 @@ def detour(a: Vec, b: Vec, fwd: Vec, p: float) -> Vec | None:
     return (fwd[0] * x + left[0] * y, fwd[1] * x + left[1] * y)
 
 
+def near_span(path: Callable[[float], Vec], split: float, near: float) -> tuple[float, float]:
+    """SOLVER 18.9, for Opus 1: the progress along a flow pivot's free-foot ``path`` (0..1,
+    positions relative to the standing ball, ``split`` at the tuck) at which the ball first
+    comes within ``near`` of the standing ball, and at which it is next that far away after
+    the tuck. In at the tuck if it never comes that near (0 if it sets off near); out at the
+    tuck if the tuck is not near, and at the landing (1) if it never goes that far."""
+    steps = 200
+    at = split
+    for k in range(steps + 1):
+        g = split * k / steps
+        if math.hypot(*path(g)) <= near:
+            at = g
+            break
+    out = split
+    if math.hypot(*path(split)) <= near:
+        out = 1.0
+        for k in range(1, steps + 1):
+            g = split + (1.0 - split) * k / steps
+            if math.hypot(*path(g)) > near:
+                out = g
+                break
+    return at, out
+
+
 @dataclass(frozen=True)
 class Carried:
     """The free foot during a pivot: it collects and is carried around the standing ball
@@ -447,6 +472,112 @@ class Moving:
     # only as far as it has come in toward the standing foot (to p1), so it does not sweep
     # round at a stride's length. False: it turns with the standing foot from the start.
     comes_in: bool = False
+    # SOLVER 18.9, for Opus 1 (``near``): near the standing foot a flow pivot's free foot has
+    # the standing shoe's heading and the turnout (``near_yaw``, frame before the pivot), gone
+    # over to evenly in time from the release to ``near_until`` and held to travel progress
+    # ``near_out``; from ``near_at`` (nearer still) it turns with the standing shoe, its way
+    # in going from where it is then (``near_start``, leaving with ``near_tangents``) to the
+    # tuck, round the keep-out, in the standing shoe's current frame. A foot that sets off
+    # that near (``near_at`` 0) goes over to turning with it as its heading goes over.
+    # ``near_yaw`` None: as before.
+    near_at: float = 0.0
+    near_out: float = 1.0
+    near_yaw: float | None = None
+    near_start: Vec | None = None
+    near_tangents: tuple[Vec, Vec] = ((0.0, 0.0), (0.0, 0.0))
+    near_until: float = 0.0
+
+    def _yaw(self, g: float, lag: float = 0.0, w: float = 0.0) -> float:
+        """The foot's heading at travel progress ``g``, before its share of the pivot's turn is
+        added (``lag`` behind the standing foot's): it turns evenly to its landing heading, or,
+        near the standing foot (``w`` of the way over to it), to the standing shoe's
+        (``near_yaw``), held while near, then from ``near_out`` to its landing heading."""
+        yaw = self.yaw0 + self.dyaw * g
+        if self.near_yaw is None:
+            return yaw
+        yaw += w * (self.near_yaw + lag - yaw)
+        if g > self.near_out:
+            yaw += smoothstep(self.near_out, 1.0, g) * (self.yaw0 + self.dyaw - yaw)
+        return yaw
+
+    def _share(self, g: float) -> float:
+        """How much of the pivot's turn an incoming foot of a flow pivot has taken at travel
+        progress ``g``: the square of its share of the way in to p1."""
+        share = min(1.0, g / self.split) if self.mode == "path" and self.split > 0 else g
+        return share * share
+
+    def _near_way(self, g: float) -> Vec | None:
+        """Near the standing foot on the way in (``near_start`` set, ``near_at`` <= g <
+        ``split``): the ball relative to the standing ball in the standing shoe's current
+        frame, from where it came near to the tuck; else None."""
+        if self.near_start is None or not self.near_at <= g < self.split:
+            return None
+        tau = (g - self.near_at) / (self.split - self.near_at)
+        m0, m1 = self.near_tangents
+        return detour(self.near_start, self.p1, self.fwd, tau) or hermite(
+            self.near_start, self.p1, m0, m1, tau
+        )
+
+    def _near(self, u: float, g: float, local: Vec, phi: float) -> tuple[Vec, float, float]:
+        """SOLVER 18.9, for Opus 1: the ball (``local``), the turn applied to it (``phi``) and
+        its heading before that turn, for a flow pivot's foot near the standing foot."""
+        turn = self.spin.angle(u) if self.spin is not None else 0.0
+        w = smoothstep(self.t_r, self.near_until, u)
+        before = phi
+        way = self._near_way(g)
+        if way is not None:  # come near: in the standing shoe's current frame
+            local, phi = way, turn
+        elif self.near_at <= 0.0:  # set off near: it goes over to turning with it
+            phi += w * (turn - phi)
+        # Its heading in the room goes over from what it was to the standing shoe's.
+        return local, phi, self._yaw(g, turn - before, w) + before - phi
+
+    def time_at(self, g: float) -> float:
+        """When the foot is at travel progress ``g`` (``_travel`` never goes back)."""
+        lo, hi = self.t_r, self.arrive_at
+        for _ in range(50):
+            mid = (lo + hi) / 2
+            if self._travel(progress(self.t_r, self.arrive_at, mid), mid) < g:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
+
+    def near(self, near: float, frame: float, yaw: float, ease: float, turn: float) -> Moving:
+        """This flow pivot's foot with the rule for near the standing foot (SOLVER 18.9, for
+        Opus 1). Within ``near`` (m) of the standing ball its heading is the standing shoe's
+        (``yaw``, frame before the pivot), gone over to evenly in time from its release: by
+        ``ease`` of its travel if it sets off that near, else when it comes that near or by
+        ``turn`` of its travel, whichever is later. Within ``frame`` (m, at most ``near``) it
+        turns with the standing shoe and comes in to the tuck in that shoe's current frame,
+        from where it is when it comes that near."""
+        if self.mode != "path" or self.spin is None or near <= 0.0:
+            return self
+        heads, out = near_span(self.path, self.split, near)
+        at = near_span(self.path, self.split, min(frame, near))[0]
+        u = self.time_at(heads) if heads > 0.0 else self.t_r
+        least = ease if heads <= 0.0 else turn
+        lands = self.yaw0 + self.dyaw
+        moved = dataclasses.replace(
+            self,
+            near_at=at,
+            near_out=out,
+            near_yaw=lands + wrap(yaw - lands),
+            near_until=max(u, self.t_r + least * (self.arrive_at - self.t_r)),
+        )
+        if at <= 0.0 or at >= self.split - EPS:
+            return moved
+        u = self.time_at(at)
+        # Where it is then, in the standing shoe's frame: its way so far turned back by what
+        # the standing foot has turned and it has not.
+        lag = self.spin.angle(u) * (1.0 - self._share(at))
+        start = rotate(-lag, self.path(at))
+        h = 1e-4
+        span = self.split - at
+        lo, hi = max(at - h, 0.0), at + h
+        m0 = rotate(-lag, scale(sub(self.path(hi), self.path(lo)), span / (hi - lo)))
+        m1 = scale(sub(self.path(self.split - EPS), self.path(self.split - h)), span / (h - EPS))
+        return dataclasses.replace(moved, near_start=start, near_tangents=(m0, m1))
 
     def _phi(self, u: float, g: float | None = None) -> float:
         """The pivot's turn applied to the foot at ``u`` (``g`` its travel progress)."""
@@ -457,8 +588,20 @@ class Moving:
             return phi
         if g is None or u < self.t_r:
             return 0.0
-        share = min(1.0, g / self.split) if self.mode == "path" and self.split > 0 else g
-        return phi * share * share
+        return phi * self._share(g)
+
+    def path(self, g: float) -> Vec:
+        """Mode "path": the ball at travel progress ``g`` relative to the standing ball, in the
+        frame before the pivot, through p1 at ``split``, round the standing shoe (18.4)."""
+        if g < self.split:
+            tau = g / self.split
+            return detour(self.p0, self.p1, self.fwd, tau) or hermite(
+                self.p0, self.p1, self.m0, self.m1a, tau
+            )
+        tau = (g - self.split) / (1.0 - self.split)
+        return detour(self.p1, self.p2, self.fwd, tau) or hermite(
+            self.p1, self.p2, self.m1b, self.m2, tau
+        )
 
     def _travel(self, q: float, u: float) -> float:
         """Progress along the path, 0..1 (``split`` at p1), at time ``u``."""
@@ -528,22 +671,18 @@ class Moving:
             g = self._travel(q, u)
             if self.comes_in:
                 phi = self._phi(u, g)
-            yaw = self.yaw0 + self.dyaw * g
+            yaw = self._yaw(g)
             if self.mode == "path":
+                local = self.path(g)  # SOLVER 18.4: round the standing shoe, not through it
+                if self.near_yaw is not None:
+                    local, phi, yaw = self._near(u, g, local, phi)
                 if g < self.split:
                     tau = g / self.split
-                    # SOLVER 18.4: round the standing shoe, not through it.
-                    local = detour(self.p0, self.p1, self.fwd, tau) or hermite(
-                        self.p0, self.p1, self.m0, self.m1a, tau
-                    )
                     z = lifted(self.lift1, tau, self.over[0])
                     if self.over[1]:  # up already where the way over the other foot begins
                         z = max(z, self.lift2 * smoothstep(0.5, 1.0, tau))
                 else:
                     tau = (g - self.split) / (1.0 - self.split)
-                    local = detour(self.p1, self.p2, self.fwd, tau) or hermite(
-                        self.p1, self.p2, self.m1b, self.m2, tau
-                    )
                     z = lifted(self.lift2, tau, self.over[1])
                     if self.over[1]:
                         z = self.lift2 * (1.0 - smoothstep(0.9, 1.0, tau))
@@ -1345,6 +1484,17 @@ class Dancer:
             )
             if flowing and spin is not None:
                 motion = dataclasses.replace(motion, comes_in=True)
+                if abs(math.degrees(delta)) >= m.pivot.tuck_from:
+                    # SOLVER 18.9, for Opus 1: a foot that tucks (18.4), near the standing
+                    # foot, is in its frame. A smaller pivot keeps its foot's own heading.
+                    shoe = self.body.ball_to_heel + m.checks.shoe_toe
+                    motion = motion.near(
+                        m.flow.near * shoe,
+                        m.flow.near_frame * shoe,
+                        stand.yaw + sigma(moving) * math.radians(m.steps.turnout),
+                        m.flow.near_ease,
+                        m.flow.near_turn,
+                    )
             if (
                 self.role == "follower"
                 and rs.action in ("back", "side")
