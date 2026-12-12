@@ -335,24 +335,18 @@ def test_his_path_stays_on_her_back_whatever_is_clear_past_his_tracks_end():
     assert everything == path([beyond] * 8, wish, ts=ts)
 
 
-def test_the_path_leaves_a_steep_forearm_for_a_flat_one_a_place_of_t_away():
-    """SOLVER 17.16, item 5: a cell whose forearm is 20 degrees over WRIST_FLAT costs ten of
-    phi, more than one place of t: the hand slides to the flat cell beside it. Five degrees
-    over costs less than a place of t, and the elbow swings before the hand slides."""
+def test_a_steep_forearm_costs_the_path_nothing():
+    """SOLVER 17.17, ruling 4: 17.16's steep cost is withdrawn. The table still measures how
+    steep each cell's forearm is, and the path is the one it takes without that measure."""
     path, names = path_function()
+    assert names["CLEAR_STEEP_COST"] == 0.0
     nt, nphi = len(names["CLEAR_TS"]), len(names["CLEAR_PHIS"])
     home, mid = names["CLEAR_TS"].index(0.0), nphi // 2
     clear = [[(0.0, False)] * nphi for _ in range(nt)]
     steep = [[[0.0] * nphi for _ in range(nt)]]
     steep[0][home] = [20.0] * nphi
     steep[0][home - 1] = [20.0] * nphi
-    assert path([clear], [0.0], steep=steep) == [(home + 1, mid)]
-    steep[0][home] = [5.0] * nphi
-    assert path([clear], [0.0], steep=steep) == [(home, mid)]
-    steep[0][home] = [20.0] * nphi
-    steep[0][home][mid + 2] = 0.0  # the elbow swung 20 degrees lays the forearm flat
-    assert path([clear], [0.0], steep=steep) == [(home, mid + 2)]
-    assert path([clear], [0.0]) == [(home, mid)]  # no steep table: as before
+    assert path([clear], [0.0], steep=steep) == [(home, mid)] == path([clear], [0.0])
 
 
 def test_the_publish_gate_refuses_a_clip_left_inside_the_partner(tmp_path):

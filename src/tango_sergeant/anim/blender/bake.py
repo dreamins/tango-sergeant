@@ -1457,10 +1457,10 @@ CLEAR_T_COST = 5.0  # a cell of t costs five of phi: an elbow moves before a han
 CLEAR_INSIDE_COST = 1000.0  # a cm inside: entered only when no clear cell can be reached
 CLEAR_UNDER_CM = 10.0  # her arm under his costs as much as this many cm inside
 # SOLVER 17.16: a governed hand's forearm steeper on the partner than WRIST_FLAT costs the cell
-# this much a degree over it (ten degrees weigh one place of t, five of phi): the elbow swings
-# first and the hand slides second to where the forearm can lay it.
+# this much a degree over it. Withdrawn by 17.17 (ruling 4): the forearm was steep on the leg to
+# her upper arm, now closed; the table still reports how steep the path is.
 WRIST_FLAT = math.radians(45)
-CLEAR_STEEP_COST = 0.5
+CLEAR_STEEP_COST = 0.0
 CLEAR_LIFTS = 4  # the last step lifts a wrist out of what it is still in, at most so often
 CLEAR_LIFT_MOST = 0.08  # m: h, at most
 CLEAR_FAIL_DEPTH = 0.005  # m: any sphere of a limb still this deep fails the bake (CLEAR_FAIL)
