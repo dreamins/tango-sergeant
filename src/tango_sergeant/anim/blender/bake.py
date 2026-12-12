@@ -797,6 +797,7 @@ class Dancer:
         for pb in rig.pose.bones:
             pb.rotation_mode = "QUATERNION"
         self.last_q: dict[str, Quaternion] = {}
+        self._toe_pitches: dict[tuple[str, str], list[float]] = {}
 
     def _back_depth(self) -> float:
         """How far the back of the torso (skin or clothes, not hair) lies behind the upper spine
@@ -897,34 +898,62 @@ class Dancer:
             rest_dir = self.head_rest(f"foot_{s}") - self.head_rest(f"calf_{s}")
             carried_dir = calf.to_3x3() @ self.rest[f"calf_{s}"].to_3x3().inverted() @ rest_dir
             posed[f"calf_{s}"] = aim(calf, carried_dir, pole, ankle - knee, pole)
-            # The foot: the rest foot (flat, facing -Y) tilted heel-up by alpha, then turned.
-            alpha = self.data["rest_angle"] - f["pitch"][k]
-            turn = rot_z(foot_yaw + math.pi / 2) @ Matrix.Rotation(alpha, 4, "X")
-            rest_foot = self.rest[f"foot_{s}"]
-            m = turn @ Matrix.Translation(-rest_foot.translation) @ rest_foot
-            m.translation = posed[f"calf_{s}"] @ (
-                self.rest[f"calf_{s}"].inverted() @ rest_foot.translation
+            head = posed[f"calf_{s}"] @ (
+                self.rest[f"calf_{s}"].inverted() @ self.head_rest(f"foot_{s}")
             )
-            posed[f"foot_{s}"] = m
-            # Toes: flat on the floor while the ball is down, rigid with the foot in the air.
-            toes = self.carried(f"ball_{s}", posed)
-            flat_w = toe_flat([b[2] for b in f["ball"]], k)
-            if flat_w > 0:
-                rest_ball = self.rest[f"ball_{s}"]
-                flat = (
-                    rot_z(foot_yaw + math.pi / 2)
-                    @ Matrix.Translation(-rest_ball.translation)
-                    @ rest_ball
-                )
-                q = toes.to_quaternion().slerp(flat.to_quaternion(), flat_w)
-                t = toes.translation.copy()
-                toes = q.to_matrix().to_4x4()
-                toes.translation = t
+            posed[f"foot_{s}"], toes, lateral = self.foot_at(s, f, k, head)
             # SOLVER 18.4, 1: a tipped foot turns about the ball; its toes bend up only as far
             # as keeps the sole under the toe tip on the floor, not through it.
-            lateral = UP.cross(foot_fwd).normalized()
-            posed[f"ball_{s}"] = toes_above_floor(toes, self.toe_sole[s], lateral)
+            toes = toes_bent(toes, lateral, toe_need(toes, self.toe_sole[s], lateral))
+            # ... and their pitch over the floor changes no faster than TOE_PITCH_RATE: they stay
+            # up a little longer, or go up a little earlier, instead (as the ball left the floor
+            # at the end of a tip-toe the need fell from 70 degrees to none in one sample; her
+            # toes turned 48 degrees in one anim sample in molinete_right).
+            own = toe_pitch(toes, lateral)
+            lift = toe_lift(self.toe_pitches(s, foot), k, own) - own
+            posed[f"ball_{s}"] = toes_bent(toes, lateral, lift)
         return posed, fwd
+
+    def foot_at(self, s: str, f: dict, k: int, head: Vector) -> tuple[Matrix, Matrix, Vector]:
+        """A foot at sample ``k`` with its head at ``head``: (foot, toes before they are kept out
+        of the floor, the foot's lateral axis). ``f``: the foot's data in the poses."""
+        foot_yaw = f["yaw"][k]
+        foot_fwd = Vector((math.cos(foot_yaw), math.sin(foot_yaw), 0.0))
+        # The foot: the rest foot (flat, facing -Y) tilted heel-up by alpha, then turned.
+        alpha = self.data["rest_angle"] - f["pitch"][k]
+        turn = rot_z(foot_yaw + math.pi / 2) @ Matrix.Rotation(alpha, 4, "X")
+        rest_foot = self.rest[f"foot_{s}"]
+        m = turn @ Matrix.Translation(-rest_foot.translation) @ rest_foot
+        m.translation = head
+        # Toes: flat on the floor while the ball is down, rigid with the foot in the air.
+        toes = self.carried(f"ball_{s}", {f"foot_{s}": m})
+        flat_w = toe_flat([b[2] for b in f["ball"]], k)
+        if flat_w > 0:
+            rest_ball = self.rest[f"ball_{s}"]
+            flat = (
+                rot_z(foot_yaw + math.pi / 2)
+                @ Matrix.Translation(-rest_ball.translation)
+                @ rest_ball
+            )
+            q = toes.to_quaternion().slerp(flat.to_quaternion(), flat_w)
+            at = toes.translation.copy()
+            toes = q.to_matrix().to_4x4()
+            toes.translation = at
+        return m, toes, UP.cross(foot_fwd).normalized()
+
+    def toe_pitches(self, s: str, foot: str) -> list[float]:
+        """Each sample's toes' pitch over the floor (``toe_pitch``), kept out of the floor,
+        read from the poses alone: the foot's head at its ankle target, where the leg puts it.
+        Once per foot."""
+        if (s, foot) not in self._toe_pitches:
+            f = self.data["feet"][foot]
+            pitches = []
+            for k in range(len(f["ankle"])):
+                _, toes, lateral = self.foot_at(s, f, k, Vector(f["ankle"][k]))
+                toes = toes_bent(toes, lateral, toe_need(toes, self.toe_sole[s], lateral))
+                pitches.append(toe_pitch(toes, lateral))
+            self._toe_pitches[s, foot] = pitches
+        return self._toe_pitches[s, foot]
 
     def gaze(self, posed: dict[str, Matrix]) -> tuple[Vector, Vector]:
         """Between the eyes, and the line of sight (the face looks along -Y at rest)."""
@@ -3117,6 +3146,10 @@ TOE_SOLE = 0.012  # m: at rest, shoe vertices this low in front of the ball are 
 
 TOE_FLAT_BAND = 0.01  # m: the toes lie flat while the ball is this low, at most
 TOE_EASE = 6  # samples: the toes go from flat to rigid with the foot over this many, at least
+# The toes' pitch over the floor changes by at most this from one sample to the next (at 30 a
+# count, 16 degrees an anim sample; the toes of a sound clip turn up to about 10 in nineteen
+# anim samples of twenty): they are kept up instead.
+TOE_PITCH_RATE = math.radians(8)
 
 
 def toe_flat(zs: list[float], k: int, band: float = TOE_FLAT_BAND, ease: int = TOE_EASE) -> float:
@@ -3133,38 +3166,60 @@ def toe_flat(zs: list[float], k: int, band: float = TOE_FLAT_BAND, ease: int = T
     return max(raw(j) * (1.0 - abs(k - j) / (ease + 1)) for j in range(lo, hi + 1))
 
 
-def toes_above_floor(toes: Matrix, sole: list, lateral: Vector) -> Matrix:
-    """``toes`` (the posed toe bone) turned about its head and the foot's ``lateral`` axis, the
-    least that puts every point of ``sole`` (in the bone's rest frame: the shoe's sole in front
-    of the ball) at or above the floor; unchanged if they are, or as far as TOE_BEND_MOST."""
+def toe_lift(pitches: list[float], k: int, own: float, rate: float = TOE_PITCH_RATE) -> float:
+    """The toes' pitch at sample ``k`` (``own``, as posed) raised so that from sample to sample
+    it changes by no more than ``rate``: the upper envelope of every sample's pitch
+    (``pitches``) less ``rate`` for each sample away. The toes are only ever kept up, never
+    lowered toward the floor: they come down later and go up earlier. Where the pitch changes
+    slower than that, ``own``."""
+    reach = math.ceil(math.pi / rate)
+    lo, hi = max(0, k - reach), min(len(pitches) - 1, k + reach)
+    return max([own] + [pitches[j] - rate * abs(k - j) for j in range(lo, hi + 1) if j != k])
 
-    def low(m: Matrix) -> float:
+
+def toe_pitch(toes: Matrix, lateral: Vector) -> float:
+    """How far the toe bone points above the floor, radians, in the plane across the foot's
+    ``lateral`` axis: ``toes_bent`` adds its angle to it."""
+    along = toes.to_3x3() @ Vector((0.0, 1.0, 0.0))  # a bone points along its Y
+    fwd = lateral.cross(UP)
+    return math.atan2(along.dot(UP), along.dot(fwd))
+
+
+def toe_need(toes: Matrix, sole: list, lateral: Vector) -> float:
+    """How far ``toes`` (the posed toe bone) must turn up about its head and the foot's
+    ``lateral`` axis, the least, to put every point of ``sole`` (in the bone's rest frame: the
+    shoe's sole in front of the ball) at or above the floor: 0 if they are, at most
+    TOE_BEND_MOST."""
+
+    def low(angle: float) -> float:
+        m = toes_bent(toes, lateral, angle)
         return min((m @ p).z for p in sole)
 
-    if low(toes) >= 0.0:
-        return toes
-    head = toes.translation.copy()
-
-    def turned(angle: float) -> Matrix:
-        m = Matrix.Rotation(angle, 4, lateral) @ toes
-        m.translation = head
-        return m
-
-    # Up is always the same way about ``lateral`` (UP x the foot's forward): a negative turn takes
-    # the front of the foot toward the instep. Asked of the sole instead, the way flipped where
-    # the toes point at the floor (a foot pitched 62 degrees in the cruzada), from 70 degrees
-    # one way to the other: 125 to 166 degrees in one sample (cruzada, the molinetes).
-    sign = -1.0
+    if low(0.0) >= 0.0:
+        return 0.0
     lo, hi = 0.0, TOE_BEND_MOST
-    if low(turned(sign * hi)) < 0.0:
-        return turned(sign * hi)
+    if low(hi) < 0.0:
+        return hi
     for _ in range(16):
         mid = (lo + hi) / 2
-        if low(turned(sign * mid)) >= 0.0:
+        if low(mid) >= 0.0:
             hi = mid
         else:
             lo = mid
-    return turned(sign * hi)
+    return hi
+
+
+def toes_bent(toes: Matrix, lateral: Vector, angle: float) -> Matrix:
+    """``toes`` turned up by ``angle`` about its head and ``lateral``. Up is always the same way
+    about ``lateral`` (UP x the foot's forward): a negative turn takes the front of the foot
+    toward the instep. Asked of the sole instead, the way flipped where the toes point at the
+    floor (a foot pitched 62 degrees in the cruzada), from 70 degrees one way to the other: 125
+    to 166 degrees in one sample (cruzada, the molinetes)."""
+    if angle == 0.0:
+        return toes
+    m = Matrix.Rotation(-angle, 4, lateral) @ toes
+    m.translation = toes.translation
+    return m
 
 
 def shoe_lows(co, feet: dict, k: int) -> dict:

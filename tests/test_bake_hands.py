@@ -410,3 +410,40 @@ def test_toes_flat_on_a_still_ball_and_rigid_in_the_air():
     assert flat([0.0] * 5, 2) == 1.0
     assert flat([0.05] * 5, 2) == 0.0
     assert flat([0.005] * 30, 15) == pytest.approx(0.5)
+
+
+def toe_lift():
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "toe_lift")
+    found = re.search(r"^TOE_PITCH_RATE = math\.radians\(([0-9.]+)\)", SOURCE, re.M)
+    assert found
+    names = {"math": math, "TOE_PITCH_RATE": math.radians(float(found.group(1)))}
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names["toe_lift"], names["TOE_PITCH_RATE"]
+
+
+def test_the_toes_come_down_from_a_tip_toe_over_several_samples():
+    """molinete_right: as the ball left the floor her toes' need fell from 70 degrees to none in
+    one sample (48 degrees in one anim sample); their pitch now changes by TOE_PITCH_RATE a
+    sample at most, either way, the toes only ever kept up: they come down later, and go up
+    earlier."""
+    lift, rate = toe_lift()
+    pitches = [math.radians(60)] * 10 + [math.radians(-40)] * 30
+    up = [lift(pitches, k, pitches[k]) for k in range(len(pitches))]
+    assert up[:10] == pitches[:10] and up[-1] == pitches[-1]
+    assert all(u >= p for u, p in zip(up, pitches, strict=True))
+    falls = [a - b for a, b in zip(up, up[1:], strict=False)]
+    assert max(falls) <= rate + 1e-12
+    rises = list(reversed(pitches))
+    up = [lift(rises, k, rises[k]) for k in range(len(rises))]
+    assert up[-10:] == rises[-10:] and all(u >= p for u, p in zip(up, rises, strict=True))
+    assert max(b - a for a, b in zip(up, up[1:], strict=False)) <= rate + 1e-12
+
+
+def test_steady_toes_are_left_as_they_are():
+    lift, rate = toe_lift()
+    slow = [math.sin(k / 10) * 0.5 for k in range(60)]  # at most 0.05 rad a sample
+    assert rate > 0.05
+    assert [lift(slow, k, slow[k]) for k in range(60)] == slow
+    # The pitch as posed is the bake's own, the others read from the poses.
+    assert lift([0.0, 0.0, 0.0], 1, 0.3) == 0.3
