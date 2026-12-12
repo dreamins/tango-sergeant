@@ -76,15 +76,17 @@ chest:
   keep: 10                   # SOLVER 18.7, A: his chest stays within this of the bearing to her pelvis
 
 flow:                        # SOLVER 18.9: the pivot is part of the step, and nobody stops
-  apply: false               # true once her places are refitted for it (Fable); false: as before 18.9
+  apply: true                # on since 2026-12-11, her places refitted for it; false: as before 18.9
   from: 45                   # a flow pivot: one foot, this many degrees or more, on a weight step after one
   start: 0.05                # A: it turns over this part of its window
   end: 0.85                  #   to this, eased evenly (no pivot.late)
   pass_over: true            # B: the pelvis passes over the ball at mid-turn, it does not wait on it,
-  carry: 0.5                 #   at this times the mean speed of the legs either side,
+  carry: 0.3                 #   at this times the mean speed of the legs either side (0.5 until it went on:
+                             #   she ran ahead of him out of each ball, and lagged into the first),
   dwell: 0.0                 #   for this many counts (more keeps it nearer the ball)
   keep_moving: true          # C: while she makes one he shifts from his last arrival, no hold,
-  arrive: 0.5                #   and arrives this share of his step after its landing
+  arrive: 0.4                #   and arrives this share of his step after its landing: weight.after, when her
+                             #   landing is aimed at him (0.5: the zigzag's shoulders 51 cm apart)
 
 lead:                        # SOLVER 4.8: the upper bodies go, then the feet
   start: 0.70                # lead_from = L - 0.70 w
@@ -100,9 +102,9 @@ couple:                      # SOLVER section 5; the frame is the leader's hips
   side: {inside: 0.0, outside-right: -0.25, outside-left: 0.25}   # R1: 2 * steps.collected
   max_correction: 0.15       # a larger follower correction is an error: the roles disagree
   # SOLVER 18.8, 1: false aims her landing at his frame as his step leaves it, without the first
-  # degrees of his next lone pivot (built). true is the solver before it; it stays true until her
-  # places are refitted for false (Fable), since they were fitted to it.
-  aim_next_pivot: true
+  # degrees of his next lone pivot. true is the solver before it. false since 2026-12-11, her
+  # places refitted for it; flow.apply needs it false.
+  aim_next_pivot: false
 
 embrace:                     # hand targets, x forward, y left, in the frame named
   leader_right: [-0.08, -0.06, -0.12]   # follower's frame; z from her shoulder height

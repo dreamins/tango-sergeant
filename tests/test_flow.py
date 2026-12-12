@@ -86,15 +86,21 @@ def test_a_flow_pivot_is_one_foot_on_a_weight_step_after_a_weight_step():
 
 def test_flow_runs_go_from_the_landing_before_to_the_last_landing():
     steps = figure_steps(LIB.figures["forward_ochos"])
-    # Her first pivot is out of the clip's start; her next three, and his 52 and -64, flow.
+    # Her first pivot is out of the clip's start; her next three flow. His 36 and -32 are under
+    # flow.from; in the ochos that travel his -50 flows and his 40 does not.
     assert flow_steps(steps, "follower", 45.0) == {1, 2, 3}
-    assert flow_steps(steps, "leader", 45.0) == {1, 2}
+    assert flow_steps(steps, "leader", 45.0) == set()
+    assert flow_steps(steps, "leader", 30.0) == {1, 2}
+    travelling = figure_steps(LIB.figures["travelling_forward_ochos"])
+    assert flow_steps(travelling, "leader", 45.0) == {2}
     assert flow_runs(steps, MOTION.first_window, 45.0) == [(0.0, 6.0)]
     assert flow_runs(steps, MOTION.first_window, 360.0) == []
-    # In seq1 the cross before the ochos takes weight: her first pivot flows too.
+    # In seq1 the cross before the ochos takes weight, so her first pivot would flow too, were
+    # it not 40 degrees (under flow.from) since 2026-12-11.
     couple = solve_drill(LIB.sequences["seq1"], LIB, MOTION)
     first = next(i for i, s in enumerate(couple.steps) if s.figure == "forward_ochos")
-    assert first in flow_steps(couple.steps, "follower", 45.0)
+    assert first not in flow_steps(couple.steps, "follower", 45.0)
+    assert first in flow_steps(couple.steps, "follower", 40.0)
 
 
 def test_flow_measure_finds_the_fastest_turn_and_the_longest_stop():

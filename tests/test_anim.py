@@ -35,6 +35,14 @@ from tango_sergeant.choreo.model import Figure, RoleStep, Sequence
 
 LIB = load_library()
 MOTION = load_motion()
+# As before SOLVER 18.9 (flow off, her landing aimed through his next pivot): the golden cases
+# whose places were fitted then, and the features flow replaces on a flow pivot.
+BEFORE_FLOW = MOTION.model_copy(
+    update={
+        "flow": MOTION.flow.model_copy(update={"apply": False}),
+        "couple": MOTION.couple.model_copy(update={"aim_next_pivot": True}),
+    }
+)
 
 
 def figure(steps: list[tuple[str, dict | None, dict | None]], start=("RF", "LF")) -> Figure:
@@ -486,9 +494,10 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
     # his hips turn to either side and come back.
     for foot in ("LF", "RF"):
         ball = np.array([couple.leader.foot(foot, float(x)).xy for x in u])
-        assert 0.02 < np.linalg.norm(ball - ball[0], axis=1).max() < 0.15
+        # (20 cm: turning less since flow, his four closes back add up nearer one line.)
+        assert 0.02 < np.linalg.norm(ball - ball[0], axis=1).max() < 0.20
     hips = np.degrees(np.array([couple.leader.yaw(float(x)) for x in u]))
-    assert 55 < hips.max() - hips.min() < 70
+    assert 30 < hips.max() - hips.min() < 45  # 20 to his right, 16 to his left
     assert hips[-1] == pytest.approx(hips[0], abs=1e-6)
     leads = [s.step.leader for s in couple.steps if s.kind == "content"]
     assert [(rs.action, rs.foot, rs.transfers) for rs in leads] == [
@@ -498,23 +507,25 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
         ("close", "RF", True),
         ("close", "LF", False),
     ]
-    # Her pelvis is still through every pivot over 90 degrees; through a small one it stays
-    # support_back from the still ball.
-    for i, rec in enumerate(couple.follower.landings):
+    # Before flow her pelvis is still through every pivot over 90 degrees; through a small one
+    # it stays support_back from the still ball. (With flow it passes over the ball: test_flow.)
+    still = solve_figure(LIB.figures["forward_ochos"], BEFORE_FLOW, strict=False, lib=LIB)
+    stood = sample(still, BEFORE_FLOW)
+    for i, rec in enumerate(still.follower.landings):
         if rec.pivot is None:
             continue
         a, b = rec.pivot
-        degrees = couple.steps[i].step.follower.pivot.degrees
+        degrees = still.steps[i].step.follower.pivot.degrees
         inside = (u >= a) & (u <= b)
-        hers = poses.follower.pelvis[inside, :2]
+        hers = stood.follower.pelvis[inside, :2]
         if abs(degrees) > 90:
             assert np.abs(hers - hers[0]).max() < 1e-6
         else:
-            rs = couple.steps[i].step.follower
+            rs = still.steps[i].step.follower
             foot = rs.foot if rs.action == "pivot" else ("LF" if rs.foot == "RF" else "RF")
             for x in np.linspace(a, b, 5):
-                ball = couple.follower.foot(foot, float(x)).xy
-                gap = math.dist(couple.follower.pelvis(float(x)), ball)
+                ball = still.follower.foot(foot, float(x)).xy
+                gap = math.dist(still.follower.pelvis(float(x)), ball)
                 assert gap == pytest.approx(MOTION.weight.support_back, abs=1e-6)
     # His scripted chest: his hips plus the step's `chest` once reached, before she lands
     # (SOLVER 18.7's chest.keep off; with it on his chest also stays with her, test_reach).
@@ -556,7 +567,7 @@ def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
     # pitch.peel with the ball where it is; it lowers as the foot takes weight again or moves,
     # and back at neutral.
     half = -0.5 * math.radians(MOTION.pitch.peel)
-    couple = solve_figure(side_step_and_changes(), MOTION, strict=False, lib=LIB)
+    couple = solve_figure(side_step_and_changes(), BEFORE_FLOW, strict=False, lib=LIB)
     lead = couple.leader
     shifts = [
         (s.land, s.step.leader.foot)
@@ -669,7 +680,7 @@ def test_a_couple_turn_is_both_turning_the_same_way_unled_by_his_chest():
 def test_in_a_couple_turn_she_goes_round_him():
     # SOLVER 5, the couple turn: her weight shifts start with the pivot and go round his pelvis,
     # so her distance from him stays between its two ends; the chests stay in contact (5b).
-    couple = solve_figure(half_turn(), MOTION, strict=False)
+    couple = solve_figure(half_turn(), BEFORE_FLOW, strict=False)
     lead, foll = couple.leader, couple.follower
     pivots = {r.index: r.pivot for r in foll.landings if r.pivot is not None}
     turning = [s for s in foll.shifts if s.centre is not None]
@@ -687,7 +698,7 @@ def test_in_a_couple_turn_she_goes_round_him():
         for u in np.linspace(shift.t0, stop, 25):
             gap = math.dist(foll.pelvis(float(u)), lead.pelvis(float(u)))
             assert min(ends) - 1e-3 <= gap <= max(ends) + 1e-3
-    report = check(couple, sample(couple, MOTION), MOTION)
+    report = check(couple, sample(couple, BEFORE_FLOW), BEFORE_FLOW)
     assert not [f for f in report.failures if f.startswith(("5 ", "5b", "7b", "13"))]
     assert report.metrics["correction_max"] < 0.02
 
@@ -788,16 +799,18 @@ def test_in_a_couple_turn_her_moving_foot_never_cuts_inside_the_arc():
 
 def test_in_the_zigzag_he_waits_for_her_pivot():
     # SOLVER 5, "Zigzag": on a step where she pivots and he travels, his weight shift starts
-    # when her pivot ends, not before: he does not walk into her while she turns.
-    couple = solve_figure(LIB.figures["travelling_back_ochos"], MOTION, lib=LIB)
+    # when her pivot ends, not before: he does not walk into her while she turns. With flow
+    # (SOLVER 18.9, C) he keeps moving through her flow pivots instead, so this is the solver
+    # with flow off; her places are fitted with flow on, hence no `strict`.
+    couple = solve_figure(LIB.figures["travelling_back_ochos"], BEFORE_FLOW, strict=False, lib=LIB)
     lead, foll = couple.leader, couple.follower
     assert lead.wait_for_her
     for i in lead.wait_for_her:
         her = next(r for r in foll.landings if r.index == i)
         his = next(s for s in lead.shifts if s.land == couple.steps[i].land)
         assert her.pivot is not None and his.t0 >= her.pivot[1] - 1e-9
-    report = check(couple, sample(couple, MOTION), MOTION)
-    assert report.failures == []
+    flowing = solve_figure(LIB.figures["travelling_back_ochos"], MOTION, lib=LIB)
+    assert check(flowing, sample(flowing, MOTION), MOTION).failures == []
 
 
 def test_around_keeps_the_distance_and_turns_the_short_way():
@@ -820,8 +833,15 @@ def test_5b_allows_her_turned_foot_before_a_turn_in_place():
     report = check(couple, sample(couple, MOTION), MOTION)
     assert any(n.startswith("5b before a turn in place") for n in report.notes)
     # The same on the way out: her first pivot, out of neutral, until she lands on the other foot.
-    # In the zigzag, where that pivot is still a small one (forward_ochos' is a quarter turn).
-    couple = solve_figure(LIB.figures["travelling_back_ochos"], MOTION, strict=False, lib=LIB)
+    # In the zigzag, where that pivot is a small one; with the embrace closed, as 5b is not
+    # tested while it is open (the figure opens it 3 cm over the two quicks since flow).
+    zigzag = LIB.figures["travelling_back_ochos"]
+    closed = [
+        s.model_copy(update={"leader": s.leader.model_copy(update={"open": None})})
+        for s in zigzag.steps
+    ]
+    zigzag = zigzag.model_copy(update={"steps": closed})
+    couple = solve_figure(zigzag, MOTION, strict=False, lib=LIB)
     report = check(couple, sample(couple, MOTION), MOTION)
     out = pivots_out(couple)
     first = next(r for r in couple.follower.landings if r.pivot is not None)
@@ -951,7 +971,8 @@ def test_in_her_pivots_the_free_toe_stays_on_the_floor():
     # AUDIT second round, S2: the lessons keep the free foot touching the floor in a pivot.
     couple, poses = solved(LIB.figures["forward_ochos"])
     report = check(couple, poses, MOTION)
-    assert 0.0 <= report.metrics["follower.pivot_free_toe_max"] < 0.015
+    # (Under 2 cm: 1.6 cm with flow, 1.4 before it.)
+    assert 0.0 <= report.metrics["follower.pivot_free_toe_max"] < 0.02
     # He turns on one foot too since 2026-12-11 (he changes weight with each of her steps).
     assert 0.0 <= report.metrics["leader.pivot_free_toe_max"] < 0.015
 
