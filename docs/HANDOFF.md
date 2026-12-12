@@ -3519,3 +3519,77 @@ change is what broke it; I have not seen the earlier bake's numbers.
 
 **Not verified.** Nothing is baked. `R` sorts the 28 bakes correctly but no clip lies
 between 47 and 52 cm, so the true line is somewhere in that gap.
+
+## For Opus: the leader moves in the ochos (Fable, 2026-12-11)
+
+The owner, 2026-12-11: "The leader in ochos has to move, doesn't stay on place, especially
+in the exercises that are the not one figure, but the compound exercise. It needs to move and
+change weight from one foot to the other." And: "Zigzag ochos doesn't look very "flowy" it's
+jerking movements". The first is content and is done (SOLVER 18.8); the second needs the
+solver (SOLVER 18.9, yours to build). Nothing is baked or rendered.
+
+**What he did, and does now** (`choreo/figures.yaml`, all `verified: false`):
+
+| figure | before | now |
+|---|---|---|
+| forward_ochos (in seq1) | stood, LF 10 cm to the side, weight back onto RF, stood, LF closed free: two changes of weight in four ochos | changes weight with every step of hers, LF, RF, LF, RF: turns on the standing foot toward the side she steps to (20 right, 52 left, 64 right, 32 back) and the other foot closes beside it, 3 to 10 cm behind; he ends 9 cm back. Her pivots 70, -128, 116, -148, 90 |
+| travelling_forward_ochos | stood, two steps to the side and 18 cm back, stood | walks backward LF, RF, LF, RF (23, 23, 23, 15 cm; about 70 cm in all), turning 15 right, 40 left, 50 right, 25 back before each step. Her pivots 60, -125, 130, -155, 90 |
+| back_ochos | LF 10 cm to the side, then weight RF, LF, RF where the feet stand | the same with the side step 16 cm: his weight travels 28 cm from side to side (22 before) |
+| travelling_back_ochos | walks forward, quick quick slow slow | unchanged |
+
+Both forward figures are parallel system throughout now (`system: parallel-solo` removed).
+`choreo/drills.yaml` is unchanged: seq1 is the only sequence with an ocho figure and keeps
+forward_ochos between the cruzada and resolution_touch; the weights chain as before (he
+starts and ends on his right, she on her left). Why he turns and does not step to the side
+is in SOLVER 18.8: in parallel his weight is on the left foot when she steps to his right.
+
+**Checked.** `tango choreo check --warnings`: 0 errors, the 24 warnings are missing clips.
+`tango anim check` on every figure and drill, with `--rig out/anim/characters/rig_metrics.json`
+and without: all pass, tests 15 and 16 in them. `uv run pytest`: 512 passed. `R` (test 16,
+characters' sizes, limit 47.7): forward_ochos 46.8 cm at count 0.40 (was 47.0), seq1 46.5
+at 46.43 (46.9), travelling_forward_ochos 46.6 at 4.37 (46.4), back_ochos 46.1 at 3.47
+(45.5), travelling_back_ochos 46.9 at 3.43 (the same). Corrections: forward_ochos 0.7 cm,
+seq1 1.7 cm (the cross before the ochos; limit 2), the others 0.1. Her own shoes (7c,
+warnings): forward_ochos 1.9 cm (was 1.0), travelling_forward_ochos 1.8 (1.4), back_ochos
+0.6 (0.8).
+
+**Tests I changed** (`tests/test_anim.py`, `tests/test_system.py`), each because it pinned
+the feet I replaced: the forward ochos test now asserts five closes, four with weight, his
+hips turning 55 to 70 degrees and his feet staying within 15 cm; the two tests of a freed
+foot resting on its toe and of `free: stay` run on `side_step_and_changes()`, the old
+leader's feet put on the figure in the test, since no figure in the library has a hold
+with `free: stay` any more; the free-toe test expects the leader's figure too (he pivots);
+the parallel-solo set loses the two forward ochos.
+
+**Yours to build, in this order:**
+1. Re-bake forward_ochos, travelling_forward_ochos, back_ochos and seq1 under
+   `TANGO_CLEAR_SOLVE=1`, `tango anim contacts` on them, and walk seq1 and the three figures
+   in the app before anything is published. His hips turn up to 64 degrees between her
+   steps now, which no bake has seen: look at his standing knee and at both arms.
+2. SOLVER 18.8, items 1 and 2: her landing aimed at his frame without the first degrees of
+   his next pivot (`step_yaw`). Then send me the corrections; I refit her places and can
+   give his first pivot in forward_ochos its 30 degrees back (7c 1.3 cm instead of 1.9).
+3. SOLVER 18.9 (flow): test 17 as a metric first, for all clips; then A (the turn over 0.05
+   to 0.85 of the window), B (the pelvis passes over the ball), C (he keeps moving while she
+   turns), one commit each with `tango anim check` on everything, both sizes. Her landings
+   move with each: send me the corrections per figure and I refit. Values alone do not do
+   it; what I tried is in 18.9.
+
+**Back to me** if: a bake of the three figures fails the gate (counts, `R` there, the part);
+his standing leg twists or slides in the stills; 18.9 B fails test 3 or 11 at any dwell.
+
+**Narrow, so you know where it will break.** travelling_forward_ochos passes 7b by 0.1 cm
+(partners' shoes 0.6 cm apart, limit 0.5) and test 14 at 0.49 (limit 0.5): steps of 24 cm
+fail 7b, 20 cm put her shoes 5 cm into each other. It is in no drill.
+
+**For the owner** (also in the figures' notes):
+1. When she steps forward to your right in the forward ochos, which foot has your weight?
+   Written as the left (parallel system). If it is the right, you change weight without her
+   somewhere before the ochos: where?
+2. Do you turn your hips toward her in the forward ochos, or only your chest? Written as
+   the hips, 20 to 64 degrees, which is my guess.
+3. In the compound exercise (seq1), should the forward ochos travel, with you walking
+   backward (travelling_forward_ochos), and not stay on the spot?
+
+**Not verified.** The look of any of it. That a leader's pivot of 52 to 64 degrees on one
+foot bakes cleanly. The flow design of 18.9 is not prototyped.

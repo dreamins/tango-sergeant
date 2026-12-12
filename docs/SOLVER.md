@@ -1073,6 +1073,9 @@ glTF time uses 1 second per count at 30 fps; the app converts.
 16. **Reach [new, to build with 18.7]:** the distance from her left shoulder joint to his
     right shoulder joint is at most the mean of the two `arm_length`s at every sample. Printed
     as a metric with the count of its largest value. (Test 15 is in 18.5.)
+17. **Flow [new, to build with 18.9]:** in a run of steps with flow pivots neither pelvis
+    turns faster than 260 degrees a count nor is slower than 0.05 m a count for more than
+    0.25 count at a time. A metric first; a failure once 18.9 A to C are built.
 
 ## 9. Known limits and tuning order
 
@@ -3067,3 +3070,131 @@ Every figure and drill passes `tango anim check` with both sets of sizes. One th
 the text: the rule is not quite idle at her landings; in forward_ochos his chest is 11.0, 9.7
 and 7.7 degrees of its scripted 12 there, reaching it after she lands. `test_anim`'s check of
 his scripted chest runs with `keep: 180`.
+
+### 18.8 The leader changes weight in the ochos: he turns on his standing foot **[content, built and checked in the solver; two things for the solver below, to build]**
+
+The owner, 2026-12-11: "The leader in ochos has to move, doesn't stay on place, especially
+in the exercises that are the not one figure, but the compound exercise. It needs to move and
+change weight from one foot to the other."
+
+**What he did.** In forward_ochos and travelling_forward_ochos he stood for her first and
+fourth steps and changed weight twice; for her second step both stood on their left feet,
+which is why the figures were `parallel-solo`. In back_ochos he already changed weight with
+every step of hers, 22 cm from side to side. In travelling_back_ochos he walks.
+
+**Why a side step cannot do it in the forward ochos.** With the feet in parallel his weight is
+on his left foot when she steps forward to his right. Her landing is his pelvis plus the
+couple distance along his chest (4.4, item 5), so a step of his to the left takes her to the
+left with him. Written as the owner described it on 2026-12-07 (a side step, then changes of
+weight, feet apart) and with his chest at 30 degrees, her steps shrink from 39 to 18 cm, her
+shoes land 6 cm into each other and test 16 fails at 49.0 cm. The old content only worked
+because his weight went to the side she stepped to, and that needed the two steps he stood.
+
+**What content does now** (`choreo/figures.yaml`, `verified: false`): he turns his hips to
+the side she steps to, as a `pivot` on the foot he stands on, and then the other foot takes
+the weight. His turn carries her across; his shoulders face her, so `R` is no worse.
+
+| figure | his four steps | his pivots | his `chest` | `open` | her pivots, was 90, 180, 180, 180, 90 |
+|---|---|---|---|---|---|
+| forward_ochos | `close` LF, RF, LF, RF, placed 3, 8, 8, 10 cm behind the standing foot | -20, 52, -64, 32 | -10, 12, -12, 0 | 0.08, 0.07, 0.08, 0 | 70, -128, 116, -148, 90 |
+| travelling_forward_ochos | `back` LF, RF, LF, RF: 23, 23, 23, 15 cm, 3 cm narrower than the tracks | -15, 40, -50, 25 | -8, 12, -12, 0 | 0.08, 0.07, 0.08, 0 | 60, -125, 130, -155, 90 |
+| back_ochos | as before, the side step 16 cm (was 10): his weight travels 28 cm | none | as before | as before | as before |
+
+Her turn against his chest is what it was; in the room she turns less because he turns too.
+Both forward figures are `parallel` now. Measured (`tango anim check`, both sets of sizes,
+all pass; `R` with the characters' sizes): forward_ochos 46.8 cm at count 0.40, seq1 46.5,
+travelling_forward_ochos 46.6, back_ochos 46.1, travelling_back_ochos 46.9 (unchanged). Her
+own shoes (7c, warnings): forward_ochos 1.9 cm (was 1.0), travelling_forward_ochos 1.8 (1.4),
+back_ochos 0.6 (0.8).
+
+**The windows are narrow, and say what the solver owes.**
+- travelling_forward_ochos: his steps at 24 cm fail 7b (her landing foot meets the foot he
+  has left in front, 0.2 to 0.5 cm), at 20 cm her own shoes overlap 5 cm; at 23 the partners'
+  shoes clear by 0.6 cm (limit 0.5). Test 14's figure for her first step is 0.49 (limit 0.5).
+- forward_ochos: his first pivot at 30 degrees gave her the best feet (7c 1.3 cm) but moved
+  the cross before it in seq1 by 2.5 cm (test 13, limit 2); at 20 it is 1.7 cm.
+
+**For the solver, to build** (neither changes a pose where the leader does not pivot):
+1. **Her landing is aimed at his frame as his step leaves it, not at his next pivot.** Her
+   target is taken at `land + weight.after * duration` with `leader.step_yaw(t)`. When his
+   next step begins with a pivot on one foot, that pivot has started by then (0.30 of the
+   window), so her landing is turned by its first degrees: the cross before forward_ochos in
+   seq1 is moved 1.7 cm, and every ocho landing carries about 9 degrees of his next turn.
+   `step_yaw` should leave out a `Spin` of the leader's that belongs to a later step, as it
+   already does for a run of turns. Her places are then refitted by me.
+2. **The first step of a figure alone.** The same landing is 1.7 cm elsewhere in
+   forward_ochos alone than in seq1, because the first window differs and with it the time
+   her target is taken. Her first `place` is written between the two (0.7 and 1.0 cm off).
+   With 1 built this should go; if it does not, report the two targets.
+
+### 18.9 Flow: the pivot is part of the step, and nobody stops **[design, to build; values tried, nothing prototyped]**
+
+The owner, 2026-12-11: "Zigzag ochos doesn't look very "flowy" it's jerking movements".
+
+**Measured** (the bake of travelling_back_ochos, as reported by Opus; and the solver's poses
+for all four, characters' sizes, from the first lead to the last landing):
+
+| clip | her hips, peak turn | her pelvis still (under 0.05 m a count) | his pelvis still |
+|---|---|---|---|
+| travelling_back_ochos | 518 deg a count (bake: 445, 85 to 100 degrees in 0.3 count) | 1.3 of 4.5 counts | 1.3 of 4.5 |
+| back_ochos | 390 | 3.5 of 8.5 | 3.0 of 8.5 |
+| forward_ochos | 323 | 3.7 of 8.5 | 3.4 of 8.5 |
+| travelling_forward_ochos | 338 | 3.6 of 8.5 | 3.5 of 8.5 |
+| walk_in, for comparison | 9 | 0.5 of 2.5 | 0.5 of 2.5 |
+
+So an ocho is: step, stand, snap round, step. Three rules make it, each right for a walk:
+the weight shift ends `weight.after` (0.40) of the step after the landing and the next begins
+`weight.before` (0.40) of the window before the next landing; the pivot is squeezed into
+0.30 to 0.70 of the window (`pivot.start`, `pivot.end`), 0.4 count after a quick, and whipped
+by `pivot.late`; and through a pivot of more than 90 degrees her pelvis is held on the ball.
+He stops because his own shift is over while she turns.
+
+**Values alone do not cure it** (`tango anim check --set`, the four clips):
+- `pivot.start` 0.20, `pivot.end` 0.80: her peak 348, but her pelvis is still for longer
+  (2.2 of 4.5) and must then cross faster: test 6 fails (3.6 m/s), test 16 fails (48.9 cm).
+  At 0.15 to 0.85 with `late` 1: tests 5, 6, 7b and 16 fail in the zigzag (`R` 56 cm).
+- `weight.before` and `after` 0.50: his still time in the zigzag 1.3 to 0.9; hers unchanged
+  (she is held on the ball), her peak turn unchanged.
+The values are global and are left as they are.
+
+**The design: a flow pivot.** A flow pivot is a pivot of hers or his on one foot, written on
+a step that takes weight (not `action: pivot`), of `flow.from` (45) degrees or more, where
+the step before it took weight too (not out of a hold, a rest or the clip's start).
+
+A. **The turn has the whole transition.** It runs from `flow.start` (0.05) to `flow.end`
+   (0.85) of the window, eased evenly (`late` does not apply: the order torso, hips, leg
+   comes from 18.5 B, her chest ahead, which stays). Expected peaks: 120 degrees after a
+   quick 225 deg a count (518 today), 180 degrees after a slow 170 (390 today). The free
+   foot's tuck times (18.4) keep their shares of the new interval.
+B. **The pelvis passes over the ball, it does not wait on it.** For a flow pivot the two
+   shifts (in from the last step, out to the next) and the hold between them become one
+   curve through three points: where the shift in starts, the ball (the support point) at
+   the middle of the turn, where the shift out ends. C1, monotone along each leg, with the
+   speed at the ball `flow.carry` (0.5) times the mean speed of the two legs, along the
+   bisector of the two directions. The rule "her pelvis is still through a pivot over 90
+   degrees" then holds only for a pivot that is not a flow pivot. Test 3 (leg reach) and
+   test 11 (hip drop) decide how early the pelvis may leave: if either fails, the curve is
+   pulled toward the ball by raising its dwell, never by stretching a leg.
+C. **He keeps moving while she turns.** On a step of his whose partner step has a flow
+   pivot, his shift runs from his last landing's arrival to this landing's arrival with no
+   hold (the effect of `before` and `after` 0.50 on that step only). Where he pivots too
+   (18.8), B applies to him.
+D. **Her landings move with all three**, because they are aimed at his pelvis at a time
+   inside his shift. Opus reports the corrections; I refit her places (content).
+
+**Test 17, "flow"** (section 8, a failure once A to C are built; a metric from the start,
+printed by `tango anim check` as "hips turn up to ... deg a count, still ... counts"): from
+the first landing to the last landing of a run of steps with flow pivots, (a) neither
+dancer's pelvis yaw turns faster than 260 degrees a count, (b) neither pelvis is slower
+than 0.05 m a count for more than 0.25 count at a time. Outside such runs nothing is tested:
+a walk's arrival on the axis stays.
+
+**Acceptance.** Test 17 passes for the four ochos and seq1; tests 1 to 16 pass for every
+figure and drill with both sets of sizes; `poses.json` byte-identical for every clip without
+a flow pivot; then the bake, `tango anim contacts`, and the owner looks at
+travelling_back_ochos and seq1 in the app. The molinetes have pivots that qualify: report
+their numbers, and if they are worse, raise `flow.from` for them and say so.
+
+**Not verified.** None of A to C is run. The speeds in A are arithmetic on a smoothstep.
+Whether the pelvis can leave the ball during a half turn without the standing leg reading
+as sliding is for the stills to show.

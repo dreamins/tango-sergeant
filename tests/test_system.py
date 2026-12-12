@@ -62,9 +62,8 @@ def test_a_figure_that_ends_in_cross_is_an_error():
 
 def test_the_library_is_parallel_but_for_those_where_she_steps_alone():
     solo = {fid for fid, f in LIB.figures.items() if feet_system(f) == "parallel-solo"}
+    # The forward ochos left this set on 2026-12-11: he changes weight with each of her steps.
     assert solo == {
-        "forward_ochos",
-        "travelling_forward_ochos",
         "cadencia_right_turn",
         "molinete_left",
         "molinete_right",

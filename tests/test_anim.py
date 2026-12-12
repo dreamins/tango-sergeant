@@ -480,23 +480,23 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
     poses = sample(couple, MOTION)
     spc = MOTION.samples_per_count
     u = -MOTION.first_window + np.arange(len(poses.leader.chest_yaw)) / spc
-    # The owner's common version (SOLVER, Forward ochos): his left steps to the side and does
-    # not collect, his weight goes back onto the right where it stands, and the left closes at
-    # the end. His right ball never moves and his hips do not turn; his pelvis goes to the side
-    # she steps to.
-    right = np.array([couple.leader.foot("RF", float(x)).xy for x in u])
-    assert np.abs(right - right[0]).max() < 1e-6
-    left = np.array([couple.leader.foot("LF", float(x)).xy for x in u])
-    assert 0.09 < np.linalg.norm(left - left[0], axis=1).max() < 0.14
-    hips = np.array([couple.leader.yaw(float(x)) for x in u])
-    assert np.abs(hips - hips[0]).max() < 1e-6
+    # Since 2026-12-11 (the owner: "It needs to move and change weight from one foot to the
+    # other") he changes weight with each of her steps: he turns on the foot he stands on toward
+    # the side she steps to and the other foot closes beside it. His feet stay near his spot,
+    # his hips turn to either side and come back.
+    for foot in ("LF", "RF"):
+        ball = np.array([couple.leader.foot(foot, float(x)).xy for x in u])
+        assert 0.02 < np.linalg.norm(ball - ball[0], axis=1).max() < 0.15
+    hips = np.degrees(np.array([couple.leader.yaw(float(x)) for x in u]))
+    assert 55 < hips.max() - hips.min() < 70
+    assert hips[-1] == pytest.approx(hips[0], abs=1e-6)
     leads = [s.step.leader for s in couple.steps if s.kind == "content"]
-    assert [(rs.action, rs.foot if rs.action != "hold" else None) for rs in leads] == [
-        ("hold", None),
-        ("side", "LF"),
-        ("change", "RF"),
-        ("hold", None),
-        ("close", "LF"),
+    assert [(rs.action, rs.foot, rs.transfers) for rs in leads] == [
+        ("close", "LF", True),
+        ("close", "RF", True),
+        ("close", "LF", True),
+        ("close", "RF", True),
+        ("close", "LF", False),
     ]
     # Her pelvis is still through every pivot over 90 degrees; through a small one it stays
     # support_back from the still ball.
@@ -530,13 +530,33 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
         assert rec.correction < 0.01
 
 
+def side_step_and_changes() -> Figure:
+    """forward_ochos with the leader's feet as the figure had them until 2026-12-11 (the owner's
+    "steps to side but doesn't collect then changes weight"): he stands, steps to the side,
+    changes back, stands with `free: stay`, closes. The solver features below are tested on
+    it; her places are the present figure's, so it is solved without `strict`."""
+    fig = LIB.figures["forward_ochos"]
+    feet = [
+        RoleStep(action="hold", chest=-12, open=0.08),
+        RoleStep(
+            foot="LF", action="side", dir="L", chest=12, open=0.03, place={"x": 0.0, "y": 0.10}
+        ),
+        RoleStep(foot="RF", action="change", chest=-12, open=0.07, place={"x": 0.0, "y": -0.10}),
+        RoleStep(action="hold", chest=0, open=0, free="stay"),
+    ]
+    steps = [
+        st.model_copy(update={"leader": lead}) for st, lead in zip(fig.steps, feet, strict=False)
+    ]
+    return fig.model_copy(update={"steps": [*steps, fig.steps[4]]})
+
+
 def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
     # SOLVER, Forward ochos: a freed foot that stays where it stands (after his side step, and
     # after the change back onto his right) rests on its toe: the heel rises to half of
     # pitch.peel with the ball where it is; it lowers as the foot takes weight again or moves,
     # and back at neutral.
     half = -0.5 * math.radians(MOTION.pitch.peel)
-    couple = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
+    couple = solve_figure(side_step_and_changes(), MOTION, strict=False, lib=LIB)
     lead = couple.leader
     shifts = [
         (s.land, s.step.leader.foot)
@@ -581,7 +601,7 @@ def test_a_hold_with_free_stay_leaves_the_free_foot_where_it_stands():
     # SOLVER, Forward ochos: "again doesn't collect". On a hold with free: stay his left, freed
     # by the change back onto his right, waits out the hold on its toe and closes only on the
     # next step; the same hold without it closes the foot mid-stride.
-    fig = LIB.figures["forward_ochos"]
+    fig = side_step_and_changes()
     steps = list(fig.steps)
     holds = [
         i for i, st in enumerate(steps) if st.leader is not None and st.leader.action == "hold"
@@ -932,7 +952,8 @@ def test_in_her_pivots_the_free_toe_stays_on_the_floor():
     couple, poses = solved(LIB.figures["forward_ochos"])
     report = check(couple, poses, MOTION)
     assert 0.0 <= report.metrics["follower.pivot_free_toe_max"] < 0.015
-    assert "leader.pivot_free_toe_max" not in report.metrics  # he does not pivot alone here
+    # He turns on one foot too since 2026-12-11 (he changes weight with each of her steps).
+    assert 0.0 <= report.metrics["leader.pivot_free_toe_max"] < 0.015
 
 
 def test_the_hips_twist_with_the_stepping_leg_and_the_chest_does_not():
