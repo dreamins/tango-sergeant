@@ -271,6 +271,8 @@ def clear_names() -> dict:
         "CLEAR_INSIDE_COST",
         "CLEAR_UNDER_CM",
         "CLEAR_STEEP_COST",
+        "HIS_T_MOST",
+        "HIS_TS",
     ):
         line = re.search(rf"^{name} = (.+?)(  #.*)?$", SOURCE, re.M)
         assert line, name
@@ -311,6 +313,26 @@ def test_the_path_swings_the_elbow_round_what_is_in_the_way_before_moving_the_ha
     walled = [[(0.05, False)] * nphi for _ in range(nt)]
     walled[home + 1][mid] = (0.0, False)
     assert path([walled], [0.0]) == [(home + 1, mid)]
+
+
+def test_his_path_stays_on_her_back_whatever_is_clear_past_his_tracks_end():
+    """SOLVER 17.17: his track ends at HIS_T_MOST. On a table whose only clear cells lie past
+    it, his path keeps to the rows given, however deep they are; with every row given it is
+    the path as before, up the leg to her upper arm."""
+    path, names = path_function()
+    ts, his = names["CLEAR_TS"], names["HIS_TS"]
+    assert his == tuple(t for t in ts if t <= names["HIS_T_MOST"] + 1e-9)
+    assert names["HIS_T_MOST"] == pytest.approx(0.2) and len(his) == 7 and 0.0 in his
+    nt, nphi = len(ts), len(names["CLEAR_PHIS"])
+    home = ts.index(0.0)
+    beyond = [[(0.0 if ts[i] > 0.5 else 0.03, False)] * nphi for i in range(nt)]
+    wish = [0.0] * 8
+    found = path([beyond] * 8, wish, ts=his)
+    assert all(i < len(his) for i, _ in found)
+    assert all(i == home for i, _ in found)  # nothing clear to buy: it stays at the wish
+    everything = path([beyond] * 8, wish)
+    assert max(ts[i] for i, _ in everything) > 0.5  # the leg, as before 17.17
+    assert everything == path([beyond] * 8, wish, ts=ts)
 
 
 def test_the_path_leaves_a_steep_forearm_for_a_flat_one_a_place_of_t_away():

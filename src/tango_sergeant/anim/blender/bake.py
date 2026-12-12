@@ -1446,6 +1446,10 @@ def rest_angle(body: dict) -> float:
 # finds. Three freedoms an arm, tried in this order: the elbow's swing about the line from
 # shoulder to wrist (phi), the hand's place on its track (t), its height off the surface (h).
 CLEAR_TS = tuple(i / 5 - 1 for i in range(11))  # the track, back end -1, home 0, arm end 1
+# SOLVER 17.17: his hand stays on her back. His track ends here, 3 cm short of her side; the leg
+# up to her upper arm is closed to the table and to the give's wish alike.
+HIS_T_MOST = 0.2
+HIS_TS = tuple(t for t in CLEAR_TS if t <= HIS_T_MOST + 1e-9)  # his table's rows
 CLEAR_PHIS = tuple(math.radians(10 * j - 60) for j in range(13))  # about the wished elbow
 HER_PHIS = tuple(math.radians(15 * j - 90) for j in range(13))  # 17.8: about her home, +-90 deg
 CLEAR_EVERY = 2  # the table on every second sample; the path between them interpolated
@@ -1752,7 +1756,7 @@ def map_line(text: str, show: bool = True) -> None:
 # m from LEAD_HAND_UP, in order of preference; -0.12 only to see where the clear region ends
 HIS_HEIGHTS = (0.0, -0.04, -0.08, -0.12, 0.04)
 HIS_MAP_TS = tuple(i / 10 - 1 for i in range(21))  # his track, back end -1, arm end 1
-HIS_HOME_T_MOST = 0.8  # from here on his hand is on her upper arm: a give, not a home
+HIS_HOME_T_MOST = HIS_T_MOST  # 17.17: past it his hand would leave her back
 
 
 def his_map(lead: Dancer, lp: dict, lf, foll: Dancer, her_posed: dict, her_hand, wish_at) -> dict:
@@ -2215,7 +2219,7 @@ def arm_table(
             else:
                 under = role == "follower" and arm_under(me, posed, other, theirs)
             row.append((depth, under))
-            if wish is per_t[len(per_t) // 2] and phi == 0.0:
+            if wish is per_t[CLEAR_TS.index(0.0)] and phi == 0.0:
                 part = (ARM_PARTS + ("wrist",) + tuple(f"{f} knuckle" for f in FINGERS))[m]
                 HOME_CELL.update(depth=-gaps[m][0], part=f"{part} in {gaps[m][1]}")
         rows.append(row)
@@ -2225,22 +2229,27 @@ def arm_table(
 
 
 def clear_path(
-    tables: list, wish: list[float], phis: tuple = CLEAR_PHIS, steep: list | None = None
+    tables: list,
+    wish: list[float],
+    phis: tuple = CLEAR_PHIS,
+    steep: list | None = None,
+    ts: tuple = CLEAR_TS,
 ) -> list[tuple[int, int]]:
     """The path through a clip's table, a cell (t, phi) per table sample, by dynamic
     programming (17.3): least total of the distance from the wish plus the change from the
     sample before, at most one cell of t and two of phi a step; a cell not clear costs its
     depth, or the layering broken, so much that it is entered only when nothing clear can be
     reached in time. ``steep`` (17.16): per table sample and cell, the degrees the forearm is
-    over WRIST_FLAT, each costing CLEAR_STEEP_COST."""
-    nt, nphi, mid = len(CLEAR_TS), len(phis), len(phis) // 2
-    dt = CLEAR_TS[1] - CLEAR_TS[0]
+    over WRIST_FLAT, each costing CLEAR_STEEP_COST. ``ts`` (17.17): the rows searched, the
+    first of the table's (his: HIS_TS); a cell's t is ``ts[i]``."""
+    nt, nphi, mid = len(ts), len(phis), len(phis) // 2
+    dt = ts[1] - ts[0]
 
     def cell(m: int, i: int, j: int) -> float:
         depth, under = tables[m][i][j]
         inside = depth * 100 + (CLEAR_UNDER_CM if under else 0.0)
         return (
-            CLEAR_T_COST * abs(CLEAR_TS[i] - wish[m]) / dt
+            CLEAR_T_COST * abs(ts[i] - wish[m]) / dt
             + abs(j - mid)
             + (CLEAR_INSIDE_COST * inside)
             + (CLEAR_STEEP_COST * steep[m][i][j] if steep is not None else 0.0)
@@ -2291,8 +2300,9 @@ def running_mean(values: list[float], w: int) -> list[float]:
 
 
 def his_t(gives: list, k: int) -> float:
-    """His wished place on his track at sample ``k``: the give of 13.2 about his home (17.10)."""
-    return min(max(gives[k]["his"] - gives[0]["his"] + HIS_HOME["t"], -1.0), 1.0)
+    """His wished place on his track at sample ``k``: the give of 13.2 about his home (17.10),
+    held within the back end and HIS_T_MOST (17.17)."""
+    return min(max(gives[k]["his"] - gives[0]["his"] + HIS_HOME["t"], -1.0), HIS_T_MOST)
 
 
 def clear_paths(
@@ -2373,7 +2383,7 @@ def clear_paths(
             )
             return answer
 
-        per_t = [at_home(wish_at({"his": t, "her": 0.0})) for t in CLEAR_TS]
+        per_t = [at_home(wish_at({"his": t, "her": 0.0})) for t in HIS_TS]
         tracks: dict = {}
         wish = at_home(wish_at({"his": his_t(gives, k), "her": 0.0}, tracks))
         line = her_line(tracks)
@@ -2399,14 +2409,14 @@ def clear_paths(
     if trace:  # his table at the square pose, as her map: '.' clear, else cm beyond the limit
         print(
             "NOTE his table at the square pose: rows t -1 (her back, toward her spine's far "
-            "side) to 1 (the arm end), columns phi -60 to 60 by 10 deg"
+            f"side) to {HIS_T_MOST:+.1f} (17.17), columns phi -60 to 60 by 10 deg"
         )
-        for t, row in zip(CLEAR_TS, tables[0], strict=True):
+        for t, row in zip(HIS_TS, tables[0], strict=True):
             print(
                 f"NOTE his table t {t:+.1f}:"
                 + "".join(f"{'.' if d <= 0 else f'{min(d * 100, 99):.0f}':>3}" for d, _ in row)
             )
-    paths["his"] = clear_path(tables, wished["his"], steep=steep)
+    paths["his"] = clear_path(tables, wished["his"], steep=steep, ts=HIS_TS)
     over = [steep[m][i][j] for m, (i, j) in enumerate(paths["his"])]
     print(
         f"NOTE clear table, his (17.16): the path's forearm over {math.degrees(WRIST_FLAT):.0f} "
