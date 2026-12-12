@@ -1347,9 +1347,9 @@ def anim_render(
         str | None,
         typer.Option(
             help="Camera for the stills: side, other, embrace, embrace_other, top, "
-            "behind_leader, behind_follower, feet, feet_other, faces, faces_other, hand, grip or "
-            "shoulder "
-            "(default: side; the worst still, its own)."
+            "behind_leader, behind_follower, feet, feet_other, faces, faces_other, hand, grip, "
+            "shoulder, back_hand or right_hand (his resting hand from behind her and from his "
+            "right, following the couple) (default: side; the worst still, its own)."
         ),
     ] = None,
     despite_checks: Annotated[
@@ -1396,6 +1396,8 @@ def anim_render(
         "hand",
         "grip",
         "shoulder",
+        "back_hand",
+        "right_hand",
     )
     if view is not None and view not in views:
         raise _fail(f"unknown view {view!r}: one of {', '.join(views)}")

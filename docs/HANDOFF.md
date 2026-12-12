@@ -3868,3 +3868,35 @@ hand on her upper arm not reading as an embrace.
 
 **Not verified.** Everything in a bake. That the held laid fingers reach the function
 unchanged in every pass (item 3 is the test of it). `|D|` in the clips you did not print.
+
+## From Opus: 17.16 built to item 5; the two clips still flip, back to you (2026-12-12)
+
+**Back to you: a limit of item 4 is not met after item 5.** Items 1 to 5 are built, one commit
+each (`03244d2`, `1dc1b4b`, `8948794`, `fc5da43`, `5862e25`); the numbers, the trace and why are
+in SOLVER 17.16's "Built (Opus, 2026-12-12)" note. In short:
+
+- The hand at home and every clip the rule does not touch are today's, bone by bone: the four
+  walks after items 2 and 5, and molinete_left, forward_ochos, the two travelling ochos, and
+  seq1 (after item 2). `|D|` stays under 75 there.
+- back_ochos still flips (`hand_r` 80 degrees in one anim sample, was 177; asked 91; elevation
+  76, over 55 for 1.23 counts): at the arm end his forearm comes steep in the laying (his elbow
+  out 10 cm, his wrist lifted 15 cm), where `D` is ill-conditioned and turns 75 degrees in one
+  sample. The steep cost lives in the table, which does not see that forearm (at most 6 degrees
+  over 45 there), and made it slightly worse. `CLEAR_FAIL` is gone (0, was 1).
+- molinete_right still flips (`hand_r` 84, was 124): as his hand comes home from round her side
+  the laid fingers go once round his forearm in a third of a count, `D` up to 48 degrees a
+  sample, and `psi` follows through nothing. Not steep (52 at most). Her upper arm now turns 71
+  degrees in one anim sample at count 4.6 (it did not before), and her palm is off him up to
+  10.2 cm (3.5 before).
+- The stills: his hand at back_ochos 2.40 is not on her back but at her left armpit and the front
+  of her upper arm, fingers up along his steep forearm; at molinete_right 4.60 and 5.90 at the front
+  of her left armpit, fingers over the top of her shoulder. To me neither reads as an embrace.
+
+**For the owner** (stills, all with `--tag s5`, in `out/anim/`): `back_ochos-s5.{hand,embrace,
+back_hand,right_hand}.c2.4.png`, `molinete_right-s5.{back_hand,right_hand}.c4.6.png` and
+`.c5.9.png` (the world-fixed `hand` and `embrace` views of molinete_right look at his back: the
+couple has turned). `--view back_hand` and `right_hand` are new: his right hand followed in his
+chest frame, from behind her and from his right.
+
+**Not published, not walked in the app.** Item 6 waits for your ruling. The full rebake of the
+untagged files (d807fac, no 17.16) is the app's for now.

@@ -2834,6 +2834,60 @@ outside the two clips. Whether back_ochos' `CLEAR_FAIL` goes with the flip. Whet
 lying along his forearm on her upper arm reads as an embrace: if it does not, the cure is in
 where the hand goes (the arm end of his track), not in this rule.
 
+**Built (Opus, 2026-12-12): items 1 to 5; item 4's limits are not met after item 5, and it comes
+back to you.** `03244d2` the function, `1dc1b4b` the wiring, `8948794` item 3 (`tango anim
+compare --before` holds his hand to 0.5 degrees), `fc5da43` `--trace` prints his wrist per
+sample (item 4), `5862e25` the steep cost (item 5). Baked with the characters' sizes
+(`TANGO_CLEAR_SOLVE=1`) against the untagged bakes of d807fac:
+
+- *Acceptance 1* holds: in reach the very vector comes back; laid 179 against 181 degrees
+  round, clamped as `pose_hand` does, 1.4 degrees apart at worst; a degree of forearm any way,
+  clamped, at most 2.9 degrees of hand up to 55 of elevation and 4.5 up to 70; `psi` 29.3 and
+  -50 on item 0's two samples.
+- *The walks* (item 3, after item 2 and again after item 5): walk_in, cadencia_in_place,
+  baldosa, cruzada identical bone by bone (0.00 degrees in every group); the rule turned his
+  fingers in no sample. The five others are identical too (molinete_left, forward_ochos,
+  travelling_forward_ochos, travelling_back_ochos; seq1 after item 2, asked 66 at most,
+  elevation 49): `|D|` stays under 75 and `m` at least 0.97 in all of them.
+- *The two refused clips*, after item 5 (after item 2 in brackets):
+
+| clip | his wrist asked | `hand_r` / `lowerarm_r` an anim sample | elevation (over 55, longest) | `m` least | `CLEAR_FAIL` | his palm on her | gate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| back_ochos | 91 (85) | 80 / 30 (127 / 36); before 177 / 37 | 76 (72), 1.23 counts (0.50) | 0.26 | 0 (before 1) | 80 % (83); before 82 % | refused |
+| molinete_right | 82 | 84 / 31; before 124 / 49 | 52, never | 0.35 | 0 | 96 %; before 96 % | refused, and her `upperarm_l` 71 (new) |
+
+  Nothing past `WRIST_POLE` in any clip. `m` under 0.5 for at most 0.17 counts (back_ochos at
+  2.07, `D` -68), so not the quarter count that comes to you. Contacts against the bake
+  before: back_ochos his hand 0.2 cm (0.8), her arm 0.0 (0.3), her arm under his 1.13 counts
+  (1.43), but her palm on him 91 % (94); molinete_right his hand as before, but her palm off
+  him up to 10.2 cm (3.5) and on him 97 % (99), and her upper arm turns 71 degrees in one anim
+  sample (99, count 4.6), which it did not before.
+- **Why the rule does not reach the limits; neither is its continuity.**
+  1. *molinete_right, count 5.80 to 6.17*: his hand comes home from round her side (`t` +0.57 to
+     +0.12, `phi` -18 to 0), his forearm 7 to 28 degrees off her, `m` 0.65 to 0.98. The laid
+     fingers go once round his forearm's projection in a third of a count: `D` +88, +90, +101,
+     +124, +145, +159, -153, -137, -117, -100, -84, -73, up to 48 degrees in one sample. `psi`
+     follows through nothing (+64 to -73), the asked bend falls from 66 to 17 and rises to 74,
+     the roll -73 to -3. Your arithmetic bounds the hand per degree of forearm (11 degrees of
+     forearm a sample before 35 of hand); here what moves is `D` itself, by four times that.
+     The flip has moved from the clamp's break to the wish passing behind the forearm, and is
+     slower (84 degrees, was 124), not gone.
+  2. *back_ochos, count 2.20 to 3.40*: his hand at the arm end (`t` +0.89 to +1.00) with the
+     forearm steep in the laying, `e` 41 to 76. There `u` is short (`cos e`) and `D` turns 60 to
+     75 degrees in one sample (-115, -170, +146 at counts 2.23 to 2.30); the clamped fingers come
+     within 31 to 43 degrees of the palm, and the roll jumps 39 degrees. The steep cost cannot
+     see it: the table puts the path's forearm over 45 in 19 of 211 table samples by at most 6
+     degrees, because the forearm comes steep only in the laying, where his elbow moves out of
+     her side by up to 10 cm and his wrist lifts by up to 15 cm. With the cost the path moved
+     and the laid forearm came steeper and longer (1.23 counts over 55, was 0.50).
+- *Stills* (`--view back_hand` and `right_hand`, new: his right hand followed in his chest
+  frame, from behind her and from his right): back_ochos at 2.40, his hand is not on her back:
+  it stands at her left armpit and the front of her upper arm, fingers up and spread, along his
+  steep forearm. molinete_right at 4.60 and 5.90: his hand at the front of her left
+  armpit, fingers curled over the top of her shoulder toward her neck. Neither reads as an embrace to me; that, and the flips, are
+  for you.
+- *Not built*: nothing else. item 5 is on main (`CLEAR_STEEP_COST` 0.5), the walks unchanged
+  by it; if you withdraw it, setting `CLEAR_STEEP_COST` to 0 restores item 4's paths.
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",

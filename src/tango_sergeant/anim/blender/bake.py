@@ -242,10 +242,21 @@ VIEWS = {
     "grip": ((0.05, 0.75, 0.05), 50, None),
     # Her left hand on his shoulder, from above and behind it: the thumb between them shows.
     "shoulder": ((-0.15, 0.15, 0.45), 40, None),
+    # His right hand on her, wherever the couple faces (SOLVER 17.16): from behind her, and
+    # from his right; her hair is hidden for the first.
+    "back_hand": ((0.3, 1.0, 0.15), 50, None),
+    "right_hand": ((1.0, 0.1, 0.15), 50, None),
 }
-# Views that follow a point in the leader's chest frame (offset x forward, y left) instead of
-# the midpoint in world axes: the joined hands, wherever the couple faces.
-FOLLOW = {"grip": ("leader", "left"), "shoulder": ("follower", "left")}
+# Views that follow a point in the role's chest frame instead of the midpoint in world axes: the
+# joined hands and his resting hand, wherever the couple faces. The offset is x to the role's
+# right, y forward, as the world views' for a couple facing +Y (seen in the stills: (0.1, -1.0)
+# from his right hand looks at his back).
+FOLLOW = {
+    "grip": ("leader", "left"),
+    "shoulder": ("follower", "left"),
+    "back_hand": ("leader", "right"),
+    "right_hand": ("leader", "right"),
+}
 
 
 def rot_z(angle: float) -> Matrix:
@@ -5194,7 +5205,7 @@ def main() -> None:
             stage(poses, v)
             for obj in bpy.data.objects:  # her hair covers his hand
                 if obj.name.startswith("follower.") and obj.get("MhObjectType") == "Hair":
-                    obj.hide_render = v == "hand"
+                    obj.hide_render = v in ("hand", "back_hand")
 
         if counts:
             view = "side" if auto else view
