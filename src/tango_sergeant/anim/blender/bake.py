@@ -1441,6 +1441,11 @@ CLEAR_EVERY = 2  # the table on every second sample; the path between them inter
 CLEAR_T_COST = 5.0  # a cell of t costs five of phi: an elbow moves before a hand does
 CLEAR_INSIDE_COST = 1000.0  # a cm inside: entered only when no clear cell can be reached
 CLEAR_UNDER_CM = 10.0  # her arm under his costs as much as this many cm inside
+# SOLVER 17.16: a governed hand's forearm steeper on the partner than WRIST_FLAT costs the cell
+# this much a degree over it (ten degrees weigh one place of t, five of phi): the elbow swings
+# first and the hand slides second to where the forearm can lay it.
+WRIST_FLAT = math.radians(45)
+CLEAR_STEEP_COST = 0.5
 CLEAR_LIFTS = 4  # the last step lifts a wrist out of what it is still in, at most so often
 CLEAR_LIFT_MOST = 0.08  # m: h, at most
 CLEAR_FAIL_DEPTH = 0.005  # m: any sphere of a limb still this deep fails the bake (CLEAR_FAIL)
@@ -1500,25 +1505,25 @@ def wish_share(wish: Vector, palm: Vector) -> float:
 
 def arm_hand(
     me: Dancer, side: str, posed: dict, palm: Vector, fingers: Vector, share: float, kept=None
-) -> tuple[Vector, bool]:
+) -> tuple[Vector, bool, float]:
     """SOLVER 17.16: the fingers ``pose_hand`` is given for a resting hand governed by its
     forearm as posed (``fingers_from_arm``): ``fingers`` itself, the same object, where the
-    wrist reaches them; and whether the forearm stood past WRIST_POLE. There the fingers keep
-    the turn against the forearm they had when last asked (``kept``, updated on every answer),
-    or ``fingers`` if never asked."""
+    wrist reaches them; whether the forearm stood past WRIST_POLE; and its elevation off the
+    surface. Past the pole the fingers keep the turn against the forearm they had when last
+    asked (``kept``, updated on every answer), or ``fingers`` if never asked."""
     s = ARMS[side]
     lower = posed[f"lowerarm_{s}"]
     axis = me.carried(f"hand_{s}", posed).translation - lower.translation
-    got = fingers_from_arm(tuple(axis), tuple(-palm), fingers, share)[0]
+    got, _, e, _ = fingers_from_arm(tuple(axis), tuple(-palm), fingers, share)
     turn = lower.to_3x3().normalized()
     if got is None:
         if kept is not None and "turn" in kept:
-            return turn @ kept["turn"], True
-        return fingers, True
+            return turn @ kept["turn"], True, e
+        return fingers, True, e
     got = got if got is fingers else Vector(got)
     if kept is not None:
         kept["turn"] = turn.inverted() @ got
-    return got, False
+    return got, False, e
 
 
 # SOLVER 17.8: her home, found once on a map at the square pose (sample 0) of every clip: the
@@ -2146,12 +2151,20 @@ def measured(role: str, spheres: list[tuple[Vector, float, str]]) -> list:
 
 
 def arm_table(
-    who: str, dancers: dict, mine: dict, fwd: Vector, theirs: dict, per_t: list, hers=None
+    who: str,
+    dancers: dict,
+    mine: dict,
+    fwd: Vector,
+    theirs: dict,
+    per_t: list,
+    hers=None,
+    steep: list | None = None,
 ):
     """For one sample and one arm, every (t, phi) of the table: (depth of the limb in the
     partner, m; her arm under his). ``hers`` (his table, 17.10): her hand's (palm, fingers) with
     her arm posed at home in ``theirs``: a cell is clear only if her arm is clear of his there
-    too, and over it."""
+    too, and over it. ``steep`` (17.16): the table's degrees of forearm over WRIST_FLAT, a row
+    per t, are appended to it (0 for a hand the rule does not govern)."""
     role, side = RESTING[who]
     me = dancers[role]
     other = dancers["follower" if role == "leader" else "leader"]
@@ -2159,17 +2172,22 @@ def arm_table(
     at = 0 if role == "leader" else 2  # the wrists' place in embrace()'s answer
     shoulder = me.shoulder(side, mine)
     rows = []
+    steeps = []
     HOME_CELL.clear()
     for wish in per_t:
         targets, elbows = wish[at], wish[at + 1]
         target, (palm, fingers, _) = targets[side], targets["hold"][side]
         row = []
+        steeps.append([])
         for phi in CLEAR_PHIS:
             posed = dict(mine)
             me.pose_arm(side, posed, fwd, target, swing(elbows[side], shoulder, target, phi))
-            hand = fingers
+            hand, over = fingers, 0.0
             if HAND_FROM_ARM[who]:  # 17.16: the knuckles where this cell's forearm lays them
-                hand = arm_hand(me, side, posed, palm, fingers, wish_share(fingers, palm))[0]
+                share = wish_share(fingers, palm)
+                hand, _, e = arm_hand(me, side, posed, palm, fingers, share)
+                over = max(0.0, math.degrees(e - WRIST_FLAT))
+            steeps[-1].append(over)
             spheres = limb_spheres(me, side, posed, palm, hand)
             gaps = other.body.gaps(theirs, spheres, shape)
             m = min(range(len(gaps)), key=lambda i, gaps=gaps: gaps[i][0])
@@ -2190,15 +2208,20 @@ def arm_table(
                 part = (ARM_PARTS + ("wrist",) + tuple(f"{f} knuckle" for f in FINGERS))[m]
                 HOME_CELL.update(depth=-gaps[m][0], part=f"{part} in {gaps[m][1]}")
         rows.append(row)
+    if steep is not None:
+        steep.append(steeps)
     return rows
 
 
-def clear_path(tables: list, wish: list[float], phis: tuple = CLEAR_PHIS) -> list[tuple[int, int]]:
+def clear_path(
+    tables: list, wish: list[float], phis: tuple = CLEAR_PHIS, steep: list | None = None
+) -> list[tuple[int, int]]:
     """The path through a clip's table, a cell (t, phi) per table sample, by dynamic
     programming (17.3): least total of the distance from the wish plus the change from the
     sample before, at most one cell of t and two of phi a step; a cell not clear costs its
     depth, or the layering broken, so much that it is entered only when nothing clear can be
-    reached in time."""
+    reached in time. ``steep`` (17.16): per table sample and cell, the degrees the forearm is
+    over WRIST_FLAT, each costing CLEAR_STEEP_COST."""
     nt, nphi, mid = len(CLEAR_TS), len(phis), len(phis) // 2
     dt = CLEAR_TS[1] - CLEAR_TS[0]
 
@@ -2209,6 +2232,7 @@ def clear_path(tables: list, wish: list[float], phis: tuple = CLEAR_PHIS) -> lis
             CLEAR_T_COST * abs(CLEAR_TS[i] - wish[m]) / dt
             + abs(j - mid)
             + (CLEAR_INSIDE_COST * inside)
+            + (CLEAR_STEEP_COST * steep[m][i][j] if steep is not None else 0.0)
         )
 
     cost = [[cell(0, i, j) for j in range(nphi)] for i in range(nt)]
@@ -2346,6 +2370,7 @@ def clear_paths(
     wished = {"his": [his_t(gives, k) for k in ks], "her": [0.0] * len(ks)}
     paths: dict[str, list[tuple[int, int]]] = {}
     tables = []
+    steep: list = []  # 17.16: his forearm's degrees over WRIST_FLAT, cell by cell
     for lp, lf, fp, ff, wish, per_t, line in cache:
         theirs = dict(fp)
         mine = dict(lp)  # her hand is laid on him with his arm at its wish
@@ -2354,7 +2379,7 @@ def clear_paths(
             lead, mine, foll, fp, line, her_cfg, 0.0, lead.body.shape(mine)
         )
         foll.pose_arm("left", theirs, ff, wrist, elbow)
-        tables.append(arm_table("his", dancers, lp, lf, theirs, per_t, (palm, fingers)))
+        tables.append(arm_table("his", dancers, lp, lf, theirs, per_t, (palm, fingers), steep))
         if len(tables) % 15 == 1:
             print(
                 f"NOTE clear table his, sample {ks[len(tables) - 1]}: home "
@@ -2370,7 +2395,15 @@ def clear_paths(
                 f"NOTE his table t {t:+.1f}:"
                 + "".join(f"{'.' if d <= 0 else f'{min(d * 100, 99):.0f}':>3}" for d, _ in row)
             )
-    paths["his"] = clear_path(tables, wished["his"])
+    paths["his"] = clear_path(tables, wished["his"], steep=steep)
+    over = [steep[m][i][j] for m, (i, j) in enumerate(paths["his"])]
+    print(
+        f"NOTE clear table, his (17.16): the path's forearm over {math.degrees(WRIST_FLAT):.0f} "
+        f"deg of elevation in {sum(1 for d in over if d > 0)} of {len(over)} table samples, by "
+        f"up to {max(over, default=0.0):.0f} deg; at t 0 in "
+        f"{sum(1 for row in steep for d in row[len(CLEAR_TS) // 2] if d > 0)} cells of "
+        f"{len(steep) * len(CLEAR_PHIS)}"
+    )
     stats = {"his": tables}
     tables = []
     for (lp, lf, fp, ff, _, per_t, line), (i, j) in zip(cache, paths["his"], strict=True):
@@ -3031,7 +3064,9 @@ def bake(
                         if HAND_FROM_ARM[who]:
                             # 17.16: after every move of the wrist or the elbow, the laid
                             # fingers as the forearm now reaches them.
-                            hand, pole = arm_hand(me, side, mine, palm, fingers, share, turns[who])
+                            hand, pole, _ = arm_hand(
+                                me, side, mine, palm, fingers, share, turns[who]
+                            )
                             if pole:
                                 POLE_HELD.add(k)
                         if who == "his":

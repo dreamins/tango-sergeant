@@ -264,7 +264,14 @@ def test_the_one_measure_counts_the_partners_arms_and_the_whole_hand():
 def clear_names() -> dict:
     """The table's constants of bake.py, evaluated."""
     names: dict = {"math": __import__("math")}
-    for name in ("CLEAR_TS", "CLEAR_PHIS", "CLEAR_T_COST", "CLEAR_INSIDE_COST", "CLEAR_UNDER_CM"):
+    for name in (
+        "CLEAR_TS",
+        "CLEAR_PHIS",
+        "CLEAR_T_COST",
+        "CLEAR_INSIDE_COST",
+        "CLEAR_UNDER_CM",
+        "CLEAR_STEEP_COST",
+    ):
         line = re.search(rf"^{name} = (.+?)(  #.*)?$", SOURCE, re.M)
         assert line, name
         names[name] = eval(line.group(1), names)
@@ -304,6 +311,26 @@ def test_the_path_swings_the_elbow_round_what_is_in_the_way_before_moving_the_ha
     walled = [[(0.05, False)] * nphi for _ in range(nt)]
     walled[home + 1][mid] = (0.0, False)
     assert path([walled], [0.0]) == [(home + 1, mid)]
+
+
+def test_the_path_leaves_a_steep_forearm_for_a_flat_one_a_place_of_t_away():
+    """SOLVER 17.16, item 5: a cell whose forearm is 20 degrees over WRIST_FLAT costs ten of
+    phi, more than one place of t: the hand slides to the flat cell beside it. Five degrees
+    over costs less than a place of t, and the elbow swings before the hand slides."""
+    path, names = path_function()
+    nt, nphi = len(names["CLEAR_TS"]), len(names["CLEAR_PHIS"])
+    home, mid = names["CLEAR_TS"].index(0.0), nphi // 2
+    clear = [[(0.0, False)] * nphi for _ in range(nt)]
+    steep = [[[0.0] * nphi for _ in range(nt)]]
+    steep[0][home] = [20.0] * nphi
+    steep[0][home - 1] = [20.0] * nphi
+    assert path([clear], [0.0], steep=steep) == [(home + 1, mid)]
+    steep[0][home] = [5.0] * nphi
+    assert path([clear], [0.0], steep=steep) == [(home, mid)]
+    steep[0][home] = [20.0] * nphi
+    steep[0][home][mid + 2] = 0.0  # the elbow swung 20 degrees lays the forearm flat
+    assert path([clear], [0.0], steep=steep) == [(home, mid + 2)]
+    assert path([clear], [0.0]) == [(home, mid)]  # no steep table: as before
 
 
 def test_the_publish_gate_refuses_a_clip_left_inside_the_partner(tmp_path):
