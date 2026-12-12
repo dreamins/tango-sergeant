@@ -1725,50 +1725,75 @@ figures:
       Why: moving through her pivot, her free foot met the foot he has just left in front
       (2 cm of shoe in shoe, solver check 7b); with the shorter steps the shoes are 1.6 cm
       apart. The window is still narrow. Her places are refitted.
+      2026-12-11, the third change that day (SOLVER 18.9, "The landings of the travelling
+      forward ochos"): HER STEPS GO ACROSS HER STANDING FOOT, AND SHE TURNS LESS. WHAT IS
+      WRITTEN ABOVE ABOUT A QUARTER TURN AND A HALF TURN NO LONGER HOLDS. Her hips turn
+      60, 100, 95 and 110 degrees in the room and 55 to face him at the end (were 60,
+      125, 130, 155 and 90), which leaves them about 70 degrees off him on the first
+      three steps and 55 on the last, not 90. Her second and third steps land 29 cm
+      ahead of the foot she stands on and 8 and 13 cm across its line (were 25 cm ahead
+      and 4 cm on the open side of the line; 29 cm and 2 cm across); her fourth 19 cm
+      ahead and 11 on the open side (was 12 ahead, 17 on the open side). Why: a forward ocho step
+      goes across the standing foot, toward him. Landed straight ahead and shorter than
+      her shoe is long, the new heel stood on the old toe (2.5 cm) and swept through it
+      as she turned (5.6 cm, solver check 7c). Her first step is hardly a step: she
+      turns and sets her right foot down beside her left, 13 cm apart and 2 cm behind
+      it (it was 3 cm ahead and 7 cm beside, the shoes 4.7 cm in each other). His right
+      foot still stands in front of her on that count, so there is no room for a step
+      toward him. His feet changed to give her these places: his first step is 24 cm
+      back and 8 cm out to his left (was 20 cm straight back), his second 2 cm out to
+      his right; he turns 15 right, 44 left, 46 right and 17 back (were 15, 40, 50, 25);
+      his chest goes 8, 14 and 10 degrees past his hips (was 8 each time). Her own shoes
+      are now at most 1.3 cm into each other (0.9 with the characters' sizes), his 1.9
+      (0.8). All of it my choice among what the checks pass, not from a lesson, and
+      still narrow: the partners' shoes are 1.2 cm apart at the nearest, and her foot is
+      48% of its way when he leads her first and her last step (the limit is 50).
       OWNER / TEACHER: (1) does the class dance forward ochos that travel, and which way
-      does the leader go? (2) his feet; (3) the count.
+      does the leader go? (2) his feet; (3) the count; (4) is her first step a real step
+      forward, and where does his right foot go to let her? (5) how far do her hips turn
+      away from him: a quarter turn, or less?
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
       - count: S
-        leader: {foot: LF, action: back, pivot: {degrees: -15}, chest: -8, open: 0.08, place: {x: -0.20, y: 0.0}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 60}, place: {x: 0.032, y: 0.055}}
-        cue: {short: "OCHO", long: "Turn a little to the right and step back on your left foot: she pivots and steps forward, across you to your right"}
+        leader: {foot: LF, action: back, pivot: {degrees: -15}, chest: -8, open: 0.08, place: {x: -0.24, y: 0.08}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 60}, place: {x: -0.034, y: -0.004}}
+        cue: {short: "OCHO", long: "Turn a little to the right and step back and a little out to the left on your left foot: she pivots and puts her right foot down, turned across you to your right"}
         lead: {short: "Chest turns right", long: "Turn a little to the right on your standing foot, chest first; she turns under it. Then step back"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step forward across him"}
-        note: "first ocho: he walks back from the first step. Her step is small, because the embrace opens on it"
+        note: "first ocho: he steps 24 cm back and 8 cm out to his left. She turns and sets her right foot down beside her left: his right foot is still in front of her, and the embrace opens"
         verified: false
       - count: S
-        leader: {foot: RF, action: back, pivot: {degrees: 40}, chest: 8, open: 0.07, place: {x: -0.20, y: 0.0}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -125}, place: {x: 0.252, y: -0.059}}
+        leader: {foot: RF, action: back, pivot: {degrees: 44}, chest: 14, open: 0.07, place: {x: -0.20, y: -0.02}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -100}, place: {x: 0.292, y: -0.18}}
         cue: {short: "OCHO", long: "Turn to the left and step back on your right foot: she pivots and steps forward across you to your left, following you"}
         lead: {short: "Chest turns left", long: "Turn a little to the left on your standing foot, chest first; she turns under it. Then step back"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step forward across him"}
-        note: "he walks back, 20 cm a step: a guess"
+        note: "he walks back, 20 cm, 2 cm out to his right: a guess. Her step lands across her standing foot"
         verified: false
       - count: S
-        leader: {foot: LF, action: back, pivot: {degrees: -50}, chest: -8, open: 0.08, place: {x: -0.20, y: 0.0}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 130}, place: {x: 0.292, y: 0.127}}
+        leader: {foot: LF, action: back, pivot: {degrees: -46}, chest: -10, open: 0.08, place: {x: -0.20, y: 0.0}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 95}, place: {x: 0.296, y: 0.234}}
         cue: {short: "OCHO", long: "Turn to the right and step back on your left foot: she pivots and steps forward across you to your right"}
         lead: {short: "Chest turns right", long: "Turn a little to the right on your standing foot, chest first; she turns under it. Then step back"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step forward across him"}
-        note: "he walks back again: a guess"
+        note: "he walks back again, 20 cm: a guess. Her step lands across her standing foot"
         verified: false
       - count: S
-        leader: {foot: RF, action: back, pivot: {degrees: 25}, chest: 0, open: 0, place: {x: -0.13, y: 0.0}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -155}, place: {x: 0.105, y: 0.058}}
+        leader: {foot: RF, action: back, pivot: {degrees: 17}, chest: 0, open: 0, place: {x: -0.13, y: 0.0}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -110}, place: {x: 0.175, y: 0.002}}
         cue: {short: "OCHO", long: "Turn back to the front and take a small step back on your right foot: she pivots and steps forward in front of you; the embrace closes"}
         lead: {short: "Chest to front", long: "Bring your chest back to the front; she comes back in front of you"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step forward in front of him"}
-        note: "fourth: his last step back is short (13 cm); she ends in front of him"
+        note: "fourth: his last step back is short (13 cm); she turns less than before it (110 degrees), steps 19 cm and ends in front of him"
         verified: false
       - count: S
         leader: {foot: LF, action: close, weight: none}
-        follower: {foot: LF, action: pivot, pivot: {degrees: 90}}
+        follower: {foot: LF, action: pivot, pivot: {degrees: 55}}
         cue: {short: "FACE", long: "Chest square to her and still: she turns to face you. Your left foot comes in beside the right and stays free"}
         lead: {short: "Upright, stop", long: "Come upright over the closing foot and stop"}
         feel: {short: "He stops, face", long: "His chest is square and still: turn to face him, feet together, and wait"}
-        note: "the last quarter turn to face him, as in forward_ochos"
+        note: "the last turn to face him, 55 degrees (a quarter turn in forward_ochos)"
         verified: false
     explain:
       meaning: >-
@@ -1776,19 +1801,20 @@ figures:
         couple moves.
       what: >-
         Forward ochos that travel. The follower draws the eight in front of the leader,
-        stepping forward across him and turning half way round on the foot she stands on,
+        stepping forward across him and turning on the foot she stands on,
         while he walks backward, one step with each of hers, so the eight moves along
         the floor with him.
       leader_does: >-
-        He walks backward, one step with each step of hers: left, right, left, and a
-        short one on the right. Before each step he turns a little on the foot he stands
+        He walks backward, one step with each step of hers: left (and a little out to
+        the left), right, left, and a short one on the right. Before each step he turns a little on the foot he stands
         on toward the side she is going to, chest first: right, left, right, and back to
         the front. At the end the left foot comes in, and he is square to her and still,
         left foot free.
       follower_does: >-
-        Her hips turn a quarter to her left and she steps forward on her right, across
-        him. On the right foot she turns half way round, feet together, and steps forward
-        on her left, across him the other way, following him as he goes back. The same
+        Her hips turn to her left, a little less than a quarter turn, and her right foot
+        comes down beside the left. On the right foot she turns the other way, a little
+        more than a quarter turn, feet together, and steps forward on her left, across
+        the foot she stands on and across him, following him as he goes back. The same
         again, right and then left. Then she turns to face him, with her right foot free
         beside the left.
       how_to_lead: >-

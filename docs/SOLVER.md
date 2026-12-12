@@ -3157,7 +3157,7 @@ Item 2, her first forward-ocho landing alone and in seq1, target minus her own f
 frame: before x +0.66 y +0.28 and x -0.93 y -0.30 cm, 1.69 cm apart; with item 1 x +6.72 y
 -0.35 and x +6.92 y -0.27, 0.22 cm apart. It goes, as expected.
 
-### 18.9 Flow: the pivot is part of the step, and nobody stops **[built (test 17 a metric, A, B, C) and on since 2026-12-11 with her places refitted: see "Flow is on"; the free foot built, see its note; test 17 (b) to build]**
+### 18.9 Flow: the pivot is part of the step, and nobody stops **[built (test 17 a metric, A, B, C) and on since 2026-12-11 with her places refitted: see "Flow is on"; the free foot built and ruled on, the travelling forward ochos' landings moved, see the last three notes; test 17 as a failure specified there, to build]**
 
 The owner, 2026-12-11: "Zigzag ochos doesn't look very "flowy" it's jerking movements".
 
@@ -3483,3 +3483,150 @@ forward_ochos 2.5 -> 2.2 m/s, travelling_forward_ochos 2.8 -> 2.8 / 3.0, the res
 Her free toe in a pivot (`pivot_free_toe_max`): forward_ochos 1.60 -> 1.66 / 1.55 -> 1.55,
 seq1 1.62 -> 1.66 / 1.62, travelling_forward_ochos 1.38 -> 1.44 / 1.22 -> 1.30;
 back_ochos stays at 1.71, as before this. Not baked: nobody has looked at it.
+
+**The landings of the travelling forward ochos (Fable, 2026-12-11).** Content only
+(`choreo/figures.yaml`, `verified: false`); no solver code and no value changed. Her own shoes
+were 5.6 / 5.2 cm into each other after the free foot was built, because of where she landed.
+Three things were wrong with the places, each seen in the solver's poses:
+- A shoe is 31 cm long in the check (22 cm ball to heel and toe, 4.5 cm round each end). A
+  step that lands in line and less than 29 cm ahead puts the new heel on the old toe by
+  standing there: her second step, 26 cm ahead, 2.5 cm.
+- Which side of the line the old foot is left on decides the pivot. Turning on the new foot,
+  its heel swings toward the open side. Her second step left the old foot 4 cm on the open
+  side, so the heel swept into it: 2.5 cm grew to 5.6 by count 2.50. Her third step left it
+  3 cm on the crossed side and the overlap shrank as she turned. A forward ocho step goes
+  across the standing foot: that is the dance, and it is also what clears the shoes.
+- Her first landing was 3 cm ahead and 7 cm beside her left foot: neither a step nor feet
+  together (a shoe is 9 cm wide), 4.7 cm of shoe in shoe at count 0. His right foot stands
+  in front of her on that count, so she cannot step toward him; she can stand collected.
+
+What changed (the figure's note says it in dance terms):
+
+| | before | now |
+|---|---|---|
+| his steps back, cm (to the side) | 20, 20, 20, 13 | 24 (8 to his left), 20 (2 to his right), 20, 13 |
+| his turns before each step | 15 right, 40 left, 50 right, 25 back | 15 right, 44 left, 46 right, 17 back |
+| his chest past his hips | 8, 8, 8 | 8, 14, 10 |
+| her hips' turns in the room | 60, 125, 130, 155, 90 | 60, 100, 95, 110, 55 |
+| her hips off facing him at each landing | 75, 90, 90, 90 | 75, 69, 72, 55 |
+| her new foot from the old one at each landing, cm ahead / to the side (across +, open side -) | 3 / 7 beside; 26 / -4; 29 / +3; 12 / -17 | 2 behind / 13 beside; 29 / +8; 29 / +13; 19 / -11 |
+
+Measured (`tango anim check`, default sizes / the characters'), before → now:
+
+| | before | now |
+|---|---|---|
+| her own shoes, 7c, cm | 5.6 / 5.2 | 1.3 at count 1.77 / 0.9 at 5.10 |
+| his own shoes, 7c, cm | 2.6 / 1.4 | 1.9 / 0.8 (count 2.97) |
+| R (test 16; the limit is the arms' mean, 59.0 / 47.7), cm | 47.4 / 46.6 | 47.5 / 46.6 (count 2.87) |
+| partners' shoes clear (7b), cm | 1.6 | 1.2 |
+| her fastest foot, m/s | 2.8 / 3.0 | 2.4 / 2.5 |
+| her free toe in pivots, cm | 1.44 / 1.30 | 1.34 / 1.26 |
+| her foot's share of its way at his lead (test 14, under 0.50), worst step | 0.490 (her fourth) | 0.482 (her first; her fourth 0.481 / 0.478) |
+| hips, deg a count, his / hers | 75 / 145 | 82 / 103 |
+| longest stop, counts, his / hers | 0.27 / 0.20 | 0.23 / 0.10 |
+| her largest correction, cm | 0.04 | 0.05 |
+
+Tests 1 to 16 pass for every figure and drill with both sizes; the figure is in no drill, so
+no other clip moved. Not baked, not looked at.
+
+Her last turn is smaller for test 14, which `tango anim check` does not run (it is in
+`pytest`): with the third step landing across, her free foot has a longer way in and was 54%
+along when he led the fourth step. Turning 110 and not 145 degrees she steps 19 cm and not
+9, and the way out is the longer part again. Her first step has almost no way to go (it is
+set down beside the other foot) and sits at 0.48 whatever his first step is.
+
+How narrow it is (one thing changed at a time in a scratch copy, her places refitted; her own
+shoes with default sizes / the characters' unless it says his):
+- his chest 12 and not 14 on the second step: 2.5 / 1.8 cm;
+- his second step 3 cm to his right and not 2: 2.2 / 1.5; 1 cm: 1.0 / 0.9, and his own 2.1 / 1.0;
+- his third turn 50 and not 46 (the last 21): his own shoes 2.1 / 1.0. It is his flow pivot:
+  his free foot passes the standing one up to 25 degrees off its heading (see below);
+- his first step 20 cm back and 6 out, not 24 and 8: 3.7 / 3.5; 22 back and 4 out: 2.6 / 2.4
+  (test 14 fails with both); 22 back and 7 out: 1.5 / 1.3;
+- his second or third step 22 cm and not 20: 7b fails (0.7 cm of his shoe in hers; 0.3 cm
+  clear, under the 0.5 limit). His second 18 cm: 1.0 / 0.9 and 1.7 cm clear, a little better
+  than what is committed; I kept 20 so that he walks even steps;
+- her first turn 55 or 65 and not 60: 1.4 / 0.9 and 1.2 / 0.9.
+
+Two things about the solver I met on the way, in variants that are not committed. Neither is
+asked for now; they are where the next content change will trip.
+- *"Over" is 2 mm from "through".* The free foot passes over the standing heel lifted 2.2 cm
+  (18.4) and 7c stops looking above 2.0. With his second turn 50 degrees and her old foot
+  31 cm behind on the crossed side, her free foot crossed the standing heel at 1.4 to 2.0 cm
+  and 7c read 7.8 cm (count 3.00); the same crossing at 2.2 cm reads nothing. So 7c jumps
+  between 0 and 8 cm on a fifth of a centimetre of lift, and a search over content is a search
+  for the side of that edge. If it bites again: the lift over the standing shoe should be held
+  at `OVER_LIFT` for the whole crossing in every branch, and the stills, not 7c, say whether a
+  foot 2.2 cm up reads as over a 7 cm heel.
+- *His flow pivot under 90 degrees* turns his free foot by the old rule (the turn times the
+  square of the way in), so it passes his standing shoe at the collected distance up to 25
+  degrees off its heading: 2.6 cm of his own shoes before, 1.9 now by content. See the first
+  ruling below.
+
+**Rulings on the free foot as built (Fable, 2026-12-11).** All three departures stand.
+1. *Only pivots that tuck use the frame: yes.* The frame is the tuck's: two feet turning as
+   one column. A flow pivot under 90 degrees has no tuck, and where its step lands off the
+   standing foot's heading (the molinete's side step round him, 55 degrees) holding the foot
+   parallel first is wrong as dance too: that foot is already turning out to where it goes.
+   The cost is the leader's 46-degree flow pivot above, kept under 2 cm by content. If any
+   clip's 7c goes over 2 cm in a flow pivot that does not tuck, it comes back to me with
+   the clip and count; I do not want the rule widened on a guess.
+2. *The frame from 0.6 of a shoe length, the heading from a whole one: yes.* Test 14 is a
+   failure and 7c a warning, and the shoes measure the same within 0.1 cm either way. `near`
+   1 and `near_frame` 0.6 are the values; they stay in `params.py`.
+3. *Her heading goes over evenly from the release (`near_turn` 0.45): yes.* A foot does not
+   turn 30 degrees in 0.3 count on its way in, and the heel that the reach lifts is part of
+   18.4's picture.
+4. *The free toe.* `pivot_free_toe_max` is a printed metric: `tango anim check` neither fails
+   nor warns on it. The 1.7 cm in my acceptance was a round number, not a rule. The rule is
+   the two pytest bounds as Opus set them: 1.75 cm in the three clips of
+   `test_her_own_shoes_stay_apart_through_flow_pivots`, 2 cm anywhere. back_ochos' 1.71 cm
+   was there before the free foot was built and stands. 18.4's 1.5 cm ("what the lessons
+   allow") stays the aim: a change that raises any clip's free toe comes with the number.
+
+**Test 17 as a failure: decided, for Opus to build (Fable, 2026-12-11).** This replaces item
+2 of "For Opus, to build" above; its 10 cm was wrong (collected feet are 12.5 cm apart, so a
+change of weight on the spot moves the support point further than that). No value is set
+with this commit: `flow_fails: true` without the code below fails the molinetes.
+
+In `checks.flow`:
+1. *Runs are built from the steps solved as flow pivots*, `leader.flows | follower.flows`,
+   not from `flow_steps` on the content. A couple turn is not solved as a flow pivot (A,
+   first departure), so her steps round him in the molinetes (290 degrees a count) and the
+   cadencia half turn (260, both) are outside every run. Consecutive such steps make one run,
+   from the landing before the first to the last landing, as now.
+2. *(a), the turn,* is as now: either pelvis, anywhere in a run, `flow_turn` 260.
+3. *(b), nobody stops,* is counted for a dancer only inside the windows of run steps between
+   two travelling landings of that dancer. A landing travels when it takes weight and, at
+   its landing time, the dancer's two balls are `checks.flow_travel` (new, 0.20 m) or more
+   apart. The window `[L[i-1], L[i]]` of run step `i` counts for a dancer when that dancer's
+   landings on step `i` and on step `i-1` both travel (step `i-1` need not be in the run). A
+   stop is the longest stretch under `flow_still_speed` inside one counted window or across
+   counted windows that follow each other; it ends where a window is not counted.
+   Why two landings: a dancer who was not travelling has not stopped. He closes beside his
+   standing foot in forward_ochos (balls 15 to 16 cm apart), he pivots on the spot in the
+   molinetes, and molinete_right's last step sets off from standing (still 0.63 count before
+   it, which is the figure).
+4. `checks.flow_still` 0.25 → 0.30, then `checks.flow_fails: true`.
+
+What it should measure, from a scratch script that does the above on the committed solver and
+content (not the build; the same with both sizes):
+
+| clip | flow steps | his turn, still | her turn, still |
+|---|---|---|---|
+| forward_ochos | 2 to 4 | 67, not counted (closes) | 139, 0.17 |
+| seq1 | 26 to 28 | 67, not counted | 139, 0.17 |
+| travelling_forward_ochos | 2 to 4 | 82, 0.23 | 103, 0.10 |
+| back_ochos | 2 to 4 | 0, 0.27 | 169, 0.00 |
+| travelling_back_ochos | 2 to 4 | 18, 0.10 | 225, 0.00 |
+| molinete_left | 2 to 4, 7, 8 | 47, not counted | 90, 0.00 |
+| molinete_right | 4, 7, 8, 10 | 76, not counted | 84, 0.00 |
+| cadencia_left_half_turn | none | | |
+
+Accept: test 17 fails nothing on any figure or drill with both sizes at 260 and 0.30; the
+table above reproduced within 0.03 count and 2 degrees, or the difference explained; a unit
+test that a stop over 0.30 between two travelling steps fails (back_ochos with
+`flow.keep_moving: false` stops 0.53 by the present measure; I have not run it under the
+new one) and that a close does not count. If her 290 in a
+molinete or anything over 0.30 is still inside a run, send me the clip and count: the limits
+are not to be raised to pass.

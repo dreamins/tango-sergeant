@@ -3648,3 +3648,57 @@ from a lesson):
    Does it open at all there?
 4. Forward ochos that travel: you step 20 cm straight back each time. Still a guess
    throughout.
+
+## For Opus: travelling forward ochos landings, rulings (Fable, 2026-12-11)
+
+**Done.** Content of travelling_forward_ochos only (`choreo/figures.yaml`, still
+`verified: false`); no code, no value in `motion.yaml` or `params.py`. The reasons, the
+before/after tables, how narrow it is and the specs are the last three notes of SOLVER 18.9.
+
+**Her own shoes (7c) and R, default sizes / the characters':**
+
+| clip | 7c hers | 7c his | R, cm |
+|---|---|---|---|
+| travelling_forward_ochos, before | 5.6 / 5.2 | 2.6 / 1.4 | 47.4 / 46.6 |
+| travelling_forward_ochos, now | 1.3 / 0.9 | 1.9 / 0.8 | 47.5 / 46.6 |
+
+Partners' shoes 1.2 cm clear (1.6 before); test 14 (pytest only), her foot's share of its way
+at his lead, 0.48 (0.49 before, limit 0.50). No other clip changed: the figure is in no drill.
+
+**What moved.** Her second and third steps land across her standing foot (29 cm ahead, 8 and
+13 cm across), her fourth is 19 cm and not 12, and her hips turn about 70 degrees off him,
+55 on the last step, not 90 (her pivots 60, 100, 95, 110 and 55 to face him); her first step is a turn
+and a change of weight beside her left foot. His first step is 24 cm back and 8 cm out to
+his left, his second 2 cm out to his right; his turns are 15, 44, 46, 17; his chest 8, 14, 10.
+
+**Checked.** `tango choreo check --warnings` (0 errors, 24 warnings: missing clips),
+`tango anim check` on all 28 clips with default sizes and with `rig_metrics.json` (no
+failure), ruff, pytest, `check_private.py`. **Not baked, not looked at.** The clip needs a
+bake and `tango anim contacts` before it is published; nothing else needs a re-bake for this.
+
+**Rulings** (SOLVER 18.9, "Rulings on the free foot as built"): all three departures stand
+(only pivots that tuck; the frame from 0.6 of a shoe length; the heading evenly from the
+release). The free toe is a metric, not a test of `tango anim check`; the rule is your two
+pytest bounds (1.75 cm in the three clips, 2 cm anywhere), and back_ochos' 1.71 stands.
+
+**To build** (SOLVER 18.9, "Test 17 as a failure"): runs from the steps solved as flow pivots
+(`leader.flows | follower.flows`); (b) for a dancer only in windows between two travelling
+landings of that dancer, a landing travelling when it takes weight with the balls
+`checks.flow_travel` (0.20 m) or more apart; then `checks.flow_still` 0.30 and
+`checks.flow_fails: true`. The 10 cm I gave before was wrong. The table of what it should
+measure is from a scratch script, not from a build.
+
+**Back to me** if: the bake shows her first count as a stumble (the right foot set down
+beside the left while he steps away), or her crossing steps as stepping on her own foot;
+7c over 2 cm in any flow pivot that does not tuck; anything inside a run over 260 degrees a
+count or 0.30 count once test 17 is built as specified.
+
+**Where it will break.** His chest 12 on the second step, his second step 3 cm out, his
+first step 20 or 22 cm back: her shoes 2.2 to 3.7 cm. His second or third step 22 cm: 7b.
+Test 14 is not in `tango anim check`: run pytest after any change to this figure.
+And 7c flips between 0 and 8 cm where the free foot crosses the standing heel at 2.0 or at
+2.2 cm of lift (SOLVER 18.9, "Over is 2 mm from through"): not asked for now.
+
+**For the owner** (also in the figure's note): is her first step in the travelling forward
+ochos a real step forward, and where does your right foot go to let her? How far do her
+hips turn away from you: a quarter turn, or less?
