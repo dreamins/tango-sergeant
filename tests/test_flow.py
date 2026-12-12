@@ -11,11 +11,13 @@ from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
 from tango_sergeant.anim.solve import (
     Moving,
+    Passage,
     figure_steps,
     flow_interval,
     flow_pivot,
     flow_runs,
     flow_steps,
+    pass_velocities,
     solve_drill,
     solve_figure,
 )
@@ -174,3 +176,55 @@ def test_test_17_is_a_metric_until_flow_fails():
     strict = _with(MOTION, "checks", flow_turn=1.0, flow_fails=True)
     report = check(couple, poses, strict)
     assert [f for f in report.failures if f.startswith("17 flow")]
+
+
+def test_pass_velocities_still_at_the_ends_carry_along_the_bisector():
+    times = [0.0, 1.0, 2.0]
+    points = [(0.0, 0.0), (0.3, 0.0), (0.3, 0.4)]  # 0.3 m in a count, then 0.4 m in a count
+    v = pass_velocities(times, points, 0.5)
+    assert v[0] == (0.0, 0.0) and v[-1] == (0.0, 0.0)
+    assert math.hypot(*v[1]) == pytest.approx(0.5 * (0.3 + 0.4) / 2)
+    assert v[1][0] == pytest.approx(v[1][1])  # between +x and +y
+    # Back the way it came: it stops on the ball.
+    assert pass_velocities(times, [(0.0, 0.0), (0.3, 0.0), (0.0, 0.0)], 0.5)[1] == (0.0, 0.0)
+    # Never so fast that a leg turns back along its chord: at most 3 chords a leg's time.
+    fast = pass_velocities([0.0, 0.1, 2.0], [(0.0, 0.0), (0.01, 0.0), (1.0, 0.0)], 1.0)
+    assert fast[1][0] * 0.1 / 0.01 <= 3.0 + 1e-9
+
+
+def test_a_passage_goes_through_its_waypoints_smoothly():
+    p = Passage([0.0, 1.0, 2.0], [(0.0, 0.0), (0.3, 0.0), (0.3, 0.4)], "RF", 1.8, 0.5)
+    for t, xy in zip(p.times, p.points, strict=True):
+        assert p.at(t) == pytest.approx(xy)
+    eps = 1e-5
+    before = np.subtract(p.at(1.0), p.at(1.0 - eps)) / eps
+    after = np.subtract(p.at(1.0 + eps), p.at(1.0)) / eps
+    assert before == pytest.approx(after, abs=1e-3)  # C1 over the ball
+    assert np.hypot(*after) > 0.1  # and not stopped there
+    # A dwell keeps the speed across the ball for that long, still through it at its time.
+    d = Passage([0.0, 1.0, 2.0], [(0.0, 0.0), (0.3, 0.0), (0.3, 0.4)], "RF", 1.8, 0.5, 0.4)
+    assert d.at(1.0) == pytest.approx((0.3, 0.0))
+    v = pass_velocities(d.times, d.points, 0.5)[1]
+    assert d.at(0.9) == pytest.approx((0.3 - v[0] * 0.1, -v[1] * 0.1))
+    # The next flow pivot on the foot it ends on: over that ball instead.
+    p.extend(2.5, (0.35, 0.45), 3.5, (0.6, 0.5), "LF", 3.2)
+    assert p.times == [0.0, 1.0, 2.5, 3.5] and p.foot == "LF"
+    assert p.at(2.5) == pytest.approx((0.35, 0.45))
+
+
+def test_her_pelvis_passes_over_the_ball_and_does_not_wait():
+    couple = solve_figure(LIB.figures["back_ochos"], FLOW, lib=LIB)
+    foll = couple.follower
+    for i in sorted(foll.flows):
+        rec = next(r for r in foll.landings if r.index == i)
+        mid = (rec.pivot[0] + rec.pivot[1]) / 2
+        standing = "LF" if rec.foot == "RF" else "RF"
+        assert foll.pelvis(mid) == pytest.approx(foll.support(standing, mid), abs=1e-9)
+    poses = sample(couple, FLOW)
+    report = check(couple, poses, FLOW)
+    assert report.metrics["follower.flow_still"] == 0.0
+    assert not [f for f in report.failures if f.startswith("4 ")]
+    held = _with(FLOW, "flow", pass_over=False)
+    couple = solve_figure(LIB.figures["back_ochos"], held, lib=LIB)
+    report = check(couple, sample(couple, held), held)
+    assert report.metrics["follower.flow_still"] > 0.5

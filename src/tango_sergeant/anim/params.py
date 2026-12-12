@@ -115,6 +115,11 @@ class Flow(_M):
     # A: a flow pivot turns over this part of its step's window, eased evenly (no pivot.late).
     start: float = 0.05
     end: float = 0.85
+    # B: the pelvis passes over the ball at mid-turn at carry x the mean speed of the two legs,
+    # and for dwell counts goes on at that speed through it (a larger dwell keeps it nearer).
+    pass_over: bool = True
+    carry: float = 0.5
+    dwell: float = 0.0
 
 
 class Lead(_M):

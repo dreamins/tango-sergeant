@@ -458,7 +458,7 @@ class Moving:
         if g is None or u < self.t_r:
             return 0.0
         share = min(1.0, g / self.split) if self.mode == "path" and self.split > 0 else g
-        return phi * share
+        return phi * share * share
 
     def _travel(self, q: float, u: float) -> float:
         """Progress along the path, 0..1 (``split`` at p1), at time ``u``."""
@@ -622,6 +622,104 @@ class Shift:
     # ending where ``end`` is from his support point at the landing (``centre_end``).
     centre: Callable[[float], Vec] | None = None
     centre_end: Vec | None = None
+
+
+def pass_velocities(times: list[float], points: list[Vec], carry: float) -> list[Vec]:
+    """SOLVER 18.9, B: the pelvis's velocity at each waypoint of a passage, m a count. Still at
+    both ends; at each ball ``carry`` times the mean speed of the legs either side of it, along
+    the bisector of their directions. Capped so that each leg stays monotone along its chord
+    (a cubic's end slopes of at most three times the chord's)."""
+    n = len(points)
+    out: list[Vec] = [(0.0, 0.0)] * n
+    for k in range(1, n - 1):
+        d1, d2 = sub(points[k], points[k - 1]), sub(points[k + 1], points[k])
+        l1, l2 = math.hypot(*d1), math.hypot(*d2)
+        t1, t2 = times[k] - times[k - 1], times[k + 1] - times[k]
+        if l1 < 1e-9 or l2 < 1e-9 or t1 <= 0.0 or t2 <= 0.0:
+            continue
+        e1, e2 = scale(d1, 1.0 / l1), scale(d2, 1.0 / l2)
+        b = add(e1, e2)
+        lb = math.hypot(*b)
+        if lb < 1e-9:  # it comes back the way it came: it stops on the ball
+            continue
+        v = scale(b, carry * (l1 / t1 + l2 / t2) / 2.0 / lb)
+        # Monotone along each chord: the slope's share of the chord at most 3 at either end.
+        for e, length, span in ((e1, l1, t1), (e2, l2, t2)):
+            along = (v[0] * e[0] + v[1] * e[1]) * span / length
+            if along > 3.0:
+                v = scale(v, 3.0 / along)
+        out[k] = v
+    return out
+
+
+@dataclass
+class Passage:
+    """SOLVER 18.9, B: the pelvis through one or more flow pivots, one C1 curve: from where the
+    shift onto the first pivot's foot starts, over each pivoting foot's support point at the
+    middle of its turn, to where the shift off the last one ends. Cubic in time between
+    waypoints. After the last landing (``land``) the end follows that foot's support point
+    (``follow``), as a shift's end does."""
+
+    times: list[float]
+    points: list[Vec]
+    foot: Foot  # the foot the passage ends on
+    land: float  # its landing
+    carry: float
+    dwell: float = 0.0
+    follow: Callable[[float], Vec] | None = None
+    _keys: tuple[list[float], list[Vec], list[Vec]] | None = None
+
+    def extend(self, ball_at: float, ball: Vec, end_at: float, end: Vec, foot: Foot, land: float):
+        """The next flow pivot is on the foot this passage ends on: over its ball instead."""
+        self.times[-1:] = [ball_at, end_at]
+        self.points[-1:] = [ball, end]
+        self.foot, self.land, self._keys = foot, land, None
+
+    def keys(self) -> tuple[list[float], list[Vec], list[Vec]]:
+        """Times, points and velocities, each ball spread over ``dwell`` at its speed."""
+        if self._keys is None:
+            vel = pass_velocities(self.times, self.points, self.carry)
+            times, points, out = [self.times[0]], [self.points[0]], [vel[0]]
+            for k in range(1, len(self.times) - 1):
+                half = min(
+                    self.dwell / 2,
+                    0.45 * (self.times[k] - self.times[k - 1]),
+                    0.45 * (self.times[k + 1] - self.times[k]),
+                )
+                if half > 0.0:
+                    for sign in (-1.0, 1.0):
+                        times.append(self.times[k] + sign * half)
+                        points.append(add(self.points[k], scale(vel[k], sign * half)))
+                        out.append(vel[k])
+                else:
+                    times.append(self.times[k])
+                    points.append(self.points[k])
+                    out.append(vel[k])
+            times.append(self.times[-1])
+            points.append(self.points[-1])
+            out.append(vel[-1])
+            self._keys = (times, points, out)
+        return self._keys
+
+    @property
+    def t0(self) -> float:
+        return self.times[0]
+
+    @property
+    def t1(self) -> float:
+        return self.times[-1]
+
+    def at(self, u: float) -> Vec:
+        times, points, vel = self.keys()
+        k = min(max(bisect.bisect_right(times, u) - 1, 0), len(times) - 2)
+        span = times[k + 1] - times[k]
+        s = min(max((u - times[k]) / span, 0.0), 1.0) if span > 0 else 1.0
+        here = hermite(points[k], points[k + 1], scale(vel[k], span), scale(vel[k + 1], span), s)
+        if self.follow is not None and k == len(times) - 2 and u >= self.land:
+            # The last foot's support moves after its landing (onto the ball for a pivot).
+            h01 = s * s * (3.0 - 2.0 * s)
+            here = add(here, scale(sub(self.follow(u), points[-1]), h01))
+        return here
 
 
 @dataclass(frozen=True)
@@ -808,6 +906,7 @@ class Dancer:
         self.couple_turns: set[int] = set()
         self.wait_for_her: set[int] = set()  # his travelling steps while she pivots
         self.flows: set[int] = set()  # steps with a flow pivot of this dancer (SOLVER 18.9)
+        self.passages: list[Passage] = []  # the pelvis over the balls of flow pivots (18.9, B)
         self.centre: Callable[[float], Vec] | None = None
         self.partner: Dancer | None = None
         self.landings: list[Landing] = []
@@ -879,6 +978,9 @@ class Dancer:
         return self.support_of(pose, back)
 
     def pelvis(self, u: float) -> Vec:
+        for passage in self.passages:
+            if passage.t0 <= u < passage.t1:
+                return passage.at(u)
         k = bisect.bisect_right([s.t0 for s in self.shifts], u) - 1
         if k < 0:
             return self.support(self.start_weighted, u)
@@ -1281,8 +1383,12 @@ class Dancer:
                     if t_end is not None and t_end < land:
                         t0 = max(t0, t_end)
             t1 = land + m.weight.after * duration
-            start = self.pelvis(t0)  # from where the body is, even if a shift is still running
             end = self.support(moving, land)
+            if flowing and m.flow.pass_over and record.pivot is not None and not turning:
+                # SOLVER 18.9, B: the body passes over the pivoting foot, it does not wait on it.
+                over = self._pass_over(standing, moving, record.pivot, a, land, t1, end)
+                t0 = t0 if over is None else over
+            start = self.pelvis(t0)  # from where the body is, even if a shift is still running
             centre, centre_end = (
                 (self.centre, self.centre_end(index, t1)) if turning else (None, None)
             )
@@ -1401,6 +1507,54 @@ class Dancer:
             if spin is not None and mode == "path" and abs(math.degrees(delta)) >= m.pivot.tuck_from
             else None,
         )
+
+    def _pass_over(
+        self,
+        standing: Foot,
+        moving: Foot,
+        pivot: tuple[float, float],
+        a: float,
+        land: float,
+        t1: float,
+        end: Vec,
+    ) -> float | None:
+        """SOLVER 18.9, B: the shift onto ``standing`` (landed at ``a``), the turn on it and the
+        shift off it to ``moving`` become one passage over its support point at the middle of
+        the turn; a passage that ends on ``standing`` goes on. Returns when the shift off it
+        starts (the middle of the turn); None if the body did not come onto it with a shift."""
+        last = self.shifts[-1] if self.shifts else None
+        if last is None or last.to_foot != standing or abs(last.land - a) > EPS:
+            return None
+        fl = self.motion.flow
+        mid = (pivot[0] + pivot[1]) / 2
+
+        def follow(u: float) -> Vec:
+            return self.support(moving, u)
+
+        ball = self.support(standing, mid)
+        prev = self.passages[-1] if self.passages else None
+        if prev is not None and prev.foot == standing and abs(prev.land - a) <= EPS:
+            prev.extend(mid, ball, t1, end, moving, land)
+            prev.follow = follow
+        else:
+            self.passages.append(
+                Passage(
+                    [last.t0, mid, t1],
+                    [last.start, ball, end],
+                    moving,
+                    land,
+                    fl.carry,
+                    fl.dwell,
+                    follow,
+                )
+            )
+        # The weight is all on the pivoting foot as the body passes over it.
+        self.shifts[-1] = dataclasses.replace(last, t1=mid)
+        for rec in reversed(self.landings):
+            if rec.transfers and rec.foot == standing and abs(rec.land - a) <= EPS:
+                rec.arrive = mid
+                break
+        return mid
 
     def _late(self, delta: float, shape: object = None) -> float:
         """SOLVER 18.5, C: pivot.late for a one-foot pivot of late_from degrees or more, not

@@ -3267,12 +3267,28 @@ arrival on the standing foot is not cut at the pivot's start. Two departures:
 - **The free foot turns only as far as it has come in** (`Moving.comes_in`). With the turn
   starting as the foot leaves, a foot carried rigidly round the standing ball swept a stride's
   radius into his feet (7b: back_ochos 5.4 cm, travelling_back_ochos 9.0, molinete_right 6.2).
-  In a flow pivot the foot takes the pivot's turn times its share of the way in to the
-  collected (or tuck) point: none while it is still where it stood, all of it from there on.
-  It stays on the floor, in contact, through the release.
+  In a flow pivot the foot takes the pivot's turn times the square of its share of the way in
+  to the collected (or tuck) point: none while it is still where it stood, all of it from
+  there on. It stays on the floor, in contact, through the release. (With the share itself,
+  not its square, her free foot in forward_ochos reached 4.19 m/s, test 6, and molinete_right
+  failed 7b by 0.1 cm: the turn is better made near the standing foot.)
 
 What changes, from the four ochos, seq1 and the molinetes: every other clip is byte-identical
 with flow on. Her hips' fastest turn (deg a count), before → A: forward_ochos 324 → 139,
 travelling_forward_ochos 339 → 145, back_ochos 394 → 169, travelling_back_ochos 520 → 225,
 seq1 324 → 139; the molinetes stay at 290 (their couple turns). Nobody stops less yet (that
 is B and C): her longest stop 0.93 → 1.07, 0.93 → 1.07, 0.90 → 1.00, 0.47 → 0.93 counts.
+
+**Built (Opus, 2026-12-11): B, `flow.pass_over`, `flow.carry`, `flow.dwell`.** A `Passage`
+replaces, for each flow pivot outside a couple turn, the shift onto the standing foot, the
+hold and the shift off it: one cubic in time through where the shift on starts, the standing
+foot's support point at the middle of the turn (the ball, in a large pivot) and where the
+shift off ends; consecutive flow pivots make one passage over each ball in turn. At each ball
+the velocity is `carry` times the mean speed of the two legs along the bisector of their
+directions (`pass_velocities`), capped so each leg stays monotone along its chord; still at
+both ends. `dwell` (counts, 0) spreads each ball's crossing over that long at that speed. The
+weight shares (`weight_share`) end and start at the middle of the turn, and the landing before
+is "arrived" there (test 4 is then exact). After the last landing the end follows that foot's
+support point, as a shift's end does. Neither test 3 nor 11 fails anywhere, so `dwell` stays 0.
+Her longest stop with A and B, every flow clip: 0.00 counts (seq1 0.20, at the cross); his
+are unchanged (0.53 to 1.17), C is for him.
