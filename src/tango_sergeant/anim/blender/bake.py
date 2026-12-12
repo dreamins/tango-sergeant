@@ -1488,6 +1488,39 @@ def lay_hand(
     return wrist, -out, along.normalized() if along.length > 1e-6 else fingers
 
 
+POLE_HELD: set = set()  # 17.16: samples of the last laying where his forearm stood past WRIST_POLE
+
+
+def wish_share(wish: Vector, palm: Vector) -> float:
+    """17.16's ``m``: how much of a resting hand's raw wished fingers lies in the surface under
+    ``palm`` (``lay_hand``'s ``along`` before it is normalised)."""
+    w, out = wish.normalized(), -palm.normalized()
+    return (w - out * w.dot(out)).length
+
+
+def arm_hand(
+    me: Dancer, side: str, posed: dict, palm: Vector, fingers: Vector, share: float, kept=None
+) -> tuple[Vector, bool]:
+    """SOLVER 17.16: the fingers ``pose_hand`` is given for a resting hand governed by its
+    forearm as posed (``fingers_from_arm``): ``fingers`` itself, the same object, where the
+    wrist reaches them; and whether the forearm stood past WRIST_POLE. There the fingers keep
+    the turn against the forearm they had when last asked (``kept``, updated on every answer),
+    or ``fingers`` if never asked."""
+    s = ARMS[side]
+    lower = posed[f"lowerarm_{s}"]
+    axis = me.carried(f"hand_{s}", posed).translation - lower.translation
+    got = fingers_from_arm(tuple(axis), tuple(-palm), fingers, share)[0]
+    turn = lower.to_3x3().normalized()
+    if got is None:
+        if kept is not None and "turn" in kept:
+            return turn @ kept["turn"], True
+        return fingers, True
+    got = got if got is fingers else Vector(got)
+    if kept is not None:
+        kept["turn"] = turn.inverted() @ got
+    return got, False
+
+
 # SOLVER 17.8: her home, found once on a map at the square pose (sample 0) of every clip: the
 # track's fraction and the elbow's turn from the wish. Both stay the same for the clip.
 HER_HOME: dict = {}
@@ -1566,24 +1599,29 @@ ELBOW_GAIN_LEAST = 0.001  # m: an elbow move that took the arm out by less: the 
 RECHECKED = {"his": 0, "her": 0}  # samples where an elbow moved at the second look (printed)
 RECHECK_ROUNDS = 3  # the second look, his then hers, at most so often while either moves
 # 17.16, item 0: his resting hand against his forearm per sample of the last laying, as asked of
-# pose_hand: sample -> (bend asked, elevation e, D, m), radians but m.
-HIS_WRIST: dict[int, tuple[float, float, float, float]] = {}
+# pose_hand: sample -> (bend asked, elevation e, D, m, psi, whether the rule turned the laid
+# fingers), radians but m.
+HIS_WRIST: dict[int, tuple] = {}
 
 
 HAND_BONE = re.compile(r"(hand|thumb|index|middle|ring|pinky)(_\d\d)?_(?P<s>[lr])$")
 
 
-def wrist_terms(axis: Vector, out: Vector, wish: Vector, fingers: Vector) -> tuple:
-    """17.16's terms for a resting hand: (bend asked, elevation e of the forearm off the
-    surface, D the wish's angle from the forearm's projection about ``out``, m the share of the
-    wish in the surface)."""
+def wrist_terms(axis: Vector, out: Vector, laid: Vector, wish: Vector, fingers: Vector) -> tuple:
+    """17.16's terms for a resting hand: (bend asked of ``fingers``, elevation e of the forearm
+    off the surface, D the laid fingers' angle from the forearm's projection about ``out``, m
+    the share of the raw ``wish`` in the surface, psi the given fingers' angle as D)."""
     axis, out, wish = axis.normalized(), out.normalized(), wish.normalized()
     s = axis.dot(out)
     e = math.asin(min(1.0, abs(s)))
     u = axis - out * s
-    w = wish - out * wish.dot(out)
-    d = math.atan2(out.dot(u.cross(w)), u.dot(w)) if min(u.length, w.length) > 1e-9 else 0.0
-    return axis.angle(fingers.normalized(), 0.0), e, d, w.length
+
+    def about(v: Vector) -> float:
+        w = v - out * v.dot(out)
+        return math.atan2(out.dot(u.cross(w)), u.dot(w)) if min(u.length, w.length) > 1e-9 else 0.0
+
+    m = (wish - out * wish.dot(out)).length
+    return axis.angle(fingers.normalized(), 0.0), e, about(laid), m, about(fingers)
 
 
 def hand_bones(posed: dict, s: str) -> list[str]:
@@ -2126,7 +2164,10 @@ def arm_table(
         for phi in CLEAR_PHIS:
             posed = dict(mine)
             me.pose_arm(side, posed, fwd, target, swing(elbows[side], shoulder, target, phi))
-            spheres = limb_spheres(me, side, posed, palm, fingers)
+            hand = fingers
+            if HAND_FROM_ARM[who]:  # 17.16: the knuckles where this cell's forearm lays them
+                hand = arm_hand(me, side, posed, palm, fingers, wish_share(fingers, palm))[0]
+            spheres = limb_spheres(me, side, posed, palm, hand)
             gaps = other.body.gaps(theirs, spheres, shape)
             m = min(range(len(gaps)), key=lambda i, gaps=gaps: gaps[i][0])
             # Within the acceptance limit counts as clear: an embracing forearm lies on the
@@ -2592,6 +2633,10 @@ def bake(
                     wrist = wrist + theirs["spine_03"].to_3x3() @ lifts[who][k]
                 targets[side] = wrist
                 targets["hold"][side] = (palm, fingers, curl)
+                # 17.16: the laid fingers are held as ever; the rule turns them only where the
+                # hand is posed or measured, from the forearm as it then points.
+                share = wish_share(targets["wish"][side], palm)
+                targets["share"] = {**targets.get("share", {}), side: share}
                 elbows[side] = swing(elbows[side], me.shoulder(side, mine), wrist, paths[who][1][k])
                 if who == "his":  # hers lies on his arm as solved
                     lead.pose_arm("right", lp, lf, lt["right"], le["right"])
@@ -2617,7 +2662,10 @@ def bake(
                 palm, fingers, _ = targets["hold"][side]
                 lift = Vector()
                 for _ in range(0 if wish_only else CLEAR_LIFTS):
-                    spheres = limb_spheres(me, side, mine, palm, fingers)
+                    hand = fingers
+                    if HAND_FROM_ARM[who]:  # 17.16: as the forearm lays the hand now
+                        hand = arm_hand(me, side, mine, palm, fingers, targets["share"][side])[0]
+                    spheres = limb_spheres(me, side, mine, palm, hand)
                     gaps = other.body.gaps(theirs, spheres, shape)
                     m = min(range(len(gaps)), key=lambda i, gaps=gaps: gaps[i][0])
                     if gaps[m][0] >= -CLEAR_FAIL_DEPTH / 2:
@@ -2798,6 +2846,9 @@ def bake(
                 ("right", foll, fp, ft),
             ):
                 palm, fingers, _ = hand["hold"][side]
+                rests = [w for w, r in RESTING.items() if r == (dancer.role, side)]
+                if rests and HAND_FROM_ARM[rests[0]]:  # 17.16
+                    fingers = arm_hand(dancer, side, posed_, palm, fingers, hand["share"][side])[0]
                 dancer.pose_hand(side, posed_, palm, fingers, straight)
             stored.append(posed)
         else:
@@ -2906,6 +2957,8 @@ def bake(
             sample (own upper-spine frame). (lifts found, out most, jumps, elbow moves found)."""
             settled: dict[str, tuple] = {}
             HIS_WRIST.clear()  # the last laying's
+            POLE_HELD.clear()
+            turns: dict = {who: {} for who in RESTING}  # 17.16: past WRIST_POLE, the turn kept
             grip: dict = {}  # the grip's plane and tilt, carried from sample to sample (17.15)
             rate = hold["turn"] / spc
             found = {who: [] for who in RESTING}
@@ -2967,18 +3020,26 @@ def bake(
                     # The arm itself (the forearm in her side as she pivots): its elbow moves
                     # out of what it is in, or, near the wrist, the wrist does.
                     was = math.inf  # the arm's depth before the last elbow move
+                    share = wish_share(targets["wish"][side], palm)  # 17.16's m, unheld
                     for _ in range(CLEAR_LIFTS + 1 + ELBOW_TRIES):
                         me.pose_arm(side, mine, fwd, wrist, elbows[side])
+                        hand = fingers
+                        if HAND_FROM_ARM[who]:
+                            # 17.16: after every move of the wrist or the elbow, the laid
+                            # fingers as the forearm now reaches them.
+                            hand, pole = arm_hand(me, side, mine, palm, fingers, share, turns[who])
+                            if pole:
+                                POLE_HELD.add(k)
                         if who == "his":
                             s_ = ARMS[side]
                             axis = (
                                 me.carried(f"hand_{s_}", mine).translation
                                 - mine[f"lowerarm_{s_}"].translation
                             )
-                            terms = wrist_terms(axis, -palm, targets["wish"][side], fingers)
+                            terms = wrist_terms(axis, -palm, fingers, targets["wish"][side], hand)
                             if terms[0] >= HIS_WRIST.get(k, (-1.0,))[0]:
-                                HIS_WRIST[k] = terms
-                        me.pose_hand(side, mine, palm, fingers, FINGER_MOST, stop=touches)
+                                HIS_WRIST[k] = (*terms, hand is not fingers)
+                        me.pose_hand(side, mine, palm, hand, FINGER_MOST, stop=touches)
                         deepest = min(
                             (on.gap(p, r) for p, r, _ in me.limb(side, mine)[len(ARM_PARTS) :]),
                             key=lambda gap: gap[0],
@@ -3063,18 +3124,58 @@ def bake(
             )
         LIFT_JUMPS[:] = jumps
         if HIS_WRIST:
-            # 17.16, item 0: what makes his wrist's largest asked bend, beside the square pose.
+            # 17.16, item 0: what makes his wrist's largest asked bend, beside the square pose;
+            # and where the rule turned his laid fingers.
             worst = max(HIS_WRIST, key=lambda k: HIS_WRIST[k][0])
+            acted = sorted(k for k, terms in HIS_WRIST.items() if terms[5])
+
+            def at(k: int) -> str:
+                e, d, m, psi = HIS_WRIST[k][1:5]
+                return (
+                    f"count {poses['u0'] + k / spc:.2f}, sample {k}: bend asked "
+                    f"{math.degrees(HIS_WRIST[k][0]):.0f}, e {math.degrees(e):.0f}, D "
+                    f"{math.degrees(d):+.0f}, psi {math.degrees(psi):+.0f}, m {m:.2f}, t "
+                    f"{paths['his'][0][k]:+.2f}, phi {math.degrees(paths['his'][1][k]):+.0f} deg"
+                )
+
+            def longest(ks: set) -> tuple[int, int]:
+                """The longest run of consecutive samples in ``ks``: (its first, its length)."""
+                best, first = (0, 0), None
+                for k in range(n + 1):
+                    if k in ks and first is None:
+                        first = k
+                    elif k not in ks and first is not None:
+                        best = max(best, (k - first, first))
+                        first = None
+                return best[1], best[0]
+
+            steep = {k for k, terms in HIS_WRIST.items() if terms[1] > WRIST_BEND}
+            thin = {k for k, terms in HIS_WRIST.items() if terms[3] < WISH_FULL}
+            steep_at, steep_run = longest(steep)
+            thin_at, thin_run = longest(thin)
             print(
                 "NOTE his wrist (17.16): "
                 + "; ".join(
-                    f"{what} (count {poses['u0'] + k / spc:.2f}, sample {k}): bend asked "
-                    f"{math.degrees(HIS_WRIST[k][0]):.0f}, e {math.degrees(HIS_WRIST[k][1]):.0f}, "
-                    f"D {math.degrees(HIS_WRIST[k][2]):+.0f}, m {HIS_WRIST[k][3]:.2f}, t "
-                    f"{paths['his'][0][k]:+.2f}, phi {math.degrees(paths['his'][1][k]):+.0f} deg"
+                    f"{what} ({at(k)})"
                     for what, k in (("square pose", 0), ("largest bend", worst))
                     if k in HIS_WRIST
                 )
+            )
+            print(
+                f"NOTE his wrist (17.16): the rule turned his laid fingers in {len(acted)} "
+                f"samples" + (f" (the first: {at(acted[0])})" if acted else "") + "; his "
+                f"forearm's elevation up to "
+                f"{max(math.degrees(t[1]) for t in HIS_WRIST.values()):.0f} deg, over "
+                f"{math.degrees(WRIST_BEND):.0f} in {len(steep)} samples (longest "
+                f"{steep_run / spc:.2f} counts"
+                + (f", from {at(steep_at)}" if steep_run else "")
+                + f"); m down to {min(t[3] for t in HIS_WRIST.values()):.2f}, under "
+                f"{WISH_FULL} in {len(thin)} samples (longest {thin_run / spc:.2f} counts"
+                + (f", from {at(thin_at)}" if thin_run else "")
+                + f"); past {math.degrees(WRIST_POLE):.0f} (the turn kept) in {len(POLE_HELD)} "
+                f"samples; the wrists asked to bend up to his "
+                f"{math.degrees(lead.bend_most.get(RESTING['his'][1], 0.0)):.0f}, hers "
+                f"{math.degrees(foll.bend_most.get(RESTING['her'][1], 0.0)):.0f} degrees"
             )
         print(
             f"NOTE hands laid on the posed meshes (17.13): {time.monotonic() - began - arms:.0f} s "
