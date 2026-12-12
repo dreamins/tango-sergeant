@@ -6,10 +6,13 @@ import numpy as np
 import pytest
 
 from tango_sergeant.anim.checks import check, flow_measure
+from tango_sergeant.anim.output import poses_json
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
 from tango_sergeant.anim.solve import (
+    Moving,
     figure_steps,
+    flow_interval,
     flow_pivot,
     flow_runs,
     flow_steps,
@@ -109,6 +112,57 @@ def test_flow_measure_finds_the_fastest_turn_and_the_longest_stop():
     assert still == pytest.approx(1.0) and still_at == pytest.approx(1.0)
     # Outside the runs nothing counts.
     assert flow_measure(u, d, [(2.0, 2.9)], 0.05, spc)[0] == 0.0
+
+
+FLOW = _with(AIM_OWN, "flow", apply=True)
+STILL = _with(AIM_OWN, "flow", apply=False)
+
+
+def test_flow_interval_is_its_share_of_the_window():
+    assert flow_interval(4.0, 2.0, FLOW) == pytest.approx(
+        (4.0 + 2.0 * FLOW.flow.start, 4.0 + 2.0 * FLOW.flow.end)
+    )
+
+
+@pytest.mark.parametrize("name", ["walk_in", "cruzada", "baldosa", "cadencia_right_turn"])
+def test_no_flow_pivot_no_change(name):
+    a = sample(solve_figure(LIB.figures[name], FLOW, lib=LIB), FLOW)
+    b = sample(solve_figure(LIB.figures[name], STILL, lib=LIB), STILL)
+    assert poses_json(a, FLOW) == poses_json(b, STILL)
+
+
+def test_a_flow_pivot_turns_over_the_whole_transition_evenly():
+    couple = solve_figure(LIB.figures["back_ochos"], FLOW, lib=LIB)
+    foll = couple.follower
+    flows = sorted(foll.flows)
+    assert flows == [1, 2, 3]
+    wins = [2.0] * len(couple.steps)
+    for i in flows:
+        rec = next(r for r in foll.landings if r.index == i)
+        a = rec.land - wins[i]
+        assert rec.pivot == pytest.approx(flow_interval(a, wins[i], FLOW))
+        turn = next(t for t in foll.turns if t.pivot_of == i)
+        assert turn.late == 1.0
+        mid = (rec.pivot[0] + rec.pivot[1]) / 2
+        assert turn.at(mid) == pytest.approx(turn.delta / 2)
+
+
+def test_the_free_foot_turns_only_as_far_as_it_has_come_in():
+    couple = solve_figure(LIB.figures["back_ochos"], FLOW, lib=LIB)
+    foll = couple.follower
+    rec = next(r for r in foll.landings if r.index == 2)
+    moving = next(m for m in foll.tracks[rec.foot] if isinstance(m, Moving) and m.land == rec.land)
+    assert moving.comes_in
+    # Still on the floor where it was while the standing foot has begun to turn.
+    start = moving.at(moving.a)
+    during = moving.at(moving.t_r - 1e-6)
+    assert moving.spin.angle(moving.t_r) > 0.0 or moving.spin.angle(moving.t_r) < 0.0
+    assert (during.x, during.y, during.yaw) == pytest.approx((start.x, start.y, start.yaw))
+    assert during.contact
+    # On its target at the landing, turned all the way.
+    end = moving.at(moving.land)
+    assert (end.x, end.y) == pytest.approx(moving.target)
+    assert end.yaw == pytest.approx(moving.yaw_end)
 
 
 def test_test_17_is_a_metric_until_flow_fails():

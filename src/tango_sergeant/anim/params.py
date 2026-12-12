@@ -110,6 +110,11 @@ class Flow(_M):
     degrees or more on a step that takes weight, the step before having taken weight too."""
 
     from_: float = Field(45.0, alias="from")
+    # Off: every pose is the solver before 18.9 (test 17 still measures the runs).
+    apply: bool = True
+    # A: a flow pivot turns over this part of its step's window, eased evenly (no pivot.late).
+    start: float = 0.05
+    end: float = 0.85
 
 
 class Lead(_M):

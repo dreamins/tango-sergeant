@@ -443,6 +443,22 @@ class Moving:
     # while the body turns and sets off for p2 at the second. None: one motion through p1.
     tucked: tuple[float, float] | None = None
     over: tuple[bool, bool] = (False, False)  # SOLVER 18.4: leg lifted over the standing foot
+    # SOLVER 18.9: in a flow pivot the turn starts as the foot leaves; the foot turns with it
+    # only as far as it has come in toward the standing foot (to p1), so it does not sweep
+    # round at a stride's length. False: it turns with the standing foot from the start.
+    comes_in: bool = False
+
+    def _phi(self, u: float, g: float | None = None) -> float:
+        """The pivot's turn applied to the foot at ``u`` (``g`` its travel progress)."""
+        if self.spin is None:
+            return 0.0
+        phi = self.spin.angle(u)
+        if not self.comes_in or u >= self.arrive_at:
+            return phi
+        if g is None or u < self.t_r:
+            return 0.0
+        share = min(1.0, g / self.split) if self.mode == "path" and self.split > 0 else g
+        return phi * share
 
     def _travel(self, q: float, u: float) -> float:
         """Progress along the path, 0..1 (``split`` at p1), at time ``u``."""
@@ -496,7 +512,7 @@ class Moving:
             x, y = self.target
             pitch = self.end_pitch * (1.0 - smoothstep(self.land, self.settle, u))
             return FootPose(x, y, 0.0, self.yaw_end, pitch, True)
-        phi = self.spin.angle(u) if self.spin else 0.0
+        phi = self._phi(u)
         if u >= self.arrive_at:  # touched early: on the floor at its target, toe first
             x, y = add(self.center, rotate(phi, self.p2))
             return FootPose(x, y, 0.0, self.yaw0 + self.dyaw + phi, self.end_pitch, True)
@@ -505,11 +521,13 @@ class Moving:
             z = 0.0
             yaw = self.yaw0
             pitch = self.pitch0 * (1.0 - smoothstep(self.a, self.t_r, u))
-            contact = self.contact0 and (self.spin is None or u <= self.spin.t0)
+            contact = self.contact0 and (self.spin is None or u <= self.spin.t0 or self.comes_in)
         else:
             contact = False
             q = progress(self.t_r, self.arrive_at, u)
             g = self._travel(q, u)
+            if self.comes_in:
+                phi = self._phi(u, g)
             yaw = self.yaw0 + self.dyaw * g
             if self.mode == "path":
                 if g < self.split:
@@ -700,6 +718,11 @@ def flow_pivot(rs: RoleStep | None, before: RoleStep | None, least: float) -> bo
     )
 
 
+def flow_interval(a: float, window: float, motion: Motion) -> tuple[float, float]:
+    """SOLVER 18.9, A: when a flow pivot turns, from its window's start ``a``."""
+    return a + motion.flow.start * window, a + motion.flow.end * window
+
+
 def flow_steps(steps: list[SolveStep], role: Role, least: float) -> set[int]:
     """The indices of ``steps`` on which ``role`` makes a flow pivot (SOLVER 18.9)."""
     return {
@@ -784,6 +807,7 @@ class Dancer:
         # Couple turns (SOLVER 5, "The couple turn"): the steps, and for her, his pelvis.
         self.couple_turns: set[int] = set()
         self.wait_for_her: set[int] = set()  # his travelling steps while she pivots
+        self.flows: set[int] = set()  # steps with a flow pivot of this dancer (SOLVER 18.9)
         self.centre: Callable[[float], Vec] | None = None
         self.partner: Dancer | None = None
         self.landings: list[Landing] = []
@@ -920,13 +944,16 @@ class Dancer:
         if travels and onball and onball[-1][2] == math.inf:
             onball[-1] = (onball[-1][0], onball[-1][1], motion.t0)
 
-    def _pivot_support(self, foot: Foot, a: float, t0: float, delta: float) -> None:
+    def _pivot_support(
+        self, foot: Foot, a: float, t0: float, delta: float, still: bool = True
+    ) -> None:
         """Where a pivoting foot carries the body: a small pivot keeps the support point behind
         the ball, turning with the foot; a larger one moves it onto the ball (SOLVER 4.2, 5).
         Call before the pivot's motion is pushed."""
         # The body has arrived on the foot before it pivots: an arrival still running is ended
-        # at the pivot's start (the pelvis is still through a pivot, SOLVER section 5).
-        if self.shifts:
+        # at the pivot's start (the pelvis is still through a pivot, SOLVER section 5). Not in
+        # a flow pivot (``still`` False): the body arrives as the foot turns (SOLVER 18.9).
+        if still and self.shifts:
             last = self.shifts[-1]
             if last.to_foot == foot and last.land <= t0 < last.t1:
                 self.shifts[-1] = dataclasses.replace(last, t1=t0)
@@ -1131,12 +1158,17 @@ class Dancer:
         stand = self.foot(standing, a)
         delta = math.radians(rs.pivot.degrees) if rs.pivot else 0.0
         spin = None
+        flowing = index in self.flows
+        if flowing:
+            # SOLVER 18.9, A: a flow pivot has the whole transition, eased evenly.
+            t_pivot = flow_interval(a, window, m)
         if rs.pivot:
             stand_time = t_pivot[0]
             stand = self.foot(standing, t_pivot[0])
-            spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta, late=self._late(delta))
+            late = 1.0 if flowing else self._late(delta)
+            spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta, late=late)
             prior = self.tracks[standing][-1]
-            self._pivot_support(standing, a, t_pivot[0], delta)
+            self._pivot_support(standing, a, t_pivot[0], delta, still=not flowing)
             self._push(standing, Pivoting(spin, stand, heel_pitch, prior), where)
             self.turns.append(Turn(t_pivot[0], t_pivot[1], delta, late=spin.late, pivot_of=index))
             record.pivot = t_pivot
@@ -1205,6 +1237,8 @@ class Dancer:
                 yaw_target,
                 out_of_cross,
             )
+            if flowing and spin is not None:
+                motion = dataclasses.replace(motion, comes_in=True)
             if (
                 self.role == "follower"
                 and rs.action in ("back", "side")
@@ -1689,6 +1723,11 @@ def solve(
     }
     follower.centre = leader.pelvis
     follower.partner = leader
+    if motion.flow.apply:  # SOLVER 18.9
+        # Not in a couple turn: its weight already leaves as the pivot starts (SOLVER 5), and
+        # an earlier start would leave the last landing before the body is on it (test 4).
+        for dancer in (leader, follower):
+            dancer.flows = flow_steps(all_steps, dancer.role, motion.flow.from_) - turning
 
     def both_feet(rs: RoleStep | None) -> Foot | None:
         if rs is not None and rs.action == "pivot" and rs.pivot is not None:

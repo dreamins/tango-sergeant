@@ -75,6 +75,12 @@ chest:
   lead_from: 45
   keep: 10                   # SOLVER 18.7, A: his chest stays within this of the bearing to her pelvis
 
+flow:                        # SOLVER 18.9: the pivot is part of the step, and nobody stops
+  apply: false               # true once her places are refitted for it (Fable); false: as before 18.9
+  from: 45                   # a flow pivot: one foot, this many degrees or more, on a weight step after one
+  start: 0.05                # A: it turns over this part of its window
+  end: 0.85                  #   to this, eased evenly (no pivot.late)
+
 lead:                        # SOLVER 4.8: the upper bodies go, then the feet
   start: 0.70                # lead_from = L - 0.70 w
   at: 0.50                   # lead_at = L - 0.50 w

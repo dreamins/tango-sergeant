@@ -3251,3 +3251,28 @@ both sizes):
 The molinetes' and the cadencia half turn's pivots qualify too (hers, and in the cadencia
 both). In the molinetes he turns on the spot through the whole run by design, so (b) cannot
 hold for him there whatever A to C do.
+
+**Built (Opus, 2026-12-11): A, behind `flow.apply`.** `flow.apply: false` in `motion.yaml`
+is the solver before 18.9 (byte-identical `poses.json`, every clip, both sizes); it stays
+false until her places are refitted (with `couple.aim_next_pivot: false`, which flow needs: his
+next pivot now starts at 0.05 of the window, before her target is taken). With it on, a flow
+pivot turns over `flow.start` to `flow.end` (`solve.flow_interval`), eased evenly, and the
+arrival on the standing foot is not cut at the pivot's start. Two departures:
+- **No couple turn has a flow pivot.** Her steps round him in the molinetes and both roles'
+  pivots in the cadencia half turn qualify by the definition, but there the weight already
+  leaves as the pivot starts (section 5, rule 2): starting at 0.05 left each landing before
+  the body was on it (test 4, her pelvis 15 to 18 cm from the support in the molinetes, his 5
+  cm in the cadencia). They keep their rule. What flows in the molinetes is her other steps
+  (pivot -60 on a step whose `turn` is the other way).
+- **The free foot turns only as far as it has come in** (`Moving.comes_in`). With the turn
+  starting as the foot leaves, a foot carried rigidly round the standing ball swept a stride's
+  radius into his feet (7b: back_ochos 5.4 cm, travelling_back_ochos 9.0, molinete_right 6.2).
+  In a flow pivot the foot takes the pivot's turn times its share of the way in to the
+  collected (or tuck) point: none while it is still where it stood, all of it from there on.
+  It stays on the floor, in contact, through the release.
+
+What changes, from the four ochos, seq1 and the molinetes: every other clip is byte-identical
+with flow on. Her hips' fastest turn (deg a count), before → A: forward_ochos 324 → 139,
+travelling_forward_ochos 339 → 145, back_ochos 394 → 169, travelling_back_ochos 520 → 225,
+seq1 324 → 139; the molinetes stay at 290 (their couple turns). Nobody stops less yet (that
+is B and C): her longest stop 0.93 → 1.07, 0.93 → 1.07, 0.90 → 1.00, 0.47 → 0.93 counts.
