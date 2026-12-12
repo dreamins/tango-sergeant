@@ -2509,7 +2509,7 @@ about, her hand and both arms, is what he is to judge; the grip and the three cl
 forearm in her side are named to him as open. His answer on his hand's place (at her waist,
 or the couple closer) is still wanted and decides whether these homes stay.
 
-### 17.16 His resting hand takes its fingers from his forearm **[design, to build; revised after item 0, see "Ruling after item 0" at the end, which replaces the two cases, the bake's points 3 and 5 and acceptance 1, 2 and 4; the cause is as measured by Opus, the anim files and poses read by me, the rule's arithmetic tried in a script, not in a bake]**
+### 17.16 His resting hand takes its fingers from his forearm **[built to item 5 (see the Built notes); the rule stays as a guard, the steep cost is withdrawn and the two clips are cured by 17.17, which finds the cause in where his hand is; revised after item 0, see "Ruling after item 0", which replaces the two cases, the bake's points 3 and 5 and acceptance 1, 2 and 4; the cause is as measured by Opus, the anim files and poses read by me, the rule's arithmetic tried in a script, not in a bake]**
 
 **What fails.** The publish gate (`release.jumpy_clips`, no body bone more than 45 degrees
 between two anim samples) refuses back_ochos and molinete_right: his right hand, on her back,
@@ -2888,6 +2888,166 @@ sample (item 4), `5862e25` the steep cost (item 5). Baked with the characters' s
   for you.
 - *Not built*: nothing else. item 5 is on main (`CLEAR_STEEP_COST` 0.5), the walks unchanged
   by it; if you withdraw it, setting `CLEAR_STEEP_COST` to 0 restores item 4's paths.
+
+### 17.17 His hand stays on her back: his track ends short of her side **[design, to build; the cause read by me in Opus's traces of 5862e25; the cure tried by me in eight bakes with a scratch copy of `bake.py` (two changes, not committed), their stills looked at by me; seq1 and the other 19 clips not run]**
+
+**What came back.** 17.16 built to item 5 leaves back_ochos and molinete_right refused: his
+`hand_r` turns 80 and 84 degrees in one anim sample, and in the stills his hand is at her left
+armpit, in front of her upper arm or on top of her shoulder. Two rounds of mine went into how
+that hand is turned. The fault is where it is.
+
+**The cause: the table of 17.3 takes his hand off her back, and nothing asked it to.** From
+the traces of both clips (`--trace`, 5862e25):
+
+- **The give never sends it.** His wished `t` is 0.00 at every sample of both clips: the
+  chests are never more than 12.5 degrees apart, under `give_leave_facing` (14). It is as 18.7
+  said: with the bodies in reach the give has nothing to do.
+- **The path does.** His track's arm side has two legs, 9 cm from home to her left side and
+  22 cm from there up to the outside of her upper arm: her side is at `t` +0.29. The path
+  holds his hand at `t` +0.97 to +1.00 from count 2.27 to 4.13 of back_ochos and at +0.48 to
+  +0.60 from 4.40 to 5.77 of molinete_right. A cell of `t` costs 5 and a centimetre inside
+  costs 1000, so 31 cm of travel is cheaper than 1 cm of forearm in her side: in back_ochos
+  his home cell reads 1 to 2.3 cm in by the probe at counts 0 to 4 (a knuckle or the forearm
+  in her side; his arm is at 0.91 to 0.99 of its length there, `R` 45.1 cm), and in
+  molinete_right up to 6.5 cm at counts 4 to 5 (his arm against hers).
+- **On that leg nothing is right.** The stills (`--view back_hand`, counts 2.1, 2.4, 3.0 of
+  back_ochos): his hand in front of her armpit with the fingers spread in the air, then on top
+  of her shoulder beside her neck. On the posed mesh his wrist is moved out by up to 15.3 cm
+  and its lift jumps by more than 1 cm 33 times after smoothing (10 cm at count 2.27); his
+  palm is on her 80 % of the counts, a fingertip 10.4 cm off; his hand travels 22.7 cm over
+  her (21.5 in molinete_right). At the square pose her arm is under his in every cell from
+  `t` +0.8 (17.11's map).
+- **Every flip is a passage onto that leg or off it.** On her back, to her side, `D` is
+  between -47 and -73 degrees; on the arm leg between -5 and +85; in between it goes through
+  180. The four passages are the four flips: back_ochos 2.17 to 2.33 and 4.53 to 4.70,
+  molinete_right 4.50 to 4.77 and 5.87 to 6.13. The steep forearm of back_ochos (`e` up to 76)
+  is the same leg: his forearm stands on her upper arm. 17.16's rule can only choose how fast
+  the hand goes round; while the hand is on her back it has nothing to do.
+
+So the question put to 17.16 ("which way do the fingers point when the wish goes behind the
+forearm") does not arise in an embrace. 17.16's own last line said the cure might be in where
+the hand goes; it is.
+
+**The ruling.**
+
+1. **His track ends at `HIS_T_MOST`, +0.2**: 6 cm from home toward her left side, 3 cm short
+   of her side. That is the owner's picture of these figures: his hand stays on her back and
+   shifts a little toward her side as she turns away. The 22 cm leg to her upper arm is closed
+   to his hand, for the table and for the give's wish alike. The back side (toward her far
+   shoulder blade, 13.1) is as it was. Her hand's track is not changed.
+2. **What gives instead is his arm.** With the hand held to her back, the freedoms left are
+   the ones a leader uses: the elbow's swing (`phi`, 60 degrees either way), the elbow's move
+   out of her side at the laying (17.13, at most 15 cm), and last the wrist's lift (at most
+   8 cm). His arm flexes and opens to let her pivot; the hand does not go looking for a place
+   where the probe reads clear.
+3. **The fingers: 17.16's rule stays as built, as a guard, and nothing is added.** On her
+   back the wish (toward her spine and a little down, in her frame) lies in the surface (`m`
+   at least 0.86 in the trial) and within the wrist's reach (`|D|` at most 71), so the rule is
+   idle and `pose_hand` gets the fingers it gets in the walks. Not taken: a limit on the
+   hand's turn per sample (Opus tried 15 degrees: held back 57 to 81 samples, fingers 5 cm in
+   her; a limit hides a wrong target, and with a right one it has nothing to limit); a new
+   frame for the fingers taken from her surface (the present wish is that already, on her
+   back; it only failed round her side and on her arm, where the hand no longer goes).
+4. **17.16's item 5, the steep cost, is withdrawn**: `CLEAR_STEEP_COST` 0.0. It was aimed at
+   a forearm the table does not see, and the forearm was steep because of the arm leg. The
+   table's report of the path's elevation may stay.
+5. **The biceps hold is not danced by this couple for now.** The owner's sentence in 13.2
+   allows a hand that is too short to slide to her biceps. As built that leg does not arrive
+   at a hold: it ends in front of her armpit and on top of her shoulder.
+   In the trial his hand never needed it (below). If the owner wants the hold, it needs its
+   own laying (the palm on the outside of her upper arm from behind, her forearm over his),
+   and is a new section, not this value raised.
+
+**Tried (E1).** A scratch copy of `bake.py` at 5862e25 with two changes: every cell of his
+table from `t` +0.4 on given a metre of depth (rows 0 and +0.2 are what is left of the arm
+side), and `CLEAR_STEEP_COST` 0. Baked with the characters' sizes, `TANGO_CLEAR_SOLVE=1`:
+
+| | back_ochos, 5862e25 | E1 | molinete_right, 5862e25 | E1 |
+| --- | --- | --- | --- | --- |
+| `hand_r` / `lowerarm_r` / `upperarm_r`, degrees an anim sample | 80 / 30 / 28 | 16 / 16 / 14 | 84 / 31 / 28 | 25 / 27 / 31 |
+| her `upperarm_l` | 18 | 11 | 71 | 16 |
+| `release.jumpy_clips` | refused | passes | refused | passes |
+| `CLEAR_FAIL`; lift jumps after smoothing | 0; 33 | 0; 0 | 0; 25 | 0; 0 |
+| his `t`, largest | +1.00 | +0.20 | +0.60 | +0.20 |
+| `D`; samples the rule turned his fingers | -170 to +178; 42 | -67 to -1; 0 | -154 to +170; 48 | -71 to -9; 0 |
+| his wrist asked | 91 | 75 | 82 | 79 |
+| elevation, most; longest over 55 | 76; 1.23 counts | 59; 0.27 | 52; never | 62; 0.10 |
+| his wrist moved out at the laying; his elbow | 15.3; 10.2 cm | 2.7; 3.0 | 11.2; 7.6 | 2.9; 3.5 |
+| his palm on her; furthest off | 80 %; 6.0 cm | 90 %; 2.5 | 96 %; 4.3 | 99 %; 2.4 |
+| his furthest fingertip off | 10.4 cm | 3.1 | 9.0 | 2.8 |
+| his hand's travel on her | 22.7 cm | 5.0 | 21.5 | 6.5 |
+| her palm on him; furthest off | 91 %; 4.8 cm | 100 %; 1.4 | 97 %; 10.2 | 100 %; 1.0 |
+
+- The stills of E1 that I looked at (`back_hand`; back_ochos 2.4, 3.0, 3.6; molinete_right
+  4.6, 5.2, 5.9): his hand lies on the left of her back at her waist in every one, palm on
+  her, fingers toward her spine, as at the square pose. It reads as an embrace to me.
+- **Six other clips under E1 are the app's bakes bone for bone** (`tango anim compare
+  --before`, 0.00 degrees in every group): walk_in, baldosa, forward_ochos,
+  travelling_forward_ochos, travelling_back_ochos, molinete_left. Their paths never went past
+  +0.2, so closing the leg changes nothing in them; `CLEAR_FAIL` 0, lift jumps 0, the gate
+  passes in all six.
+- What E1 did not cure, and was there before: `HAND_OFF` warns for back_ochos at 90 % (his
+  palm up to 2.5 cm off, for at most 0.93 counts; where, I did not look); his hand's path on her warns (5.0 and 6.5 cm with 7 and 9 swings; the limit is
+  4 cm and 2 swings); molinete_right's `upperarm_r` turns 31 degrees in one sample at count
+  5.13, where his elbow comes back from the edge of the table (`phi` -60 to 0 in half a
+  count). All three are inside the limits below; the last is the one to watch.
+
+**In the bake.** Four items, one commit each; nothing in the solver, `motion.yaml` or the
+content changes.
+
+1. **`HIS_T_MOST = 0.2`** (`bake.py`, beside `HIS_HOME_T_MOST`, which becomes the same
+   value). In `clear_paths` his table is built and searched over the rows of `CLEAR_TS` up to
+   `HIS_T_MOST` only (seven rows of the eleven: the table is cheaper; E1 kept the rows and
+   made them a metre deep, which gives the same path). `his_t` holds his wish within -1 and
+   `HIS_T_MOST`. `clear_path` takes the rows it is to search (`ts`, default `CLEAR_TS`) so
+   that a test can compile it out of `bake.py`: on a made-up table whose only clear cells lie
+   past `HIS_T_MOST`, the path never leaves the rows given, and with all rows given it is
+   today's path. The trace's `his table` prints only the rows built.
+2. **`CLEAR_STEEP_COST = 0.0`.** The `steep` report stays; the cost term may go.
+3. **The walks first**: walk_in, cadencia_in_place, baldosa, cruzada against the app's bakes
+   by `tango anim compare --before`: every group 0.00 degrees expected, his `hand_r` and
+   `lowerarm_r` within 0.5 required. A difference means a walk's path used a row past +0.2:
+   print its `t` per quarter count and send it to me before going on.
+4. **back_ochos and molinete_right; then molinete_left, forward_ochos, both travelling ochos
+   and seq1; then every clip**, `tango anim contacts`, the gate. Then stills for the owner
+   (`--view back_hand` and `right_hand`: back_ochos 2.4 and 3.0, molinete_right 4.6 and 5.9),
+   the untagged files re-baked, and the app walked through several figures in a row before
+   anything is published.
+
+**Acceptance** (characters' sizes, `TANGO_CLEAR_SOLVE=1`; E1's numbers are in the table).
+
+- *back_ochos and molinete_right*: `hand_r`, `lowerarm_r` and `upperarm_r` at most 35 degrees
+  between two anim samples, her `upperarm_l` and `lowerarm_l` the same; `release.jumpy_clips`
+  passes; `CLEAR_FAIL` 0; lift jumps after smoothing 0; his `t` never over `HIS_T_MOST`; his
+  wrist asked at most 85 degrees; the rule of 17.16 turns his fingers in no sample (if it
+  does: the count, `D` and `t`, reported, not a failure under 35 degrees a sample);
+  elevation at most 65 degrees and over 55 for at most 0.3 counts at a stretch (17.16 had 60;
+  E1 has 62 for 0.10 counts with the hand turning 25 degrees a sample at most, and the rule's
+  own bound is 4.5 degrees of hand a degree of forearm up to 70); nothing past `WRIST_POLE`;
+  his palm on her at least 88 % of the counts, never more than 4 cm off, no stretch off
+  longer than one count; her palm on him at least 97 %.
+- *The walks* (item 3): feet, pelvis, her arm and both grip hands identical; his `hand_r` and
+  `lowerarm_r` within 0.5 degrees at every sample.
+- *molinete_left, forward_ochos, travelling_forward_ochos, travelling_back_ochos*: identical
+  to the app's bakes by the same comparison (E1: they are). *seq1 and every other clip*: the
+  first set of limits, and `tango anim contacts` no worse than the clip's bake before.
+- *The owner*: his hand in back_ochos and molinete_right from behind her and from his right.
+  He is told two things with the stills: the hand rests at her waist (17.11's question, still
+  his), and the biceps hold is closed (ruling 5).
+
+**Back to me if**: a walk differs; a clip that was clear gets a `CLEAR_FAIL` or a lift jump
+with the leg closed (the clip, the counts, `R` there and the part: then his arm needs
+something the hand used to buy, and it is the elbow's range or the reach of 18.7, not the leg
+reopened); any arm bone over 35 degrees a sample (first lever, not to be pulled unasked: his
+`phi` one cell a table sample instead of two); `HAND_OFF` under 88 % in any clip.
+
+**Not known.** seq1, cruzada, cadencia_in_place and the 17 clips E1 did not bake. Whether
+7 rows give exactly E1's paths (they should: the rows E1 forbade were never entered). Whether
+the hand's 5 to 6.5 cm of travel on her back with 7 to 9 swings reads as an embrace that
+breathes or as stroking: that is 13.7's question and the owner's eye. Whether his palm
+standing 2.5 cm off for 0.93 counts in back_ochos shows; if it does, it comes to me with the
+counts and the elevation there, and the hand is not moved to mend it.
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",

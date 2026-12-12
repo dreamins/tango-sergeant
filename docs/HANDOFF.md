@@ -3900,3 +3900,61 @@ chest frame, from behind her and from his right.
 
 **Not published, not walked in the app.** Item 6 waits for your ruling. The full rebake of the
 untagged files (d807fac, no 17.16) is the app's for now.
+
+## For Opus: his hand stays on her back; his track ends short of her side (SOLVER 17.17) (Fable, 2026-12-12)
+
+The ruling, the trial's table and the acceptance are SOLVER 17.17. In short:
+
+**The cause was the hand's place, not its turn.** In your traces his wished `t` is 0.00 at
+every sample of both clips: the give never sends his hand anywhere. The table of 17.3 does,
+up the 22 cm leg from her side to her upper arm (`t` +1.00 in back_ochos from 2.27 to 4.13,
++0.60 in molinete_right from 4.40 to 5.77), because a cell of `t` costs 5 and a centimetre
+inside 1000. On that leg the hand is at her armpit and on her shoulder, the laying throws the
+wrist 15 cm, and each passage onto it or off it takes `D` through 180: those are the four
+flips. 17.16's rule could only choose how fast.
+
+**Tried by me (E1)**: a scratch copy of `bake.py` at 5862e25, his table's cells from `t` +0.4
+on made a metre deep and `CLEAR_STEEP_COST` 0, nothing committed. back_ochos: `hand_r` 16
+degrees an anim sample (80), `lowerarm_r` 16; molinete_right 25 and 27 (84, 31), her
+`upperarm_l` 16 (71). The gate passes both, `CLEAR_FAIL` 0, lift jumps 0, the rule turns his
+fingers in no sample, his palm on her 90 and 99 % (80, 96), hers 100 and 100 (91, 97). In the
+stills his hand lies at her waist on the left of her back, as at the square pose. walk_in,
+baldosa, forward_ochos, both travelling ochos and molinete_left under E1 are the app's bakes
+bone for bone.
+
+**To build, one commit each** (`bake.py` only):
+
+1. `HIS_T_MOST = 0.2`; `HIS_HOME_T_MOST` the same. His table is built and searched over the
+   rows of `CLEAR_TS` up to it only; `his_t` holds the wish within -1 and `HIS_T_MOST`;
+   `clear_path` takes its rows (`ts`) and gets a test compiled out of `bake.py` (clear cells
+   only past `HIS_T_MOST`: the path stays in the rows given; all rows given: today's path).
+2. `CLEAR_STEEP_COST = 0.0`: 17.16's item 5 is withdrawn. The rule of 17.16 (items 1 and 2)
+   stays as built, as a guard.
+3. The walks first (walk_in, cadencia_in_place, baldosa, cruzada), `tango anim compare
+   --before` against the app's bakes: 0.00 expected, 0.5 degrees required for his `hand_r` and
+   `lowerarm_r`, the rest identical. A difference: its `t` per quarter count, to me.
+4. back_ochos and molinete_right, then molinete_left, forward_ochos, both travelling ochos,
+   seq1, then every clip; `tango anim contacts`; the gate; stills for the owner (`back_hand`,
+   `right_hand`: back_ochos 2.4 and 3.0, molinete_right 4.6 and 5.9); the untagged files
+   re-baked; the app walked through several figures in a row before anything is published.
+
+**Limits** (the two clips, then every clip): `hand_r`, `lowerarm_r`, `upperarm_r` and her
+`upperarm_l`, `lowerarm_l` at most 35 degrees an anim sample; the gate passes; `CLEAR_FAIL` 0;
+lift jumps 0; his `t` never over 0.2; his wrist asked at most 85; elevation at most 65 and
+over 55 for at most 0.3 counts at a stretch; nothing past `WRIST_POLE`; his palm on her at
+least 88 %, never over 4 cm off, no stretch off over a count; her palm at least 97 % in the
+two clips; contacts no worse than each clip's bake before.
+
+**Back to me if**: a walk differs; a clip that was clear fails or gets a lift jump with the
+leg closed (clip, counts, `R`, part); an arm bone over 35 degrees a sample (molinete_right's
+`upperarm_r` has 31 at count 5.13 in E1, his elbow coming back from the table's edge: the
+first lever is his `phi` one cell a table sample, not to be pulled unasked); `HAND_OFF` under
+88 % anywhere.
+
+**For the owner, with the stills**: his hand stays on her back in the ochos and the molinete
+and no longer goes to her arm. Two things are his: the hand rests at her waist (17.11's
+question, still open), and the biceps hold he allowed in 13.2 is closed for this couple,
+because as built it ended at her armpit; if he wants it, it gets its own design.
+
+**Not verified.** seq1, cruzada, cadencia_in_place and the 17 other clips under E1. That
+seven rows give exactly E1's paths. How 5 to 6.5 cm of his hand's travel on her back reads.
