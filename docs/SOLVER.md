@@ -3157,7 +3157,7 @@ Item 2, her first forward-ocho landing alone and in seq1, target minus her own f
 frame: before x +0.66 y +0.28 and x -0.93 y -0.30 cm, 1.69 cm apart; with item 1 x +6.72 y
 -0.35 and x +6.92 y -0.27, 0.22 cm apart. It goes, as expected.
 
-### 18.9 Flow: the pivot is part of the step, and nobody stops **[design, to build; values tried, nothing prototyped]**
+### 18.9 Flow: the pivot is part of the step, and nobody stops **[built behind `flow.apply: false` (test 17 a metric, A, B, C); off until her places are refitted: see "Where 18.9 stands"]**
 
 The owner, 2026-12-11: "Zigzag ochos doesn't look very "flowy" it's jerking movements".
 
@@ -3302,4 +3302,39 @@ foot; a small one does not hold him. His own flow pivots get B as hers do. His l
 A + B + C, her places refitted: forward_ochos 1.00 → 0.50 counts, travelling_forward_ochos
 0.97 → 0.27, back_ochos 0.53 → 0.30, travelling_back_ochos 0.67 → 0.10, seq1 1.07 → 0.73;
 the molinetes 8.43 and 6.57 (he pivots in place through the couple turn: by design). C on
-the step before hers as well (tried) changed nothing measurable and is not built.
+the step before hers as well (tried) made nothing better and is not built.
+
+**Where 18.9 stands (Opus, 2026-12-11).** A, B and C are in, behind `flow.apply: false` and
+`couple.aim_next_pivot: true`; with both as committed every clip's `poses.json` is
+byte-identical to the solver before 18.8. To turn flow on, set `couple.aim_next_pivot: false`
+and `flow.apply: true` together, after Fable refits her places. Measured with both on and the
+seven figures' places refitted in a copy (the same with both sizes unless two values are
+given, default / measured rig):
+
+| clip | her hips, deg a count | his | her still, counts | his | R max, cm |
+|---|---|---|---|---|---|
+| forward_ochos | 324 → 139 | 120 → 60 | 0.93 → 0.00 | 1.00 → 0.50 | 47.8 → 48.3 / 46.8 → 47.3 |
+| travelling_forward_ochos | 339 → 145 | 94 → 75 | 0.93 → 0.00 | 0.97 → 0.27 | 47.7 → 47.7 / 46.6 → 46.9 |
+| back_ochos | 394 → 169 | 0 → 0 | 0.90 → 0.00 | 0.53 → 0.30 | 48.2 → 46.6 / 46.1 → 45.3 |
+| travelling_back_ochos | 520 → 225 | 18 → 18 | 0.47 → 0.00 | 0.67 → 0.10 | 47.9 → 52.2 / 46.9 → 51.4 |
+| seq1 | 324 → 139 | 120 → 60 | 0.93 → 0.17 | 1.07 → 0.73 | 47.7 → 48.3 / 46.5 → 47.3 |
+| molinete_left | 290 → 290 | 60 → 60 | 0.20 → 0.03 | 8.43 → 8.43 | 45.9 → 45.9 / 45.0 → 45.0 |
+| molinete_right | 290 → 290 | 76 → 76 | 0.07 → 0.07 | 6.73 → 6.57 | 45.4 → 45.3 / 44.5 → 44.4 |
+
+Her corrections with flow on and her places as they are (cm, count:size, both sizes):
+forward_ochos 0:8.09 2:14.32 4:10.83 6:4.33; travelling_forward_ochos 0:4.74 2:10.46 4:9.08
+6:3.54; travelling_back_ochos 2:3.03 4:2.67; seq1 42:8.25 44:14.26 46:10.84 48:4.33;
+cadencia_left_half_turn 0:4.80 1:5.22 2:6.65 (item 1 alone); back_ochos and the molinetes
+none over 2 (molinete_right 1.43). What still fails after the refit, both sizes unless said:
+- 7b, his and her shoes: forward_ochos 3.8 cm at count 3.37 (his LF, her RF; seq1 the same
+  at 45.37), travelling_forward_ochos 2.0 cm at 3.57 (his RF, her RF). Present with item 1
+  alone after its refit (2.7 and 1.0 cm), so it is the aim of her landings, not flow.
+- travelling_back_ochos: 5, chests 0.51 m apart at 3.67; with the rig also 16, R 51.4 against
+  the arms' mean 47.7, and 5b, chest fronts -6.4 cm at 0.03 (her pelvis comes along the
+  passage 9 cm nearer him at the salida's end than it stood). `dwell` 0.4 brings R to 48.6
+  but not under the limit, and seq1 worsens; left at 0.
+- seq1, rig only: 5b, chest fronts -3.9 cm at count 40.20 (-1.0 before): her passage into
+  the first ocho starts 3 cm nearer him.
+Test 17 stays a metric (`checks.flow_fails: false`): with everything on his pelvis is still
+longer than 0.25 counts in forward_ochos (0.50), back_ochos (0.30), travelling_forward_ochos
+(0.27) and seq1 (0.73), and flow is off as committed.
