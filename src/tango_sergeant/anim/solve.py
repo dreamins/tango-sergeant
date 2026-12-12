@@ -971,24 +971,36 @@ def flow_steps(steps: list[SolveStep], role: Role, least: float) -> set[int]:
     }
 
 
-def flow_runs(
-    steps: list[SolveStep], first_window: float, least: float
-) -> list[tuple[float, float]]:
-    """SOLVER 18.9, test 17: (first landing, last landing) of each run of consecutive steps on
-    which either dancer makes a flow pivot. A pivot turns in its step's window, so a run starts
-    at the landing before its first step."""
-    flows = flow_steps(steps, "leader", least) | flow_steps(steps, "follower", least)
+def flow_windows(
+    steps: list[SolveStep], first_window: float, indices: set[int]
+) -> list[tuple[int, float, float]]:
+    """SOLVER 18.9, test 17: (step, the landing before, its landing) of each step in
+    ``indices``, in order. A pivot turns in its step's window."""
     wins = _windows(steps, first_window)
-    runs: list[tuple[float, float]] = []
+    return [(i, steps[i].land - wins[i], steps[i].land) for i in sorted(indices)]
+
+
+def join_windows(windows: list[tuple[int, float, float]]) -> list[tuple[float, float]]:
+    """Windows of consecutive steps joined: (from, to) of each stretch."""
+    out: list[tuple[float, float]] = []
     last = None
-    for i in sorted(flows):
-        start, end = steps[i].land - wins[i], steps[i].land
+    for i, start, end in windows:
         if last is not None and last == i - 1:
-            runs[-1] = (runs[-1][0], end)
+            out[-1] = (out[-1][0], end)
         else:
-            runs.append((start, end))
+            out.append((start, end))
         last = i
-    return runs
+    return out
+
+
+def flow_runs(
+    steps: list[SolveStep], first_window: float, flows: set[int]
+) -> list[tuple[float, float]]:
+    """SOLVER 18.9, test 17: (first landing, last landing) of each run of consecutive steps in
+    ``flows``, the steps solved as flow pivots (``leader.flows | follower.flows``: a couple turn
+    is not one). A pivot turns in its step's window, so a run starts at the landing before its
+    first step."""
+    return join_windows(flow_windows(steps, first_window, flows))
 
 
 def level_with(point: Vec, reference: Vec, heading: float) -> Vec:

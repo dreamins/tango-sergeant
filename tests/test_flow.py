@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from tango_sergeant.anim.checks import check, flow_measure
+from tango_sergeant.anim.checks import check, flow_measure, travelling
 from tango_sergeant.anim.curves import progress, rotate
 from tango_sergeant.anim.output import poses_json
 from tango_sergeant.anim.params import load_motion
@@ -95,8 +95,9 @@ def test_flow_runs_go_from_the_landing_before_to_the_last_landing():
     assert flow_steps(steps, "leader", 30.0) == {1, 2}
     travelling = figure_steps(LIB.figures["travelling_forward_ochos"])
     assert flow_steps(travelling, "leader", 45.0) == {2}
-    assert flow_runs(steps, MOTION.first_window, 45.0) == [(0.0, 6.0)]
-    assert flow_runs(steps, MOTION.first_window, 360.0) == []
+    assert flow_runs(steps, MOTION.first_window, {1, 2, 3}) == [(0.0, 6.0)]
+    assert flow_runs(steps, MOTION.first_window, {1, 3}) == [(0.0, 2.0), (4.0, 6.0)]
+    assert flow_runs(steps, MOTION.first_window, set()) == []
     # In seq1 the cross before the ochos takes weight, so her first pivot would flow too, were
     # it not 40 degrees (under flow.from) since 2026-12-11.
     couple = solve_drill(LIB.sequences["seq1"], LIB, MOTION)
@@ -122,6 +123,11 @@ def test_flow_measure_finds_the_fastest_turn_and_the_longest_stop():
     assert still == pytest.approx(1.0) and still_at == pytest.approx(1.0)
     # Outside the runs nothing counts.
     assert flow_measure(u, d, [(2.0, 2.9)], 0.05, spc)[0] == 0.0
+    # The stop only inside its own stretches, and it ends where one does; the turn as before.
+    fastest, _, still, still_at = flow_measure(u, d, [(0.0, 4.0)], 0.05, spc, [(1.5, 3.0)])
+    assert fastest == pytest.approx(300.0)
+    assert still == pytest.approx(0.5) and still_at == pytest.approx(1.5)
+    assert flow_measure(u, d, [(0.0, 4.0)], 0.05, spc, [])[2] == 0.0
 
 
 FLOW = _with(AIM_OWN, "flow", apply=True)
@@ -175,15 +181,80 @@ def test_the_free_foot_turns_only_as_far_as_it_has_come_in():
     assert end.yaw == pytest.approx(moving.yaw_end)
 
 
-def test_test_17_is_a_metric_until_flow_fails():
+def test_test_17_fails_with_flow_fails_and_is_a_note_without():
     couple = solve_figure(LIB.figures["back_ochos"], MOTION, lib=LIB)
     poses = sample(couple, MOTION)
+    assert MOTION.checks.flow_fails
     report = check(couple, poses, MOTION)
     assert report.metrics["flow_turn_max"] > 0.0 and "flow_still_max" in report.metrics
     assert not [f for f in report.failures if f.startswith("17")]
-    strict = _with(MOTION, "checks", flow_turn=1.0, flow_fails=True)
+    strict = _with(MOTION, "checks", flow_turn=1.0)
     report = check(couple, poses, strict)
     assert [f for f in report.failures if f.startswith("17 flow")]
+    metric = _with(MOTION, "checks", flow_turn=1.0, flow_fails=False)
+    report = check(couple, poses, metric)
+    assert not [f for f in report.failures if f.startswith("17")]
+    assert [n for n in report.notes if n.startswith("17 flow")]
+
+
+def test_runs_are_the_steps_solved_as_flow_pivots():
+    # A couple turn is not solved as a flow pivot: her steps round him in the cadencia half
+    # turn are flow pivots on the content and outside every run.
+    figure = LIB.figures["cadencia_left_half_turn"]
+    steps = figure_steps(figure)
+    assert flow_steps(steps, "leader", 45.0) | flow_steps(steps, "follower", 45.0)
+    couple = solve_figure(figure, MOTION, lib=LIB)
+    assert not couple.leader.flows and not couple.follower.flows
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert "flow_turn_max" not in report.metrics
+
+
+def _flow_report(name, motion=MOTION):
+    couple = solve_figure(LIB.figures[name], motion, lib=LIB)
+    poses = sample(couple, motion)
+    return couple, poses, check(couple, poses, motion)
+
+
+def test_a_landing_travels_with_its_balls_apart():
+    # forward_ochos: he closes beside his standing foot (balls 15 to 16 cm apart) and does
+    # not travel; her second and third steps do (27 and 25 cm), her first lands 11 cm from
+    # the other foot and her last 18.
+    couple, poses, report = _flow_report("forward_ochos")
+    assert travelling(couple, poses, "leader", MOTION.checks.flow_travel) == set()
+    assert travelling(couple, poses, "follower", MOTION.checks.flow_travel) == {1, 2}
+    # A change of weight with the balls 12.5 cm apart travels at 10 cm.
+    assert travelling(couple, poses, "leader", 0.10) == {0, 1, 2, 3}
+    # A step that takes no weight never travels, however far it goes.
+    held = {r.index for r in couple.follower.landings if not r.transfers}
+    assert not held & travelling(couple, poses, "follower", 0.0)
+
+
+def test_a_close_does_not_count_as_a_stop():
+    # His closes in forward_ochos are not counted: he was not travelling, so he did not stop.
+    _, _, report = _flow_report("forward_ochos")
+    assert report.metrics["leader.flow_still_counted"] == 0.0
+    assert report.metrics["leader.flow_still"] == 0.0
+    assert report.metrics["follower.flow_still_counted"] == 1.0  # her steps 1 to 2
+    assert report.ok
+    # Counted as travelling, the same closes stop him 0.50 count and fail.
+    near = _with(MOTION, "checks", flow_travel=0.10)
+    _, _, report = _flow_report("forward_ochos", near)
+    assert report.metrics["leader.flow_still"] > near.checks.flow_still
+    assert [f for f in report.failures if f.startswith("17 flow: the leader's pelvis is still")]
+
+
+def test_a_stop_between_two_travelling_steps_fails():
+    # back_ochos: he changes weight with each of her back steps. Kept moving he is still 0.27
+    # count at most; waiting through her pivots (flow.keep_moving false), 0.53, and test 17
+    # fails.
+    _, _, report = _flow_report("back_ochos")
+    assert report.metrics["leader.flow_still_counted"] == 3.0
+    assert report.metrics["leader.flow_still"] == pytest.approx(0.27, abs=0.01)
+    assert report.ok
+    stays = _with(MOTION, "flow", keep_moving=False)
+    _, _, report = _flow_report("back_ochos", stays)
+    assert report.metrics["leader.flow_still"] == pytest.approx(0.53, abs=0.01)
+    assert [f for f in report.failures if f.startswith("17 flow: the leader's pelvis is still")]
 
 
 def test_pass_velocities_still_at_the_ends_carry_along_the_bisector():

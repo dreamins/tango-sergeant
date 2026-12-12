@@ -3157,7 +3157,7 @@ Item 2, her first forward-ocho landing alone and in seq1, target minus her own f
 frame: before x +0.66 y +0.28 and x -0.93 y -0.30 cm, 1.69 cm apart; with item 1 x +6.72 y
 -0.35 and x +6.92 y -0.27, 0.22 cm apart. It goes, as expected.
 
-### 18.9 Flow: the pivot is part of the step, and nobody stops **[built (test 17 a metric, A, B, C) and on since 2026-12-11 with her places refitted: see "Flow is on"; the free foot built and ruled on, the travelling forward ochos' landings moved, see the last three notes; test 17 as a failure specified there, to build]**
+### 18.9 Flow: the pivot is part of the step, and nobody stops **[built (test 17 a metric, A, B, C) and on since 2026-12-11 with her places refitted: see "Flow is on"; the free foot built and ruled on, the travelling forward ochos' landings moved, see the three notes before the last two; test 17 a failure since 2026-12-11, see the last two]**
 
 The owner, 2026-12-11: "Zigzag ochos doesn't look very "flowy" it's jerking movements".
 
@@ -3630,3 +3630,37 @@ test that a stop over 0.30 between two travelling steps fails (back_ochos with
 new one) and that a close does not count. If her 290 in a
 molinete or anything over 0.30 is still inside a run, send me the clip and count: the limits
 are not to be raised to pass.
+
+**Built (Opus, 2026-12-11): test 17 a failure.** As specified, no departure. In `checks.py`:
+`flow` builds the runs from `leader.flows | follower.flows` (`solve.flow_windows`, one window
+per step, joined by `join_windows`; `flow_runs` now takes that set); `travelling(couple, poses,
+role, apart)` gives the steps whose landing takes weight with the two balls `checks.flow_travel`
+or more apart in plan at the landing's sample (a landing past the clip's last sample, the
+rest's last, is left out); a window counts for a dancer when steps `i` and `i - 1` are both in
+that set, and `flow_measure` takes the counted windows, joined, as `still_runs` (default the
+runs, as before) so a stop ends where they do. The turn is over the whole runs, unchanged.
+`checks.flow_still` 0.30, `flow_travel` 0.20, `flow_fails: true` in `params.py` and, new there,
+in `motion.yaml`. A new metric `<role>.flow_still_counted` is the number of counted windows. A
+check only: the solver and the poses are untouched.
+
+Measured (`tango anim check`), the same with default sizes and the characters'; the table
+above to the degree and the hundredth:
+
+| clip | flow steps | his turn, still | her turn, still |
+|---|---|---|---|
+| forward_ochos | 2 to 4 | 67, not counted | 139, 0.17 (her steps 2 to 3 only) |
+| seq1 | 26 to 28 | 67, not counted | 139, 0.17 |
+| travelling_forward_ochos | 2 to 4 | 82, 0.23 | 103, 0.10 |
+| back_ochos | 2 to 4 | 0, 0.27 | 169, 0.00 |
+| travelling_back_ochos | 2 to 4 | 18, 0.10 | 225, 0.00 |
+| molinete_left | 2 to 4, 7, 8 | 47, not counted | 90, 0.00 |
+| molinete_right | 4, 7, 8, 10 | 76, not counted | 84, 0.00 |
+| cadencia_left_half_turn and the rest | none | | |
+
+Worst turn 225 (travelling_back_ochos, hers), worst stop 0.27 (back_ochos, his): test 17 fails
+nothing on any figure or drill with either size, so `flow_fails` is on. In forward_ochos her
+first landing is 11 cm from the other foot and her last 18, so only her steps 2 to 3 count;
+his closes are 13 to 16 cm. Tests (`tests/test_flow.py`): a stop over 0.30 between two
+travelling steps fails (back_ochos with `flow.keep_moving: false`, 0.53, his), a close does not
+count (forward_ochos; with `flow_travel` 0.10 his closes count, 0.50, and fail), the cadencia
+half turn has flow pivots on the content and none solved, so no run.

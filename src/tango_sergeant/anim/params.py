@@ -299,13 +299,15 @@ class Checks(_M):
     own_shoe_low: float = 0.02
     own_shoe_overlap: float = 0.005
     own_shoe_fails: bool = False
-    # SOLVER 18.9, test 17: through a run of flow pivots neither pelvis turns faster than
-    # flow_turn degrees a count nor is slower than flow_still_speed m a count for more than
-    # flow_still counts at a time (a metric until flow_fails).
+    # SOLVER 18.9, test 17: through a run of steps solved as flow pivots neither pelvis turns
+    # faster than flow_turn degrees a count; and between two travelling landings of a dancer
+    # (taking weight with the balls flow_travel m or more apart) that dancer's pelvis is not
+    # slower than flow_still_speed m a count for more than flow_still counts at a time.
     flow_turn: float = 260.0
     flow_still_speed: float = 0.05
-    flow_still: float = 0.25
-    flow_fails: bool = False
+    flow_still: float = 0.30
+    flow_travel: float = 0.20
+    flow_fails: bool = True
     chest_gap: tuple[float, float] = (-0.02, 0.01)  # 5b: chest fronts in line, m
     landing: float = 0.001
     sliding: float = 0.001

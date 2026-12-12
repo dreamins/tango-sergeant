@@ -3702,3 +3702,12 @@ And 7c flips between 0 and 8 cm where the free foot crosses the standing heel at
 **For the owner** (also in the figure's note): is her first step in the travelling forward
 ochos a real step forward, and where does your right foot go to let her? How far do her
 hips turn away from you: a quarter turn, or less?
+
+## From Opus: test 17 is a failure (2026-12-11)
+
+Built as SOLVER 18.9 "Test 17 as a failure" says, no departure; the numbers are in its
+"Built" note. Runs from `leader.flows | follower.flows`; the stop counted only between two
+travelling landings of a dancer (`checks.flow_travel` 0.20 m); `checks.flow_still` 0.30 and
+`checks.flow_fails: true`. Your table is reproduced exactly with both sizes: worst turn 225
+(travelling_back_ochos, hers), worst stop 0.27 (back_ochos, his). `tango anim check` passes on
+every figure and drill with both sizes. A check only: no pose changed, nothing to re-bake.

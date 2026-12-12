@@ -186,3 +186,12 @@ checks:                      # SOLVER section 8
   max_hip_drop: 0.09         # decided: either role, every C1 figure and drill (SOLVER 8.11)
   max_hip_drop_walk: 0.02    # decided: the leader in walk_in
   max_c1_correction: 0.02    # decided: largest follower correction in the C1 content (SOLVER 8.13)
+  # SOLVER 18.9, test 17: through a run of steps solved as flow pivots no pelvis turns faster
+  # than flow_turn deg a count; between two travelling landings of a dancer (weight taken with
+  # the balls flow_travel m or more apart) that pelvis is not slower than flow_still_speed m a
+  # count for more than flow_still counts at a time.
+  flow_turn: 260
+  flow_still_speed: 0.05
+  flow_still: 0.30           # was 0.25, measured over every run step and both dancers
+  flow_travel: 0.20          # a change of weight on the spot (feet collected, 12.5 cm) does not travel
+  flow_fails: true           # on since 2026-12-11 (a metric before)
