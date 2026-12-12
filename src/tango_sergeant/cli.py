@@ -1481,7 +1481,7 @@ def anim_compare(
         typer.Option(
             help="Compare baked files instead, bone by bone: <name>-<before>.anim.json against "
             "--after's (SOLVER 17.16: feet, pelvis, her arm and the grip hands identical, his "
-            "hand_r and lowerarm_r within 5 degrees). Nothing is baked."
+            "hand_r and lowerarm_r within 0.5 degrees). Nothing is baked."
         ),
     ] = None,
     after: Annotated[

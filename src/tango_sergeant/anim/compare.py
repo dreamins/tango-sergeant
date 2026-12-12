@@ -73,12 +73,12 @@ def _hand(s: str):
 
 
 # (name, role or None for both, which bones, the most degrees a bone may differ from the bake
-# before): SOLVER 17.16's acceptance 4. The groups do not share a bone; "the rest" is every
-# other bone, reported with no limit.
+# before): SOLVER 17.16's acceptance 4 as ruled after item 0. The groups do not share a bone;
+# "the rest" is every other bone, reported with no limit.
 GROUPS = (
     ("feet", None, lambda b: b.startswith(("thigh_", "calf_", "foot_", "ball_")), SAME_DEG),
     ("pelvis", None, lambda b: b == "pelvis", SAME_DEG),
-    ("his resting arm", "leader", lambda b: b in ("hand_r", "lowerarm_r"), 5.0),
+    ("his resting arm", "leader", lambda b: b in ("hand_r", "lowerarm_r"), 0.5),
     (
         "her resting arm",
         "follower",

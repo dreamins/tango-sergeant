@@ -87,14 +87,14 @@ def test_two_bakes_of_one_motion_are_the_same_bone_by_bone(tmp_path):
     assert all(g.ok and g.deg < 0.01 and g.samples == 0 for g in found.values())
 
 
-def test_his_hand_may_differ_by_five_degrees_and_nothing_else_by_any(tmp_path):
+def test_his_hand_may_differ_by_half_a_degree_and_nothing_else_by_any(tmp_path):
     a = anim_file(tmp_path / "a.anim.json")
-    b = anim_file(tmp_path / "b.anim.json", {("leader", "hand_r"): 4.0})
+    b = anim_file(tmp_path / "b.anim.json", {("leader", "hand_r"): 0.4})
     found, _ = groups_of(a, b)
     hand = found["his resting arm"]
-    assert hand.ok and hand.deg == pytest.approx(4.0, abs=0.01)
+    assert hand.ok and hand.deg == pytest.approx(0.4, abs=0.01)
     assert (hand.bone, hand.role, hand.sample, hand.samples) == ("hand_r", "leader", 2, 1)
-    c = anim_file(tmp_path / "c.anim.json", {("leader", "lowerarm_r"): 6.0})
+    c = anim_file(tmp_path / "c.anim.json", {("leader", "lowerarm_r"): 0.6})
     assert not groups_of(a, c)[0]["his resting arm"].ok
     turned = {
         ("follower", "foot_l"): 0.2,
@@ -146,12 +146,12 @@ def test_the_cli_compares_two_tagged_bakes(tmp_path, monkeypatch):
     anim = tmp_path / "anim"
     anim.mkdir()
     anim_file(anim / "walk_in-x.anim.json")
-    anim_file(anim / "walk_in-y.anim.json", {("leader", "hand_r"): 3.0})
+    anim_file(anim / "walk_in-y.anim.json", {("leader", "hand_r"): 0.3})
     result = CliRunner().invoke(
         app, ["anim", "compare", "walk_in", "--before", "x", "--after", "y"]
     )
     assert result.exit_code == 0, result.output
-    assert "his resting arm: 3.00 deg (limit 5)" in result.output
+    assert "his resting arm: 0.30 deg (limit 0.5)" in result.output
     anim_file(anim / "walk_in.anim.json", {("follower", "foot_l"): 1.0})
     result = CliRunner().invoke(app, ["anim", "compare", "walk_in", "--before", "x"])
     assert result.exit_code == 1 and "feet: 1.00 deg" in result.output
