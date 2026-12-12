@@ -447,3 +447,220 @@ def test_steady_toes_are_left_as_they_are():
     assert [lift(slow, k, slow[k]) for k in range(60)] == slow
     # The pitch as posed is the bake's own, the others read from the poses.
     assert lift([0.0, 0.0, 0.0], 1, 0.3) == 0.3
+
+
+def fingers_from_arm():
+    """SOLVER 17.16's rule (ruling after item 0), compiled out of the bake with its values."""
+    tree = ast.parse(SOURCE)
+    node = next(
+        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "fingers_from_arm"
+    )
+    names = {"math": math, "WISH_FULL": constant("WISH_FULL")}
+    for name in ("WRIST_SIDE", "WRIST_BEND", "WRIST_POLE"):
+        found = re.search(rf"^{name} = math\.radians\(([0-9.]+)\)", SOURCE, re.M)
+        assert found, name
+        names[name] = math.radians(float(found.group(1)))
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names["fingers_from_arm"], names
+
+
+def _dot(a, b):
+    return sum(x * y for x, y in zip(a, b, strict=True))
+
+
+def _unit(v):
+    n = math.sqrt(_dot(v, v))
+    return tuple(c / n for c in v)
+
+
+def _deg(a, b):
+    return math.degrees(math.acos(max(-1.0, min(1.0, _dot(_unit(a), _unit(b))))))
+
+
+OUT = (0.0, 0.0, 1.0)  # the surface z = 0, its outside up
+
+
+def _forearm(elevation: float, heading: float = 0.0) -> tuple:
+    """A forearm ``elevation`` degrees off the surface, heading ``heading`` degrees round from
+    +x, going into the surface (as his does into her back)."""
+    e, h = math.radians(elevation), math.radians(heading)
+    return (math.cos(e) * math.cos(h), math.cos(e) * math.sin(h), -math.sin(e))
+
+
+def _on_surface(heading: float) -> tuple:
+    h = math.radians(heading)
+    return (math.cos(h), math.sin(h), 0.0)
+
+
+def _psi(fingers, axis) -> float:
+    """The fingers' angle on the surface from the forearm's projection, about OUT, degrees."""
+    u = _unit((axis[0], axis[1], 0.0))
+    across = (-u[1], u[0], 0.0)
+    return math.degrees(math.atan2(_dot(across, fingers), _dot(u, fingers)))
+
+
+def _clamped(axis, fingers, most):
+    """The fingers as pose_hand points them: brought to ``most`` of the forearm, no further."""
+    a, f = _unit(axis), _unit(fingers)
+    bend = math.acos(max(-1.0, min(1.0, _dot(a, f))))
+    if bend <= most:
+        return f
+    ortho = _unit(tuple(x - y * _dot(a, f) for x, y in zip(f, a, strict=True)))
+    return tuple(math.cos(most) * x + math.sin(most) * y for x, y in zip(a, ortho, strict=True))
+
+
+@pytest.mark.parametrize(
+    ("elevation", "wish", "share"),
+    [(0, 0, 1.0), (10, -30, 0.5), (20, 70, 0.8), (38, 74.9, 1.0), (45, -74.9, 0.6), (55, 60, 1)],
+)
+def test_his_fingers_are_the_laid_fingers_where_the_wrist_reaches_them(elevation, wish, share):
+    """17.16, ruling, acceptance 1: in reach (|D| at most 75, share at least 0.5, elevation at
+    most 55) the function returns the vector it is given, equal, not near."""
+    rule, _ = fingers_from_arm()
+    laid = _on_surface(wish + 20)  # the forearm heads 20 degrees round
+    fingers, palm, e, bend = rule(_forearm(elevation, 20), OUT, laid, share)
+    assert fingers is laid
+    assert math.degrees(e) == pytest.approx(elevation)
+    assert math.degrees(bend) == pytest.approx(_deg(_forearm(elevation, 20), laid))
+
+
+def test_the_square_pose_is_in_reach():
+    """Item 0's numbers at the square pose: e 38.5, D -50, share 0.97: the hand at home is
+    today's."""
+    rule, _ = fingers_from_arm()
+    laid = _on_surface(-50)
+    assert rule(_forearm(38.5), OUT, laid, 0.97)[0] is laid
+
+
+def _laid_on(out, rng):
+    """A random direction laid on the surface across ``out``."""
+    while True:
+        v = tuple(rng.gauss(0, 1) for _ in range(3))
+        v = tuple(x - c * _dot(v, out) for x, c in zip(v, out, strict=True))
+        if _dot(v, v) > 1e-6:
+            return _unit(v)
+
+
+def _any_unit(rng):
+    while True:
+        v = tuple(rng.gauss(0, 1) for _ in range(3))
+        if _dot(v, v) > 1e-6:
+            return _unit(v)
+
+
+def test_his_fingers_are_never_more_than_a_right_angle_from_his_forearm():
+    """17.16, ruling, acceptance 1: below WRIST_POLE, for any forearm, surface, laid fingers and
+    share, so that pose_hand's clamp always has a defined turn."""
+    import random
+
+    rule, names = fingers_from_arm()
+    rng = random.Random(1716)
+    seen = 0
+    for _ in range(20000):
+        axis, out = _any_unit(rng), _any_unit(rng)
+        fingers, palm, e, bend = rule(axis, out, _laid_on(out, rng), rng.random())
+        if fingers is None:
+            assert e > names["WRIST_POLE"] and bend is None
+            continue
+        seen += 1
+        assert _deg(axis, fingers) <= 90 + 1e-9
+        assert _deg(axis, fingers) == pytest.approx(math.degrees(bend), abs=1e-6)
+    assert seen > 15000
+
+
+def test_fingers_laid_just_either_side_of_behind_the_forearm_give_the_same_hand():
+    """17.16, ruling, acceptance 1: the flip. Laid 179 and 181 degrees round from the forearm,
+    the two hands as pose_hand clamps them are within 2 degrees, at any elevation and share."""
+    rule, names = fingers_from_arm()
+    worst = 0.0
+    for elevation in range(0, 80, 2):
+        for share in (1.0, 0.8, 0.5, 0.2):
+            axis = _forearm(elevation)
+            a = rule(axis, OUT, _on_surface(179), share)[0]
+            b = rule(axis, OUT, _on_surface(181), share)[0]
+            most = names["WRIST_BEND"]
+            worst = max(worst, _deg(_clamped(axis, a, most), _clamped(axis, b, most)))
+    assert worst <= 2.0
+
+
+@pytest.mark.parametrize(("lowest", "highest", "most"), [(0, 55, 3.2), (55, 70, 5.0)])
+def test_a_degree_of_forearm_turns_his_hand_a_few_degrees(lowest, highest, most):
+    """17.16, ruling, acceptance 1: the forearm turned 1 degree any way: the clamped fingers at
+    most 3.2 degrees from where they were up to 55 of elevation, at most 5 up to 70."""
+    import random
+
+    rule, names = fingers_from_arm()
+    rng = random.Random(lowest)
+    limit = names["WRIST_BEND"]
+    worst = 0.0
+    tried = 0
+    while tried < 20000:
+        e = rng.uniform(lowest, highest)
+        axis = _forearm(e, rng.uniform(-180, 180))
+        laid = _on_surface(rng.uniform(-180, 180))
+        share = rng.choice((1.0, 0.97, 0.8, 0.66, 0.5, 0.3, 0.1))
+        k = _any_unit(rng)  # a degree about any axis (Rodrigues)
+        c, s = math.cos(math.radians(1)), math.sin(math.radians(1))
+        kx = (k[1] * axis[2] - k[2] * axis[1], k[2] * axis[0] - k[0] * axis[2])
+        kx = (*kx, k[0] * axis[1] - k[1] * axis[0])
+        turned = tuple(
+            a * c + x * s + kk * _dot(k, axis) * (1 - c)
+            for a, x, kk in zip(axis, kx, k, strict=True)
+        )
+        if math.degrees(math.asin(min(1.0, abs(turned[2])))) > highest:
+            continue
+        tried += 1
+        f1 = _clamped(axis, rule(axis, OUT, laid, share)[0], limit)
+        f2 = _clamped(turned, rule(turned, OUT, laid, share)[0], limit)
+        worst = max(worst, _deg(f1, f2))
+    assert worst <= most
+
+
+def test_a_wish_standing_on_the_surface_gives_the_forearm_laid_on_it():
+    """17.16, ruling, acceptance 1: a share of 0 gives the forearm's projection."""
+    rule, _ = fingers_from_arm()
+    fingers, _, _, bend = rule(_forearm(30, 50), OUT, _on_surface(-100), 0.0)
+    assert fingers == pytest.approx(_on_surface(50), abs=1e-9)
+    assert math.degrees(bend) == pytest.approx(30)
+
+
+@pytest.mark.parametrize(
+    ("elevation", "d", "share", "psi"), [(28, 139, 0.79, 29.0), (8, -110, 0.66, -50.0)]
+)
+def test_the_two_worst_samples_of_item_0(elevation, d, share, psi):
+    """back_ochos at count 2.40 and molinete_right at 5.90: psi 29 and -50 (within 1 degree);
+    the asked bend 40 and 50, was 130 and 166."""
+    rule, _ = fingers_from_arm()
+    axis = _forearm(elevation)
+    fingers, _, _, bend = rule(axis, OUT, _on_surface(d), share)
+    assert _psi(fingers, axis) == pytest.approx(psi, abs=1.0)
+    assert math.degrees(bend) == pytest.approx(
+        math.degrees(math.acos(math.cos(math.radians(elevation)) * math.cos(math.radians(psi)))),
+        abs=1.0,
+    )
+
+
+def test_the_palm_comes_back_as_given():
+    rule, _ = fingers_from_arm()
+    out = (0.1, -0.2, 0.9)
+    for laid in (_on_surface(0), _on_surface(170)):
+        assert rule(_forearm(30), out, laid, 0.9)[1] == (-0.1, 0.2, -0.9)
+
+
+@pytest.mark.parametrize("elevation", [56, 62, 70, 79])
+def test_a_steep_forearm_brings_the_fingers_toward_it(elevation):
+    """Over WRIST_BEND of elevation the fingers are at most 90 * (90 - e) / (90 - WRIST_BEND)
+    degrees from the forearm: 90 at the edge, a straight wrist at 90."""
+    rule, names = fingers_from_arm()
+    axis = _forearm(elevation)
+    cap = 90 * (90 - elevation) / (90 - math.degrees(names["WRIST_BEND"]))
+    for d in (0, 40, 75, 120):
+        fingers, _, _, bend = rule(axis, OUT, _on_surface(d), 1.0)
+        assert _deg(axis, fingers) <= cap + 1e-9
+        assert _deg(axis, fingers) == pytest.approx(math.degrees(bend), abs=1e-6)
+
+
+def test_above_the_pole_the_hand_keeps_its_turn():
+    rule, _ = fingers_from_arm()
+    fingers, palm, _, bend = rule(_forearm(85), OUT, _on_surface(0), 1.0)
+    assert fingers is None and bend is None and palm == (-0.0, -0.0, -1.0)

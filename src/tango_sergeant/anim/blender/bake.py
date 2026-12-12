@@ -59,6 +59,15 @@ PALM_RADIUS = 0.012  # her palm, wrist to each knuckle
 FINGER_CLOSE = 1.0  # how much of the rest spread between the fingers is closed
 HAND_DEPTH = 0.02  # the wrist bone sits this far off the partner's back when the palm is on it
 WRIST_BEND = math.radians(55)  # the most the hand bends away from the forearm
+# SOLVER 17.16 (ruling after item 0): a resting hand's laid fingers are turned on the surface
+# toward its forearm's projection only by as much as they are more than WRIST_SIDE round from it
+# (none at all when opposite it); a wish with less than WISH_FULL of it in the surface is followed
+# the less; past WRIST_POLE of elevation the forearm stands on the surface and the hand keeps its
+# turn. pose_hand's clamp to WRIST_BEND stays the last word.
+WRIST_SIDE = math.radians(75)
+WRIST_POLE = math.radians(80)
+WISH_FULL = 0.5
+HAND_FROM_ARM = {"his": True, "her": False}  # the resting hands the rule governs
 # SOLVER 13.8: the palm's roll from one sample to the next takes the turn nearest the last one,
 # never the way round past half a turn (the forearm then flipped 179 degrees in one sample, in
 # forward_ochos' pivots), and never more than this either way (the forearm takes half of it).
@@ -355,6 +364,62 @@ def limit_turn(prev, new, most: float):
         ortho = [y - d * x for x, y in zip(a, across, strict=True)]
     ortho = unit(ortho)
     return tuple(math.cos(most) * x + math.sin(most) * o for x, o in zip(a, ortho, strict=True))
+
+
+def fingers_from_arm(axis, out, wish, share=1.0, side=WRIST_SIDE, most=WRIST_BEND):
+    """SOLVER 17.16, ruling after item 0: a resting hand's fingers on the partner from its
+    forearm. ``axis``: the forearm, elbow to wrist; ``out``: the surface's outward direction
+    under the palm (the palm's reverse); ``wish``: the fingers as laid (``lay_hand``'s, held);
+    ``share``: how much of the raw wish lay in the surface. D is the laid fingers' angle from the
+    forearm's projection about ``out``; they are turned about ``out`` to ``psi`` = g(|D|) *
+    min(1, share / WISH_FULL) with D's sign, g(x) = x up to ``side`` and down to nothing at 180;
+    over ``most`` of elevation they are brought toward the forearm to at most 90 * (90 - e) /
+    (90 - most) degrees from it. Returns (fingers, palm, elevation, bend asked): ``wish`` itself
+    where the wrist reaches it (|D| at most ``side``, share at least WISH_FULL, elevation at most
+    ``most``), the palm as given (``-out``, never squared here); fingers and bend None above
+    WRIST_POLE, where the forearm's projection says nothing. Plain tuples and math, no state."""
+
+    def unit(v):
+        n = math.sqrt(sum(c * c for c in v))
+        return tuple(c / n for c in v) if n > 1e-12 else (0.0, 0.0, 0.0)
+
+    def dot(a, b):
+        return sum(x * y for x, y in zip(a, b, strict=True))
+
+    def cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    palm = tuple(-c for c in out)
+    a, o = unit(axis), unit(out)
+    s = dot(a, o)
+    e = math.asin(min(1.0, abs(s)))
+    if e > WRIST_POLE:
+        return None, palm, e, None
+    u = unit(tuple(x - c * s for x, c in zip(a, o, strict=True)))  # a straight wrist laid flat
+    across = cross(o, u)  # u turned a quarter about out
+    k = dot(wish, o)
+    v = tuple(w - c * k for w, c in zip(wish, o, strict=True))  # the laid fingers on the surface
+    d = math.atan2(dot(across, v), dot(u, v)) if dot(v, v) > 1e-18 else 0.0
+    g = abs(d) if abs(d) <= side else side * (math.pi - abs(d)) / (math.pi - side)
+    psi = math.copysign(g * min(1.0, share / WISH_FULL), d)
+    fingers = wish
+    if psi != d:  # out of reach: about out by psi - D (Rodrigues)
+        c, sn = math.cos(psi - d), math.sin(psi - d)
+        ow = cross(o, wish)
+        fingers = tuple(
+            w * c + x * sn + oc * k * (1 - c) for w, x, oc in zip(wish, ow, o, strict=True)
+        )
+    f = unit(fingers)
+    bend = math.acos(max(-1.0, min(1.0, dot(a, f))))
+    if e > most:
+        cap = (math.pi / 2) * (math.pi / 2 - e) / (math.pi / 2 - most)
+        if bend > cap:  # toward the forearm, in the plane of the two
+            ortho = unit(tuple(x - y * dot(a, f) for x, y in zip(f, a, strict=True)))
+            fingers = tuple(
+                math.cos(cap) * x + math.sin(cap) * y for x, y in zip(a, ortho, strict=True)
+            )
+            bend = cap
+    return fingers, palm, e, bend
 
 
 def steady_hold(prev, wrist, palm, fingers, body: Matrix, shift: float, turn: float):
