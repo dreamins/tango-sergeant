@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="build" content="a14dd206a3d4" />
+    <meta name="robots" content="noindex" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111010" />
+    <title>Tango Sergeant</title>
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="style.css?v=7a6d1f4e4233" />
+    <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js" } }</script>
+    <script type="module" src="app.js?v=7a6d1f4e4233"></script>
+  </head>
+  <body>
+    <main id="setup" class="screen">
+      <h1>Tango Sergeant</h1>
+      <div class="form">
+      <label>Drill <select id="build"></select></label>
+      <label>Voice <select id="persona"></select></label>
+      <label>Calls
+        <select id="level">
+          <option value="mine">My levels · more help on weak figures</option>
+          <option value="L1">L1 · every step called</option>
+          <option value="L2">L2 · figure names, 4 counts ahead</option>
+          <option value="L3">L3 · figure names, just in time</option>
+        </select>
+      </label>
+      <label>Speed
+        <select id="speed">
+          <option value="auto">Auto · half time while a figure is new</option>
+          <option value="normal">Normal</option>
+          <option value="half">Half time</option>
+        </select>
+      </label>
+      <label>Half-time calls
+        <select id="calls">
+          <option value="auto">Auto · steps first, then by the chest</option>
+          <option value="steps">Steps</option>
+          <option value="chest">By the chest</option>
+        </select>
+      </label>
+      <label>Role
+        <select id="role">
+          <option value="leader">Leader</option>
+          <option value="follower">Follower</option>
+        </select>
+      </label>
+      <label>System
+        <select id="system">
+          <option value="parallel">Parallel</option>
+          <option value="cross">Cross · not implemented yet</option>
+        </select>
+      </label>
+      </div>
+      <p class="hint cross-note" hidden></p>
+      <p id="plan" class="hint"></p>
+      <button id="start" class="primary">Start</button>
+      <button id="open-figures">Figures and levels</button>
+      <details>
+        <summary>Settings</summary>
+        <label>Screen timing <output id="calib-out"></output>
+          <input id="calib" type="range" min="-300" max="300" step="5" />
+        </label>
+        <p class="hint">Move until the dots flash exactly with the music you hear (Bluetooth needs more).</p>
+        <label class="check"><input id="tick" type="checkbox" /> Step tick: a soft click on every step (not at L3)</label>
+        <label class="check"><input id="pan" type="checkbox" /> Left and right in the ears: ticks and foot calls lean to the stepping foot</label>
+        <label class="check"><input id="show-couple" type="checkbox" /> Show the 3D couple during drills (uses more battery)</label>
+        <label>Show the lead (arrow and chest bars on the floor; always in the Floor view)
+          <select id="show-lead">
+            <option value="auto">Auto · in Learn mode and at L0 and L1</option>
+            <option value="on">On</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+        <label class="check"><input id="light-3d" type="checkbox" /> Light 3D: for devices where the 3D picture stays white</label>
+        <button id="check-3d">3D check</button>
+        <div id="check-3d-more" hidden>
+          <pre id="check-3d-out" class="diag"></pre>
+          <button id="test-3d">Run the 3D test (about 15 seconds)</button>
+          <div id="test-3d-stage" class="stage" hidden></div>
+          <pre id="test-3d-out" class="diag" hidden></pre>
+          <button id="copy-3d">Copy the results</button>
+        </div>
+        <button id="export">Export progress</button>
+        <label class="file">Import progress <input id="import" type="file" accept="application/json,.json" /></label>
+        <button id="redo-quiz">Redo the first-run quiz</button>
+        <p id="version" class="hint"></p>
+      </details>
+      <details id="packs" hidden>
+        <summary>Drill packs</summary>
+        <p class="hint" id="pack-privacy"></p>
+        <label>Your computer's address
+          <input id="pack-address" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" />
+        </label>
+        <button id="pack-check" class="primary">Download the drills</button>
+        <div id="pack-confirm" hidden>
+          <p id="pack-confirm-text"></p>
+          <div class="row"><button id="pack-confirm-yes" class="primary">Add</button><button id="pack-confirm-no">Cancel</button></div>
+        </div>
+        <p id="pack-status" class="hint"></p>
+        <p id="pack-source" class="hint"></p>
+        <div id="pack-builds"></div>
+        <button id="pack-download" hidden>Download the ticked ones</button>
+        <label class="file">Or add from a file (made with <code>tango pack --file</code>)
+          <input id="pack-file" type="file" accept=".tangopack" />
+        </label>
+        <p id="pack-room" class="hint"></p>
+        <button id="pack-delete" hidden>Delete all drills from this device</button>
+      </details>
+      <p id="status" class="hint"></p>
+    </main>
+
+    <main id="quiz" class="screen" hidden>
+      <p class="hint" id="quiz-count"></p>
+      <h2 id="quiz-name"></h2>
+      <p id="quiz-meaning" class="meaning" hidden></p>
+      <p id="quiz-steps" class="steps"></p>
+      <p>Remember it?</p>
+      <div id="quiz-answers" class="choices"></div>
+      <button id="quiz-skip">Skip the rest</button>
+    </main>
+
+    <main id="figures" class="screen" hidden>
+      <h2>Figures</h2>
+      <p class="hint">L0 learn it first · L1 every step called (half time until 2 Clean runs) · L2 name 4 counts ahead · L3 just in time</p>
+      <div id="system-switch" class="toggle"><button data-system="parallel">Parallel system</button><button data-system="cross">Cross system</button></div>
+      <p class="cross-note" hidden></p>
+      <details id="systems">
+        <summary>Parallel and cross system</summary>
+        <p><b>Parallel system:</b> the partners stand on opposite feet (he on his left, she on her
+          right) and step together, as in a mirror.</p>
+        <p><b>Cross system:</b> they stand on the same foot (both on the right, or both on the
+          left); it is entered when one of them changes weight or steps alone. The same figure can
+          exist in either, with different feet for the leader.</p>
+        <p>These drills are in parallel system.</p>
+      </details>
+      <div id="glossary">
+        <div id="glossary-tabs" class="toggle"><button data-tab="figures">Figures</button><button data-tab="sequences">Sequences</button></div>
+        <ul id="figure-list"></ul>
+        <ul id="sequence-list" hidden></ul>
+      </div>
+      <button id="figures-back">Back</button>
+    </main>
+
+    <main id="sequence" class="screen" hidden>
+      <!-- SPEC 11, "The sequence card": the sequence's own bake, the figure and step above it,
+           the figures along the way under it, the steps and the owner's notes below. -->
+      <div id="seq-title">
+        <h2 id="seq-name"></h2>
+        <p id="seq-meta" class="hint"></p>
+      </div>
+      <div id="seq-now">
+        <div id="seq-figure"></div>
+        <div id="seq-step"></div>
+      </div>
+      <div id="seq-3d" class="stage" hidden></div>
+      <div id="seq-3d-off" class="stage-off" hidden>
+        <p>The 3D picture can't start on this device.</p>
+        <p class="hint">Settings, 3D check, shows why.</p>
+      </div>
+      <div id="seq-chips"></div>
+      <div class="row">
+        <button id="seq-open">Open figure</button>
+        <button id="seq-copy">Copy a note</button>
+      </div>
+      <p id="seq-copied" class="hint" hidden></p>
+      <div id="seq-role" class="toggle"><button data-role="leader">Leader</button><button data-role="follower">Follower</button></div>
+      <label class="check"><input type="checkbox" id="seq-half" /> Half speed</label>
+      <div id="seq-steps"></div>
+      <details id="seq-notes">
+        <summary>From the notes</summary>
+        <div id="seq-notes-text"></div>
+      </details>
+      <button id="seq-drill" hidden>Drill this</button>
+      <button id="seq-back">Back</button>
+    </main>
+
+    <main id="explain" class="screen" hidden>
+      <!-- The picture first and as big as the screen allows, the name over it; the text below. -->
+      <div id="explain-top">
+        <div id="explain-3d" class="stage" hidden></div>
+        <div id="explain-head">
+          <h2 id="explain-name"></h2>
+        <p id="explain-system" class="hint"></p>
+          <p id="explain-level" class="hint"></p>
+        </div>
+      </div>
+      <video id="explain-video" loop muted playsinline controls preload="metadata" hidden></video>
+      <div id="explain-3d-off" class="stage-off" hidden>
+        <p>The 3D picture can't start on this device.</p>
+        <button id="explain-3d-light">Use the light 3D</button>
+        <p class="hint">Settings, 3D check, shows why.</p>
+      </div>
+      <p class="hint" id="explain-why"></p>
+      <div id="explain-role" class="toggle"><button data-role="leader">Leader</button><button data-role="follower">Follower</button></div>
+      <div id="explain-text"></div>
+      <ol id="explain-steps" class="steps"></ol>
+      <p id="explain-unverified" class="hint">Footwork and teaching texts are not yet checked by a teacher.</p>
+      <button id="explain-go" class="primary">Resume</button>
+      <button id="explain-listen">Listen</button>
+      <button id="explain-copy">Copy a note</button>
+      <p id="explain-copied" class="hint" hidden></p>
+      <button id="explain-back">Back</button>
+    </main>
+
+    <main id="drill" class="screen" hidden>
+      <div id="dots" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div id="command">READY</div>
+      <div id="footwork"></div>
+      <div id="torso-text"></div>
+      <div id="next"></div>
+      <div id="meta"><span id="rep"></span><span id="unverified" hidden>unverified footwork</span></div>
+      <div id="drill-3d" class="stage" hidden></div>
+      <button id="what" class="what">WHAT?</button>
+      <div class="row"><button id="lock">Pocket lock</button><button id="stop">Stop</button></div>
+      <div id="pocket" hidden><p>Locked. Hold for a second to unlock.<br />Headset: one press pauses, two presses is WHAT?</p></div>
+    </main>
+
+    <main id="rate" class="screen" hidden>
+      <h2>How did it go?</h2>
+      <div id="rate-choices" class="choices">
+        <button data-rating="Clean">Clean</button>
+        <button data-rating="Sloppy">Sloppy</button>
+        <button data-rating="Lost">Lost</button>
+      </div>
+      <div id="lost" hidden>
+        <p>Where did you get lost?</p>
+        <div id="lost-choices" class="choices"></div>
+      </div>
+      <p id="rate-result"></p>
+      <button id="rate-skip">Skip</button>
+    </main>
+    <div id="watermark" aria-hidden="true"></div>
+  </body>
+</html>

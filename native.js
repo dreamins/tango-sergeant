@@ -1,0 +1,162 @@
+// Everything that differs between the Android app and a browser (SPEC section 11, "The Android
+// app"). In the app (Capacitor) the native side is used; in a browser, the web API, so that
+// `tango serve` still previews the app on the computer. The rest of the app does not branch.
+
+const cap = globalThis.Capacitor;
+
+/** Running inside the Android app, not in a browser. */
+export const isApp = Boolean(cap?.isNativePlatform?.());
+
+// The app has no bundler, so @capacitor/core and its `registerPlugin` are never loaded: the native
+// bridge alone puts each installed plugin on `Capacitor.Plugins`. A plugin that is not installed
+// is null, and its browser path is used.
+const plugin = (name) => (isApp ? (cap.registerPlugin?.(name) ?? cap.Plugins?.[name] ?? null) : null);
+const Tango = plugin("TangoNative");
+const App = plugin("App");
+const Share = plugin("Share");
+const Filesystem = plugin("Filesystem");
+
+// ---------- the screen stays on during a run or a Learn card ----------
+
+let wakeLock = null;
+let awake = false;
+
+export async function keepScreenOn(on) {
+  awake = on;
+  if (Tango) return Tango.keepScreenOn({ on });
+  if (!on) {
+    if (wakeLock) wakeLock.release().catch(() => {});
+    wakeLock = null;
+    return;
+  }
+  try {
+    if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+  } catch {
+    /* not granted (e.g. battery saver); the drill still runs */
+  }
+}
+
+// A browser drops the wake lock when the page is hidden: take it again on return.
+document.addEventListener("visibilitychange", () => {
+  if (!Tango && awake && document.visibilityState === "visible") keepScreenOn(true);
+});
+
+// ---------- a run: headset buttons, audio focus, playing on with the screen off ----------
+
+let keepAlive = null; // browser: a silent looping <audio> owns the media session
+let listeners = [];
+
+function silentWav(seconds = 1, rate = 8000) {
+  const n = seconds * rate;
+  const buf = new ArrayBuffer(44 + n);
+  const v = new DataView(buf);
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF");
+  v.setUint32(4, 36 + n, true);
+  str(8, "WAVEfmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); // PCM
+  v.setUint16(22, 1, true); // mono
+  v.setUint32(24, rate, true);
+  v.setUint32(28, rate, true);
+  v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true); // 8-bit
+  str(36, "data");
+  v.setUint32(40, n, true);
+  new Uint8Array(buf, 44).fill(128); // 8-bit silence
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
+
+/**
+ * A run starts: one headset press calls `toggle`, a double press (delivered as "next") `what`;
+ * in the app a call, another player or the headset unplugged calls `interrupt`.
+ */
+export async function startRun(title, { toggle, what, interrupt }) {
+  if (Tango) {
+    // The native side replaces the run before this one itself and keeps its playback service:
+    // stopping that service and starting it again at once can close the app.
+    for (const l of listeners) await l.remove();
+    listeners = await Promise.all([
+      Tango.addListener("toggle", () => toggle()),
+      Tango.addListener("what", () => what()),
+      Tango.addListener("interrupt", () => interrupt()),
+    ]);
+    return Tango.startRun({ title });
+  }
+  await endRun();
+  if (!keepAlive) {
+    keepAlive = new Audio(silentWav());
+    keepAlive.loop = true;
+  }
+  keepAlive.play().catch(() => {});
+  if (!("mediaSession" in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "Tango Sergeant" });
+  } catch {
+    /* MediaMetadata missing */
+  }
+  const handlers = { nexttrack: what, play: toggle, pause: toggle };
+  for (const [action, fn] of Object.entries(handlers)) {
+    try {
+      navigator.mediaSession.setActionHandler(action, () => fn());
+    } catch {
+      /* action not supported */
+    }
+  }
+}
+
+export async function endRun() {
+  for (const l of listeners) await l.remove();
+  listeners = [];
+  if (Tango) return Tango.endRun();
+  if (keepAlive) keepAlive.pause();
+}
+
+// ---------- the back button (the app only) ----------
+
+/** `handler()` returns true when it handled the press; otherwise the app goes to the background. */
+export function onBack(handler) {
+  if (!App) return;
+  App.addListener("backButton", () => {
+    if (!handler()) App.minimizeApp();
+  });
+}
+
+// ---------- progress export ----------
+
+/** The progress file: downloaded in a browser, through the share sheet in the app. */
+export async function exportFile(name, text) {
+  if (Share && Filesystem) {
+    const { uri } = await Filesystem.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
+    await Share.share({ title: name, files: [uri] });
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * How the app ended last time when it crashed or lost its page (the native side keeps it, and
+ * hands it over once), or null.
+ */
+export async function lastExit() {
+  if (!Tango?.lastExit) return null;
+  try {
+    return (await Tango.lastExit()).text || null;
+  } catch {
+    return null; // a native side from before lastExit
+  }
+}
+
+/** The app's version and build date (Settings), or null in a browser. */
+export async function appVersion() {
+  if (!App) return null;
+  const info = await App.getInfo();
+  return `${info.version} (${info.build})`;
+}

@@ -1,0 +1,366 @@
+{
+ "format": 1,
+ "name": "cadencia_right_turn",
+ "source": "18344bd8573ee43f",
+ "steps": [
+  {
+   "correction": 0.0,
+   "counts": 1,
+   "cue": "ROCK",
+   "figure": "cadencia_right_turn",
+   "follower": {
+    "action": "back",
+    "foot": "RF",
+    "place": {
+     "x": -0.18,
+     "y": 0.0
+    }
+   },
+   "follower_target": [
+    -0.12151,
+    0.49015
+   ],
+   "kind": "content",
+   "lead": {
+    "at": -1.2,
+    "dx": -0.11803,
+    "dy": 0.18,
+    "from": -1.6,
+    "kind": "travel",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "fwd",
+    "foot": "LF",
+    "place": {
+     "x": 0.18,
+     "y": 0.0
+    }
+   },
+   "leader_target": [
+    -0.12151,
+    0.21985
+   ],
+   "rep": 0,
+   "step": 0,
+   "u": 0.0,
+   "verified": false
+  },
+  {
+   "correction": 0.0004,
+   "counts": 1,
+   "cue": "HOOK",
+   "figure": "cadencia_right_turn",
+   "follower": {
+    "action": "change",
+    "foot": "LF",
+    "place": {
+     "x": 0.003,
+     "y": -0.267
+    }
+   },
+   "follower_target": [
+    -0.26367,
+    0.48752
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 0.5,
+    "dx": -0.19197,
+    "dy": 0.0,
+    "from": 0.3,
+    "kind": "travel",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "cross",
+    "cross": "behind",
+    "foot": "RF",
+    "place": {
+     "x": -0.04,
+     "y": 0.31
+    }
+   },
+   "leader_target": [
+    -0.30651,
+    0.17985
+   ],
+   "rep": 0,
+   "step": 1,
+   "u": 1.0,
+   "verified": false
+  },
+  {
+   "correction": 7e-05,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "cadencia_right_turn",
+   "follower": {
+    "action": "fwd",
+    "foot": "RF",
+    "place": {
+     "x": -0.111,
+     "y": 0.431
+    },
+    "turn": -45.0
+   },
+   "follower_target": [
+    0.03127,
+    0.34962
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 1.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 1.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "RF",
+    "pivot": {
+     "degrees": -45.0,
+     "feet": "both"
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 2,
+   "u": 2.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00025,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "cadencia_right_turn",
+   "follower": {
+    "action": "side",
+    "dir": "L",
+    "foot": "LF",
+    "place": {
+     "x": -0.062,
+     "y": 0.111
+    },
+    "turn": -45.0
+   },
+   "follower_target": [
+    0.09351,
+    0.11367
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 2.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 2.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "RF",
+    "pivot": {
+     "degrees": -45.0,
+     "feet": "both"
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 3,
+   "u": 3.0,
+   "verified": false
+  },
+  {
+   "correction": 0.0004,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "cadencia_right_turn",
+   "follower": {
+    "action": "back",
+    "foot": "RF",
+    "place": {
+     "x": -0.039,
+     "y": 0.354
+    },
+    "turn": -45.0
+   },
+   "follower_target": [
+    -0.04075,
+    -0.07622
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 3.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 3.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "RF",
+    "pivot": {
+     "degrees": -45.0,
+     "feet": "both"
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 4,
+   "u": 4.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00033,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "cadencia_right_turn",
+   "follower": {
+    "action": "side",
+    "dir": "L",
+    "foot": "LF",
+    "place": {
+     "x": -0.014,
+     "y": 0.141
+    },
+    "turn": -45.0
+   },
+   "follower_target": [
+    -0.30651,
+    -0.09046
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 4.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 4.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "RF",
+    "pivot": {
+     "degrees": -45.0,
+     "feet": "both"
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 5,
+   "u": 5.0,
+   "verified": false
+  },
+  {
+   "correction": null,
+   "counts": 2,
+   "cue": "TOUCH",
+   "figure": "cadencia_right_turn",
+   "follower": {
+    "action": "close",
+    "foot": "RF",
+    "weight": "none"
+   },
+   "follower_target": [
+    -0.18151,
+    -0.09046
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 5.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 5.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "close",
+    "foot": "LF",
+    "weight": "none"
+   },
+   "leader_target": [
+    -0.18151,
+    0.17985
+   ],
+   "rep": 0,
+   "step": 6,
+   "u": 6.0,
+   "verified": false
+  },
+  {
+   "correction": null,
+   "counts": 2,
+   "cue": "REST",
+   "figure": null,
+   "follower": null,
+   "follower_target": null,
+   "kind": "rest",
+   "lead": {
+    "at": 7.0,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 6.6,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": null,
+   "leader_target": null,
+   "rep": 0,
+   "step": 0,
+   "u": 8.0,
+   "verified": true
+  },
+  {
+   "correction": null,
+   "counts": 1,
+   "cue": "WAIT",
+   "figure": null,
+   "follower": null,
+   "follower_target": null,
+   "kind": "rest",
+   "lead": {
+    "at": 9.0,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 8.6,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": null,
+   "leader_target": null,
+   "rep": 0,
+   "step": 0,
+   "u": 10.0,
+   "verified": true
+  },
+  {
+   "correction": null,
+   "counts": 1,
+   "cue": "WAIT",
+   "figure": null,
+   "follower": null,
+   "follower_target": null,
+   "kind": "rest",
+   "lead": {
+    "at": 10.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 10.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": null,
+   "leader_target": null,
+   "rep": 0,
+   "step": 0,
+   "u": 11.0,
+   "verified": true
+  }
+ ]
+}

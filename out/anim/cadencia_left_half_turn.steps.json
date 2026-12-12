@@ -1,0 +1,258 @@
+{
+ "format": 1,
+ "name": "cadencia_left_half_turn",
+ "source": "56d8442d4343fd6d",
+ "steps": [
+  {
+   "correction": 0.00018,
+   "counts": 1,
+   "cue": "ROCK",
+   "figure": "cadencia_left_half_turn",
+   "follower": {
+    "action": "back",
+    "foot": "RF",
+    "pivot": {
+     "degrees": 60.0
+    },
+    "place": {
+     "x": -0.235,
+     "y": -0.234
+    }
+   },
+   "follower_target": [
+    -0.37971,
+    0.11675
+   ],
+   "kind": "content",
+   "lead": {
+    "at": -1.0,
+    "dx": -0.10936,
+    "dy": -0.03531,
+    "from": -1.4,
+    "kind": "travel",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "fwd",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 60.0
+    },
+    "place": {
+     "x": 0.1,
+     "y": 0.0
+    }
+   },
+   "leader_target": [
+    -0.14562,
+    -0.01841
+   ],
+   "rep": 0,
+   "step": 0,
+   "u": 0.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00045,
+   "counts": 1,
+   "cue": "TURN",
+   "figure": "cadencia_left_half_turn",
+   "follower": {
+    "action": "fwd",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 50.0
+    },
+    "place": {
+     "x": -0.017,
+     "y": -0.227
+    }
+   },
+   "follower_target": [
+    -0.36036,
+    0.01517
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 0.5,
+    "dx": 0.04165,
+    "dy": 0.15329,
+    "from": 0.3,
+    "kind": "travel",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "back",
+    "foot": "RF",
+    "pivot": {
+     "degrees": 50.0
+    },
+    "place": {
+     "x": -0.08,
+     "y": 0.02
+    }
+   },
+   "leader_target": [
+    -0.10635,
+    0.10762
+   ],
+   "rep": 0,
+   "step": 1,
+   "u": 1.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00015,
+   "counts": 2,
+   "cue": "TURN",
+   "figure": "cadencia_left_half_turn",
+   "follower": {
+    "action": "back",
+    "foot": "RF",
+    "pivot": {
+     "degrees": 70.0
+    },
+    "place": {
+     "x": -0.278,
+     "y": -0.254
+    }
+   },
+   "follower_target": [
+    0.01865,
+    -0.26268
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 1.5,
+    "dx": 0.08288,
+    "dy": -0.0705,
+    "from": 1.3,
+    "kind": "travel",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "fwd",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 70.0
+    },
+    "place": {
+     "x": 0.1,
+     "y": 0.0
+    }
+   },
+   "leader_target": [
+    0.01865,
+    0.00762
+   ],
+   "rep": 0,
+   "step": 2,
+   "u": 2.0,
+   "verified": false
+  },
+  {
+   "correction": 0.0,
+   "counts": 2,
+   "cue": "CLOSE",
+   "figure": "cadencia_left_half_turn",
+   "follower": {
+    "action": "close",
+    "foot": "LF"
+   },
+   "follower_target": [
+    -0.10635,
+    -0.26268
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 3.0,
+    "dx": -0.11803,
+    "dy": 0.0,
+    "from": 2.6,
+    "kind": "settle",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "close",
+    "foot": "RF"
+   },
+   "leader_target": [
+    -0.10635,
+    0.00762
+   ],
+   "rep": 0,
+   "step": 3,
+   "u": 4.0,
+   "verified": false
+  },
+  {
+   "correction": null,
+   "counts": 2,
+   "cue": "REST",
+   "figure": null,
+   "follower": null,
+   "follower_target": null,
+   "kind": "rest",
+   "lead": {
+    "at": 5.0,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 4.6,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": null,
+   "leader_target": null,
+   "rep": 0,
+   "step": 0,
+   "u": 6.0,
+   "verified": true
+  },
+  {
+   "correction": null,
+   "counts": 1,
+   "cue": "WAIT",
+   "figure": null,
+   "follower": null,
+   "follower_target": null,
+   "kind": "rest",
+   "lead": {
+    "at": 7.0,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 6.6,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": null,
+   "leader_target": null,
+   "rep": 0,
+   "step": 0,
+   "u": 8.0,
+   "verified": true
+  },
+  {
+   "correction": null,
+   "counts": 1,
+   "cue": "WAIT",
+   "figure": null,
+   "follower": null,
+   "follower_target": null,
+   "kind": "rest",
+   "lead": {
+    "at": 8.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 8.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": null,
+   "leader_target": null,
+   "rep": 0,
+   "step": 0,
+   "u": 9.0,
+   "verified": true
+  }
+ ]
+}

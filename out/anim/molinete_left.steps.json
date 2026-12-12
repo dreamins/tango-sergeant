@@ -1,0 +1,519 @@
+{
+ "format": 1,
+ "name": "molinete_left",
+ "source": "a937e0867ff2a3a5",
+ "steps": [
+  {
+   "correction": 0.00047,
+   "counts": 2,
+   "cue": "SIDE",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "side",
+    "dir": "R",
+    "foot": "RF",
+    "place": {
+     "x": -0.077,
+     "y": -0.302
+    }
+   },
+   "follower_target": [
+    -0.42306,
+    0.38703
+   ],
+   "kind": "content",
+   "lead": {
+    "at": -1.2,
+    "dx": -0.36803,
+    "dy": 0.0,
+    "from": -1.6,
+    "kind": "travel",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "side",
+    "dir": "L",
+    "foot": "LF",
+    "open": 0.08,
+    "place": {
+     "x": 0.0,
+     "y": 0.25
+    }
+   },
+   "leader_target": [
+    -0.37151,
+    0.03985
+   ],
+   "rep": 0,
+   "step": 0,
+   "u": 0.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00043,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "back",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 60.0
+    },
+    "place": {
+     "x": -0.308,
+     "y": -0.23
+    },
+    "turn": 45.0
+   },
+   "follower_target": [
+    -0.69302,
+    0.20568
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 1.0,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 0.6,
+    "kind": "stop",
+    "turn": 15.0
+   },
+   "leader": {
+    "action": "pivot",
+    "chest": 15.0,
+    "foot": "LF",
+    "pivot": {
+     "degrees": 45.0
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 1,
+   "u": 2.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00042,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "side",
+    "dir": "R",
+    "foot": "RF",
+    "pivot": {
+     "degrees": -60.0
+    },
+    "place": {
+     "x": 0.0,
+     "y": -0.19
+    },
+    "turn": 45.0
+   },
+   "follower_target": [
+    -0.69345,
+    -0.10931
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 2.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 2.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 45.0
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 2,
+   "u": 3.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00054,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "fwd",
+    "foot": "LF",
+    "pivot": {
+     "degrees": -60.0
+    },
+    "place": {
+     "x": 0.257,
+     "y": -0.28
+    },
+    "turn": 45.0
+   },
+   "follower_target": [
+    -0.48494,
+    -0.32592
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 3.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 3.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 45.0
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 3,
+   "u": 4.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00045,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "side",
+    "dir": "R",
+    "foot": "RF",
+    "pivot": {
+     "degrees": 60.0
+    },
+    "place": {
+     "x": 0.044,
+     "y": -0.138
+    },
+    "turn": 45.0
+   },
+   "follower_target": [
+    -0.22236,
+    -0.28209
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 4.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 4.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 45.0
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 4,
+   "u": 5.0,
+   "verified": false
+  },
+  {
+   "correction": 0.0006,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "back",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 60.0
+    },
+    "place": {
+     "x": -0.206,
+     "y": -0.231
+    },
+    "turn": 45.0
+   },
+   "follower_target": [
+    -0.05028,
+    -0.12665
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 5.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 5.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 45.0
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 5,
+   "u": 6.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00046,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "side",
+    "dir": "R",
+    "foot": "RF",
+    "pivot": {
+     "degrees": -60.0
+    },
+    "place": {
+     "x": -0.001,
+     "y": -0.191
+    },
+    "turn": 45.0
+   },
+   "follower_target": [
+    -0.04958,
+    0.189
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 6.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 6.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 45.0
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 6,
+   "u": 7.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00047,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "fwd",
+    "foot": "LF",
+    "pivot": {
+     "degrees": -60.0
+    },
+    "place": {
+     "x": 0.254,
+     "y": -0.28
+    },
+    "turn": 45.0
+   },
+   "follower_target": [
+    -0.25526,
+    0.40459
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 7.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 7.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 45.0
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 7,
+   "u": 8.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00046,
+   "counts": 1,
+   "cue": "PIVOT",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "side",
+    "dir": "R",
+    "foot": "RF",
+    "pivot": {
+     "degrees": 60.0
+    },
+    "place": {
+     "x": 0.029,
+     "y": -0.103
+    },
+    "turn": 45.0
+   },
+   "follower_target": [
+    -0.48281,
+    0.3755
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 8.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 8.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "pivot",
+    "foot": "LF",
+    "pivot": {
+     "degrees": 45.0
+    }
+   },
+   "leader_target": null,
+   "rep": 0,
+   "step": 8,
+   "u": 9.0,
+   "verified": false
+  },
+  {
+   "correction": 0.00045,
+   "counts": 2,
+   "cue": "CLOSE",
+   "figure": "molinete_left",
+   "follower": {
+    "action": "close",
+    "foot": "LF",
+    "place": {
+     "x": 0.065,
+     "y": 0.111
+    }
+   },
+   "follower_target": [
+    -0.24651,
+    0.31015
+   ],
+   "kind": "content",
+   "lead": {
+    "at": 9.5,
+    "dx": 0.11803,
+    "dy": 0.0,
+    "from": 9.3,
+    "kind": "settle",
+    "turn": 0.0
+   },
+   "leader": {
+    "action": "close",
+    "chest": 0.0,
+    "foot": "RF",
+    "open": 0.0
+   },
+   "leader_target": [
+    -0.24651,
+    0.03985
+   ],
+   "rep": 0,
+   "step": 9,
+   "u": 10.0,
+   "verified": false
+  },
+  {
+   "correction": null,
+   "counts": 2,
+   "cue": "REST",
+   "figure": null,
+   "follower": {
+    "action": "close",
+    "foot": "RF",
+    "weight": "none"
+   },
+   "follower_target": [
+    -0.37151,
+    0.31015
+   ],
+   "kind": "rest",
+   "lead": {
+    "at": 11.0,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 10.6,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": null,
+   "leader_target": null,
+   "rep": 0,
+   "step": 0,
+   "u": 12.0,
+   "verified": true
+  },
+  {
+   "correction": null,
+   "counts": 1,
+   "cue": "WAIT",
+   "figure": null,
+   "follower": null,
+   "follower_target": null,
+   "kind": "rest",
+   "lead": {
+    "at": 13.0,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 12.6,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": null,
+   "leader_target": null,
+   "rep": 0,
+   "step": 0,
+   "u": 14.0,
+   "verified": true
+  },
+  {
+   "correction": null,
+   "counts": 1,
+   "cue": "WAIT",
+   "figure": null,
+   "follower": null,
+   "follower_target": null,
+   "kind": "rest",
+   "lead": {
+    "at": 14.5,
+    "dx": 0.0,
+    "dy": 0.0,
+    "from": 14.3,
+    "kind": "stop",
+    "turn": 0.0
+   },
+   "leader": null,
+   "leader_target": null,
+   "rep": 0,
+   "step": 0,
+   "u": 15.0,
+   "verified": true
+  }
+ ]
+}
