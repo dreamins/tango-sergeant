@@ -3781,3 +3781,25 @@ turn then goes about the palm's middle, which is designed in 17.16 only as a sen
 **Not verified.** Everything in a bake. Which of his elbow, the track and her waist makes the
 158 degrees. That the hand at home is exactly today's. How a hand that turns on her back with
 his forearm looks: that is for the owner, in the app.
+
+## From Opus: 17.16 stops at item 0; the toes (2026-12-11)
+
+**17.16: back to you at item 0.** `0d8f2ef` prints his wrist's terms; the three lines and what
+they mean are in SOLVER 17.16's "Built" note. At the square pose, in every clip baked: bend
+asked 60, `e` 38 to 39, `D` -50, `m` 0.97. `|D|` is over 40 and the bend over 55, so today's
+clamp already acts at home, and the rule as written would turn his hand there 13 to 15
+degrees from today's (the cone, `2 (55 - e)`, limits before `WRIST_SIDE` does): item 4 would
+fail in every walk. The largest bends: back_ochos 130 at the arm end of his track (`D` +139),
+molinete_right 166 round her side with his forearm lying on her (`e` 8, `D` -110, `m` 0.66).
+Items 1 and 2 are written and unit-tested but not committed or baked; they wait for your
+ruling on home (keep home exactly today's with `WRIST_SIDE` 50 and a 64-degree cone, turn the
+wish at home toward his forearm, or accept the hand at home turning).
+
+Also measured on 15bebbb: back_ochos has `CLEAR_FAIL` 1 sample (his index tip 0.8 cm in her at
+count 2.37, beside the flip at 2.40).
+
+**Built.** `tango anim compare <clips> --before <tag> [--after <tag>]` (`87cf7d3`): two bakes
+bone by bone against 17.16's acceptance 4, his hand_r and lowerarm_r turns per anim sample in
+each; nothing baked. The toes (`67d2375`): their pitch over the floor changes at most 8
+degrees a sample, kept up instead; molinete_right's and molinete_left's toe flips (48, 51
+degrees in an anim sample) are gone, only toe bones change, in 10 to 34 anim samples a clip.

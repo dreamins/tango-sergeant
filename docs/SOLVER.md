@@ -2673,6 +2673,45 @@ exactly today's (it is if today's bend there is under 55 degrees and `D` under 4
 the forearm comes steep at all once the fingers follow it. How the hand's turning on her back
 reads in the app.
 
+**Built (Opus, 2026-12-11): item 0 only; it stops the build.** `0d8f2ef` prints, for his
+resting hand on the last laying, the bend asked of `pose_hand`, `e`, `D`, `m`, `t` and `phi`
+at the square pose and at the sample with the largest asked bend. Baked on 15bebbb with the
+characters' sizes (`TANGO_CLEAR_SOLVE=1`):
+
+| clip | sample | count | bend asked | `e` | `D` | `m` | `t` | `phi` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| back_ochos | square pose, 0 | -2.00 | 60 | 39 | -50 | 0.97 | 0.00 | 0 |
+| back_ochos | largest, 132 | 2.40 | 130 | 28 | +139 | 0.79 | +1.00 | -6 |
+| molinete_right | square pose, 0 | -2.00 | 60 | 38 | -50 | 0.97 | 0.00 | 0 |
+| molinete_right | largest, 237 | 5.90 | 166 | 8 | -110 | 0.66 | +0.49 | 0 |
+| walk_in | square pose, 0 | -2.00 | 60 | 38 | -50 | 0.97 | 0.00 | 0 |
+| walk_in | largest, 85 | 0.83 | 61 | 35 | -53 | 0.98 | 0.00 | 0 |
+
+- **The square pose is outside the wrist**, the same in every clip baked (forward_ochos too:
+  `e` 39, `D` -50): `|D|` 50 is over 40, and the bend asked there, 60, is over `WRIST_BEND`,
+  so today's clamp already acts at home (the fingers 5 degrees off the wish, lifted out of her
+  surface toward the forearm). Item 0's stop.
+- What the rule as written would do at home (the pure function of item 1 on these numbers,
+  not baked): the cone limits before `g` does (`g` 37; `lim` = min(43, 2 (55 - 38.5) = 33)),
+  so `psi` 33, bend 49, the fingers 16 to 18 degrees off the wish and **13 to 15 degrees from
+  today's hand**: item 4's 5 degrees fails in every walk, whatever `WRIST_SIDE` is. Home stays
+  exactly today's only with `WRIST_SIDE` at least 50 and a cone that reaches 50 degrees at `e`
+  38.5 (`WRIST_BEND` about 64), or with the wish at home turned toward his forearm.
+- Where the largest bends are: back_ochos at the arm end of his track (`t` +1.00, his palm on
+  her upper arm), the wish 139 degrees round from his forearm; molinete_right round her side
+  (`t` +0.49), his forearm lying on her (`e` 8) and the wish 110 round, only 0.66 of it in the
+  surface. Neither forearm is steep: `D` makes them, not the elevation.
+- The same bakes (15bebbb, nothing else changed): back_ochos `hand_r` turns 177 degrees in
+  one anim sample (count 2.40, beside the largest bend) and has `CLEAR_FAIL` 1 sample (his
+  index tip 0.8 cm in her at count 2.37); molinete_right `hand_r` 124 (count 4.60) and
+  `lowerarm_r` 49. His wrist asked up to: back_ochos 130, molinete_right 166, molinete_left 68,
+  forward_ochos 68, travelling_forward_ochos 69, travelling_back_ochos 71, walk_in 61,
+  cadencia_in_place 61, baldosa 70, cruzada 69; hers 47 to 73, never over 100.
+- Items 1 and 2 are written and acceptance 1's unit tests pass (the worst step, the forearm
+  swept through 70 degrees of elevation at every heading and wish: 2.6 degrees of hand a
+  degree), not committed or baked: they wait for the ruling on home. `tango anim compare
+  --before <tag> [--after <tag>]` (item 4's tool) is built (`87cf7d3`).
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",
