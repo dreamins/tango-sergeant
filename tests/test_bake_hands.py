@@ -383,3 +383,30 @@ def test_the_hand_pushed_out_at_the_second_look_is_the_hand_and_fingers_of_one_s
         "thumb_01_r",
     ]
     assert sorted(names["hand_bones"](posed, "l")) == ["hand_l", "middle_01_l"]
+
+
+def toe_flat():
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "toe_flat")
+    names = {"TOE_FLAT_BAND": constant("TOE_FLAT_BAND"), "TOE_EASE": int(constant("TOE_EASE"))}
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names["toe_flat"]
+
+
+def test_the_toes_leave_the_floor_over_several_samples():
+    """The ball leaves the floor in two samples; the toes ease from flat to rigid over
+    TOE_EASE, never more than a share of the way in one sample."""
+    flat = toe_flat()
+    zs = [0.0] * 20 + [0.01, 0.02] + [0.03] * 20
+    w = [flat(zs, k) for k in range(len(zs))]
+    assert w[0] == 1.0 and w[19] == 1.0 and w[-1] == 0.0
+    steps = [abs(b - a) for a, b in zip(w, w[1:], strict=False)]
+    assert max(steps) <= 1.0 / (constant("TOE_EASE") + 1) + 1e-9
+    assert all(b <= a for a, b in zip(w[19:], w[20:], strict=False))
+
+
+def test_toes_flat_on_a_still_ball_and_rigid_in_the_air():
+    flat = toe_flat()
+    assert flat([0.0] * 5, 2) == 1.0
+    assert flat([0.05] * 5, 2) == 0.0
+    assert flat([0.005] * 30, 15) == pytest.approx(0.5)

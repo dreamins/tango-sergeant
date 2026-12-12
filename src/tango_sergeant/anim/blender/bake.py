@@ -722,6 +722,7 @@ class Dancer:
         self.data = data
         self.role = rig["tango_role"]
         self.rolls: dict[str, float] = {}  # each hand's last palm roll (pose_hand, in order)
+        self.bend_most: dict[str, float] = {}  # the most each wrist was asked to bend (radians)
         self.inv = rig.matrix_world.inverted()
         # rest matrices in world space
         self.rest = {b.name: rig.matrix_world @ b.matrix_local for b in rig.data.bones}
@@ -907,8 +908,7 @@ class Dancer:
             posed[f"foot_{s}"] = m
             # Toes: flat on the floor while the ball is down, rigid with the foot in the air.
             toes = self.carried(f"ball_{s}", posed)
-            ball_z = f["ball"][k][2]
-            flat_w = max(0.0, min(1.0, 1.0 - ball_z / 0.01))
+            flat_w = toe_flat([b[2] for b in f["ball"]], k)
             if flat_w > 0:
                 rest_ball = self.rest[f"ball_{s}"]
                 flat = (
@@ -1007,6 +1007,7 @@ class Dancer:
         turn = carried.to_3x3() @ self.rest[hand].to_3x3().inverted()
         point = fingers.normalized()
         bend = axis.angle(point, 0.0)
+        self.bend_most[side] = max(self.bend_most.get(side, 0.0), bend)
         if bend > WRIST_BEND:
             point = axis.slerp(point, WRIST_BEND / bend)
         posed[hand] = aim(carried, turn @ knuckles0, turn @ palm0, point, palm)
@@ -1220,6 +1221,20 @@ class Dancer:
         """Both arms as two-bone chains: the wrist on its target, the elbow toward its point."""
         for side in ARMS:
             self.pose_arm(side, posed, fwd, targets[side], elbows[side])
+
+    def reroll(self, side: str, posed: dict[str, Matrix]) -> None:
+        """The forearm's half of the palm's roll (``pose_hand``) put back after ``pose_arm`` has
+        made the forearm again without it, the hand as it was: the second look moved arms
+        without it, and the wrist wrung by up to half a turn in those samples."""
+        roll = self.rolls.get(side)
+        if not roll:
+            return
+        s = ARMS[side]
+        lower = f"lowerarm_{s}"
+        axis = (
+            self.carried(f"hand_{s}", posed).translation - posed[lower].translation
+        ).normalized()
+        posed[lower] = rotate_about(posed[lower], axis, roll / 2)
 
     def pose_arm(
         self, side: str, posed: dict[str, Matrix], fwd: Vector, target: Vector, pole_point: Vector
@@ -2731,6 +2746,7 @@ def bake(
                 elbow = mine[f"lowerarm_{ARMS[side]}"].translation
                 elbows[side] = elbow + out * min((depth + 0.002) / lever, ELBOW_STEP_MOST)
                 me.pose_arm(side, mine, fwd, targets[side], elbows[side])
+                me.reroll(side, mine)
                 moved = True
             # The hand is not laid again (that put his pinky 2.8 cm into her dress): where a
             # part of it is in, wrist and hand lift off together, unturned, along the surface
@@ -2768,6 +2784,7 @@ def bake(
                     mine[name] = Matrix.Translation(shift) @ mine[name]
                 targets[side] = targets[side] + shift
                 me.pose_arm(side, mine, fwd, targets[side], elbows[side])
+                me.reroll(side, mine)
                 moved = True
             RECHECKED[who] += moved
             return moved
@@ -2919,7 +2936,9 @@ def bake(
                 f"again; the last step added past that up to his "
                 f"{ELBOW_EXTRA['his'] * 100:.1f} cm, hers {ELBOW_EXTRA['her'] * 100:.1f} cm; "
                 f"at the second look his elbow moved in {RECHECKED['his']} samples, hers in "
-                f"{RECHECKED['her']}"
+                f"{RECHECKED['her']}; the wrists were asked to bend up to his "
+                f"{math.degrees(lead.bend_most.get(RESTING['his'][1], 0.0)):.0f}, hers "
+                f"{math.degrees(foll.bend_most.get(RESTING['her'][1], 0.0)):.0f} degrees"
             )
         LIFT_JUMPS[:] = jumps
         print(
@@ -3055,6 +3074,24 @@ TOE_BEND_MOST = math.radians(70)  # the toes bend up at the ball no further than
 TOE_SOLE = 0.012  # m: at rest, shoe vertices this low in front of the ball are its sole
 
 
+TOE_FLAT_BAND = 0.01  # m: the toes lie flat while the ball is this low, at most
+TOE_EASE = 6  # samples: the toes go from flat to rigid with the foot over this many, at least
+
+
+def toe_flat(zs: list[float], k: int, band: float = TOE_FLAT_BAND, ease: int = TOE_EASE) -> float:
+    """How flat on the floor the toes lie at sample ``k`` (1 flat, 0 rigid with the foot), from
+    the ball's heights ``zs``: flat while the ball is down, eased over ``ease`` samples either
+    side. Read from the height alone, the toes went from flat to the foot's pitch in one or two
+    samples as the ball left the floor at 34 degrees of pitch (her toes 49 degrees in one sample
+    in molinete_right)."""
+
+    def raw(j: int) -> float:
+        return max(0.0, min(1.0, 1.0 - zs[j] / band))
+
+    lo, hi = max(0, k - ease), min(len(zs) - 1, k + ease)
+    return max(raw(j) * (1.0 - abs(k - j) / (ease + 1)) for j in range(lo, hi + 1))
+
+
 def toes_above_floor(toes: Matrix, sole: list, lateral: Vector) -> Matrix:
     """``toes`` (the posed toe bone) turned about its head and the foot's ``lateral`` axis, the
     least that puts every point of ``sole`` (in the bone's rest frame: the shoe's sole in front
@@ -3072,9 +3109,11 @@ def toes_above_floor(toes: Matrix, sole: list, lateral: Vector) -> Matrix:
         m.translation = head
         return m
 
-    # Which way lifts the sole, then the least angle that way (bisection).
-    small = math.radians(1)
-    sign = 1.0 if low(turned(small)) > low(turned(-small)) else -1.0
+    # Up is always the same way about ``lateral`` (UP x the foot's forward): a negative turn takes
+    # the front of the foot toward the instep. Asked of the sole instead, the way flipped where
+    # the toes point at the floor (a foot pitched 62 degrees in the cruzada), from 70 degrees
+    # one way to the other: 125 to 166 degrees in one sample (cruzada, the molinetes).
+    sign = -1.0
     lo, hi = 0.0, TOE_BEND_MOST
     if low(turned(sign * hi)) < 0.0:
         return turned(sign * hi)
