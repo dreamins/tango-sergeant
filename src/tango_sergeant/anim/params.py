@@ -120,6 +120,10 @@ class Flow(_M):
     pass_over: bool = True
     carry: float = 0.5
     dwell: float = 0.0
+    # C: on a step of his whose partner step has a flow pivot his shift runs on from his last
+    # arrival, with no hold, and arrives this share of the step after its landing.
+    keep_moving: bool = True
+    arrive: float = 0.5
 
 
 class Lead(_M):

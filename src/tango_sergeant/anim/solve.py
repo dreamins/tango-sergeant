@@ -907,6 +907,7 @@ class Dancer:
         self.wait_for_her: set[int] = set()  # his travelling steps while she pivots
         self.flows: set[int] = set()  # steps with a flow pivot of this dancer (SOLVER 18.9)
         self.passages: list[Passage] = []  # the pelvis over the balls of flow pivots (18.9, B)
+        self.keeps: set[int] = set()  # his steps while she makes a flow pivot (18.9, C)
         self.centre: Callable[[float], Vec] | None = None
         self.partner: Dancer | None = None
         self.landings: list[Landing] = []
@@ -1062,10 +1063,13 @@ class Dancer:
         if abs(delta) > SMALL_PIVOT + EPS:
             self._on_ball(foot, a, t0)
 
-    def _pivot_end(self, foot: Foot) -> float | None:
-        """When the last pivot on ``foot`` ends, if that is its last motion."""
+    def _pivot_end(self, foot: Foot, over: float = -1.0) -> float | None:
+        """When the last pivot on ``foot`` ends, if that is its last motion (and it turned more
+        than ``over`` radians)."""
         last = self.tracks[foot][-1]
-        return last.t1 if isinstance(last, Pivoting) else None
+        if isinstance(last, Pivoting) and abs(last.spin.delta) > over + EPS:
+            return last.t1
+        return None
 
     def _on_ball(self, foot: Foot, t0: float, t1: float) -> None:
         entries = self.onball[foot]
@@ -1366,9 +1370,24 @@ class Dancer:
         if transfers:
             t0 = land - m.weight.before * window
             turning = index in self.couple_turns
+            keeps = index in self.keeps and not turning
             if turning:
                 # A couple turn: the weight leaves as the pivot starts (SOLVER 5, rule 2).
                 t0 = min(t0, t_pivot[0])
+            elif keeps:
+                # SOLVER 18.9, C: she makes a flow pivot and he keeps moving: from his last
+                # arrival on, no hold, not even for a small pivot of his own (a large one is
+                # danced on the ball and keeps its rule).
+                last = self.shifts[-1] if self.shifts else None
+                t0 = land - m.flow.arrive * window
+                if last is not None and abs(last.land - a) <= EPS:
+                    t0 = min(t0, last.t1)
+                for t_end in (
+                    record.pivot[1] if record.pivot and abs(delta) > SMALL_PIVOT + EPS else None,
+                    self._pivot_end(standing, SMALL_PIVOT),
+                ):
+                    if t_end is not None and t_end < land:
+                        t0 = max(t0, t_end)
             else:
                 if index in self.wait_for_her:
                     # She pivots while he travels: he waits for her pivot, as she does, so he
@@ -1382,7 +1401,7 @@ class Dancer:
                 ):
                     if t_end is not None and t_end < land:
                         t0 = max(t0, t_end)
-            t1 = land + m.weight.after * duration
+            t1 = land + (m.flow.arrive if keeps else m.weight.after) * duration
             end = self.support(moving, land)
             if flowing and m.flow.pass_over and record.pivot is not None and not turning:
                 # SOLVER 18.9, B: the body passes over the pivoting foot, it does not wait on it.
@@ -1882,6 +1901,8 @@ def solve(
         # an earlier start would leave the last landing before the body is on it (test 4).
         for dancer in (leader, follower):
             dancer.flows = flow_steps(all_steps, dancer.role, motion.flow.from_) - turning
+        if motion.flow.keep_moving:  # C: he keeps moving while she turns
+            leader.keeps = set(follower.flows)
 
     def both_feet(rs: RoleStep | None) -> Foot | None:
         if rs is not None and rs.action == "pivot" and rs.pivot is not None:

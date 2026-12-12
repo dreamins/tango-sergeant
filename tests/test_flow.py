@@ -228,3 +228,21 @@ def test_her_pelvis_passes_over_the_ball_and_does_not_wait():
     couple = solve_figure(LIB.figures["back_ochos"], held, lib=LIB)
     report = check(couple, sample(couple, held), held)
     assert report.metrics["follower.flow_still"] > 0.5
+
+
+def test_he_keeps_moving_while_she_turns():
+    # back_ochos: he changes weight with each of her back steps, and does not pivot.
+    couple = solve_figure(LIB.figures["back_ochos"], FLOW, lib=LIB)
+    lead = couple.leader
+    assert lead.keeps == couple.follower.flows
+    shifts = sorted(lead.shifts, key=lambda s: s.land)
+    for i in sorted(lead.keeps):
+        land, dur = couple.steps[i].land, couple.steps[i].counts
+        n = next(k for k, s in enumerate(shifts) if s.land == land)
+        assert shifts[n].t0 == pytest.approx(shifts[n - 1].t1)  # no hold
+        assert shifts[n].t1 == pytest.approx(land + FLOW.flow.arrive * dur)
+    report = check(couple, sample(couple, FLOW), FLOW)
+    stays = _with(FLOW, "flow", keep_moving=False)
+    couple = solve_figure(LIB.figures["back_ochos"], stays, lib=LIB)
+    before = check(couple, sample(couple, stays), stays)
+    assert report.metrics["leader.flow_still"] < before.metrics["leader.flow_still"]

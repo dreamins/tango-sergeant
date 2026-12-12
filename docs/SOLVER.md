@@ -3292,3 +3292,14 @@ is "arrived" there (test 4 is then exact). After the last landing the end follow
 support point, as a shift's end does. Neither test 3 nor 11 fails anywhere, so `dwell` stays 0.
 Her longest stop with A and B, every flow clip: 0.00 counts (seq1 0.20, at the cross); his
 are unchanged (0.53 to 1.17), C is for him.
+
+**Built (Opus, 2026-12-11): C, `flow.keep_moving`, `flow.arrive`.** On a step of his whose
+partner step is one of her flow pivots (`Dancer.keeps`; couple turns excluded) his shift
+starts where his last one arrived, with no hold and without waiting for her pivot
+(`wait_for_her` does not apply), and arrives `arrive` (0.5) of his step after its landing. A
+large pivot of his own (over the small-pivot limit) still ends before his weight leaves that
+foot; a small one does not hold him. His own flow pivots get B as hers do. His longest stop,
+A + B + C, her places refitted: forward_ochos 1.00 → 0.50 counts, travelling_forward_ochos
+0.97 → 0.27, back_ochos 0.53 → 0.30, travelling_back_ochos 0.67 → 0.10, seq1 1.07 → 0.73;
+the molinetes 8.43 and 6.57 (he pivots in place through the couple turn: by design). C on
+the step before hers as well (tried) changed nothing measurable and is not built.

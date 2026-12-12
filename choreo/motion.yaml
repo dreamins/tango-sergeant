@@ -83,6 +83,8 @@ flow:                        # SOLVER 18.9: the pivot is part of the step, and n
   pass_over: true            # B: the pelvis passes over the ball at mid-turn, it does not wait on it,
   carry: 0.5                 #   at this times the mean speed of the legs either side,
   dwell: 0.0                 #   for this many counts (more keeps it nearer the ball)
+  keep_moving: true          # C: while she makes one he shifts from his last arrival, no hold,
+  arrive: 0.5                #   and arrives this share of his step after its landing
 
 lead:                        # SOLVER 4.8: the upper bodies go, then the feet
   start: 0.70                # lead_from = L - 0.70 w
