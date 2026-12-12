@@ -363,3 +363,23 @@ def test_each_shoe_vertex_counts_for_the_nearer_foot_flat_or_tipped():
     lows = names["shoe_lows"](co, feet, 0)
     assert lows["flat"] == pytest.approx(-0.001)
     assert lows["tipped"] == pytest.approx(-0.006)
+
+
+def test_the_hand_pushed_out_at_the_second_look_is_the_hand_and_fingers_of_one_side():
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "hand_bones")
+    pattern = re.search(r'^HAND_BONE = re\.compile\((r".*")\)$', SOURCE, re.M)
+    assert pattern
+    names = {"HAND_BONE": re.compile(ast.literal_eval(pattern.group(1)))}
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    posed = dict.fromkeys(
+        ["hand_r", "thumb_01_r", "index_03_r", "pinky_02_r", "hand_l", "middle_01_l"]
+        + ["lowerarm_r", "upperarm_r", "spine_03", "handle_r"]
+    )
+    assert sorted(names["hand_bones"](posed, "r")) == [
+        "hand_r",
+        "index_03_r",
+        "pinky_02_r",
+        "thumb_01_r",
+    ]
+    assert sorted(names["hand_bones"](posed, "l")) == ["hand_l", "middle_01_l"]

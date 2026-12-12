@@ -2359,6 +2359,22 @@ and four knuckles**; fingers and thumb are left to step 3, so that a finger the 
 misreads no longer decides where an arm goes. The rim rule stays as it is; the two homes
 are not mapped again unless the 27 clips' second look shows an arm off.
 
+**Built further (Opus, 2026-12-11), after 18.7.** With `R` in reach, the clips still refused
+were from the order of laying, not from reach: her arm was laid on his surface as it was
+before his arm and shirt moved (his elbow opens up to 19 cm in the ochos), and the second
+look only looked at his elbow. Now, per sample: his arm is laid, his surface is made again,
+her arm is laid on it; then the second look, his arm then hers, as long as either moves (at
+most 3 rounds), each on the other's surface as it is then. The second look also lifts a
+hand: where any of it is in by more than half of `CLEAR_FAIL`, the fingers are curled again
+from straight against the surface; still in, the hand and wrist move together, unturned,
+along the surface under the middle of the palm, and from the third try straight away from
+the partner's spine (a finger in a crease has two faces pushing opposite ways). The laying
+takes about 1.6 times as long. With his, hers, his once (the first build), 27 of 28 clips
+passed `CLEAR_FAIL`; molinete_right had her upper arm 0.6 cm in at count 4.53, his last look
+having moved his shirt into it. With the rounds, molinete_right and forward_ochos pass; the
+second look still reports his hand up to 1.2 cm in at two samples of forward_ochos by its own
+measure, under the fail line as the gate measures it.
+
 **The caveat about sign** (the skin under the clothes is deleted, clothes are open shells,
 the side comes from the nearest face's normal) is accepted for depths of a few centimetres,
 which is all a hand has. It is to be printed whenever the nearest face is further than 5 cm:

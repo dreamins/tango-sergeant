@@ -1454,7 +1454,16 @@ ELBOW_EXTRA = {"his": 0.0, "her": 0.0}  # the most the last step moved an elbow 
 # evaluation, and her side's mesh moves with her arm by up to half a centimetre (forward_ochos).
 ARM_CLEAR_AT = 0.0
 ELBOW_GAIN_LEAST = 0.001  # m: an elbow move that took the arm out by less: the wrist moves next
-RECHECKED = [0]  # samples where his elbow moved again after her arm was laid (printed)
+RECHECKED = {"his": 0, "her": 0}  # samples where an elbow moved at the second look (printed)
+RECHECK_ROUNDS = 3  # the second look, his then hers, at most so often while either moves
+
+
+HAND_BONE = re.compile(r"(hand|thumb|index|middle|ring|pinky)(_\d\d)?_(?P<s>[lr])$")
+
+
+def hand_bones(posed: dict, s: str) -> list[str]:
+    """The posed hand and finger bones of one side (``s``: "l" or "r")."""
+    return [n for n in posed if (m := HAND_BONE.match(n)) and m["s"] == s]
 
 
 def arm_deepest(me: Dancer, side: str, posed: dict, on: PosedSurface):
@@ -2347,7 +2356,7 @@ def bake(
     HIS_HOME.clear()
     LIFT_EXTRA.update(his=0.0, her=0.0)
     ELBOW_EXTRA.update(his=0.0, her=0.0)
-    RECHECKED[0] = 0
+    RECHECKED.update(his=0, her=0)
     GRIP_APART_SHORT[0] = GRIP_PLANE_LEFT[0] = GRIP_EXCESS[0] = 0.0
     GRIP_TILTS.clear()
     if clear_solve:
@@ -2701,19 +2710,21 @@ def bake(
 
         originals = [snapshot(posed) for posed in stored]
 
-        def recheck_his_arm(k: int, posed: tuple) -> None:
-            """His arm looked at again on her surface with her arm as laid: hers is laid after
-            his, and her side's mesh moves with her arm (his forearm 0.7 cm in her in the
-            forward ochos, where it was clear of her surface before her arm moved)."""
+        def recheck_arm(k: int, posed: tuple, who: str) -> bool:
+            """An arm looked at again on the partner's surface with both arms as laid. His:
+            hers is laid after his, and her side's mesh moves with her arm (his forearm 0.7 cm
+            in her in the forward ochos). Hers, after that: his shirt moves with his arm, whose
+            elbow may have opened up to 19 cm (her upper arm 4.5 cm in his shirt at his right
+            shoulder in back_ochos, clear of his surface as it was before his arm was laid)."""
             lead.key(posed[0], k)
             foll.key(posed[2], k)
             scene.frame_set(k)
-            hers = PosedSurface(foll, bpy.context.evaluated_depsgraph_get())
-            me, mine, fwd, targets, elbows, _, _ = roles("his", *posed)
-            side = RESTING["his"][1]
+            me, mine, fwd, targets, elbows, other, their_pose = roles(who, *posed)
+            theirs = PosedSurface(other, bpy.context.evaluated_depsgraph_get())
+            side = RESTING[who][1]
             moved = False
             for _ in range(ELBOW_TRIES):
-                arm = arm_deepest(me, side, mine, hers)
+                arm = arm_deepest(me, side, mine, theirs)
                 if arm is None or arm[2] < ELBOW_LEVER_LEAST:
                     break
                 depth, out, lever = arm
@@ -2721,9 +2732,45 @@ def bake(
                 elbows[side] = elbow + out * min((depth + 0.002) / lever, ELBOW_STEP_MOST)
                 me.pose_arm(side, mine, fwd, targets[side], elbows[side])
                 moved = True
-            # The wrist stays where it is, and the hand with it (laid again here, his pinky
-            # went 2.8 cm into her dress).
-            RECHECKED[0] += moved
+            # The hand is not laid again (that put his pinky 2.8 cm into her dress): where a
+            # part of it is in, wrist and hand lift off together, unturned, along the surface
+            # under the middle of the palm (his fingers 0.7 to 1.8 cm in her as her side turned
+            # under them in the ochos; a finger in a crease has two faces pushing opposite
+            # ways, and moving along its own only swapped which joint was in).
+            radius = FINGER_RADIUS[me.role]
+
+            def touches(head, tip):
+                return theirs.gap(tip, radius)[0] < 0
+
+            for tries in range(CLEAR_LIFTS + 1):
+                hand = me.limb(side, mine)[len(ARM_PARTS) :]
+                gap, _ = min((theirs.gap(p, r) for p, r, _ in hand), key=lambda g: g[0])
+                if gap < -CLEAR_FAIL_DEPTH / 2 and tries == 0:
+                    # First the fingers alone: curled again from straight until they touch
+                    # the surface as it is now.
+                    me.curl_fingers(side, mine, FINGER_MOST, None, touches)
+                    hand = me.limb(side, mine)[len(ARM_PARTS) :]
+                    gap, _ = min((theirs.gap(p, r) for p, r, _ in hand), key=lambda g: g[0])
+                palm_mid = next(p for p, _, part in hand if part == "palm (middle)")
+                _, out = theirs.gap(palm_mid)
+                if tries >= 2:
+                    # Still in: a crease under the palm too. Straight away from her spine.
+                    away = palm_mid - their_pose["spine_03"].translation
+                    away.z = 0.0
+                    out = away.normalized() if away.length > 1e-6 else out
+                if gap >= -CLEAR_FAIL_DEPTH / 2:
+                    break
+                if tries == CLEAR_LIFTS:
+                    print(f"NOTE second look: {who} hand {-gap * 100:.1f} cm in at sample {k}")
+                    break
+                shift = out * (-gap + 0.002)
+                for name in hand_bones(mine, ARMS[side]):
+                    mine[name] = Matrix.Translation(shift) @ mine[name]
+                targets[side] = targets[side] + shift
+                me.pose_arm(side, mine, fwd, targets[side], elbows[side])
+                moved = True
+            RECHECKED[who] += moved
+            return moved
 
         def lay(given: dict | None, elbow_given: dict | None = None) -> tuple:
             """One laying pass; ``given``: who -> the lift per sample (partner's upper-spine
@@ -2751,6 +2798,14 @@ def bake(
                 for who in RESTING:
                     me, mine, fwd, targets, elbows, other, theirs = roles(who, *posed)
                     side = RESTING[who][1]
+                    if who == "her":
+                        # His shirt moves with his arm, as just laid (his elbow opens up to
+                        # 19 cm in the ochos): she is laid on his surface as it is now.
+                        lead.key(lp, k)
+                        scene.frame_set(k)
+                        surface["leader"] = PosedSurface(
+                            lead, bpy.context.evaluated_depsgraph_get()
+                        )
                     on = surface[other.role]
                     frame = theirs["spine_03"].to_3x3()
                     palm, fingers, _ = targets["hold"][side]
@@ -2824,7 +2879,12 @@ def bake(
                     last[who] = lift
                     targets[side] = wrist
                 join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe, grip, rate)
-                recheck_his_arm(k, posed)
+                # His, then hers, as long as either moves: each arm's second look moves the
+                # other's surface (his last look put his shirt 0.6 cm into her upper arm in
+                # molinete_right when the order was his, hers, his).
+                for _ in range(RECHECK_ROUNDS):
+                    if not any([recheck_arm(k, posed, who) for who in ("his", "her")]):
+                        break
                 contacts.add(k, dancers, {"leader": lp, "follower": fp})
                 lead.key(lp, k)
                 foll.key(fp, k)
@@ -2858,7 +2918,8 @@ def bake(
                 f" cm, hers {elbow_most['her'] * 100:.1f} cm, smoothed over the clip and laid "
                 f"again; the last step added past that up to his "
                 f"{ELBOW_EXTRA['his'] * 100:.1f} cm, hers {ELBOW_EXTRA['her'] * 100:.1f} cm; "
-                f"his elbow moved again after her arm was laid in {RECHECKED[0]} samples"
+                f"at the second look his elbow moved in {RECHECKED['his']} samples, hers in "
+                f"{RECHECKED['her']}"
             )
         LIFT_JUMPS[:] = jumps
         print(
