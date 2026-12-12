@@ -1476,17 +1476,35 @@ def anim_compare(
         list[str] | None, typer.Argument(help="Sequences or figures; default: every figure.")
     ] = None,
     sets: SetOption = None,
+    before: Annotated[
+        str | None,
+        typer.Option(
+            help="Compare baked files instead, bone by bone: <name>-<before>.anim.json against "
+            "--after's (SOLVER 17.16: feet, pelvis, her arm and the grip hands identical, his "
+            "hand_r and lowerarm_r within 5 degrees). Nothing is baked."
+        ),
+    ] = None,
+    after: Annotated[
+        str | None,
+        typer.Option(help="With --before: the tag of the bake after (default: the app's files)."),
+    ] = None,
 ) -> None:
     """Bake each clip as motion.yaml has it and with --set, and compare how long each
     embracing arm is inside the partner (SOLVER 13.4). Exits 1 if any clip is worse beyond
-    the tolerance. The trial bakes are deleted afterwards."""
+    the tolerance. The trial bakes are deleted afterwards. With --before, two bakes on disk are
+    compared bone by bone instead."""
     from .anim.blender_run import BlenderError, anim_out, bake, rig_metrics
     from .anim.checks import check
     from .anim.compare import ARMS, arm_times, worse
     from .anim.output import poses_json, steps_json
 
+    if before is not None:
+        _compare_bones(names, before, after)
+        return
+    if after is not None:
+        raise _fail("--after needs --before")
     if not sets:
-        raise _fail("nothing to compare: give at least one --set")
+        raise _fail("nothing to compare: give at least one --set or --before")
     metrics = rig_metrics()
     if metrics is None:
         raise _fail("no characters yet: run `tango anim characters`")
@@ -1532,6 +1550,61 @@ def anim_compare(
         typer.secho(f"{bad} clip(s) worse with {' '.join(sets)}", fg=typer.colors.RED)
         raise typer.Exit(1)
     typer.echo(f"no clip worse with {' '.join(sets)}")
+
+
+def _compare_bones(names: list[str] | None, before: str, after: str | None) -> None:
+    """`tango anim compare --before`: two bakes of each clip, bone by bone."""
+    from .anim.blender_run import anim_out
+    from .anim.compare import SAME_M, compare_bones, read_bones, turns
+
+    out = anim_out()
+    lib = _library()
+
+    def path(name: str, tag: str | None) -> Path:
+        return out / (f"{name}-{tag}.anim.json" if tag else f"{name}.anim.json")
+
+    pairs = [
+        (name, path(name, before), path(name, after))
+        for name in names or [*lib.figures, *lib.sequences]
+    ]
+    if not names:
+        pairs = [p for p in pairs if p[1].exists() and p[2].exists()]
+    if not pairs:
+        raise _fail(f"no clip is baked both with --tag {before} and {after or 'for the app'}")
+    bad = 0
+    for name, a, b in pairs:
+        for f in (a, b):
+            if not f.exists():
+                raise _fail(f"{name}: {f.name} is not baked")
+        try:
+            groups, moved = compare_bones(a, b)
+        except ValueError as exc:
+            raise _fail(str(exc)) from exc
+        his = {tag: read_bones(f)["leader"] for tag, f in ((before, a), (after or "app", b))}
+        typer.echo(
+            f"{name}: pelvis moved {moved * 100:.3f} cm; his hand_r / lowerarm_r turn up to "
+            + ", ".join(
+                f"{turns(r, 'hand_r').max():.0f} / {turns(r, 'lowerarm_r').max():.0f} deg a "
+                f"sample ({tag})"
+                for tag, r in his.items()
+            )
+        )
+        for g in groups:
+            where = (
+                f" ({g.role}'s {g.bone} at sample {g.sample}, {g.samples} samples)" if g.deg else ""
+            )
+            limit = "" if g.limit == float("inf") else f" (limit {g.limit:g})"
+            line = f"  {g.group}: {g.deg:.2f} deg{limit}{where}"
+            if g.ok:
+                typer.echo(line)
+            else:
+                typer.secho(line, fg=typer.colors.RED)
+        failed = [g for g in groups if not g.ok] or ([] if moved <= SAME_M else ["pelvis"])
+        bad += bool(failed)
+    if bad:
+        typer.secho(f"{bad} clip(s) differ beyond the limits", fg=typer.colors.RED)
+        raise typer.Exit(1)
+    typer.echo("every clip within the limits")
 
 
 def _print_report(report) -> None:
