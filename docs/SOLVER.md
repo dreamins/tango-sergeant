@@ -3071,7 +3071,7 @@ the text: the rule is not quite idle at her landings; in forward_ochos his chest
 and 7.7 degrees of its scripted 12 there, reaching it after she lands. `test_anim`'s check of
 his scripted chest runs with `keep: 180`.
 
-### 18.8 The leader changes weight in the ochos: he turns on his standing foot **[content, built and checked in the solver; two things for the solver below, to build]**
+### 18.8 The leader changes weight in the ochos: he turns on his standing foot **[content, built and checked in the solver; solver item 1 built behind `couple.aim_next_pivot`, item 2 measured: see the Built note]**
 
 The owner, 2026-12-11: "The leader in ochos has to move, doesn't stay on place, especially
 in the exercises that are the not one figure, but the compound exercise. It needs to move and
@@ -3126,6 +3126,36 @@ back_ochos 0.6 (0.8).
    forward_ochos alone than in seq1, because the first window differs and with it the time
    her target is taken. Her first `place` is written between the two (0.7 and 1.0 cm off).
    With 1 built this should go; if it does not, report the two targets.
+
+**Built (Opus, 2026-12-11): item 1, behind a switch until her places are refitted.**
+`Dancer.step_yaw(u, through)` leaves out a pivot of the leader's that belongs to a step after
+`through`; her target passes her own step's index. Only a lone pivot is left out: a pivot of a
+run keeps its own interval as before (`Turn.stepwise`), so the molinetes and the cadencia
+right turn do not move. (A run's next pivot has begun by then too, by about 7 degrees in the
+molinetes; leaving it out moved their landings 4 to 5 cm and the cadencia right turn's 3 to
+4 cm, which is not asked here.)
+`couple.aim_next_pivot: true` in `motion.yaml` is the solver before it (byte-identical
+`poses.json` for every clip, both sizes); `false` is item 1. It stays `true` until her places
+are refitted for `false`, because with `false` the clips her places were fitted for fail test
+13 (corrections, cm, the same with both sizes):
+
+| clip | count: correction with `false`, places as they are |
+|---|---|
+| forward_ochos | 0: 6.73, 2: 11.35, 4: 8.74, 6: 3.74 |
+| seq1 | 40: 0.22 (was 1.69), 42: 6.93, 44: 11.35, 46: 8.74, 48: 3.74 |
+| travelling_forward_ochos | 0: 4.69, 2: 9.30, 4: 7.37, 6: 2.93 |
+| cadencia_left_half_turn | 0: 4.80, 1: 5.22, 2: 6.65 (his pivots 60, 50, 70 are lone ones) |
+
+Refitted (in a copy of `choreo/`, Fable's arithmetic, characters' sizes) the corrections are
+0.05 cm and less, and her places become: forward_ochos (0.051, 0.226), (0.327, -0.246),
+(0.349, 0.351), (0.159, -0.023); travelling_forward_ochos (0.068, 0.035), (0.302, -0.014),
+(0.347, 0.111), (0.123, 0.060); cadencia_left_half_turn (-0.235, -0.234), (-0.017, -0.207),
+(-0.278, -0.254). Her ocho steps get longer, and test 7b then fails, both sizes: forward_ochos
+and seq1 2.7 cm (his LF and her RF, count 3.33 / 45.33), travelling_forward_ochos 1.0 cm (his
+RF and her RF, count 3.57). That is content (Fable).
+Item 2, her first forward-ocho landing alone and in seq1, target minus her own footwork in her
+frame: before x +0.66 y +0.28 and x -0.93 y -0.30 cm, 1.69 cm apart; with item 1 x +6.72 y
+-0.35 and x +6.92 y -0.27, 0.22 cm apart. It goes, as expected.
 
 ### 18.9 Flow: the pivot is part of the step, and nobody stops **[design, to build; values tried, nothing prototyped]**
 

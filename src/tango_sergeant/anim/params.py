@@ -121,6 +121,9 @@ class Couple(_M):
         default_factory=lambda: {"inside": 0.0, "outside-right": -0.25, "outside-left": 0.25}
     )
     max_correction: float = 0.15
+    # SOLVER 18.8, 1: true aims her landing at his frame with the first degrees of his next
+    # lone pivot in it, as before; false (built) leaves that pivot out.
+    aim_next_pivot: bool = False
 
 
 class HerLeft(_M):

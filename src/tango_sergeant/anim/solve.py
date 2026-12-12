@@ -614,6 +614,8 @@ class Turn:
     shape: Callable[[float], float] | None = None  # in a run of pivots: its share of the curve
     step: tuple[float, float] | None = None  # in a run: the interval it would have on its own
     late: float = 1.0  # SOLVER 18.5, C: the same curve as its Spin
+    # A pivot's (the Spin's) step index; None for a `turn` across a window (SOLVER 18.8, 1).
+    pivot_of: int | None = None
 
     def at(self, u: float) -> float:
         if self.shape is not None:
@@ -821,10 +823,17 @@ class Dancer:
     def yaw(self, u: float) -> float:
         return self.heading0 + sum(t.at(u) for t in self.turns)
 
-    def step_yaw(self, u: float) -> float:
+    def step_yaw(self, u: float, through: int | None = None) -> float:
         """The heading as it would be with each pivot of a run on its own: what her landings
-        are aimed at, so a continuous run leaves them where they were (SOLVER 5)."""
-        return self.heading0 + sum(t.stepwise(u) for t in self.turns)
+        are aimed at, so a continuous run leaves them where they were (SOLVER 5). With
+        ``through``, a pivot of a later step than that one is left out: her landing is aimed
+        at his frame as his step leaves it, not at the first degrees of his next pivot
+        (SOLVER 18.8, 1)."""
+        return self.heading0 + sum(
+            t.stepwise(u)
+            for t in self.turns
+            if through is None or t.pivot_of is None or t.pivot_of <= through
+        )
 
     def lower_at(self, u: float) -> float:
         value = 0.0
@@ -1038,8 +1047,18 @@ class Dancer:
                     tucked=times,
                 )
                 self._push(free, carry, where)
+            # A pivot of a run keeps its own interval (``step``) for her aim; a lone one is left
+            # out of it until its own step (SOLVER 18.8, 1).
             self.turns.append(
-                Turn(s0, s1, delta, shape, t_pivot if shape else None, late=spin.late)
+                Turn(
+                    s0,
+                    s1,
+                    delta,
+                    shape,
+                    t_pivot if shape else None,
+                    spin.late,
+                    pivot_of=None if shape else index,
+                )
             )
             if turn:
                 self.turns.append(Turn(a, land, turn))
@@ -1072,7 +1091,7 @@ class Dancer:
             prior = self.tracks[standing][-1]
             self._pivot_support(standing, a, t_pivot[0], delta)
             self._push(standing, Pivoting(spin, stand, heel_pitch, prior), where)
-            self.turns.append(Turn(t_pivot[0], t_pivot[1], delta, late=spin.late))
+            self.turns.append(Turn(t_pivot[0], t_pivot[1], delta, late=spin.late, pivot_of=index))
             record.pivot = t_pivot
         if turn:
             t0, t1, shape = self.turn_runs.get(index, (a, land, None))
@@ -1582,7 +1601,9 @@ def solve(
         lane = leader.lanes.get(index, "inside")
         offset = (cfg.distance + chest_at(opens, land)[0], cfg.side[lane])
         # His chest for this step: reached before she lands, the next one starts after.
-        frame = leader.step_yaw(t) + chest_at(chest, land)[0]
+        # Not at the first degrees of his next pivot (SOLVER 18.8, 1), unless asked.
+        through = None if cfg.aim_next_pivot else index
+        frame = leader.step_yaw(t, through) + chest_at(chest, land)[0]
         centre = leader.pelvis(t)
         if index + 1 in turning:
             # Before a couple turn his next shift starts before this one ends: she meets him
