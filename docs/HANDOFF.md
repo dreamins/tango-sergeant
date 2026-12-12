@@ -3711,3 +3711,73 @@ travelling landings of a dancer (`checks.flow_travel` 0.20 m); `checks.flow_stil
 `checks.flow_fails: true`. Your table is reproduced exactly with both sizes: worst turn 225
 (travelling_back_ochos, hers), worst stop 0.27 (back_ochos, his). `tango anim check` passes on
 every figure and drill with both sizes. A check only: no pose changed, nothing to re-bake.
+
+## For Opus: his resting hand takes its fingers from his forearm (SOLVER 17.16) (Fable, 2026-12-11)
+
+The gate refuses back_ochos and molinete_right for his right hand flipping. Your finding
+stands: the targets are smooth, the fingers are asked 131 and 158 degrees from his forearm,
+and no clamp is continuous there. The wish is what changes: **the palm stays on her back, the
+place stays pinned, and the fingers' direction on her back comes from his forearm**, the
+direction wished in her frame kept only within the wrist's reach. The whole rule, with its
+formulas, is SOLVER 17.16. Design only: nothing is built or baked. I tried the arithmetic in
+a script (bend never over 55 degrees; at most 2.5 degrees of hand for a degree of forearm).
+
+**To build, in this order, one commit each:**
+
+0. *Say what makes the 158* (no change of behaviour). For his resting hand, per sample: the
+   elevation `e` of his forearm off her surface, `D` (the wished fingers against the
+   forearm's projection, about `out`), `m` (how much of the wish lies in the surface), `t`
+   and the elbow's `phi`. Print them at the square pose and at the sample with the largest
+   asked bend, for back_ochos, molinete_right and walk_in, and put the three lines in the
+   commit message. **Stop and send them to me only if the square pose has `e` over 45 or
+   `D` over 40**: then home itself is outside the wrist and item 4 below will show it.
+1. *The pure function* `fingers_from_arm(axis, out, wish, side=WRIST_SIDE, most=WRIST_BEND)`
+   -> (fingers, palm, elevation, bend), fingers `None` above `WRIST_POLE`; top level, plain
+   tuples and `math` only, as `limit_turn` is. New values: `WRIST_SIDE` 40 degrees,
+   `WRIST_POLE` 80 degrees, `HAND_FROM_ARM = {"his": True, "her": False}`. Tests
+   (`tests/test_bake_hands.py`, compiled with `ast`): acceptance 1 of 17.16, each as its own
+   test: the wish returned exactly where it is in reach; the bend never over `WRIST_BEND`;
+   wishes 179 and 181 degrees round within 2 degrees of each other (this is the flip); a
+   forearm swept in steps of 1 degree through 70 degrees of elevation, at most 3 degrees a
+   step for fingers and for palm; a wish standing on the surface (`m` 0) gives the forearm's
+   projection; over `WRIST_BEND` of elevation the palm is square to the fingers.
+2. *Wire it in* for his hand: after `pose_arm` and before every `pose_hand`, in `arms_at`
+   (the hands keyed open), in the laying on the posed mesh, and again in that loop whenever
+   the wrist or elbow moved. `steady_hold` holds wrist, palm and the wish; not the fingers
+   that come out. The tables measure the knuckles with the rule's fingers for each cell.
+   Above `WRIST_POLE` the hand keeps its turn against the forearm from the sample before,
+   and the bake prints how many samples did. `pose_hand` back to main's clamp (your try with
+   the palm turned along changes her hand and the grip); keep `bend_most` and print his and
+   hers.
+3. *Bake back_ochos and molinete_right*, then molinete_left, forward_ochos,
+   travelling_forward_ochos, travelling_back_ochos, seq1. Limits (17.16, acceptance 2 and 3):
+   his wrist asked at most 55 degrees; `hand_r` and `lowerarm_r` at most 35 degrees between
+   two anim samples; `release.jumpy_clips` passes; `CLEAR_FAIL` 0; elevation at most 60
+   degrees and nothing above `WRIST_POLE`; his palm on her no less than before less 2
+   points; `tango anim contacts` no worse than each clip's bake before.
+4. *Nothing else changes*: walk_in, cadencia_in_place, baldosa, cruzada before and after.
+   Feet and pelvis identical (`tango anim compare`), `hand_r` and `lowerarm_r` within 5
+   degrees of the bake before at every sample, her arm and both grip hands identical. The
+   comparison of two anim files' bones belongs in the CLI (`tango anim compare`), not in a
+   scratch script.
+5. *Only if 3 asks for it* (elevation over 55 degrees for more than a quarter count, a
+   `CLEAR_FAIL`, or `HAND_OFF` failed by a hand standing off): the steep cost of 17.16 in
+   `arm_table` and `clear_path` (`WRIST_FLAT` 45 degrees, `CLEAR_STEEP_COST` 0.5 a degree),
+   with a `clear_path` test (a cell 20 degrees too steep is left for a flat one a place of
+   `t` away), and item 4 run again.
+6. *Every clip*, contacts, the gate, and the app walked through several figures in a row
+   before anything is published. Stills for the owner from behind her and from his right at
+   the counts that flipped.
+
+**Her hand and the joined hands are not touched.** Her wrist is asked 62 to 68 degrees, far
+from where the clamp breaks. If the bake prints more than 100 degrees for hers in any clip,
+send me the clip and count; `HAND_FROM_ARM["her"]` is the first thing to try.
+
+**Back to me** if: item 0's stop; item 4 shows his hand more than 5 degrees off in a walk
+(the elevation, `D` and a still from behind her); any sample above `WRIST_POLE`; a limit of
+item 3 not met after item 5; the stills show his fingers leaving the edge of her back (the
+turn then goes about the palm's middle, which is designed in 17.16 only as a sentence).
+
+**Not verified.** Everything in a bake. Which of his elbow, the track and her waist makes the
+158 degrees. That the hand at home is exactly today's. How a hand that turns on her back with
+his forearm looks: that is for the owner, in the app.
