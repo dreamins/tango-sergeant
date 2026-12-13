@@ -67,6 +67,9 @@ class ChestCue:
     t0: float
     t1: float
     offset: float
+    # How much it is led at the end (None: 1 with an offset, 0 without). SOLVER 19.6, 4: 1 with
+    # offset 0 brings the chest back onto the hips instead of handing it back to her.
+    led: float | None = None
 
 
 def chest_at(cues: list[ChestCue], u: float) -> tuple[float, float]:
@@ -77,7 +80,8 @@ def chest_at(cues: list[ChestCue], u: float) -> tuple[float, float]:
             break
         k = 1.0 if u >= c.t1 else smoothstep(c.t0, c.t1, u)
         offset += (c.offset - offset) * k
-        led += ((1.0 if c.offset else 0.0) - led) * k
+        target = c.led if c.led is not None else (1.0 if c.offset else 0.0)
+        led += (target - led) * k
         if u < c.t1:
             break
     return offset, led
@@ -2362,6 +2366,18 @@ def solve(
     # (ruled 2026-12-12: cadencia_right_turn's change before the couple turn, test 4).
     turny |= {i - 1 for i in turny}
     leader.turny = follower.turny = turny
+
+    # SOLVER 19.6, 4: a chest led on a step of a run of his pivots (its first, or the first
+    # that leads) is given back onto his hips over the run's last pivot: the chest starts the
+    # turn before the hips and stops before them.
+    for i, (s0, s1, _, part) in sorted(leader.runs.items()):
+        if part != "last":
+            continue
+        first = max(j for j, r in leader.runs.items() if j <= i and r[3] == "first")
+        led = [all_steps[j].step.leader for j in range(first, i)]
+        if any(rs is not None and rs.chest for rs in led):
+            chest.append(ChestCue(s0, s1, 0.0, led=1.0))
+    chest.sort(key=lambda c: c.t0)
 
     def run(dancer: Dancer, adjust: Adjust | None, lanes: dict[str, float] | None) -> dict:
         def role_of(j: int) -> RoleStep | None:

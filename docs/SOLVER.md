@@ -5139,6 +5139,25 @@ steps (-1.8 to 2.8) 1.735; `cadencia_left_half_turn` 69% (20%), 67 (260), 1.704;
 test solves with `aim_next_pivot` false; its draft's three places of hers are refitted by
 5.1 cm each (to (-0.315, -0.234), (0.045, -0.115), (-0.315, -0.235)), its 2 cm kept.
 `cadencia_right_turn` (his steps are `action: pivot`) is not spread and is as it was.
+
+**19.6 item 4 built (Opus, 2026-12-12).** A `chest` on a step of a run of his pivots (its
+first, or the first that leads: in `molinete_right` it is on the second pivot) is given back
+onto his hips over the run's last pivot, still led (a cue with offset 0 and led 1); the next
+`chest: 0` hands it to her as before. `chest: 20` on `molinete_left`'s step 2, -20 on
+`molinete_right`'s. Both sizes alike: in `molinete_left`, at the first quarter of the first
+pivot his chest has turned 14.6 degrees and his hips 4.1 since its start (10.5 more), at the
+run's last landing (9) they are 0.0 apart (18 before); in `molinete_right`, at the first
+quarter of the leading pivot the chest has turned 23.0 and the hips 13.2 (9.8 more), 0.0
+apart at the run's last landing (8). Tests 5, 5b and 16 pass; every clip passes on both
+sizes, and only the molinetes change. Test 13 asked for a refit (14.7 and 13.5 cm before
+it), so her places are refitted to 0.1 cm: `molinete_left` steps 2 to 8 by 2.8 to 3.8 cm
+(the chest at 20), her side step 9 by 14.7 cm, to (0.028, 0.044): it still goes right of
+her standing foot, but 8 cm instead of 23 (the given-back chest), and her close by 11.2;
+`molinete_right` steps 4 to 8 by 5.2 to 6.8 cm (the chest at -20), her side step 9 by
+12.6 cm to (0.044, 0.050) and her back step 10 by 6.8. To look at: with the chest at 20
+her own shoes go 7 to 9 cm into each other in the middle of her side steps 3 and 7 of
+`molinete_left` and 7 of `molinete_right` (0.6 to 1.8 cm before; test 7c warns, it does
+not fail), and 4.0 cm at her side step 9 of `molinete_left`. On main (15 and -10) they do not.
 ## 20. Like the lesson videos: the embrace and the size of the steps (Fable, 2026-12-12)
 
 The owner, asked how large the steps should be: "Like the lesson videos". The lessons do not

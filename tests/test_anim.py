@@ -1056,6 +1056,22 @@ def test_a_couple_turn_spreads_its_pivot_over_the_step():
     assert solve_figure(fig, high, lib=LIB).leader.spread_turns == set()
 
 
+def test_the_chest_leads_a_run_and_gives_it_back():
+    # SOLVER 19.6, 4: the chest led on the first step of a run is ahead of the hips early in
+    # the first pivot and back on them by the run's last landing.
+    couple = solve_figure(LIB.figures["molinete_left"], MOTION, lib=LIB)
+    poses = sample(couple, MOTION)
+    lead, d = couple.leader, poses.leader
+    run = sorted(lead.runs)
+    s0, s1 = lead.runs[run[0]][0], lead.runs[run[0]][1]
+    chest, hips = np.unwrap(d.chest_yaw), np.unwrap(d.heading)
+    k0, q = poses.index(s0), poses.index(s0 + 0.25 * (s1 - s0))
+    ahead = (chest[q] - chest[k0]) - (hips[q] - hips[k0])
+    assert math.degrees(ahead) >= 10.0
+    end = poses.index(lead.runs[run[-1]][1])
+    assert abs(math.degrees(chest[end] - hips[end])) <= 2.0
+
+
 def test_a_long_turn_turns_the_foot_the_same_way():
     fig = figure([("S", {"foot": "LF", "action": "fwd", "turn": 190}, None)])
     couple = solve_figure(fig, MOTION, strict=False)

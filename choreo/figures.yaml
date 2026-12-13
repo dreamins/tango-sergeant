@@ -2015,8 +2015,8 @@ figures:
         note: "the lesson: he steps to the side first"
         verified: false
       - count: Q
-        leader: {foot: LF, action: pivot, chest: 15, pivot: {degrees: 45}}
-        follower: {foot: LF, action: back, turn: 45, pivot: {degrees: 60}, place: {x: -0.308, y: -0.230}}
+        leader: {foot: LF, action: pivot, chest: 20, pivot: {degrees: 45}}
+        follower: {foot: LF, action: back, turn: 45, pivot: {degrees: 60}, place: {x: -0.329, y: -0.261}}
         cue: {short: "PIVOT", long: "Chest first, then the hips: turn to the left on the left foot, the other foot beside it: she steps back behind herself"}
         lead: {short: "Chest leads left", long: "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Hips turn, back", long: "His chest takes you round: turn your hips away from him, chest still to him, and step back along the circle"}
@@ -2024,7 +2024,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: 45}}
-        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: -60}, place: {x: 0.000, y: -0.190}}
+        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: -60}, place: {x: 0.028, y: -0.189}}
         cue: {short: "PIVOT", long: "Keep turning to the left on the left foot, the other foot beside it: she steps to the side, facing you"}
         lead: {short: "Chest leads left", long: "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Face him, side", long: "Turn your hips to face him and step to the side, round him"}
@@ -2032,7 +2032,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: 45}}
-        follower: {foot: LF, action: fwd, turn: 45, pivot: {degrees: -60}, place: {x: 0.257, y: -0.280}}
+        follower: {foot: LF, action: fwd, turn: 45, pivot: {degrees: -60}, place: {x: 0.271, y: -0.255}}
         cue: {short: "PIVOT", long: "Keep turning to the left on the left foot, the other foot beside it: she steps forward"}
         lead: {short: "Chest leads left", long: "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Hips turn, forward", long: "His chest takes you round: turn your hips along the circle, chest still to him, and step forward round him"}
@@ -2040,7 +2040,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: 45}}
-        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: 60}, place: {x: 0.044, y: -0.138}}
+        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: 60}, place: {x: 0.073, y: -0.137}}
         cue: {short: "PIVOT", long: "Keep turning to the left on the left foot, the other foot beside it: she steps to the side, facing you"}
         lead: {short: "Chest leads left", long: "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Face him, side", long: "Turn your hips to face him and step to the side, round him"}
@@ -2048,7 +2048,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: 45}}
-        follower: {foot: LF, action: back, turn: 45, pivot: {degrees: 60}, place: {x: -0.206, y: -0.231}}
+        follower: {foot: LF, action: back, turn: 45, pivot: {degrees: 60}, place: {x: -0.191, y: -0.255}}
         cue: {short: "PIVOT", long: "Keep turning to the left on the left foot, the other foot beside it: she steps back behind herself"}
         lead: {short: "Chest leads left", long: "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Hips turn, back", long: "His chest takes you round: turn your hips away from him, chest still to him, and step back along the circle"}
@@ -2056,7 +2056,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: 45}}
-        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: -60}, place: {x: -0.001, y: -0.191}}
+        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: -60}, place: {x: 0.028, y: -0.190}}
         cue: {short: "PIVOT", long: "Keep turning to the left on the left foot, the other foot beside it: she steps to the side, facing you"}
         lead: {short: "Chest leads left", long: "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Face him, side", long: "Turn your hips to face him and step to the side, round him"}
@@ -2064,7 +2064,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: 45}}
-        follower: {foot: LF, action: fwd, turn: 45, pivot: {degrees: -60}, place: {x: 0.254, y: -0.280}}
+        follower: {foot: LF, action: fwd, turn: 45, pivot: {degrees: -60}, place: {x: 0.268, y: -0.255}}
         cue: {short: "PIVOT", long: "Keep turning to the left on the left foot, the other foot beside it: she steps forward"}
         lead: {short: "Chest leads left", long: "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Hips turn, forward", long: "His chest takes you round: turn your hips along the circle, chest still to him, and step forward round him"}
@@ -2072,7 +2072,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: 45}}
-        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: 60}, place: {x: 0.029, y: -0.103}}
+        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: 60}, place: {x: 0.028, y: 0.044}}
         cue: {short: "PIVOT", long: "Keep turning to the left on the left foot, the other foot beside it: she steps to the side, facing you. You face the way you started"}
         lead: {short: "Chest leads left", long: "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Face him, side", long: "Turn your hips to face him and step to the side, round him"}
@@ -2080,7 +2080,7 @@ figures:
         verified: false
       - count: S
         leader: {foot: RF, action: close, chest: 0, open: 0}
-        follower: {foot: LF, action: close, place: {x: 0.065, y: 0.111}}
+        follower: {foot: LF, action: close, place: {x: 0.080, y: 0.000}}
         cue: {short: "CLOSE", long: "Close the right foot to the left and stand on it, chest square to her: the left foot is free. The embrace closes"}
         lead: {short: "Upright, stop", long: "Come upright over the closing foot and stop"}
         feel: {short: "He stops, close", long: "His chest is square and still: face him, close and stand on the left foot"}
@@ -2232,8 +2232,8 @@ figures:
         note: "her open step, facing him: from the channel's lessons; the order is a guess"
         verified: false
       - count: Q
-        leader: {foot: RF, action: pivot, chest: -10, pivot: {degrees: -45}}
-        follower: {foot: RF, action: fwd, turn: -45, pivot: {degrees: 60}, place: {x: 0.248, y: 0.348}}
+        leader: {foot: RF, action: pivot, chest: -20, pivot: {degrees: -45}}
+        follower: {foot: RF, action: fwd, turn: -45, pivot: {degrees: 60}, place: {x: 0.316, y: 0.357}}
         cue: {short: "PIVOT", long: "Keep turning to the right on the right foot, the left foot beside it: she steps forward"}
         lead: {short: "Chest leads right", long: "Your chest turns to the right a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Hips turn, forward", long: "His chest takes you round: turn your hips along the circle, chest still to him, and step forward round him"}
@@ -2241,7 +2241,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45}}
-        follower: {foot: LF, action: side, dir: L, turn: -45, pivot: {degrees: -60}, place: {x: 0.018, y: 0.106}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, pivot: {degrees: -60}, place: {x: 0.070, y: 0.106}}
         cue: {short: "PIVOT", long: "Keep turning to the right on the right foot, the left foot beside it: she steps to the side, facing you"}
         lead: {short: "Chest leads right", long: "Your chest turns to the right a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Face him, side", long: "Turn your hips to face him and step to the side, round him"}
@@ -2249,7 +2249,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45}}
-        follower: {foot: RF, action: back, turn: -45, pivot: {degrees: -60}, place: {x: -0.192, y: 0.192}}
+        follower: {foot: RF, action: back, turn: -45, pivot: {degrees: -60}, place: {x: -0.166, y: 0.238}}
         cue: {short: "PIVOT", long: "Keep turning to the right on the right foot, the left foot beside it: she steps back behind herself"}
         lead: {short: "Chest leads right", long: "Your chest turns to the right a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Hips turn, back", long: "His chest takes you round: turn your hips away from him, chest still to him, and step back along the circle"}
@@ -2257,7 +2257,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45}}
-        follower: {foot: LF, action: side, dir: L, turn: -45, pivot: {degrees: 60}, place: {x: -0.026, y: 0.159}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, pivot: {degrees: 60}, place: {x: 0.026, y: 0.159}}
         cue: {short: "PIVOT", long: "Keep turning to the right on the right foot, the left foot beside it: she steps to the side, facing you"}
         lead: {short: "Chest leads right", long: "Your chest turns to the right a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Face him, side", long: "Turn your hips to face him and step to the side, round him"}
@@ -2265,7 +2265,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45}}
-        follower: {foot: RF, action: fwd, turn: -45, pivot: {degrees: 60}, place: {x: 0.214, y: 0.286}}
+        follower: {foot: RF, action: fwd, turn: -45, pivot: {degrees: 60}, place: {x: 0.240, y: 0.241}}
         cue: {short: "PIVOT", long: "Keep turning to the right on the right foot, the left foot beside it: she steps forward"}
         lead: {short: "Chest leads right", long: "Your chest turns to the right a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Hips turn, forward", long: "His chest takes you round: turn your hips along the circle, chest still to him, and step forward round him"}
@@ -2273,7 +2273,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45}}
-        follower: {foot: LF, action: side, dir: L, turn: -45, pivot: {degrees: -60}, place: {x: 0.042, y: 0.176}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, pivot: {degrees: -60}, place: {x: 0.044, y: 0.050}}
         cue: {short: "PIVOT", long: "Keep turning to the right on the right foot, the left foot beside it: she steps to the side, facing you"}
         lead: {short: "Chest leads right", long: "Your chest turns to the right a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Face him, side", long: "Turn your hips to face him and step to the side, round him"}
@@ -2281,7 +2281,7 @@ figures:
         verified: false
       - count: S
         leader: {foot: LF, action: fwd, chest: 0, turn: -45, place: {x: 0.17, y: 0.10}}
-        follower: {foot: RF, action: back, pivot: {degrees: -45}, place: {x: -0.168, y: -0.028}}
+        follower: {foot: RF, action: back, pivot: {degrees: -45}, place: {x: -0.196, y: 0.034}}
         cue: {short: "OUT", long: "Left foot reaches forward, about 30 degrees to your left, and takes your weight: the turn ends here and she has room"}
         lead: {short: "Give her room", long: "Step forward and out to the left, away from her path, and take her with you"}
         feel: {short: "He comes, back", long: "He steps toward you: face him and step straight back"}
