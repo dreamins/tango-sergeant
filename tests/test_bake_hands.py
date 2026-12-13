@@ -335,6 +335,72 @@ def test_his_path_stays_on_her_back_whatever_is_clear_past_his_tracks_end():
     assert everything == path([beyond] * 8, wish, ts=ts)
 
 
+def held_functions():
+    """SOLVER 17.18's held curl and thumb lay, compiled out of the bake."""
+    tree = ast.parse(SOURCE)
+    names: dict = {}
+    for fn in ("slew_envelope", "held_curls", "held_lays"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names["held_curls"], names["held_lays"]
+
+
+def _changes(values):
+    return max((abs(b - a) for a, b in zip(values, values[1:], strict=False)), default=0.0)
+
+
+def test_a_held_curl_is_never_above_what_was_found_and_moves_slowly():
+    held, _ = held_functions()
+    found = [30, 35, 10, 40, 40, 5, 38, 30, 25, 50, 12, 45] * 4
+    for window in (None, 0, 3, 10):
+        out = held([float(f) for f in found], window, 1.5)
+        assert all(h <= f + 1e-12 for h, f in zip(out, found, strict=True))
+        assert _changes(out) <= 1.5 + 1e-12
+
+
+def test_a_rise_shorter_than_the_window_leaves_the_curl_flat():
+    held, _ = held_functions()
+    found = [20.0] * 10 + [35.0] * 4 + [20.0] * 10
+    assert held(found, 6, 1.5) == [20.0] * 24
+    assert held([12.0] * 30, 6, 1.5) == [12.0] * 30  # a constant stays
+    assert held([12.0] * 30, None, 1.5) == [12.0] * 30
+
+
+def test_the_clip_as_window_gives_one_curl():
+    held, _ = held_functions()
+    found = [float(20 + 10 * math.sin(k / 3)) for k in range(60)]
+    out = held(found, None, 1.5)
+    assert len(set(out)) == 1 and out[0] == pytest.approx(min(found))
+
+
+def test_an_opening_under_straight_is_reached_at_speed_and_not_held():
+    """17.11: a joint opened to -6 at one sample. The curl comes down to it at 1.5 a sample and
+    goes back up at that speed; within the window the rest is 0 (straight), not -6."""
+    held, _ = held_functions()
+    found = [6.0] * 20 + [-6.0] + [6.0] * 20
+    out = held(found, 8, 1.5)
+    assert out[20] == -6.0
+    assert out[19] == -4.5 and out[21] == -4.5 and out[16] == 0.0
+    assert min(out[:16] + out[25:]) >= 0.0 and out[0] == 6.0 and out[-1] == 6.0
+    assert _changes(out) <= 1.5 + 1e-12
+    assert held(found, None, 1.5)[0] == 0.0  # the clip as window: straight, the opening passing
+
+
+def test_a_draped_thumb_keeps_its_greatest_lay():
+    """The thumb's turn toward the index: the greatest over the window, never less than found,
+    changed at most the step a sample."""
+    _, lays = held_functions()
+    found = [0.0] * 10 + [26.0] + [0.0] * 10 + [13.0] * 3 + [0.0] * 20
+    for window in (None, 4):
+        out = lays(found, window, 1.5)
+        assert all(o >= f for o, f in zip(out, found, strict=True))
+        assert _changes(out) <= 1.5 + 1e-12
+    assert lays(found, None, 1.5) == [26.0] * len(found)
+    out = lays(found, 4, 1.5)
+    assert out[6:15] == [26.0] * 9 and out[0] == 26.0 - 6 * 1.5
+    assert lays([5.0] * 12, 4, 1.5) == [5.0] * 12
+
+
 def test_a_steep_forearm_costs_the_path_nothing():
     """SOLVER 17.17, ruling 4: 17.16's steep cost is withdrawn. The table still measures how
     steep each cell's forearm is, and the path is the one it takes without that measure."""

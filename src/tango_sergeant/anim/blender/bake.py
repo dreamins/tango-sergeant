@@ -4353,6 +4353,36 @@ def slew_envelope(values: list[float], steps: list[float]) -> list[float]:
     return out
 
 
+def held_curls(found: list[float], window: int | None, step: float) -> list[float]:
+    """SOLVER 17.18: a joint's curl as keyed, from the curls ``found`` per sample (degrees,
+    under 0 where 17.11 opened it). The rest at a sample is the least of ``max(found, 0)``
+    within ``window`` samples either side (None: the whole clip): a joint closes only as far
+    as it can stay closed for the whole window. Kept is the greatest curve nowhere above
+    ``min(found, rest)`` that changes at most ``step`` a sample: never above what was found,
+    opening before the sample that needs it and closing after, at that speed; an opening under
+    0 is reached and left at that speed and not held."""
+    n = len(found)
+    floor = [max(f, 0.0) for f in found]
+    if window is None:
+        rest = [min(floor, default=0.0)] * n
+    else:
+        rest = [min(floor[max(0, k - window) : k + window + 1]) for k in range(n)]
+    target = [min(f, r) for f, r in zip(found, rest, strict=True)]
+    return [-v for v in slew_envelope([-t for t in target], [step] * n)]
+
+
+def held_lays(found: list[float], window: int | None, step: float) -> list[float]:
+    """SOLVER 17.18: a draped thumb's turn toward the index (degrees per sample, ``found``) as
+    keyed, the sense of a curl reversed: the greatest within ``window`` samples either side
+    (None: the whole clip), then changed at most ``step`` a sample and never less than found."""
+    n = len(found)
+    if window is None:
+        most = [max(found, default=0.0)] * n
+    else:
+        most = [max(found[max(0, k - window) : k + window + 1]) for k in range(n)]
+    return slew_envelope(most, [step] * n)
+
+
 def embrace_gives(
     lead: Dancer, foll: Dancer, n: int, spc: float, her_left: dict | None, cfg: dict
 ) -> tuple[list[dict[str, float]], dict[str, tuple[float, int, float, int]]]:
