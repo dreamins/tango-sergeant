@@ -207,3 +207,22 @@ def test_torso_cues_and_tips(lib_dir: Path):
 
 def test_how_to_follow_is_not_expected_before_any_figure_has_it(lib_dir: Path):
     assert not any("how_to_follow" in m for m in warnings_of(choreo.load_library(lib_dir)))
+
+
+def test_a_hidden_figure_is_kept_out_of_the_app_and_of_sequences():
+    # The owner, 2026-12-13, of the tango close with a turn: "eh idk". Hidden until the
+    # teacher has shown it: loaded and checked, not exported, and no sequence may use it.
+    from tango_sergeant import export
+    from tango_sergeant.choreo.validate import check_systems
+
+    lib = choreo.load_library()
+    hidden = [name for name, fig in lib.figures.items() if fig.hidden]
+    assert hidden == ["resolution_turn_left"]
+    shown = export.figure_data(lib)["figures"]
+    assert not set(hidden) & set(shown) and "resolution" in shown
+    assert not [p for p in choreo.validate(lib) if "hidden" in p.message]
+    seq = lib.sequences["seq2"]
+    ref = type(seq.items[0])(figure="resolution_turn_left")
+    bad = seq.model_copy(update={"items": [*seq.items, ref]})
+    problems = check_systems(bad, lib)
+    assert [p.level for p in problems if "is hidden" in p.message] == ["error"]

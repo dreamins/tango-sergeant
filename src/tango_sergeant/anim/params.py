@@ -75,6 +75,9 @@ class PivotTiming(_M):
     step_tuck_out: float = 0.65
     late: float = 1.4  # SOLVER 18.5, C: a one-foot pivot of late_from or more starts slowly
     late_from: float = 90.0
+    # SOLVER 20.6: through such a pivot's tuck the free toe is never higher than this (m): the
+    # heel peels for it (the lessons keep the toe at the floor). None: no rule.
+    toe_most: float | None = 0.015
 
 
 class Weight(_M):

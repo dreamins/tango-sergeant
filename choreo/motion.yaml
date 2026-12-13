@@ -57,6 +57,7 @@ pivot:                       # SOLVER 4.2
   step_tuck_out: 0.65        # without stopping (equal: no hold)
   late: 1.4                  # SOLVER 18.5, C: a one-foot pivot of late_from deg or more turns by
   late_from: 90              # smoothstep(p ^ late): the hips wait, then whip (1: eased evenly)
+  toe_most: 0.015            # SOLVER 20.6: through such a pivot's tuck the free toe is at most this high (m)
 
 weight:                      # SOLVER 4.4
   before: 0.50               # SOLVER 19.8, 6 (was 0.40): the shift starts this fraction of the window before the landing

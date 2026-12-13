@@ -297,6 +297,15 @@ def check_systems(seq: Sequence, lib: Library) -> list[Problem]:
     the library changes the system between them."""
     problems: list[Problem] = []
     order = [f for f in blocks(seq) if f in lib.figures]
+    for f in dict.fromkeys(order):
+        if lib.figures[f].hidden:
+            problems.append(
+                Problem(
+                    "error",
+                    f"sequence {seq.id}",
+                    f"{f} is hidden: a figure kept out of the app cannot be in a sequence",
+                )
+            )
     for a, b in zip(order, order[1:], strict=False):
         cross = [lib.figures[f].system == "cross" for f in (a, b)]
         if cross[0] != cross[1]:

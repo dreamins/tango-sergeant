@@ -144,17 +144,17 @@ sequences:
           "2 cadencias (QQS S? → written QQ S S, QQ S S)", VERIFY counts. Owner, 2026-12-06:
           "swithc between cadenzia and walks in - only 2 cadenzias plz", and: "Cadencia is foot
           forward quick no weight change twice, then other foot forward quick no weight change
-          twice. continue." Read as: a cadencia is quick, quick, slow on one foot (rock, weight
-          back, the same foot walks on), and the line is walks, cadencia on the left, walks,
-          cadencia on the right: 4 + 4 + 4 + 4 = 16 counts, the first phrase pair of the count
-          line. The notes' own counts ("QQS S?", "QQ S S") are not followed to the letter; they
-          are marked VERIFY there.
-      - figure: walk_in_right
-        note: >-
-          two walks between the cadencias. The first cadencia ends on the left foot, so these
-          go right, left: he is walking on, not starting.
+          twice. continue." Until 2026-12-13 read as: rock, weight back, the same foot walks
+          on, and two walks between the two cadencias (4 + 4 + 4 + 4 = 16 counts). Owner,
+          2026-12-13, on this exercise: "you cadenzia with left then immediately cadenzia
+          with" right, "you don't do a in-step in between". Now: a cadencia is forward, back,
+          forward on two feet that do not move again (quick, quick, slow), and the one on the
+          right follows at once: walks, cadencia left, cadencia right, 4 + 4 + 4 = 12 counts.
+          The notes' count line gives this line 16, and their "QQ S S" is six counts a
+          cadencia (4 + 6 + 6 = 16): OWNER / TEACHER, is there a second slow in each
+          cadencia, and what happens on it?
       - figure: cadencia_in_place_right
-        note: "the second and last cadencia: the other foot"
+        note: "the second and last cadencia: the other foot, immediately (owner, 2026-12-13)"
       - figure: walk_in
         note: "2 walks (S S): the second line of the notes"
       - figure: hesitation
@@ -162,9 +162,9 @@ sequences:
         note: "2 hesitations (QQS, QQS)"
       - figure: resolution
         note: >-
-          "1 resolution (QQS)". 4 + 8 + 4 = 16 counts. The sequence ends on a phrase boundary with
-          the leader's weight on the left; the change back to the right belongs to the rest
-          phrase before the next repetition.
+          "1 resolution (QQS)". 4 + 8 + 4 = 16 counts; with the first line's 12 the sequence
+          is 28 counts and is padded to 32. It ends with the leader's weight on the left; the
+          change back to the right belongs to the rest before the next repetition.
 
 rules:
   # The teacher's start/end rules (starred in the notes).

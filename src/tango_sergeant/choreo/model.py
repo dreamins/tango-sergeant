@@ -84,6 +84,11 @@ class RoleStep(Strict):
     # already stands out on that side or where it is to land (SOLVER 19.1: step to the side,
     # collect, step to the side). Only on a side, fwd or back step.
     collect: bool = False
+    # The stepping foot goes straight from where it stands to where it lands and does not come
+    # in beside the standing foot on the way (SOLVER 20.7: after a rock forward the back foot
+    # steps to the side from behind; coming in first, it would pass through her feet). Only on
+    # a side, fwd or back step, and not with `collect`.
+    direct: bool = False
 
     @model_validator(mode="after")
     def _consistent(self) -> RoleStep:
@@ -114,6 +119,10 @@ class RoleStep(Strict):
                 raise ValueError(f"'stride' must be from {lo} to {hi}: {self.stride}")
         if self.collect and self.action not in COLLECT_ACTIONS:
             raise ValueError(f"'collect' does not apply to action {self.action!r}")
+        if self.direct and self.action not in COLLECT_ACTIONS:
+            raise ValueError(f"'direct' does not apply to action {self.action!r}")
+        if self.direct and self.collect:
+            raise ValueError("'direct' and 'collect' together: the foot comes in or it does not")
         if self.free is not None and self.action != "hold":
             raise ValueError("'free: stay' only applies to a hold")
         if self.cross is not None and self.action != "cross":
@@ -268,6 +277,9 @@ class Figure(Strict):
     # SOLVER 16: solved alone (its clip in the app), the figure is preceded by this figure's
     # steps; in a drill it is ignored. Checked: the lead-in ends as this figure starts.
     lead_in: str | None = None
+    # Kept out of the app (figures.json) until someone who knows the figure has settled it:
+    # still loaded, checked and solvable. No sequence may use a hidden figure. Checked.
+    hidden: bool = False
     steps: list[Step] = Field(min_length=1)
     explain: Explain = Explain()
     calls: Calls = Calls()

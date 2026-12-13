@@ -5,6 +5,7 @@ import math
 import numpy as np
 import pytest
 
+from old_figures import old_library
 from tango_sergeant.anim.checks import check, flow_measure, travelling
 from tango_sergeant.anim.curves import progress, rotate
 from tango_sergeant.anim.output import poses_json
@@ -27,6 +28,8 @@ from tango_sergeant.choreo import load_library
 from tango_sergeant.choreo.model import RoleStep
 
 LIB = load_library()
+# The figures of 2026-12-12 that flow's mechanisms are tested on (tests/fixtures).
+OLD = old_library(LIB)
 MOTION = load_motion()
 
 
@@ -59,7 +62,9 @@ def test_step_yaw_leaves_out_a_later_lone_pivot():
 
 def test_aim_next_pivot_moves_her_landings_only_where_he_pivots_alone():
     def targets(name, motion):
-        couple = solve_figure(LIB.figures[name], motion, lib=LIB)
+        # Not strict: the library's places are fitted to the aim production uses (AIM_OWN), so
+        # with the other aim her landings may be further off than a figure is allowed.
+        couple = solve_figure(LIB.figures[name], motion, strict=False, lib=LIB)
         return [r.target for r in couple.follower.landings if r.target is not None]
 
     for name in ("walk_in", "molinete_left"):  # no lone pivot of his: a run, or none
@@ -87,12 +92,16 @@ def test_a_flow_pivot_is_one_foot_on_a_weight_step_after_a_weight_step():
 
 
 def test_flow_runs_go_from_the_landing_before_to_the_last_landing():
-    steps = figure_steps(LIB.figures["forward_ochos"])
+    steps = figure_steps(OLD.figures["forward_ochos"])
     # Her first pivot is out of the clip's start; her next three flow. His 36 and -32 are under
     # flow.from; in the ochos that travel his -50 flows and his 40 does not.
     assert flow_steps(steps, "follower", 45.0) == {1, 2, 3}
     assert flow_steps(steps, "leader", 45.0) == set()
     assert flow_steps(steps, "leader", 30.0) == {1, 2}
+    # Today's forward ochos (he steps to the side): his 44 is under flow.from, his -48 flows.
+    today = figure_steps(LIB.figures["forward_ochos"])
+    assert flow_steps(today, "follower", 45.0) == {1, 2, 3}
+    assert flow_steps(today, "leader", 45.0) == {2}
     travelling = figure_steps(LIB.figures["travelling_forward_ochos"])
     assert flow_steps(travelling, "leader", 45.0) == {2}
     assert flow_runs(steps, MOTION.first_window, {1, 2, 3}) == [(0.0, 6.0)]
@@ -209,17 +218,22 @@ def test_runs_are_the_steps_solved_as_flow_pivots():
     assert "flow_turn_max" not in report.metrics
 
 
-def _flow_report(name, motion=MOTION):
-    couple = solve_figure(LIB.figures[name], motion, lib=LIB)
+def _flow_report(name, motion=MOTION, lib=LIB):
+    couple = solve_figure(lib.figures[name], motion, lib=lib)
     poses = sample(couple, motion)
     return couple, poses, check(couple, poses, motion)
 
 
 def test_a_landing_travels_with_its_balls_apart():
-    # forward_ochos: he closes beside his standing foot (balls 15 to 16 cm apart) and does
-    # not travel; her second and third steps do (27 and 25 cm), her first lands 11 cm from
-    # the other foot and her last 18.
+    # Today's forward_ochos: his side steps travel and his closes do not; her last two
+    # steps travel.
     couple, poses, report = _flow_report("forward_ochos")
+    assert travelling(couple, poses, "leader", MOTION.checks.flow_travel) == {1, 2}
+    assert travelling(couple, poses, "follower", MOTION.checks.flow_travel) == {2, 3}
+    # forward_ochos as on 2026-12-12: he closes beside his standing foot (balls 15 to 16 cm
+    # apart) and does not travel; her second and third steps do (27 and 25 cm), her first
+    # lands 11 cm from the other foot and her last 18.
+    couple, poses, report = _flow_report("forward_ochos", lib=OLD)
     assert travelling(couple, poses, "leader", MOTION.checks.flow_travel) == set()
     assert travelling(couple, poses, "follower", MOTION.checks.flow_travel) == {1, 2}
     # A change of weight with the balls 12.5 cm apart travels at 10 cm.
@@ -230,15 +244,16 @@ def test_a_landing_travels_with_its_balls_apart():
 
 
 def test_a_close_does_not_count_as_a_stop():
-    # His closes in forward_ochos are not counted: he was not travelling, so he did not stop.
-    _, _, report = _flow_report("forward_ochos")
+    # His closes in forward_ochos (as on 2026-12-12: a close with every step of hers) are not
+    # counted: he was not travelling, so he did not stop.
+    _, _, report = _flow_report("forward_ochos", lib=OLD)
     assert report.metrics["leader.flow_still_counted"] == 0.0
     assert report.metrics["leader.flow_still"] == 0.0
     assert report.metrics["follower.flow_still_counted"] == 1.0  # her steps 1 to 2
     assert report.ok
     # Counted as travelling, the same closes stop him 0.50 count and fail.
     near = _with(MOTION, "checks", flow_travel=0.10)
-    _, _, report = _flow_report("forward_ochos", near)
+    _, _, report = _flow_report("forward_ochos", near, lib=OLD)
     assert report.metrics["leader.flow_still"] > near.checks.flow_still
     assert [f for f in report.failures if f.startswith("17 flow: the leader's pelvis is still")]
 

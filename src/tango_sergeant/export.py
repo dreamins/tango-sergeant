@@ -36,6 +36,8 @@ def figure_data(lib: Library, out: Path | None = None) -> dict:
     anim = (out or out_dir()) / "anim"
     figures = {}
     for fid, fig in lib.figures.items():
+        if fig.hidden:  # not shown until it is settled (choreo.validate: no sequence uses it)
+            continue
         figures[fid] = {
             "id": fid,
             "name": fig.name,

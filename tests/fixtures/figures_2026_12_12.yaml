@@ -1,0 +1,294 @@
+# Figures as they stood on 2026-12-12, before the owner's corrections of 2026-12-13
+# (docs/DANCE_RULES.md): the cadencia with a walking step after the rock, the forward ochos
+# with the leader closing on every step, the cadencia turn of three turning rocks and the
+# molinete without the hook. NOT dance content: tests of solver mechanisms that these
+# shapes exercise (a foot going onward out of a rock, closes that are not stops, a turn
+# spread over three steps, a chest led through a run of pivots) solve them from here, so
+# that the library can change without those tests changing. Steps only; no texts.
+figures:
+  cadencia_in_place:
+    name: Cadencia (left foot)
+    start: {leader: RF, follower: LF}
+    end: {leader: LF, follower: RF}
+    steps:
+    - count: Q
+      leader:
+        foot: LF
+        action: fwd
+        place: {x: 0.25, y: 0.0}
+      follower:
+        foot: RF
+        action: back
+        place: {x: -0.25, y: 0.0}
+      cue: {short: ROCK, long: 'Rock forward onto the left: a small step, and the foot stays there'}
+    - count: Q
+      leader:
+        foot: RF
+        action: change
+        place: {x: -0.25, y: 0.0}
+      follower:
+        foot: LF
+        action: change
+        place: {x: 0.25, y: 0.0}
+      cue: {short: CHANGE, long: 'Weight back onto the right foot where it stands: no step back'}
+    - count: S
+      leader: {foot: LF, action: fwd}
+      follower: {foot: RF, action: back}
+      cue: {short: IN, long: 'The left foot goes on forward from where it is: a full walking step'}
+  forward_ochos:
+    name: Forward ochos (in place)
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+    - count: S
+      leader:
+        foot: LF
+        action: close
+        pivot: {degrees: -20}
+        chest: -10
+        open: 0.08
+        place: {x: -0.03, y: 0.0}
+      follower:
+        foot: RF
+        action: fwd
+        pivot: {degrees: 40}
+        place: {x: -0.007, y: 0.237}
+      cue: {short: OCHO, long: 'Turn a little to the right on your right foot; the left foot closes beside it and
+          takes your weight: she pivots and steps across you to your right'}
+    - count: S
+      leader:
+        foot: RF
+        action: close
+        pivot: {degrees: 36}
+        chest: 12
+        open: 0.07
+        place: {x: -0.08, y: 0.0}
+      follower:
+        foot: LF
+        action: fwd
+        pivot: {degrees: -98}
+        place: {x: 0.245, y: -0.225}
+      cue: {short: OCHO, long: 'Turn to the left on your left foot; the right foot closes beside it and takes your
+          weight: she pivots and steps across you to your left'}
+    - count: S
+      leader:
+        foot: LF
+        action: close
+        pivot: {degrees: -32}
+        chest: -12
+        open: 0.08
+        place: {x: -0.08, y: 0.0}
+      follower:
+        foot: RF
+        action: fwd
+        pivot: {degrees: 116}
+        place: {x: 0.23, y: 0.227}
+      cue: {short: OCHO, long: 'Turn to the right on your right foot; the left foot closes beside it and takes your
+          weight: she pivots and steps across to your right'}
+    - count: S
+      leader:
+        foot: RF
+        action: close
+        pivot: {degrees: 16}
+        chest: 0
+        open: 0
+        place: {x: -0.1, y: 0.0}
+      follower:
+        foot: LF
+        action: fwd
+        pivot: {degrees: -148}
+        place: {x: 0.072, y: 0.043}
+      cue: {short: OCHO, long: 'Turn back to the front on your left foot; the right foot closes beside it and takes
+          your weight: she pivots and steps in front of you; the embrace closes'}
+    - count: S
+      leader: {foot: LF, action: close, weight: none}
+      follower:
+        foot: LF
+        action: pivot
+        pivot: {degrees: 90}
+      cue: {short: FACE, long: 'Chest square to her and still: she turns to face you. Your left foot stays beside
+          the right, free'}
+  cadencia_left_turn:
+    name: Cadencia turn to the left (a quarter)
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    steps:
+    - count: Q
+      leader:
+        foot: LF
+        action: fwd
+        pivot: {degrees: 30}
+        place: {x: 0.18, y: 0.0}
+      follower:
+        foot: RF
+        action: back
+        pivot: {degrees: 30}
+        place: {x: -0.216, y: -0.135}
+      cue: {short: ROCK, long: 'Rock forward onto the left, a small step, your chest already turning left'}
+    - count: Q
+      leader:
+        foot: RF
+        action: back
+        pivot: {degrees: 30}
+        place: {x: -0.18, y: -0.18}
+      follower:
+        foot: LF
+        action: fwd
+        pivot: {degrees: 30}
+        place: {x: 0.144, y: 0.045}
+      cue: {short: BACK, long: 'Back onto the right, turning left: the foot lands behind you and round to your right,
+          you go round her'}
+    - count: S
+      leader:
+        foot: LF
+        action: fwd
+        pivot: {degrees: 30}
+        place: {x: 0.18, y: 0.0}
+      follower:
+        foot: RF
+        action: back
+        pivot: {degrees: 30}
+        place: {x: -0.216, y: -0.135}
+      cue: {short: FORWARD, long: 'Forward onto the left again, slowly, still turning: the quarter turn is done
+          as the weight arrives'}
+    - count: S
+      leader: {foot: RF, action: close}
+      follower: {foot: LF, action: close}
+      cue: {short: CLOSE, long: 'The right foot comes in beside the left, slowly, and takes the weight'}
+  molinete_left:
+    name: Molinete to the left (a whole turn)
+    start: {leader: RF, follower: LF}
+    end: {leader: RF, follower: LF}
+    system: parallel-solo
+    steps:
+    - count: S
+      leader:
+        foot: LF
+        action: side
+        dir: L
+        open: 0.08
+        place: {x: 0.0, y: 0.25}
+      follower:
+        foot: RF
+        action: side
+        dir: R
+        place: {x: -0.077, y: -0.302}
+      cue: {short: SIDE, long: 'Left foot to the left, and arrive on it completely: this is the foot you turn on.
+          Let the embrace open a little'}
+    - count: Q
+      leader:
+        foot: LF
+        action: pivot
+        chest: 15
+        pivot: {degrees: 45}
+      follower:
+        foot: LF
+        action: back
+        turn: 45
+        pivot: {degrees: 60}
+        place: {x: -0.308, y: -0.23}
+      cue: {short: PIVOT, long: 'Chest first, then the hips: turn to the left on the left foot, the other foot beside
+          it: she steps back behind herself'}
+    - count: Q
+      leader:
+        foot: LF
+        action: pivot
+        pivot: {degrees: 45}
+      follower:
+        foot: RF
+        action: side
+        dir: R
+        turn: 45
+        pivot: {degrees: -60}
+        place: {x: 0.0, y: -0.19}
+      cue: {short: PIVOT, long: 'Keep turning to the left on the left foot, the other foot beside it: she steps
+          to the side, facing you'}
+    - count: Q
+      leader:
+        foot: LF
+        action: pivot
+        pivot: {degrees: 45}
+      follower:
+        foot: LF
+        action: fwd
+        turn: 45
+        pivot: {degrees: -60}
+        place: {x: 0.257, y: -0.28}
+      cue: {short: PIVOT, long: 'Keep turning to the left on the left foot, the other foot beside it: she steps
+          forward'}
+    - count: Q
+      leader:
+        foot: LF
+        action: pivot
+        pivot: {degrees: 45}
+      follower:
+        foot: RF
+        action: side
+        dir: R
+        turn: 45
+        pivot: {degrees: 60}
+        place: {x: 0.044, y: -0.138}
+      cue: {short: PIVOT, long: 'Keep turning to the left on the left foot, the other foot beside it: she steps
+          to the side, facing you'}
+    - count: Q
+      leader:
+        foot: LF
+        action: pivot
+        pivot: {degrees: 45}
+      follower:
+        foot: LF
+        action: back
+        turn: 45
+        pivot: {degrees: 60}
+        place: {x: -0.206, y: -0.231}
+      cue: {short: PIVOT, long: 'Keep turning to the left on the left foot, the other foot beside it: she steps
+          back behind herself'}
+    - count: Q
+      leader:
+        foot: LF
+        action: pivot
+        pivot: {degrees: 45}
+      follower:
+        foot: RF
+        action: side
+        dir: R
+        turn: 45
+        pivot: {degrees: -60}
+        place: {x: -0.001, y: -0.191}
+      cue: {short: PIVOT, long: 'Keep turning to the left on the left foot, the other foot beside it: she steps
+          to the side, facing you'}
+    - count: Q
+      leader:
+        foot: LF
+        action: pivot
+        pivot: {degrees: 45}
+      follower:
+        foot: LF
+        action: fwd
+        turn: 45
+        pivot: {degrees: -60}
+        place: {x: 0.254, y: -0.28}
+      cue: {short: PIVOT, long: 'Keep turning to the left on the left foot, the other foot beside it: she steps
+          forward'}
+    - count: Q
+      leader:
+        foot: LF
+        action: pivot
+        pivot: {degrees: 45}
+      follower:
+        foot: RF
+        action: side
+        dir: R
+        turn: 45
+        pivot: {degrees: 60}
+        place: {x: 0.014, y: 0.009}
+      cue: {short: PIVOT, long: 'Keep turning to the left on the left foot, the other foot beside it: she steps
+          to the side, facing you. You face the way you started'}
+    - count: S
+      leader: {foot: RF, action: close, chest: 0, open: 0}
+      follower:
+        foot: LF
+        action: close
+        place: {x: 0.08, y: 0.0}
+      cue: {short: CLOSE, long: 'Close the right foot to the left and stand on it, chest square to her: the left
+          foot is free. The embrace closes'}

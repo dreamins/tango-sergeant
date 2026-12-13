@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
+from old_figures import old_library
 from tango_sergeant.anim.checks import check, weight_windows
 from tango_sergeant.anim.curves import erode_smooth, rotate, sub
 from tango_sergeant.anim.lead import leads, windows
@@ -34,6 +35,8 @@ from tango_sergeant.choreo import load_library
 from tango_sergeant.choreo.model import Figure, RoleStep, Sequence
 
 LIB = load_library()
+# The figures of 2026-12-12 that solver mechanisms are tested on (tests/fixtures).
+OLD = old_library(LIB)
 MOTION = load_motion()
 # As before SOLVER 18.9 (flow off, her landing aimed through his next pivot): the golden cases
 # whose places were fitted then, and the features flow replaces on a flow pivot.
@@ -272,8 +275,10 @@ def test_moving_the_weighted_foot_is_an_error():
 def test_rock_steps_replace_without_lifting_the_foot():
     couple, poses = solved(LIB.figures["cadencia_in_place"])
     replaced = [r for r in couple.leader.landings if r.replace]
-    assert len(replaced) == 1  # the change back after the rock forward: one rock (the owner)
-    last = couple.steps[1].land
+    # The change back after the rock forward and the change forward again: one step, three
+    # weights (the owner, 2026-12-13: no step after the rock).
+    assert len(replaced) == 2
+    last = couple.steps[2].land
     k0, k1 = poses.index(0.0), poses.index(last) + 1
     assert poses.leader.contact["LF"][k0:k1].all()
     assert poses.leader.contact["RF"][k0:k1].all()
@@ -283,7 +288,7 @@ def test_after_the_cadencia_the_walking_foot_goes_on_without_collecting():
     # SOLVER 4.2; the owner: "you are not supposed to collect your walking foot when you are
     # doing cadenzia you keep going". After the rock his left foot stands ahead, free, and goes
     # on forward into the full step: it never comes back toward the right foot.
-    couple = solve_figure(LIB.figures["cadencia_in_place"], MOTION, lib=LIB)
+    couple = solve_figure(OLD.figures["cadencia_in_place"], MOTION, lib=OLD)
     lead = couple.leader
     walk = next(mo for mo in lead.tracks["LF"] if isinstance(mo, Moving) and mo.mode == "onward")
     yaw = lead.yaw(walk.land)
@@ -505,21 +510,22 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
     spc = MOTION.samples_per_count
     u = -MOTION.first_window + np.arange(len(poses.leader.chest_yaw)) / spc
     # Since 2026-12-11 (the owner: "It needs to move and change weight from one foot to the
-    # other") he changes weight with each of her steps: he turns on the foot he stands on toward
-    # the side she steps to and the other foot closes beside it. His feet stay near his spot,
-    # his hips turn to either side and come back.
+    # other") he changes weight with each of her steps, turning on the foot he stands on toward
+    # the side she steps to. Since 2026-12-13 ("Again the guy STEPS to the side") the free foot
+    # comes in and steps out 20 cm with her second and third steps, and closes with her first
+    # and last: each foot goes 22 cm from where it began, and his hips turn to either side
+    # and come back.
     for foot in ("LF", "RF"):
         ball = np.array([couple.leader.foot(foot, float(x)).xy for x in u])
-        # (20 cm: turning less since flow, his four closes back add up nearer one line.)
-        assert 0.02 < np.linalg.norm(ball - ball[0], axis=1).max() < 0.20
+        assert 0.15 < np.linalg.norm(ball - ball[0], axis=1).max() < 0.30
     hips = np.degrees(np.array([couple.leader.yaw(float(x)) for x in u]))
-    assert 30 < hips.max() - hips.min() < 45  # 20 to his right, 16 to his left
+    assert 40 < hips.max() - hips.min() < 55  # 24 to his right, 24 to his left
     assert hips[-1] == pytest.approx(hips[0], abs=1e-6)
     leads = [s.step.leader for s in couple.steps if s.kind == "content"]
     assert [(rs.action, rs.foot, rs.transfers) for rs in leads] == [
         ("close", "LF", True),
-        ("close", "RF", True),
-        ("close", "LF", True),
+        ("side", "RF", True),
+        ("side", "LF", True),
         ("close", "RF", True),
         ("close", "LF", False),
     ]
@@ -616,7 +622,7 @@ def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
     assert lead.foot("LF", end).pitch == 0.0 and lead.foot("RF", end).pitch == 0.0
     # In a rock the foot freed by the first step stays where it stands until the weight comes
     # back onto it, so it rests on its toe too; the foot freed by the rock back moves on.
-    rock = solve_figure(LIB.figures["cadencia_in_place"], MOTION, lib=LIB)
+    rock = solve_figure(OLD.figures["cadencia_in_place"], MOTION, lib=OLD)
     for dancer, freed in ((rock.leader, "RF"), (rock.follower, "LF")):
         tipped = [m for m in dancer.tracks[freed] if isinstance(m, Resting) and m.pitch != 0.0]
         assert [m.pitch for m in tipped] == pytest.approx([half])
@@ -1034,8 +1040,8 @@ def test_a_couple_turn_spreads_its_pivot_over_the_step():
     # SOLVER 19.5, 2: both dancers pivot the same way on a weight step: the heading turns from
     # the first stepping foot's release to the end of the last weight shift, one monotone
     # curve through the turning steps; the standing foot turns until each landing.
-    fig = LIB.figures["cadencia_left_turn"]
-    couple = solve_figure(fig, MOTION, lib=LIB)
+    fig = OLD.figures["cadencia_left_turn"]
+    couple = solve_figure(fig, MOTION, lib=OLD)
     lead = couple.leader
     assert {0, 1, 2} <= lead.spread_turns
     first, last = lead.landings[0], lead.landings[2]
@@ -1053,7 +1059,7 @@ def test_a_couple_turn_spreads_its_pivot_over_the_step():
     high = MOTION.model_copy(
         update={"couple": MOTION.couple.model_copy(update={"spread_from": 31.0})}
     )
-    assert solve_figure(fig, high, lib=LIB).leader.spread_turns == set()
+    assert solve_figure(fig, high, lib=OLD).leader.spread_turns == set()
 
 
 def test_the_chest_leads_a_run_and_gives_it_back():
@@ -1061,7 +1067,7 @@ def test_the_chest_leads_a_run_and_gives_it_back():
     # the first pivot and back on them by the run's last landing.
     # Solved with a lead of 20 degrees, the value the item's 10 degrees were written for; the
     # figure itself leads with 15 (20 put her shoes into each other, SOLVER 19.9).
-    fig = LIB.figures["molinete_left"]
+    fig = OLD.figures["molinete_left"]
     steps = [
         st.model_copy(update={"leader": st.leader.model_copy(update={"chest": 20.0})})
         if st.leader.chest == 15
@@ -1069,7 +1075,7 @@ def test_the_chest_leads_a_run_and_gives_it_back():
         for st in fig.steps
     ]
     assert steps != list(fig.steps)
-    couple = solve_figure(fig.model_copy(update={"steps": steps}), MOTION, lib=LIB)
+    couple = solve_figure(fig.model_copy(update={"steps": steps}), MOTION, lib=OLD)
     poses = sample(couple, MOTION)
     lead, d = couple.leader, poses.leader
     run = sorted(lead.runs)
@@ -1337,3 +1343,124 @@ def test_collect_brings_the_foot_in_before_it_steps_out_again():
     assert min(gap) > 0.9 * gap[0]
     with pytest.raises(ValueError, match="collect"):
         RoleStep(foot="LF", action="close", collect=True)
+
+
+# --- The owner's corrections of 2026-12-13 (docs/DANCE_RULES.md) ---------------------------
+
+
+def _report(name):
+    couple = solve_figure(LIB.figures[name], MOTION, lib=LIB)
+    return couple, check(couple, sample(couple, MOTION), MOTION)
+
+
+def test_direct_belongs_to_a_travelling_step_and_excludes_collect():
+    side = {"foot": "RF", "action": "side", "dir": "R"}
+    assert RoleStep.model_validate({**side, "direct": True}).direct
+    with pytest.raises(ValidationError, match="direct"):
+        RoleStep.model_validate({**side, "direct": True, "collect": True})
+    with pytest.raises(ValidationError, match="direct"):
+        RoleStep.model_validate({"foot": "RF", "action": "close", "direct": True})
+
+
+def test_a_direct_step_goes_straight_from_where_the_foot_stands():
+    # SOLVER 20.7: his right foot, behind him after the rock, would go to its landing through
+    # the collected point beside his left foot, where her front foot stands (the owner: "he
+    # kicks her"). With `direct` it goes in one line, and without it by the old way.
+    fig = LIB.figures["cadencia_left_turn"]
+    assert fig.steps[1].leader.direct and fig.steps[1].leader.action == "side"
+
+    def mode(figure):
+        lead = solve_figure(figure, MOTION, strict=False, lib=LIB).leader
+        land = lead.landings[1].land
+        return next(
+            mo.mode for mo in lead.tracks["RF"] if isinstance(mo, Moving) and mo.land == land
+        )
+
+    assert mode(fig) == "onward"
+    steps = list(fig.steps)
+    steps[1] = steps[1].model_copy(
+        update={"leader": steps[1].leader.model_copy(update={"direct": False})}
+    )
+    assert mode(fig.model_copy(update={"steps": steps})) == "path"
+
+
+@pytest.mark.parametrize(
+    ("name", "least"), [("cadencia_left_turn", 0.03), ("cadencia_left_half_turn", 0.02)]
+)
+def test_the_cadencia_turn_steps_to_the_side(name, least):
+    # The owner, 2026-12-13: "imagine cadenzia with a rotation when the back foot loses the
+    # weight it does a step to the side." The rock is the cadencia's own, without a turn; the
+    # foot left behind steps out to the side; and the partners' shoes, which passed 0.4 cm
+    # apart, stay this far apart (check 7b's measure).
+    fig = LIB.figures[name]
+    rock, side = fig.steps[0].leader, fig.steps[1].leader
+    assert (rock.action, rock.pivot) == ("fwd", None)
+    assert (side.foot, side.action, side.direct) == ("RF", "side", True)
+    _, report = _report(name)
+    assert report.failures == []
+    assert report.metrics["shoe_gap_min"] >= least
+
+
+def test_the_cadencia_is_one_step_and_three_weights():
+    # The owner, 2026-12-13: "you cadenzia with left then immediately cadenzia with" right,
+    # "you don't do a in-step in between": no foot steps after the rock, and in seq2 the
+    # cadencia on the right foot follows the one on the left with nothing between.
+    for name in ("cadencia_in_place", "cadencia_in_place_right"):
+        steps = LIB.figures[name].steps
+        assert [s.leader.action for s in steps] == ["fwd", "change", "change"]
+        assert [s.follower.action for s in steps] == ["back", "change", "change"]
+    items = [getattr(item, "figure", None) for item in LIB.sequences["seq2"].items]
+    at = items.index("cadencia_in_place")
+    assert items[at + 1] == "cadencia_in_place_right"
+
+
+def test_the_leader_steps_to_the_side_in_the_forward_ochos():
+    # The owner, 2026-12-13: "Again the guy STEPS to the side". With her second and third
+    # ochos his free foot comes in and steps out (20 cm either way); his feet are twice as
+    # far apart as when he closed on every step (16 cm).
+    steps = LIB.figures["forward_ochos"].steps
+    for step, y in ((steps[1], -0.20), (steps[2], 0.20)):
+        assert step.leader.action == "side" and step.leader.collect
+        assert step.leader.place.y == pytest.approx(y)
+    couple, report = _report("forward_ochos")
+    assert report.failures == []
+    poses = sample(couple, MOTION)
+    apart = np.linalg.norm(poses.leader.ball["LF"] - poses.leader.ball["RF"], axis=1)
+    assert apart.max() > 0.30
+
+
+def test_the_zigzag_turns_her_hips_past_a_quarter_between_steps():
+    # The owner, 2026-12-13: "ochos are infinity simbols she needs to travel and turn". Her
+    # hips turn 65 to 75 degrees to either side of facing him (60 until then), and she still
+    # travels: every step of hers is a step back.
+    steps = LIB.figures["travelling_back_ochos"].steps
+    turns = [s.follower.pivot.degrees for s in steps]
+    assert sum(turns) == 0
+    assert [abs(d) >= 130 for d in turns] == [False, True, True, False]
+    assert abs(turns[0]) > 60
+    assert all(s.follower.action == "back" for s in steps)
+    assert _report("travelling_back_ochos")[1].failures == []
+
+
+@pytest.mark.parametrize(("name", "foot"), [("molinete_left", "LF"), ("molinete_right", "RF")])
+def test_the_molinete_has_one_hook_and_his_shoes_stay_apart(name, foot):
+    # The owner: "Molinette only one hook" (2026-12-06), "there needs to be a hook.. let's
+    # travel then do molinette too" (2026-12-13). One hook with weight, entered from a walk,
+    # undone by a half turn on both feet; and his own shoes, which stood 9 cm into each other
+    # in the hook of 2026-12-06 ("physically impossible"), never meet (check 7c).
+    fig = LIB.figures[name]
+    hooks = [i for i, s in enumerate(fig.steps) if s.leader.action == "cross"]
+    assert len(hooks) == 1
+    hook = fig.steps[hooks[0]].leader
+    assert (hook.foot, hook.cross, hook.weight) == (foot, "behind", None)
+    both = [
+        s.leader.pivot.degrees
+        for s in fig.steps
+        if s.leader.pivot and s.leader.pivot.feet == "both"
+    ]
+    assert abs(sum(both)) == 180
+    walked = fig.lead_in == "walk_in" or fig.steps[0].leader.action == "fwd"
+    assert walked and hooks[0] >= 1
+    _, report = _report(name)
+    assert report.failures == []
+    assert not [w for w in report.warnings if w.startswith("7c") and "leader" in w]

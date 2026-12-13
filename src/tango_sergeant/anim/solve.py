@@ -490,6 +490,11 @@ class Moving:
     near_start: Vec | None = None
     near_tangents: tuple[Vec, Vec] = ((0.0, 0.0), (0.0, 0.0))
     near_until: float = 0.0
+    # SOLVER 20.6: in a tucked pivot the free toe stays at the floor: the heel peels at least
+    # as far as keeps the toe (`toe_len` ahead of the ball) within `toe_most` of the floor,
+    # however early the ball is up. None: the peel keeps its own time.
+    toe_most: float | None = None
+    toe_len: float = 0.05
 
     def _yaw(self, g: float, lag: float = 0.0, w: float = 0.0) -> float:
         """The foot's heading at travel progress ``g``, before its share of the pivot's turn is
@@ -699,6 +704,8 @@ class Moving:
             arrive = smoothstep(1.0 - self.flat, 1.0, q)
             rise = smoothstep(0.0, self.rise_by, q)
             pitch = -self.peel * rise * (1.0 - arrive) + self.end_pitch * arrive
+            if self.toe_most is not None and z > self.toe_most:
+                pitch = min(pitch, -math.asin(min(1.0, (z - self.toe_most) / self.toe_len)))
             if self.orbit is not None and self._orbits():
                 # Never nearer him than the arc from its start to its landing: the path is
                 # pushed out along its own bearing where it would cut inside the arc.
@@ -1716,6 +1723,8 @@ class Dancer:
             mode = "line"  # starts collected, or ends collected (close, change)
         elif rs.collect:
             mode = "path"  # SOLVER 19.1: in beside the standing foot, then out, as content says
+        elif rs.direct and dist(p0, p2) > 1e-6:
+            mode = "onward"  # SOLVER 20.7: straight from where it stands, as content says
         elif dist(p0, p2) > 1e-6 and past_collected(p0, p1, p2) >= ONWARD_PAST:
             # Already past the standing foot: it goes on, it does not come back to collect
             # (SOLVER 4.2; the owner: "you keep going", after the cadencia's rock).
@@ -1756,6 +1765,9 @@ class Dancer:
                 over = (False, goes_over(p0, p2, fwd))
             lift1 = max(lift1, OVER_LIFT) if over[0] else lift1
             lift2 = max(lift2, OVER_LIFT) if over[1] else lift2
+        tucks = (
+            spin is not None and mode == "path" and abs(math.degrees(delta)) >= m.pivot.tuck_from
+        )
         return Moving(
             a=a,
             t_r=a + release * window,
@@ -1785,9 +1797,9 @@ class Dancer:
             contact0=current.contact,
             fwd=fwd,
             over=over,
-            tucked=self.tuck_times(spin, a + release * window, step=True)
-            if spin is not None and mode == "path" and abs(math.degrees(delta)) >= m.pivot.tuck_from
-            else None,
+            tucked=self.tuck_times(spin, a + release * window, step=True) if tucks else None,
+            toe_most=m.pivot.toe_most if tucks else None,
+            toe_len=m.checks.shoe_toe,
         )
 
     def _pass_over(
