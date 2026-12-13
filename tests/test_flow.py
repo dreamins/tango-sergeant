@@ -244,16 +244,17 @@ def test_a_close_does_not_count_as_a_stop():
 
 
 def test_a_stop_between_two_travelling_steps_fails():
-    # back_ochos: he changes weight with each of her back steps. Kept moving he is still 0.27
-    # count at most; waiting through her pivots (flow.keep_moving false), 0.53, and test 17
-    # fails.
+    # back_ochos: he steps to the side with each of her back steps and collects between them
+    # (SOLVER 19.1; until 2026-12-12 he changed weight where he stood, and was still 0.27
+    # count). Kept moving he is still 0.20 count at most; waiting through her pivots
+    # (flow.keep_moving false), 0.73 (0.53 before the steps), and test 17 fails.
     _, _, report = _flow_report("back_ochos")
     assert report.metrics["leader.flow_still_counted"] == 3.0
-    assert report.metrics["leader.flow_still"] == pytest.approx(0.27, abs=0.01)
+    assert report.metrics["leader.flow_still"] == pytest.approx(0.20, abs=0.01)
     assert report.ok
     stays = _with(MOTION, "flow", keep_moving=False)
     _, _, report = _flow_report("back_ochos", stays)
-    assert report.metrics["leader.flow_still"] == pytest.approx(0.53, abs=0.01)
+    assert report.metrics["leader.flow_still"] == pytest.approx(0.73, abs=0.01)
     assert [f for f in report.failures if f.startswith("17 flow: the leader's pelvis is still")]
 
 

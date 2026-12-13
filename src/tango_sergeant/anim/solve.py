@@ -1474,7 +1474,7 @@ class Dancer:
             rs.action not in OUT_OF_CROSS_EXCEPT
             and self._tight(standing, stand_time, stand) is not None
         )
-        if spin is None and dist(target, current.xy) < m.steps.replace_within:
+        if spin is None and not rs.collect and dist(target, current.xy) < m.steps.replace_within:
             record.replace = True
             landed = current
         else:
@@ -1615,6 +1615,8 @@ class Dancer:
             mode = "cross"  # a quadratic curve, no collect waypoint
         elif l1 < 0.01 or l2 < 0.01:
             mode = "line"  # starts collected, or ends collected (close, change)
+        elif rs.collect:
+            mode = "path"  # SOLVER 19.1: in beside the standing foot, then out, as content says
         elif dist(p0, p2) > 1e-6 and past_collected(p0, p1, p2) >= ONWARD_PAST:
             # Already past the standing foot: it goes on, it does not come back to collect
             # (SOLVER 4.2; the owner: "you keep going", after the cadencia's rock).

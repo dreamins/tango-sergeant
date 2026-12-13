@@ -64,6 +64,7 @@ Per-role step fields:
 | `place` | `{x: , y: }` | landing point in metres, mover's frame; omit for the default |
 | `lower` | metres | extra knee bend, held until changed |
 | `chest` | degrees | leader only: his chest turned from his hips, positive = left, held until changed; `0` gives it back to aiming at her; allowed on a `hold` |
+| `collect` | `true` | on `fwd`, `back`, `side` only: the stepping foot comes in beside the standing foot first and then goes out, even when it already stands where it is to land (step to the side, collect, step to the side; SOLVER 19.1) |
 
 A role set to null (or omitted) stays still for that step.
 

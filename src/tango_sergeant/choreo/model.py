@@ -52,6 +52,7 @@ OPEN_MAX = 0.15
 # SOLVER 15: a step's own length, a factor on its default place, on travelling steps only.
 STRIDE_ACTIONS = ("fwd", "back", "side")
 STRIDE_RANGE = (0.5, 1.5)
+COLLECT_ACTIONS = ("fwd", "back", "side")  # SOLVER 19.1
 
 
 class RoleStep(Strict):
@@ -79,6 +80,10 @@ class RoleStep(Strict):
     # This step's length as a share of its default (SOLVER 15): the cruzada's step longer than
     # the salida's last. Not with `place`; the lane's sideways part is not scaled.
     stride: float | None = None
+    # The stepping foot comes in beside the standing foot first and then goes out, even when it
+    # already stands out on that side or where it is to land (SOLVER 19.1: step to the side,
+    # collect, step to the side). Only on a side, fwd or back step.
+    collect: bool = False
 
     @model_validator(mode="after")
     def _consistent(self) -> RoleStep:
@@ -107,6 +112,8 @@ class RoleStep(Strict):
             lo, hi = STRIDE_RANGE
             if not lo <= self.stride <= hi:
                 raise ValueError(f"'stride' must be from {lo} to {hi}: {self.stride}")
+        if self.collect and self.action not in COLLECT_ACTIONS:
+            raise ValueError(f"'collect' does not apply to action {self.action!r}")
         if self.free is not None and self.action != "hold":
             raise ValueError("'free: stay' only applies to a hold")
         if self.cross is not None and self.action != "cross":

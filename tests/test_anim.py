@@ -297,7 +297,8 @@ def test_after_the_cadencia_the_walking_foot_goes_on_without_collecting():
 def test_a_figure_leaving_his_free_foot_ahead_walks_on():
     # SOLVER 6: solved alone, it takes the loop_exit walk, not a close (the collect the owner
     # ruled out); a figure ending with the free foot behind him does not.
-    ahead = solve_figure(LIB.figures["cadencia_left_turn"], MOTION, lib=LIB)
+    # (travelling_back_ochos; the cadencia turn to the left did until it was given a close.)
+    ahead = solve_figure(LIB.figures["travelling_back_ochos"], MOTION, lib=LIB)
     assert any(s.kind == "exit" for s in ahead.steps)
     behind = solve_figure(LIB.figures["cadencia_in_place"], MOTION, lib=LIB)
     assert not any(s.kind == "exit" for s in behind.steps)
@@ -1135,3 +1136,39 @@ def test_her_left_arm_reaches_the_bake():
         "return_facing": 10.0,
         "leave_facing": 14.0,
     }
+
+
+def test_collect_brings_the_foot_in_before_it_steps_out_again():
+    # SOLVER 19.1: in the back ochos he steps to the side, collects while she pivots and steps
+    # to the side again. His right foot is to land where it already stands; with `collect` it
+    # still comes in beside the left foot on the way. Without the field it stays planted.
+    from tango_sergeant.choreo.model import RoleStep
+
+    fig = LIB.figures["back_ochos"]
+    assert [st.leader.collect for st in fig.steps] == [False, True, True, True, False]
+    lead = solve_figure(fig, MOTION, lib=LIB).leader
+    second = solve_figure(fig, MOTION, lib=LIB).steps[1].land
+    u = np.linspace(second - 2.0, second, 200)
+    gap = [
+        math.hypot(
+            lead.foot("RF", x).x - lead.foot("LF", x).x, lead.foot("RF", x).y - lead.foot("LF", x).y
+        )
+        for x in u
+    ]
+    assert min(gap) < 0.6 * gap[0]  # it came in
+    assert gap[-1] == pytest.approx(gap[0], abs=0.08)  # and went out again
+    plain = [
+        st.model_copy(update={"leader": st.leader.model_copy(update={"collect": False})})
+        for st in fig.steps
+    ]
+    still = solve_figure(fig.model_copy(update={"steps": plain}), MOTION, lib=LIB).leader
+    gap = [
+        math.hypot(
+            still.foot("RF", x).x - still.foot("LF", x).x,
+            still.foot("RF", x).y - still.foot("LF", x).y,
+        )
+        for x in u
+    ]
+    assert min(gap) > 0.9 * gap[0]
+    with pytest.raises(ValueError, match="collect"):
+        RoleStep(foot="LF", action="close", collect=True)
