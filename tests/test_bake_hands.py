@@ -112,7 +112,10 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
         and "GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 60, 90, 5" in SOURCE
         and "carry.update(yaw=yaw, tilt=tilt)" in SOURCE
     )
-    assert "def lift_envelope(" in SOURCE and "lay(lift_given, elbow_given, held)" in SOURCE
+    assert (
+        "def lift_envelope(" in SOURCE
+        and "lay(lift_given, elbow_given, held, target_mean)" in SOURCE
+    )
     # 17.18: the curls found are kept over a window and the clip is laid again, the fingers
     # given; a third time, once, where a finger had to open further.
     assert "held = keep_all(curl_found)" in SOURCE and "for laying in (2, 3):" in SOURCE
@@ -436,6 +439,53 @@ def test_a_hands_curls_are_kept_joint_by_joint_and_the_thumb_lays_the_other_way(
     kept = names["keep_curls"](found, None, 1.5)
     assert {d["index_01_r"] for d in kept} == {20.0}
     assert kept[5]["thumb_lay"] == 10.0 and kept[0]["thumb_lay"] == 10.0  # the greatest, held
+
+
+def test_a_direction_that_shakes_reads_its_turn_and_its_there_and_backs():
+    """17.19, 4d's print: a palm turning 4 degrees one way and back each sample; a steady turn
+    of 1 degree a sample reads 1, nothing over 2, no there-and-back."""
+    tree = ast.parse(SOURCE)
+    names: dict = {"math": math}
+    node = next(
+        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "direction_moves"
+    )
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    moves = names["direction_moves"]
+
+    def at(deg):
+        return (math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0.0)
+
+    big, k, share, backs = moves([at(4 * (i % 2)) for i in range(9)])
+    assert big == pytest.approx(4.0) and share == 1.0 and backs == 7
+    big, k, share, backs = moves([at(i) for i in range(9)])
+    assert big == pytest.approx(1.0) and share == 0.0 and backs == 0
+    big, k, share, backs = moves([at(4 * (i % 2)) for i in range(9)], 2)
+    assert big == pytest.approx(0.0, abs=1e-6)  # every other sample: the same direction
+
+
+def test_a_shaking_laid_target_is_held_at_its_mean():
+    """17.19, 4d: a palm shaking 4 degrees each sample is given its mean, unit, and the fingers
+    stay square to it; a steady target stays as it is."""
+    tree = ast.parse(SOURCE)
+    names: dict = {"math": math}
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "mean_targets")
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    mean = names["mean_targets"]
+    assert constant("HOLD_AROUND") == 0.25
+
+    def palm(deg):
+        r = math.radians(deg)
+        return (0.0, math.sin(r), -math.cos(r))
+
+    targets = [((0.1, 0.2, 0.3), palm(4 * (k % 2)), (1.0, 0.0, 0.0)) for k in range(31)]
+    out = mean(targets, 7)
+    for wrist, p, f in out[7:-7]:
+        assert wrist == pytest.approx((0.1, 0.2, 0.3))
+        assert math.sqrt(_dot(p, p)) == pytest.approx(1.0)
+        assert abs(_dot(p, f)) < 1e-9 and math.sqrt(_dot(f, f)) == pytest.approx(1.0)
+        assert _deg(p, palm(2)) < 0.2  # the mean of 0 and 4, within an odd window's lean
+    steady = [((0.0, 0.0, 0.0), (0.0, 0.0, -1.0), (1.0, 0.0, 0.0))] * 9
+    assert mean(steady, 3) == steady
 
 
 def test_a_steep_forearm_costs_the_path_nothing():
