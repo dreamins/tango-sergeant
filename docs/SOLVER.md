@@ -4445,3 +4445,164 @@ his closes are 13 to 16 cm. Tests (`tests/test_flow.py`): a stop over 0.30 betwe
 travelling steps fails (back_ochos with `flow.keep_moving: false`, 0.53, his), a close does not
 count (forward_ochos; with `flow_travel` 0.10 his closes count, 0.50, and fail), the cadencia
 half turn has flow pivots on the content and none solved, so no run.
+## 19. Movement: he steps, and a step takes its own time (Fable, 2026-12-12)
+
+The owner, 2026-12-12, on the app: "all advanced figures are a clusterfuck. Cadenzia turns are
+wrong you do basically just one cadencia not jmup back and forth, ochos still one more time -
+the leader should move to ne feet, collect the other, move etc. There isn't enough MOVEMENT.
+THe molinettes look completely wrong like the guy is just magically rotating." And the same
+day: "The tango close is super fast and rushed."
+
+### 19.1 `collect`: a step that comes in before it goes out **[built, 2026-12-12: step field, two lines of the solver, content]**
+
+A leader who steps to the side with every ocho stands with his feet apart, and the next step
+to the other side asks his free foot to land where it already stands. Two rules then keep the
+foot still: a target within `steps.replace_within` of the foot leaves it planted (SOLVER 4.2),
+and a foot already past the standing foot goes on without coming in (`ONWARD_PAST`). Both are
+right for the cadencia and wrong here: lesson video B's close-up shows his feet apart as she
+lands, together during her pivot and apart again on her next step.
+
+`collect: true` on a `fwd`, `back` or `side` step (the model refuses it elsewhere) switches
+both rules off for that step: the foot comes in beside the standing foot and goes out again,
+in the step's own window. Without the field nothing changes. Used by `back_ochos` (his second
+to fourth steps, 20 cm).
+
+**Not in `forward_ochos`, back to Opus or to me.** Tried there the same day: side, collect,
+side on his second and third steps (16 cm; on the first ocho a side step puts her first step
+on her own foot, 9.0 cm, and on the fourth the lead comes late, test 14 at 0.73 against 0.5,
+so he closes on those two). Every check of `tango anim check` passes on both sizes, but her
+free toe in the pivots is then 1.9 cm from the standing foot and
+`test_her_own_shoes_stay_apart_through_flow_pivots` holds it to 1.75; with his steps 12 or
+20 cm, or 8 cm further back, it stays at 1.8 to 1.9 or her shoes meet (4.9 cm). The test
+stands, so `forward_ochos` is as it was: he closes with each ocho, 3 to 10 cm back. The
+steps tried, for whoever takes it up: his second step `{foot: RF, action: side, dir: R,
+collect: true, pivot: {degrees: 36}, chest: 12, open: 0.07, place: {x: -0.04, y: -0.16}}`,
+the third its mirror on the left foot with pivot -32, chest -12, open 0.08; her places
+refitted to (-0.006, 0.241), (0.087, -0.224), (0.069, 0.222), (0.072, 0.043).
+
+### 19.2 What the eye sees beside real dancers **[looked at 2026-12-12: eight pairs of frames per figure, a lesson above and the app's bake below; measures from the pose files]**
+
+Forward ochos, back ochos, a rock turn and a giro, each from one lesson, eight moments, beside
+the app's couple at eight moments of the same figure. Ranked by how far the app is from the
+lesson, worst first. "Still" is the share of the figure in which the pelvis moves under
+5 cm a count.
+
+1. **The body stops and starts.** In the lessons no body is still between two steps of a
+   figure. In the app, before this section: leader still 45% of `walk_in`, 31% of
+   `resolution`, 39% of `baldosa`, 48% of `forward_ochos`, 41% of `back_ochos`, 78% of
+   `cadencia_right_turn`, 87% of `molinete_left`. Cause: 19.3.
+2. **He does not step.** Feet 40 to 60 cm apart at mid-step in every lesson frame; in the app
+   his feet were never more than 20 cm apart in the ochos and together through the whole
+   giro. Content, 19.1 and 19.4; the size of his steps is still a third of the lessons'.
+3. **No knees, no height.** Every lesson frame has a bent standing knee and a long free leg;
+   the leader's pelvis rises and falls. In the app his pelvis height changes 0.0 cm in 12 of
+   14 clips (hers 0 to 4 cm) and both his legs stay parallel. Item 3 of 19.3.
+4. **He turns in one piece.** In the giro lesson his shoulders are a clear part of a turn
+   ahead of his hips and his free leg draws on the floor; in the app chest, hips and feet
+   turned together at 45 degrees a count. 19.5.
+5. **Every step the same.** The lessons stretch a pivot over several counts and run the
+   giro's back, side, forward in double time; the app gives each step one length and one
+   duration. Content, not done here: counts are the class's and are not known.
+6. **The embrace does not give.** In the lessons' open embrace the elbows open and close and
+   the distance between the chests changes by a hand's width through an ocho; in the app
+   the frame is one shape (chests 31 to 45 cm, the arms the same from every angle). Not
+   measured further; SOLVER 17 owns the arms.
+7. **Heads.** His head stays level and forward (gaze 59 to 66 degrees from her); the lesson
+   leaders look at her or along the step. Small beside the rest.
+
+### 19.3 A step takes its own time **[design, to build; the first item tried by me as values, the rest not run]**
+
+Measured on `resolution` (forward quick, side quick, close slow), 2026-12-12: the closing
+foot travels from count 1.13 to 1.93, 12 cm at up to 68 cm a count, and then nothing moves
+for two counts; the pelvis drifts at 15 cm a count or less until 2.7 and is still from 2.8.
+The side step: the foot from 0.13 to 0.93 at up to 124 cm a count. So a slow is a quick
+movement and then a stand: a step's whole movement happens in the window BEFORE its count,
+and that window is as long as the step before it, not as long as the step itself. A slow
+after a quick is prepared in one count and then waited out. The lessons: the landing "decides
+the speed", she is invited "to land, to transfer the weight with me", and the leader leads
+"all the journey of the step"; a slow close is drawn in over the slow.
+
+Build items, in this order:
+
+1. **The weight uses half of each side.** `weight.before` 0.40 to 0.50, `weight.after` 0.40
+   to 0.50, `flow.arrive` 0.4 to 0.5. Tried as `--set` on the rig, 2026-12-12: every C1 clip
+   passes all tests; leader still, before to after: `walk_in` 45 to 32% (longest still 1.27
+   to 1.10 counts), `resolution` 31 to 20% (0.70 to 0.50; peak pelvis speed 84 to 67 cm a
+   count), `salida` 26 to 9% (0.53 to 0.20), `baldosa` 39 to 27%, `cruzada` 32 to 20%
+   (0.63 to 0.40). It moves her landings: `forward_ochos` and `seq1` then fail test 13 at
+   2.4 cm and the turning figures by more, so her places in the ochos, the cadencia turns
+   and the molinetes are refitted with it (the refit is mechanical: move each `place` by the
+   correction test 13 reports until it reports under 0.2 cm). Accept: every clip passes
+   `tango anim check` on default sizes and on the rig; the stills above are met within two
+   points.
+2. **A close on a slow arrives during the slow.** For a `close` whose own count is S, the
+   foot's travel ends at `u + timing.close_late * duration` (new, 0.35) instead of at `u`,
+   starting where it starts today; the weight shift is centred on that later landing. The
+   count is still marked by the body: the pelvis is passing the standing foot at `u`.
+   Accept on `resolution`: the closing foot moves for at least 1.4 counts (0.8 today), its
+   peak speed is 40 cm a count or less (68 today), and the pelvis is still for no more than
+   0.6 count before the rest (1.2 today). `baldosa` and `cruzada` unchanged in tests.
+3. **The standing knee works.** His pelvis height follows his feet as hers does: lowest
+   with the feet apart and the weight between them, highest collected. Accept: leader's
+   pelvis height range 1.0 to 2.5 cm in `walk_in`, `salida` and `baldosa` (0.0 today), no
+   sample above the standing height, hip drop test unchanged.
+4. **Test 17 counts every step.** Today it measures stillness only where a flow pivot is
+   (18.9). Extend the stillness measure to every weight step that follows a weight step
+   within the same figure: the pelvis is not under `checks.flow_still_speed` for longer than
+   0.5 count (a metric first; a failure once items 1 and 2 are in).
+
+### 19.4 Content of 2026-12-12 **[content, built; numbers from `tango anim check`, both sizes]**
+
+- `cadencia_left_turn`: one cadencia, quick quick slow and a slow close, 30 degrees on each
+  of the three steps (it was six rocks of 16). The centre of the turn alternates: on his
+  forward steps she goes round him, on his back step he goes round her (18 cm), so the
+  stepping dancer is always on the outside. With both on his spot her shoes met at 9 cm.
+  THE READING OF THE OWNER'S SENTENCE IS MINE; a figure of six rocks of 30 degrees with the
+  same geometry was also tried and passes (a half turn), should the other reading be meant.
+- `cadencia_left_half_turn` and `cadencia_right_turn`: not changed. The half turn is one
+  cadencia already. The right turn is the owner's own description (left foot forward, hook,
+  rotate in place); as a single cadencia without the hook only 30 degrees a step clears the
+  shoes (45: test 7b, 5.1 cm), which is a quarter, not his turn.
+- `back_ochos`: 19.1. Leader still 41 to 39% of the figure; his foot is in motion for 69%
+  of its window (24%); his longest stop between her steps 0.27 to 0.20 count.
+  `forward_ochos`: not changed, see 19.1.
+- `molinete_left`, `molinete_right`: not changed; 19.5.
+
+### 19.5 The turn runs through the step, and the free foot draws **[design, to build; the content tried by me in the solver, 2026-12-12, not kept]**
+
+Two lessons on the giro, in the teachers' words: "from up to down: activate the upper body
+and then the lower body"; the free foot draws on the floor (the lapiz) while she takes her
+back and side steps, and "I go with my lapiz and activate my pivot just in the last moment
+when she is doing forward"; "I collect when she goes side", "I go around her with a side
+step". The app's leader stands on one foot with the other beside it and turns 45 degrees a
+count: the owner's "magically rotating".
+
+Tried as content: on the standing foot his chest 15 degrees ahead; his free foot a
+weightless `side`, `back`, `close` with a `place` (15 cm out, 12 cm behind, in) and a `pivot`
+of 30, 45, 60 degrees on those steps; in the left turn a change of feet half way. It passes
+every check on both sizes (hips 223 degrees a count, corrections 0.1 cm, her shoes as today).
+It is not kept, for one reason: a `pivot` on a step that is not `action: pivot` is turned in
+a short swivel before the step, so his heading moved in 40% of the samples and stood in 60%,
+where the owner asked for "leader continuously rotates" (SOLVER 5) and the run of
+`action: pivot` steps gives it. The same swivel is in the cadencia turns: `cadencia_left_turn`
+and `cadencia_left_half_turn` turn in 12% of the time between their first and last landings,
+at up to 112 and 262 degrees a count; the lesson's rock turn makes its half turn in about one
+second without a stop. Written with `turn` instead (the hips turn through the step) the
+standing foot does not turn and his shoes are 5 to 7 cm into each other.
+
+Build items:
+
+1. **A run takes weightless steps.** A leader's step with `weight: none`, a `pivot` and a
+   `place`, between or after `action: pivot` steps on the same standing foot, belongs to the
+   run: the heading is the run's one continuous turn, and the free foot goes to the `place`
+   (in the standing foot's turning frame) instead of trailing beside it. Accept, with the
+   steps above in `molinete_left`: his heading never stops or turns back from the first
+   pivot's start to the last landing (the existing test of the run, on the new steps); hips
+   at most 260 degrees a count; the free foot's ball on the floor throughout; every check
+   passes on both sizes.
+2. **A pivot of the couple turn is spread over its step.** Where both dancers pivot the same
+   way on a weight step (the couple turn), the turn runs from the release of the stepping
+   foot to the end of the weight shift, eased, instead of before the step. Accept on
+   `cadencia_left_turn` and `cadencia_left_half_turn`: the heading moves in at least 60% of
+   the time between the first and the last landing (12% today); peak turning speed at most
+   twice the mean; tests 7b, 7c and 13 as today.

@@ -4005,3 +4005,33 @@ to be pulled unasked); a joint under straight for long; the hand looks like a bo
 
 **Not verified.** No bake. The trial was arithmetic on the anim files' curl sizes. How open
 the least curl over a clip leaves her fingers on his shoulder.
+
+## For Opus: a step takes its own time (SOLVER 19) (Fable, 2026-12-12)
+
+**The owner**: "There isn't enough MOVEMENT", "The tango close is super fast and rushed", and
+the complex figures "look unnatural" without his being able to say why.
+
+**What I did** (content and one step field, SOLVER 19.1 and 19.4): `collect: true` on a step
+makes the foot come in beside the standing foot before it goes out (two lines in `solve.py`,
+default off, nothing else changes); the leader steps side, collect, side in `back_ochos`;
+`cadencia_left_turn` is one cadencia. `forward_ochos` and the molinetes are as they were:
+what I tried there passes the checks and is held back by one test number (19.1) and by the
+turn stopping between steps (19.5).
+
+**What is yours** (SOLVER 19.3, four items in order): (1) `weight.before`, `weight.after`,
+`flow.arrive` to 0.50 and her places refitted in the turning figures; (2) a slow `close`
+arrives during its slow (`timing.close_late`); (3) the leader's pelvis height follows his
+feet; (4) test 17's stillness on every weight step. And SOLVER 19.5, two items: (1) a run of
+pivots takes weightless steps with a place, so his free foot can draw while he turns without
+a stop; (2) the couple turn's pivot is spread over its step. Each has its acceptance numbers.
+
+**Why it is not done**: item 1 passes on every C1 clip as `--set` values but moves her
+landings in ten clips; items 2 to 4 are solver code.
+
+**Back to me if**: the refit of item 1 does not converge on a figure (a `place` moving more
+than 5 cm); the late close makes the couple's shoes meet in `baldosa` or `cruzada`; the
+pelvis height item changes any hip drop number.
+
+**Not verified.** Items 2 to 4 are not run. The ranked list in 19.2 is from eight pairs of
+frames per figure, one lesson each; the lesson couples dance open embrace with long steps,
+and how much of that the class wants is the owner's or the teacher's to say.
