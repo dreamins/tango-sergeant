@@ -321,14 +321,26 @@ async function say(text) {
   if (url) await engine.playClips([url], 0);
 }
 
+/** The drill's big word, with `cls` the state it is in (count, step, rest, free...). */
+function setCommand(text, cls) {
+  const c = $("command");
+  c.textContent = text;
+  c.className = cls;
+}
+
+/** WHAT?'s key: its word, or while it waits for the phrase to end, what it is doing. */
+function setWhat(text) {
+  $("what").textContent = text;
+  $("what").classList.toggle("pending", text !== "WHAT?");
+}
+
 async function headsetToggle() {
   if (!session) return;
   if (!$("drill").hidden && engine.playing && !session.pending) {
     const t = engine.songTime(Number(settings.calibration || 0));
     session.paused = { rep: t === null ? 0 : screenAt(session.timeline, t).rep ?? 0 };
     stopPlayback();
-    $("command").textContent = "PAUSED";
-    $("command").className = "rest";
+    setCommand("PAUSED", "rest");
     await say("Paused.");
   } else if (session.paused) {
     const { rep } = session.paused;
@@ -366,14 +378,20 @@ async function play(build, from = null, { outline = from === null } = {}) {
   );
   status(persona === settings.persona ? "" : `${settings.persona} cannot keep up here: ${persona} speaks.`);
   Object.assign(session, { build, timeline, persona, pending: null, paused: null });
+  const levels = Object.values(session.levels());
+  // The chest's two lines are kept through a run with a figure at L0 or L1 (SPEC 11).
+  $("drill").classList.toggle("torso", levels.some((l) => l === "L0" || l === "L1"));
+  shown = "";
   show("drill");
   showDrillCouple(build, timeline);
-  $("what").textContent = "WHAT?";
+  setWhat("WHAT?");
   await keepScreenOn(true);
-  const levels = Object.values(session.levels());
   if (outline && timeline.outline && levels.some((l) => l !== "L3")) {
-    $("command").textContent = "LISTEN";
-    $("command").className = "rest";
+    setCommand("LISTEN", "rest");
+    $("footwork").textContent = $("torso-text").textContent = "";
+    const first = timeline.events.find((e) => e.type === "step" && e.cue)?.cue[role()] || "";
+    $("next-cue").textContent = first;
+    $("next").querySelector(".label").hidden = !first;
     const torso = layerFor(session.group.sequence, session.figures, Boolean(build.half_time)) === "torso";
     const url = clipUrl("announce", (torso && timeline.outline_torso) || timeline.outline);
     if (url && !(await engine.playClips([url], 0))) return; // stopped meanwhile
@@ -487,7 +505,7 @@ function what() {
   if (!session || !engine.playing) return;
   if (session.pending) {
     session.pending.presses += 1; // a second press: back to L0 (learn it again)
-    $("what").textContent = `${figureName(session.pending.figure)}: learn it again`;
+    setWhat(`${figureName(session.pending.figure)}: learn it again`);
     return;
   }
   const t = engine.songTime(Number(settings.calibration || 0));
@@ -495,7 +513,7 @@ function what() {
   if (!found) return;
   const at = pauseAt(session.timeline, t) ?? t;
   session.pending = { figure: found.figure, start: found.start, presses: 1 };
-  $("what").textContent = `${figureName(found.figure)}: pausing after this phrase`;
+  setWhat(`${figureName(found.figure)}: pausing after this phrase`);
   engine.stopAt(at).then((stopped) => {
     if (stopped && session?.pending) explainWhat();
   });
@@ -1284,7 +1302,7 @@ function draw() {
   let torso = "";
   if (s.mode === "count") command = s.count.text;
   else if (s.mode === "step") {
-    command = s.step.cue[r];
+    command = s.step.cue?.[r] || "";
     footwork = s.step[r];
     // At L0 and L1 the chest's part is shown under the foot words, in both layers (SPEC 7).
     if (["L0", "L1"].includes(session.levels()[s.step.figure])) torso = s.step.torso_text?.[r] || "";
@@ -1292,18 +1310,17 @@ function draw() {
   else if (s.mode === "rest") command = "REST";
   else if (s.mode === "done") command = "DONE";
   else command = "READY";
-  const next = s.next && s.mode !== "done" ? `next: ${s.next.cue[r]}` : "";
+  const next = (s.next && s.mode !== "done" && s.next.cue?.[r]) || "";
   const reps = timeline.drill.reps;
 
   const key = `${s.mode}|${command}|${footwork}|${torso}|${next}|${s.rep}`;
   if (key !== shown) {
     shown = key;
-    const c = $("command");
-    c.textContent = command;
-    c.className = s.mode;
+    setCommand(command, s.mode);
     $("footwork").textContent = footwork;
     $("torso-text").textContent = torso;
-    $("next").textContent = next;
+    $("next-cue").textContent = next;
+    $("next").querySelector(".label").hidden = !next;
     $("rep").textContent = `rep ${Math.min(s.rep + 1, reps)} / ${reps}${timeline.drill.half_time ? " · half time" : ""}`;
     $("unverified").hidden = !(s.step && !s.step.verified);
   }

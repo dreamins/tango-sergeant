@@ -205,14 +205,17 @@
     </main>
 
     <main id="drill" class="screen" hidden>
+      <!-- SPEC 11, "The drill screen": dots, the Now band, Next, the picture, the keys. -->
       <div id="dots" aria-hidden="true">
         <span></span><span></span><span></span><span></span>
         <span></span><span></span><span></span><span></span>
       </div>
-      <div id="command">READY</div>
-      <div id="footwork"></div>
-      <div id="torso-text"></div>
-      <div id="next"></div>
+      <div id="now">
+        <div id="command">READY</div>
+        <div id="footwork"></div>
+        <div id="torso-text"></div>
+      </div>
+      <div id="next"><span class="label" hidden>next</span><span id="next-cue"></span></div>
       <div id="meta"><span id="rep"></span><span id="unverified" hidden>unverified footwork</span></div>
       <div id="drill-3d" class="stage" hidden></div>
       <button id="what" class="what">WHAT?</button>

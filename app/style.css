@@ -115,13 +115,29 @@ code { font-size: 0.9em; }
 .tiles button .tile-sub { font-size: 0.875rem; font-weight: 400; color: var(--dim); line-height: 1.4; margin-top: 2px; }
 .ready { color: var(--dim); font-size: 0.875rem; line-height: 1.5; margin: 0; }
 
-/* Drill screen: readable from 2 m with the phone on a chair. */
-#drill { justify-content: space-between; text-align: center; }
+/* Drill screen (SPEC 11, "The drill screen"): one screen high, never scrolling. Sizes are in
+   u, 1% of the words' column inside its 16 px margins (3.8 px on a 412 px phone), through
+   container units on #drill. Top to bottom: dots, the Now band of fixed height, Next, the
+   picture edge to edge in all the height left, the keys. */
+#drill {
+  --u: 1cqw;
+  container-type: inline-size;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+  padding: max(8px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "dots dots" "now now" "next next" "stage stage" "keys what";
+  gap: 6px 8px;
+  text-align: center;
+}
 
-#dots { display: flex; justify-content: center; gap: min(3.5vw, 20px); margin-top: 2vh; }
+#dots { grid-area: dots; display: flex; justify-content: center; gap: calc(3.5 * var(--u)); }
 #dots span {
   flex: none;
-  width: min(6vw, 44px); aspect-ratio: 1;
+  width: calc(5.5 * var(--u)); aspect-ratio: 1;
   border-radius: 50%;
   border: 1px solid var(--line-strong);
 }
@@ -130,39 +146,81 @@ code { font-size: 0.9em; }
 #dots.free span { border-color: var(--line); }
 #dots.free span.now { background: var(--dim); border-color: var(--dim); }
 
+/* The Now band keeps its height whatever is in it, so the picture never changes size. */
+#now { grid-area: now; height: calc(42 * var(--u)); min-height: 0; display: flex; flex-direction: column;
+  justify-content: center; gap: 4px; }
 #command {
-  font-size: clamp(3rem, 19vw, 11rem);
+  flex: none;
+  font-size: calc(var(--size, 20) * var(--u));
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  word-break: break-word;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 #command.count { color: var(--fg); }
 #command.free, #command.rest { color: var(--dim); }
 
-#footwork { font-size: clamp(1.1rem, 5.5vw, 2.2rem); color: var(--fg); min-height: 2.6em; }
+#footwork { font-size: calc(5.5 * var(--u)); line-height: 1.2; color: var(--fg); white-space: nowrap; }
+#torso-text { font-size: calc(4.2 * var(--u)); line-height: 1.3; color: var(--dim); font-style: italic;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#footwork:empty, #torso-text:empty { display: none; }
+/* A run with a figure at L0 or L1 keeps the chest's two lines during the steps, so the cue does
+   not jump from step to step. */
+#drill.torso #now:has(#command.step) #torso-text { display: -webkit-box; min-height: 2.6em; }
 #explain-steps .torso { color: var(--dim); font-style: italic; font-size: 0.9em; }
 #explain-steps .way-in { color: var(--dim); }
 #explain-steps .way-in-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
-#torso-text { font-size: clamp(0.95rem, 4.5vw, 1.6rem); color: var(--dim); font-style: italic; min-height: 1.3em; }
-#next { font-size: clamp(1rem, 5vw, 1.8rem); color: var(--dim); min-height: 1.4em; }
-#meta { display: flex; justify-content: space-between; color: var(--dim); font-size: 1rem; }
-#unverified { color: var(--red); }
 
-/* WHAT?: huge and at the bottom, findable without looking. */
+/* The next step: the smallest thing meant to be read from the chair. */
+#next { grid-area: next; height: calc(13.5 * var(--u)); line-height: calc(13.5 * var(--u)); white-space: nowrap; }
+#next .label { font-size: calc(3.4 * var(--u)); color: var(--dim); text-transform: uppercase;
+  letter-spacing: 0.1em; margin-right: 0.6em; vertical-align: 0.35em; }
+#next-cue { font-size: calc(12 * var(--u)); font-weight: 600; color: var(--fg); }
+
+/* The picture, edge to edge; the repetition line laid over its top left. */
+#drill-3d { grid-area: stage; aspect-ratio: auto; width: calc(100% + 32px); height: auto; min-height: 0;
+  max-width: none; max-height: none; margin: 0 -16px; border-radius: 0; }
+#meta { grid-area: stage; align-self: start; justify-self: start; z-index: 1; pointer-events: none;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 8px;
+  font-size: 13px; color: #ddd; text-shadow: 0 1px 2px #000; }
+#unverified { color: var(--red); }
+#meta #unverified { color: #f1b0a6; } /* the picture's badge colour, over the picture */
+#drill-3d .couple-badge { display: none; } /* said under the repetition line instead */
+
+/* The keys: Pocket lock, Stop, WHAT? in one row, 1 : 1 : 3, WHAT? under the right thumb. */
+#drill > .row { grid-area: keys; gap: 8px; }
+#drill > .row button { height: 64px; padding: 0 4px; font-size: 15px; color: var(--dim); }
 button.what {
-  font-size: clamp(1.6rem, 8vw, 3rem);
+  grid-area: what;
+  height: 64px;
+  padding: 0 8px;
+  font-size: calc(7 * var(--u));
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 4vh 16px;
   border: 1px solid var(--red);
   color: var(--fg);
 }
+button.what.pending { font-size: 14px; font-weight: 500; letter-spacing: 0; line-height: 1.2; }
+
+/* Without the couple the screen is a sign: two rows of four dots, the next step as large as the
+   cue, taller keys, the bands spread evenly over the height. */
+#drill:has(> #drill-3d[hidden]) {
+  grid-template-rows: auto auto auto auto auto;
+  grid-template-areas: "dots dots" "now now" "next next" "meta meta" "keys what";
+  align-content: space-evenly;
+}
+#drill:has(> #drill-3d[hidden]) #dots { display: grid; grid-template-columns: repeat(4, calc(20 * var(--u)));
+  gap: calc(4 * var(--u)); justify-content: center; }
+#drill:has(> #drill-3d[hidden]) #dots span { width: auto; }
+#drill:has(> #drill-3d[hidden]) #next { height: auto; line-height: 1; display: flex; flex-direction: column; gap: 6px; }
+#drill:has(> #drill-3d[hidden]) #next .label { font-size: calc(4.5 * var(--u)); margin: 0; vertical-align: 0; }
+#drill:has(> #drill-3d[hidden]) #next-cue { font-size: calc(20 * var(--u)); font-weight: 700; }
+#drill:has(> #drill-3d[hidden]) #meta { grid-area: meta; align-self: auto; justify-self: stretch; flex-direction: row;
+  justify-content: space-between; padding: 0; font-size: 14px; color: var(--dim); text-shadow: none; }
+#drill:has(> #drill-3d[hidden]) #meta #unverified { color: var(--red); }
+#drill:has(> #drill-3d[hidden]) > .row button, #drill:has(> #drill-3d[hidden]) button.what { height: 96px; }
 
 #explain-text p { margin: 0; line-height: 1.55; }
 .steps { color: var(--fg); line-height: 1.65; }
@@ -198,7 +256,6 @@ label.check input { width: 1.2rem; height: 1.2rem; flex: none; }
 #explain-video { width: 100%; border-radius: 4px; background: #000; margin: 0 0 .8em; }
 .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 55vh; max-width: calc(55vh * 4 / 3); margin: 0 0 .8em;
   border-radius: 4px; overflow: hidden; background: #2b2724; }
-#drill-3d { aspect-ratio: auto; height: 38vh; }
 .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .couple-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap;
   justify-content: space-between; gap: 4px; padding: 6px; background: linear-gradient(transparent, #0008); }
