@@ -477,7 +477,8 @@ movement (rotate frame: "lower", "hold") has the word alone. Write one for every
 - An L0 figure is not drilled cold. Before a drill that contains one, the app offers its Learn card
   (spoken explanation, then the steps one at a time). Finishing the card makes the figure L1. If the
   dancer declines, the figure is called as L1 for that run and stays L0.
-- **WHAT? button** (huge, bottom of the screen; also a headset double-press via the Media Session
+- **WHAT? button** (bottom of the screen, the largest key there, section 11 "The drill screen";
+  also a headset double-press via the Media Session
   `nexttrack` action): lets the current phrase finish, pauses, drops that figure to L1 (L0 on a second
   press), speaks its short explanation (`what`, the listener's own `*_does`, and
   `how_to_remember_direction`), shows the 3D demo and clip, then **[changed]** restarts the current
@@ -632,6 +633,8 @@ verified flag.
     filled, free foot outlined, leader and follower in their colours. This replaces the original 2D SVG
     floor map; keep the same information in it.
 - Role toggle: leader / follower / both. The non-selected partner becomes semi-transparent.
+- **[changed 2026-12-13]** On the drill screen the cameras and the role are two small chips, not
+  the bar of seven buttons (section 11, "The drill screen"). The cards keep the bar.
 - Speed: half time in Learn mode; step-by-step scrubbing by tap.
 - Unverified figures show the badge on the 3D view too.
 - **[new, torso] Showing the lead.** The viewer must be able to see that the chest causes the
@@ -848,16 +851,19 @@ WHAT? button, persona rotation or mid-session promotion, all of which change wha
 
 ## 11. App
 
-Single page, dark, huge type, readable from 2 m with the phone on a chair. A real Android app with
+Single page, dark, huge type, readable from 2 m with the phone on a chair (what that means in
+sizes: "The drill screen" below). A real Android app with
 every built track, clip and animation inside it ("The Android app" below): it works with no network
 and no computer.
 
 - **Top:** current command in giant letters, a count indicator (8 dots pulsing on the real counts), next
   step in smaller text.
 - **Middle:** the 3D couple (section 9) with the camera presets.
+- **[changed 2026-12-13]** The sizes and the order of these on the drill screen are in "The drill
+  screen" below, which replaces the first layout.
 - **Bottom:** reference video: YouTube iframe (IFrame API) cued to the figure's `start`/`end`, looping,
   muted, half speed in Learn mode; thumbnail-sized during Drill. Skip clips whose owners disable embedding.
-- **WHAT?** button across the bottom.
+- **WHAT?** button at the bottom, beside Pocket lock and Stop ("The drill screen").
 - **Settings:** persona, role, level overrides per figure, speed, audio latency calibration.
 - **Modes:**
   0. *Glossary*: every figure as a card (3D loop, clip, what the name means, explain text, level). "Drill this one" builds a
@@ -872,6 +878,141 @@ and no computer.
   couple on the same timeline, scrubbable by step. Optional later: MediaPipe Pose foot timing against
   the grid (ms early/late per step).
 
+### The drill screen **[new: the owner's question, 2026-12-13]**
+
+The owner sent a screenshot of a run on his phone (412 x 924 CSS px, upright) and asked whether
+it is a good use of the screen. It is not, and a mock of the same state shows why (a static
+page with today's style sheet, measured in Chrome at 412 x 924):
+
+| On the screen | Share of the height | What is wrong |
+|---|---|---|
+| The count ("SIX") | 8% | fine |
+| Nothing | 14% | rows kept for the footwork and chest lines, which a count-in does not have |
+| "next: IN" | 3%, 21 px type | the one thing a dancer needs ahead of time; legible to 0.9 m, the spec says 2 m |
+| The 3D couple | 38% | the camera and role buttons wrap to two rows over the feet |
+| WHAT? | 13% | nobody presses it from 2 m; at arm's length it need not be a seventh of the screen |
+| Pocket lock, Stop | below the fold | the screen scrolls during a run |
+
+The eight dots do not repeat the number: during the steps the big word is the step, and the
+dots are the only count. But they are lit for 0.15 s per count, so at a glance (and in a
+screenshot) they are eight empty rings.
+
+**Who looks, and from where.** Three ways of use, and the layout serves them in this order:
+
+1. *On a chair, 2 m away, dancing.* A glance. Only the count, the step and the next step can be
+   read; they are sized for it (table below). The couple is about 75 mm tall on the screen: the
+   direction of travel, a cross or a pivot can be seen, a foot (under 4 mm) cannot.
+2. *In the hand or propped at arm's length, between tries.* The couple is the thing looked at,
+   so it gets all the height the words do not need. The footwork and chest lines are read here.
+3. *In a pocket.* The pocket lock is on and nothing is seen. No layout question.
+
+Legibility is reckoned from the capital height: comfortable at 1/200 of the distance, the limit
+at 1/400. On Android 1 CSS px is 0.159 mm, and the capital of the system face is 0.71 of the
+type size. These are a sign-maker's rule, not a measurement on the phone; the acceptance has
+the owner read the screen from 2 m.
+
+**Unit.** Every size is in **u**, 1% of the width of the words' column inside its 16 px side
+margins: 3.8 px on a 412 px phone, 3.28 px on a 360 px one. The column is at most 640 px wide
+(a tablet gets the same screen, larger, in the middle). Sizes come from the column, not from
+the viewport, so the sideways layout below can use the same numbers.
+
+**Upright, with the couple** (top to bottom; px at 412 x 924):
+
+| Band | Height | In it |
+|---|---|---|
+| Top margin | 8 px, or the safe area if larger | |
+| Dots | 5.5 u (21 px) | eight in one row, 3.5 u apart |
+| Now | 42 u (160 px), fixed | the command, and under it the footwork line and the chest line; centred as a group |
+| Next | 13.5 u (51 px) | the label "NEXT" at 3.4 u in grey, then the next step's cue at 12 u, weight 600, in the foreground colour |
+| The couple | all that is left: 584 px, 63% | edge to edge, no side margins, no rounded corners |
+| Keys | 64 px | Pocket lock, Stop, WHAT? in one row |
+| Bottom margin | 12 px, or the safe area if larger | |
+
+6 px between bands. The screen is exactly one screen high and never scrolls during a run.
+
+The Now band has a fixed height so that the picture never changes size when a line appears.
+What fills it:
+
+| State | Command | Under it |
+|---|---|---|
+| A count ("SIX") | 30 u (114 px; capital 12.9 mm: comfortable to 2.6 m) | nothing; the number has the whole band |
+| A step ("FORWARD") | 20 u (76 px; capital 8.6 mm: comfortable to 1.7 m, legible to 3.4 m), the same for every cue | the footwork line, 5.5 u, one line; then the chest line, 4.2 u italic grey, two lines at most |
+| Any other word or announcement (REST, PAUSED, "NEXT: WALKS IN") | the largest of 30, 20, 15, 11 u at which it fits (below): REST 30, PAUSED 20 | nothing |
+
+- **The command never breaks inside a word and never leaves the band.** Its size is the largest
+  on the ladder 30, 20, 15, 11 u (a step: 20 u at most) at which the words, wrapped at spaces
+  with `floor(100 / (0.66 x size))` letters to a line, need no more than the band's height (42 u;
+  20 u for a step). "SEVEN" is 30, "FORWARD" 20, "NEXT: WALKS IN" 15 on two lines,
+  "NEXT: TRAVELLING BACK OCHOS" 11 on three. The rule is a function of the text alone, so it
+  is tested without a browser.
+- The chest line's two rows are kept empty-or-full for the whole run when any figure in it is at
+  L0 or L1, so the cue does not jump from step to step; in a run with no such figure they are
+  not kept and the cue and the footwork line sit in the middle of the band.
+- The next step at 12 u has a 5.2 mm capital: legible at 2 m, comfortable at 1 m. It is the
+  smallest thing meant to be read from the chair. The footwork and chest lines are for the hand.
+- **Dots.** The counts of the phrase already passed stay filled in the strong hairline colour;
+  the current count's dot is filled in the foreground colour (the one of the phrase: red) from
+  its beat until the next. Its turning bright is the flash "Screen timing" is set by. A free
+  span keeps today's grey flash and fills nothing.
+
+**On the picture**, in its top 40 px, nothing else over it:
+
+- Left: the repetition line ("rep 1 / 2 · half time", 13 px), and under it "unverified
+  footwork" in the colours of the picture's badge (which is then not shown a second time).
+- Right: two chips, 32 px high with a 44 px touch area, 13 px type, each showing its present
+  value. **Camera**: a tap goes to the next of Behind me, Couple, Feet, Floor. **Role**: a tap
+  goes from the dancer's own role to Both to the partner and round. No bar, no menu, nothing
+  over the feet. The camera chosen is remembered for the next run; the role chip starts each
+  run at the role chosen on the first screen.
+- The figure and sequence cards keep their bar of seven buttons: there the picture is the whole
+  screen and choosing is what the reader is doing.
+
+**Keys.** One row, 64 px high, 8 px apart, in the proportions 1 : 1 : 3: Pocket lock, Stop,
+WHAT?. WHAT? is on the right, under the right thumb, 223 x 64 px (35 x 10 mm), still outlined
+in red, its word at 7 u. Stop is not in a corner. While a WHAT? is waiting for the phrase to
+end, its text ("Forward ochos: pausing after this phrase") is set at 14 px on up to three
+lines. Why it may shrink from 13% to 7% of the screen: from the chair it is pressed on the
+headset, and in a pocket the screen takes no touches; the key is for a phone within reach,
+where 10 mm at the bottom edge is found without aiming.
+
+**Upright, without the couple** ("Show the 3D couple during drills" off, or the picture cannot
+start). The screen is a sign; the bands are spread evenly over the height:
+
+| Band | Size |
+|---|---|
+| Dots | two rows of four, each dot 20 u (76 px), 4 u apart: a count that is seen from 2 m |
+| Now | as above, 42 u |
+| Next | "NEXT" at 4.5 u over the cue at 20 u, weight 700: as large as the step |
+| Repetition line | 14 px, grey, "unverified footwork" at its right in red |
+| Keys | the same row, 96 px high |
+
+**On its side** (wider than tall and under 540 px high). Two columns: the words in the left
+42%, the picture in the rest, full height, to the right edge. u is 0.42% of the screen's
+width inside its margins, so on a 924 x 412 screen the words are the size they are upright.
+The left column holds the dots, the Now band, Next and the keys from the top; the height left
+over goes below the keys. Without the couple: the left column holds the dots in two rows, the
+repetition line and the keys; the right column the Now band and Next at 20 u. (Without the
+couple this is written but was not mocked.)
+
+**Acceptance.** In Chrome at 412 x 924, in a run of seq1 at half time with a figure at L1:
+
+1. The screen does not scroll; Pocket lock, Stop and WHAT? are wholly on it.
+2. The picture is at least 60% of the height (584 px expected), and at least 55% at 360 x 740.
+3. No gap between two neighbouring things on the screen is over 5% of the height (46 px),
+   in a count-in, in a step and in an announcement. Without the couple: none over 10%.
+4. Type sizes: a count 114 px, a cue 76 px, the next cue at least 45 px (76 px without the
+   couple), within 1 px.
+5. No command, cue or next cue in any built drill is wider than its box or broken inside a
+   word, at 412 and at 360 px wide; no chest line is cut.
+6. The picture's box has the same size and place in every state of the run: count-in, step,
+   announcement, rest, a step with and without a chest line.
+7. No key and no text lies over the lower 85% of the picture. One tap on the camera chip changes the
+   camera; four taps return to the first; the next run starts with the camera last chosen.
+8. WHAT? is at least 60 px high and 200 px wide and no more than 8% of the height.
+9. At any moment of a counted phrase the number of filled dots is the count.
+10. On its side at 924 x 412: nothing scrolls, the picture is the full height, the type sizes
+    are within 2 px of the upright ones.
+11. The owner, 2 m from the phone on a chair, reads the count, the step and the next step.
 ### The Android app **[changed: owner decision, 2026-12-05]**
 
 **[changed 2026-12-07]** The APK no longer has the drills inside. It is the music-free app, and

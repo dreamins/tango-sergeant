@@ -4206,3 +4206,44 @@ The home cell itself (t +0.0, phi 0) and the row t -0.1 are clear in both. Not 1
 0, fingers 0.0; arms' rows and contacts within 1 degree and 0.2 cm of walk_in's; every other
 clip keeps its home; the gate passes. **Back to me if** step 1 fails, the home is another
 cell, or another clip takes the one-sided rule (after the release unless it fails).
+
+## For Opus: the drill screen's layout (SPEC 11, "The drill screen"; P28) (Fable, 2026-12-13)
+
+The owner's screenshot of a run: 14% of the screen empty, the next step in 21 px grey, the
+picture 38% with seven buttons over the feet, WHAT? 13%, Pocket lock and Stop below the fold.
+SPEC 11 "The drill screen" has the new layout with every size and the acceptance (numbers
+below are its items). A static mock with the proposed style sheet and the reference
+`commandSize` is on the owner's machine in `out/mock/drill/` (not committed: `index.html`,
+`drill-new.css`, `shoot.ps1`, and the pictures `old-count.png`, `new-*.png`); the sizes in the
+SPEC were measured on it. Without it the SPEC is enough.
+
+Items, one commit each, `app/` only:
+
+1. **The frame.** `index.html`: `#command`, `#footwork`, `#torso-text` inside a new `#now`;
+   `#next` as a label and a `#next-cue`. `style.css`: `#drill` one screen high (`100svh`, no
+   overflow), a grid of dots / now / next / picture / keys, sizes in u through container units
+   on `#drill`; the picture edge to edge taking the rest; `#meta` laid over the picture's top
+   left; the keys row 1 : 1 : 3 with WHAT? on the right; the rules for a hidden `#drill-3d`
+   (two rows of dots, next at 20 u, keys 96 px). `app.js` sets the label and cue apart, sets
+   `torso` on `#drill` for a run with a figure at L0 or L1, and `pending` on `#what` while its
+   text is not "WHAT?". Acceptance 1, 2, 3, 6, 8, and 4 for the cue and next.
+2. **The command's size.** A DOM-free `commandSize(text, mode)` (a new `app/layout.js`, or
+   beside `screenAt` if you prefer; not in what `mix.py` mirrors) per the SPEC's rule, set as
+   a custom property on `#command` when the text changes. Node test: the SPEC's four examples,
+   every count word, and every command and cue string of a compiled test drill gives a size
+   at which no word exceeds the line. Acceptance 4 and 5.
+3. **The dots.** Passed counts filled, the current one bright for its whole count, a free span
+   as today. Acceptance 9. The calibration slider must still be set by the dot turning bright.
+4. **The chips.** `CoupleView` takes `controls: "chips"` (the drill only; the cards keep
+   `true`): two buttons in the picture's top right that step through `VIEWS` and through own
+   role, Both, partner. The camera is saved in the settings and used at the next run. The
+   picture's own badge is not shown in the drill. Acceptance 7.
+5. **On its side.** The media rule and the two columns. Acceptance 10.
+6. Walk it in Chrome at 412 x 924 and 360 x 740: a count-in, steps at L1 and at L3, an
+   announcement, a rest, WHAT? pressed, the couple switched off. Then the APK on the phone
+   for the owner's item 11. Nothing is published before he has seen it.
+
+**Back to me if** a string in a built drill does not fit at 11 u; the picture's camera frames
+badly in a box 0.7 as wide as it is high (the feet or a head cut in Behind me or Couple);
+the chest line is cut at two rows in any figure; or `:has()` or container units are missing
+in the phone's WebView (then say which, and I will give sizes in `vw`).
