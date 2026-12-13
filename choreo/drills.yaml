@@ -166,6 +166,23 @@ sequences:
           is 28 counts and is padded to 32. It ends with the leader's weight on the left; the
           change back to the right belongs to the rest before the next repetition.
 
+  turns1:
+    name: Turns from the walk
+    verified: false
+    start: {leader: RF, follower: LF}
+    notes:
+      - "Not from the class notes. Owner, 2026-12-13: \"let's travel then do molinette too\"; \"Cadenzia turn to the right.. it's usually with travel, you travel , then you hook\"; asked whether to add this sequence: \"Yes, add it\"."
+    items:
+      - figure: walk_in
+        note: "2 walks (S S): the travel before the turn"
+      - figure: molinete_right
+        note: "left forward, the right hooks, a whole turn, the left steps out, collect: 12 counts"
+      - figure: walk_in
+        note: "2 walks (S S)"
+      - figure: cadencia_right_turn
+        note: "left forward, the right hooks, half a turn: 8 counts"
+      - figure: resolution
+        note: "4 + 12 + 4 + 8 + 4 = 32 counts, two phrases. The order and the count are mine; the owner said yes to the line, not to its counts."
 rules:
   # The teacher's start/end rules (starred in the notes).
   # TA close is the resolution (owner's answer, 2026-12-05). "LF free" is read as the resolution

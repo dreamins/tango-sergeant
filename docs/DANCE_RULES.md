@@ -144,6 +144,10 @@ the owner by eye from the "Behind me" view.
   goes forward again onto the left where it stands. The right foot is then free and the
   cadencia on the right follows at once. **The reading of 2026-12-06 was wrong:** it made
   the third step a full walking step ("in") and put two walks between the two cadencias.
+- Asked whether each cadencia has a second slow, as the notes' "QQ S S" would have it:
+  "QQS, no extra slow" (2026-12-13)
+  **Reading:** quick, quick, slow, and the next thing follows; the notes' count line (16
+  for the walks and two cadencias) is not followed, the line is 12 counts.
   **Held by:** `test_the_cadencia_is_one_step_and_three_weights` (the third step is a
   change of weight for both; in seq2 nothing stands between the two cadencias) and
   `test_rock_steps_replace_without_lifting_the_foot`.
@@ -185,16 +189,20 @@ the owner by eye from the "Behind me" view.
   between (2026-12-12: "collect the other") or stays out (2026-12-07): the later statement
   is followed, he collects. In parallel system his free foot is on the side away from
   her step, so his side step goes the other way to hers; to step WITH her he would stand
-  on the other foot (cross system). Which it is: asked, not answered.
+  on the other foot (cross system).
+- Asked which it is: "Parallel, step every ocho" (2026-12-13)
+  **Reading:** parallel system, and a side step of his with every one of her four ochos,
+  also where it takes him away from her. **Not yet so** with her first and fourth ochos:
+  SOLVER 20.9.
   **Held by:** see "The leader moves".
 
 ### Back ochos, and the zigzag (travelling back ochos)
 
 - "start QQ on the diagonal (LF); end with check, RF outside partner, to cross" (the notes'
   starred rule; "The instructions are for me - the lead.", 2026-12-06)
-  **Held by:** the `followed_by` rule (the cruzada follows), and the zigzag's counts: quick,
-  quick, slow, slow (four slows for part of 2026-12-13, back to the rule the same day, see
-  below).
+  **Held by:** the `followed_by` rule (the cruzada follows). **The two quicks are not
+  followed:** asked on 2026-12-13 whether the zigzag's first two ochos are quick, the owner
+  said "All slows". The later statement holds.
 - "I step out: L step left, then right, not straight forward." (2026-12-06)
 - "ochos don't look like ochos. She is just walking back. None of them look like ochos"
   (2026-12-10)
@@ -204,9 +212,9 @@ the owner by eye from the "Behind me" view.
   her hips turn well past square (not the small turn of a walk), and his steps, out to the
   side and forward, are what move her. Her hips turn 65 to 75 degrees to either side (60
   before), 135 to 140 between two steps. That much turn did not fit a quick in the solver,
-  so for part of 2026-12-13 each ocho was a slow; since SOLVER 20.8 item 1 (her pivot
-  after a quick starts as the weight starts onto its foot) the first two are quicks again,
-  as the notes say.
+  so each ocho was written as a slow; SOLVER 20.8 item 1 then made the turn fit a quick.
+- Asked whether the first two are quick: "All slows" (2026-12-13)
+  **Reading:** each of the zigzag's four ochos takes a slow, eight counts.
   **Held by:** `test_the_zigzag_turns_her_hips_past_a_quarter_between_steps` (the turns and
   the counts); checks 6, 15 and 17. That it reads as an eight: by eye only.
 
@@ -249,6 +257,10 @@ the owner by eye from the "Behind me" view.
   **Answer:** no: a sequence plays the same solved motion as the figures in it. A figure
   that is wrong alone is wrong in the exercise. What an exercise adds is what comes before
   a figure: the turns that should start from travel (the molinetes, the cadencia turn to
-  the right) now show a walk first in their own clips, and no sequence has a molinete yet.
+  the right) now show a walk first in their own clips.
+- Asked whether to add a sequence that travels into the turns (walks, molinete to the right,
+  walks, cadencia turn to the right, resolution): "Yes, add it" (2026-12-13)
+  **Held by:** `turns1` in `drills.yaml` (32 counts; `tango choreo check`, and every solver
+  check on it as on the other sequences).
 - "swithc between cadenzia and walks in - only 2 cadenzias plz" (2026-12-06)
   **Held by:** seq2's items.

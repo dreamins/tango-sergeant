@@ -4389,3 +4389,16 @@ In `bake.py`, one commit, with `tests/test_bake_his_hand.py`:
 and walk the app; nothing here was baked untagged. Open, in 17.23's last list: the turning
 clips' right hand, a sequence with one turning figure (it keeps the old laying for all of
 it), his middle finger's first joint at 0 in two clips, the arch.
+
+## The owner's answers of 2026-12-13, and one item for Opus: SOLVER 20.9 (Fable, 2026-12-13)
+
+Answered and done: the zigzag is four slows ("All slows"; `flow.early` stays, it is not
+used by this figure now); the cadencia is quick, quick, slow with no second slow; the
+sequence into the turns is in `drills.yaml` as `turns1` ("Turns from the walk", 32 counts).
+The half cadencia turn keeps its side-step ending (not answered). `molinete_left` keeps its
+pair of pivots: without them the loop closes since 20.8 item 2, but her places need a
+refit and nothing is gained.
+
+**Not done: "Parallel, step every ocho".** His side step with her first and her fourth
+forward ocho needs the solver: SOLVER 20.9, two items with the steps to try and their
+acceptance numbers. Until then he steps to the side with her second and third.

@@ -446,7 +446,11 @@ def test_a_large_pivot_after_a_quick_starts_as_the_weight_starts():
     # once that foot is down (her back step touched before its count), and the free foot goes
     # through its tuck when that hurries it least. Without it her hips (test 17) and her free
     # foot (test 6) are over their limits; after a slow nothing changes.
-    figure = LIB.figures["travelling_back_ochos"]
+    # (The library's zigzag is four slows since the owner's "All slows", 2026-12-13: the two
+    # quicks are put back here.)
+    slows = LIB.figures["travelling_back_ochos"]
+    steps = [st.model_copy(update={"count": c}) for st, c in zip(slows.steps, "QQSS", strict=True)]
+    figure = slows.model_copy(update={"steps": steps})
     couple = solve_figure(figure, MOTION, lib=LIB)
     foll = couple.follower
     rec = {r.index: r for r in foll.landings}

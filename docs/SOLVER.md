@@ -6097,3 +6097,32 @@ checks it: a hidden figure is loaded, checked and solvable. The app, the quiz an
 site read `figures.json`, which leaves it out already. Not run as a whole render (that bakes
 every figure into the app's folder); `test_anim_render_skips_a_hidden_figure_unless_named`.
 Item 4 is not built.
+
+### 20.9 Forward ochos: his side step with her first and her fourth ocho (Fable, 2026-12-13) **[to build]**
+
+The owner, 2026-12-13: "Parallel, step every ocho". `forward_ochos` has his side steps with
+her second and third ochos (20.5); with the first and the fourth he closes, and content
+cannot change that. Two items, each with the step to try through `--step`:
+
+1. **Her first ocho.** With his first step `{foot: LF, action: side, dir: L, pivot:
+   {degrees: -20}, chest: -10, open: 0.08, place: {x: -0.10, y: 0.10}}` in place of the
+   close (her places refitted) every check passes, but test 7c warns that her own shoes
+   are 6 to 9 cm into each other at count -0.40, in her pivot out of the start (the
+   rig's sizes); with the close it is 0.7 cm. It does not depend on the size of his step (8 cm:
+   6.7), on his turn (20 to 36 degrees) or on hers (40 to 55): what changes is that his
+   step is a `side` and not a `close`. Wanted: her free foot through the first pivot of a
+   clip tucked as 18.9 and 20.6 tuck it in the later ones, whatever his step is. Accept:
+   with that step her own shoes 1.0 cm or less into each other through the whole clip,
+   `test_her_own_shoes_stay_apart_through_flow_pivots` unchanged, seq1 passing.
+2. **Her fourth ocho.** With his fourth step `{foot: RF, action: side, dir: R, collect:
+   true, pivot: {degrees: 24}, chest: 0, open: 0, place: {x: -0.06, y: -0.12}}` in place
+   of the close her fitted landing is 1 cm from where her foot stood and
+   `test_14_the_lead_comes_first` fails on that step (her ball 0.66 of its way when his
+   lead shows; limit 0.5). His step takes his frame away from the side she steps to, and
+   her landing is aimed at his frame. Wanted: on a step where his travel is to the side
+   and her step is across him, her landing is aimed from his chest's turn and not from his
+   pelvis's travel (the lead is the turn; the side step is his own). Accept: with that
+   step her fourth step is 12 cm or more, test 14 passes, his feet 30 cm or more apart on
+   all four ochos. Back to me if this moves her in any other figure by more than 1 cm.
+
+Then I set the two steps in `figures.yaml` and refit.

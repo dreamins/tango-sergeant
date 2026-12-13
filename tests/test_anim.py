@@ -1461,13 +1461,14 @@ def test_the_zigzag_turns_her_hips_past_a_quarter_between_steps():
     # The owner, 2026-12-13: "ochos are infinity simbols she needs to travel and turn". Her
     # hips turn 65 to 75 degrees to either side of facing him (60 until then), and she still
     # travels: every step of hers is a step back.
-    # The notes' "start QQ": quick, quick, slow, slow with those turns (SOLVER 20.8, 1).
+    # Asked about the notes' "start QQ", the owner: "All slows" (the turns fit a quick since
+    # SOLVER 20.8, 1: test_flow).
     steps = LIB.figures["travelling_back_ochos"].steps
     turns = [s.follower.pivot.degrees for s in steps]
     assert sum(turns) == 0
     assert [abs(d) >= 130 for d in turns] == [False, True, True, False]
     assert abs(turns[0]) > 60
-    assert [s.count for s in steps] == ["Q", "Q", "S", "S"]
+    assert [s.count for s in steps] == ["S", "S", "S", "S"]  # the owner: "All slows"
     assert all(s.follower.action == "back" for s in steps)
     assert _report("travelling_back_ochos")[1].failures == []
 
