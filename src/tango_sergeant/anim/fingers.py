@@ -153,6 +153,77 @@ def clip_moves(path: Path) -> list[HandMoves]:
     ]
 
 
+# SOLVER 17.19, 4d: the resting arms, each bone against its parent.
+ARMS = (("leader", "r", "his right arm"), ("follower", "l", "her left arm"))
+ARM_BONES = ("upperarm", "lowerarm", "hand")
+ARM_PARENTS = {"upperarm": "clavicle", "lowerarm": "upperarm", "hand": "lowerarm"}
+ARM_SHARE_DEG = 2.0  # the share of samples a bone turns more than this against its parent
+
+
+@dataclass
+class BoneMoves:
+    """One arm bone of one clip against its parent: SOLVER 17.19's arm rows."""
+
+    bone: str
+    largest: float  # degrees between two anim samples
+    largest_count: float
+    over: float  # share of samples over ARM_SHARE_DEG
+    backs: list[tuple[float, float]]  # there and back (17.18's twitch): count, degrees
+
+
+def arm_moves(path: Path) -> list[tuple[str, list[BoneMoves]]]:
+    """The two resting arms of a baked clip: upper arm against the clavicle, forearm against
+    the upper arm, hand against the forearm."""
+    import numpy as np
+
+    doc = json.loads(path.read_text(encoding="utf-8-sig"))
+    spc, u0 = float(doc["samples_per_count"]), float(doc["u0"])
+    roles = read_bones(path)
+    out = []
+    for role, s, arm in ARMS:
+        bones = roles.get(role)
+        if bones is None:
+            continue
+        rows = []
+        for b in ARM_BONES:
+            name, parent = f"{b}_{s}", f"{ARM_PARENTS[b]}_{s}"
+            if name not in bones.names or parent not in bones.names:
+                continue
+            q_p = bones.rot[:, bones.names.index(parent)]
+            rot = _mul(_conj(q_p), bones.rot[:, bones.names.index(name)])
+            if rot.shape[0] < 2:
+                continue
+            turn = _angle(rot[1:], rot[:-1])
+            k = int(turn.argmax())
+            backs = []
+            if rot.shape[0] >= 3:
+                back = _angle(rot[2:], rot[:-2])
+                for i in np.nonzero(turn[:-1] >= TWITCH_DEG)[0]:
+                    if back[i] <= turn[i] / 2:
+                        backs.append((u0 + (i + 1) / spc, float(turn[i])))
+            rows.append(
+                BoneMoves(
+                    name,
+                    float(turn[k]),
+                    u0 + (k + 1) / spc,
+                    float((turn > ARM_SHARE_DEG).mean()),
+                    backs,
+                )
+            )
+        out.append((arm, rows))
+    return out
+
+
+def describe_arm(arm: str, rows: list[BoneMoves]) -> str:
+    """One line for a resting arm."""
+    parts = [
+        f"{r.bone} {r.largest:.1f} (@ {r.largest_count:.2f}), over {ARM_SHARE_DEG:g} in "
+        f"{r.over * 100:.0f} %, there and back {len(r.backs)}"
+        for r in rows
+    ]
+    return f"{arm}, against the parent: " + "; ".join(parts)
+
+
 def describe(m: HandMoves) -> str:
     """One line for a hand."""
     twitch = ""

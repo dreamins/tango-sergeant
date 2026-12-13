@@ -1688,9 +1688,10 @@ def anim_fingers(
     """How the fingers move against their hands, per clip and hand (SOLVER 17.18): each finger
     and thumb joint's turn against its parent bone between two anim samples (the largest, the
     fingers' and the thumb's), the share of samples in which some joint moves, each joint's
-    widest range over the clip, and the twitches."""
+    widest range over the clip, and the twitches; and the two resting arms' bones against their
+    parents (SOLVER 17.19, 4d): the largest turn, the share over 2 degrees, the there-and-backs."""
     from .anim.blender_run import anim_out
-    from .anim.fingers import clip_moves, describe
+    from .anim.fingers import arm_moves, clip_moves, describe, describe_arm
 
     out = anim_out()
     lib = _library()
@@ -1709,6 +1710,8 @@ def anim_fingers(
             typer.echo(f"{name}" + (f" ({t})" if t else " (app)"))
             for m in clip_moves(f):
                 typer.echo("  " + describe(m))
+            for arm, rows in arm_moves(f):
+                typer.echo("  " + describe_arm(arm, rows))
 
 
 @anim_app.command("sheet")
