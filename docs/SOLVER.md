@@ -5973,3 +5973,21 @@ fastest turn falls from 112 to 106 degrees a count. With the characters' sizes h
 in the zigzag is 7.4 cm (5.3 on four slows; limit 9) and one warning is new: her left hand
 misses its embrace point by up to 6 cm for 0.4 count. `flow.early: false` is the solver
 before. `test_a_large_pivot_after_a_quick_starts_as_the_weight_starts`.
+
+**Built (Opus, 2026-12-13): item 2.** The foot that kept its heading was a replace: a step
+whose target is within `steps.replace_within` (3 cm) of where the foot stands leaves the foot
+planted, weight onto it where it is, and so with the heading it landed with, whatever `turn`
+has done to the body since. Now a foot is left planted only if its heading is off its
+landing's by less than moves its heel `replace_within` (9 to 11 degrees by the size);
+otherwise it is set down
+again, turned, as any other close. Every replace in the library has its heading already
+(0.0 degrees off, 48 of them), so nothing else changes: `tango anim check` prints the same on
+every clip with both sizes. The golden case, a close with `turn: 45` and the other foot then
+closed where it already stands, looped at 14.9 cm and now at 0.0
+(`test_a_close_after_a_turn_turns_the_foot`). Not reproduced on today's content: in
+`molinete_left` her landings are aimed at his frame, so her close lands 5.6 cm from where her
+left foot stands, is not a replace and turns; without her pair of pivots (45 and -45 on steps
+9 and 10) the figure loops within 0.0 cm on both sizes before and after this change, and test
+13 asks for a refit of 3.1 cm (her step 9's place turned by the 45 degrees it loses; 20.7 cm
+with the place as it is). The pivots stay in the content: taking them out is a content
+change with a refit.

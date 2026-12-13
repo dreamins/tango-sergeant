@@ -1589,7 +1589,15 @@ class Dancer:
             rs.action not in OUT_OF_CROSS_EXCEPT
             and self._tight(standing, stand_time, stand) is not None
         )
-        if spin is None and not rs.collect and dist(target, current.xy) < m.steps.replace_within:
+        # SOLVER 20.8, 2: a foot whose heading is off its landing's (a close after `turn`) is set
+        # down again, turned, unless that moves its heel less than a replace moves its ball.
+        unturned = abs(math.remainder(yaw_target - current.yaw, math.tau)) * self.body.ball_to_heel
+        if (
+            spin is None
+            and not rs.collect
+            and dist(target, current.xy) < m.steps.replace_within
+            and unturned < m.steps.replace_within
+        ):
             record.replace = True
             landed = current
             down = land  # nothing travels: the weight goes over on the count

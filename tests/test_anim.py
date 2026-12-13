@@ -284,6 +284,34 @@ def test_rock_steps_replace_without_lifting_the_foot():
     assert poses.leader.contact["RF"][k0:k1].all()
 
 
+def test_a_close_after_a_turn_turns_the_foot():
+    # SOLVER 20.8, 2: his right foot closes with `turn: 45`; his left foot is then already where
+    # the close puts it, but 45 degrees off the new heading. It was left there unturned (a
+    # replace) and the loop failed by 14.9 cm; it is set down again, turned.
+    fig = figure(
+        [
+            ("S", {"foot": "LF", "action": "fwd"}, {"foot": "RF", "action": "back"}),
+            (
+                "S",
+                {"foot": "RF", "action": "close", "turn": 45},
+                {"foot": "LF", "action": "close", "turn": 45},
+            ),
+            ("S", {"foot": "LF", "action": "close"}, {"foot": "RF", "action": "close"}),
+        ]
+    )
+    couple = solve_figure(fig, MOTION, strict=False, lib=LIB)
+    lead = couple.leader
+    close = lead.landings[2]
+    assert close.foot == "LF" and not close.replace
+    end = close.land + 1.0
+    turnout = math.radians(MOTION.steps.turnout)
+    assert math.remainder(lead.foot("LF", end).yaw - lead.yaw(end) - turnout, math.tau) == (
+        pytest.approx(0.0, abs=1e-9)
+    )
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert report.metrics["loop_error"] <= MOTION.checks.loop
+
+
 def test_after_the_cadencia_the_walking_foot_goes_on_without_collecting():
     # SOLVER 4.2; the owner: "you are not supposed to collect your walking foot when you are
     # doing cadenzia you keep going". After the rock his left foot stands ahead, free, and goes
