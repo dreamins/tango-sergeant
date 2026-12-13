@@ -108,12 +108,12 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert "surface = {d.role: PosedSurface(d, depsgraph) for d in (lead, foll)}" in SOURCE
 
     # 17.14, 17.15: the grip on one plane read from his bones; the plane and her tilt chosen by
-    # what both wrists can do and carried from sample to sample; the lift smoothed over the
-    # clip and the hands laid again where it jumps.
+    # what both wrists can do, one for the clip (17.21, test_bake_grip.py); the lift smoothed
+    # over the clip and the hands laid again where it jumps.
     assert (
         "def palm_plane(" in SOURCE
         and "GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 60, 90, 5" in SOURCE
-        and "carry.update(yaw=yaw, tilt=tilt)" in SOURCE
+        and "def grip_choice(" in SOURCE
     )
     assert (
         "def lift_envelope(" in SOURCE
