@@ -108,7 +108,10 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
         and "GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 60, 90, 5" in SOURCE
         and "carry.update(yaw=yaw, tilt=tilt)" in SOURCE
     )
-    assert "def lift_envelope(" in SOURCE and "lay(smooth, elbow_smooth)" in SOURCE
+    assert "def lift_envelope(" in SOURCE and "lay(lift_given, elbow_given, held)" in SOURCE
+    # 17.18: the curls found are kept over a window and the clip is laid again, the fingers
+    # given; a third time, once, where a finger had to open further.
+    assert "held = keep_all(curl_found)" in SOURCE and "for laying in (2, 3):" in SOURCE
     # The arm too, on the posed mesh as the gate measures it: his elbow opens out of her side
     # (the wrist moves where the point is near it), smoothed over the clip and laid again.
     assert "arm = arm_deepest(me, side, mine, on)" in SOURCE
@@ -399,6 +402,37 @@ def test_a_draped_thumb_keeps_its_greatest_lay():
     out = lays(found, 4, 1.5)
     assert out[6:15] == [26.0] * 9 and out[0] == 26.0 - 6 * 1.5
     assert lays([5.0] * 12, 4, 1.5) == [5.0] * 12
+
+
+def keep_functions():
+    """SOLVER 17.18's window and kept curls of a hand, compiled out of the bake."""
+    tree = ast.parse(SOURCE)
+    names: dict = {"math": math, "THUMB_LAY": "thumb_lay"}
+    for name in ("CURL_HOME", "CURL_WINDOW"):
+        names[name] = constant(name)
+    for fn in ("slew_envelope", "held_curls", "held_lays", "keep_curls", "curl_window"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names
+
+
+def test_a_hand_at_home_keeps_one_curl_and_a_travelling_one_a_window():
+    names = keep_functions()
+    window = names["curl_window"]
+    assert window(None, 30) == (None, None)  # the grip: the clip
+    still = [(0.1 + 0.001 * (k % 3), 0.2, 0.3) for k in range(40)]
+    assert window(still, 30)[0] is None and window(still, 30)[1] < names["CURL_HOME"]
+    away = still + [(0.15, 0.2, 0.3)]
+    w, most = window(away, 30)
+    assert w == round(names["CURL_WINDOW"] * 30) and most == pytest.approx(0.05)
+
+
+def test_a_hands_curls_are_kept_joint_by_joint_and_the_thumb_lays_the_other_way():
+    names = keep_functions()
+    found = [{"index_01_r": 20.0 + (k % 2) * 5, "thumb_lay": 10.0 * (k == 5)} for k in range(12)]
+    kept = names["keep_curls"](found, None, 1.5)
+    assert {d["index_01_r"] for d in kept} == {20.0}
+    assert kept[5]["thumb_lay"] == 10.0 and kept[0]["thumb_lay"] == 10.0  # the greatest, held
 
 
 def test_a_steep_forearm_costs_the_path_nothing():

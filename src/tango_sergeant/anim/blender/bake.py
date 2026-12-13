@@ -53,6 +53,15 @@ THUMB_CURL = (0.0, 12.0, 12.0)
 # back of her hand like stubs (the owner). Her hand as capsules: palm and fingers, radii in m.
 GRASP_STEP = 5.0  # degrees per try
 FINGER_OPEN_MOST = 15.0  # degrees a joint, at most (SOLVER 17.11): past it the palm is laid wrong
+# SOLVER 17.18: a hand finds its curl over the clip and keeps it. The search above is a
+# measurement (found); keyed is the least curl over the hold's window (held_curls), changed at
+# most CURL_SPEED; the window is the clip for the grip and for a resting hand whose wrist stays
+# within CURL_HOME of where it is at the first sample, else CURL_WINDOW either side.
+CURL_SPEED = 45.0  # degrees a count
+CURL_WINDOW = 2.0  # counts either side
+CURL_HOME = 0.02  # m
+CURL_OPEN_STEP = 1.0  # degrees: a given finger not clear opens by this, first joint first
+THUMB_LAY = "thumb_lay"  # a draped thumb's turn toward the index, in a hand's curls
 FINGERS_OPEN_SHORT: collections.Counter = collections.Counter()  # joints 15 degrees did not free
 FINGER_RADIUS = {"leader": 0.009, "follower": 0.008}
 PALM_RADIUS = 0.012  # her palm, wrist to each knuckle
@@ -836,6 +845,11 @@ class Dancer:
         self.role = rig["tango_role"]
         self.rolls: dict[str, float] = {}  # each hand's last palm roll (pose_hand, in order)
         self.bend_most: dict[str, float] = {}  # the most each wrist was asked to bend (radians)
+        # 17.18: per hand ("l", "r"), each finger joint's curl as last posed (degrees about its
+        # hinge), with THUMB_LAY the thumb's turn toward the index; and the degrees a given
+        # curl had to open further to be clear (CURL_EXTRA), per joint, as last posed.
+        self.curls: dict[str, dict[str, float]] = {"l": {}, "r": {}}
+        self.extra: dict[str, dict[str, float]] = {"l": {}, "r": {}}
         self.inv = rig.matrix_world.inverted()
         # rest matrices in world space
         self.rest = {b.name: rig.matrix_world @ b.matrix_local for b in rig.data.bones}
@@ -1128,11 +1142,13 @@ class Dancer:
         curl: tuple[float, float, float],
         against: list[tuple[Vector, Vector, float]] | None = None,
         stop=None,
+        given: dict[str, float] | None = None,
     ) -> None:
         """Turn the hand so its palm faces ``palm``, sharing the turn with the forearm, point the
         fingers along ``fingers`` as far as the wrist bends, and curl them (round the capsules
         ``against``, if given, stopping where they touch; or, with ``stop(head, tip)``, from
-        straight until it says a finger bone touches, SOLVER 17.4)."""
+        straight until it says a finger bone touches, SOLVER 17.4; or to the curls ``given``,
+        17.18, see ``curl_fingers``)."""
         s = ARMS[side]
         lower, hand = f"lowerarm_{s}", f"hand_{s}"
         knuckles0, palm0 = self.hand_rest[s]
@@ -1153,7 +1169,7 @@ class Dancer:
         if bend > WRIST_BEND:
             point = axis.slerp(point, WRIST_BEND / bend)
         posed[hand] = aim(carried, turn @ knuckles0, turn @ palm0, point, palm)
-        self.curl_fingers(side, posed, curl, against, stop)
+        self.curl_fingers(side, posed, curl, against, stop, given)
 
     def curl_fingers(
         self,
@@ -1162,28 +1178,100 @@ class Dancer:
         curl: tuple[float, float, float],
         against: list[tuple[Vector, Vector, float]] | None = None,
         stop=None,
+        given: dict[str, float] | None = None,
     ) -> None:
-        """Curl the fingers of a placed hand anew, from straight (see ``pose_hand``)."""
+        """Curl the fingers of a placed hand anew, from straight (see ``pose_hand``), each
+        joint's curl recorded in ``curls``. With ``given`` (17.18: joint -> degrees, and
+        THUMB_LAY) no joint is searched: each finger is set to its curls and tested once, and
+        opened from them only as far as it takes to be clear (``give_finger``)."""
         s = ARMS[side]
         palm = self.palm(side, posed)  # as placed, made square to the fingers
         self._close_fingers(s, posed)
+        curls = self.curls[s] = {}
+        self.extra[s] = {}
         for finger in FINGERS:
             hinge = self.hinge(f"{finger}_01_{s}", posed, palm)  # 17.18: one axis a finger
+            if given is not None:
+                self.give_finger(finger, s, posed, hinge, given, against, stop)
+                continue
             for j, angle in enumerate(curl, start=1):
-                self._curl(f"{finger}_0{j}_{s}", posed, palm, angle, against, stop, hinge=hinge)
+                name = f"{finger}_0{j}_{s}"
+                curls[name] = self._curl(name, posed, palm, angle, against, stop, hinge=hinge)
         # The thumb closes as the fingers do, only until it touches (17.4); where it stands in
         # what the hand rests on (under a palm laid over his shoulder), it is first laid toward
         # the index finger from straight, only as far as it takes to come out; its hinge is
         # taken after that (17.18).
         name = f"thumb_01_{s}"
         posed[name] = self.carried(name, posed)
+        curls[THUMB_LAY] = 0.0
         if stop is not None:
-            self._thumb_out(s, posed, stop)
+            lay = None if given is None else given.get(THUMB_LAY, 0.0)
+            curls[THUMB_LAY] = self._thumb_out(s, posed, stop, lay)
         hinge = self.hinge(name, posed, palm, posed[name])
+        if given is not None:
+            self.give_finger("thumb", s, posed, hinge, given, against, stop, posed[name])
+            return
         for j, angle in enumerate(THUMB_CURL, start=1):
             bone = f"thumb_0{j}_{s}"
             start = posed[name] if j == 1 else None
-            self._curl(bone, posed, palm, angle, against, stop, start, hinge)
+            curls[bone] = self._curl(bone, posed, palm, angle, against, stop, start, hinge)
+
+    def give_finger(
+        self,
+        finger: str,
+        s: str,
+        posed: dict[str, Matrix],
+        hinge: Vector | None,
+        given: dict[str, float],
+        against: list[tuple[Vector, Vector, float]] | None = None,
+        stop=None,
+        start: Matrix | None = None,
+    ) -> None:
+        """SOLVER 17.18: a finger set to its ``given`` curls about its ``hinge``, from straight
+        (its first bone from ``start`` if given, a thumb opened or laid), and tested once by the
+        whole-finger test (``stop`` for a resting hand, the capsules ``against`` in the grip).
+        Not clear: opened from the given curls, first joint first, CURL_OPEN_STEP at a time,
+        each joint at most to -FINGER_OPEN_MOST, until it is; what that took is CURL_EXTRA."""
+        names = [f"{finger}_0{j}_{s}" for j in (1, 2, 3)]
+        want = [given.get(name, 0.0) for name in names]
+        now = list(want)
+        if hinge is not None and (stop is not None or against):
+            trial = dict(posed)
+            trial[names[0]] = self.carried(names[0], trial) if start is None else start
+            for name in names[1:]:
+                trial[name] = self.carried(name, trial)
+            last = trial[names[-1]]
+            turn = last.to_3x3() @ self.rest[names[-1]].to_3x3().inverted()
+            tip = last.translation + turn @ (
+                self.tail[names[-1]] - self.rest[names[-1]].translation
+            )
+            straight = [tuple(trial[name].translation) for name in names] + [tuple(tip)]
+            mine = FINGER_RADIUS[self.role]
+            axis = tuple(hinge.normalized())
+
+            def clear(curls: list[float]) -> bool:
+                points = [Vector(p) for p in curl_chain(straight, axis, curls)]
+                for a, b in zip(points, points[1:], strict=False):
+                    if stop is not None and stop(a, b):
+                        return False
+                    if any(segment_gap(a, b, c, d) < mine + r for c, d, r in against or ()):
+                        return False
+                return True
+
+            if not clear(now):
+                for j in range(3):
+                    while now[j] - CURL_OPEN_STEP >= -FINGER_OPEN_MOST - 1e-9 and not clear(now):
+                        now[j] -= CURL_OPEN_STEP
+                    if clear(now):
+                        break
+                else:
+                    FINGERS_OPEN_SHORT[f"{self.role} {finger}_{s} (given)"] += 1
+        for j, name in enumerate(names):
+            m = start if j == 0 and start is not None else self.carried(name, posed)
+            posed[name] = m if hinge is None else rotate_about(m, hinge, math.radians(now[j]))
+            self.curls[s][name] = now[j]
+            if want[j] - now[j] > 1e-9:
+                self.extra[s][name] = want[j] - now[j]
 
     def hinge(
         self, name: str, posed: dict[str, Matrix], palm: Vector, start: Matrix | None = None
@@ -1213,9 +1301,12 @@ class Dancer:
             )
         return out
 
-    def _thumb_out(self, s: str, posed: dict[str, Matrix], stop) -> None:
+    def _thumb_out(
+        self, s: str, posed: dict[str, Matrix], stop, given: float | None = None
+    ) -> float:
         """Turn thumb_01 toward the index finger, step by step, until no bone of the thumb
-        touches (``stop``); at most until it lies along the index."""
+        touches (``stop``); at most until it lies along the index. With ``given`` (17.18,
+        degrees) turned by that much, at most along the index. Returns the degrees turned."""
         name, index = f"thumb_01_{s}", f"index_01_{s}"
 
         def along(bone: str, m: Matrix) -> Vector:
@@ -1226,18 +1317,23 @@ class Dancer:
         thumb, toward = along(name, m), along(index, self.carried(index, posed))
         axis = thumb.cross(toward)
         if axis.length < 1e-9:
-            return
+            return 0.0
         total = thumb.angle(toward, 0.0)
+        if given is not None:
+            turn = min(max(math.radians(given), 0.0), total)
+            posed[name] = rotate_about(m, axis, turn)
+            return math.degrees(turn)
         steps = max(1, round(math.degrees(total) / GRASP_STEP))
         for i in range(steps + 1):
             turned = rotate_about(m, axis, total * i / steps)
             if not any(stop(a, b) for a, b in self._thumb_points(s, posed, turned)):
                 posed[name] = turned
                 THUMB_SEEN[f"{i}/{steps}"] += 1
-                return
+                return math.degrees(total * i / steps)
         posed[name] = rotate_about(m, axis, total)
         hits = [stop(a, b) for a, b in self._thumb_points(s, posed, posed[name])]
         THUMB_SEEN[f"never ({math.degrees(total):.0f} deg; bones in {hits})"] += 1
+        return math.degrees(total)
 
     def _close_fingers(self, s: str, posed: dict[str, Matrix]) -> None:
         """Draw the fingers toward the middle one: the rest pose spreads them like a fan."""
@@ -3003,7 +3099,7 @@ def bake(
 
         originals = [snapshot(posed) for posed in stored]
 
-        def recheck_arm(k: int, posed: tuple, who: str) -> bool:
+        def recheck_arm(k: int, posed: tuple, who: str, held: dict | None = None) -> bool:
             """An arm looked at again on the partner's surface with both arms as laid. His:
             hers is laid after his, and her side's mesh moves with her arm (his forearm 0.7 cm
             in her in the forward ochos). Hers, after that: his shirt moves with his arm, whose
@@ -3041,8 +3137,9 @@ def bake(
                 gap, _ = min((theirs.gap(p, r) for p, r, _ in hand), key=lambda g: g[0])
                 if gap < -CLEAR_FAIL_DEPTH / 2 and tries == 0:
                     # First the fingers alone: curled again from straight until they touch
-                    # the surface as it is now.
-                    me.curl_fingers(side, mine, FINGER_MOST, None, touches)
+                    # the surface as it is now; with ``held`` (17.18) set to the curls kept
+                    # and opened from them only as far as it takes.
+                    me.curl_fingers(side, mine, FINGER_MOST, None, touches, held)
                     hand = me.limb(side, mine)[len(ARM_PARTS) :]
                     gap, _ = min((theirs.gap(p, r) for p, r, _ in hand), key=lambda g: g[0])
                 palm_mid = next(p for p, _, part in hand if part == "palm (middle)")
@@ -3067,11 +3164,18 @@ def bake(
             RECHECKED[who] += moved
             return moved
 
-        def lay(given: dict | None, elbow_given: dict | None = None) -> tuple:
+        def lay(
+            given: dict | None, elbow_given: dict | None = None, held: dict | None = None
+        ) -> tuple:
             """One laying pass; ``given``: who -> the lift per sample (partner's upper-spine
             frame) to lay at, or None to find it; ``elbow_given``: who -> the elbow's move per
-            sample (own upper-spine frame). (lifts found, out most, jumps, elbow moves found)."""
+            sample (own upper-spine frame); ``held`` (17.18): hand (role, "l"/"r") -> the curls
+            per sample each finger is given, or None to search them. (lifts found, out most,
+            jumps, elbow moves found, the hands: per hand the curls as keyed and CURL_EXTRA per
+            sample, and per resting hand its held wrist in the partner's frame per sample)."""
             settled: dict[str, tuple] = {}
+            hands: dict = {"curls": {h: [] for h in HANDS}, "extra": {h: [] for h in HANDS}}
+            hands["home"] = {who: [] for who in RESTING}
             HIS_WRIST.clear()  # the last laying's
             HIS_LAST.clear()
             POLE_HELD.clear()
@@ -3118,7 +3222,9 @@ def bake(
                         hold["shift"] / spc,
                         math.radians(hold["turn"]) / spc,
                     )
+                    hands["home"][who].append(settled[who][0])
                     radius = FINGER_RADIUS[me.role]
+                    keep = None if held is None else held[(me.role, ARMS[side])][k]
 
                     def touches(head, tip, on=on, radius=radius):
                         return on.gap(tip, radius)[0] < 0
@@ -3158,7 +3264,7 @@ def bake(
                             terms = wrist_terms(axis, -palm, fingers, targets["wish"][side], hand)
                             if terms[0] >= HIS_WRIST.get(k, (-1.0,))[0]:
                                 HIS_WRIST[k] = (*terms, hand is not fingers)
-                        me.pose_hand(side, mine, palm, hand, FINGER_MOST, stop=touches)
+                        me.pose_hand(side, mine, palm, hand, FINGER_MOST, None, touches, keep)
                         if who == "his" and trace:
                             # As keyed (the last try): the fingers as pose_hand pointed them
                             # against the palm it was given, and the roll it chose.
@@ -3204,41 +3310,99 @@ def bake(
                         jumps.append((poses["u0"] + k / spc, who, (lift - last[who]).length))
                     last[who] = lift
                     targets[side] = wrist
-                join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe, grip, rate)
+                grip_kept = None
+                if held is not None:
+                    grip_kept = {r: held[(r, s)][k] for r, s in GRIP_HANDS}
+                join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe, grip, rate, grip_kept)
                 # His, then hers, as long as either moves: each arm's second look moves the
                 # other's surface (his last look put his shirt 0.6 cm into her upper arm in
                 # molinete_right when the order was his, hers, his).
                 for _ in range(RECHECK_ROUNDS):
-                    if not any([recheck_arm(k, posed, who) for who in ("his", "her")]):
+                    looks = [
+                        recheck_arm(
+                            k, posed, who, None if held is None else held[resting_hand(who)][k]
+                        )
+                        for who in ("his", "her")
+                    ]
+                    if not any(looks):
                         break
+                for role, s in HANDS:  # 17.18: the curls as keyed, and what a given one needed
+                    hands["curls"][(role, s)].append(dict(dancers[role].curls[s]))
+                    hands["extra"][(role, s)].append(dict(dancers[role].extra[s]))
                 contacts.add(k, dancers, {"leader": lp, "follower": fp})
                 lead.key(lp, k)
                 foll.key(fp, k)
                 if recorder is not None and k % ANIM_STEP == 0:
                     recorder.add("leader", lead, lp)
                     recorder.add("follower", foll, fp)
-            return found, out_most, jumps, elbow_found
+            return found, out_most, jumps, elbow_found, hands
 
-        found, out_most, jumps, elbow_found = lay(None)
+        found, out_most, jumps, elbow_found, hands = lay(None)
         before = len(jumps)
         elbow_most = {
             who: max((v.length for v in moves), default=0.0) for who, moves in elbow_found.items()
         }
-        if jumps or any(elbow_most.values()):
-            # Laid again at the smoothed lift and elbow: what the first pass keyed, recorded
-            # and measured is replaced.
-            contacts = Contacts(spc, poses["u0"], gate=clear_solve, keep_all=clear_solve)
-            if recorder is not None:
-                recorder.__init__()
+        smoothed = bool(jumps or any(elbow_most.values()))
+        lift_given, elbow_given = found, elbow_found  # as the first laying left them
+        if smoothed:
             # 17.15: a vector, at its own speed, the direction over a quarter count either side.
-            smooth = {
+            lift_given = {
                 who: lift_envelope(found[who], lift_speed / spc, round(spc / 4)) for who in RESTING
             }
-            elbow_smooth = {
+            elbow_given = {
                 who: elbow_envelope(elbow_found[who], lift_speed / spc, round(spc / 4))
                 for who in RESTING
             }
-            _, out_most, jumps, _ = lay(smooth, elbow_smooth)
+        # SOLVER 17.18: the first laying's curls are a measurement; each hand keeps the least
+        # over its window, and the clip is laid again with the fingers given (always: at the
+        # smoothed lift and elbow where those moved, else where the first laying left them).
+        # Where a finger had to open further, that is taken off what was found and the clip is
+        # laid a third time, once. What the first laying keyed, recorded and measured is
+        # replaced.
+        curl_found = hands["curls"]
+        first_found = {h: [dict(c) for c in curl_found[h]] for h in HANDS}
+        windows = {}
+        for h in HANDS:
+            who = next((w for w in RESTING if resting_hand(w) == h), None)
+            windows[h] = curl_window(None if who is None else hands["home"][who], spc)
+        step = CURL_SPEED / spc
+
+        def keep_all(found_: dict) -> dict:
+            return {h: keep_curls(found_[h], windows[h][0], step) for h in HANDS}
+
+        held = keep_all(curl_found)
+        extras: list[dict] = []
+        for laying in (2, 3):
+            contacts = Contacts(spc, poses["u0"], gate=clear_solve, keep_all=clear_solve)
+            if recorder is not None:
+                recorder.__init__()
+            LIFT_EXTRA.update(his=0.0, her=0.0)
+            ELBOW_EXTRA.update(his=0.0, her=0.0)
+            RECHECKED.update(his=0, her=0)  # the last laying's
+            _, out_most, jumps, _, laid = lay(lift_given, elbow_given, held)
+            extras.append(laid["extra"])
+            needed = any(e for h in HANDS for e in laid["extra"][h])
+            if laying == 3 or not needed:
+                break
+            for h in HANDS:
+                for k, e in enumerate(laid["extra"][h]):
+                    for joint, d in e.items():
+                        curl_found[h][k][joint] = min(
+                            curl_found[h][k][joint], held[h][k][joint] - d
+                        )
+            held = keep_all(curl_found)
+        for h in HANDS:
+            for line in curl_report(
+                HAND_NAMES[h],
+                first_found[h],
+                held[h],
+                [e[h] for e in extras],
+                windows[h],
+                spc,
+                poses["u0"],
+            ):
+                print("NOTE " + line)
+        if smoothed:
             print(
                 f"NOTE the elbows moved out of the partner up to his {elbow_most['his'] * 100:.1f}"
                 f" cm, hers {elbow_most['her'] * 100:.1f} cm, smoothed over the clip and laid "
@@ -4383,6 +4547,115 @@ def held_lays(found: list[float], window: int | None, step: float) -> list[float
     return slew_envelope(most, [step] * n)
 
 
+# SOLVER 17.18: the four hands, (role, side letter), and which hold each other.
+HANDS = (("leader", "r"), ("leader", "l"), ("follower", "l"), ("follower", "r"))
+GRIP_HANDS = (("leader", "l"), ("follower", "r"))
+HAND_NAMES = {
+    ("leader", "r"): "his right (her back)",
+    ("leader", "l"): "his left (grip)",
+    ("follower", "r"): "her right (grip)",
+    ("follower", "l"): "her left (his shoulder)",
+}
+
+
+def resting_hand(who: str) -> tuple[str, str]:
+    """A resting hand ("his", "her") as (role, side letter)."""
+    role, side = RESTING[who]
+    return role, ARMS[side]
+
+
+def curl_window(home: list | None, spc: float) -> tuple[int | None, float | None]:
+    """SOLVER 17.18: a hand's window in samples either side, None for the whole clip, and for a
+    resting hand how far (m) its held wrist went, in the partner's frame, from the first
+    sample's. The grip (``home`` None) and a resting hand within CURL_HOME: the clip."""
+    if home is None:
+        return None, None
+    first = home[0]
+    most = max(
+        (math.sqrt(sum((a - b) ** 2 for a, b in zip(p, first, strict=True))) for p in home),
+        default=0.0,
+    )
+    return (None if most <= CURL_HOME else round(CURL_WINDOW * spc)), most
+
+
+def keep_curls(found: list[dict], window: int | None, step: float) -> list[dict]:
+    """SOLVER 17.18: a hand's curls as keyed, per sample (joint -> degrees), from those
+    ``found``: each joint by ``held_curls``, the thumb's lay (THUMB_LAY) by ``held_lays``."""
+    out: list[dict] = [{} for _ in found]
+    for joint in found[0] if found else ():
+        series = [f.get(joint, 0.0) for f in found]
+        keep = held_lays if joint == THUMB_LAY else held_curls
+        for d, v in zip(out, keep(series, window, step), strict=True):
+            d[joint] = v
+    return out
+
+
+def curl_report(
+    name: str,
+    found: list[dict],
+    held: list[dict],
+    extras: list[list[dict]],
+    window: tuple,
+    spc: float,
+    u0: float,
+) -> list[str]:
+    """SOLVER 17.18's report for one hand: the window, the degrees given up against what the
+    first laying found, the joints held under 0, CURL_EXTRA after each laying with the fingers
+    given, and per joint the range kept and where its least was set."""
+    w, most = window
+    n = len(held)
+    if not n:
+        return []
+    joints = [j for j in held[0] if j != THUMB_LAY]
+    win = "the clip" if w is None else f"{CURL_WINDOW:g} counts either side"
+    if most is not None:
+        win += f" (the wrist up to {most * 100:.1f} cm from the first sample's)"
+
+    def at(k: int) -> str:
+        return f"{u0 + k / spc:.2f}"
+
+    gaps = [(found[k][j] - held[k][j], j, k) for k in range(n) for j in joints]
+    g, gj, gk = max(gaps)
+    mean = sum(x for x, _, _ in gaps) / len(gaps)
+    under = sum(1 for k in range(n) for j in joints if held[k][j] < -1e-9)
+    run, longest, where = {}, 0, ""
+    for k in range(n):
+        for j in joints:
+            run[j] = run.get(j, 0) + 1 if held[k][j] < -1e-9 else 0
+            if run[j] > longest:
+                longest, where = run[j], f"{j} to {at(k)}"
+    parts = []
+    for i, extra in enumerate(extras):
+        needed = [k for k, e in enumerate(extra) if e]
+        big = max(((d, j, k) for k, e in enumerate(extra) for j, d in e.items()), default=None)
+        text = f"after the {('second', 'third')[i] if i < 2 else i + 2} laying {len(needed)}"
+        text += f" samples ({len(needed) / n * 100:.1f} %)"
+        if big:
+            text += f", up to {big[0]:.0f} deg ({big[1]} @ {at(big[2])})"
+        parts.append(text)
+    lines = [
+        f"fingers (17.18) {name}: window {win}; given up against found {mean:.1f} deg on "
+        f"average, at most {g:.1f} ({gj} @ {at(gk)}); held under 0 in "
+        f"{under / (n * len(joints)) * 100:.1f} % of joint-samples, longest "
+        f"{longest / spc:.2f} counts"
+        + (f" ({where})" if longest else "")
+        + "; CURL_EXTRA "
+        + "; ".join(parts)
+    ]
+    ranges = []
+    for j in joints:
+        values = [held[k][j] for k in range(n)]
+        lo = min(range(n), key=lambda k, values=values: values[k])
+        ranges.append(f"{j[:-2]} {values[lo]:.0f}..{max(values):.0f} ({at(lo)})")
+    lays = [held[k].get(THUMB_LAY, 0.0) for k in range(n)]
+    if max(lays) > 0:
+        ranges.append(f"thumb lay {min(lays):.0f}..{max(lays):.0f}")
+    lines.append(
+        f"fingers (17.18) {name}: kept, least..most (count of the least): " + ", ".join(ranges)
+    )
+    return lines
+
+
 def embrace_gives(
     lead: Dancer, foll: Dancer, n: int, spc: float, her_left: dict | None, cfg: dict
 ) -> tuple[list[dict[str, float]], dict[str, tuple[float, int, float, int]]]:
@@ -4965,24 +5238,46 @@ def open_thumb(me: Dancer, s: str, posed: dict, axis: Vector, angle: float) -> N
 
 
 def close_hand(
-    me: Dancer, side: str, posed: dict, fingers: tuple, curl: tuple, against: list
+    me: Dancer,
+    side: str,
+    posed: dict,
+    fingers: tuple,
+    curl: tuple,
+    against: list,
+    given: dict[str, float] | None = None,
 ) -> None:
     """Close the named fingers (or "thumb", from where it is) toward the palm, each joint by
-    the whole-finger rule against ``against``, at most ``curl`` degrees a joint."""
+    the whole-finger rule against ``against``, at most ``curl`` degrees a joint; with ``given``
+    (17.18) set to those curls and tested once (``Dancer.give_finger``)."""
     s = ARMS[side]
     palm = me.palm(side, posed)
     for f in fingers:
         first = f"{f}_01_{s}"
         opened = posed[first] if f == "thumb" else None  # a thumb from where it was opened
         hinge = me.hinge(first, posed, palm, opened)  # 17.18: one axis a finger
+        if given is not None:
+            me.give_finger(f, s, posed, hinge, given, against, None, opened)
+            continue
         for j, angle in enumerate(curl, start=1):
             name = f"{f}_0{j}_{s}"
             start = opened if j == 1 else None
-            me._curl(name, posed, palm, angle, against, None, start, hinge)
+            me.curls[s][name] = me._curl(name, posed, palm, angle, against, None, start, hinge)
 
 
 def join_hands(
-    lead: Dancer, lp, lf, lt, le, foll: Dancer, fp, ff, ft, fe, carry: dict, rate: float
+    lead: Dancer,
+    lp,
+    lf,
+    lt,
+    le,
+    foll: Dancer,
+    fp,
+    ff,
+    ft,
+    fe,
+    carry: dict,
+    rate: float,
+    given: dict | None = None,
 ) -> None:
     """The joined hands (SOLVER 17.14, 17.15). The grip's plane and her tilt chosen by what
     both wrists can do, carried from sample to sample at ``rate`` (degrees a sample); his
@@ -4991,7 +5286,8 @@ def join_hands(
     knuckles are GRIP_WEB short of the edge of his palm between index knuckle and thumb; her
     thumb lifted off his palm; parted along the shared normal by the depth of palm in palm;
     then closed in order: her four fingers over the web, his four round her hand's edge, his
-    thumb onto her fingers, her thumb beside his."""
+    thumb onto her fingers, her thumb beside his. ``given`` (17.18): role -> the curls each
+    hand keeps at this sample, set and tested instead of searched."""
     straight = (0.0, 0.0, 0.0)
     across = -ft["hold"]["right"][0]  # from his hand toward hers
     his_wish = lt["hold"]["left"][1]
@@ -5087,10 +5383,11 @@ def join_hands(
     lt["left"], ft["right"] = mine, wrist
 
     # 17.15, 3: closed in order, each by the whole-finger rule.
-    close_hand(foll, "right", fp, FINGERS, GRIP_HERS_OVER, lead.capsules("left", lp))
-    close_hand(lead, "left", lp, FINGERS, CURL_GRIP_HIS, foll.capsules("right", fp))
-    close_hand(lead, "left", lp, ("thumb",), THUMB_GRIP, foll.capsules("right", fp))
-    close_hand(foll, "right", fp, ("thumb",), THUMB_GRIP, lead.capsules("left", lp))
+    mine_c, hers_c = (None, None) if given is None else (given["leader"], given["follower"])
+    close_hand(foll, "right", fp, FINGERS, GRIP_HERS_OVER, lead.capsules("left", lp), hers_c)
+    close_hand(lead, "left", lp, FINGERS, CURL_GRIP_HIS, foll.capsules("right", fp), mine_c)
+    close_hand(lead, "left", lp, ("thumb",), THUMB_GRIP, foll.capsules("right", fp), mine_c)
+    close_hand(foll, "right", fp, ("thumb",), THUMB_GRIP, lead.capsules("left", lp), hers_c)
 
 
 def joined_point(target: Vector, a: tuple[Vector, float], b: tuple[Vector, float]) -> Vector:
