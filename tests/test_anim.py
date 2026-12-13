@@ -540,21 +540,21 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
     # Since 2026-12-11 (the owner: "It needs to move and change weight from one foot to the
     # other") he changes weight with each of her steps, turning on the foot he stands on toward
     # the side she steps to. Since 2026-12-13 ("Again the guy STEPS to the side") the free foot
-    # comes in and steps out 20 cm with her second and third steps, and closes with her first
-    # and last: each foot goes 22 cm from where it began, and his hips turn to either side
-    # and come back.
+    # comes in and steps out to the side, and since later that day ("Parallel, step every
+    # ocho") with every one of her four steps, giving ground: each foot ends 22 cm from where
+    # it began, and his hips turn to either side and come back.
     for foot in ("LF", "RF"):
         ball = np.array([couple.leader.foot(foot, float(x)).xy for x in u])
         assert 0.15 < np.linalg.norm(ball - ball[0], axis=1).max() < 0.30
     hips = np.degrees(np.array([couple.leader.yaw(float(x)) for x in u]))
-    assert 40 < hips.max() - hips.min() < 55  # 24 to his right, 24 to his left
+    assert 55 < hips.max() - hips.min() < 65  # 35 to his right, 25 to his left
     assert hips[-1] == pytest.approx(hips[0], abs=1e-6)
     leads = [s.step.leader for s in couple.steps if s.kind == "content"]
     assert [(rs.action, rs.foot, rs.transfers) for rs in leads] == [
-        ("close", "LF", True),
+        ("side", "LF", True),
         ("side", "RF", True),
         ("side", "LF", True),
-        ("close", "RF", True),
+        ("side", "RF", True),
         ("close", "LF", False),
     ]
     # Before flow her pelvis is still through every pivot over 90 degrees; through a small one
@@ -1443,18 +1443,30 @@ def test_the_cadencia_is_one_step_and_three_weights():
 
 
 def test_the_leader_steps_to_the_side_in_the_forward_ochos():
-    # The owner, 2026-12-13: "Again the guy STEPS to the side". With her second and third
-    # ochos his free foot comes in and steps out (20 cm either way); his feet are twice as
-    # far apart as when he closed on every step (16 cm).
+    # The owner, 2026-12-13: "Again the guy STEPS to the side", and asked which ochos:
+    # "Parallel, step every ocho". With each of her four ochos his free foot steps out to the
+    # side, left, right, left, right (the opposite foot to hers), and takes the weight; his
+    # feet are twice as far apart as when he closed on every step (16 cm).
     steps = LIB.figures["forward_ochos"].steps
-    for step, y in ((steps[1], -0.20), (steps[2], 0.20)):
-        assert step.leader.action == "side" and step.leader.collect
+    sides = (("LF", "RF", 0.12), ("RF", "LF", -0.12)) * 2
+    for step, (foot, hers, y) in zip(steps[:4], sides, strict=True):
+        assert step.leader.action == "side" and step.leader.transfers
+        assert (step.leader.foot, step.follower.foot) == (foot, hers)
         assert step.leader.place.y == pytest.approx(y)
+        assert step.follower.action == "fwd"
     couple, report = _report("forward_ochos")
     assert report.failures == []
+    assert report.metrics["shoe_gap_min"] > 0.01
     poses = sample(couple, MOTION)
     apart = np.linalg.norm(poses.leader.ball["LF"] - poses.leader.ball["RF"], axis=1)
     assert apart.max() > 0.30
+    # At every landing the feet are apart: nobody steps on the spot. (In place each foot
+    # comes back near where it stood, so the measure is the feet, not the foot's travel.)
+    hers = np.linalg.norm(poses.follower.ball["LF"] - poses.follower.ball["RF"], axis=1)
+    for rec in couple.leader.landings[:4]:
+        assert apart[poses.index(rec.land)] > 0.22
+    for rec in couple.follower.landings[:4]:
+        assert hers[poses.index(rec.land)] > 0.14
 
 
 def test_the_zigzag_turns_her_hips_past_a_quarter_between_steps():

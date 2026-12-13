@@ -4402,3 +4402,17 @@ refit and nothing is gained.
 **Not done: "Parallel, step every ocho".** His side step with her first and her fourth
 forward ocho needs the solver: SOLVER 20.9, two items with the steps to try and their
 acceptance numbers. Until then he steps to the side with her second and third.
+
+## Forward ochos: he steps to the side with every ocho (Fable, 2026-12-13)
+
+"Parallel, step every ocho" is done, in content; SOLVER 20.9 is withdrawn (its section
+says why Opus's two items could not work and what does). He steps left, right, left,
+right, 12 cm out, the last three also back (18, 18, 28 cm), turning 35 degrees to his
+right and 25 to his left; she comes forward to him; the couple ends 22 cm behind his start.
+No solver change. `forward_ochos` and seq1 pass every check on both sizes; her places are
+refitted. Three content tests follow the new steps, and one mechanism test
+(`test_a_free_foot_that_sets_off_near_...`) reads the figure of 2026-12-12 from the fixture.
+
+For the owner: that he gives ground is my guess. The other way to keep parallel system and
+a step with every ocho is a much larger turn of his on the spot, which the solver does not
+pass. Test 14 passes on her fourth step with little to spare (0.47 of 0.5).

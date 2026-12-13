@@ -192,9 +192,14 @@ the owner by eye from the "Behind me" view.
   on the other foot (cross system).
 - Asked which it is: "Parallel, step every ocho" (2026-12-13)
   **Reading:** parallel system, and a side step of his with every one of her four ochos,
-  also where it takes him away from her. **Not yet so** with her first and fourth ochos:
-  SOLVER 20.9.
-  **Held by:** see "The leader moves".
+  also where it takes him away from her. So since later that day: left, right, left,
+  right, 12 cm out each time, the last three also back (18, 18, 28 cm), and he turns 35
+  degrees to his right and 25 to his left to carry her across. He ends 22 cm behind where
+  he began and she has come forward with him. That he gives ground, and the sizes, are a
+  guess (SOLVER 20.9).
+  **Held by:** `test_the_leader_steps_to_the_side_in_the_forward_ochos` (a side step with
+  each of her four, the opposite foot to hers, feet apart at every landing, shoes apart);
+  see also "The leader moves".
 
 ### Back ochos, and the zigzag (travelling back ochos)
 

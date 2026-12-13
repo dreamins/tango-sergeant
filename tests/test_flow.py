@@ -98,10 +98,11 @@ def test_flow_runs_go_from_the_landing_before_to_the_last_landing():
     assert flow_steps(steps, "follower", 45.0) == {1, 2, 3}
     assert flow_steps(steps, "leader", 45.0) == set()
     assert flow_steps(steps, "leader", 30.0) == {1, 2}
-    # Today's forward ochos (he steps to the side): his 44 is under flow.from, his -48 flows.
+    # Today's forward ochos (he steps to the side with every ocho): his 60 and -60 flow, his
+    # 35 back to the front is under flow.from.
     today = figure_steps(LIB.figures["forward_ochos"])
     assert flow_steps(today, "follower", 45.0) == {1, 2, 3}
-    assert flow_steps(today, "leader", 45.0) == {2}
+    assert flow_steps(today, "leader", 45.0) == {1, 2}
     travelling = figure_steps(LIB.figures["travelling_forward_ochos"])
     assert flow_steps(travelling, "leader", 45.0) == {2}
     assert flow_runs(steps, MOTION.first_window, {1, 2, 3}) == [(0.0, 6.0)]
@@ -225,11 +226,11 @@ def _flow_report(name, motion=MOTION, lib=LIB):
 
 
 def test_a_landing_travels_with_its_balls_apart():
-    # Today's forward_ochos: his side steps travel and his closes do not; her last two
-    # steps travel.
+    # Today's forward_ochos: he steps to the side with every ocho, so all four of his steps
+    # travel; her first lands 15 cm from the other foot, her other three 28 to 29.
     couple, poses, report = _flow_report("forward_ochos")
-    assert travelling(couple, poses, "leader", MOTION.checks.flow_travel) == {1, 2}
-    assert travelling(couple, poses, "follower", MOTION.checks.flow_travel) == {2, 3}
+    assert travelling(couple, poses, "leader", MOTION.checks.flow_travel) == {0, 1, 2, 3}
+    assert travelling(couple, poses, "follower", MOTION.checks.flow_travel) == {1, 2, 3}
     # forward_ochos as on 2026-12-12: he closes beside his standing foot (balls 15 to 16 cm
     # apart) and does not travel; her second and third steps do (27 and 25 cm), her first
     # lands 11 cm from the other foot and her last 18.
@@ -344,8 +345,8 @@ def test_near_span_finds_where_the_ball_comes_within_reach_and_leaves_it():
     assert near_span(path, 0.5, 0.05) == (0.5, 0.5)  # never near: at the tuck, as before
 
 
-def _flow_foot(name, index, motion=FLOW):
-    couple = solve_figure(LIB.figures[name], motion, lib=LIB)
+def _flow_foot(name, index, motion=FLOW, lib=LIB):
+    couple = solve_figure(lib.figures[name], motion, lib=lib)
     foll = couple.follower
     rec = next(r for r in foll.landings if r.index == index)
     moving = next(m for m in foll.tracks[rec.foot] if isinstance(m, Moving) and m.land == rec.land)
@@ -385,8 +386,9 @@ def test_near_the_standing_foot_the_free_foot_is_in_its_frame():
 
 
 def test_a_free_foot_that_sets_off_near_goes_over_to_turning_with_the_standing_foot():
-    # forward_ochos, her first step: the free foot starts beside the standing one.
-    foll, rec, m = _flow_foot("forward_ochos", 1)
+    # forward_ochos as on 2026-12-12, her second step: the free foot starts beside the
+    # standing one (today her first step lands 27 cm out, and the foot comes in first).
+    foll, rec, m = _flow_foot("forward_ochos", 1, lib=OLD)
     standing = "LF" if rec.foot == "RF" else "RF"
     assert m.near_at == 0.0 and m.near_start is None
     assert m.near_until == pytest.approx(m.t_r + FLOW.flow.near_ease * (m.land - m.t_r))

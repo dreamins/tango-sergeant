@@ -6098,7 +6098,37 @@ site read `figures.json`, which leaves it out already. Not run as a whole render
 every figure into the app's folder); `test_anim_render_skips_a_hidden_figure_unless_named`.
 Item 4 is not built.
 
-### 20.9 Forward ochos: his side step with her first and her fourth ocho (Fable, 2026-12-13) **[to build]**
+### 20.9 Forward ochos: his side step with her first and her fourth ocho (Fable, 2026-12-13) **[withdrawn: done in content]**
+
+**Withdrawn the same day; nothing here is to be built.** Opus could build neither item and
+showed why: the overlap in item 1 is not her free foot's path but her landing, which is
+aimed at his frame and shrinks when his step carries the frame the other way (22 cm to 10);
+and in item 2 aiming her from his frame before the step breaks the loop and her other ochos.
+Both are answered by his steps, not by the solver:
+
+- *He turns further.* She stands 35 cm in front of him, so his turn of 35 degrees carries
+  her 20 cm across him, more than his 12 cm step takes him the other way. With 20 degrees
+  (the close's turn) it carried her 12, which the step cancelled.
+- *He gives ground.* His second, third and fourth steps go back as well as out (`place.x`
+  -0.18, -0.18, -0.28). Her landing follows his frame, so she steps forward to him, and her
+  fourth step has somewhere to go that is not where the foot already stood. Test 12 allows
+  it: the loop is a rigid transform of the start, not the same place in the room.
+
+His steps now: side LF `pivot -35, place (-0.02, 0.12)`; side RF `collect, pivot 60, place
+(-0.18, -0.12)`; side LF `collect, pivot -60, place (-0.18, 0.12)`; side RF `collect, pivot
+35, place (-0.28, -0.12)`; chest -12, 12, -12, 0; open 0.08, 0.07, 0.10, 0. Her pivots are
+unchanged and her places refitted (correction 0.1 cm). Measured on the rig's sizes and the
+default ones: no check fails; partners' shoes 1.9 cm apart; his feet 25, 30, 30, 37 cm apart
+at his landings and hers 15, 28, 29, 29 at hers; test 14 on her fourth step 0.47 (limit
+0.5; 0.51 to 0.58 with his fourth step 22 cm back or less); own shoes (7c, warnings) his
+1.1 cm on the rig and 2.3 on the default sizes at count 0.87, hers 1.4 at count 5.10 (1.1
+before). What did not work, for the record: turns of 40 to 50 degrees without giving ground
+(her middle steps 48 to 59 cm, shoes 9 cm into each other, check 6); giving ground on the
+first step too (her first step 3 cm); a smaller chest turn or a closed embrace (her shoes 2.8
+and 4.4 cm into each other at count 3.70). The margin on test 14 is small: a change to his
+fourth step or to the lead's timing needs that number looked at again.
+
+What follows is the item as first written.
 
 The owner, 2026-12-13: "Parallel, step every ocho". `forward_ochos` has his side steps with
 her second and third ochos (20.5); with the first and the fourth he closes, and content

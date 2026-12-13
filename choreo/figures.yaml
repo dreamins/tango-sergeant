@@ -1156,12 +1156,22 @@ figures:
       words do not describe his feet.
       Owner, 2026-12-13, asked which foot he stands on when she steps to his right, and
       whether stepping with her on every ocho means cross system: "Parallel, step every
-      ocho". So a side step with all four ochos, away from her where it has to be. NOT YET
-      SO: with her first and fourth he still closes. Tried that day with her first: any
-      side step of his, even 8 cm, puts her own shoes 6 to 9 cm into each other as she
-      turns out of the start (0.7 cm when he closes); with her fourth her step shrinks to
-      1 cm and her foot is past half its way before his lead shows (test 14). Both are
-      the solver's (SOLVER 20.9), not sizes that content can choose.
+      ocho". So a side step with all four ochos, away from her each time. Tried that day
+      with the closes simply made side steps: with her first, her own shoes went 6 to 9
+      cm into each other; with her fourth her step shrank to 1 cm (SOLVER 20.9).
+      REWRITTEN 2026-12-13, LATER, AND THE CLOSES AND DEGREES ABOVE NO LONGER HOLD: he
+      steps to the side with every one of her four steps, left, right, left, right, the
+      free foot coming in beside the other and going out 12 cm, and each of the last
+      three goes back as well as out (18, 18 and 28 cm; the first 2 cm), so his feet
+      are 25 to 37 cm apart and he ends 22 cm behind where he began. She follows him:
+      her steps go forward toward him as well as across, and her feet are 15, 28, 29
+      and 29 cm apart as each one lands. What made it work is two things together. He turns more, 35
+      degrees to the right of the front and 25 to the left (it was 20 and 24), which carries her across
+      him further than his step takes him the other way; and he gives ground, so that
+      her fourth step has somewhere to go. Her hips turn as before. Their shoes stay 1.9
+      cm apart. MY GUESSES, not from the class: that he backs away at all (the lessons I
+      have show him turning on the spot or walking back, not this between), how far, and
+      the degrees.
       OWNER / TEACHER: (1) "Bk, side, side": is the third step a second side step, and does she
       go to the cross before the ochos or start them from the side step? (2) when she
       steps to his right, which foot has his weight? If the right, he changes weight
@@ -1173,36 +1183,36 @@ figures:
     end: {leader: RF, follower: LF}
     steps:
       - count: S
-        leader: {foot: LF, action: close, pivot: {degrees: -20}, chest: -10, open: 0.08, place: {x: -0.03, y: 0.0}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 40}, place: {x: -0.007, y: 0.240}}
-        cue: {short: "OCHO", long: "Turn a little to the right on your right foot; the left foot closes beside it and takes your weight: she pivots and steps across you to your right"}
-        lead: {short: "Chest turns right", long: "Turn to the right on your standing foot, chest first, slowly; she turns under it. Then change weight"}
-        feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
-        note: "fwd ochos x4: first. He turns 20 degrees and closes (a side step here met her shoe). OWNER / TEACHER: toward his right first? which foot has his weight when she steps to his right?"
-        verified: false
-      - count: S
-        leader: {foot: RF, action: side, dir: R, collect: true, pivot: {degrees: 44}, chest: 12, open: 0.07, place: {x: -0.04, y: -0.20}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -98}, place: {x: 0.098, y: -0.252}}
-        cue: {short: "OCHO", long: "Turn to the left on your left foot; the right foot comes in, steps out to your right and takes your weight: she pivots and steps across you to your left"}
-        lead: {short: "Chest turns left", long: "Turn to the left on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
-        feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
-        note: "fwd ochos x4: second. He turns 44 degrees to the left and steps 20 cm to his right. Owner, 2026-12-13: he STEPS to the side"
-        verified: false
-      - count: S
-        leader: {foot: LF, action: side, dir: L, collect: true, pivot: {degrees: -48}, chest: -12, open: 0.10, place: {x: -0.04, y: 0.20}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 116}, place: {x: 0.107, y: 0.336}}
-        cue: {short: "OCHO", long: "Turn to the right on your right foot; the left foot comes in, steps out to your left and takes your weight: she pivots and steps across to your right"}
+        leader: {foot: LF, action: side, dir: L, pivot: {degrees: -35}, chest: -12, open: 0.08, place: {x: -0.02, y: 0.12}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 40}, place: {x: -0.012, y: 0.270}}
+        cue: {short: "OCHO", long: "Turn to the right on your right foot; the left foot steps out to your left and takes your weight: she pivots and steps across you to your right"}
         lead: {short: "Chest turns right", long: "Turn to the right on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
-        note: "fwd ochos x4: third. He turns 48 degrees to the right and steps 20 cm to his left"
+        note: "fwd ochos x4: first. He turns 35 degrees to the right and steps 12 cm to his left. Owner, 2026-12-13: parallel, step every ocho. OWNER / TEACHER: toward his right first?"
         verified: false
       - count: S
-        leader: {foot: RF, action: close, pivot: {degrees: 24}, chest: 0, open: 0, place: {x: -0.10, y: 0.0}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -148}, place: {x: 0.139, y: 0.026}}
-        cue: {short: "OCHO", long: "Turn back to the front on your left foot; the right foot closes beside it and takes your weight: she pivots and steps in front of you; the embrace closes"}
-        lead: {short: "Chest turns left", long: "Turn to the left on your standing foot, chest first, slowly; she turns under it. Then change weight"}
+        leader: {foot: RF, action: side, dir: R, collect: true, pivot: {degrees: 60}, chest: 12, open: 0.07, place: {x: -0.18, y: -0.12}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -98}, place: {x: 0.240, y: -0.267}}
+        cue: {short: "OCHO", long: "Turn to the left on your left foot; the right foot comes in, steps out to your right and a little back, and takes your weight: she pivots and steps across you to your left"}
+        lead: {short: "Chest turns left", long: "Turn to the left on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
-        note: "fwd ochos x4: fourth. He turns back to the front and closes; she ends in front of him"
+        note: "fwd ochos x4: second. He turns 60 degrees to the left and steps 12 cm to his right, 18 back. Owner, 2026-12-13: he STEPS to the side"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: side, dir: L, collect: true, pivot: {degrees: -60}, chest: -12, open: 0.1, place: {x: -0.18, y: 0.12}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 116}, place: {x: 0.262, y: 0.238}}
+        cue: {short: "OCHO", long: "Turn to the right on your right foot; the left foot comes in, steps out to your left and a little back, and takes your weight: she pivots and steps across to your right"}
+        lead: {short: "Chest turns right", long: "Turn to the right on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
+        feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
+        note: "fwd ochos x4: third. He turns 60 degrees to the right and steps 12 cm to his left, 18 back"
+        verified: false
+      - count: S
+        leader: {foot: RF, action: side, dir: R, collect: true, pivot: {degrees: 35}, chest: 0, open: 0, place: {x: -0.28, y: -0.12}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -148}, place: {x: 0.080, y: 0.150}}
+        cue: {short: "OCHO", long: "Turn back to the front on your left foot; the right foot comes in, steps out to your right and back, and takes your weight: she pivots and steps in front of you; the embrace closes"}
+        lead: {short: "Chest turns left", long: "Turn to the left on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
+        feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
+        note: "fwd ochos x4: fourth. He turns back to the front and steps 12 cm to his right, 28 back; she steps in to him and ends in front of him"
         verified: false
       - count: S
         leader: {foot: LF, action: close, weight: none}
@@ -1219,16 +1229,16 @@ figures:
       what: >-
         The follower walks a figure eight in front of the leader. She steps forward across
         him, turns on the foot she stands on, and steps forward across him the other way. Here
-        there are four steps, started from the cross. The leader stays near his spot, but
-        he does not stand: he turns to her and steps to the side with each of her steps.
+        there are four steps, started from the cross. The leader does not stand: he turns
+        to her and steps to the side with each of her steps, giving a little ground, and
+        she comes forward to him.
       leader_does: >-
         He changes weight with every step of hers: left, right, left, right. Before each
         change he turns on the foot he stands on toward the side she is going to, chest
         first, to the right, to the left, to the right, and back to the front; then the
-        free foot comes in beside it and steps out to the side, and takes the weight. With
-        her first step and her last his foot only closes beside the other. He turns much
-        less than she does. At the end he is square to her and still, his left foot
-        beside the right and free.
+        free foot comes in beside it and steps out to the side, away from her and a little
+        back, and takes the weight. He turns much less than she does. At the end he is
+        square to her and still, his left foot beside the right and free.
       follower_does: >-
         From her crossed left foot her hips turn a little to her left and she steps forward
         on her right, across him. On the right foot she turns half way round, feet together,
