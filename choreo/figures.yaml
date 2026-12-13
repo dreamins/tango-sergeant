@@ -1247,8 +1247,11 @@ figures:
       to his right), so the stepping dancer is always on the outside of the turn and no
       foot twists under a body. With both turning on his spot, her closing foot had to go
       18 cm sideways and her shoes met (9 cm). Guesses: 30 degrees a step; the count; the
-      close at the end; the 18 cm rock (shorter than the cadencia in place, so that the
-      shoes clear).
+      close at the end; the size of the rock.
+      2026-12-13: the owner, asked how large the steps should be: "Like the lesson videos".
+      The rock is 26 cm (it was 18) and his back step 26 cm back and 20 round, which puts
+      his feet 42 cm apart at their widest, half his leg, as in the lesson clip (read by
+      eye). 36 cm is past the lesson and 44 moves a foot faster than the solver allows.
       Web (HANDOFF, C2): one page has the rock turn start with a rock onto his left and turn
       about 90 degrees counterclockwise, up to 180. Not a teacher's check.
       OWNER / TEACHER: (1) one cadencia or a row of them; (2) the count; (3) does it end
@@ -1257,24 +1260,24 @@ figures:
     end: {leader: RF, follower: LF}
     steps:
       - count: Q
-        leader: {foot: LF, action: fwd, pivot: {degrees: 30}, place: {x: 0.18, y: 0.0}}
-        follower: {foot: RF, action: back, pivot: {degrees: 30}, place: {x: -0.216, y: -0.135}}
+        leader: {foot: LF, action: fwd, pivot: {degrees: 30}, place: {x: 0.26, y: 0.0}}
+        follower: {foot: RF, action: back, pivot: {degrees: 30}, place: {x: -0.296, y: -0.135}}
         cue: {short: "ROCK", long: "Rock forward onto the left, a small step, your chest already turning left"}
         lead: {short: "Half way, turning", long: "Stop your chest before it passes over the front foot and keep it turning left: she goes round you"}
         feel: {short: "Back, round him", long: "He comes half way and turns: a small step back, a little round him to your right"}
         note: "TEACHER: does the turn start here or on the next step?"
         verified: false
       - count: Q
-        leader: {foot: RF, action: back, pivot: {degrees: 30}, place: {x: -0.18, y: -0.18}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: 30}, place: {x: 0.144, y: 0.045}}
+        leader: {foot: RF, action: back, pivot: {degrees: 30}, place: {x: -0.26, y: -0.20}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: 30}, place: {x: 0.224, y: 0.065}}
         cue: {short: "BACK", long: "Back onto the right, turning left: the foot lands behind you and round to your right, you go round her"}
         lead: {short: "Back, round her", long: "Take your body back over the right foot while your chest keeps turning left; do not stop between the steps"}
         feel: {short: "Forward, small", long: "His chest goes back and round: a small step forward onto your left, almost on your spot"}
         note: "he is on the outside of the turn on this step; 18 cm round is a guess"
         verified: false
       - count: S
-        leader: {foot: LF, action: fwd, pivot: {degrees: 30}, place: {x: 0.18, y: 0.0}}
-        follower: {foot: RF, action: back, pivot: {degrees: 30}, place: {x: -0.216, y: -0.135}}
+        leader: {foot: LF, action: fwd, pivot: {degrees: 30}, place: {x: 0.26, y: 0.0}}
+        follower: {foot: RF, action: back, pivot: {degrees: 30}, place: {x: -0.296, y: -0.135}}
         cue: {short: "FORWARD", long: "Forward onto the left again, slowly, still turning: the quarter turn is done as the weight arrives"}
         lead: {short: "Forward, finish", long: "Take your body forward over the left foot and let the turn run out over the whole slow count"}
         feel: {short: "Back, round him", long: "He comes forward and turns: step back and round him, slowly, and arrive with him"}

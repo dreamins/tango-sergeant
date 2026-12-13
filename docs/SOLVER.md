@@ -5371,3 +5371,37 @@ before they can be tried.
    the correction test 13 reports until it is under 0.2 cm, and prints the new lines
    (what the scratch script did for 19.4). Accept: on the committed library it changes no
    `place` by more than 0.2 cm.
+### 20.5 The step-length pass: what content can give, and what it cannot (Fable, 2026-12-13) **[branch `steps-20-4`; content for one figure, the rest items to build; nothing merged]**
+
+Measured in the solver on the rig, his feet apart at their widest (ball to ball) as a share
+of his leg (0.86 m), against 20.1:
+
+| figure | main | lessons | by content |
+|---|---|---|---|
+| `cadencia_left_turn` | 35 cm, 0.41 | 0.5 | **42 cm, 0.49** (rock 18 to 26 cm; 36 gives 0.60, past the lesson; 44 fails test 6, a foot at 4.35 m/s) |
+| `back_ochos` | 32 cm, 0.38 | 0.35 to 0.45 | already inside; 22 cm or more to the side fails test 15c (her chest no longer turns before her pivot) |
+| `forward_ochos` | 16 cm, 0.19 | 0.65 | no: 19.1, her free toe at 1.9 cm against a test's 1.75 |
+| `cadencia_left_half_turn` | rocks of 8 to 10 cm | 0.5 | no: at 22 cm her shoes are 7.1 cm into each other on her forward step |
+
+So the pass changes one figure, `cadencia_left_turn`: his rock 26 cm (18), his back step
+26 cm back and 20 round (18 and 18), her places refitted; corrections 0.0 cm, every check on
+both sizes, leader still 14% (16%). The walks, `steps.stride` and `steps.side` are not
+changed: no walking lesson has been measured. The 20.2 values (`embrace.follower_left`, the
+heads, the backs) are not tried either: her arm's home is searched by the bake's clearance
+(SOLVER 17.9 and after) and that code is being changed for the fingers now.
+
+Build items, in this order:
+
+1. **`tango anim fit <figure>`** (20.4 item 5, as written): the scratch refit as a command.
+2. **`tango ref measure`** and the same numbers from `tango anim contacts` (20.2 item 1),
+   with his and her feet apart over the leg at the widest moment of each step; then a
+   walking lesson measured, and `steps.stride` and `steps.side` set from it.
+3. **`forward_ochos`, his side steps.** With the steps of 19.1 her free toe in her pivots
+   is 1.9 cm from her standing foot. Wanted from the solver: the free toe held within
+   1.75 cm (the tuck of 18.9) when his frame moves sideways during her pivot. Accept: the
+   steps of 19.1 pass `test_her_own_shoes_stay_apart_through_flow_pivots` unchanged, his
+   feet 0.35 of his leg apart or more.
+4. **`cadencia_left_half_turn` with real rocks.** One cadencia turning 150 to 180 degrees
+   with rocks of 26 cm needs her forward step to go round her standing foot, not across
+   it. Accept: rocks of 22 cm or more, her shoes 2 cm or less into each other, the turn
+   spread as today.
