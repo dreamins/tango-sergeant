@@ -4518,19 +4518,18 @@ def slew_envelope(values: list[float], steps: list[float]) -> list[float]:
 
 
 def held_curls(found: list[float], window: int | None, step: float) -> list[float]:
-    """SOLVER 17.18: a joint's curl as keyed, from the curls ``found`` per sample (degrees,
-    under 0 where 17.11 opened it). The rest at a sample is the least of ``max(found, 0)``
-    within ``window`` samples either side (None: the whole clip): a joint closes only as far
-    as it can stay closed for the whole window. Kept is the greatest curve nowhere above
-    ``min(found, rest)`` that changes at most ``step`` a sample: never above what was found,
-    opening before the sample that needs it and closing after, at that speed; an opening under
-    0 is reached and left at that speed and not held."""
+    """SOLVER 17.18, 17.19 A: a joint's curl as keyed, from the curls ``found`` per sample
+    (degrees, under 0 where 17.11 opened it). The rest at a sample is the least of ``found``,
+    signed, within ``window`` samples either side (None: the whole clip): a joint closes only
+    as far as it can stay closed for the whole window, and an opening is held like a curl.
+    Kept is the greatest curve nowhere above ``min(found, rest)`` that changes at most
+    ``step`` a sample: never above what was found, opening before the sample that needs it
+    and closing after, at that speed."""
     n = len(found)
-    floor = [max(f, 0.0) for f in found]
     if window is None:
-        rest = [min(floor, default=0.0)] * n
+        rest = [min(found, default=0.0)] * n
     else:
-        rest = [min(floor[max(0, k - window) : k + window + 1]) for k in range(n)]
+        rest = [min(found[max(0, k - window) : k + window + 1]) for k in range(n)]
     target = [min(f, r) for f, r in zip(found, rest, strict=True)]
     return [-v for v in slew_envelope([-t for t in target], [step] * n)]
 
@@ -4647,6 +4646,13 @@ def curl_report(
         values = [held[k][j] for k in range(n)]
         lo = min(range(n), key=lambda k, values=values: values[k])
         ranges.append(f"{j[:-2]} {values[lo]:.0f}..{max(values):.0f} ({at(lo)})")
+    below = []  # 17.19 A: per joint, the share of samples held under 0
+    for j in joints:
+        share = sum(1 for k in range(n) if held[k][j] < -1e-9) / n
+        if share:
+            below.append(f"{j[:-2]} {share * 100:.0f} %")
+    if below:
+        lines.append(f"fingers (17.18) {name}: held under 0: " + ", ".join(below))
     lays = [held[k].get(THUMB_LAY, 0.0) for k in range(n)]
     if max(lays) > 0:
         ranges.append(f"thumb lay {min(lays):.0f}..{max(lays):.0f}")

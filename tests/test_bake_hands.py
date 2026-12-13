@@ -376,17 +376,16 @@ def test_the_clip_as_window_gives_one_curl():
     assert len(set(out)) == 1 and out[0] == pytest.approx(min(found))
 
 
-def test_an_opening_under_straight_is_reached_at_speed_and_not_held():
-    """17.11: a joint opened to -6 at one sample. The curl comes down to it at 1.5 a sample and
-    goes back up at that speed; within the window the rest is 0 (straight), not -6."""
+def test_an_opening_under_straight_inside_the_window_is_the_value_kept():
+    """17.19 A: a joint opened to -6 at one sample is held at -6 over the window either side,
+    reached and left at 1.5 a sample outside it; with the clip as window, -6 throughout."""
     held, _ = held_functions()
     found = [6.0] * 20 + [-6.0] + [6.0] * 20
     out = held(found, 8, 1.5)
-    assert out[20] == -6.0
-    assert out[19] == -4.5 and out[21] == -4.5 and out[16] == 0.0
-    assert min(out[:16] + out[25:]) >= 0.0 and out[0] == 6.0 and out[-1] == 6.0
+    assert out[12:29] == [-6.0] * 17
+    assert out[11] == -4.5 and out[29] == -4.5 and out[3] == 6.0 and out[37] == 6.0
     assert _changes(out) <= 1.5 + 1e-12
-    assert held(found, None, 1.5)[0] == 0.0  # the clip as window: straight, the opening passing
+    assert held(found, None, 1.5) == [-6.0] * len(found)
 
 
 def test_a_draped_thumb_keeps_its_greatest_lay():
