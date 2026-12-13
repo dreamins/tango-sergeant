@@ -3425,6 +3425,93 @@ with the openings in it, leaves a hand looking like a board: the stills of item 
 that. Her fingers in the grip stay bent back until D is answered; nobody has complained of
 them, and they no longer move.
 
+**After 4a and 4b (rulings, 2026-12-12, later; walk_in's numbers are Opus's at `80d7c87`, the
+arm's read by me from the anim files; nothing here run).** walk_in with 4a and 4b: every
+finger joint of all four hands 0.0 degrees a sample, no twitch (before: 15 to 26 degrees, 87,
+7, 9 and 134 twitches); `CURL_EXTRA` 0 after the second laying; `CLEAR_FAIL` 0, lift jumps 0,
+`GRIP_IN` 0.1, `HAND_OFF` 100 and 100 %; feet and pelvis identical, his arm within 0.03
+degrees. The owner's complaint is answered in this clip. Two numbers are missed, and neither
+is the fingers'.
+
+1. **Her pinky_01_l and thumb_01_l held at -1 for the clip: accepted.** One degree is the
+   opening's step and is inside what `FINGER_PRESS` allows. "Her left hand's joints not under
+   0" becomes: no joint of a resting hand held under -2 after 4b except his ring and little
+   finger, which are 4c's.
+2. **Her left forearm and hand differ from the app's bake by 3.12 and 6.06 degrees: not 4a's
+   or 4b's doing, and the comparison is withdrawn for her arm until item 4d.** The base bake
+   of the same commit differs from the app's by the same amounts, and her forearm and hand
+   turn up to 4.4 and 8.6 degrees a sample in every bake: two bakes are never in step there.
+   Until 4d: his arm within 1 degree and his hand within 3 of a base bake of the same commit
+   (`--tag base`); her forearm and hand no further from it than the base's own largest turn a
+   sample. After 4d: 1 and 3 for both.
+
+**4a and 4b are merged to main now.** Then 4c, 4d, 5 to 7, and the grip after the fingers are
+published.
+
+**Her hand on his shoulder shakes (new, item 4d).** Measured from the app's bakes, each bone
+against its parent, an anim sample:
+
+| | upper arm | forearm | hand |
+| --- | --- | --- | --- |
+| walk_in, her left: largest; over 2 degrees; there and back | 1.2; 0 %; 0 | 4.5; 16 %; 6 | 10.3; 28 %; 9 |
+| cadencia_in_place, her left | 1.2; 0 %; 0 | 4.5; 27 %; 12 | 6.5; 36 %; 12 |
+| weight_change_left, her left | 0.5; 0 %; 0 | 2.1; 2 %; 1 | 3.4; 18 %; 7 |
+| walk_in, his right | 4.6; 12 %; 5 | 2.5; 1 %; 0 | 3.0; 13 %; 2 |
+
+("There and back" is 17.18's twitch.) Her upper arm is steady, so her elbow and her wrist are
+where they should be; what shakes is the forearm's twist and the hand's turn, the forearm by
+about half of the hand's. That is the palm's direction: `pose_hand` gives half the palm's
+roll to the forearm, and the palm's normal is made anew at every sample by `lay_hand` from
+the nearest faces of his shirt under five points. `steady_hold` limits only the rate (300
+degrees a count, 10 a bake sample), which a shake of 3 to 8 degrees never reaches. This is
+read from the bones, not traced: 4d's first step is to print it.
+
+- **4c may cure part of it**: a plane through nine feet takes its direction from where the
+  surface is, not from which way single faces point. 4c's report adds the table above for
+  both resting arms, before and after.
+- **4d, if after 4c her forearm or hand still turns over 2 degrees a sample in walk_in or goes
+  there and back**: the laid target is smoothed over time as the lifts are. The first laying
+  records, per resting hand and sample, the wrist, palm and fingers `steady_hold` gives, in
+  the partner's frame; printed first: the palm's and the fingers' turn from one sample to the
+  next, before and after `steady_hold` (if those are steady, the cause is elsewhere and it
+  comes to me with the forearm's roll per sample). The last laying is given their mean over
+  `HOLD_AROUND`, a quarter count either side (17.15's width for the lift's direction), the
+  directions made unit and the fingers square to the palm, and does not call `lay_hand`
+  again. Its last step and second look act on that as they do today; the fingers are given as
+  in 17.18.
+- **The measure**: `tango anim fingers` gains the two resting arms' rows (forearm against upper
+  arm, hand against forearm: largest turn, share over 2 degrees, there-and-backs). A gate
+  number for the arms is set by me from item 5's table of every clip, not before.
+- **Acceptance of 4d**, the walks: both resting arms' forearm and hand at most 2.0 degrees an
+  anim sample against their parents, none there and back; `CLEAR_FAIL` 0; what the last step
+  adds past the smoothed lift at most 0.3 cm; `HAND_OFF`, the palms on and contacts no worse;
+  the fingers' numbers unchanged. His upper arm's 4.6 with 5 there-and-backs is his elbow,
+  not his palm: reported after 4d and sent to me if it is still there.
+
+**The grip (D): left as built until the fingers are published, then one trial.** Opus's
+table: with both hands straight her middle finger is 1.5 cm in his index's first bone and her
+little finger 0.7 cm in his middle's second; his index_01 1.5 cm in her middle's second bone
+and his middle_01 0.7 cm in her little finger's third. So the two hands' straight fingers lie
+in one slab and cross there, and each gets out of the other by bending back. In a hand hold
+her fingers that cross his lie *on* them, a finger's thickness apart, and his close over
+hers; only the fingers past the web close over the back of his hand. That needs the two
+hands a little further apart than the palms alone ask.
+
+- **Item 8, after item 7**: the parting of 17.14, step 4 (`hand_part_depth`) counts every
+  bone of both hands' four fingers, straight, with the palms and the thumbs' first bones as
+  now; nothing else in `join_hands` changes. walk_in and forward_ochos tagged.
+- **In if**: no joint of either hand in the grip is held under -5; `GRIP_IN` at most 0.3 cm;
+  the two palms' planes at most 4.5 cm apart (2.4 today); his fingers still close onto her
+  hand (no finger of his at its `CURL_GRIP_HIS` most without touching); the fingers' 0.2
+  degrees kept; a still from his left that reads as a hold to Opus, sent to the owner beside
+  today's. **Out and to me** otherwise, with the still: then it is her hand's slide toward
+  his thumb or her tilt, and that is 17.15 reopened.
+
+**Not known.** Whether 4c steadies her palm at all. Whether a mean over half a count lets her
+hand lag his shoulder where it turns fast (the ochos): 4d's acceptance is on the walks, and
+the turning clips are looked at in item 5 with the arms' rows. Whether a centimetre and a
+half more between the palms shows.
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",

@@ -4114,3 +4114,37 @@ shoes into each other by more than 0.7 cm.
 
 **Not verified.** None of the four is run by me; item 6's claim that no landing moves is
 from reading your note on the cause, not from a solve.
+
+## For Opus: 4a and 4b land; her hand on his shoulder shakes; the grip after publishing (SOLVER 17.19, last block) (Fable, 2026-12-12, later)
+
+walk_in with 4a and 4b answers the owner: every finger joint 0.0 degrees a sample. Rulings on
+the two misses and on C and D; SOLVER 17.19's last block has the reasons. Nothing run.
+
+- **(a) The -1 degree holds are accepted.** New wording: no joint of a resting hand held
+  under -2 after 4b, his ring and little finger apart (they are 4c's).
+- **(b) Her arm is not compared with the app's bake until 4d.** Until then: his arm within 1
+  degree, his hand within 3, of a same-commit `--tag base` bake; her forearm and hand no
+  further from it than the base's own largest turn a sample. After 4d: 1 and 3 for both.
+- **Merge 4a and 4b to main now.**
+- **4c** as written, and its report adds, for both resting arms, forearm against upper arm
+  and hand against forearm per anim sample (largest, share over 2 degrees, there-and-backs),
+  before and after. `tango anim fingers` gains those rows.
+- **4d (new), only if after 4c her forearm or hand still turns over 2 degrees a sample in
+  walk_in or goes there and back.** Her upper arm is steady (1.2) while her forearm turns up
+  to 4.5 and her hand 10.3 against their parents: the palm's direction is made anew every
+  sample from his shirt's faces, and `steady_hold` only limits rate. First print the laid
+  palm's and fingers' turn per sample before and after `steady_hold`; if steady, stop and
+  send me the forearm's roll per sample. Else: the first laying records the held wrist, palm
+  and fingers in the partner's frame; the last laying is given their mean over `HOLD_AROUND`
+  (a quarter count either side), made unit and square, and does not call `lay_hand` again.
+  Acceptance, the walks: both resting arms' forearm and hand at most 2.0 degrees a sample
+  against their parents, none there and back; `CLEAR_FAIL` 0; the last step adds at most 0.3
+  cm past the smoothed lift; `HAND_OFF` and contacts no worse; fingers unchanged. His upper
+  arm (4.6, 5 there-and-backs) is his elbow: report it after 4d.
+- **5 to 7** as before, with the arms' rows in item 5's table of every clip; I set a gate
+  number for the arms from that table.
+- **Item 8, after item 7 (the grip, D)**: `hand_part_depth` counts every bone of both hands'
+  four straight fingers; nothing else changes. walk_in and forward_ochos tagged. In if: no
+  grip joint held under -5, `GRIP_IN` at most 0.3 cm, the palms' planes at most 4.5 cm apart,
+  his fingers still touch her hand, fingers still 0.2 degrees, and the still from his left
+  reads as a hold. Otherwise out, and the still to me.
