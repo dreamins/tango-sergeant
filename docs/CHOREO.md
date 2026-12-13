@@ -49,6 +49,11 @@ causes the step, and what the follower feels and answers. `short` is spoken in t
 (at most 3 words, an error otherwise), `long` is shown. Give both roles or neither (a warning).
 `calls.tip` is one sentence per role, said between repetitions (at most 8 words, a warning).
 
+A figure may also carry `lead_in: <figure>` (its own clip is shown after that figure's steps;
+ignored in a drill; SOLVER 16) and `hidden: true` (loaded, checked and solvable, but left out
+of `figures.json`, so the app does not show it; a sequence that uses it is an error). Hidden
+is for a figure nobody can vouch for yet.
+
 Per-role step fields:
 
 | field | values | notes |
@@ -65,6 +70,7 @@ Per-role step fields:
 | `lower` | metres | extra knee bend, held until changed |
 | `chest` | degrees | leader only: his chest turned from his hips, positive = left, held until changed; `0` gives it back to aiming at her; allowed on a `hold` |
 | `collect` | `true` | on `fwd`, `back`, `side` only: the stepping foot comes in beside the standing foot first and then goes out, even when it already stands where it is to land (step to the side, collect, step to the side; SOLVER 19.1) |
+| `direct` | `true` | on `fwd`, `back`, `side` only, not with `collect`: the foot goes from where it stands to its landing in one line, not through the point beside the standing foot (the back foot of a rock stepping out to the side, where the partner's foot is beside the standing one; SOLVER 20.7) |
 
 A role set to null (or omitted) stays still for that step.
 

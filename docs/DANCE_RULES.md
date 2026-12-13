@@ -1,0 +1,252 @@
+# Dance rules: what the owner has said
+
+The owner's rules for how the couple dances, in one place. **Read this before changing
+`choreo/figures.yaml`, `choreo/drills.yaml`, `choreo/motion.yaml` or the solver.** A change
+that breaks a rule here is wrong even when every test passes.
+
+Each rule: the owner's words, verbatim, with the date; **Reading**, one line, and it is a
+reading, not the owner's word; **Held by**, the check or test that fails when the rule is
+broken, or "by eye only" when nothing does. Checks are the numbered tests of
+`tango anim check` (SOLVER section 8); tests are in `tests/`. The long history of each
+figure is in its `note:` in `figures.yaml`; the design is in `docs/SOLVER.md`.
+
+Everything in the library is `verified: false`. These are the owner's rules as a student
+of the class, not the teacher's check. Where two statements disagree, the later one holds
+and the earlier is kept with a line saying so.
+
+When the owner says something new about how a figure is danced: add it here first, with the
+date, then change the content.
+
+## The leader moves
+
+- "The leader in ochos has to move, doesn't stay on place, especially in the exercises that
+  are the not one figure, but the compound exercise. It needs to move and change weight from
+  one foot to the other." (2026-12-11)
+  **Reading:** in every ocho he changes weight with each of her steps.
+  **Held by:** the figures' own steps (`system: parallel`, checked by `tango choreo check`:
+  opposite feet after every step). How far he travels: by eye only.
+- "ochos still one more time - the leader should move to ne feet, collect the other, move
+  etc. There isn't enough MOVEMENT." (2026-12-12)
+  **Reading:** he steps onto one foot, the other comes in beside it, and he steps again; a
+  change of weight on the spot is not enough.
+  **Held by:** `test_collect_brings_the_foot_in_before_it_steps_out_again` for the
+  mechanism (`collect: true`); the back ochos' steps; for the forward ochos the next rule.
+- "Forward ochos are still escaping you. Again the guy STEPS to the side" (2026-12-13)
+  **Reading:** in the forward ochos too: side, collect, side.
+  **Held by:** `test_the_leader_steps_to_the_side_in_the_forward_ochos`: side steps of 20 cm
+  with her second and third ochos, his feet over 30 cm apart. **Not yet whole:** with her
+  first and fourth ochos he still closes (SOLVER 20.5 says why, and what has to be asked).
+- "THe molinettes look completely wrong like the guy is just magically rotating."
+  (2026-12-12)
+  **Reading:** a turn must be seen to come from somewhere: chest before hips, a step or a
+  hook before the turn, a change of weight in it.
+  **Held by:** check 17 (nobody travelling stops); the lead of the chest in a run of
+  pivots, `test_the_chest_leads_a_run_and_gives_it_back`; the hook and the walk before
+  it, `test_the_molinete_has_one_hook_and_his_shoes_stay_apart`. The look: by eye only.
+
+## Flow and timing
+
+- "Ocho is one of most pretty moves with grace and expressive. this is just walks and
+  turns." (2026-12-10)
+  **Reading:** her pivot is part of the step, with the hips turning well past facing him;
+  an ocho without it is a walk.
+  **Held by:** check 15 (her chest goes first in a large pivot), check 17 (flow). Grace:
+  by eye only.
+- "Zigzag ochos doesn't look very "flowy" it's jerking movements". (2026-12-11)
+  **Reading:** nobody stops on a foot between two steps of a figure, and no hips whip.
+  **Held by:** check 17: no stop over `checks.flow_still` and no turn faster than
+  `checks.flow_turn` degrees a count in a run of flow pivots; `step_still` for every other step
+  (a note, not yet a failure).
+- "The tango close is super fast and rushed." (2026-12-12)
+  **Reading:** a step on a slow uses the slow: the closing foot is drawn in over it.
+  **Held by:** `timing.close_late`; `test_a_close_on_a_slow_arrives_during_the_slow`.
+- "The hand is also moving it's finger whenever leader moves". (2026-12-12)
+  **Reading:** a hand that rests on the partner holds still; the fingers do not work with
+  every step.
+  **Held by:** the release gate (`release.jumpy_clips`, `FINGER_JUMP_DEG`) and
+  `tango anim fingers`.
+
+## The embrace
+
+- Close embrace, opening for the forward ochos and the molinetes. (2026-12-12, the owner's
+  choice between the lessons' two embraces; SOLVER 20.1)
+  **Reading:** chests together in the walks, the basic figures, the cadencias and the back
+  ochos; in the forward ochos and molinetes it opens for the turn and closes after.
+  **Held by:** checks 5 and 5b (distance, chest fronts) and 16 (the arms reach). The shape
+  of the close embrace (heads, backs): by eye only, SOLVER 20.2.
+- "the embrace during ochos isn't static the hand kind moves from shoulder blade to almost
+  elbow and back if needed" (2026-12-06)
+  **Reading:** the resting hands slide along the partner as the couple turns; her hand goes
+  to his bicep when her arm is short, toward his far shoulder blade when it is long.
+  **Held by:** `tango anim contacts` and the release gate (`release.uncleared_clips`):
+  nothing goes through the partner (SOLVER 17.6).
+- "her hand is still poking through him" (2026-12-08)
+  **Reading:** no arm, hand or finger is ever inside the partner.
+  **Held by:** the bake's `CLEAR_FAIL` and the release gate.
+
+### The hands (unverified)
+
+- "Her hand should be almost resting on his, it be in the air like an arch" (2026-12-13)
+- "His hand is pointing down towards butt it has to continue more to the shoulder blade
+  height" (2026-12-13)
+
+The readings below are SOLVER 17.21's, not the teacher's: unverified.
+
+- **Open side, his hand:** his left hand is the support, palm toward her and tilted up,
+  never an upright flat palm. Her right hand lies across it, not palm to palm with both
+  hands' fingers up.
+- **Open side, her hand:** her hand rests; it does not grip or press. The heel of her hand
+  is on his palm, her knuckles are highest with air under her palm, and her fingers curve
+  over his forefinger's side. His fingers fold lightly round the edge of her hand.
+- **The arch:** the joined hands are held at about her eye level with both elbows below
+  them, so the forearms rise like an arch. Seen from behind the leader, the joined hands are
+  a closed hand: the back of his hand, his fingers and thumb folded round hers, nothing
+  standing up out of it. Her hand is inside it, on the side facing her, and need not be
+  visible from there (SOLVER 17.22).
+- **His right hand:** it lies on her back under her left shoulder blade, at shoulder-blade
+  height, never at the waist. The fingers point across her back, level or a little up,
+  never down toward her hips. It lies on her back on its fingers and knuckles; the heel of
+  the hand may stand slightly off, and the wrist bends back for it (SOLVER 17.22).
+- **When she pivots:** his right hand stays on her back. It does not travel to her side,
+  arm or armpit; his elbow gives instead.
+
+**Held by:** SOLVER 17.21's and 17.22's checks (the fingertip and palm-on limits, the finger gate), and
+the owner by eye from the "Behind me" view.
+
+## Steps
+
+- Asked how large the steps should be: "Like the lesson videos". (2026-12-12)
+  **Reading:** his feet half a leg apart in a rock, 0.35 to 0.45 of a leg in a side step of
+  the ochos, more in the open figures (SOLVER 20.1, read by eye from frames).
+  **Held by:** by eye only; the measuring tool is SOLVER 20.2 item 1, not built.
+- "cadencia you don't step back, your foot stays forward" (2026-12-05)
+  **Reading:** in a rock the back foot stays where it stands; only the weight comes back.
+  **Held by:** the `change` action in the content; the footwork sheet shows it as a change.
+- No foot goes through a foot: "his foot goes through his foot because the pose is
+  incorrect" (2026-12-10, of the molinete)
+  **Reading:** a dancer's two shoes never overlap, and neither do the partners'.
+  **Held by:** check 7b (the partners' shoes in plan: a failure under 0.5 cm; this is the
+  check for a foot near the partner's foot), check 7c (a dancer's own shoes: a warning),
+  `test_her_own_shoes_stay_apart_through_flow_pivots`.
+
+## Figure by figure
+
+### Cadencia (in place)
+
+- "Cadencia is foot forward quick no weight change twice, then other foot forward quick no
+  weight change twice. continue." (2026-12-06)
+- "you are not supposed to collect your walking foot when you are doing cadenzia you keep
+  going" (2026-12-06)
+- "Case zuas exercise is wrong you cadenzia with left then immediately cadenzia with eight
+  you don't do a in-step in between" (2026-12-13; the Cadencias sequence; "eight" is right)
+  **Reading (2026-12-13):** a cadencia is three changes of weight and no walking step: the
+  left foot goes forward, the weight comes back onto the right where it stands, the weight
+  goes forward again onto the left where it stands. The right foot is then free and the
+  cadencia on the right follows at once. **The reading of 2026-12-06 was wrong:** it made
+  the third step a full walking step ("in") and put two walks between the two cadencias.
+  **Held by:** `test_the_cadencia_is_one_step_and_three_weights` (the third step is a
+  change of weight for both; in seq2 nothing stands between the two cadencias) and
+  `test_rock_steps_replace_without_lifting_the_foot`.
+
+### Cadencia turns
+
+- "can be a quarter, can be 90, can be 180, as much as you want; you keep changing weight
+  until you're there." (2026-12-06)
+- "Cadenzia turns are wrong you do basically just one cadencia not jmup back and forth"
+  (2026-12-12)
+  **Reading:** one cadencia carries the turn; not a row of small rocks.
+- "Cadenzia turn - he kicks her, no dude imagine cadenzia with a rotation when the back foot
+  loses the weight it does a step to the side." (2026-12-13)
+  **Reading:** the rock forward is a plain cadencia step. As the weight goes forward the
+  back foot is free; it does not take the weight back where it stands, it steps out to the
+  side from where it is (`direct`, SOLVER 20.7), and the couple turns on it. His free foot
+  never comes in past her feet.
+  **Held by:** check 7b; `test_the_cadencia_turn_steps_to_the_side` (the partners' shoes 3
+  cm apart or more in the quarter turn, 2 cm in the half; they passed at 0.4 cm);
+  `test_a_direct_step_goes_straight_from_where_the_foot_stands`.
+- To the right: "proper right turns when you put your left foot forward, then hook your
+  right and rotate in place" (2026-12-06); "Yes you change weight" (on the hook, 2026-12-06).
+- "Cadenzia turn to the right.. it's usually with travel, you travel , then you hook you
+  don't really do it in place." (2026-12-13)
+  **Reading:** the right turn is entered from walking: steps that travel, then the hook
+  behind with weight, then the turn. The later statement holds over "rotate in place".
+  **Held by:** the figure's `lead_in: walk_in` (its clip walks two steps first) and a
+  walking step before the hook. That it reads as travel: by eye only.
+
+### Forward ochos
+
+- "start going to the cross; end with TA close (LF free, left side)" (the notes' starred rule)
+  **Held by:** the `preceded_by` and `followed_by` rules in `drills.yaml`.
+- "There are two versions, one is he just shifts weight, one more common is he steps to side
+  but doesn't collect then changes weight and again doesn't collect just slighly lifts the
+  ball of foot." (2026-12-07)
+- "Forward ochos are still escaping you. Again the guy STEPS to the side" (2026-12-13)
+  **Reading:** he steps to the side with her ochos. Whether the other foot comes in
+  between (2026-12-12: "collect the other") or stays out (2026-12-07): the later statement
+  is followed, he collects. In parallel system his free foot is on the side away from
+  her step, so his side step goes the other way to hers; to step WITH her he would stand
+  on the other foot (cross system). Which it is: asked, not answered.
+  **Held by:** see "The leader moves".
+
+### Back ochos, and the zigzag (travelling back ochos)
+
+- "start QQ on the diagonal (LF); end with check, RF outside partner, to cross" (the notes'
+  starred rule; "The instructions are for me - the lead.", 2026-12-06)
+  **Held by:** the `followed_by` rule (the cruzada follows). **Not held since 2026-12-13:**
+  the two quicks. The zigzag's four ochos are slows, see below.
+- "I step out: L step left, then right, not straight forward." (2026-12-06)
+- "ochos don't look like ochos. She is just walking back. None of them look like ochos"
+  (2026-12-10)
+- "Zigzag ochos - the follow is not ocking for some reason ochos are infinity simbols she
+  needs to travel and turn he pushes her and guides her" (2026-12-13)
+  **Reading:** her feet draw a figure eight as the couple travels: before each back step
+  her hips turn well past square (not the small turn of a walk), and his steps, out to the
+  side and forward, are what move her. Her hips turn 65 to 75 degrees to either side (60
+  before), 135 to 140 between two steps. That much turn does not fit a quick in the
+  solver, so each ocho is a slow, against the notes' "start QQ": my choice, to be settled
+  by the owner or the teacher (SOLVER 20.8 item 1 asks for it on a quick).
+  **Held by:** `test_the_zigzag_turns_her_hips_past_a_quarter_between_steps`; checks 15
+  and 17. That it reads as an eight: by eye only.
+
+### Molinetes
+
+- "I hook them, turn, then" [steps out if he hooked the right; continues and collects if the
+  left] (2026-12-06); "Molinette only one hook"; "molinette you end pretty much in line of
+  dance" (2026-12-06)
+- "Right hook mulinette ends with left foot going at about 30deg angle to give follower a
+  chance/space to untangle"; "Reaches 30 takes weight then we move with partner to collect."
+  (2026-12-07)
+- "Molinette starts with crusada-like thing, it should be in paper." (2026-12-07)
+- "The molinettes are physically impossible" (2026-12-10)
+- Asked what his feet do: "He pivots and eventually transfers weight." Asked where and how
+  often: "Once, near the end". (2026-12-12)
+- "Milinettes - there needs to be a hook.. let's travel then do molinette too, imagine almost
+  a crusada." (2026-12-13)
+  **Reading:** the molinete is entered from travel; his entry is like the cruzada's (a step
+  forward, the other foot brought up to it) but the foot hooks behind instead of closing
+  and takes the weight; he turns half round on both feet, which undoes the hook, and the
+  rest on one foot; one hook only, one more change of weight near the end. The hook was
+  taken out on 2026-12-10 from a lesson; the owner has now asked for it twice, so it is in.
+  **Held by:** `test_the_molinete_has_one_hook_and_his_shoes_stay_apart` (one hook with
+  weight after a walk, half a turn on both feet, his own shoes never meeting: check 7c).
+  That it reads as a hook: by eye only.
+
+### Tango close, and with a turn
+
+- "The tango close is super fast and rushed." (2026-12-12): see Flow and timing.
+- "Now that I think of it may be I recall tango close turn, I don't recall is there a video."
+  "Yes, roughly that" (2026-12-12); "Tango close with turn eh idk." (2026-12-13)
+  **Reading:** not a figure the owner stands behind. `resolution_turn_left` is hidden from
+  the app until the teacher has been asked.
+  **Held by:** the figure's `hidden: true`;
+  `test_a_hidden_figure_is_kept_out_of_the_app_and_of_sequences`.
+
+### Sequences
+
+- "may be it looks better in full exercises should I look there?" (2026-12-13)
+  **Answer:** no: a sequence plays the same solved motion as the figures in it. A figure
+  that is wrong alone is wrong in the exercise. What an exercise adds is what comes before
+  a figure: the turns that should start from travel (the molinetes, the cadencia turn to
+  the right) now show a walk first in their own clips, and no sequence has a molinete yet.
+- "swithc between cadenzia and walks in - only 2 cadenzias plz" (2026-12-06)
+  **Held by:** seq2's items.

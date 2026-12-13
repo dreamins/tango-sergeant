@@ -1,5 +1,9 @@
 # Motion solver design
 
+**Before changing a figure, a value in `choreo/motion.yaml` or how the solver moves a
+dancer, read `docs/DANCE_RULES.md`:** the owner's rules for the dance, each with the
+check or test that holds it.
+
 Design for the procedural animation of the couple (SPEC section 9). The solver turns expanded step data
 into poses for two dancers at any moment in time. It is pure Python and numpy; Blender only bakes the
 result onto a rig. All numbers below are starting defaults, kept in `choreo/motion.yaml`, to be tuned
@@ -5846,3 +5850,97 @@ before they can be tried.
    the correction test 13 reports until it is under 0.2 cm, and prints the new lines
    (what the scratch script did for 19.4). Accept: on the committed library it changes no
    `place` by more than 0.2 cm.
+### 20.5 The step-length pass: what content gave, and what it could not (Fable, 2026-12-13) **[content done; items 1, 2 and 5 to build]**
+
+Measured in the solver on the rig, his feet apart at their widest (ball to ball) as a share
+of his leg (0.86 m), against 20.1:
+
+| figure | 2026-12-12 | lessons | now |
+|---|---|---|---|
+| `cadencia_left_turn` | 35 cm, 0.41 | 0.5 | **46 cm, 0.53**: the rock is 26 cm (18), and his second step is a side step (20.7) |
+| `cadencia_left_half_turn` | rocks of 8 to 10 cm | 0.5 | **46 cm, 0.53**: the same rock and side steps |
+| `back_ochos` | 32 cm, 0.38 | 0.35 to 0.45 | unchanged, already inside; 22 cm or more to the side fails test 15c |
+| `forward_ochos` | 16 cm, 0.19 | 0.65 | **33 cm, 0.38**: side steps with her second and third ochos (20.6 made room) |
+
+The walks, `steps.stride` and `steps.side` are not changed: no walking lesson has been
+measured. The 20.2 values (`embrace.follower_left`, the heads, the backs) are not tried.
+
+What content still cannot give, `forward_ochos`: with the couple in parallel system his free
+foot is on the side AWAY from her step, so a side step takes him away from her. Her step
+shrinks (her feet are 24 cm apart at most, 26 when he closed), with her first ocho a side
+step puts his shoe into hers (test 7b, 1.2 to 2.5 cm) and with her fourth it leaves her no
+step at all (her foot lands 1 cm from where it stood). So he closes on the first and fourth
+and steps out on the second and third. A leader who steps to the side WITH her (the lessons'
+0.65) stands on the other foot: cross system, entered by a change of weight of his alone
+before the ochos. That is a question for the owner or the teacher (figure note, question 2),
+not something the solver can give.
+
+Build items:
+
+1. **`tango anim fit <figure>`** (20.4 item 5, as written): the scratch refit as a command.
+   Every figure changed on 2026-12-13 was refitted with the scratch script.
+2. **`tango ref measure`** and the same numbers from `tango anim contacts` (20.2 item 1),
+   with his and her feet apart over the leg at the widest moment of each step; then a
+   walking lesson measured, and `steps.stride` and `steps.side` set from it.
+
+### 20.6 Her free toe stays low through a tucked pivot (Fable, built 2026-12-13) **[built]**
+
+19.1's blocker: with his side steps in `forward_ochos` her free toe rose to 1.9 cm in her
+pivots, against 1.75 in `test_her_own_shoes_stay_apart_through_flow_pivots`
+(`follower.pivot_free_toe_max`: the toe's HEIGHT above the floor while the other foot
+pivots). The toe is the ball's height plus `checks.shoe_toe` times the sine of the foot's
+pitch; the ball was lifted by the step and the peel pitched the toe up on top of it.
+
+Rule: through a moving foot's tucked pivot (a path through the collected point, a pivot of
+`pivot.tuck_from` or more) the toe is at most `pivot.toe_most` (1.5 cm) above the floor:
+where the ball is higher than that, the foot pitches toe-down by what is needed
+(`Moving.toe_most`, in `Moving.at`). `null` switches it off. Measured: her free toe at most
+1.50 cm in `forward_ochos` with his side steps (1.87 without the rule, 1.66 on the old
+figure); `back_ochos`, both travelling ochos, both molinetes and `seq1` pass every check
+on both sizes with it.
+
+### 20.7 `direct`: a foot that steps out from where it stands (Fable, built 2026-12-13) **[built]**
+
+The owner, 2026-12-13: "Cadenzia turn - he kicks her, no dude imagine cadenzia with a
+rotation when the back foot loses the weight it does a step to the side."
+
+What the clip did: after his rock forward his right foot is behind him, free. A foot that
+does not continue straight on is taken to its landing through the collected point beside
+the standing foot (the "path" mode). The standing foot is his left, in front; beside it is
+where her front foot stands. His shoe passed hers at 0.4 to 1.3 cm: the kick.
+
+Rule: a step with `direct: true` (`fwd`, `back`, `side`; not with `collect`) goes from
+where the foot stands to its landing in one line, the "onward" mode, whatever the angle.
+Content says so where the collected point is not on the foot's way.
+`test_a_direct_step_goes_straight_from_where_the_foot_stands`.
+
+There is no new global check: test 7b already measures the partners' shoes in plan
+(`shoe_gap_min`, a failure under 0.5 cm), and a stricter limit fails clips that are right
+(the travelling ochos and the hook turns pass at 0.9 to 1.2 cm). The two cadencia turns are
+held to more by `test_the_cadencia_turn_steps_to_the_side`: 3 cm in the quarter turn
+(3.5 measured), 2 cm in the half (2.1).
+
+### 20.8 Found on 2026-12-13, for Opus (Fable) **[to build, in this order]**
+
+1. **A large pivot on a quick.** `travelling_back_ochos` is written with four slows, against
+   the notes' "start QQ", because her 140 degrees between two ochos do not fit a quick: test
+   17 (her hips 262 degrees a count, limit 260) and test 6 (her foot 4.5 m/s, limit 4.0)
+   fail. Dancers do it by starting the turn before the weight has fully arrived. Wanted: in
+   a run of flow pivots on quicks the hips' turn may begin at the previous landing's weight
+   shift (`weight.before`) and not after it. Accept: `travelling_back_ochos` with counts
+   Q, Q, S, S and her pivots 65, -140, 135, -60 passes tests 6, 15 and 17 on both sizes;
+   no other clip's `flow_turn_max` rises. Back to me if the limit itself has to move.
+2. **A close after `turn` leaves the foot unturned.** In `molinete_left` with her last two
+   steps written as plain `turn: 45` (back, side) and then `close`, her closing left foot
+   keeps the heading it had when it last landed: 45 degrees off, test 12 (the loop) fails by
+   12.6 cm. Content works round it with a pivot of 45 and -45 on those two steps. Accept:
+   the same steps without the pair of pivots loop within 2 cm; nothing else changes.
+3. **`tango anim check` prints `shoe_gap_min`** beside the other measures, so that the
+   partners' feet can be read without a scratch script. Accept: one more column; the
+   committed library's least is 0.9 cm or more in every clip.
+4. **`tango anim fit`** (20.5 item 1) and **`tango ref measure`** (20.5 item 2).
+5. **Hidden figures in the commands.** `hidden: true` (docs/CHOREO.md) keeps a figure out of
+   `figures.json`. `tango anim render` with no names still renders it; it should skip it
+   unless named. Accept: `tango anim render` with no names does not write
+   `resolution_turn_left.*`; the app's figure list, the quiz and the preview site do not
+   show it (already so: they read `figures.json`).

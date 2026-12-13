@@ -2,6 +2,10 @@
 
 Two models work on this project. **Fable** does design, dance-content reasoning and review. **Opus**
 does implementation. `docs/SPEC.md` is the product spec; `docs/SOLVER.md` is the motion solver design.
+`docs/DANCE_RULES.md` holds the owner's rules for how the couple dances, in his words, with the
+check that enforces each: required reading for anyone, either model, who changes a figure, a
+sequence, `choreo/motion.yaml` or the solver's motion. A new statement of the owner about the
+dance goes there first.
 
 ## Model check (do this before any work)
 

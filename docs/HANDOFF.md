@@ -4308,3 +4308,41 @@ clips land if they are no worse than item 1's bakes.
 
 **Not verified by me**: 2 and 3 are not run. The cause I give for the -15 (the hand laid
 by its wrist, where her back has turned away) is read from the nine depths of one walk.
+
+## The owner's corrections of 2026-12-13: figures rewritten, and what is left for Opus (Fable, 2026-12-13)
+
+`docs/DANCE_RULES.md` is new: every rule the owner has given for the dance, in his words,
+with the check that holds it. Read it before touching a figure.
+
+Changed in content (all `verified: false`; each figure's note has the owner's words, the old
+reading and the new one):
+
+- `cadencia_in_place`, `cadencia_in_place_right`: the slow is a change of weight forward
+  onto the front foot, not a second step. seq2: the two cadencias follow each other
+  (28 counts, padded to 32).
+- `cadencia_left_turn`, `cadencia_left_half_turn`: the rock, then his back foot steps out to
+  the side (`direct`, SOLVER 20.7) and the couple turns on it. The partners' shoes: 3.5 and
+  2.1 cm apart at the nearest (0.4 before).
+- `cadencia_right_turn`: `lead_in: walk_in`, and a walking step before the hook.
+- `forward_ochos`: side steps of 20 cm with her second and third ochos (SOLVER 20.5, 20.6).
+- `travelling_back_ochos`: her hips 65 to 75 degrees either side; four slows.
+- `molinete_left`, `molinete_right`: the hook is back, entered from a walk; half the turn on
+  both feet, the rest on one.
+- `resolution_turn_left`: `hidden: true` (new figure field; `export.figure_data` skips it).
+
+Built by me, pure Python, with tests: `pivot.toe_most` (20.6), the `direct` step field
+(20.7), the `hidden` figure field. Mechanism tests that used the old shapes of four figures
+now solve them from `tests/fixtures/figures_2026_12_12.yaml` (`tests/old_figures.py`); the
+tests that describe today's content were rewritten to today's content.
+
+**For Opus, in order: SOLVER 20.8, items 1 to 5.** Item 1 (a large pivot on a quick) decides
+whether the zigzag can go back to the notes' "start QQ".
+
+**Proposed, not written: a sequence that travels into the turns.** Two walks, molinete to
+the right, two walks, cadencia turn to the right, resolution: 4 + 12 + 4 + 8 + 4 = 32 counts,
+two phrases, the weights chain, and it solves with every check passing (tried in memory, not
+in drills.yaml). For the owner to say yes to before it gets calls and a place in the app.
+
+**Not done, needs the owner or the teacher:** forward ochos with a side step on every ocho
+(parallel or cross system: SOLVER 20.5); the zigzag's count; the second slow of the notes'
+"QQ S S" cadencia (the seq2 item note).
