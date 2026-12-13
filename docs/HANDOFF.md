@@ -4184,3 +4184,25 @@ item 9 (his right arm in the walks: `phi`, `t` and the second look's elbow move 
 which goes there and back); item 10 (his palm: the five points' depths and the roll that
 would level index and little finger); item 11 (the turning clips' there-and-backs per clip
 from item 5's table; I then set the arms' gate number).
+
+## For Opus: walk_in_right has no home: his home may have room on one side (SOLVER 17.20) (Fable, 2026-12-12)
+
+The two walks' maps differ in one row: at hand -8 cm, t +0.1 is clear in walk_in and 0.5 to
+1.5 cm in at every elbow angle in walk_in_right (his hand, at the edge of `CLEAR_FAIL_DEPTH`).
+The home cell itself (t +0.0, phi 0) and the row t -0.1 are clear in both. Not 17.17's doing.
+
+**Item**, one commit, `bake.py` and its test:
+
+1. First bake walk_in_right with `TANGO_HIS_BEST=1`, tagged (it is the same cell). `CLEAR_FAIL`
+   not 0: stop, send me the log.
+2. Only when the strict rule finds no home at any height: `best_his_cell`'s cell is the home
+   if its two neighbours in phi are clear and one of its neighbouring rows of t is clear in
+   all three cells (on the map, not past `HIS_T_MOST`); else the bake stops as today. Pure,
+   tested out of `bake.py` on the two maps (walk_in_right: hand -8 cm, t +0.0, phi 0;
+   walk_in: its strict home, unchanged; no clear side: none).
+3. The log names the rule that gave the home and the failed row's three depths.
+
+**Acceptance**: walk_in_right bakes at hand -8 cm, t +0.0, phi 0; `CLEAR_FAIL` 0, lift jumps
+0, fingers 0.0; arms' rows and contacts within 1 degree and 0.2 cm of walk_in's; every other
+clip keeps its home; the gate passes. **Back to me if** step 1 fails, the home is another
+cell, or another clip takes the one-sided rule (after the release unless it fails).

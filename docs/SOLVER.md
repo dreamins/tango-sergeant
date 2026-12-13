@@ -3562,6 +3562,63 @@ past the measuring:
 - **Item 11, the turning clips**: from item 5's table, per clip, the resting arms'
   there-and-backs and where they fall (counts); and the gate number for the arms.
 
+### 17.20 His home may have room on one side only **[design, to build; read by me from the two maps of the bakes at `e1fdfc0`; nothing run]**
+
+The rebake stops on walk_in_right: "his map at the square pose has no clear cell with clear
+neighbours" (17.10, 17.11). walk_in bakes, and the two maps are the same map but for one row.
+At his hand 8 cm lower, columns phi 0 to 45 and 285 to 345:
+
+| row | walk_in | walk_in_right |
+| --- | --- | --- |
+| t -0.1 | clear at 0, 15, 285 to 345 | the same |
+| t +0.0 | clear at 0 to 30, 285 to 345; **home at phi 0** | the same cells clear; no home |
+| t +0.1 | clear at 0 to 45, 285 to 345 | **nowhere clear**: "1" in each of those columns, his limb 0.5 to 1.5 cm in her whatever his elbow does |
+| t +0.2 | clear | clear |
+
+A depth that does not change with his elbow is his hand's, and it is at the edge of
+`CLEAR_FAIL_DEPTH` in one row of one walk: the mirrored square pose stands a few millimetres
+differently. It is not 17.17's doing (walk_in's home is at t 0.0 under the same limit, and
+`HIS_T_MOST` 0.2 is past the row that fails). Which commit moved the square pose, and where
+walk_in_right's home was before, I did not look for; it does not matter for the cure.
+
+**The ruling.** The rule that a home's eight neighbours are all clear is 17.11's guard
+against a home the table cannot leave. It asks too much at the edge of the clear region: a
+hand needs somewhere to go, not somewhere to go both ways along the track. And the row that
+fails is a hand's depth by the capsules, which the laying on the posed mesh (17.13) settles
+anyway. So, **only when the strict rule finds no home at any height**:
+
+- take `best_his_cell`'s cell (the clear cell with the most clear neighbours, nearest the
+  wish: what the log already prints as "the best cell");
+- it is the home if its two neighbours in phi are clear and **one** of its neighbouring rows
+  of t is clear in all three cells, that row being on the map and not past `HIS_T_MOST`;
+- otherwise the bake stops as today.
+
+The strict rule is tried first over every height, so no clip that bakes today gets another
+home. The best cell is taken over all heights at once, not height by height: a search by
+height would put his hand in walk_in_right 4 cm higher than in walk_in (the map at -4 cm has
+a one-sided cell at t +0.1, phi 315), and the two walks must not differ. For walk_in_right
+the best cell is hand -8 cm, t +0.0, phi 0: walk_in's home.
+
+**Item** (Opus, one commit, `bake.py` and its test; nothing else):
+
+1. Before building, bake walk_in_right once with `TANGO_HIS_BEST=1`, tagged: it is the same
+   cell. If `CLEAR_FAIL` is not 0 there, stop and send me the log.
+2. `his_home_roomy(cells, best)` (or the same inside `find_his_home`), top-level and pure as
+   `his_home_cell` and `best_his_cell` are, tested out of `bake.py`: on walk_in_right's map
+   (the three heights' rows t -0.3 to +0.3 as a fixture) the home is (-0.08, t +0.0, phi 0);
+   on walk_in's the strict home, unchanged; a best cell with a neighbour in phi not clear, or
+   with neither row clear, gives none and the bake stops.
+3. The log says which rule gave the home ("his home (17.10), room on one side: ...") with
+   the three depths of the row that failed, in cm with one decimal.
+
+**Acceptance**: walk_in_right bakes with his home at hand -8 cm, t +0.0, phi 0; `CLEAR_FAIL`
+0, lift jumps 0; its fingers 0.0 degrees a sample; its arms' rows and `tango anim contacts`
+within 1 degree and 0.2 cm of walk_in's; every clip baked before keeps its home; the gate passes.
+
+**Back to me if**: step 1 fails; the home found is not that cell; any other clip takes the
+one-sided rule (the clip, its home, the failed row's depths: after the release, not before,
+unless it fails acceptance).
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",
