@@ -228,6 +228,33 @@ button.what.pending { font-size: 14px; font-weight: 500; letter-spacing: 0; line
 #drill:has(> #drill-3d[hidden]) #meta #unverified { color: var(--red); }
 #drill:has(> #drill-3d[hidden]) > .row button, #drill:has(> #drill-3d[hidden]) button.what { height: 96px; }
 
+/* On its side: the words in the left 42%, the picture in the rest, full height to the right
+   edge. u is 0.42% of the width inside the margins, so the words are the size they are
+   upright; the height left over goes below the keys. */
+@media (orientation: landscape) and (max-height: 540px) {
+  #drill {
+    --u: 0.42cqw;
+    max-width: none;
+    padding-right: 0;
+    grid-template-columns: 2fr 3fr 7fr;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "dots dots stage" "now now stage" "next next stage" "keys what stage";
+  }
+  #drill-3d { width: auto; align-self: stretch;
+    margin: calc(-1 * max(8px, env(safe-area-inset-top))) 0 calc(-1 * max(12px, env(safe-area-inset-bottom))) 8px; }
+  #meta { padding-left: 20px; }
+  #drill > .row, #drill > button.what { align-self: start; }
+  /* Without the couple: the dots in two rows, the repetition line and the keys on the left;
+     the Now band and Next at 20 u on the right. */
+  #drill:has(> #drill-3d[hidden]) {
+    padding-right: 16px;
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "dots dots now" "meta meta now" "keys what next";
+    align-content: space-evenly;
+  }
+  #drill:has(> #drill-3d[hidden]) #next { align-self: center; }
+}
+
 #explain-text p { margin: 0; line-height: 1.55; }
 .steps { color: var(--fg); line-height: 1.65; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
