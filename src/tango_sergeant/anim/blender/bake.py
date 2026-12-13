@@ -66,6 +66,10 @@ CURL_OPEN_STEP = 1.0  # degrees: a given finger not clear opens by this, first j
 # FINGER_OPEN_STEP; a given finger is tested at CLEAR_FAIL_DEPTH / 2 (where a wrist is lifted).
 FINGER_PRESS = 0.0015  # m: skin and cloth under a finger
 FINGER_OPEN_STEP = 1.0  # degrees
+# SOLVER 17.19, 4d: a resting hand's laid target (wrist, palm, fingers in the partner's frame)
+# is its mean over this many counts either side in the layings after the first (17.15's width
+# for the lift's direction): lay_hand remakes the palm from single faces at every sample.
+HOLD_AROUND = 0.25
 THUMB_LAY = "thumb_lay"  # a draped thumb's turn toward the index, in a hand's curls
 FINGERS_OPEN_SHORT: collections.Counter = collections.Counter()  # joints 15 degrees did not free
 FINGER_RADIUS = {"leader": 0.009, "follower": 0.008}
@@ -3202,7 +3206,10 @@ def bake(
             return moved
 
         def lay(
-            given: dict | None, elbow_given: dict | None = None, held: dict | None = None
+            given: dict | None,
+            elbow_given: dict | None = None,
+            held: dict | None = None,
+            target_given: dict | None = None,
         ) -> tuple:
             """One laying pass; ``given``: who -> the lift per sample (partner's upper-spine
             frame) to lay at, or None to find it; ``elbow_given``: who -> the elbow's move per
@@ -3214,6 +3221,10 @@ def bake(
             hands: dict = {"curls": {h: [] for h in HANDS}, "extra": {h: [] for h in HANDS}}
             hands["home"] = {who: [] for who in RESTING}
             hands["nine"] = {who: [] for who in RESTING}
+            hands["laid"] = {who: [] for who in RESTING}  # 17.19, 4d: before steady_hold
+            hands["held"] = {who: [] for who in RESTING}  # and after it
+            hands["roll"] = {who: [] for who in RESTING}  # pose_hand's roll, degrees
+            hands["target"] = {who: [] for who in RESTING}  # steady_hold's, partner's frame
             hands["grip"] = [] if held is None else None  # 17.19 D, the first laying's
             HIS_WRIST.clear()  # the last laying's
             HIS_LAST.clear()
@@ -3251,17 +3262,35 @@ def bake(
                     on = surface[other.role]
                     frame = theirs["spine_03"].to_3x3()
                     palm, fingers, _ = targets["hold"][side]
-                    wrist, palm, fingers = lay_hand(me, side, on.gap, targets[side], palm, fingers)
-                    (wrist, palm, fingers), settled[who] = steady_hold(
-                        settled.get(who),
-                        wrist,
-                        palm,
-                        fingers,
-                        theirs["spine_03"],
-                        hold["shift"] / spc,
-                        math.radians(hold["turn"]) / spc,
-                    )
+                    if target_given is not None:
+                        # 17.19, 4d: the first laying's target, its mean over HOLD_AROUND, in
+                        # the partner's frame as it is now; lay_hand is not called again.
+                        settled[who] = target_given[who][k]
+                        body = theirs["spine_03"]
+                        rot_ = body.to_quaternion()
+                        wrist = body @ Vector(settled[who][0])
+                        palm = rot_ @ Vector(settled[who][1])
+                        fingers = rot_ @ Vector(settled[who][2])
+                    else:
+                        wrist, palm, fingers = lay_hand(
+                            me, side, on.gap, targets[side], palm, fingers
+                        )
+                        if held is None:  # 17.19, 4d: the laid palm and fingers, partner's
+                            rot_ = theirs["spine_03"].to_quaternion().inverted()
+                            hands["laid"][who].append((tuple(rot_ @ palm), tuple(rot_ @ fingers)))
+                        (wrist, palm, fingers), settled[who] = steady_hold(
+                            settled.get(who),
+                            wrist,
+                            palm,
+                            fingers,
+                            theirs["spine_03"],
+                            hold["shift"] / spc,
+                            math.radians(hold["turn"]) / spc,
+                        )
                     hands["home"][who].append(settled[who][0])
+                    hands["target"][who].append(settled[who])
+                    if held is None:
+                        hands["held"][who].append(settled[who][1:])
                     if held is None:  # 17.19 C: the surface under the laid palm's nine points
                         hands["nine"][who].append(
                             [
@@ -3374,6 +3403,9 @@ def bake(
                     ]
                     if not any(looks):
                         break
+                for who in RESTING:  # 17.19, 4d: the palm's roll pose_hand gave, as keyed
+                    role, side = RESTING[who]
+                    hands["roll"][who].append(math.degrees(dancers[role].rolls.get(side, 0.0)))
                 for role, s in HANDS:  # 17.18: the curls as keyed, and what a given one needed
                     hands["curls"][(role, s)].append(dict(dancers[role].curls[s]))
                     hands["extra"][(role, s)].append(dict(dancers[role].extra[s]))
@@ -3388,6 +3420,34 @@ def bake(
         found, out_most, jumps, elbow_found, hands = lay(None)
         for who in RESTING:  # 17.19 C and D, from the first laying
             print("NOTE " + nine_report(HAND_NAMES[resting_hand(who)], hands["nine"][who]))
+            # 17.19, 4d's print: the laid palm's and fingers' turn, in the partner's frame,
+            # before and after steady_hold; per bake sample and per anim sample.
+            parts = []
+            for when in ("laid", "held"):
+                for i, what in enumerate(("palm", "fingers")):
+                    series = [v[i] for v in hands[when][who]]
+                    big, _, _, _ = direction_moves(series, 1)
+                    a_big, a_k, a_share, a_backs = direction_moves(series, ANIM_STEP)
+                    parts.append(
+                        f"{what} {'before' if when == 'laid' else 'after'} steady_hold "
+                        f"{big:.1f} a sample, {a_big:.1f} an anim sample (@ "
+                        f"{poses['u0'] + a_k / spc:.2f}), over 2 in {a_share * 100:.0f} %, "
+                        f"there and back {a_backs}"
+                    )
+            roll = hands["roll"][who][::ANIM_STEP]
+            d = [b - a for a, b in zip(roll, roll[1:], strict=False)]
+            backs = sum(
+                1
+                for i in range(len(d) - 1)
+                if abs(d[i]) >= 2.0 and abs(roll[i + 2] - roll[i]) <= abs(d[i]) / 2
+            )
+            parts.append(
+                f"the palm's roll as keyed {min(roll, default=0):.0f} to {max(roll, default=0):.0f}"
+                f", up to {max((abs(x) for x in d), default=0):.1f} an anim sample, "
+                f"there and back {backs}"
+            )
+            name = HAND_NAMES[resting_hand(who)]
+            print(f"NOTE laid target (17.19 4d) {name}: " + "; ".join(parts))
         for line in grip_report(hands["grip"]) if hands["grip"] else ():
             print("NOTE " + line)
         before = len(jumps)
@@ -3418,6 +3478,10 @@ def bake(
             who = next((w for w in RESTING if resting_hand(w) == h), None)
             windows[h] = curl_window(None if who is None else hands["home"][who], spc)
         step = CURL_SPEED / spc
+        # 17.19, 4d: the layings after the first are given the first's laid target, its mean
+        # over HOLD_AROUND either side, and do not lay the palm again.
+        around = round(HOLD_AROUND * spc)
+        target_mean = {who: mean_targets(hands["target"][who], around) for who in RESTING}
 
         def keep_all(found_: dict) -> dict:
             return {h: keep_curls(found_[h], windows[h][0], step) for h in HANDS}
@@ -3431,7 +3495,7 @@ def bake(
             LIFT_EXTRA.update(his=0.0, her=0.0)
             ELBOW_EXTRA.update(his=0.0, her=0.0)
             RECHECKED.update(his=0, her=0)  # the last laying's
-            _, out_most, jumps, _, laid = lay(lift_given, elbow_given, held)
+            _, out_most, jumps, _, laid = lay(lift_given, elbow_given, held, target_mean)
             extras.append(laid["extra"])
             needed = any(e for h in HANDS for e in laid["extra"][h])
             if laying == 3 or not needed:
@@ -4556,6 +4620,58 @@ def elbow_envelope(raw: list[Vector], speed: float, around: int = 0) -> list[Vec
     """An elbow's move out of the partner over the clip, smoothed as a wrist's lift is, at
     most ELBOW_MOST: the elbow opens and closes again over her pivot, it does not pop."""
     return lift_envelope(raw, speed, around, ELBOW_MOST)
+
+
+def mean_targets(targets: list, around: int) -> list:
+    """SOLVER 17.19, 4d: a resting hand's laid target per sample, (wrist, palm, fingers) in the
+    partner's frame, as the mean over ``around`` samples either side: the wrist's mean, the
+    palm's mean made unit, the fingers' mean made square to that palm and unit."""
+
+    def unit(v):
+        n = math.sqrt(sum(x * x for x in v))
+        return tuple(x / n for x in v) if n > 1e-12 else None
+
+    out = []
+    n = len(targets)
+    for k in range(n):
+        win = targets[max(0, k - around) : k + around + 1]
+        wrist = tuple(sum(t[0][i] for t in win) / len(win) for i in range(3))
+        palm = unit(tuple(sum(t[1][i] for t in win) for i in range(3))) or tuple(targets[k][1])
+        f = tuple(sum(t[2][i] for t in win) for i in range(3))
+        d = sum(a * b for a, b in zip(f, palm, strict=True))
+        fingers = unit(tuple(a - d * b for a, b in zip(f, palm, strict=True)))
+        out.append((wrist, palm, fingers or tuple(targets[k][2])))
+    return out
+
+
+def direction_moves(
+    vectors: list, step: int = 1, share_deg: float = 2.0
+) -> tuple[float, int, float, int]:
+    """SOLVER 17.19, 4d: how a direction (x, y, z per sample) turns from one sample to the
+    next ``step`` samples on: the largest turn (degrees) and the sample it arrives at, the
+    share of turns over ``share_deg``, and the there-and-backs (17.18's twitch: a turn of 2
+    degrees or more with the direction, the step after, back within half of it)."""
+
+    def angle(a, b) -> float:
+        la = math.sqrt(sum(x * x for x in a))
+        lb = math.sqrt(sum(x * x for x in b))
+        if la < 1e-12 or lb < 1e-12:
+            return 0.0
+        c = sum(x * y for x, y in zip(a, b, strict=True)) / (la * lb)
+        return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+    v = vectors[::step]
+    turns = [angle(a, b) for a, b in zip(v, v[1:], strict=False)]
+    if not turns:
+        return 0.0, 0, 0.0, 0
+    k = max(range(len(turns)), key=turns.__getitem__)
+    backs = sum(
+        1
+        for i in range(len(turns) - 1)
+        if turns[i] >= 2.0 and angle(v[i], v[i + 2]) <= turns[i] / 2
+    )
+    share = sum(1 for t in turns if t > share_deg) / len(turns)
+    return turns[k], (k + 1) * step, share, backs
 
 
 def slew_envelope(values: list[float], steps: list[float]) -> list[float]:
