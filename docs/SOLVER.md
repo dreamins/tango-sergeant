@@ -4023,6 +4023,77 @@ again (`t`, the lift and the elbow per sample there).
 turning clips will say. Whether a heel 2 to 3 cm off shows from his right (`right_hand`
 still, to be looked at). Whether one place serves a whole turning clip.
 
+**Built (Opus, 2026-12-13): item 1 landed; `WRIST_REST`, the eight points and the grip's
+rulings come back.** All bakes tagged, `TANGO_CLEAR_SOLVE=1`, the characters' sizes.
+
+*Item 1, landed* (`4f3d2db`, 17.21's item 3 as drafted). walk_in: plane -20, tilt 70, shelf
+30, roll -45, no excess in 241 of 241 samples; cadencia_in_place: 0, 60, 15, -45, 241 of 241;
+forward_ochos: -30, 60, 30, -45, 16 candidates taken over the samples, no excess in 418 of
+421, the largest 0.5 degrees (was 46 before 17.21); seq1: -30, 60, 30, -45, 18 taken, 1919 of
+1921, 0.5. `CLEAR_FAIL` 0, lift jumps 0, the gate passes in walk_in, walk_in_right,
+cadencia_in_place, back_ochos, molinete_right, forward_ochos and seq1; every grip joint 0.0
+degrees a sample. His palm on her (`tango anim contacts`; 17.21's item 1 sets it, not this one):
+back_ochos and molinete_right 90 %, forward_ochos 88 % (a `HAND_OFF` warning; under 90),
+seq1 98 %.
+
+*`WRIST_REST` misses what lands.* In `pose_hand`'s clamp alone it changed nothing in
+back_ochos: 17.16's rule (`fingers_from_arm`, its `most`) had already brought the fingers to
+55. Built in both for his right hand, as the trial's one constant was:
+
+| his right hand | walk_in | walk_in_right | back_ochos | molinete_right |
+| --- | --- | --- | --- | --- |
+| fingertip off; palm on | 0.9 cm; 100 % | 0.9; 100 % | **3.9** (3.5 lands; trial 3.3); 100 % | 2.4; 100 % |
+| upper arm / forearm / hand, a sample | 0.7 / 1.4 / **1.4** | 0.9 / 1.4 / **1.3** | **31.2** / 24.1 / 12.3 | 12.5 / 11.4 / **13.2** |
+| item 1's | 0.7 / 1.4 / 0.8 | 0.9 / 1.4 / 0.8 | 31.1 / 24.1 / 17.5 | 12.5 / 11.4 / 11.1 |
+| first joints; second | -15; -15 (item 1: -15; -5) | -15; -15 | -15; -15 | -15; -15 |
+
+*The eight points (on `WRIST_REST`): the walks land, the turning clips do not.* His hand laid
+on the plane of the eight feet, posed straight, shifted and pitched twice at most
+(`hand_shift_pitch`), at the arms' solve and the first laying; `HAND_OFF` read at his
+knuckles.
+
+| | walk_in | walk_in_right | back_ochos | molinete_right |
+| --- | --- | --- | --- | --- |
+| first joints; second and third | 15 to 25; 0 | 15 to 25; 0 | 10 to 20; 0 | 10 to 20; 0 |
+| fingertip off | 1.4 cm | 1.4 | 2.7 | 2.8 |
+| knuckles on her; furthest off; longest | 100 %; 1.6; 0 | 100 %; 1.5; 0 | **74 %**; 3.7; **1.87** counts | **80 %**; 4.9; 0.90 |
+| heel off, least / mean / most | 1.2 / 1.3 / 1.4 | 1.3 / 1.3 / 1.3 | 0.6 / 1.5 / 3.9 (19 samples over 3) | 0.6 / 1.7 / 4.4 (25 over 3) |
+| upper arm / forearm / hand | 0.6 / 0.8 / 1.0 | 0.7 / 0.9 / 1.0 | 18.0 / 15.0 / 11.6 | **39.5** (count 3.93) / 28.8 / 15.9 |
+| wrist moved out of her while laid, most | 2.1 cm | - | 5.9 (with `WRIST_REST` 1.0) | 8.0 |
+
+`CLEAR_FAIL` 0 and lift jumps 0 in all four, the gate passes. In the turning clips the first
+laying's lift jumped over 1 cm 21 and 41 times before 17.15 smoothed it: the pitch that brings
+the fingertips down to her puts the heel into her where her back turns, and the clearing then
+lifts the whole hand off. Not verified: which of the hand's spheres pushes.
+
+*The grip's rulings 2 to 5 on 17.21's item 4 draft: no reading lands.* Ruling 5 needed no
+code: the whole-finger rule already allows `FINGER_PRESS` against the other hand.
+
+| | walk_in, place as ruled | walk_in, no grip joint under 0 first | cadencia_in_place, either |
+| --- | --- | --- | --- |
+| place (her fingers' way, his; cm) | -1.0, -2.0 (the corner) | 0, 0 (29 of 49 places with no joint under 0) | 0, 0 (25 of 49) |
+| his four hold or closed; first joints | 4; 25, 35, 35, 35 | 4; **0**, 35, 35, 35 | 4; **0**, 20, 35, 35 |
+| his fingers from his middle finger, most | 7 deg | **57** | **43** |
+| his thumb: taken back; tip off a hand | -; 0.5 cm | 20 deg; **4.2** | 41 deg; **3.3** |
+| her four hold or closed; her joints | 4; **forefinger -15, -15, -15** | 4; none under 0 | 4; none under 0 |
+| her thumb's tip; heel; knuckles | 2.5; 0.1; 1.9 cm | 1.2; 0.0; 1.8 | 1.4; 0.0; 1.6 |
+
+- His forefinger's first joint is 20 or more at 2 of the 49 places in walk_in, both with a
+  joint of hers under 0, and at none in cadencia_in_place. Elsewhere it touches her hand
+  straight and holds by touching, so it stands out of the hold.
+- His thumb comes back until a bone of it touches her hand; its tip stays 3 to 4 cm off.
+- "No grip joint under 0 first" is my reading of 17.21 A3 ("a fault of the placing"), not
+  in ruling 3.
+- From `behind_leader`: the corner place reads closest to a closed hand, but his thumb
+  stands up; at (0, 0) his forefinger and thumb stand up.
+
+Stills, on the owner's machine under `out/anim/`, of the code as landed (17.21's item 1 and
+this item 1): `back_ochos-o22.back_hand.c2.4.png`, `molinete_right-o22.back_hand.c5.9.png`,
+`walk_in-o22.behind_leader.c1.png`, `cadencia_in_place-o22.behind_leader.c1.png`,
+`walk_in-o22b.grip.c1.png`, `cadencia_in_place-o22b.grip.c1.png`,
+`walk_in-o22c.embrace.c1.png`. Of the trials, `behind_leader` at count 1: `walk_in-g22` (the
+corner place), `walk_in-h4` and `cadencia_in_place-h4` (no joint under 0 first).
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",
