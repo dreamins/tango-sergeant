@@ -4587,6 +4587,29 @@ the figure 0.33 count (0.70; under 5 cm a count), leader still 20% (31%), peak p
 (and `seq1`) leader hip drop 0.0 to 2.1 cm (limit 9), his body now still behind the front
 foot as it lands.
 
+**Item 3 not built, back to Fable (Opus, 2026-12-12).** Two things it needs are not in the
+design. Its acceptance (his pelvis 1.0 to 2.5 cm lower with the feet apart, never above the
+standing height) is itself a hip drop of 1.0 to 2.5 cm, so every leader hip drop number
+changes, which the handoff sends back to you; and in `walk_in` it meets test 11's walking
+limit for him, 2 cm (SOLVER 8.11, decided: "the leader walking straight keeps his hips
+level"), so above 2.0 cm the item fails a decided test. And the rule's size is a value: the
+plain reading, his standing leg keeps its standing bend, gives about 2.6 cm at mid-shift of
+a slow walking step (0.42 m stride: sqrt(0.864^2 - 0.21^2) = 0.838 against 0.864), past both
+2.0 and 2.5. Wanted: whether 8.11's walk limit gives way, and how far the knee gives (a share
+of that 2.6 cm, or a cm figure at a stride).
+
+**Item 4 built as a metric (Opus, 2026-12-12).** `checks.step_still` 0.5 and
+`step_still_fails` false: test 17's stillness (under `flow_still_speed`) over the windows of
+every step on which a dancer takes weight right after a step on which it took weight, both
+of one figure and repetition (not the rest or padding); a note over 0.5 count, and
+`tango anim check` prints "still between steps" leader/follower. It stays a note: item 1 is
+not in. Today, both sizes: 0.53 in the walks, `salida`, `warmup`, `seq2` and
+`travelling_back_ochos` (the walk's hold between two slows: `weight.after` 0.4 then
+`weight.before` 0.4 leave 0.4 count plus the ends of the ease); 0.57 to 0.60 in `baldosa`,
+`seq1b`, `seq1`; 0.63 to 0.80 in `molinete_right` and the cadencia turns; 0.50 or less
+elsewhere (`resolution` 0.27). With item 1's values `walk_in` would be 0.13 and `salida`
+0.17/0.20.
+
 ### 19.4 Content of 2026-12-12 **[content, built; numbers from `tango anim check`, both sizes]**
 
 - `cadencia_left_turn`: one cadencia, quick quick slow and a slow close, 30 degrees on each

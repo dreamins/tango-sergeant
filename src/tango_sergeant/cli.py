@@ -1640,6 +1640,12 @@ def _print_report(report) -> None:
             for role in ("leader", "follower")
             if (k := f"{role}.pivot_free_toe_max") in m
         )
+        + (
+            f", still between steps {m['leader.step_still']:.2f}/"
+            f"{m['follower.step_still']:.2f} counts"
+            if "leader.step_still" in m
+            else ""
+        )
     )
     for line in report.failures:
         typer.secho(f"  FAIL {line}", fg=typer.colors.RED)

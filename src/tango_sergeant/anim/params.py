@@ -311,6 +311,11 @@ class Checks(_M):
     flow_still: float = 0.30
     flow_travel: float = 0.20
     flow_fails: bool = True
+    # SOLVER 19.3, 4: between the landings of two weight steps in a row of one figure a pelvis
+    # is not slower than flow_still_speed for more than step_still counts (a metric until
+    # step_still_fails).
+    step_still: float = 0.5
+    step_still_fails: bool = False
     chest_gap: tuple[float, float] = (-0.02, 0.01)  # 5b: chest fronts in line, m
     landing: float = 0.001
     sliding: float = 0.001

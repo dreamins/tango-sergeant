@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from tango_sergeant.anim.checks import check
+from tango_sergeant.anim.checks import check, weight_windows
 from tango_sergeant.anim.curves import erode_smooth, rotate, sub
 from tango_sergeant.anim.lead import leads, windows
 from tango_sergeant.anim.output import plan_svg, poses_json, steps_json
@@ -850,7 +850,8 @@ def test_5b_allows_her_turned_foot_before_a_turn_in_place():
     assert all(t1 not in {e for _, _, e, _ in turns_in_place(couple)} for _, t1, _ in out)
     assert any(n.startswith("5b out of a small pivot") for n in report.notes)
     walk = solve_figure(LIB.figures["walk_in"], MOTION, lib=LIB)
-    assert check(walk, sample(walk, MOTION), MOTION).notes == []
+    notes = check(walk, sample(walk, MOTION), MOTION).notes
+    assert [n for n in notes if n.startswith("5b")] == []
 
 
 def test_pivot_on_a_tight_cross_keeps_its_support():
@@ -950,6 +951,32 @@ def test_a_close_on_a_slow_arrives_during_the_slow():
     before = solve_figure(fig, on_time)
     assert before.leader.landings[2].down is None
     assert before.leader.landings[1].arrive < 2.0
+
+
+def test_test_17_measures_the_stop_between_any_two_weight_steps():
+    # SOLVER 19.3, 4: the stillness of test 17 over every weight step after a weight step of
+    # one figure, a note until checks.step_still_fails.
+    fig = figure(
+        [
+            ("S", {"foot": "LF", "action": "fwd"}, {"foot": "RF", "action": "back"}),
+            ("S", {"foot": "RF", "action": "fwd"}, {"foot": "LF", "action": "back"}),
+        ]
+    )
+    couple = solve_figure(fig, MOTION)
+    poses = sample(couple, MOTION)
+    assert [w[0] for w in weight_windows(couple, "leader")] == [1]
+    report = check(couple, poses, MOTION)
+    still = report.metrics["leader.step_still"]
+    assert 0.0 < still < 2.0
+    assert not any(f.startswith("17 steps") for f in report.failures)
+    strict = MOTION.model_copy(
+        update={
+            "checks": MOTION.checks.model_copy(
+                update={"step_still": still / 2, "step_still_fails": True}
+            )
+        }
+    )
+    assert any(f.startswith("17 steps") for f in check(couple, poses, strict).failures)
 
 
 def test_a_long_turn_turns_the_foot_the_same_way():

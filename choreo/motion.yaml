@@ -199,3 +199,8 @@ checks:                      # SOLVER section 8
   flow_still: 0.30           # was 0.25, measured over every run step and both dancers
   flow_travel: 0.20          # a change of weight on the spot (feet collected, 12.5 cm) does not travel
   flow_fails: true           # on since 2026-12-11 (a metric before)
+  # SOLVER 19.3, 4: the same stillness over every weight step after a weight step of one
+  # figure, not only the flow pivots': at most step_still counts at a time. A metric (a note)
+  # until 19.3's items 1 and 2 are both in, then step_still_fails.
+  step_still: 0.5
+  step_still_fails: false

@@ -411,6 +411,58 @@ def flow(couple: Couple, poses: Poses, motion: Motion, metrics: dict) -> list[st
     return out
 
 
+def weight_windows(couple: Couple, role: str) -> list[tuple[int, float, float]]:
+    """SOLVER 19.3, 4: (step, the landing before, its landing) of each step on which ``role``
+    takes weight right after a step on which it took weight, both of one figure (one
+    repetition, not the rest or padding)."""
+    took = {
+        r.index
+        for r in couple.dancer(role).landings  # type: ignore[arg-type]
+        if r.transfers
+    }
+    steps = couple.steps
+    out = []
+    for i in sorted(took):
+        if i - 1 not in took:
+            continue
+        here, before = steps[i], steps[i - 1]
+        if here.figure is None or (here.figure, here.rep) != (before.figure, before.rep):
+            continue
+        if here.kind in ("rest", "padding") or before.kind in ("rest", "padding"):
+            continue
+        out.append((i, before.land, here.land))
+    return out
+
+
+def step_flow(couple: Couple, poses: Poses, motion: Motion, metrics: dict) -> list[str]:
+    """SOLVER 19.3, 4: test 17's stillness over every weight step after a weight step of the
+    same figure: that dancer's pelvis is not slower than checks.flow_still_speed for more than
+    checks.step_still counts at a time. Returns the problems; the numbers go into ``metrics``."""
+    c = motion.checks
+    u = np.asarray(poses.u)
+    out = []
+    longest_all = 0.0
+    for role in ("leader", "follower"):
+        windows = join_windows(weight_windows(couple, role))
+        _, _, longest, at = flow_measure(
+            u,
+            poses.dancer(role),  # type: ignore[arg-type]
+            [],
+            c.flow_still_speed,
+            poses.samples_per_count,
+            windows,
+        )
+        metrics[f"{role}.step_still"] = longest
+        longest_all = max(longest_all, longest)
+        if longest > c.step_still + 1e-9:
+            out.append(
+                f"17 steps: the {role}'s pelvis is still for {longest:.2f} counts from count "
+                f"{at:.2f} between two weight steps (limit {c.step_still:.2f})"
+            )
+    metrics["step_still_max"] = longest_all
+    return out
+
+
 def _span_landings(couple: Couple, motion: Motion) -> list:
     """Her landings whose pivots make chest_spans, in the same order."""
     out = []
@@ -686,6 +738,10 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     # pivots; a failure with checks.flow_fails (on since 2026-12-11), a note without.
     for text in flow(couple, poses, motion, metrics):
         (fail if c.flow_fails else notes).append(text)
+    # ... and over every weight step after a weight step (SOLVER 19.3, 4): a note until
+    # checks.step_still_fails.
+    for text in step_flow(couple, poses, motion, metrics):
+        (fail if c.step_still_fails else notes).append(text)
 
     # 13. Follower corrections stay small (the C1 limit; every library figure is C1 today).
     corrections = [r.correction for r in couple.follower.landings if r.correction is not None]
