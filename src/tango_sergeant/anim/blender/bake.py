@@ -66,6 +66,10 @@ CURL_OPEN_STEP = 1.0  # degrees: a given finger not clear opens by this, first j
 # FINGER_OPEN_STEP; a given finger is tested at CLEAR_FAIL_DEPTH / 2 (where a wrist is lifted).
 FINGER_PRESS = 0.0015  # m: skin and cloth under a finger
 FINGER_OPEN_STEP = 1.0  # degrees
+# SOLVER 17.19 C: past this from the five points' direction, the nine points' plane is not
+# trusted (a fingertip past the edge of her back) and the five's is kept for the sample.
+PALM_TILT_MOST = 25.0  # degrees
+PALM_TILT_SEEN = [0, 0]  # the last laying's resting hands: samples laid, samples kept the five's
 THUMB_LAY = "thumb_lay"  # a draped thumb's turn toward the index, in a hand's curls
 FINGERS_OPEN_SHORT: collections.Counter = collections.Counter()  # joints 15 degrees did not free
 FINGER_RADIUS = {"leader": 0.009, "follower": 0.008}
@@ -1677,27 +1681,101 @@ def nine_points(me: Dancer, side: str, wrist: Vector, palm: Vector, fingers: Vec
     return palm_points(me, side, wrist, palm, fingers) + tips
 
 
+def fit_plane(points: list) -> tuple[float, float, float] | None:
+    """SOLVER 17.19 C: the unit normal of the least-squares plane through ``points`` (x, y, z),
+    its sign arbitrary; None where they do not span a plane (fewer than three, or in a line).
+    The covariance's eigenvector of the least eigenvalue, by Jacobi rotations."""
+    n = len(points)
+    if n < 3:
+        return None
+    c = [sum(p[i] for p in points) / n for i in range(3)]
+    a = [[sum((p[i] - c[i]) * (p[j] - c[j]) for p in points) for j in range(3)] for i in range(3)]
+    v = [[1.0 if i == j else 0.0 for j in range(3)] for i in range(3)]
+    for _ in range(50):
+        off = max(abs(a[0][1]), abs(a[0][2]), abs(a[1][2]))
+        if off < 1e-15:
+            break
+        for p, q in ((0, 1), (0, 2), (1, 2)):
+            if abs(a[p][q]) < 1e-18:
+                continue
+            theta = (a[q][q] - a[p][p]) / (2 * a[p][q])
+            t = (1.0 if theta >= 0 else -1.0) / (abs(theta) + math.sqrt(theta * theta + 1))
+            cs = 1 / math.sqrt(t * t + 1)
+            sn = t * cs
+            for k in range(3):  # a = J^T a J, v = v J
+                akp, akq = a[k][p], a[k][q]
+                a[k][p], a[k][q] = cs * akp - sn * akq, sn * akp + cs * akq
+            for k in range(3):
+                apk, aqk = a[p][k], a[q][k]
+                a[p][k], a[q][k] = cs * apk - sn * aqk, sn * apk + cs * aqk
+            for k in range(3):
+                vkp, vkq = v[k][p], v[k][q]
+                v[k][p], v[k][q] = cs * vkp - sn * vkq, sn * vkp + cs * vkq
+    values = sorted(range(3), key=lambda i: a[i][i])
+    least, middle, most = (a[i][i] for i in values)
+    if most <= 0 or middle <= 1e-9 * most:  # a point, or a line
+        return None
+    k = values[0]
+    normal = (v[0][k], v[1][k], v[2][k])
+    length = math.sqrt(sum(x * x for x in normal))
+    return tuple(x / length for x in normal)
+
+
 def lay_hand(
-    me: Dancer, side: str, gap, wrist: Vector, palm, fingers
+    me: Dancer, side: str, gap, wrist: Vector, palm, fingers, seen: list | None = None
 ) -> tuple[Vector, Vector, Vector]:
-    """A resting hand laid on what it finds (SOLVER 17.4): the palm's plane from the body's
-    points nearest the wrist and the four knuckles, the palm against their mean outward
-    direction, the wrist HAND_DEPTH off that plane. ``gap(point)``: (signed distance from the
-    surface, outward direction), the probe's or the posed mesh's (17.13)."""
-    feet, outs = [], []
-    for p in palm_points(me, side, wrist, palm, fingers):
-        g, out = gap(p)
-        if math.isfinite(g):
-            feet.append(p - out * g)
-            outs.append(out)
-    out = sum(outs, Vector())
-    if not feet or out.length < 1e-6:
+    """A resting hand laid on what it finds (SOLVER 17.4): the wrist HAND_DEPTH off the body's
+    points nearest the wrist and the four knuckles (their feet), the palm against their mean
+    outward direction; 17.19 C: the palm's plane the least-squares plane (``fit_plane``)
+    through the feet of those five and the four fingertips of the straight fingers, its normal
+    on the side of the five's mean outward direction, found twice (the feet again under the
+    hand as first laid). Where it is more than PALM_TILT_MOST from the five's, or there is
+    none, the five's is kept and the sample counted in ``seen`` ([samples, kept]).
+    ``gap(point)``: (signed distance from the surface, outward direction), the probe's or the
+    posed mesh's (17.13)."""
+
+    def feet_of(points: list) -> tuple[list, list]:
+        feet, outs = [], []
+        for p in points:
+            g, out = gap(p)
+            if math.isfinite(g):
+                feet.append(p - out * g)
+                outs.append(out)
+            else:
+                feet.append(None)
+                outs.append(None)
+        return feet, outs
+
+    def laid(w: Vector, pa: Vector, fi: Vector, nine: bool) -> tuple | None:
+        """(wrist, palm, fingers, the five's outward direction) laid from the hand at
+        ``w, pa, fi``: on the nine points' plane, or on the five's direction (today's)."""
+        feet, outs = feet_of(nine_points(me, side, w, pa, fi))
+        five = [f for f in feet[:5] if f is not None]
+        out = sum((o for o in outs[:5] if o is not None), Vector())
+        if not five or out.length < 1e-6:
+            return None
+        out.normalize()
+        n = out
+        if nine:
+            normal = fit_plane([tuple(f) for f in feet if f is not None])
+            if normal is None:
+                return None
+            n = Vector(normal) if Vector(normal).dot(out) >= 0 else -Vector(normal)
+        centre = sum(five, Vector()) / len(five)
+        w = w - n * (w - centre).dot(n) + n * HAND_DEPTH
+        along = fi - n * fi.dot(n)
+        return w, -n, along.normalized() if along.length > 1e-6 else fi, out
+
+    today = laid(wrist, palm, fingers, False)
+    if today is None:
         return wrist, palm, fingers
-    out.normalize()
-    centre = sum(feet, Vector()) / len(feet)
-    wrist = wrist - out * (wrist - centre).dot(out) + out * HAND_DEPTH
-    along = fingers - out * fingers.dot(out)
-    return wrist, -out, along.normalized() if along.length > 1e-6 else fingers
+    first = laid(wrist, palm, fingers, True)
+    again = None if first is None else laid(*first[:3], True)
+    kept = again is None or math.degrees((-again[1]).angle(today[3], 0.0)) > PALM_TILT_MOST
+    if seen is not None:
+        seen[0] += 1
+        seen[1] += kept
+    return today[:3] if kept else again[:3]
 
 
 POLE_HELD: set = set()  # 17.16: samples of the last laying where his forearm stood past WRIST_POLE
@@ -3216,6 +3294,7 @@ def bake(
             hands["nine"] = {who: [] for who in RESTING}
             hands["grip"] = [] if held is None else None  # 17.19 D, the first laying's
             HIS_WRIST.clear()  # the last laying's
+            PALM_TILT_SEEN[:] = [0, 0]
             HIS_LAST.clear()
             POLE_HELD.clear()
             turns: dict = {who: {} for who in RESTING}  # 17.16: past WRIST_POLE, the turn kept
@@ -3251,7 +3330,9 @@ def bake(
                     on = surface[other.role]
                     frame = theirs["spine_03"].to_3x3()
                     palm, fingers, _ = targets["hold"][side]
-                    wrist, palm, fingers = lay_hand(me, side, on.gap, targets[side], palm, fingers)
+                    wrist, palm, fingers = lay_hand(
+                        me, side, on.gap, targets[side], palm, fingers, PALM_TILT_SEEN
+                    )
                     (wrist, palm, fingers), settled[who] = steady_hold(
                         settled.get(who),
                         wrist,
@@ -3454,6 +3535,12 @@ def bake(
                 poses["u0"],
             ):
                 print("NOTE " + line)
+        laid_n, kept_n = PALM_TILT_SEEN
+        print(
+            f"NOTE nine points (17.19 C): the five's plane kept (past {PALM_TILT_MOST:g} degrees "
+            f"or no plane) in {kept_n} of {laid_n} resting-hand samples of the last laying "
+            f"({kept_n / max(laid_n, 1) * 100:.1f} %)"
+        )
         if smoothed:
             print(
                 f"NOTE the elbows moved out of the partner up to his {elbow_most['his'] * 100:.1f}"

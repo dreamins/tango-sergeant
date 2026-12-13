@@ -438,6 +438,53 @@ def test_a_hands_curls_are_kept_joint_by_joint_and_the_thumb_lays_the_other_way(
     assert kept[5]["thumb_lay"] == 10.0 and kept[0]["thumb_lay"] == 10.0  # the greatest, held
 
 
+def fit_plane_function():
+    tree = ast.parse(SOURCE)
+    names: dict = {"math": math}
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "fit_plane")
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names["fit_plane"]
+
+
+# A hand's nine points, flat: the wrist, the four knuckles, the four straight fingertips (index
+# at y -0.03, the little finger at +0.03).
+HAND_NINE = [(0.0, 0.0)] + [(0.08, y) for y in (-0.03, -0.01, 0.01, 0.03)]
+HAND_NINE += [(0.17, y) for y in (-0.03, -0.01, 0.01, 0.03)]
+
+
+def _on_plane(dx, dy, lift=None):
+    lift = lift or {}
+    return [(x, y, dx * x + dy * y + lift.get(i, 0.0)) for i, (x, y) in enumerate(HAND_NINE)]
+
+
+def test_nine_points_on_a_tilted_plane_give_its_normal():
+    fit = fit_plane_function()
+    normal = fit(_on_plane(0.3, 0.1))
+    want = _unit((-0.3, -0.1, 1.0))
+    assert abs(_dot(normal, want)) == pytest.approx(1.0, abs=1e-9)
+
+
+def test_raising_the_little_fingers_points_rolls_the_palm_toward_them():
+    fit = fit_plane_function()
+
+    def rise_across(normal):  # the plane's rise toward the little finger (+y)
+        n = normal if normal[2] > 0 else tuple(-v for v in normal)
+        return -n[1] / n[2]
+
+    flat = rise_across(fit(_on_plane(0.3, 0.1)))
+    raised = rise_across(fit(_on_plane(0.3, 0.1, {4: 0.01, 8: 0.01})))
+    assert raised > flat + 0.05
+
+
+def test_points_in_a_line_give_no_plane_and_the_hand_keeps_todays():
+    fit = fit_plane_function()
+    assert fit([(0.0, 0.0, 0.0), (0.1, 0.0, 0.0), (0.2, 0.0, 0.0)]) is None
+    assert fit([(0.0, 0.0, 0.0), (0.1, 0.1, 0.1)]) is None
+    assert constant("PALM_TILT_MOST") == 25.0
+    assert "kept = again is None or math.degrees(" in SOURCE
+    assert "return today[:3] if kept else again[:3]" in SOURCE
+
+
 def test_a_steep_forearm_costs_the_path_nothing():
     """SOLVER 17.17, ruling 4: 17.16's steep cost is withdrawn. The table still measures how
     steep each cell's forearm is, and the path is the one it takes without that measure."""
