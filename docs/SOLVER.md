@@ -3048,6 +3048,214 @@ breathes or as stroking: that is 13.7's question and the owner's eye. Whether hi
 standing 2.5 cm off for 0.93 counts in back_ochos shows; if it does, it comes to me with the
 counts and the elevation there, and the hand is not moved to mend it.
 
+### 17.18 The fingers hold still: a curl is found over the clip, not at every sample **[design, to build; the baseline and the hinge fault measured by me from the app's anim files of 2026-12-11/12; the rule tried only as arithmetic on those files' curls; no bake run]**
+
+The owner, 2026-12-12, on the app: "The hand is also moving it's finger whenever leader
+moves". He is right, and nothing checks it: `release.jumpy_clips` leaves the fingers out, and
+the anim file holds each bone's turn in the world, in which a finger carried by a turning hand
+and a finger twitching on a still hand look the same.
+
+**Measured** (a finger joint's turn *against its parent bone*, the hand for the first joint,
+between two anim samples, 15 a count; four fingers / thumb, and the share of samples in which
+some joint of the hand turns over 2 degrees):
+
+| clip | his right (her back) | his left (grip) | her right (grip) | her left (his shoulder) |
+| --- | --- | --- | --- | --- |
+| weight_change_left | 15 / 35, 24 % | 0 / 0, 0 % | 0 / 0, 0 % | 10 / 5, 32 % |
+| walk_in | 20 / 35, 45 % | 42 / 6, 18 % | 20 / 6, 18 % | 15 / 11, 62 % |
+| cadencia_in_place | 20 / 35, 38 % | 42 / 6, 26 % | 25 / 6, 27 % | 15 / 10, 57 % |
+| baldosa | 35 / 35, 56 % | 42 / 12, 39 % | 55 / 12, 43 % | 15 / 15, 64 % |
+| forward_ochos | 35 / 40, 59 % | 48 / 12, 52 % | 80 / 12, 53 % | 20 / 50, 65 % |
+| back_ochos (17.17's bake) | 35 / 50, 60 % | 46 / 12, 56 % | 55 / 12, 59 % | 20 / 51, 64 % |
+| molinete_left | 35 / 35, 68 % | 42 / 12, 62 % | 55 / 6, 66 % | 25 / 51, 77 % |
+| seq1 | 39 / 45, 62 % | 48 / 12, 45 % | 80 / 12, 51 % | 25 / 51, 71 % |
+
+In weight_change_left his right hand's joints stand still for the 25 samples before he moves
+and then read, sample after sample, index_01 5 15 5 5 5 5 20 5 5 10 20 20 5, its second joint
+5 5 5 5 5 5 0 5 5 0 0 0 5, thumb_01 38 16 38 38 38 38 15 38 38 29 15 15 38. That is what he
+sees. Three causes, all in `Dancer._curl` and its callers:
+
+1. **The curl is searched anew at every sample**, each joint from straight in steps of
+   `GRASP_STEP` until the finger touches. A finger lying along a surface is at the edge of
+   touching all the time, so the stop jumps by whole steps as the bodies move by millimetres;
+   a joint that starts inside takes the other branch (17.11's opening) and jumps further; the
+   thumb's turn toward the index (`_thumb_out`) jumps the same way; and each joint's stop
+   moves the start of the joints after it, so one change runs down the finger.
+2. **A joint has no hinge.** `_curl` turns each joint about `along x palm`, taken from the
+   joint as its parent carries it. Once the joints before it have turned the bone toward the
+   palm's normal that product is small and its direction is anybody's: her index_03_r in the
+   grip (forward_ochos, anim samples 89 to 92) keeps its 40 degrees and turns them about the
+   opposite axis, the fingertip bent back instead of closed (the 80 in the table); his
+   pinky_03_l (walk_in, samples 8 to 9) goes from 20 to 30 degrees about an axis 115 degrees
+   away from the one before (the 42). Past 90 degrees of the joints before, the product
+   changes sign and "closing" opens: `GRIP_HERS_OVER` allows 70 and 60 before her third joint.
+3. **Nobody looks**: the gate skips fingers, `tango anim compare` lumps them with the hand.
+
+**The ruling: a hand finds its curl over the clip and keeps it; a finger moves only to get
+out of the way, and then slowly.** Closing until it touches is the right way to *find* how a
+hand lies on a body, and the wrong thing to do thirty times a count: a resting hand does not
+feel for the surface again at every moment, and a hand that holds another does not let go and
+take hold again. So the search stays, 17.4's and 17.11's, clearance and opening and all, and
+its result at a sample becomes a measurement, `found`. What is keyed is `held`:
+
+- `found[k]`, per joint: the curl in degrees about the joint's hinge as the laying leaves it
+  at sample `k`, at most the joint's most (`FINGER_MOST`, `CURL_GRIP_HIS`, `GRIP_HERS_OVER`,
+  `THUMB_CURL`, `THUMB_GRIP`), under 0 where 17.11 opened it (to `-FINGER_OPEN_MOST`).
+- `rest[k]`: the least of `max(found, 0)` over the samples within `window` of `k`. The curl
+  the hand keeps: a joint closes only as far as it can stay closed for the whole window.
+- `held`: the greatest curve nowhere above `min(found, rest)` that changes at most
+  `CURL_SPEED` (45 degrees a count: 1.5 a bake sample, **3 an anim sample**) from one sample
+  to the next. It is `slew_envelope` upside down: the finger starts opening before the sample
+  that needs it and closes again after, at that speed, and never pops.
+
+So `held` is never above `found` in any joint at any sample: every finger is at least as open
+as the pose that was found clear there. The opening under 0 is not held over the window (a
+finger bent back for counts would be a fault of its own): it passes at its speed.
+
+**The window is the hold.**
+
+- *The grip* (his left, her right): the whole clip. One grip a clip; the joined hands' fingers
+  do not move against their hands at all, in any figure.
+- *A resting hand that stays at home* (the wrist `steady_hold` keeps, in the partner's frame,
+  before the lift, never further than `CURL_HOME`, 2 cm, from where it is at the first
+  sample): the whole clip. These are the walks.
+- *A resting hand that travels* (the ochos, the turns, the sequences): `CURL_WINDOW`, 2 counts
+  either side. Where it walks inside a sequence the window covers a full pair of steps, so the
+  curl stays nearly what it is; where the hand slides along her back or his arm the curl
+  follows the place, over counts, not samples.
+
+**The thumb of a draped hand**: its turn toward the index (17.13, 4) is a value like a curl,
+with the sense reversed: found per sample, kept at the *greatest* over the window, changed at
+`CURL_SPEED`, never less than found.
+
+**A finger is a hinge.** Per finger and per sample one axis: `along x palm` of its first joint,
+straight, after `_close_fingers` (for a thumb after it is opened or laid). All three joints
+turn about that one axis, which their own turning does not move, positive toward the palm.
+Seventy, sixty and forty degrees then close a finger by 170, in a plane.
+
+**Clearance stays whole** (`CLEAR_FAIL` 0, 17.6's limits, 17.11's opening), in three steps:
+
+1. The laying runs as today, hinge mended, and records `found` as keyed (after the second
+   look). Then `held` is made.
+2. **The last laying always runs** (today only when a lift jumped or an elbow moved), with the
+   smoothed lifts and elbows as today and the fingers *given*: no joint is searched. Each
+   finger is set to `held` and tested once by the whole-finger test, against the surface for a
+   resting hand, against the other hand's capsules in the grip, in today's order. A finger not
+   clear is opened from `held`, first joint first, a degree at a time, each joint at most to
+   `-FINGER_OPEN_MOST`, until it is; that is `CURL_EXTRA`, counted per hand with its largest
+   size. The second look does the same instead of curling from straight. Only then do the
+   wrist's lifts act, as today.
+3. Where any `CURL_EXTRA` was needed, they are taken off `found` at their samples, `held` is
+   made again and the clip is laid a third time; once. What is still needed after that is
+   keyed as it is and reported, and the gate judges it.
+
+More open is not always clearer (a fingertip past the edge of her back), so step 2 tests and
+does not trust; I expect few. The laying doubles for the clips that had one pass. Say what a
+walk and seq1 take.
+
+**Limits**, a finger or thumb joint against its parent, between two anim samples:
+
+| | limit |
+| --- | --- |
+| the grip's hands, every clip; a resting hand at home (the walks) | 0.2 degrees, apart from samples where an opening under 0 passes (3.2) |
+| a resting hand that travels | 3.2 degrees |
+| the publish gate, any finger joint, any clip | `FINGER_JUMP_DEG`, 6.0 |
+
+and a joint never goes there and back within a quarter count: a *twitch* is a turn of 2
+degrees or more from one anim sample to the next with the joint, the sample after, back within
+half of that turn of where it was. Today's bakes are made of them (5 15 5); the rule allows
+one only where two openings lie exactly a window apart. Reported, none expected.
+
+**How the walks change.** walk_in, walk_out, the weight changes, the side steps, the
+resolutions, hesitation, cadencia_in_place: all four hands' fingers stand still against their
+hands for the whole clip, a little more open than today on average, the least curl the clip
+found. Feet, bodies and arms are not touched by this section; a wrist may come to lie a little
+differently where a finger used to ask for a lift. In baldosa and cruzada his hand turns up
+to 16 degrees a sample in the world today: if its wrist leaves the 2 cm on her back they get
+the travelling window, and their fingers move over counts.
+
+**As arithmetic on the anim files' curls** (sizes without signs, the hinge fault's swings in
+them, 15 a count; not a bake): with 2 counts and 45 degrees a count the resting hands' joints
+change at most 3.0 an anim sample; some joint moves over 1 degree in 2 to 14 % of the samples
+in the walks and baldosa and 12 to 21 % in the ochos and molinete_left (today 38 to 77 %); a
+joint gives up 3 to 6 degrees of curl on average. With the clip as window the grip's joints
+give up 3 to 9.5 degrees on average and one joint up to 26; the resting hands in walk_in and
+cadencia_in_place 4 to 5.5, one joint up to 17. So the hands open by a few degrees a joint.
+
+**In the bake and the gate.** Seven items, one commit each; nothing in the solver, the content
+or `motion.yaml` changes. `CURL_SPEED = 45.0`, `CURL_WINDOW = 2.0`, `CURL_HOME = 0.02` live in
+`bake.py`.
+
+1. **The measure first**, pure Python, no bake: `anim/fingers.py` reads an anim file and gives,
+   per hand, each finger joint's turn against its parent per anim sample: the largest (joint,
+   count), the share of samples with a joint over 1 degree, each joint's widest range, the
+   twitches. `tango anim fingers [CLIPS]` prints it (`--before` as `compare` has it). Run on
+   the app's bakes it gives the table above. Tests on made-up files: a finger carried by a
+   hand that turns 30 degrees a sample reads 0; a joint turning 10 against its hand reads 10.
+2. **The hinge**, in a top-level function without `bpy` so that a test compiles it out: one
+   axis a finger. Test: joints given 70, 60 and 40 turn the fingertip 170 degrees one way
+   (today the third turns back); the axis is the same for the same hand pose whatever the
+   curls. Bake walk_in and forward_ochos `--tag hinge`: `CLEAR_FAIL` 0, `GRIP_IN` as before or
+   better, and her grip's third joints no longer change axis (item 1's table, her right hand's
+   80 and 55 gone).
+3. **`held_curls(found, window, step)`**, top-level, pure, tested out of `bake.py`: never
+   above `found`; changes at most `step`; a rise shorter than the window leaves it flat; a
+   value under 0 is reached and left at `step` and is not held; `window=None` gives one value
+   wherever nothing is under 0; a constant stays. The thumb's lay has its own line: the
+   greatest over the window, then `slew_envelope` as it is; tested the same way.
+4. **`found` recorded, the fingers given, the passes** as in "Clearance stays whole". The
+   report, per hand: the window taken (clip or counts, and for a resting hand how far its
+   wrist went from the first sample's); per joint `held`'s range and the sample that set its
+   least; the degrees given up against `found`, mean and most; the share of samples a joint is
+   under 0; `CURL_EXTRA` after the second laying and after the third.
+5. **The walks first**: walk_in, weight_change_left, cadencia_in_place, then baldosa and
+   cruzada, tagged, against the app's bakes; then forward_ochos, back_ochos, molinete_left and
+   molinete_right, seq1; then every clip untagged and `tango anim contacts`.
+6. **The gate**, once every clip is inside the limits: `release.jumpy_clips` keeps
+   `BODY_JUMP_DEG` for the body and judges every finger joint by item 1's measure against
+   `FINGER_JUMP_DEG = 6.0`, naming the clip, the joint, the turn and the sample; the module's
+   text says so. `test_release.py`'s finger that may flip becomes two: a finger turning with
+   its hand passes, a finger turning 10 degrees against it fails. Until this item the fingers
+   are not gated, as today; nothing built here is published before it.
+7. **Stills and the app**: for the owner his hand from behind her (`back_hand`) and the grip
+   from his left, walk_in and forward_ochos, two counts each, before and after; then the app
+   walked through several figures in a row, looking at the hands, before anything is
+   published.
+
+**Acceptance** (characters' sizes, `TANGO_CLEAR_SOLVE=1`, by `tango anim fingers`).
+
+- *Every clip*: the table of limits; no twitch; `release.jumpy_clips` passes; `CLEAR_FAIL` 0;
+  lift jumps after smoothing 0; `CURL_EXTRA` after the third laying 0 (if not: the clip, the
+  hand, the joint, the counts and the size); no joint held under 0 for longer than half a
+  count at a stretch; `GRIP_IN` at most 0.3 cm (17.6); `FINGER_IN` no worse than the clip's
+  bake before; `FINGER_OFF` and each hand's furthest fingertip off at most 1 cm more than
+  before; `HAND_OFF` within 2 points of before.
+- *The walks of item 5*: the grip's and the resting hands' finger joints within 0.2 degrees
+  a sample over the whole clip (0.0 expected); by `tango anim compare --before` feet and
+  pelvis identical, the arms' bones within 1 degree at every sample, and 17.17's limits still
+  met.
+- *The ochos, molinete, seq1*: resting hands' finger joints at most 3.2 an anim sample, some
+  joint over 1 degree in at most 25 % of a hand's samples; the grip's 0.2; arms and hands
+  within 17.17's limits.
+- *The owner*: the stills of item 7, and the app.
+
+**Back to me if**: a walk's resting hand leaves `CURL_HOME` (how far, when: the value is a
+guess); `CURL_EXTRA` is needed in more than 2 % of a hand's samples after the second laying
+(then more open is not clearer there, and I want the joint and the place); `FINGER_OFF` grows
+by more than 1 cm or a still shows fingers standing off his shoulder or her back (first
+lever, not to be pulled unasked: `CURL_WINDOW` 1 count; for the grip a window of 2 counts
+instead of the clip); a joint is under 0 for long (then the palm is laid wrong there, 17.11,
+and it is the palm's plane, not the fingers); the hand looks like a board in the stills.
+
+**Not known.** Everything after "as arithmetic": no bake was run. How many joints are opened
+under 0 today and for how long (the anim file's sizes do not tell closing from opening once
+the hinge wanders). Whether the least curl over a clip leaves her fingers round his shoulder
+or flat on it. Whether a travelling hand's fingers opening up to 2 counts before the place
+that needs it reads as a hand settling or as a hand moving by itself; if the second, the
+window is made one-sided, and that comes to me. The hand's own turning on her back (up to 21
+degrees a sample in the ochos) is 17.16's and 17.17's and is not changed here: the owner's
+"also" may mean both.
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",

@@ -3958,3 +3958,50 @@ because as built it ended at her armpit; if he wants it, it gets its own design.
 
 **Not verified.** seq1, cruzada, cadencia_in_place and the 17 other clips under E1. That
 seven rows give exactly E1's paths. How 5 to 6.5 cm of his hand's travel on her back reads.
+
+## For Opus: the fingers hold still (SOLVER 17.18) (Fable, 2026-12-12)
+
+The owner: "The hand is also moving it's finger whenever leader moves". Measured from the
+app's anim files, joint against its parent bone: finger joints jump 15 to 80 degrees between
+two anim samples, in every clip, and some joint of a hand moves in 18 to 77 % of the samples.
+The curl is searched from straight at every sample (`Dancer._curl`), a joint has no fixed
+hinge (her grip's third joints flip between closed and bent back), and the gate skips
+fingers. Design only, nothing run in Blender; SOLVER 17.18 has the rule, the numbers and what
+is not known. It does not touch 17.17's work: build it after 17.17's item 4.
+
+**The rule**: today's search stays as a measurement (`found`, per joint and sample). Keyed is
+`held`: never above `found`, the least curl over the hold's window, changed at most 45
+degrees a count (3 an anim sample); an opening under straight (17.11) passes at that speed
+and is not held. The window is the whole clip for the grip and for a resting hand that stays
+within 2 cm of home (the walks), 2 counts either side for a resting hand that travels.
+
+**To build**, one commit each:
+
+1. `anim/fingers.py` and `tango anim fingers [CLIPS]`: finger joints against their parents
+   per anim sample (largest turn, share of samples moving, ranges, twitches). No bake.
+2. The hinge: one axis a finger for its three joints, in a pure function with a test (70, 60,
+   40 close a finger by 170). walk_in and forward_ochos tagged: `CLEAR_FAIL` 0.
+3. `held_curls(found, window, step)`, pure, tested out of `bake.py`.
+4. `found` recorded; the last laying always runs with the fingers given and each finger
+   tested once (`CURL_EXTRA` where one must open further); a third laying, once, where any
+   was needed. The report per hand.
+5. The walks (walk_in, weight_change_left, cadencia_in_place, baldosa, cruzada), then
+   forward_ochos, back_ochos, both molinetes, seq1, then every clip and `tango anim contacts`.
+6. The gate: `release.jumpy_clips` judges finger joints against their parents,
+   `FINGER_JUMP_DEG = 6.0`; the test of the finger that may flip is replaced.
+7. Stills for the owner (`back_hand` and the grip, walk_in and forward_ochos, before and
+   after), then the app walked through, looking at the hands, before any publish.
+
+**Limits**: grip hands in every clip and resting hands in the walks 0.2 degrees an anim sample
+(3.2 where an opening passes); travelling resting hands 3.2, some joint over 1 degree in at
+most 25 % of a hand's samples; no twitch; `CLEAR_FAIL` 0; `CURL_EXTRA` 0 after the third
+laying; `GRIP_IN` at most 0.3 cm; `FINGER_OFF` at most 1 cm more than before; `HAND_OFF`
+within 2 points; no joint under straight for over half a count; the walks' feet and pelvis
+identical and arm bones within 1 degree of the app's bakes; 17.17's limits still met.
+
+**Back to me if**: a walk's resting hand leaves the 2 cm; `CURL_EXTRA` in over 2 % of a
+hand's samples after the second laying; fingers stand off (the levers are named in 17.18, not
+to be pulled unasked); a joint under straight for long; the hand looks like a board.
+
+**Not verified.** No bake. The trial was arithmetic on the anim files' curl sizes. How open
+the least curl over a clip leaves her fingers on his shoulder.
