@@ -1059,7 +1059,17 @@ def test_a_couple_turn_spreads_its_pivot_over_the_step():
 def test_the_chest_leads_a_run_and_gives_it_back():
     # SOLVER 19.6, 4: the chest led on the first step of a run is ahead of the hips early in
     # the first pivot and back on them by the run's last landing.
-    couple = solve_figure(LIB.figures["molinete_left"], MOTION, lib=LIB)
+    # Solved with a lead of 20 degrees, the value the item's 10 degrees were written for; the
+    # figure itself leads with 15 (20 put her shoes into each other, SOLVER 19.9).
+    fig = LIB.figures["molinete_left"]
+    steps = [
+        st.model_copy(update={"leader": st.leader.model_copy(update={"chest": 20.0})})
+        if st.leader.chest == 15
+        else st
+        for st in fig.steps
+    ]
+    assert steps != list(fig.steps)
+    couple = solve_figure(fig.model_copy(update={"steps": steps}), MOTION, lib=LIB)
     poses = sample(couple, MOTION)
     lead, d = couple.leader, poses.leader
     run = sorted(lead.runs)

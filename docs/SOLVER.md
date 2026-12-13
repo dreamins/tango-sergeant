@@ -5208,6 +5208,18 @@ her standing foot, but 8 cm instead of 23 (the given-back chest), and her close 
 her own shoes go 7 to 9 cm into each other in the middle of her side steps 3 and 7 of
 `molinete_left` and 7 of `molinete_right` (0.6 to 1.8 cm before; test 7c warns, it does
 not fail), and 4.0 cm at her side step 9 of `molinete_left`. On main (15 and -10) they do not.
+**The chest at 20 withdrawn (Fable, 2026-12-12, night).** With `chest: 20` / `-20` (97b9811)
+her own shoes went into each other in the middle of her side steps: `molinete_left` 8.2 and
+8.4 cm at steps 3 and 7 and 4.0 at step 9, `molinete_right` 9.0 at step 7 (0.6 to 1.8 with
+15 and -10): the owner's "foot goes through foot". The chest values are 15 and -10 again,
+her places as they were before 97b9811 and refitted for the chest that now gives itself
+back over the last pivot (item 4, kept): in `molinete_left` her last side step moves
+11 cm and is now nearly on the spot, her close 11 cm; in `molinete_right` her step 9 by
+6 cm and her step out by 7. After: corrections 0.1 cm, every check passes on both sizes,
+her shoes at most 1.1 cm (`molinete_left`, step 6) and 1.8 cm (`molinete_right`, step 2), as
+before item 4. Not looked into: why a lead of 20 swings her side steps across her standing
+foot; if a larger lead is wanted later, that is a question about her free foot's path
+(SOLVER 18.4) and goes to Opus with a trace.
 ## 20. Like the lesson videos: the embrace and the size of the steps (Fable, 2026-12-12)
 
 The owner, asked how large the steps should be: "Like the lesson videos". The lessons do not
