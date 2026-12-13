@@ -377,6 +377,43 @@ def limit_turn(prev, new, most: float):
     return tuple(math.cos(most) * x + math.sin(most) * o for x, o in zip(a, ortho, strict=True))
 
 
+def finger_hinge(along, palm):
+    """SOLVER 17.18: a finger is a hinge. The one axis all three of its joints turn about,
+    positive toward the palm: ``along`` (its first bone, straight as the hand carries it; a
+    thumb's after it is opened or laid) across ``palm`` (the palm's normal). The joints' own
+    turning does not move it, so 70, 60 and 40 degrees close a finger by 170, in a plane; taken
+    joint by joint from the bone as carried, the axis wandered and a third joint bent back.
+    A unit tuple, or None where the bone lies along the normal. Plain tuples and math."""
+    a = (
+        along[1] * palm[2] - along[2] * palm[1],
+        along[2] * palm[0] - along[0] * palm[2],
+        along[0] * palm[1] - along[1] * palm[0],
+    )
+    n = math.sqrt(sum(c * c for c in a))
+    return tuple(c / n for c in a) if n > 1e-9 else None
+
+
+def curl_chain(points, axis, curls):
+    """A finger's straight chain (each joint's head, then the tip) curled about its hinge
+    ``axis`` (``finger_hinge``): joint ``j`` turns every point after its head by ``curls[j]``
+    degrees, positive toward the palm. The curled points. Plain tuples and math."""
+
+    def turn(v, deg):  # Rodrigues, about the unit axis
+        c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+        k = axis
+        kv = (k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0])
+        d = sum(x * y for x, y in zip(k, v, strict=True))
+        return tuple(v[i] * c + kv[i] * s + k[i] * d * (1 - c) for i in range(3))
+
+    out = [tuple(p) for p in points]
+    for j, deg in enumerate(curls):
+        head = out[j]
+        for i in range(j + 1, len(out)):
+            rel = turn(tuple(p - h for p, h in zip(out[i], head, strict=True)), deg)
+            out[i] = tuple(h + r for h, r in zip(head, rel, strict=True))
+    return out
+
+
 def fingers_from_arm(axis, out, wish, share=1.0, side=WRIST_SIDE, most=WRIST_BEND):
     """SOLVER 17.16, ruling after item 0: a resting hand's fingers on the partner from its
     forearm. ``axis``: the forearm, elbow to wrist; ``out``: the surface's outward direction
@@ -1131,15 +1168,33 @@ class Dancer:
         palm = self.palm(side, posed)  # as placed, made square to the fingers
         self._close_fingers(s, posed)
         for finger in FINGERS:
+            hinge = self.hinge(f"{finger}_01_{s}", posed, palm)  # 17.18: one axis a finger
             for j, angle in enumerate(curl, start=1):
-                self._curl(f"{finger}_0{j}_{s}", posed, palm, angle, against, stop)
+                self._curl(f"{finger}_0{j}_{s}", posed, palm, angle, against, stop, hinge=hinge)
         # The thumb closes as the fingers do, only until it touches (17.4); where it stands in
-        # what the hand rests on before any curl (under a palm laid over his shoulder), it is
-        # first laid toward the index finger, only as far as it takes to come out.
+        # what the hand rests on (under a palm laid over his shoulder), it is first laid toward
+        # the index finger from straight, only as far as it takes to come out; its hinge is
+        # taken after that (17.18).
+        name = f"thumb_01_{s}"
+        posed[name] = self.carried(name, posed)
+        if stop is not None:
+            self._thumb_out(s, posed, stop)
+        hinge = self.hinge(name, posed, palm, posed[name])
         for j, angle in enumerate(THUMB_CURL, start=1):
-            self._curl(f"thumb_0{j}_{s}", posed, palm, angle, against, stop)
-            if j == 1 and stop is not None:
-                self._thumb_out(s, posed, stop)
+            bone = f"thumb_0{j}_{s}"
+            start = posed[name] if j == 1 else None
+            self._curl(bone, posed, palm, angle, against, stop, start, hinge)
+
+    def hinge(
+        self, name: str, posed: dict[str, Matrix], palm: Vector, start: Matrix | None = None
+    ) -> Vector | None:
+        """A finger's hinge (``finger_hinge``, 17.18) from its first bone ``name``, straight as
+        the hand carries it, or ``start`` (a thumb opened or laid)."""
+        m = self.carried(name, posed) if start is None else start
+        turn = m.to_3x3() @ self.rest[name].to_3x3().inverted()
+        along = turn @ (self.tail[name] - self.rest[name].translation)
+        axis = finger_hinge(tuple(along), tuple(palm))
+        return None if axis is None else Vector(axis)
 
     def _thumb_points(self, s: str, posed: dict[str, Matrix], first: Matrix) -> list:
         """The thumb's three bones, (head, tail), straight from ``first`` (thumb_01)."""
@@ -1209,21 +1264,24 @@ class Dancer:
         against: list[tuple[Vector, Vector, float]] | None = None,
         stop=None,
         start: Matrix | None = None,
-    ) -> None:
+        hinge: Vector | None = None,
+    ) -> float:
         """Curl a finger bone toward the palm by ``degrees``; with capsules to close
         ``against``, only as far as it goes without entering one of them; with ``stop``,
         only as far as ``stop(head, tip)`` is false. From ``start`` if given (a thumb opened
-        first, 17.15), else straight as its parent carries it."""
+        first, 17.15), else straight as its parent carries it; about the finger's ``hinge``
+        (17.18), else about the bone across the palm. Returns the degrees it turned (under 0
+        where 17.11 opened it)."""
         m = self.carried(name, posed) if start is None else start
         turn = m.to_3x3() @ self.rest[name].to_3x3().inverted()
         along = turn @ (self.tail[name] - self.rest[name].translation)
-        bend = along.cross(palm)  # turning about it moves the tip toward the palm
+        bend = along.cross(palm) if hinge is None else hinge  # toward the palm
         if bend.length < 1e-9:
             posed[name] = m
-            return
+            return 0.0
         if not against and stop is None:
             posed[name] = rotate_about(m, bend, math.radians(degrees))
-            return
+            return degrees
         mine = FINGER_RADIUS[self.role]
         head = m.translation
         # The finger from this joint to its tip, the bones beyond it straight as they are
@@ -1265,7 +1323,7 @@ class Dancer:
             else:
                 FINGERS_OPEN_SHORT[f"{self.role} {name}"] += 1
             posed[name] = rotate_about(m, bend, opened)
-            return
+            return math.degrees(opened)
         best = 0.0
         steps = max(1, round(degrees / GRASP_STEP))
         for i in range(1, steps + 1):
@@ -1274,6 +1332,7 @@ class Dancer:
                 break
             best = angle
         posed[name] = rotate_about(m, bend, best)
+        return math.degrees(best)
 
     def capsules(self, side: str, posed: dict[str, Matrix]) -> list[tuple[Vector, Vector, float]]:
         """A posed hand as capsules (from, to, radius): the palm from the wrist to each
@@ -4883,10 +4942,13 @@ def close_hand(
     s = ARMS[side]
     palm = me.palm(side, posed)
     for f in fingers:
+        first = f"{f}_01_{s}"
+        opened = posed[first] if f == "thumb" else None  # a thumb from where it was opened
+        hinge = me.hinge(first, posed, palm, opened)  # 17.18: one axis a finger
         for j, angle in enumerate(curl, start=1):
             name = f"{f}_0{j}_{s}"
-            start = posed[name] if f == "thumb" and j == 1 else None
-            me._curl(name, posed, palm, angle, against, None, start)
+            start = opened if j == 1 else None
+            me._curl(name, posed, palm, angle, against, None, start, hinge)
 
 
 def join_hands(

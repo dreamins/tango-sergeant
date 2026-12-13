@@ -82,7 +82,7 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert "if self.rim.find(loc)[2] < CAPSULE_NEAR:" in SOURCE
     # A thumb stops at contact too (a holding one at the hand it holds, 17.12), laid toward the
     # index if it starts inside; every joint keeps the whole finger beyond it clear.
-    assert 'self._curl(f"thumb_0{j}_{s}", posed, palm, angle, against, stop)' in SOURCE
+    assert "self._curl(bone, posed, palm, angle, against, stop, start, hinge)" in SOURCE
     assert "for a0, a1 in chain:" in SOURCE and "def hand_part_depth(" in SOURCE
     assert "def _thumb_out(" in SOURCE
     # 17.10: his map is made with her arm at her home, his hand's height a third side.
@@ -347,6 +347,53 @@ def test_a_steep_forearm_costs_the_path_nothing():
     steep[0][home] = [20.0] * nphi
     steep[0][home - 1] = [20.0] * nphi
     assert path([clear], [0.0], steep=steep) == [(home, mid)] == path([clear], [0.0])
+
+
+def hinge_functions():
+    """SOLVER 17.18's hinge, compiled out of the bake."""
+    tree = ast.parse(SOURCE)
+    names: dict = {"math": math}
+    for fn in ("finger_hinge", "curl_chain"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names["finger_hinge"], names["curl_chain"]
+
+
+def test_a_finger_closes_about_one_hinge():
+    """SOLVER 17.18: joints given 70, 60 and 40 turn the fingertip 170 degrees one way, in one
+    plane. Taken joint by joint across the bone as carried, the third joint's axis flips once
+    the bone has passed the palm's normal, and it bends back: 90."""
+    hinge, chain = hinge_functions()
+    palm = (0.0, 0.0, -1.0)  # out of the palm: the finger closes toward -z
+    straight = [(0.0, 0.0, 0.0), (0.04, 0.0, 0.0), (0.07, 0.0, 0.0), (0.095, 0.0, 0.0)]
+    axis = hinge((1.0, 0.0, 0.0), palm)
+    curled = chain(straight, axis, (70.0, 60.0, 40.0))
+    last = tuple(b - a for a, b in zip(curled[2], curled[3], strict=True))
+    assert _deg(last, (1.0, 0.0, 0.0)) == pytest.approx(170.0, abs=1e-6)
+    assert all(abs(_dot(p, axis)) < 1e-12 for p in curled)  # in the plane across the hinge
+    assert curled[1][2] < 0  # toward the palm
+    # Today: each joint about its own bone across the palm.
+    old = [tuple(p) for p in straight]
+    for j, deg in enumerate((70.0, 60.0, 40.0)):
+        bone = tuple(b - a for a, b in zip(old[j], old[j + 1], strict=True))
+        old = old[:j] + chain(old[j:], hinge(bone, palm), (deg,))
+    last = tuple(b - a for a, b in zip(old[2], old[3], strict=True))
+    assert _deg(last, (1.0, 0.0, 0.0)) == pytest.approx(90.0, abs=1e-6)
+
+
+def test_a_fingers_hinge_is_the_hand_s_whatever_the_curls():
+    """The hinge is taken from the first bone straight as the hand carries it: the same hand
+    pose gives the same axis, however the finger was curled before."""
+    hinge, chain = hinge_functions()
+    palm = _unit((0.2, -0.1, -1.0))
+    along = _unit((1.0, 0.3, 0.1))
+    axis = hinge(along, palm)
+    assert abs(_dot(axis, along)) < 1e-12 and abs(_dot(axis, palm)) < 1e-12
+    for curls in ((0.0, 0.0, 0.0), (35.0, 50.0, 30.0), (-15.0, 0.0, 0.0)):
+        straight = [tuple(c * t for c in along) for t in (0.0, 0.04, 0.07, 0.095)]
+        chain(straight, axis, curls)
+        assert hinge(along, palm) == axis
+    assert hinge(palm, palm) is None
 
 
 def test_the_publish_gate_refuses_a_clip_left_inside_the_partner(tmp_path):
