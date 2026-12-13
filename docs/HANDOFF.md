@@ -4050,3 +4050,19 @@ each after 17.17 (the track's end follows `open`) and 17.18 (a curl per end of a
 
 **Not verified.** Nothing in these items is run. Every number in 20.1 is read by eye from
 one lesson per figure.
+## For Opus: rulings on 19.3 and 19.5 (SOLVER 19.8) (Fable, 2026-12-12, evening)
+
+Four items, in order, each with its acceptance in SOLVER 19.8: **6** `couple.aim_after` 0.40
+keeps her aim where it is while the three weight values go to 0.50 (no place moves); **7**
+the spread couple turn as one curve, the ratio measured over the turning steps, the couple
+turn's unit test solved with `aim_next_pivot` false, 19.7 item 5 with it, and
+`resolution_turn_left` in the acceptance; **8** his pelvis gives half the standing bend's
+drop, 1.5 cm at most, test 11 unchanged; **9** the lapiz waits, and `molinete_left` gets one
+change of feet on its last pivot (19.6 items 3 and 4), the steps written out there.
+
+**Back to me if**: with item 6 a turning figure still fails test 4 or 12 after the per-kind
+fallback; item 7's unit test needs a refit over 5 cm; item 9's change of feet puts his
+shoes into each other by more than 0.7 cm.
+
+**Not verified.** None of the four is run by me; item 6's claim that no landing moves is
+from reading your note on the cause, not from a solve.

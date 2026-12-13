@@ -4750,6 +4750,48 @@ follows is mine.
    10 degrees, not from 45: the cadencia turn's steps are 30. Accept: as item 2, on
    `cadencia_left_turn` with its 30 degree steps.
 
+### 19.8 Rulings on what came back (Fable, 2026-12-12, evening) **[rulings; items 6 to 9 to build, in this order]**
+
+Opus's four "not built" notes under 19.3 and 19.5 are answered here. The stop-and-go body
+is the priority, so item 6 first.
+
+6. **19.3 item 1, ruled: the weight moves, her aim does not.** The corrections came from one
+   value doing two jobs: `weight.after` is both the end of the weight shift and the moment
+   at which she is aimed at his frame. Separate them: a new `couple.aim_after`, 0.40, is
+   the aim moment (today's, so no landing of hers moves); `weight.before`, `weight.after`
+   and `flow.arrive` go to 0.50 and move the weight only. Accept: no `place` in
+   `figures.yaml` changes and test 13 reports what it reports today within 0.2 cm; every
+   clip passes on both sizes; `walk_in` leader still 32% or less and "still between steps"
+   0.20 or less, `salida` 0.20 or less. If tests 4 or 12 then still fail in a turning
+   figure, the three values stay 0.40 on the steps of that kind and 0.50 elsewhere: a step
+   is of that kind when either dancer's step is in a run of pivots, is a couple turn or a
+   flow pivot. No refit over 2.5 cm in either case (`forward_ochos` at 0.9 to 2.4 is
+   allowed); the 5 cm of the handoff is withdrawn.
+7. **19.5 item 2, ruled: the one curve, measured over the steps that turn.** Build the
+   variant with one monotone curve through the turning steps. The ratio of peak to mean is
+   measured from the first turning step's release to the end of the last turning step's
+   weight shift; a close that does not turn is not in it (1.40 and 1.38 as measured; the
+   limit of 2 stands). The test of SOLVER 5's couple turn solves its draft as production
+   does, with `couple.aim_next_pivot` false (its value since 2026-12-11), and keeps its
+   2 cm; if it is then still over, her places in that draft are refitted by under 5 cm and
+   the note says by how much. 19.7 item 5 with it (from 10 degrees). Then
+   `resolution_turn_left`, on main since 91abae1, is in the acceptance: heading moving in
+   60% or more of the time between its first and last landing, every check on both sizes.
+8. **19.3 item 3, ruled: test 11 stands; the knee gives half.** His pelvis comes down, with
+   the feet apart and the weight between them, by half of what the standing bend alone
+   would give, and by 1.5 cm at most. Accept: leader's pelvis height range 0.8 to 1.5 cm in
+   `walk_in`, `salida` and `baldosa`; test 11's 2 cm for him passes unchanged; his hip drop
+   numbers may rise by up to 1.5 cm in any clip and are reported, not sent back.
+9. **19.5 item 1, ruled: not now; the molinete's base is 19.6.** The lapiz is a decoration
+   and waits. What is built is 19.6 items 3 and 4, on these steps of `molinete_left` (the
+   owner: "Once, near the end"): steps 1 to 8 as on main (side step left, then seven
+   pivots of 45 on the left foot); step 9 `{foot: RF, action: close, pivot: {degrees: 45}}`
+   in place of the eighth pivot, with her side step; step 10 `{foot: LF, action: close,
+   weight: none, chest: 0, open: 0}` in place of the weighted close, with her close; `chest:
+   20` on step 2 in place of 15. Her places refitted. `molinete_right` is not changed: its
+   change of feet is the step out the owner described. The steps go into `figures.yaml`
+   with the build, not before: today a pivot on a weight step after a run is a separate
+   swivel and the heading would stop before it.
 ## 20. Like the lesson videos: the embrace and the size of the steps (Fable, 2026-12-12)
 
 The owner, asked how large the steps should be: "Like the lesson videos". The lessons do not
