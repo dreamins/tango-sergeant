@@ -11,16 +11,23 @@ from tango_sergeant.anim.output import fingerprint
 from tango_sergeant.cli import app
 
 
-def clip(anim, name, poses="{}", steps_source="same", baked="same", rot=None):
+def clip(anim, name, poses="{}", steps_source="same", baked="same", rot=None, bones=None):
     (anim / f"{name}.poses.json").write_text(poses, encoding="utf-8")
     own = fingerprint(poses)
+    bones = bones or ["pelvis", "index_01_l"]
     if rot is None:
-        rot = np.tile([32767, 0, 0, 0], (3, 2, 1)).astype("<i2")
+        rot = np.tile([32767, 0, 0, 0], (3, len(bones), 1)).astype("<i2")
+    pelvis = base64.b64encode(np.zeros(3 * rot.shape[0], dtype="<f4").tobytes()).decode()
     roles = {
-        r: {"bones": ["pelvis", "index_01_l"], "rot": base64.b64encode(rot.tobytes()).decode()}
+        r: {"bones": bones, "rot": base64.b64encode(rot.tobytes()).decode(), "pelvis": pelvis}
         for r in ("leader", "follower")
     }
-    doc = {"roles": roles, "source": own if baked == "same" else baked}
+    doc = {
+        "roles": roles,
+        "source": own if baked == "same" else baked,
+        "samples_per_count": 15,
+        "u0": 0.0,
+    }
     (anim / f"{name}.anim.json").write_text(json.dumps(doc), encoding="utf-8")
     steps = {"steps": [], "source": own if steps_source == "same" else steps_source}
     (anim / f"{name}.steps.json").write_text(json.dumps(steps), encoding="utf-8")
@@ -41,18 +48,44 @@ def test_files_without_a_fingerprint_fail(tmp_path):
     assert "no fingerprint" in release.mixed_clips(tmp_path, ["salida"])[0]
 
 
-def test_a_body_bone_flipping_in_one_sample_fails_but_fingers_may_jump(tmp_path):
+def test_a_body_bone_flipping_in_one_sample_fails(tmp_path):
     rot = np.tile([32767, 0, 0, 0], (3, 2, 1)).astype("<i2")
-    rot[2, 1] = [0, 32767, 0, 0]  # the finger turns 180 degrees: allowed
-    clip(tmp_path, "ok", rot=rot)
-    assert release.jumpy_clips(tmp_path, ["ok"]) == []
-    rot[2, 0] = [0, 0, 32767, 0]  # the pelvis does: not
+    rot[2, 0] = [0, 0, 32767, 0]  # the pelvis turns 180 degrees in one sample
     clip(tmp_path, "bad", rot=rot)
     problems = release.jumpy_clips(tmp_path, ["bad"])
     assert [p.split(" turns")[0] for p in problems] == [
         "bad: the leader's pelvis",
         "bad: the follower's pelvis",
     ]
+
+
+HAND = ["pelvis", "hand_l", "index_01_l"]
+
+
+def _quat(deg: float, axis: int) -> list[int]:
+    h = np.radians(deg) / 2
+    q = [np.cos(h), 0.0, 0.0, 0.0]
+    q[axis] = np.sin(h)
+    return [round(v * 32767) for v in q]
+
+
+def test_a_finger_turning_with_its_hand_passes(tmp_path):
+    """SOLVER 17.18, item 6: a hand turning 30 degrees a sample carries its fingers; the finger
+    does not move against it."""
+    rot = np.array(
+        [[_quat(0, 1), _quat(30 * k, 3), _quat(30 * k, 3)] for k in range(3)], dtype="<i2"
+    )
+    clip(tmp_path, "ok", rot=rot, bones=HAND)
+    assert release.jumpy_clips(tmp_path, ["ok"]) == []
+
+
+def test_a_finger_turning_10_degrees_against_its_hand_fails(tmp_path):
+    rot = np.array([[_quat(0, 1), _quat(0, 3), _quat(10 * k, 1)] for k in range(3)], dtype="<i2")
+    clip(tmp_path, "bad", rot=rot, bones=HAND)
+    problems = release.jumpy_clips(tmp_path, ["bad"])
+    assert len(problems) == 2  # his left hand and her left hand, each named
+    assert problems[0].startswith("bad: his left's index_01_l turns 10 degrees against its")
+    assert "her left" in problems[1] and "(sample 1, count 0.07)" in problems[1]
 
 
 def test_clip_names_from_pack_assets():

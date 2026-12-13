@@ -8,7 +8,9 @@ Before the site is published:
 - every clip is fresh: solved again now, from the committed content, motion values and code
   with the characters' sizes, it gives the same poses, so nothing changed since it was baked;
 - every clip moves like a body: no bone of the body (the fingers apart) turns more than
-  BODY_JUMP_DEG from one sample to the next (a forearm flipping round in 1/15 of a count);
+  BODY_JUMP_DEG from one sample to the next (a forearm flipping round in 1/15 of a count), and
+  no finger or thumb joint turns more than FINGER_JUMP_DEG against its parent bone (SOLVER
+  17.18: a hand holds its fingers still; read as ``tango anim fingers`` reads them);
 - that content and code are committed and pushed: the site is built from what the repository
   holds, never from a working copy in the middle of an edit.
 
@@ -31,6 +33,7 @@ CLIP = re.compile(r"(?:^|/)anim/([a-z0-9_]+)\.anim\.json$")
 # What the site is built from: a change here not committed and pushed stops a publish.
 SOURCES = ("choreo", "src", "app", "pyproject.toml", "uv.lock")
 BODY_JUMP_DEG = 45.0  # the worst a sound clip has is under 30 at 15 samples a count
+FINGER_JUMP_DEG = 6.0  # SOLVER 17.18: a finger joint against its parent, an anim sample
 QUANT = 32767  # app/motion.js
 FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 
@@ -115,12 +118,26 @@ def unpublished_sources(root: Path | None = None) -> list[str]:
 
 
 def jumpy_clips(anim: Path, names: list[str]) -> list[str]:
-    """Clips where a body bone turns more than BODY_JUMP_DEG between two samples."""
+    """Clips where a body bone turns more than BODY_JUMP_DEG between two samples, or a finger
+    joint more than FINGER_JUMP_DEG against its parent."""
     import numpy as np
+
+    from .anim.fingers import clip_moves
 
     problems = []
     for name in names:
-        doc = json.loads((anim / f"{name}.anim.json").read_text(encoding="utf-8-sig"))
+        path = anim / f"{name}.anim.json"
+        doc = json.loads(path.read_text(encoding="utf-8-sig"))
+        spc, u0 = float(doc["samples_per_count"]), float(doc["u0"])
+        for m in clip_moves(path):
+            if m.largest > FINGER_JUMP_DEG:
+                k = round((m.largest_count - u0) * spc)
+                problems.append(
+                    f"{name}: {m.hand.split(' (')[0]}'s {m.largest_joint} turns "
+                    f"{m.largest:.0f} degrees against its parent in one sample (sample {k}, "
+                    f"count {m.largest_count:.2f}): re-bake once fixed, or publish --without "
+                    f"{name}"
+                )
         for role, r in doc["roles"].items():
             bones = r["bones"]
             q = np.frombuffer(base64.b64decode(r["rot"]), dtype="<i2").astype(float) / QUANT
