@@ -1666,6 +1666,45 @@ def anim_contacts(
         typer.echo(line)
 
 
+@anim_app.command("fingers")
+def anim_fingers(
+    names: Annotated[
+        list[str] | None, typer.Argument(help="Clips; default: every baked figure and sequence.")
+    ] = None,
+    tag: Annotated[str | None, typer.Option(help="Read the clips baked with this --tag.")] = None,
+    before: Annotated[
+        str | None,
+        typer.Option(
+            help="Also read <name>-<before>.anim.json and print it first, as `compare` has it."
+        ),
+    ] = None,
+) -> None:
+    """How the fingers move against their hands, per clip and hand (SOLVER 17.18): each finger
+    and thumb joint's turn against its parent bone between two anim samples (the largest, the
+    fingers' and the thumb's), the share of samples in which some joint moves, each joint's
+    widest range over the clip, and the twitches."""
+    from .anim.blender_run import anim_out
+    from .anim.fingers import clip_moves, describe
+
+    out = anim_out()
+    lib = _library()
+
+    def path(name: str, t: str | None) -> Path:
+        return out / (f"{name}-{t}.anim.json" if t else f"{name}.anim.json")
+
+    clips = names or [n for n in [*lib.figures, *lib.sequences] if path(n, tag).exists()]
+    if not clips:
+        raise _fail("no clip is baked" + (f" with --tag {tag}" if tag else ""))
+    for name in clips:
+        bakes = ([(before, path(name, before))] if before else []) + [(tag, path(name, tag))]
+        for t, f in bakes:
+            if not f.exists():
+                raise _fail(f"{name}: {f.name} is not baked")
+            typer.echo(f"{name}" + (f" ({t})" if t else " (app)"))
+            for m in clip_moves(f):
+                typer.echo("  " + describe(m))
+
+
 @anim_app.command("sheet")
 def anim_sheet(
     name: str,
