@@ -3648,7 +3648,7 @@ the designer after it. The there-and-backs of his hand differ in the walks (walk
 walk_in_right 10; upper arm 10 and 12), not part of the acceptance. Every other clip's home is
 unchanged: the strict rule runs first and its code is untouched. Both clips re-baked untagged.
 
-### 17.21 His hand under her shoulder blade, fingers across; her hand lies on his **[design, to build; tried by me in nine tagged bakes of a scratch copy of `bake.py` at `47efb7c` (env switches, not committed) beside four of the code as it is: walk_in, back_ochos, molinete_right and cadencia_in_place, their logs and stills read by me; no other clip run]**
+### 17.21 His hand under her shoulder blade, fingers across; her hand lies on his **[item 1 built; items 2 to 4 tried and back to Fable, see the Built note; design tried by me in nine tagged bakes of a scratch copy of `bake.py` at `47efb7c` (env switches, not committed) beside four of the code as it is: walk_in, back_ochos, molinete_right and cadencia_in_place, their logs and stills read by me; no other clip run]**
 
 The owner, on the build at `47efb7c`: "Her hand should be almost resting on his, it be in the
 air like an arch." and "His hand is pointing down towards butt it has to continue more to the
@@ -3848,6 +3848,62 @@ Trial stills, on the owner's machine under `out/anim/` (gitignored), before and 
 `walk_in-h0.grip.c1.png` and `walk_in-h5.grip.c1.png`; `walk_in-h0.behind_leader.c1.png` and
 `walk_in-h6.behind_leader.c1.png`; `cadencia_in_place-h0.behind_leader.c1.png` and
 `cadencia_in_place-h6.behind_leader.c1.png`; E3 `walk_in-h3.back_hand.c1.png`.
+
+**Built (Opus, 2026-12-13): item 1 only; items 2, 3 and 4 come back to Fable.** All bakes
+tagged, `TANGO_CLEAR_SOLVE=1`, the characters' sizes; the base is `d26fff9`.
+
+*Item 1, built* (`2f8e366`). `LEAD_FINGERS_UP = 0.20` in the wish and the track's back side;
+`his_home_by_height`, tested on 17.20's fixture. walk_in and walk_in_right: home -4 cm, `t`
+0.0, `phi` 330, room on one side, the same cell; `CLEAR_FAIL` 0, lift jumps 0; palm on 100 %,
+furthest off 0.8 cm (was 1.5); fingertip 1.5 and 1.6 cm (3.8, 3.7); arms 0.7 / 1.4 / 0.8 and
+0.9 / 1.4 / 0.8 (5.7 / 3.5 / 4.0, 5.1 / 3.0 / 3.1); fingers 0.0. back_ochos and
+molinete_right as E2 above, to the decimal. The gate (`jumpy_clips`, `uncleared_clips`)
+passes on the four. Not met with item 1 alone: his first joints in the walks go to -15 and
+second to -5 (the limits -10 and 0); this was B3's to mend.
+
+*Item 2, B3: every lever misses.* Nine depths (cm into her, least / mean / most; under 0 off
+her) and the rest, back_ochos | molinete_right:
+
+| | (a) nine points | (b) (a) + `LEAD_FINGERS_UP` 0.10 | (c) (a) + `t` wished +0.1 |
+| --- | --- | --- | --- |
+| lift jumps | 2 \| 0 | 1 \| 0 | 2 \| 0 |
+| `upperarm_r`, degrees a sample | 37.4 \| 10.8 | 44.4 \| 18.8 | as (a) |
+| palm on; furthest off | 97 %, 4.7 \| 97 %, 2.4 | 98 %, 4.8 \| 100 %, 1.9 | as (a) |
+| fingertip off | 5.9 \| 6.2 | 5.8 \| 6.1 | as (a) |
+| wrist asked | 67 \| 70 | 65 \| 67 | as (a) |
+| wrist (palm's heel) | -2.9/-1.4/-0.9 \| -2.3/-1.5/-1.1 | -2.6/-1.3/-0.9 \| -2.1/-1.3/-0.9 | as (a) |
+| four knuckles, most | 0.6 0.6 0.5 0.3 \| 0.5 0.4 0.4 0.3 | 0.9 0.6 0.4 0.5 \| 0.6 0.4 0.3 0.3 | as (a) |
+| four tips, least | -1.2 -0.6 -0.5 -0.6 \| -1.0 -0.6 -0.6 -0.7 | -0.9 -0.6 -0.5 -0.8 \| -0.7 -0.8 -0.6 -0.7 | as (a) |
+
+- In walk_in every lever lays the palm flat (nine depths within 0.1 cm, tip 0.9 cm off, the
+  five's plane never kept), but his first joints stay at -15 and the second at -6 or -7:
+  `lay()`'s opening still finds the leader's middle, ring and little finger inside her.
+- (c) takes `t` +0.1 in all three clips and changes no number of the turning clips.
+- In the turning clips the nine points leave the palm's heel off her (mean 1.3 to 1.5 cm)
+  and the knuckles at or just in; his first joints at -15 there too. back_ochos' arm event
+  (3.60 to 3.87) grows to 37 and 44 degrees with two and one lift jumps.
+
+*Item 3, A1 and A2: the numbers pass, the look does not.* walk_in: kept plane -20, tilt 70,
+shelf 30, roll -45 (4 candidates taken over the samples), no excess in 241 of 241 samples,
+largest 0.0. cadencia_in_place: plane 0, tilt 60, shelf 15, roll -45 (3 taken), 241 of 241,
+0.0. D's table: her little finger 1.2 cm (walk_in) and 0.3 cm in his forefinger, his
+forefinger 1.2 and 0.6 cm in her; her little finger -15 at all three joints. From behind him
+(`behind_leader`, count 1) it reads as Fable's `h6`: the back of his hand, palm away, and of
+her hand two fingertips over his. With the shelf forced to 0 (a scratch bake) the same:
+roll -60 turns his hand, her hand is still behind it. Her hand lies on the side of his that
+faces her; this camera cannot see it at any shelf up to 45. Not committed.
+
+*Item 4, A3 and A4: misses.* walk_in | cadencia_in_place: heel 0.0 | 0.0 cm off his palm,
+knuckles 1.8 | 1.6 (pass); fingertips within 0.5 cm, hers 1 | 2 and his 0 | 0 of 4 (three
+wanted); her first joints 70, 50, 30, 0 | 70, 40, 5, 0 (20 to 70 wanted); his thumb's tip
+4.0 | 2.8 cm off a hand, hers 1.5 | 0.3 (1 wanted); her little finger 0.01 | 0.1 cm in his
+forefinger at the straight pose (under 0 wanted); no grip joint under 0; one candidate, no
+excess, as item 3. The behind_leader still is as item 3's. forward_ochos not baked. Not committed.
+
+Evidence stills, `out/anim/` on the owner's machine: `walk_in-g3`, `cadencia_in_place-i3b`
+(item 3), `walk_in-g4`, `cadencia_in_place-g4` (item 4), `walk_in-i3s0` (shelf 0) and
+`walk_in-b21s` (the base), each `.behind_leader.c1.png`; `walk_in-i3.grip.c1.png` and
+`cadencia_in_place-i3.grip.c1.png`.
 
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
