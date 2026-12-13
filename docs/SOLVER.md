@@ -3905,6 +3905,124 @@ Evidence stills, `out/anim/` on the owner's machine: `walk_in-g3`, `cadencia_in_
 `walk_in-b21s` (the base), each `.behind_leader.c1.png`; `walk_in-i3.grip.c1.png` and
 `cadencia_in_place-i3.grip.c1.png`.
 
+### 17.22 From behind him the hold is a closed hand; his hand is laid on its fingers **[rulings on what came back from 17.21's items 2 to 4; item 3 lands as built; the rest design, to build; two more scratch bakes by me (walk_in and back_ochos, the wrist's reach), a lesson's frames from behind the leader, and Opus's stills read by me; nothing else run]**
+
+**What the hold shows from behind him.** One lesson has the couple from behind the leader
+(five frames, 640 pixels wide, the hands cut out and enlarged): the back of his hand, his
+fingers folded, and her hand inside it, not seen but for an edge. So the check that failed
+item 3, "from `behind_leader` her hand must visibly lie on his", asks for what no real hold
+shows from there, and it is withdrawn. Her hand is on the side of his that faces her; that
+is where it belongs.
+
+What the owner objected to was his hand: upright, flat, the fingers straight and fanned,
+holding nothing. The base (`walk_in-b21s`) is that. Items 3 and 4 as built (`walk_in-g4`,
+`cadencia_in_place-g4`) are half out of it: the hand is tilted and three fingers are folded
+round hers, but his forefinger and his thumb still stand up out of it, and those two are
+what the eye takes for an open hand. **Seen from behind him the test is: no finger or thumb
+of his stands out of the hold.**
+
+**Rulings on the grip.**
+
+1. **Item 3 lands as built** (the two freedoms, one candidate a clip, no excess): the shape
+   is right and its numbers pass. D's depths left after it are item 4's business.
+2. **Touching is read along the finger, not at its tip.** A finger closes until any bone of
+   it touches, so a finger laid over an edge touches at its middle and its tip stands a
+   centimetre or two past. 17.21's "three fingertips within 0.5 cm" is replaced: a finger
+   *holds* if any bone of it is within 0.5 cm of the other hand; it is *closed* if it
+   stopped at its most. Either is good.
+3. **Her place on his palm is found, not set** (replaces 17.15's slide by `GRIP_WEB`). At
+   the clip's first sample, with the candidate kept: her hand slid along her own fingers
+   -1 to +2 cm and along his -2 to +1 cm, steps of 0.5; at each place the arch is laid and
+   both hands closed. Taken: the place where the most of his four fingers hold or close
+   with a first joint of 20 degrees or more, then the most of hers, then the nearest to
+   17.15's place. One place a clip, as the candidate.
+4. **A thumb comes back.** After the fingers have closed, each thumb's opening of 17.15
+   (45 degrees) is taken back until the thumb touches the other hand or is where it
+   started, then it curls until it touches (`THUMB_CURL`). His first, then hers.
+5. **`FINGER_PRESS` holds in the grip too**: a finger up to 0.15 cm in at the straight pose
+   is touching, not inside (her little finger's 0.01 to 0.1 cm passes).
+
+**His right hand: which lever.** Two, for two faults.
+
+*The fingertips off her in the turning clips are the wrist's reach.* Tried: `WRIST_BEND` 72
+for 55, everything else item 1's. back_ochos: his furthest fingertip 3.3 cm off (8.1), palm
+on her 100 % of the counts (90), furthest off 0.9 cm (3.9); `CLEAR_FAIL` 0, lift jumps 0;
+arms 31.1 / 24.1 / 12.9 (31.1 / 24.1 / 17.5). walk_in: tip 0.9 cm, palm 0.0 off. A palm
+laid on a back with the forearm coming at it at 60 to 74 degrees is a wrist bent back, and
+a wrist does bend back 70. The trial changed the grip's wrists too (one constant); the
+ruling does not.
+
+*The -15 is not the wrist.* In the same two bakes (walk_in asks 60, so nothing is clamped
+at 72) every first joint is still at -15 and the second at -6 to -15. Nor is it the
+plane's tilt alone: Opus's nine points lay it flat in walk_in
+and the joints stay. What both leave as they were is **the hand's height**: `lay_hand`
+puts the *wrist bone* `HAND_DEPTH` (2 cm) off the plane and takes the fingers to be in that
+plane. The nine depths of the walk say what is under the hand: under the heel her back has
+already turned away toward her side (1.8 cm lower), under the knuckles and tips it stands
+0.1 to 0.7 cm higher. The hand is laid by the one point that has nothing under it, the
+fingers arrive in her, and 17.11 bends them back as far as it may.
+
+**The ruling: his hand is laid on its fingers.** For his right hand (hers on his shoulder
+is not changed):
+
+- the plane is fitted to the feet under the four knuckles and the four straight
+  fingertips, eight points; the wrist's foot is left out;
+- then the hand is posed straight and measured as posed: the gap under each knuckle bone
+  and each fingertip bone. The hand is moved along the plane's normal until the lowest
+  knuckle bone is `FINGER_RADIUS` plus `FINGER_PRESS` off her, and pitched about the knuckle
+  line until the lowest fingertip bone is the same. Twice at most;
+- the heel takes what is left: it may stand up to 3 cm off her, and is reported. `CLEAR`
+  measures the wrist as before;
+- `HAND_OFF` for his hand is read at the knuckles, not at the palm's middle.
+
+**And his resting wrist bends back to 70**: `WRIST_REST = 70` degrees in `pose_hand`'s clamp
+and in 17.16's report for his right hand; `WRIST_BEND` 55 stays for the grip and for her
+hand on his shoulder. `LEAD_FINGERS_UP` stays 0.20; 17.21's levers (b) and (c) are dropped.
+
+**Items** (Opus, one commit each).
+
+1. Item 3 of 17.21, as drafted: land it.
+2. The grip's rulings 2 to 5 on top of 17.21's item 4 (the arch and the lighter fingers
+   stay as drafted). walk_in and cadencia_in_place, then forward_ochos; stills `grip` and
+   `behind_leader`, count 1.
+3. `WRIST_REST`, alone, first: walk_in, walk_in_right, back_ochos, molinete_right against
+   item 1's bakes (back_ochos expected as my trial's numbers above). Then his hand laid on
+   its fingers, its own commit; a pure top-level function for the two corrections (given
+   eight gaps and the hand's lengths: the shift and the pitch), tested out of `bake.py`.
+   The same four clips against the bakes with `WRIST_REST`.
+4. Every clip, the gate, the stills of 17.21's item 5, re-bake, walk the app.
+
+**Acceptance.** Two kinds: *lands* is what lets a commit in; *aim* is reported and comes to
+me if missed, without holding the release.
+
+- *Kept, every clip, lands*: `CLEAR_FAIL` 0; lift jumps 0; the gate with the fingers; no
+  arm bone over 35 degrees a sample; the walks' fingers 0.2 degrees a sample at most.
+- *The grip, lands*: one candidate and one place a clip, no excess in the walks; `GRIP_IN`
+  0.3 cm at most; no grip joint under 0; heel and knuckles as 17.21 (met); **each of his
+  four fingers holds or is closed, and none points more than 35 degrees away from his
+  middle finger (knuckle to tip); his thumb's tip within 1.5 cm of her hand or of his own
+  forefinger**; of her four fingers at least three hold or are closed. *Aim*: her little
+  finger too; her thumb within 1.5 cm; his forefinger's first joint 20 or more.
+- *The grip, the eye*: from `behind_leader`, beside the lesson's frames: a closed hand,
+  nothing standing out of it. From `grip`: her hand lies in his.
+- *His hand, walks, lands*: no first joint under -5, no second or third under 0; no
+  fingertip over 1.5 cm off; the knuckles on her 100 %; arms' rows no worse than item 1's.
+- *His hand, back_ochos and molinete_right, lands*: with `WRIST_REST`, fingertip 3.5 cm at
+  most and the palm on her 97 % (back_ochos tried: 3.3 and 100); no arm row worse than
+  item 1's bake (31.1 and 12.5 at the upper arm); the samples 17.16's rule turns his
+  fingers, reported. Laid on its fingers: no worse than that; *aim*: no first joint under
+  -10, the heel within 3 cm.
+
+**Back to me if**: no place of ruling 3 lets his forefinger hold or close (the count per
+place, and the still of the best); his hand laid on its fingers leaves a walk's first joint
+under -5 (then the eight gaps as posed, before and after the two corrections: the fingers'
+zero is then not where I think it is); back_ochos' event at 3.60 to 3.87 goes over 35
+again (`t`, the lift and the elbow per sample there).
+
+**Not known.** Whether her back under his fingers is flat enough for eight points: the
+turning clips will say. Whether a heel 2 to 3 cm off shows from his right (`right_hand`
+still, to be looked at). Whether one place serves a whole turning clip.
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",

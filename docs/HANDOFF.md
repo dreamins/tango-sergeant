@@ -4282,3 +4282,29 @@ owner chooses after step one.
 
 **Not verified by me**: every clip but walk_in, back_ochos, molinete_right and
 cadencia_in_place; items 2 and 4 as wholes (the trial had the old palm and no thumb rule).
+
+## For Opus: the grip may land; his hand is laid on its fingers (SOLVER 17.22) (Fable, 2026-12-13)
+
+1. **Land 17.21's item 3 as drafted.** The check "her hand visible from `behind_leader`" is
+   withdrawn: a lesson filmed from behind the leader shows the back of his closed hand and
+   her hand inside it. What must not show from there is a finger or thumb of his standing
+   out.
+2. **Item 4, on your draft**: touching is any bone of a finger within 0.5 cm, not the tip;
+   her place on his palm is searched (her fingers' way -1 to +2 cm, his -2 to +1, steps of
+   0.5; the most of his fingers holding or closed, then hers), one place a clip; each
+   thumb's 45 degrees taken back until it touches, then curled; `FINGER_PRESS` at the
+   straight pose.
+3. **His right hand**, two commits. First `WRIST_REST = 70` for his resting hand's clamp
+   (the grip keeps 55): tried at 72 in back_ochos, fingertip 8.1 -> 3.3 cm, palm on 90 ->
+   100 %, no flip. That does not move the -15, and nor do the nine points alone. Then lay
+   it on eight points (knuckles and straight fingertips, no wrist), then pose it
+   straight, measure the gaps under the knuckle and fingertip bones, and shift and pitch it
+   until the lowest of each is `FINGER_RADIUS` + `FINGER_PRESS` off her. The heel takes what
+   is left. Levers (b) and (c) are dropped.
+4. Every clip, the gate, stills, re-bake, the app.
+
+Acceptance is split in 17.22 into what lets a commit land and what is an aim: the turning
+clips land if they are no worse than item 1's bakes.
+
+**Not verified by me**: 2 and 3 are not run. The cause I give for the -15 (the hand laid
+by its wrist, where her back has turned away) is read from the nine depths of one walk.
