@@ -5991,3 +5991,10 @@ left foot stands, is not a replace and turns; without her pair of pivots (45 and
 13 asks for a refit of 3.1 cm (her step 9's place turned by the 45 degrees it loses; 20.7 cm
 with the place as it is). The pivots stay in the content: taking them out is a content
 change with a refit.
+
+**Built (Opus, 2026-12-13): item 3.** `tango anim check` (and every command that prints the
+report: `solve`, `render`) prints "shoes ... cm apart" after the clearance: `shoe_gap_min`,
+test 7b's measure, the partners' shoes in plan at the nearest while both are low. The
+committed library, both sizes alike: least 1.0 cm (`cadencia_right_turn`), then 1.1
+(`cruzada`, `seq1`), 1.2 (`travelling_forward_ochos`), 1.3 (`travelling_back_ochos`); every
+clip 1.0 cm or more. `test_anim_check_prints_how_far_apart_the_partners_shoes_are`.

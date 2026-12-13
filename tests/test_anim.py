@@ -1494,3 +1494,15 @@ def test_the_molinete_has_one_hook_and_his_shoes_stay_apart(name, foot):
     _, report = _report(name)
     assert report.failures == []
     assert not [w for w in report.warnings if w.startswith("7c") and "leader" in w]
+
+
+def test_anim_check_prints_how_far_apart_the_partners_shoes_are():
+    # SOLVER 20.8, 3: test 7b's measure (the partners' shoes in plan at the nearest), printed.
+    from typer.testing import CliRunner
+
+    from tango_sergeant.cli import app
+
+    result = CliRunner().invoke(app, ["anim", "check", "walk_in"])
+    assert result.exit_code == 0, result.output
+    gap = _report("walk_in")[1].metrics["shoe_gap_min"]
+    assert f"shoes {gap * 100:.1f} cm apart" in result.output

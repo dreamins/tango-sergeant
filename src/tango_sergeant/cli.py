@@ -11,6 +11,7 @@ Typical flow for a new recording:
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shutil
@@ -1617,7 +1618,13 @@ def _print_report(report) -> None:
         f"{m['leader.pelvis_speed']:.1f}/{m['follower.pelvis_speed']:.1f} m/s, feet "
         f"{m['leader.foot_speed']:.1f}/{m['follower.foot_speed']:.1f} m/s, chests "
         f"{m['chest_distance_min']:.2f}-{m['chest_distance_max']:.2f} m, clearance "
-        f"{m['clearance_min']:.2f} m, loop {m['loop_error']:.3f} m, lean "
+        f"{m['clearance_min']:.2f} m, "
+        + (
+            f"shoes {m['shoe_gap_min'] * 100:.1f} cm apart, "
+            if math.isfinite(m.get("shoe_gap_min", math.inf))
+            else ""
+        )
+        + f"loop {m['loop_error']:.3f} m, lean "
         f"{m['leader.lean_deg']:.1f}/{m['follower.lean_deg']:.1f} deg"
         + (
             f", chest fronts {m['chest_gap_min'] * 100:.1f} to {m['chest_gap_max'] * 100:.1f} cm"
@@ -1762,7 +1769,8 @@ def anim_check(
 
     Per line: largest follower correction, hip drop (leader/follower), peak pelvis and ball
     speeds at the fastest track tempo, chest distance range, closest ball to a planted partner
-    foot, and how far the clip is from repeating seamlessly.
+    foot, how far apart the partners' shoes are at the nearest (test 7b), and how far the clip
+    is from repeating seamlessly.
     """
     from .anim.checks import check
     from .anim.output import poses_json
