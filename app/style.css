@@ -141,6 +141,7 @@ code { font-size: 0.9em; }
   border-radius: 50%;
   border: 1px solid var(--line-strong);
 }
+#dots span.on { background: var(--line-strong); } /* a count of the phrase already passed */
 #dots span.now { background: var(--fg); border-color: var(--fg); }
 #dots span:first-child.now { background: var(--red); border-color: var(--red); }
 #dots.free span { border-color: var(--line); }

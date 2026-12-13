@@ -1337,9 +1337,16 @@ function draw() {
     drillStage.view.setBadge(Boolean(s.step && !s.step.verified));
   }
 
-  const lit = s.beatTime !== null && t - s.beatTime < 0.15 ? s.dot : -1;
-  dots.forEach((d, i) => d.classList.toggle("now", i === lit));
-  $("dots").classList.toggle("free", s.mode === "free");
+  // The dots are the count (SPEC 11): those of the phrase passed stay filled, the current one is
+  // bright from its beat until the next (its turning bright is what Screen timing is set by). A
+  // free span only flashes on the beat and fills nothing.
+  const free = s.mode === "free";
+  const lit = !free ? s.dot : s.beatTime !== null && t - s.beatTime < 0.15 ? s.dot : -1;
+  dots.forEach((d, i) => {
+    d.classList.toggle("now", i === lit);
+    d.classList.toggle("on", !free && i < s.dot);
+  });
+  $("dots").classList.toggle("free", free);
 }
 
 // ---------- wiring ----------
