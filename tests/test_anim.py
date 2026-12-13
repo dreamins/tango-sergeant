@@ -348,6 +348,21 @@ def test_8_11_hips_stay_up(kind, name):
         assert drop.max() <= MOTION.checks.max_hip_drop
 
 
+def test_his_standing_knee_gives():
+    # SOLVER 19.8, 8: with the feet apart and the weight between them his pelvis comes down by
+    # half of what the standing bend alone would give, 1.5 cm at most; never above standing.
+    for name in ("walk_in", "salida", "baldosa"):
+        _, poses = solved_content("figure", name)
+        d = poses.leader
+        z = d.pelvis[:, 2]
+        assert 0.008 <= np.ptp(z) <= 0.015, name
+        assert z.max() <= d.stand + 1e-9
+        assert ((d.stand - d.lower) - z).max() <= MOTION.checks.max_hip_drop_walk
+    level = MOTION.model_copy(update={"hips": MOTION.hips.model_copy(update={"give": 0.0})})
+    couple = solve_figure(LIB.figures["walk_in"], level, lib=LIB)
+    assert np.ptp(sample(couple, level).leader.pelvis[:, 2]) < 1e-9
+
+
 def test_8_11_leader_walks_level():
     _, poses = solved_content("figure", "walk_in")
     d = poses.leader

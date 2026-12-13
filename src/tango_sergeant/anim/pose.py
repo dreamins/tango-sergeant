@@ -200,6 +200,35 @@ def heel_rise(
     return rise
 
 
+def knee_give(
+    body: Body,
+    motion: Motion,
+    hips_xy: dict[str, np.ndarray],
+    ball: dict[str, np.ndarray],
+    yaw: dict[str, np.ndarray],
+    scripted: dict[str, np.ndarray],
+    contact: dict[str, np.ndarray],
+    share: dict[str, np.ndarray],
+) -> np.ndarray:
+    """SOLVER 19.8, 8: how far his pelvis comes down per sample, m: hips.give of what the
+    standing bend alone would give, each foot on the floor counted by its share of the weight
+    (lowest with the feet apart and the weight between them, nothing over one foot), and
+    hips.give_max at most."""
+    h = motion.hips
+    if h.give <= 0.0:
+        return np.zeros(len(next(iter(ball.values()))))
+    length = h.stand * body.leg  # the standing leg, hip joint to ankle
+    flat = ankle_offset(body, 0.0)[1]
+    alone = np.zeros(len(next(iter(ball.values()))))
+    for foot in FEET:
+        ankle = _ankles(body, ball[foot], yaw[foot], scripted[foot])
+        dxy = np.hypot(hips_xy[foot][:, 0] - ankle[:, 0], hips_xy[foot][:, 1] - ankle[:, 1])
+        height = ankle[:, 2] + np.sqrt(np.clip(length * length - dxy * dxy, 0.0, None))
+        drop = np.clip(flat + length - height, 0.0, None)
+        alone += np.where(contact[foot], share[foot], 0.0) * drop
+    return np.minimum(h.give * alone, h.give_max)
+
+
 def weight_share(d: Dancer, u: np.ndarray) -> dict[str, np.ndarray]:
     """Each foot's share of the weight per sample: ω of SOLVER 4.4 for the foot the body goes to,
     1 - ω for the one it leaves; a foot off the floor carries nothing."""
@@ -295,20 +324,29 @@ def _dancer(
     reach = motion.hips.reach * body.leg
     share = weight_share(d, u)
     ball, foot_yaw, pitch, contact, ankle = {}, {}, {}, {}, {}
-    raw = wanted.copy()
+    scripted_of = {}
     for foot in FEET:
         poses = [d.foot(foot, float(t)) for t in u]  # type: ignore[arg-type]
         ball[foot] = np.array([(p.x, p.y, p.z) for p in poses])
         foot_yaw[foot] = np.array([p.yaw for p in poses])
-        scripted = np.array([p.pitch for p in poses])
+        scripted_of[foot] = np.array([p.pitch for p in poses])
         contact[foot] = np.array([p.contact for p in poses], dtype=bool)
+    # The feet rise for the height without the knee's give: only the knee gives (19.8, 8).
+    for_feet = wanted
+    if d.role == "leader":
+        wanted = wanted - knee_give(
+            body, motion, hips_xy, ball, foot_yaw, scripted_of, contact, share
+        )
+    raw = wanted.copy()
+    for foot in FEET:
+        scripted = scripted_of[foot]
         # The leg under the body keeps its bend; a reaching or trailing leg may be long (A1).
         held = np.where(contact[foot], share[foot], 0.0)
         bend = _ease(0.3, 0.7, held)
         h = motion.hips
         own = (h.reach - (h.reach - h.reach_support) * bend) * body.leg
         rise = heel_rise(
-            body, motion, hips_xy[foot], ball[foot], foot_yaw[foot], scripted, wanted, own
+            body, motion, hips_xy[foot], ball[foot], foot_yaw[foot], scripted, for_feet, own
         )
         pitch[foot] = np.minimum(scripted, -rise)
         ankle[foot] = _ankles(body, ball[foot], foot_yaw[foot], pitch[foot])

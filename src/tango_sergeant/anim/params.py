@@ -89,6 +89,10 @@ class Hips(_M):
     reach_support: float = 0.975  # the leg under the body keeps its bend (SOLVER 12, A1)
     smooth: float = 0.15
     contra: float = 6.0  # degrees: the pelvis turns with the stepping leg (SOLVER 4.4)
+    # SOLVER 19.8, 8: his standing knee gives: his pelvis comes down by this share of what the
+    # standing bend alone would give with the feet apart, and by give_max (m) at most.
+    give: float = 0.0
+    give_max: float = 0.015
     # SOLVER 18.5, A: her pelvis gives back toward him over the standing foot, degrees.
     release: float = 25.0
     release_from: float = 40.0  # degrees from her heading to him: none below

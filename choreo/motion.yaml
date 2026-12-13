@@ -68,6 +68,11 @@ hips:
   reach: 0.995               # neither leg is stretched beyond reach * leg
   reach_support: 0.975       # ... and the leg carrying the weight not beyond this (SOLVER 12, A1)
   smooth: 0.15               # low-pass width in counts
+  # SOLVER 19.8, 8: his standing knee gives: his pelvis comes down, with the feet apart and the
+  # weight between them, by this share of what the standing bend alone would give, and by
+  # give_max (m) at most. Test 11's 2 cm for him walking stands. 0: his pelvis stays level.
+  give: 0.5
+  give_max: 0.015
   release: 25                # SOLVER 18.5, A: her pelvis gives back toward him over the standing foot,
   release_from: 40           # degrees, from none when he is this far from her heading
   release_full: 90           # to all of it here

@@ -4927,6 +4927,23 @@ is the priority, so item 6 first.
    change of feet is the step out the owner described. The steps go into `figures.yaml`
    with the build, not before: today a pivot on a weight step after a run is a separate
    swivel and the heading would stop before it.
+
+**Item 8 built (Opus, 2026-12-12).** `hips.give` 0.5 and `hips.give_max` 0.015, his only:
+for each foot on the floor, the drop the standing leg (`hips.stand * leg`, hip joint to
+ankle) would make at that foot's distance from the hip, counted by the foot's share of the
+weight; half of the sum, 1.5 cm at most, comes off his wanted height before the legs'
+reach is applied. Only the knee gives: his heel rises for the height without the give, as
+before (the trailing foot still points, 13 degrees mid-walk). Leader's pelvis height range
+over the clip, rig and default sizes:
+`walk_in` 1.10 and 1.30 cm, `salida` 1.33 and 1.38, `baldosa` 0.83 and 0.94 (0.0, 0.42,
+0.0 before); never above standing (he stands 0.1 to 0.3 cm below it at the most collected
+moment of a walk, since the weight is never wholly on one foot). Test 11's 2 cm for him
+passes in every clip on both sizes. His hip drop (default sizes) rises from 0 to 1.5 cm in
+the walks, `salida`, `seq1b`, `seq2`, `warmup`, the cadencias in place,
+`travelling_back_ochos` and `cadencia_right_turn`; to 0.6 to 1.0 cm in the side steps,
+weight changes, `resolution`, `baldosa`, `hesitation`, the ochos, the left cadencia turns,
+the molinetes and `resolution_turn_left`; `seq1` and `cruzada` stay 2.1. On the rig it rises
+by 1.1 cm at the most.
 ## 20. Like the lesson videos: the embrace and the size of the steps (Fable, 2026-12-12)
 
 The owner, asked how large the steps should be: "Like the lesson videos". The lessons do not
