@@ -61,6 +61,11 @@ CURL_SPEED = 45.0  # degrees a count
 CURL_WINDOW = 2.0  # counts either side
 CURL_HOME = 0.02  # m
 CURL_OPEN_STEP = 1.0  # degrees: a given finger not clear opens by this, first joint first
+# SOLVER 17.19 B: a finger presses before it opens. 17.11's opening starts only where some
+# bone of the finger is deeper than FINGER_PRESS in what it rests on or holds, in steps of
+# FINGER_OPEN_STEP; a given finger is tested at CLEAR_FAIL_DEPTH / 2 (where a wrist is lifted).
+FINGER_PRESS = 0.0015  # m: skin and cloth under a finger
+FINGER_OPEN_STEP = 1.0  # degrees
 THUMB_LAY = "thumb_lay"  # a draped thumb's turn toward the index, in a hand's curls
 FINGERS_OPEN_SHORT: collections.Counter = collections.Counter()  # joints 15 degrees did not free
 FINGER_RADIUS = {"leader": 0.009, "follower": 0.008}
@@ -907,6 +912,23 @@ class Dancer:
                 )
                 for f in FINGERS
             ]
+        # SOLVER 17.19 C: the fingertips of the straight fingers from the wrist at rest, along
+        # the hand and across it: each finger's length from its knuckle, along the middle
+        # finger (FINGER_CLOSE draws them parallel to it).
+        self.tip_rest = {}
+        for s in "lr":
+            knuckles, out = self.hand_rest[s]
+            across = knuckles.cross(out)
+            mid = self.tail[f"middle_03_{s}"] - h(f"middle_01_{s}")
+            d = Vector((mid.dot(knuckles), mid.dot(across)))
+            d = d.normalized() if d.length > 1e-9 else Vector((1.0, 0.0))
+            tips = []
+            for (a, b), f in zip(self.palm_rest[s], FINGERS, strict=True):
+                length = sum(
+                    (self.tail[f"{f}_0{j}_{s}"] - h(f"{f}_0{j}_{s}")).length for j in (1, 2, 3)
+                )
+                tips.append((a + d.x * length, b + d.y * length))
+            self.tip_rest[s] = tips
         self.back_depth = self._back_depth()
         eyes = [o for o in rig.children if o.type == "MESH" and "high-poly" in o.name]
         pts = [o.matrix_world @ v.co for o in eyes for v in o.data.vertices]
@@ -1248,13 +1270,14 @@ class Dancer:
             straight = [tuple(trial[name].translation) for name in names] + [tuple(tip)]
             mine = FINGER_RADIUS[self.role]
             axis = tuple(hinge.normalized())
+            depth = CLEAR_FAIL_DEPTH / 2  # 17.19 B: in only where the wrist would be lifted
 
             def clear(curls: list[float]) -> bool:
                 points = [Vector(p) for p in curl_chain(straight, axis, curls)]
                 for a, b in zip(points, points[1:], strict=False):
-                    if stop is not None and stop(a, b):
+                    if stop is not None and stop(a, b, depth):
                         return False
-                    if any(segment_gap(a, b, c, d) < mine + r for c, d, r in against or ()):
+                    if any(segment_gap(a, b, c, d) < mine + r - depth for c, d, r in against or ()):
                         return False
                 return True
 
@@ -1398,23 +1421,26 @@ class Dancer:
                 )
             )
 
-        def clear(angle: float) -> bool:
+        def clear(angle: float, depth: float = 0.0) -> bool:
+            """No bone of the finger deeper than ``depth`` in what it rests on or holds."""
             turn_ = Matrix.Rotation(angle, 3, bend.normalized())
             for a0, a1 in chain:
                 a, b = head + turn_ @ (a0 - head), head + turn_ @ (a1 - head)
-                if stop is not None and stop(a, b):
+                if stop is not None and stop(a, b, depth):
                     return False
-                if any(segment_gap(a, b, c, d) < mine + r for c, d, r in against or ()):
+                if any(segment_gap(a, b, c, d) < mine + r - depth for c, d, r in against or ()):
                     return False
             return True
 
-        if not clear(0.0):
+        if not clear(0.0, FINGER_PRESS):
             # 17.11: a finger that starts inside what it rests on or holds opens away from the
-            # palm only as far as it takes to come out, at most FINGER_OPEN_MOST a joint.
+            # palm only as far as it takes to come out, at most FINGER_OPEN_MOST a joint; 17.19
+            # B: only where it is pressed in deeper than FINGER_PRESS, until it no longer is,
+            # a degree at a time. A finger between touching and that is left straight.
             opened = 0.0
-            for i in range(1, round(FINGER_OPEN_MOST / GRASP_STEP) + 1):
-                opened = -math.radians(GRASP_STEP * i)
-                if clear(opened):
+            for i in range(1, round(FINGER_OPEN_MOST / FINGER_OPEN_STEP) + 1):
+                opened = -math.radians(FINGER_OPEN_STEP * i)
+                if clear(opened, FINGER_PRESS):
                     break
             else:
                 FINGERS_OPEN_SHORT[f"{self.role} {name}"] += 1
@@ -1638,6 +1664,17 @@ def palm_points(me: Dancer, side: str, wrist: Vector, palm: Vector, fingers: Vec
     fingers along ``fingers`` (SOLVER 17.4)."""
     across = fingers.cross(palm)
     return [wrist] + [wrist + fingers * a + across * b for a, b in me.palm_rest[ARMS[side]]]
+
+
+NINE_NAMES = ("wrist", *(f"{f} knuckle" for f in FINGERS), *(f"{f} tip" for f in FINGERS))
+
+
+def nine_points(me: Dancer, side: str, wrist: Vector, palm: Vector, fingers: Vector) -> list:
+    """SOLVER 17.19 C: ``palm_points`` and the four fingertips of the straight fingers, in the
+    palm's plane (NINE_NAMES' order)."""
+    across = fingers.cross(palm)
+    tips = [wrist + fingers * a + across * b for a, b in me.tip_rest[ARMS[side]]]
+    return palm_points(me, side, wrist, palm, fingers) + tips
 
 
 def lay_hand(
@@ -3129,8 +3166,8 @@ def bake(
             # ways, and moving along its own only swapped which joint was in).
             radius = FINGER_RADIUS[me.role]
 
-            def touches(head, tip):
-                return theirs.gap(tip, radius)[0] < 0
+            def touches(head, tip, depth=0.0):
+                return theirs.gap(tip, radius)[0] < -depth
 
             for tries in range(CLEAR_LIFTS + 1):
                 hand = me.limb(side, mine)[len(ARM_PARTS) :]
@@ -3176,6 +3213,8 @@ def bake(
             settled: dict[str, tuple] = {}
             hands: dict = {"curls": {h: [] for h in HANDS}, "extra": {h: [] for h in HANDS}}
             hands["home"] = {who: [] for who in RESTING}
+            hands["nine"] = {who: [] for who in RESTING}
+            hands["grip"] = [] if held is None else None  # 17.19 D, the first laying's
             HIS_WRIST.clear()  # the last laying's
             HIS_LAST.clear()
             POLE_HELD.clear()
@@ -3223,11 +3262,18 @@ def bake(
                         math.radians(hold["turn"]) / spc,
                     )
                     hands["home"][who].append(settled[who][0])
+                    if held is None:  # 17.19 C: the surface under the laid palm's nine points
+                        hands["nine"][who].append(
+                            [
+                                HAND_DEPTH - on.gap(p)[0]
+                                for p in nine_points(me, side, wrist, palm, fingers)
+                            ]
+                        )
                     radius = FINGER_RADIUS[me.role]
                     keep = None if held is None else held[(me.role, ARMS[side])][k]
 
-                    def touches(head, tip, on=on, radius=radius):
-                        return on.gap(tip, radius)[0] < 0
+                    def touches(head, tip, depth=0.0, on=on, radius=radius):
+                        return on.gap(tip, radius)[0] < -depth
 
                     start = wrist
                     if given is not None:
@@ -3313,7 +3359,9 @@ def bake(
                 grip_kept = None
                 if held is not None:
                     grip_kept = {r: held[(r, s)][k] for r, s in GRIP_HANDS}
-                join_hands(lead, lp, lf, lt, le, foll, fp, ff, ft, fe, grip, rate, grip_kept)
+                join_hands(
+                    lead, lp, lf, lt, le, foll, fp, ff, ft, fe, grip, rate, grip_kept, hands["grip"]
+                )
                 # His, then hers, as long as either moves: each arm's second look moves the
                 # other's surface (his last look put his shirt 0.6 cm into her upper arm in
                 # molinete_right when the order was his, hers, his).
@@ -3338,6 +3386,10 @@ def bake(
             return found, out_most, jumps, elbow_found, hands
 
         found, out_most, jumps, elbow_found, hands = lay(None)
+        for who in RESTING:  # 17.19 C and D, from the first laying
+            print("NOTE " + nine_report(HAND_NAMES[resting_hand(who)], hands["nine"][who]))
+        for line in grip_report(hands["grip"]) if hands["grip"] else ():
+            print("NOTE " + line)
         before = len(jumps)
         elbow_most = {
             who: max((v.length for v in moves), default=0.0) for who, moves in elbow_found.items()
@@ -4653,6 +4705,23 @@ def curl_report(
             below.append(f"{j[:-2]} {share * 100:.0f} %")
     if below:
         lines.append(f"fingers (17.18) {name}: held under 0: " + ", ".join(below))
+    opened = []  # 17.19: where the first laying found a joint under 0, and how far
+    for j in joints:
+        ks = [k for k in range(n) if found[k].get(j, 0.0) < -1e-9]
+        if ks:
+            lo = min(ks, key=lambda k, j=j: found[k][j])
+            runs, first = [], ks[0]
+            for a, b in zip(ks, [*ks[1:], None], strict=True):
+                if b != a + 1:
+                    runs.append(at(first) if first == a else f"{at(first)}-{at(a)}")
+                    first = b
+            more = f" +{len(runs) - 4} more" if len(runs) > 4 else ""
+            opened.append(
+                f"{j[:-2]} {len(ks)} samples, least {found[lo][j]:.0f} @ {at(lo)} "
+                f"({', '.join(runs[:4])}{more})"
+            )
+    if opened:
+        lines.append(f"fingers (17.18) {name}: found under 0: " + "; ".join(opened))
     lays = [held[k].get(THUMB_LAY, 0.0) for k in range(n)]
     if max(lays) > 0:
         ranges.append(f"thumb lay {min(lays):.0f}..{max(lays):.0f}")
@@ -5235,6 +5304,72 @@ def grip_names(i: int) -> str:
     return f"{(*FINGERS, 'thumb')[k // 3]} {k % 3 + 1}"
 
 
+# SOLVER 17.19 D: the grip's fingers that start inside the other hand: her middle and little
+# finger (every bone), his index and middle first joints.
+GRIP_D = (
+    ("her", "middle", (1, 2, 3)),
+    ("her", "pinky", (1, 2, 3)),
+    ("his", "index", (1,)),
+    ("his", "middle", (1,)),
+)
+
+
+def grip_fingers_in(lead: Dancer, lp: dict, foll: Dancer, fp: dict) -> list[tuple[float, str]]:
+    """17.19 D, at the grip's straight pose: for each of GRIP_D's fingers the capsule of the
+    other hand it is deepest in (``grip_names``) and how deep (m; under 0: clear by that)."""
+    out = []
+    for who, finger, joints in GRIP_D:
+        me, mp, side, other = (
+            (foll, fp, "right", lead.capsules("left", lp))
+            if who == "her"
+            else (lead, lp, "left", foll.capsules("right", fp))
+        )
+        s = ARMS[side]
+        r = FINGER_RADIUS[me.role]
+        best = (-math.inf, "")
+        for j in joints:
+            name = f"{finger}_0{j}_{s}"
+            m = mp[name]
+            a = m.translation
+            b = a + m.to_3x3() @ me.rest[name].to_3x3().inverted() @ (
+                me.tail[name] - me.rest[name].translation
+            )
+            for i, (c, d, rr) in enumerate(other):
+                depth = r + rr - segment_gap(a, b, c, d)
+                if depth > best[0]:
+                    best = (depth, grip_names(i))
+        out.append(best)
+    return out
+
+
+def grip_report(rows: list[list[tuple[float, str]]]) -> list[str]:
+    """17.19 D's table: per finger, the capsule it is most often deepest in and the depth (cm)
+    least, mean and most over the clip."""
+    lines = []
+    for f, (who, finger, joints) in enumerate(GRIP_D):
+        depths = [r[f][0] for r in rows]
+        names = collections.Counter(r[f][1] for r in rows)
+        which = ", ".join(f"{n} {c / len(rows) * 100:.0f} %" for n, c in names.most_common(3))
+        bones = "all three joints" if len(joints) == 3 else "first joint"
+        lines.append(
+            f"grip (17.19 D) {who} {finger} ({bones}): in the other hand's {which}; deep "
+            f"{min(depths) * 100:.2f} / {sum(depths) / len(depths) * 100:.2f} / "
+            f"{max(depths) * 100:.2f} cm (least / mean / most)"
+        )
+    return lines
+
+
+def nine_report(name: str, rows: list[list[float]]) -> str:
+    """17.19 C's report for a resting hand: per point of NINE_NAMES, the surface's height into
+    the laid palm (HAND_DEPTH less the gap, cm; under 0: away from it), least / mean / most."""
+    parts = []
+    for i, point in enumerate(NINE_NAMES):
+        v = [r[i] * 100 for r in rows if math.isfinite(r[i])]
+        if v:
+            parts.append(f"{point} {min(v):.1f}/{sum(v) / len(v):.1f}/{max(v):.1f}")
+    return f"nine points (17.19 C) {name}, into the laid palm, cm: " + ", ".join(parts)
+
+
 def open_thumb(me: Dancer, s: str, posed: dict, axis: Vector, angle: float) -> None:
     """Turn a thumb's first bone about ``axis`` by ``angle``, the rest of it carried along."""
     name = f"thumb_01_{s}"
@@ -5284,6 +5419,7 @@ def join_hands(
     carry: dict,
     rate: float,
     given: dict | None = None,
+    measure: list | None = None,
 ) -> None:
     """The joined hands (SOLVER 17.14, 17.15). The grip's plane and her tilt chosen by what
     both wrists can do, carried from sample to sample at ``rate`` (degrees a sample); his
@@ -5293,7 +5429,8 @@ def join_hands(
     thumb lifted off his palm; parted along the shared normal by the depth of palm in palm;
     then closed in order: her four fingers over the web, his four round her hand's edge, his
     thumb onto her fingers, her thumb beside his. ``given`` (17.18): role -> the curls each
-    hand keeps at this sample, set and tested instead of searched."""
+    hand keeps at this sample, set and tested instead of searched. ``measure`` (17.19 D): a
+    list that gets, per sample, ``grip_fingers_in`` at the straight pose before any closing."""
     straight = (0.0, 0.0, 0.0)
     across = -ft["hold"]["right"][0]  # from his hand toward hers
     his_wish = lt["hold"]["left"][1]
@@ -5388,6 +5525,8 @@ def join_hands(
     GRIP_APART_SHORT[0] = max(GRIP_APART_SHORT[0], hand_part_depth(lead, lp, foll, fp))
     lt["left"], ft["right"] = mine, wrist
 
+    if measure is not None:
+        measure.append(grip_fingers_in(lead, lp, foll, fp))
     # 17.15, 3: closed in order, each by the whole-finger rule.
     mine_c, hers_c = (None, None) if given is None else (given["leader"], given["follower"])
     close_hand(foll, "right", fp, FINGERS, GRIP_HERS_OVER, lead.capsules("left", lp), hers_c)

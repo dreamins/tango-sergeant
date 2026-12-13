@@ -89,7 +89,11 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert "def his_map(" in SOURCE and "HIS_HEIGHTS = (0.0, -0.04, -0.08, -0.12, 0.04)" in SOURCE
     # 17.11: a resting or holding finger that starts inside opens, at most 15 degrees a joint;
     # his home needs clear neighbours in t and phi only.
-    assert "FINGER_OPEN_MOST = 15.0" in SOURCE and "if not clear(0.0):" in SOURCE
+    # 17.19 B: only where it is pressed in deeper than FINGER_PRESS, a degree at a time; a
+    # given finger is tested where the wrist would be lifted.
+    assert "FINGER_OPEN_MOST = 15.0" in SOURCE and "if not clear(0.0, FINGER_PRESS):" in SOURCE
+    assert "FINGER_PRESS = 0.0015" in SOURCE and "FINGER_OPEN_STEP = 1.0" in SOURCE
+    assert "depth = CLEAR_FAIL_DEPTH / 2" in SOURCE
     # 17.12: what is reported is measured again on the partner's posed meshes, after the bake.
     assert (
         "def posed_measure(" in SOURCE
