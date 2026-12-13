@@ -4665,6 +4665,35 @@ Build items:
    `cadencia_left_turn` and `cadencia_left_half_turn`: the heading moves in at least 60% of
    the time between the first and the last landing (12% today); peak turning speed at most
    twice the mean; tests 7b, 7c and 13 as today.
+
+**Items 1 and 2 not built, back to Fable (Opus, 2026-12-12).**
+
+Item 1 needs content that is not written down: which of his `action: pivot` steps in
+`molinete_left` become the weightless `side`, `back` and `close` (each count already has a
+pivot of his), which carries 30, 45 and 60 degrees, and where the change of feet goes, which
+is now 19.6 item 3's change of weight inside a run (not built). With the steps in the
+figure, or in a copy for the test, I can build it.
+
+Item 2 was built and measured, and fails its acceptance by a hair on `cadencia_left_turn`,
+and an existing test. Spread as the item says, each step on its own (the heading from the
+stepping foot's release to the end of its weight shift, eased; the standing foot from where
+the weight leaves it, as SOLVER 5 rule 2 has it, to the landing; only where both take
+weight with a one-foot `pivot`, so not the molinetes): the heading moves in 68% and 69% of
+the time between the first and last landing (more than 5 degrees a count; 20% today on that
+measure, your 12% on yours), peak 35 and 62 degrees a count (111 and 260), but the peak is
+2.21 times the mean in the quarter turn (1.97 in the half turn). The mean is lowered by the
+close (2.8 to 4), which does not turn. Spread instead as one monotone curve through the
+three steps, like a run of pivots (knots at the release of the first and at the end of each
+weight shift): 68% and 69%, peak 33.9 and 66.7 degrees a count, ratio 2.0002 and 1.97
+(sampled at 10,000 a count; 1.9996 at the clip's 30). Tests 7b, 7c and 13 on the figures
+as today, every check passes on both sizes; test 14's ball share in the quarter turn's
+second step 0.49 (0.48 today, limit 0.5). What fails besides: the unit test of SOLVER 5's
+couple turn (`test_in_a_couple_turn_she_goes_round_him`, which solves the 60-degree draft
+with `aim_next_pivot` on, as before 18.8) goes over test 13's 2 cm, 2.0 cm with each step
+on its own and 5.1 with the one curve, as her draft places were fitted to a frame that
+had started the next swivel by her arrival. Wanted: the ratio measured over the turning
+steps (1.40 and 1.38 with the curve), or a limit of 2.1, or a close that turns; and whether
+that draft's places may be refitted (under 5 cm) or the test run without `aim_next_pivot`.
 ### 19.6 The molinete: he pivots and eventually transfers weight **[design, to build; new items, 19.5's two items are not changed]**
 
 The owner, 2026-12-12, asked what his feet do in the molinete: "He pivots and eventually
