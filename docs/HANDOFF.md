@@ -4247,3 +4247,38 @@ Items, one commit each, `app/` only:
 badly in a box 0.7 as wide as it is high (the feet or a head cut in Behind me or Couple);
 the chest line is cut at two rows in any figure; or `:has()` or container units are missing
 in the phone's WebView (then say which, and I will give sizes in `vw`).
+
+## For Opus: his hand under her shoulder blade, her hand on his (SOLVER 17.21) (Fable, 2026-12-13)
+
+The owner on `47efb7c`: his right hand points down toward her bottom and must go up to her
+shoulder blade; her right hand must rest on his, arched, and from Behind me the grip is a
+high five with her hand not in it. Both tried in a scratch `bake.py`; the numbers and the
+stills' names are in 17.21.
+
+In order, one commit each, tagged bakes with `TANGO_CLEAR_SOLVE=1`:
+
+1. **His hand**: `LEAD_FINGERS_UP = 0.20` for the `-0.25` of the fingers' wish (both places
+   in `embrace()`); his home by height first (+4, 0, -4, -8, -12 cm: strict rule, then
+   17.20's, at each height; the first height with a home), as a pure
+   `his_home_by_height(cells, t_wish)` with its test. Expected home in every clip: hand
+   -4 cm. walk_in, walk_in_right, back_ochos, molinete_right `--tag h21`.
+2. **His palm for the new direction** (his fingers stood up to 8 cm off her in the two
+   turning clips of my trial): 17.19 C's nine points for his right hand only; if that
+   misses, `LEAD_FINGERS_UP` 0.10; then his home's `t` wished +0.1.
+3. **The grip's search**: two more freedoms (`shelf` 0 to 45 by 15, wished 30; `roll` -60 to
+   +60 by 15, wished 0; both weigh half) and one candidate kept for the clip.
+4. **The grip's hands**: the heel of her hand on his palm, her knuckles `GRIP_ARCH` 2.0 cm
+   off it, her fingers closing from above; his fingers at most 35, 40, 25; a thumb that
+   touches nothing laid along its forefinger.
+5. Every clip, the gate, the stills of 17.21's item 5 (from `behind_leader` too), re-bake,
+   walk the app from Behind me as well. Not published before the owner has the stills.
+
+**Acceptance and "back to me if"**: 17.21, as written there. The gates are unchanged:
+`CLEAR_FAIL` 0, lift jumps 0, jumpy with the fingers, no arm bone over 35 degrees a sample,
+the walks' fingers still.
+
+**Not to build yet**: `ARM_PRESS` (17.21 B5), the hand on the shoulder blade itself; the
+owner chooses after step one.
+
+**Not verified by me**: every clip but walk_in, back_ochos, molinete_right and
+cadencia_in_place; items 2 and 4 as wholes (the trial had the old palm and no thumb rule).

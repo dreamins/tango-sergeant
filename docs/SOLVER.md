@@ -3648,6 +3648,207 @@ the designer after it. The there-and-backs of his hand differ in the walks (walk
 walk_in_right 10; upper arm 10 and 12), not part of the acceptance. Every other clip's home is
 unchanged: the strict rule runs first and its code is untouched. Both clips re-baked untagged.
 
+### 17.21 His hand under her shoulder blade, fingers across; her hand lies on his **[design, to build; tried by me in nine tagged bakes of a scratch copy of `bake.py` at `47efb7c` (env switches, not committed) beside four of the code as it is: walk_in, back_ochos, molinete_right and cadencia_in_place, their logs and stills read by me; no other clip run]**
+
+The owner, on the build at `47efb7c`: "Her hand should be almost resting on his, it be in the
+air like an arch." and "His hand is pointing down towards butt it has to continue more to the
+shoulder blade height". And his screenshot of the cadencias from behind the leader: his left
+hand up, palm forward, fingers straight, her hand not to be seen in it.
+
+**Which hand the first sentence is about.** Her right hand, in his left. "Resting on his" is
+his hand; her left hand rests on his shoulder and was passed in 17.9 to 17.19. From behind him
+(`behind_leader`, walk_in and cadencia_in_place, count 1) the app shows what the screenshot
+shows: the back of his open hand, five straight fingers, and of her hand two fingertips beside
+his. From outside (`grip`) two flat hands, palm to palm, fingers up and fanned: 17.15's high
+five, still. Two lessons' frames (a close-embrace lesson from his left, another from the
+front, hands cut out and enlarged; 640 pixels wide, so shapes, not centimetres): his hand is
+under and outside hers, tilted, its fingers folded over the edge of her hand; her hand lies
+across it, the knuckles its highest point, the fingers curved down over his forefinger's side;
+her forearm comes up to it at a slant. The "arch" is that hand, wrist to knuckles to
+fingertips, with air under the palm; the two forearms rising to it make the larger one, and
+those the app already has (hands 17 cm under her eye height, both elbows below them), so the
+arms' targets are not changed.
+
+**A. The grip.**
+
+*Why it is a high five.* 17.15 chooses the plane and her tilt by what the wrists can do, from
+7 turns of the plane and 7 tilts. In walk_in it takes the end of both ranges (-30, 60) at
+every sample and the fingers are still 34 degrees past their wrists. 17.19 D's table, which
+now exists: her middle finger lies in his forefinger's first bone (1.2 to 1.6 cm) and her
+little finger in his middle finger's second (0.7 to 1.0), all the clip. Her hand is on his
+fingers, not across his palm, both hands point up, and neither can close: the fingers get out
+by bending back (her middle and little finger -15 at all three joints, his forefinger -5).
+The search has no candidate in which his hand is anything but upright.
+
+*Tried.* (1) Her palm tipped off his plane, wrist away or knuckles away, his hand as it is:
+no better; her hand is still on his fingers (stills not kept as evidence of anything). (2)
+The search given two more freedoms, his palm turned up (0 to 45 degrees) and his fingers
+turned in his palm's plane (-60 to +60), and her knuckles 2 cm off his palm with the heel of
+her hand on it. walk_in: no excess at the wrists (was 34), her tilt 75 in 268 of 478 choices;
+her forefinger closes 65, her middle finger 35 and 40; his ring and little finger close 35
+and 50, his middle finger 20, his forefinger only at its tip; no joint of his hand under 0, of hers one
+(little finger -12); `GRIP_IN` 0.0; every grip joint still 0.0 degrees a sample; arms'
+rows and `CLEAR_FAIL` as without it. From behind him his hand is a tilted shelf with hers on
+it. Not finished: her ring and little finger are straight, his thumb and hers stand out, and
+the choice took six different candidates over the clip.
+
+**The ruling (A).**
+
+1. **His hand is a shelf, not a wall.** 17.15's search gets the two freedoms of the trial:
+   `shelf`, his palm's normal lifted from level, 0 to 45 in steps of 15, wished 30; `roll`,
+   his fingers turned about that normal, -60 to +60 in steps of 15, wished 0. Taken: the
+   candidate nearest the wish (plane 0, tilt 75, shelf 30, roll 0; shelf and roll weigh half)
+   with both hands' fingers within `WRIST_BEND` less `GRIP_BEND_SPARE` of their forearms.
+2. **One choice a clip.** The candidate is found per sample as now, but keyed is one: the
+   candidate taken most often among those with no excess at any sample; if there is none, the
+   one with the least excess summed over the clip. It is a curl of 17.18 in all but name.
+   The hold filter of 17.15 has then nothing to carry.
+3. **Her hand is an arch.** The heel of her hand (the wrist end of her palm) touches his
+   palm; her knuckles are `GRIP_ARCH` = 2.0 cm further off it than touching. Her fingers
+   start straight, so above his hand, and close until they touch (the whole-finger rule, at
+   most 70, 60, 40 as now). Nothing starts inside the other hand, so 17.11's opening has
+   nothing to do in the grip: a grip joint found under 0 is reported with D's table, and is a
+   fault of the placing.
+4. **He holds lightly.** His four fingers close until they touch her hand, at most 35, 40,
+   25 (was 35, 50, 30); his thumb closes onto her fingers and hers beside his as 17.15 has
+   them, and a thumb that touches nothing after closing is laid along its own forefinger
+   (curl to `THUMB_CURL`), not left out.
+5. **The arms are not touched**: `embrace.joined`, the elbows, the reach. If the owner's
+   arch was the arms, it is the still from `embrace` he is shown with these.
+
+**B. His right hand.**
+
+*Where it is and why.* The fingers' wish is "across and a quarter down" (`sideways - UP *
+0.25`), and his home is 8 cm under `LEAD_HAND_UP`, the wrist 7 cm above her upper spine joint
+(17.11: nothing higher was clear). In back_ochos 2.4 and molinete_right 5.9 from behind her
+the hand lies on her waist with the fingers down over the dress. Lessons (two close-embrace
+frames, from her side and from behind her): his hand is a hand's width above her waist, level, fingers toward
+her far side.
+
+*Tried* (E2: the wish `sideways + UP * 0.20`; the home searched from the highest height down,
+each height by the strict rule and then 17.20's):
+
+| | walk_in, app | E2 | back_ochos, app | E2 | molinete_right, app | E2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| home: hand from `LEAD_HAND_UP`; wrist above her upper spine | -8; +7 cm | -4; +12, one side, t 0.0, phi 330 | -8 | -4, the same | -8 | -4, the same |
+| `upperarm_r` / `lowerarm_r` / `hand_r`, degrees an anim sample | 5.7 / 3.5 / 4.0 | 0.7 / 1.4 / 0.8 | 8.9 / 9.4 / 12.0 | 31.1 / 24.1 / 17.5 | 31.9 / 20.7 / 19.8 | 12.5 / 11.4 / 11.1 |
+| his fingers, largest | 0.0 | 0.0 | 5.0 | 3.0 | 3.0 | 3.0 |
+| `CLEAR_FAIL`; lift jumps | 0; 0 | 0; 0 | 0; 0 | 0; 0 | 0; 0 | 0; 0 |
+| his palm on her; furthest off | 100 %; 1.5 cm | 100 %; 0.8 | 90 %; 2.5 | 90 %; 3.9 | 99 %; 2.4 | 90 %; 3.4 |
+| his furthest fingertip off | 3.8 cm | 1.5 | 3.1 | 8.1 | - | 6.3 |
+| his wrist asked; forearm's elevation, most | 62; 40 | 60; 60 | 75; 59 | 87; 74 | 79; 62 | 69; 72 |
+| samples 17.16's rule turned his fingers | 0 | 0 | 0 | 111 | 0 | 165 |
+
+- The app's columns for the two turning clips: the arms and fingers from today's anim files
+  (`tango anim fingers`), the palm, fingertip, wrist and elevation from 17.17's Built table.
+- No flip: no arm bone over 35 degrees a sample, the fingers under the gate's 6. back_ochos'
+  31.1 is one event, counts 3.60 to 3.87: the path leaves home for `t` -0.17 and the wrist is
+  lifted 5.8 cm, then back.
+- The stills (`back_hand`): the hand lies across her back under her left shoulder blade, the
+  fingers level to a little up, the fingertips at her spine. Not her waist any more; not on
+  the shoulder blade either.
+- **The fingers stand off her** in the two turning clips (first joints back to -15, a tip up
+  to 8.1 cm off): the palm is laid as before, on five points, for a hand that now points
+  across the hollow of her spine, and the forearm meets her back steeper (60 to 74 degrees),
+  so the wrist is asked more than it has. This is the fault to mend before the owner sees it.
+- **Higher than that does not rest.** E3, walk_in at `LEAD_HAND_UP` itself (wrist +15):
+  no home; the table's best cell is 0.6 to 0.7 cm in (forearm's middle in her side), the last
+  step lifts the wrist 0.9 to 3.3 cm, and the palm is on her 0 % of the counts, up to 4.2 cm
+  off. From behind it looks right; it is a hand held over her back. It is 17.10 again: his
+  elbow cannot come round her.
+
+**The ruling (B).**
+
+1. **The fingers point across and a little up**: `LEAD_FINGERS_UP = 0.20` in place of the
+   -0.25 (11 degrees above level in her frame, toward her far shoulder blade), in the wish
+   and in the track's back side alike.
+2. **Home is the highest height that has one.** The heights are tried from the top
+   (`HIS_HEIGHTS` +4, 0, -4, -8, -12 cm), each by the strict rule and then by 17.20's rule
+   at that height (its best cell among that height's cells); the first height with a home is
+   taken. This replaces 17.20's order (strict over all heights first) and its "no clip gets
+   another home": every clip gets a new one, on purpose. Expected in every clip: -4 cm.
+3. **The palm is laid for the new direction**, levers in this order, each on tagged bakes
+   of walk_in, back_ochos and molinete_right, the first that meets the acceptance kept:
+   (a) 17.19 C's nine points for his right hand only (4c, held out of the last release:
+   his hand now needs it); (b) `LEAD_FINGERS_UP` 0.10; (c) his home's `t` wished at +0.1,
+   3 cm toward her side, where her back turns toward his forearm.
+4. **17.17 stands**: `HIS_T_MOST` 0.2, no arm leg, the rule of 17.16 a guard. Its limits on
+   the wrist asked (85) and the elevation (65; over 55 for 0.3 counts) were set for a hand
+   at her waist and are replaced below; its limits on flips are not.
+5. **Step two, after the owner has seen step one: a forearm that lies on her presses.** To
+   reach `LEAD_HAND_UP` the forearm must be allowed what a finger is (17.19 B):
+   `ARM_PRESS`, 0.8 cm, for his forearm's points against her body only (17.7's contact
+   pair), in his map and his table; `CLEAR_FAIL` and `tango anim contacts` measured as
+   before, so the clip then reports up to 0.8 cm of forearm in her side and the gate's limit
+   for that pair has to say so. Not built before the owner asks for higher than step one:
+   it puts 0.6 to 0.7 cm of his sleeve into her side under her arm in every clip.
+
+**Items** (Opus; one commit each, `bake.py` and its tests, nothing in the solver or the
+content; tagged bakes with `TANGO_CLEAR_SOLVE=1`, the characters' sizes).
+
+1. *B1 and B2*: `LEAD_FINGERS_UP`; `find_his_home` by height first, with a top-level
+   `his_home_by_height(cells, t_wish)` tested out of `bake.py` on the two walks' maps of
+   17.20's fixture (walk_in and walk_in_right: both at -4 cm; a map with a strict home at +0
+   takes it; a map with none stops the bake). The NOTE line names the height and the rule.
+   Bake walk_in, walk_in_right, back_ochos, molinete_right `--tag h21`.
+2. *B3*: the palm, (a) then (b) then (c), each against item 1's bakes.
+3. *A1 and A2*: the two freedoms and the one choice a clip; the report prints the
+   candidate kept, how many samples had no excess with it, and the largest excess. Bake
+   walk_in and cadencia_in_place, tagged; stills `grip` and `behind_leader` at count 1.
+4. *A3 and A4*: the arch, the lighter fingers, the thumbs. The same two clips and stills,
+   then forward_ochos (the grip's hardest wrists).
+5. *Every clip*, `tango anim fingers`, `tango anim contacts`, the gate; stills for the
+   owner: `back_hand` back_ochos 2.4 and molinete_right 5.9, `behind_leader` and `grip`
+   walk_in and cadencia_in_place 1, `embrace` walk_in 1; the untagged files re-baked; the app
+   walked through several figures in a row, from Behind me too.
+
+**Acceptance.**
+
+- *Kept from before, every clip*: `CLEAR_FAIL` 0; lift jumps 0; `release.jumpy_clips`
+  passes with the finger gate (6.0); no arm bone over 35 degrees an anim sample; in the
+  walks every finger joint of all four hands 0.2 degrees a sample at most; his `t` never
+  over `HIS_T_MOST`; her left arm's rows and `tango anim contacts` for her no worse.
+- *His hand, walks*: home at -4 cm in walk_in and walk_in_right, their `t` and `phi` within
+  one cell of each other; palm on her 100 %; no fingertip over 2 cm off; no first joint
+  under -10, no second or third under 0; arms' rows no worse than the app's.
+- *His hand, back_ochos and molinete_right*: palm on her at least 88 %, never over 4 cm
+  off, no stretch off over one count; no fingertip over 3.5 cm off while the palm is on;
+  the wrist asked at most 80; 17.16's rule turning the fingers is reported (samples, the
+  largest turn a sample), not a failure under 35 degrees a sample; the forearm's elevation
+  reported, no limit; the hand's travel on her back within 17.17's warning (4 cm, 2 swings)
+  or reported.
+- *The grip, walk_in and cadencia_in_place*: one candidate a clip, no excess at the
+  wrists; 17.19 D's four fingers clear at the straight pose (depth under 0); no grip joint
+  under 0; her four first joints between 20 and 70; at least three of her fingertips and
+  three of his within 0.5 cm of the other hand; her knuckles 1.5 to 2.5 cm off his palm and
+  the heel of her hand within 0.5 cm of it; `GRIP_IN` 0.3 cm at most; both thumbs within
+  1 cm of a hand. *Every clip*: the largest excess reported; over 10 degrees comes to me.
+- *The owner*: the stills of item 5. He is told: the hand is as high as his arm reaches
+  with the palm resting (under the shoulder blade, 5 cm higher at the wrist and the fingers
+  no longer down), and that on the shoulder blade costs his forearm 0.7 cm in her side
+  (step two), his to choose.
+
+**Back to me if**: a clip has no home at -4 cm or takes another height (the clip, its map's
+rows t -0.2 to +0.2 at 0 and -4); a walk differs from its mirror by more than one cell; B3's
+three levers all miss the fingertips' limit (the nine depths of 17.19 C per lever); a
+turning clip gets an arm bone over 35 or a lift jump (the counts, `t`, the lift: back_ochos
+3.60 to 3.87 is the place to look first); no candidate is free of excess over a whole clip
+in a walk; a grip joint is found under 0 after A3 (D's table); her wrist asked more than
+`WRIST_BEND` in the grip of any clip.
+
+**Not known.** Every clip but the four. Whether nine points turn his palm the right way on
+her spine's hollow. Whether one grip candidate serves forward_ochos and the molinetes, whose
+wrists move most. Whether 2 cm under her knuckles reads as resting or as hovering: the still
+decides, 1 to 3 cm is the range to try. Whether "under the shoulder blade" is high enough
+for the owner.
+
+Trial stills, on the owner's machine under `out/anim/` (gitignored), before and after:
+`back_ochos.back_hand.c2.4.png` and `back_ochos-h1.back_hand.c2.4.png`;
+`molinete_right.back_hand.c5.9.png` and `molinete_right-h1.back_hand.c5.9.png`;
+`walk_in-h0.grip.c1.png` and `walk_in-h5.grip.c1.png`; `walk_in-h0.behind_leader.c1.png` and
+`walk_in-h6.behind_leader.c1.png`; `cadencia_in_place-h0.behind_leader.c1.png` and
+`cadencia_in_place-h6.behind_leader.c1.png`; E3 `walk_in-h3.back_hand.c1.png`.
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",
