@@ -226,3 +226,15 @@ def test_a_hidden_figure_is_kept_out_of_the_app_and_of_sequences():
     bad = seq.model_copy(update={"items": [*seq.items, ref]})
     problems = check_systems(bad, lib)
     assert [p.level for p in problems if "is hidden" in p.message] == ["error"]
+
+
+def test_anim_render_skips_a_hidden_figure_unless_named():
+    # SOLVER 20.8, 5: `tango anim render` with no names makes every figure but the hidden ones;
+    # named, a hidden figure is rendered.
+    from tango_sergeant.cli import _render_names
+
+    lib = choreo.load_library()
+    names = _render_names(lib, None)
+    assert "resolution_turn_left" not in names and "resolution" in names
+    assert names == [n for n in lib.figures if n != "resolution_turn_left"]
+    assert _render_names(lib, ["resolution_turn_left"]) == ["resolution_turn_left"]

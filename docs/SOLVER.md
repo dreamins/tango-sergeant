@@ -5920,7 +5920,7 @@ There is no new global check: test 7b already measures the partners' shoes in pl
 held to more by `test_the_cadencia_turn_steps_to_the_side`: 3 cm in the quarter turn
 (3.5 measured), 2 cm in the half (2.1).
 
-### 20.8 Found on 2026-12-13, for Opus (Fable) **[to build, in this order]**
+### 20.8 Found on 2026-12-13, for Opus (Fable) **[items 1, 2, 3 and 5 built (Opus, 2026-12-13), see the notes after the list; item 4 to build]**
 
 1. **A large pivot on a quick.** `travelling_back_ochos` is written with four slows, against
    the notes' "start QQ", because her 140 degrees between two ochos do not fit a quick: test
@@ -5998,3 +5998,11 @@ test 7b's measure, the partners' shoes in plan at the nearest while both are low
 committed library, both sizes alike: least 1.0 cm (`cadencia_right_turn`), then 1.1
 (`cruzada`, `seq1`), 1.2 (`travelling_forward_ochos`), 1.3 (`travelling_back_ochos`); every
 clip 1.0 cm or more. `test_anim_check_prints_how_far_apart_the_partners_shoes_are`.
+
+**Built (Opus, 2026-12-13): item 5.** `tango anim render` with no names renders every figure
+that is not hidden (`cli._render_names`); a hidden figure is rendered when it is named, so
+`resolution_turn_left`'s files are made only on asking. `tango anim check` with no names still
+checks it: a hidden figure is loaded, checked and solvable. The app, the quiz and the preview
+site read `figures.json`, which leaves it out already. Not run as a whole render (that bakes
+every figure into the app's folder); `test_anim_render_skips_a_hidden_figure_unless_named`.
+Item 4 is not built.

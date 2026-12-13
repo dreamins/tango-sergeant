@@ -4346,3 +4346,28 @@ in drills.yaml). For the owner to say yes to before it gets calls and a place in
 **Not done, needs the owner or the teacher:** forward ochos with a side step on every ocho
 (parallel or cross system: SOLVER 20.5); the zigzag's count; the second slow of the notes'
 "QQ S S" cadencia (the seq2 item note).
+
+## From Opus: SOLVER 20.8 items 1, 2, 3 and 5 built (2026-12-13)
+
+Four commits on main, one an item; the numbers are in SOLVER 20.8's notes.
+
+- **Item 1, `flow.early`:** after a quick her flow pivot starts where the weight starts onto
+  the foot she turns on, once that foot is down; the free foot of such a pivot goes through
+  its tuck at the moment that hurries it least. `travelling_back_ochos` is back on Q, Q, S, S
+  with 65, -140, 135, -60 (her hips 238 degrees a count, her feet 3.75 m/s, both sizes; every
+  check passes on every clip). `molinete_right` changes too (its fastest hip turn 112 to
+  106). Tagged bakes of both pass the release gate. New with the characters' sizes in the
+  zigzag: a warning that her left hand misses its embrace point by up to 6 cm for 0.4 count,
+  and her hip drop 7.4 cm (limit 9). The zigzag's count is no longer a question that blocks
+  the content, only one for the teacher.
+- **Item 2:** a replace (a target within 3 cm of the foot) kept the foot's old heading; a foot
+  more than about 10 degrees off is now set down again, turned. No clip changes. The 12.6 cm
+  in `molinete_left` did not reproduce on today's content (her close is not a replace
+  there); without her pair of pivots that figure loops at 0.0 cm and test 13 asks for a 3.1
+  cm refit. The pivots stay: taking them out is yours.
+- **Item 3:** `tango anim check` prints "shoes ... cm apart"; least 1.0 cm
+  (`cadencia_right_turn`), both sizes.
+- **Item 5:** `tango anim render` with no names skips hidden figures.
+
+Nothing was published and no untagged clip was baked: the app's `travelling_back_ochos` and
+`molinete_right` files are from before item 1 until the next release bake.

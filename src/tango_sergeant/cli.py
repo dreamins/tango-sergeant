@@ -1325,10 +1325,19 @@ def anim_licences(
     typer.echo(f"wrote {out.as_posix()}")
 
 
+def _render_names(lib: choreo.Library, names: list[str] | None) -> list[str]:
+    """The clips ``tango anim render`` makes: the names given, else every figure that is not
+    hidden (SOLVER 20.8, 5: a hidden figure is rendered only when named)."""
+    if names:
+        return list(names)
+    return [name for name, figure in lib.figures.items() if not figure.hidden]
+
+
 @anim_app.command("render")
 def anim_render(
     names: Annotated[
-        list[str] | None, typer.Argument(help="Sequences or figures; default: every figure.")
+        list[str] | None,
+        typer.Argument(help="Sequences or figures; default: every figure that is not hidden."),
     ] = None,
     mp4: Annotated[bool, typer.Option(help="Render a preview video (0.5 s per count).")] = True,
     glb: Annotated[bool, typer.Option(help="Export the baked couple as glTF for the app.")] = False,
@@ -1416,7 +1425,7 @@ def anim_render(
     out = anim_out()
     out.mkdir(parents=True, exist_ok=True)
     failed = 0
-    for name in names or list(lib.figures):
+    for name in _render_names(lib, names):
         couple, poses = _solve_one(lib, name, motion)
         report = check(couple, poses, motion)
         _print_report(report)
