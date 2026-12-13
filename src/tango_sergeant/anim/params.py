@@ -149,6 +149,10 @@ class Flow(_M):
     near_ease: float = Field(0.15, ge=0.0, le=1.0)
     near_turn: float = Field(0.45, ge=0.0, le=1.0)
     near_frame: float = Field(0.6, ge=0.0)
+    # SOLVER 20.8, 1: a flow pivot in a quick's window (after a quick) starts where the weight
+    # starts onto its standing foot (weight.before), once that foot is down, if that is before
+    # ``start``. False: at ``start``, as before.
+    early: bool = False
 
 
 class Lead(_M):

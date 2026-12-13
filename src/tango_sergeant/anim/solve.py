@@ -723,6 +723,33 @@ class Moving:
         return FootPose(x, y, z, yaw + phi, pitch, contact)
 
 
+def peak_speed(moving: Moving, samples: int = 90) -> float:
+    """The fastest a moving foot's ball goes over the floor, m a count, from its release to
+    where it is down."""
+    t0, t1 = moving.t_r, moving.arrive_at
+    if t1 <= t0:
+        return 0.0
+    du = (t1 - t0) / samples
+    points = [moving.at(t0 + k * du).xy for k in range(samples + 1)]
+    return max(math.dist(points[k], points[k + 1]) for k in range(samples)) / du
+
+
+def least_hurried(moving: Moving, finish: Callable[[Moving], Moving], shares: int = 41) -> Moving:
+    """SOLVER 20.8, 1: a free foot whose pivot began before its window goes through its tuck
+    without stopping, at the moment between its release and its landing (0.3 to 0.7 of the
+    way, in hundredths) that leaves its fastest speed least. ``finish`` adds what depends on
+    the tuck time (the rule near the standing foot)."""
+    best, fastest = moving, math.inf
+    span = moving.arrive_at - moving.t_r
+    for k in range(shares):
+        h = moving.t_r + (0.3 + 0.4 * k / (shares - 1)) * span
+        here = finish(dataclasses.replace(moving, tucked=(h, h)))
+        speed = peak_speed(here)
+        if speed < fastest - 1e-9:
+            best, fastest = here, speed
+    return best
+
+
 FootMotion = Still | Pivoting | Carried | Moving | Resting
 
 
@@ -1214,6 +1241,8 @@ class Dancer:
         track = self.tracks[foot]
         # A foot resting on its toe may set off before its heel is all the way up.
         landed = track[-1].t0 if isinstance(track[-1], Resting) else track[-1].t1
+        if isinstance(track[-1], Moving) and isinstance(motion, Pivoting):
+            landed = track[-1].arrive_at  # down at its target early, it may turn (20.8, 1)
         if motion.t0 < landed - EPS:
             self.problems.append(
                 Problem("error", where, f"{self.role} {foot} starts moving before it has landed")
@@ -1252,7 +1281,7 @@ class Dancer:
             if last.to_foot == foot and last.land <= t0 < last.t1:
                 self.shifts[-1] = dataclasses.replace(last, t1=t0)
         if abs(delta) > SMALL_PIVOT + EPS:
-            self._on_ball(foot, a, t0)
+            self._on_ball(foot, min(a, t0), t0)
 
     def _pivot_end(self, foot: Foot, over: float = -1.0) -> float | None:
         """When the last pivot on ``foot`` ends, if that is its last motion (and it turned more
@@ -1464,9 +1493,14 @@ class Dancer:
         delta = math.radians(rs.pivot.degrees) if rs.pivot else 0.0
         spin = None
         flowing = index in self.flows
+        early = False  # SOLVER 20.8, 1: a flow pivot that starts before its window
         if flowing:
             # SOLVER 18.9, A: a flow pivot has the whole transition, eased evenly.
             t_pivot = flow_interval(a, window, m)
+            if m.flow.early and window < 2:
+                start = self._early_start(standing, a, t_pivot[0])
+                early = start < a - EPS
+                t_pivot = (start, t_pivot[1])
         # SOLVER 19.5, 2: in a couple turn the pivot is spread over its step: the standing foot
         # turns from the release of the stepping foot to the landing, and the heading on to the
         # end of the weight shift, both eased, instead of a swivel before the step.
@@ -1577,6 +1611,7 @@ class Dancer:
                 target,
                 yaw_target,
                 out_of_cross,
+                early,
             )
             if flowing and spin is not None:
                 motion = dataclasses.replace(motion, comes_in=True)
@@ -1584,13 +1619,21 @@ class Dancer:
                     # SOLVER 18.9, for Opus 1: a foot that tucks (18.4), near the standing
                     # foot, is in its frame. A smaller pivot keeps its foot's own heading.
                     shoe = self.body.ball_to_heel + m.checks.shoe_toe
-                    motion = motion.near(
-                        m.flow.near * shoe,
-                        m.flow.near_frame * shoe,
-                        stand.yaw + sigma(moving) * math.radians(m.steps.turnout),
-                        m.flow.near_ease,
-                        m.flow.near_turn,
-                    )
+                    near_yaw = stand.yaw + sigma(moving) * math.radians(m.steps.turnout)
+
+                    def near(mv: Moving) -> Moving:
+                        return mv.near(
+                            m.flow.near * shoe,
+                            m.flow.near_frame * shoe,
+                            near_yaw,
+                            m.flow.near_ease,
+                            m.flow.near_turn,
+                        )
+
+                    if early and motion.tucked is not None:
+                        motion = least_hurried(motion, near)  # SOLVER 20.8, 1
+                    else:
+                        motion = near(motion)
             if (
                 self.role == "follower"
                 and rs.action in ("back", "side")
@@ -1704,6 +1747,7 @@ class Dancer:
         target: Vec,
         yaw_target: float,
         out_of_cross: bool = False,
+        early: bool = False,
     ) -> Moving:
         m = self.motion
         s = sigma(rs.foot)  # type: ignore[arg-type]
@@ -1768,7 +1812,7 @@ class Dancer:
         tucks = (
             spin is not None and mode == "path" and abs(math.degrees(delta)) >= m.pivot.tuck_from
         )
-        return Moving(
+        moving = Moving(
             a=a,
             t_r=a + release * window,
             land=land,
@@ -1801,6 +1845,7 @@ class Dancer:
             toe_most=m.pivot.toe_most if tucks else None,
             toe_len=m.checks.shoe_toe,
         )
+        return moving
 
     def _pass_over(
         self,
@@ -1849,6 +1894,17 @@ class Dancer:
                 rec.arrive = mid
                 break
         return mid
+
+    def _early_start(self, standing: Foot, a: float, start: float) -> float:
+        """SOLVER 20.8, 1: when a flow pivot in a quick's window may start: where the weight
+        starts onto ``standing`` (the shift that lands at ``a``, weight.before), but not before
+        that foot is down at its target; ``start`` if that is earlier."""
+        last = self.shifts[-1] if self.shifts else None
+        if last is None or last.to_foot != standing or abs(last.land - a) > EPS:
+            return start
+        track = self.tracks[standing][-1]
+        down = track.arrive_at if isinstance(track, Moving) else track.t1
+        return min(start, max(last.t0, down))
 
     def weights(self, index: int) -> tuple[float, float, float]:
         """weight.before, weight.after and flow.arrive for one step: weight.turning on a step

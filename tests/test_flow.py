@@ -438,3 +438,31 @@ def test_he_keeps_moving_while_she_turns():
     couple = solve_figure(LIB.figures["back_ochos"], stays, lib=LIB)
     before = check(couple, sample(couple, stays), stays)
     assert report.metrics["leader.flow_still"] < before.metrics["leader.flow_still"]
+
+
+def test_a_large_pivot_after_a_quick_starts_as_the_weight_starts():
+    # SOLVER 20.8, 1: the zigzag on quick, quick, slow, slow with her 65, -140, 135 and -60.
+    # Her -140 after the first quick starts as the weight starts onto the foot she turns on,
+    # once that foot is down (her back step touched before its count), and the free foot goes
+    # through its tuck when that hurries it least. Without it her hips (test 17) and her free
+    # foot (test 6) are over their limits; after a slow nothing changes.
+    figure = LIB.figures["travelling_back_ochos"]
+    couple = solve_figure(figure, MOTION, lib=LIB)
+    foll = couple.follower
+    rec = {r.index: r for r in foll.landings}
+    assert rec[0].touch is not None
+    assert rec[0].touch - 1e-9 <= rec[1].pivot[0] < couple.steps[0].land
+    free = next(m for m in foll.tracks["LF"] if isinstance(m, Moving) and m.land == rec[1].land)
+    h0, h1 = free.tucked
+    assert h0 == h1 and free.t_r < h0 < free.land
+    window = couple.steps[2].counts  # after a slow: the plain flow interval
+    assert rec[3].pivot == pytest.approx(flow_interval(rec[3].land - window, window, MOTION))
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert report.ok
+    assert report.metrics["flow_turn_max"] < MOTION.checks.flow_turn
+    assert report.metrics["follower.foot_speed"] < MOTION.checks.max_foot_speed
+    late = _with(MOTION, "flow", early=False)
+    couple = solve_figure(figure, late, lib=LIB)
+    failures = check(couple, sample(couple, late), late).failures
+    assert any(f.startswith("17 flow") for f in failures)
+    assert any(f.startswith("6 smoothness") for f in failures)

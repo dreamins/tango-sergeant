@@ -1671,26 +1671,32 @@ figures:
       choice of mine between the rule's count and ochos that read as ochos: the count is
       the owner's or the teacher's to settle, and SOLVER 20.8 asks for the larger turn on
       a quick.
+      2026-12-13, later: BACK TO THE RULE'S QUICK, QUICK, SLOW, SLOW, six counts, with the
+      same turns (SOLVER 20.8, item 1): after a quick her pivot starts as the weight starts
+      onto the foot she turns on, once that foot is down, and the free foot goes through its
+      tuck when that hurries it least. Her hips at most 238 degrees a count, her foot 3.7
+      m/s; every check passes with both sizes. What is written above about four slows no
+      longer holds.
       OWNER / TEACHER: (1) are the two quicks the first two ochos? (2) the check: does his
       weight go fully onto the right foot? (3) how far out to the side?
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
-      - count: S
+      - count: Q
         leader: {foot: LF, action: fwd, chest: 14, open: 0.05, place: {x: 0.16, y: 0.18}}
         follower: {foot: RF, action: back, pivot: {degrees: 65}, place: {x: -0.462, y: 0.172}}
         cue: {short: "OCHO", long: "Left foot forward and out to the left, chest turning left: she pivots and steps back"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
-        note: "the rule: start QQ on the diagonal (LF); a slow here, see the figure note. Owner: I step out, L step left"
+        note: "the rule: start QQ on the diagonal (LF). Owner: I step out, L step left"
         verified: false
-      - count: S
+      - count: Q
         leader: {foot: RF, action: fwd, chest: -14, place: {x: 0.22, y: -0.20}}
         follower: {foot: LF, action: back, pivot: {degrees: -140}, place: {x: -0.551, y: -0.205}}
         cue: {short: "OCHO", long: "Right foot forward and out to the right, chest turning right: she pivots and steps back"}
         lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
-        note: "the rule's second quick; a slow here, see the figure note. Owner: then right, not straight forward"
+        note: "the rule's second quick. Owner: then right, not straight forward"
         verified: false
       - count: S
         leader: {foot: LF, action: fwd, chest: 10, open: 0, partner_side: outside-right, place: {x: 0.25, y: 0.37}}
@@ -1719,7 +1725,7 @@ figures:
         feet draw the eight while the couple travels. It ends with the leader beside her,
         ready to walk her to the cross.
       leader_does: >-
-        Slow, slow: left foot forward and out to the left, right foot forward and out to the
+        Quick, quick: left foot forward and out to the left, right foot forward and out to the
         right. Slow: left foot forward and further out to the left, which brings him beside
         her. Slow: right foot forward outside partner, and he stops there (the check). His
         chest turns toward the side he is stepping to and faces her on the last step.

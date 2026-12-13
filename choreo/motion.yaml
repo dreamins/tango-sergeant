@@ -99,6 +99,8 @@ flow:                        # SOLVER 18.9: the pivot is part of the step, and n
   keep_moving: true          # C: while she makes one he shifts from his last arrival, no hold,
   arrive: 0.5                #   and arrives this share of his step after its landing: weight.after, when her
                              #   landing is aimed at him (0.5: the zigzag's shoulders 51 cm apart)
+  early: true                # SOLVER 20.8, 1: after a quick it may start where the weight starts onto
+                             #   its foot, once that foot is down; its free foot tucks least hurried
 
 lead:                        # SOLVER 4.8: the upper bodies go, then the feet
   start: 0.70                # lead_from = L - 0.70 w

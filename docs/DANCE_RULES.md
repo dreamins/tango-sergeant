@@ -192,8 +192,9 @@ the owner by eye from the "Behind me" view.
 
 - "start QQ on the diagonal (LF); end with check, RF outside partner, to cross" (the notes'
   starred rule; "The instructions are for me - the lead.", 2026-12-06)
-  **Held by:** the `followed_by` rule (the cruzada follows). **Not held since 2026-12-13:**
-  the two quicks. The zigzag's four ochos are slows, see below.
+  **Held by:** the `followed_by` rule (the cruzada follows), and the zigzag's counts: quick,
+  quick, slow, slow (four slows for part of 2026-12-13, back to the rule the same day, see
+  below).
 - "I step out: L step left, then right, not straight forward." (2026-12-06)
 - "ochos don't look like ochos. She is just walking back. None of them look like ochos"
   (2026-12-10)
@@ -202,11 +203,12 @@ the owner by eye from the "Behind me" view.
   **Reading:** her feet draw a figure eight as the couple travels: before each back step
   her hips turn well past square (not the small turn of a walk), and his steps, out to the
   side and forward, are what move her. Her hips turn 65 to 75 degrees to either side (60
-  before), 135 to 140 between two steps. That much turn does not fit a quick in the
-  solver, so each ocho is a slow, against the notes' "start QQ": my choice, to be settled
-  by the owner or the teacher (SOLVER 20.8 item 1 asks for it on a quick).
-  **Held by:** `test_the_zigzag_turns_her_hips_past_a_quarter_between_steps`; checks 15
-  and 17. That it reads as an eight: by eye only.
+  before), 135 to 140 between two steps. That much turn did not fit a quick in the solver,
+  so for part of 2026-12-13 each ocho was a slow; since SOLVER 20.8 item 1 (her pivot
+  after a quick starts as the weight starts onto its foot) the first two are quicks again,
+  as the notes say.
+  **Held by:** `test_the_zigzag_turns_her_hips_past_a_quarter_between_steps` (the turns and
+  the counts); checks 6, 15 and 17. That it reads as an eight: by eye only.
 
 ### Molinetes
 

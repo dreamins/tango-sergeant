@@ -5944,3 +5944,32 @@ held to more by `test_the_cadencia_turn_steps_to_the_side`: 3 cm in the quarter 
    unless named. Accept: `tango anim render` with no names does not write
    `resolution_turn_left.*`; the app's figure list, the quiz and the preview site do not
    show it (already so: they read `figures.json`).
+
+**Built (Opus, 2026-12-13): item 1, `flow.early`.** A flow pivot in a quick's window (after
+a quick) starts where the weight starts onto its standing foot (the shift that lands at the
+window's start, `weight.before`), but not before that foot is down at its target, and only
+if that is earlier than `flow.start` (`Dancer._early_start`). Her back step on the first
+slow window touches 0.4 count before its count (SOLVER 12, A2), so her -140 turns from
+-0.4 to 0.85 instead of 0.05 to 0.85; after a quick landing on its count it can start no
+earlier than the count. The foot and the hips turn together, as in every pivot: a pivoting
+foot may now begin while the foot that came down early is still before its count
+(`Dancer._push`). Starting early alone took her hips under the limit (238) but not her free
+foot: its tuck times are shares of the pivot, so the earlier pivot pulled the tuck to 0.41
+and the foot rushed in (4.20 m/s); kept from its release on, the foot rushed out (5.07).
+What the foot needs is its way (in to the tuck beside the standing foot, round the heel and
+out: 1.1 m) in the 0.9 count from its release to the landing, so a pivot that began before
+its window has its free foot go through the tuck without stopping at the moment, between
+0.3 and 0.7 of its way in hundredths, that leaves its fastest speed least
+(`least_hurried`, `peak_speed`): 0.47 here, 3.75 m/s.
+
+`travelling_back_ochos` is back on Q, Q, S, S with 65, -140, 135 and -60 (six counts; her
+places unchanged, the largest correction 0.1 cm). Both sizes the same: her heading turns 65,
+-140, 135, -60 a step, her pelvis (with the release) 61, -124, 101, -38; her hips at most
+238 degrees a count (262 with the rule off), her feet at most 3.75 m/s (4.47), his 3.13;
+his pelvis still (under 0.05 m a count) 28% of the six counts, never more than 0.10 count
+at a time; the partners' shoes 1.3 cm apart at the nearest. Every check passes on every
+clip with both sizes; the only other clip that changes is `molinete_right`, whose hips'
+fastest turn falls from 112 to 106 degrees a count. With the characters' sizes her hip drop
+in the zigzag is 7.4 cm (5.3 on four slows; limit 9) and one warning is new: her left hand
+misses its embrace point by up to 6 cm for 0.4 count. `flow.early: false` is the solver
+before. `test_a_large_pivot_after_a_quick_starts_as_the_weight_starts`.
