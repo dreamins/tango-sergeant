@@ -676,13 +676,13 @@ let drillStage = null;
  * or null where it cannot run: no model or motion exported, or no WebGL. three.js is loaded only
  * when the couple is first shown.
  */
-async function coupleStage(id, files, verified = true) {
+async function coupleStage(id, files, verified = true, options = {}) {
   const box = $(id);
   if (!figureData.model || !files?.anim) return null;
   try {
     const { CoupleView } = await import("./couple.js");
     let st = stages[id];
-    if (!st) st = stages[id] = { view: new CoupleView(box, { role: role() }), key: null };
+    if (!st) st = stages[id] = { view: new CoupleView(box, { role: role(), ...options }), key: null };
     box.hidden = false;
     if (st.key !== files.anim) {
       st.key = null;
@@ -816,7 +816,17 @@ function showDrillCouple(build, timeline) {
   $("drill-3d").hidden = true;
   if (!(settings.couple ?? true)) return;
   const seq = figureData.sequences[timeline.drill.sequence];
-  coupleStage("drill-3d", seq).then((st) => {
+  // Two chips over the picture instead of the bar (SPEC 11): the camera is remembered for the
+  // next run, the role starts each run at the one chosen on the first screen.
+  const chips = { controls: "chips", view: settings.camera || "behind" };
+  coupleStage("drill-3d", seq, true, chips).then((st) => {
+    if (st) {
+      st.view.onView = (view) => {
+        settings.camera = view;
+        save();
+      };
+      st.view.setOwnRole(role());
+    }
     st?.view.setShowLead(showLeadFor(["L0", "L1"].includes(settings.level)));
     if (session?.build === build && (settings.couple ?? true)) drillStage = st;
     else $("drill-3d").hidden = true;
@@ -1333,8 +1343,7 @@ function draw() {
   if (drillStage && $("pocket").hidden) {
     // The picture follows the music, delayed with it by the output latency (songTime).
     const { u, rep } = drillU(timeline, t);
-    drillStage.view.update(u, rep);
-    drillStage.view.setBadge(Boolean(s.step && !s.step.verified));
+    drillStage.view.update(u, rep); // its own badge is not shown: #unverified says it (SPEC 11)
   }
 
   // The dots are the count (SPEC 11): those of the phrase passed stay filled, the current one is

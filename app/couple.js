@@ -261,8 +261,9 @@ class Rig extends BaseRig {
 export class CoupleView {
   constructor(container, { view = "behind", role = "leader", controls = true, q = quality() } = {}) {
     this.container = container;
-    this.viewName = view;
+    this.viewName = view in VIEWS ? view : "behind";
     this.role = role;
+    this.ownRole = role === "follower" ? "follower" : "leader"; // where the role chip starts
     this.anim = null;
     this.steps = [];
 
@@ -374,7 +375,8 @@ export class CoupleView {
     this.caption.className = "couple-caption";
     this.caption.hidden = true;
     container.append(this.caption);
-    if (controls) this.addControls();
+    if (controls === "chips") this.addChips();
+    else if (controls) this.addControls();
 
     this.camPos = null;
     this.camLook = null;
@@ -489,6 +491,51 @@ export class CoupleView {
     this.container.append(bar);
   }
 
+  /**
+   * The drill's two chips in the picture's top right (SPEC 11, "The drill screen"), each showing
+   * its present value: the camera, a tap to the next of VIEWS; the role, a tap from the dancer's
+   * own role to Both to the partner and round. `onView` hears the camera chosen.
+   */
+  addChips() {
+    const chips = document.createElement("div");
+    chips.className = "couple-chips";
+    const chip = (next) => {
+      const b = document.createElement("button");
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        next();
+      });
+      chips.append(b);
+      return b;
+    };
+    const views = Object.keys(VIEWS);
+    this.viewChip = chip(() => {
+      this.setView(views[(views.indexOf(this.viewName) + 1) % views.length]);
+      this.onView?.(this.viewName);
+    });
+    this.roleChip = chip(() => {
+      const own = this.ownRole;
+      const round = [own, "both", own === "leader" ? "follower" : "leader"];
+      this.setRole(round[(round.indexOf(this.role) + 1) % round.length]);
+    });
+    this.container.append(chips);
+    this.showChips();
+  }
+
+  showChips() {
+    if (!this.viewChip) return;
+    this.viewChip.textContent = VIEWS[this.viewName];
+    this.viewChip.setAttribute("aria-label", `Camera: ${VIEWS[this.viewName]}`);
+    this.roleChip.textContent = ROLES[this.role];
+    this.roleChip.setAttribute("aria-label", `Shown: ${ROLES[this.role]}`);
+  }
+
+  /** A new run: the role chip starts again at the dancer's own role. */
+  setOwnRole(role) {
+    this.ownRole = role === "follower" ? "follower" : "leader";
+    this.setRole(this.ownRole);
+  }
+
   fit() {
     const w = this.container.clientWidth || 320;
     const h = this.container.clientHeight || 240;
@@ -558,6 +605,7 @@ export class CoupleView {
     this.camPos = null; // jump, do not glide, to a new view
     this.resetOrbit();
     this.applyOpacity();
+    this.showChips();
     if (this.last) this.update(...this.last);
   }
 
@@ -565,6 +613,7 @@ export class CoupleView {
     this.role = role;
     this.camPos = null;
     this.applyOpacity();
+    this.showChips();
     if (this.last) this.update(...this.last);
   }
 
