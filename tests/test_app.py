@@ -169,6 +169,50 @@ def test_js_unit_tests():
     assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]
 
 
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_every_command_fits_the_now_band(timeline, tmp_path):
+    """SPEC 11, "The drill screen": every word the drill can show as its command (the count-in,
+    each step's cue of every figure in both roles, the app's own words) has a size on the ladder
+    at which no word is broken and the lines fit the band; every cue also fits Next at 12 u."""
+    from tango_sergeant.compile import step_cue
+
+    fixtures = choreo.load_library(FIXTURES)
+    half = compile_drill(grid(), fixtures, "basic", voices_for(fixtures), reps=2, half=True)
+    items = set()
+    for tl in (timeline, half):
+        for e in tl["events"]:
+            if e["type"] == "count":
+                items.add((e["text"], "count"))
+            elif e["type"] == "step":
+                items.update((e["cue"][r], "step") for r in ("leader", "follower"))
+    for lib in (fixtures, choreo.load_library(ROOT / "choreo")):
+        for fig in lib.figures.values():
+            for st in fig.steps:
+                items.update((step_cue(st, r), "step") for r in ("leader", "follower"))
+    items.add(("WAIT", "step"))  # a padding step
+    items.update((w, "rest") for w in ("READY", "FREE", "REST", "DONE", "PAUSED", "LISTEN"))
+    path = tmp_path / "words.json"
+    words = [{"text": t, "mode": m} for t, m in sorted(items)]
+    path.write_text(json.dumps(words), encoding="utf-8")
+    out = subprocess.run(
+        [NODE, str(ROOT / "tests" / "js" / "layout_cli.mjs"), str(path)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    sizes = json.loads(out.stdout)
+    assert len(sizes) == len(items) and any(s["mode"] == "count" for s in sizes)
+    for s in sizes:
+        room = 20 if s["mode"] == "step" else 42
+        assert s["lines"], f"{s['text']!r} breaks inside a word even at {s['size']} u"
+        assert len(s["lines"]) * s["size"] <= room, s
+        if s["mode"] == "step":
+            # Next: the label (about 14 u with its space) and the cue at 12 u on one line
+            assert len(s["text"]) * 0.66 * 12 + 14 <= 100, f"{s['text']!r} is too wide for Next"
+    counts = {s["text"]: s["size"] for s in sizes if s["mode"] == "count"}
+    assert set(counts.values()) == {30}, counts
+
+
 def test_figure_export_has_what_the_app_needs():
     from tango_sergeant import export
 

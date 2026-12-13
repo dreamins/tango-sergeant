@@ -2,6 +2,7 @@
 // levels per figure, first-run quiz, WHAT?, figures and explanations (SPEC sections 7 and 10).
 
 import { Engine } from "./engine.js";
+import { commandSize } from "./layout.js";
 import { decodeAnim, drillU, loopU, StaleApp, stepStops } from "./motion.js";
 import { appVersion, endRun, exportFile, isApp, keepScreenOn, lastExit, onBack, startRun } from "./native.js";
 import * as packs from "./packs.js";
@@ -321,11 +322,15 @@ async function say(text) {
   if (url) await engine.playClips([url], 0);
 }
 
-/** The drill's big word, with `cls` the state it is in (count, step, rest, free...). */
+/**
+ * The drill's big word, with `cls` the state it is in (count, step, rest, free...), at the
+ * largest size at which it fits the Now band without breaking a word (SPEC 11).
+ */
 function setCommand(text, cls) {
   const c = $("command");
   c.textContent = text;
   c.className = cls;
+  c.style.setProperty("--size", commandSize(text, cls));
 }
 
 /** WHAT?'s key: its word, or while it waits for the phrase to end, what it is doing. */
