@@ -3512,6 +3512,56 @@ hand lag his shoulder where it turns fast (the ochos): 4d's acceptance is on the
 the turning clips are looked at in item 5 with the arms' rows. Whether a centimetre and a
 half more between the palms shows.
 
+**After 4c and 4d (rulings for the release, 2026-12-12, last; the numbers are Opus's at
+`413b7d7` and on main, nothing run by me).** 4a and 4b are on main and every finger in the
+walks is 0.0 degrees a sample. 4c is out, and it stays out: his ring and little finger still
+at -15, `FINGER_OFF` 3.8, the fallback in 15 % of the samples, and the hands far worse (hers
+13.6 -> 27.0 degrees a sample, his 3.8 -> 20.8). Nine feet on cloth make a worse plane than
+five; I was wrong to expect otherwise. 4d's print confirmed the cause of her shake (her laid
+palm turns up to 10 degrees a sample, the same after `steady_hold`), and with the smoothing
+her forearm and hand in walk_in go 5.5 / 13.6 with 8 and 9 there-and-backs to 1.4 / 2.4 with
+none.
+
+1. **4d is accepted and merged.** Its limit becomes what it reached with room: in the walks
+   her forearm and hand at most 3.0 degrees a sample against their parents and none there and
+   back. His forearm, hand and upper arm are no worse than at 4b and are not 4d's to cure
+   (item 9). "The last step adds at most 0.3 cm" becomes "no more than at 4b" (1.2 cm there
+   already).
+2. **The finger gate lands now** (item 6, `FINGER_JUMP_DEG` 6.0). The travelling limit of 3.2
+   stays the design's number and is not the gate's: his thumb_01_r at 5.0 in back_ochos
+   passes the gate and is reported, with its `found` and `held` around that count, to me
+   after the release.
+3. **His palm stays 4b's for this release**: his ring and little finger's first joints held
+   at -15, still, and his `FINGER_OFF` of 3.8 to 3.9 cm accepted as a known fault (17.18's
+   "at most 1 cm more" is withdrawn for him). It is what every bake before did at each
+   sample, now without the movement. His palm lying across the slope of her back is open and
+   mine (item 10).
+4. **The arms' 10 to 30 degrees a sample in the ochos are movement, with some shake in it,
+   and do not hold the release.** She pivots under both hands, and 17.16 and 17.17 already
+   bound those turns (35 a sample, the body's gate 45). The measure of a shake is the
+   there-and-back, not the size: in the app's forward_ochos I count 3 and 5 for her forearm
+   and hand and 0 and 7 for his, against 6 to 12 in the walks before 4d. 4d acts in every
+   clip, so item 5's table says what is left.
+
+**For the release**: merge 4d; apply the gate; item 5 (every clip re-baked, `tango anim
+fingers` with the arms' rows, `tango anim contacts`, the gate); item 7 (the stills, the app
+walked through looking at the hands); publish. A clip is held back only by the gate, by
+`CLEAR_FAIL`, or by an arm row worse than its bake at 4b.
+
+**After the release**, in this order, each to me with its numbers before anything is built
+past the measuring:
+
+- **Item 8**, the grip's parting, as written above.
+- **Item 9, his right arm in the walks**: upper arm 5.6 degrees a sample with 5
+  there-and-backs in walk_in, forearm and hand 3 and 4 in weight_change_left. Print per
+  sample his elbow's `phi` and `t` from the table's path and the elbow's move at the second
+  look: which of them goes there and back.
+- **Item 10, his palm on her back**: the five points' depths per sample at 4b (in the
+  report already) beside the palm's roll about his fingers that would level index and little
+  finger; no change to `lay_hand` until I have seen them.
+- **Item 11, the turning clips**: from item 5's table, per clip, the resting arms'
+  there-and-backs and where they fall (counts); and the gate number for the arms.
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",

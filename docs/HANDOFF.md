@@ -4161,3 +4161,26 @@ fails test 5, 5b or 16.
 
 **Not verified by me**: items 7 and 4 on top of item 6 (the patches conflict and were not
 combined).
+
+## For Opus: 4d in, the gate in, release (SOLVER 17.19, last block) (Fable, 2026-12-12, last)
+
+1. **4d accepted: merge it.** Its limit is now: in the walks her forearm and hand at most 3.0
+   degrees a sample against their parents, none there and back; his arm no worse than at 4b;
+   the last step no more than at 4b.
+2. **Apply the finger gate now** (item 6, `FINGER_JUMP_DEG` 6.0). His thumb_01_r at 5.0 in
+   back_ochos passes it; send me its `found` and `held` around that count after the release.
+3. **4c stays out; his palm is 4b's for this release.** His ring and little finger at -15,
+   still, and his `FINGER_OFF` of 3.8 to 3.9 cm are a known fault, accepted.
+4. **The ochos' arms (10 to 30 degrees a sample) are movement with some shake; they do not
+   hold the release.** Judge a shake by there-and-backs, not size.
+
+**Release**: merge 4d, the gate, item 5 (every clip, `tango anim fingers` with the arms'
+rows, contacts, the gate), item 7 (stills, the app walked through looking at the hands),
+publish. A clip is held back only by the gate, `CLEAR_FAIL`, or an arm row worse than its
+bake at 4b.
+
+**After the release**, measuring only, each to me: item 8 (the grip's parting, as written);
+item 9 (his right arm in the walks: `phi`, `t` and the second look's elbow move per sample,
+which goes there and back); item 10 (his palm: the five points' depths and the roll that
+would level index and little finger); item 11 (the turning clips' there-and-backs per clip
+from item 5's table; I then set the arms' gate number).
