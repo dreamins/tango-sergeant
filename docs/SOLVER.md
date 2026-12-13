@@ -4706,10 +4706,10 @@ decoration and is no longer the base figure; 19.5 item 1 still serves it.
    `pivot`, between `action: pivot` steps, does not end the run: the heading stays the one
    continuous turn, the free foot comes down beside the standing foot (or at its `place`)
    and takes the weight over that count, and the run goes on over the new foot. Accept on
-   `molinete_left` written as: side step left; pivots of 45 on the left foot for her back,
-   side and forward steps; on her fourth step `{foot: RF, action: close, pivot: {degrees:
-   45}}`; pivots of 45 on the right foot for her next three; `{foot: LF, action: close,
-   pivot: {degrees: 45}}`; close. His heading moves in every sample from the first pivot's
+   `molinete_left` written as: side step left; pivots of 45 on the left foot for her first
+   seven steps; on her eighth, as the turn finishes, `{foot: RF, action: close, pivot:
+   {degrees: 45}}`, which leaves his left foot free; no further close (see the note of
+   2026-12-12 below). His heading moves in every sample from the first pivot's
    start to the last landing and never turns back; the pelvis moves from one foot to the
    other (12 cm) in one count without a stop of the turn; hips at most 260 degrees a count;
    test 7c for him at most 0.7 cm; her corrections under 2 cm after her places are refitted.
@@ -4721,8 +4721,14 @@ decoration and is no longer the base figure; 19.5 item 1 still serves it.
    10 degrees more than the hips; at the last landing they are within 2 degrees; her
    landings aimed along his chest as today (tests 5, 5b and 16 pass).
 
-Where in the turn he changes feet, and whether once or twice, is not known: "eventually".
-Half way is my guess (a lesson: "I collect when she goes side").
+**The owner, 2026-12-12, later**, asked where he changes feet and how often: "Once, near
+the end". So he pivots nearly the whole turn on one foot and changes weight as the turn
+finishes; item 3 above was first written with a change half way round and a second one at
+the end (my guess from a lesson's "I collect when she goes side") and is corrected to one
+change on the last pivot. Not built at that time. The figure's last slow close then has
+nothing left to do for him; whether the count keeps it as a pause is a content matter for
+when item 3 lands. In `molinete_right` the same: seven pivots on the right foot, the change
+on the step out that the owner described.
 
 ### 19.7 The cadencia turn, or a turn on the tango close **[proposal; nothing built]**
 

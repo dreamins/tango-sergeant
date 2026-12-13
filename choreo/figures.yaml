@@ -2338,3 +2338,78 @@ figures:
       l2: "MOLINETE RIGHT"
       tip: {leader: "Stand on one foot. Chest first.", follower: "Round him: side, forward, side, back."}
     clips: []
+
+  resolution_turn_left:
+    name: Tango close, turning left (a quarter)
+    verified: false
+    aliases: [tango close turn, turning resolution, resolution turn]
+    note: >-
+      Owner, 2026-12-12, on the cadencia turns: "Now that I think of it may be I recall tango
+      close turn, I don't recall is there a video. You can technically turn while doing almost
+      anything." Asked whether that is the tango close (forward, side, close) with the couple
+      turning about a quarter to the left over its three steps: "Yes, roughly that".
+      NO SOURCE: no lesson of the recommended channel and nothing found in writing shows a
+      turned resolution. Everything here beyond the owner's "roughly that" is my guess: 30
+      degrees on each of the three steps, each dancer turning on the standing foot before
+      the step; the forward step shorter than the resolution's (30 cm) so that she can go
+      round him; the full side step, on which he is on the outside of the turn; that the
+      close takes weight as in the resolution; the count.
+      2026-12-12: the three turns are still made as quick swivels before each step, not
+      through it; SOLVER 19.5 item 2 and 19.7 item 5 spread them. Not in any sequence yet.
+      OWNER / TEACHER: (1) how far round, and on which of the three steps; (2) does the
+      side step go round her; (3) the count.
+    start: {leader: RF, follower: LF}
+    end: {leader: LF, follower: RF}
+    steps:
+      - count: Q
+        leader: {foot: LF, action: fwd, pivot: {degrees: 30}, place: {x: 0.30, y: 0.0}}
+        follower: {foot: RF, action: back, pivot: {degrees: 30}, place: {x: -0.336, y: -0.135}}
+        cue: {short: "FORWARD", long: "Left foot forward, your chest already turning to the left"}
+        lead: {short: "Chest forward, turning", long: "Your chest goes toward her and turns left as it goes: she steps back and a little round you"}
+        feel: {short: "He comes, back", long: "His chest comes toward you, turning: reach back and a little round him"}
+        note: "the turn starting on the first step is a guess"
+        verified: false
+      - count: Q
+        leader: {foot: RF, action: side, dir: R, pivot: {degrees: 30}, place: {x: 0.0, y: -0.38}}
+        follower: {foot: LF, action: side, dir: L, pivot: {degrees: 30}, place: {x: -0.036, y: 0.245}}
+        cue: {short: "SIDE", long: "Still turning left, right foot to the side: you go round her on this step"}
+        lead: {short: "Chest right, turning", long: "Carry your chest to the right while it keeps turning left, the embrace as one block"}
+        feel: {short: "With him, side", long: "His chest carries you sideways and round: a smaller side step than his"}
+        note: "he is on the outside of the turn here: a guess"
+        verified: false
+      - count: S
+        leader: {foot: LF, action: close, pivot: {degrees: 30}}
+        follower: {foot: RF, action: close, pivot: {degrees: 30}, place: {x: -0.036, y: -0.135}}
+        cue: {short: "CLOSE", long: "The turn finishes as the left foot closes to the right, slowly, and takes the weight"}
+        lead: {short: "Upright, stop", long: "Let the turn run out, come upright over the closing foot and stop"}
+        feel: {short: "He stops, close", long: "He comes upright and stops turning: close and take the weight"}
+        note: "the close with weight, as in the resolution"
+        verified: false
+    explain:
+      meaning: >-
+        The tango close, the class's name for the resolution, with a turn in it.
+      what: >-
+        Forward, side, close, quick, quick, slow, as in the resolution, while the couple turns
+        about a quarter to the leader's left. It ends a phrase and changes the direction.
+      leader_does: >-
+        Left foot forward, right foot to the side, left foot closes and takes the weight. He
+        turns to the left a little on every step, without stopping between them.
+      follower_does: >-
+        Right foot back, left foot to the side, right foot closes and takes the weight. She
+        turns with him and stays in front of him; her side step is smaller than his.
+      how_to_lead: >-
+        The chest turns first and the feet follow where it has turned to. Keep the embrace as
+        one block. The turn ends with the close: upright, and stop.
+      how_to_follow: >-
+        She goes where his chest goes: back, to the side, and round with it. She closes when
+        he comes upright and stops.
+      common_mistakes: >-
+        Doing the three steps straight and turning at the end; pulling her round with the
+        arms; a side step so wide that the close becomes a hop; rushing the slow.
+      how_to_remember_direction: >-
+        The resolution, turning to the left: toward the foot that steps forward.
+    calls:
+      l1: ["Left, forward", "Right, side", "Left, close"]
+      l2: "CLOSE TURN LEFT"
+      tip: {leader: "Turn on every step, then stop.", follower: "Go round with his chest."}
+    clips: []
