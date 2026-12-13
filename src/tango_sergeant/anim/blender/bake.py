@@ -2038,6 +2038,28 @@ def best_his_cell(cells: dict, t_wish: float) -> tuple[float, int, int]:
     )
 
 
+def his_home_roomy(cells: dict, best: tuple[float, int, int]) -> tuple[tuple, int] | None:
+    """17.20, only when 17.10's strict rule found no home at any height: ``best`` (best_his_cell's
+    cell, taken over all heights at once) is the home if it is clear, its two neighbours in phi
+    are clear and one of its neighbouring rows of t is clear in all three cells, that row on the
+    map and not past HIS_T_MOST. Returns (the home, the row of t on its other side), or None."""
+    nphi = 360 // MAP_PHI_STEP
+    h, i, j = best
+
+    def clear(i: int, j: int) -> bool:
+        if not 0 <= i < len(HIS_MAP_TS) or HIS_MAP_TS[i] > HIS_T_MOST + 1e-9:
+            return False
+        mine, hers, under = cells[h, i, j % nphi]
+        return mine <= CLEAR_FAIL_DEPTH and hers <= CLEAR_FAIL_DEPTH and not under
+
+    if not all(clear(i, j + b) for b in (-1, 0, 1)):
+        return None
+    for a in (-1, 1):
+        if all(clear(i + a, j + b) for b in (-1, 0, 1)):
+            return (h, i, j % nphi), i - a
+    return None
+
+
 def find_his_home(
     lead: Dancer,
     lp: dict,
@@ -2064,6 +2086,9 @@ def find_his_home(
     foll.pose_arm("left", her_posed, ff, wrist, elbow)
     cells = his_map(lead, lp, lf, foll, her_posed, (palm, fingers), wish_at)
     home = his_home_cell(cells, t_wish)
+    roomy = None if home is not None else his_home_roomy(cells, best_his_cell(cells, t_wish))
+    if roomy is not None:
+        home = roomy[0]
     o, f, r = foll.chest(fp)
 
     def c(v: Vector) -> str:
@@ -2133,11 +2158,26 @@ def find_his_home(
     HIS_HOME.update(t=HIS_MAP_TS[i], phi=math.radians(j * MAP_PHI_STEP), up=LEAD_HAND_UP + h)
     lt, le, _, _ = wish_at(HIS_HOME["t"], HIS_HOME["up"])
     shoulder = lead.shoulder("right", lp)
-    print(
-        f"NOTE his home (17.10): hand {h * 100:+.0f} cm, t {HIS_HOME['t']:+.1f}, phi "
+    rule, why = "(17.10)", ""
+    if roomy is not None:
+        rule, other = "(17.10), room on one side (17.20)", roomy[1]
+        if 0 <= other < len(HIS_MAP_TS):
+            depths = []
+            for b in (-1, 0, 1):
+                mine_, hers, under = cells[h, other, (j + b) % nphi]
+                depths.append(
+                    f"phi {(j + b) % nphi * MAP_PHI_STEP}: his {mine_ * 100:.1f} hers "
+                    f"{hers * 100:.1f}" + (" under" if under else "")
+                )
+            why = f"; the row t {HIS_MAP_TS[other]:+.1f} not clear, cm in: " + ", ".join(depths)
+        else:
+            why = "; the other row is off the map"
+    text = (
+        f"his home {rule}: hand {h * 100:+.0f} cm, t {HIS_HOME['t']:+.1f}, phi "
         f"{j * MAP_PHI_STEP} deg; wrist {c(lt['right'])}, elbow "
-        f"{c(swing(le['right'], shoulder, lt['right'], HIS_HOME['phi']))} in her chest frame"
+        f"{c(swing(le['right'], shoulder, lt['right'], HIS_HOME['phi']))} in her chest frame{why}"
     )
+    map_line(text)
 
 
 def her_line(tracks: dict) -> list[Vector]:

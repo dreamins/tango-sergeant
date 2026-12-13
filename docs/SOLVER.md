@@ -3619,6 +3619,35 @@ within 1 degree and 0.2 cm of walk_in's; every clip baked before keeps its home;
 one-sided rule (the clip, its home, the failed row's depths: after the release, not before,
 unless it fails acceptance).
 
+**Built (Opus, 2026-12-12).** `his_home_roomy(cells, best)` in `bake.py`, top-level and pure,
+returns the home and the row of t on its other side; `find_his_home` calls it with
+`best_his_cell`'s cell only when `his_home_cell` finds none. `tests/test_bake_his_home.py`
+compiles the three functions out of `bake.py` and runs them on the two walks' maps (rows t -0.3
+to +0.3 at all five heights): walk_in keeps its strict home, walk_in_right gets hand -8 cm, t
++0.0, phi 0 with the row t +0.1 failed, and a best cell with no clear row or a phi neighbour in
+her gives none. The home's NOTE line, now also in the maps file, names the rule: "his home
+(17.10), room on one side (17.20): ...; the row t +0.1 not clear, cm in: phi 345: his 0.5 hers
+-0.8, phi 0: his 0.5 hers -0.8, phi 15: his 0.5 hers -0.8".
+
+Step 1 (`TANGO_HIS_BEST=1`, tagged): the best cell, `CLEAR_FAIL` 0, lift jumps 0. Then baked
+with the rule (`TANGO_CLEAR_SOLVE=1`, tagged), against the app's walk_in and cadencia_in_place:
+
+| clip | home | fails, lift jumps | fingers | his upper / fore / hand, deg | her upper / fore / hand, deg | his hand cm, palm off cm | her palm off cm |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| walk_in | strict, -8, t +0.0, phi 0 | 0, 0 | 0.0 | 5.68 / 3.49 / 3.98 | 0.68 / 1.15 / 2.68 | 0.2, 1.5 | 0.4 |
+| walk_in_right | one side, the same cell | 0, 0 | 0.0 | 5.09 / 3.04 / 3.15 | 0.80 / 1.34 / 2.51 | 0.2, 1.5 | 0.4 |
+| cadencia_in_place | strict | 0, 0 | 0.0 | 4.37 / 3.07 / 2.86 | 0.82 / 1.50 / 2.72 | 0.2, 1.4 | 0.4 |
+| cadencia_in_place_right | one side, -8, t +0.0, phi 0 | 0, 0 | 0.0 | 4.61 / 2.09 / 2.78 | 0.57 / 1.28 / 2.41 | 0.2, 1.5 | 0.3 |
+
+The largest differences: walk_in_right's hand 0.83 degrees, cadencia_in_place_right's forearm
+0.98 degrees (both smaller than the left clip's), contacts 0.1 cm; the publish gate passes on
+both. **cadencia_in_place_right also takes the one-sided rule**: it stopped the same way at
+`e1fdfc0`, its map is walk_in_right's cell for cell, and it bakes at the same cell with the same
+failed row. It meets the acceptance against cadencia_in_place, so it ships in this release; for
+the designer after it. The there-and-backs of his hand differ in the walks (walk_in 2,
+walk_in_right 10; upper arm 10 and 12), not part of the acceptance. Every other clip's home is
+unchanged: the strict rule runs first and its code is untouched. Both clips re-baked untagged.
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",
