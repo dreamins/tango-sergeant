@@ -89,7 +89,11 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert "def his_map(" in SOURCE and "HIS_HEIGHTS = (0.0, -0.04, -0.08, -0.12, 0.04)" in SOURCE
     # 17.11: a resting or holding finger that starts inside opens, at most 15 degrees a joint;
     # his home needs clear neighbours in t and phi only.
-    assert "FINGER_OPEN_MOST = 15.0" in SOURCE and "if not clear(0.0):" in SOURCE
+    # 17.19 B: only where it is pressed in deeper than FINGER_PRESS, a degree at a time; a
+    # given finger is tested where the wrist would be lifted.
+    assert "FINGER_OPEN_MOST = 15.0" in SOURCE and "if not clear(0.0, FINGER_PRESS):" in SOURCE
+    assert "FINGER_PRESS = 0.0015" in SOURCE and "FINGER_OPEN_STEP = 1.0" in SOURCE
+    assert "depth = CLEAR_FAIL_DEPTH / 2" in SOURCE
     # 17.12: what is reported is measured again on the partner's posed meshes, after the bake.
     assert (
         "def posed_measure(" in SOURCE
@@ -108,7 +112,10 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
         and "GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 60, 90, 5" in SOURCE
         and "carry.update(yaw=yaw, tilt=tilt)" in SOURCE
     )
-    assert "def lift_envelope(" in SOURCE and "lay(smooth, elbow_smooth)" in SOURCE
+    assert "def lift_envelope(" in SOURCE and "lay(lift_given, elbow_given, held)" in SOURCE
+    # 17.18: the curls found are kept over a window and the clip is laid again, the fingers
+    # given; a third time, once, where a finger had to open further.
+    assert "held = keep_all(curl_found)" in SOURCE and "for laying in (2, 3):" in SOURCE
     # The arm too, on the posed mesh as the gate measures it: his elbow opens out of her side
     # (the wrist moves where the point is near it), smoothed over the clip and laid again.
     assert "arm = arm_deepest(me, side, mine, on)" in SOURCE
@@ -373,17 +380,16 @@ def test_the_clip_as_window_gives_one_curl():
     assert len(set(out)) == 1 and out[0] == pytest.approx(min(found))
 
 
-def test_an_opening_under_straight_is_reached_at_speed_and_not_held():
-    """17.11: a joint opened to -6 at one sample. The curl comes down to it at 1.5 a sample and
-    goes back up at that speed; within the window the rest is 0 (straight), not -6."""
+def test_an_opening_under_straight_inside_the_window_is_the_value_kept():
+    """17.19 A: a joint opened to -6 at one sample is held at -6 over the window either side,
+    reached and left at 1.5 a sample outside it; with the clip as window, -6 throughout."""
     held, _ = held_functions()
     found = [6.0] * 20 + [-6.0] + [6.0] * 20
     out = held(found, 8, 1.5)
-    assert out[20] == -6.0
-    assert out[19] == -4.5 and out[21] == -4.5 and out[16] == 0.0
-    assert min(out[:16] + out[25:]) >= 0.0 and out[0] == 6.0 and out[-1] == 6.0
+    assert out[12:29] == [-6.0] * 17
+    assert out[11] == -4.5 and out[29] == -4.5 and out[3] == 6.0 and out[37] == 6.0
     assert _changes(out) <= 1.5 + 1e-12
-    assert held(found, None, 1.5)[0] == 0.0  # the clip as window: straight, the opening passing
+    assert held(found, None, 1.5) == [-6.0] * len(found)
 
 
 def test_a_draped_thumb_keeps_its_greatest_lay():
@@ -399,6 +405,37 @@ def test_a_draped_thumb_keeps_its_greatest_lay():
     out = lays(found, 4, 1.5)
     assert out[6:15] == [26.0] * 9 and out[0] == 26.0 - 6 * 1.5
     assert lays([5.0] * 12, 4, 1.5) == [5.0] * 12
+
+
+def keep_functions():
+    """SOLVER 17.18's window and kept curls of a hand, compiled out of the bake."""
+    tree = ast.parse(SOURCE)
+    names: dict = {"math": math, "THUMB_LAY": "thumb_lay"}
+    for name in ("CURL_HOME", "CURL_WINDOW"):
+        names[name] = constant(name)
+    for fn in ("slew_envelope", "held_curls", "held_lays", "keep_curls", "curl_window"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names
+
+
+def test_a_hand_at_home_keeps_one_curl_and_a_travelling_one_a_window():
+    names = keep_functions()
+    window = names["curl_window"]
+    assert window(None, 30) == (None, None)  # the grip: the clip
+    still = [(0.1 + 0.001 * (k % 3), 0.2, 0.3) for k in range(40)]
+    assert window(still, 30)[0] is None and window(still, 30)[1] < names["CURL_HOME"]
+    away = still + [(0.15, 0.2, 0.3)]
+    w, most = window(away, 30)
+    assert w == round(names["CURL_WINDOW"] * 30) and most == pytest.approx(0.05)
+
+
+def test_a_hands_curls_are_kept_joint_by_joint_and_the_thumb_lays_the_other_way():
+    names = keep_functions()
+    found = [{"index_01_r": 20.0 + (k % 2) * 5, "thumb_lay": 10.0 * (k == 5)} for k in range(12)]
+    kept = names["keep_curls"](found, None, 1.5)
+    assert {d["index_01_r"] for d in kept} == {20.0}
+    assert kept[5]["thumb_lay"] == 10.0 and kept[0]["thumb_lay"] == 10.0  # the greatest, held
 
 
 def test_a_steep_forearm_costs_the_path_nothing():

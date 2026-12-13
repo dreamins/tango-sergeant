@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pytest
 
-from tango_sergeant.anim.fingers import clip_moves, joints
+from tango_sergeant.anim.fingers import arm_moves, clip_moves, joints
 
 QUANT = 32767
 
@@ -55,6 +55,47 @@ def anim_file(tmp_path, frames: list[dict[str, list[float]]]):
     path = tmp_path / "clip.anim.json"
     path.write_text(json.dumps(doc), encoding="utf-8")
     return path
+
+
+def arm_file(tmp_path, frames: list[dict[str, list[float]]]):
+    """A made-up anim file with the leader's right arm, clavicle to hand."""
+    names = ["clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
+    rot = []
+    for frame in frames:
+        for name in names:
+            rot += [round(v * QUANT) for v in frame.get(name, frame["clavicle_r"])]
+    doc = {
+        "samples_per_count": 15,
+        "u0": 0.0,
+        "roles": {
+            "leader": {
+                "bones": names,
+                "rot": base64.b64encode(np.array(rot, dtype="<i2").tobytes()).decode(),
+                "pelvis": base64.b64encode(np.zeros(3 * len(frames), dtype="<f4")).decode(),
+            }
+        },
+    }
+    path = tmp_path / "arm.anim.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return path
+
+
+def test_an_arms_bones_read_against_their_parents(tmp_path):
+    """17.19, 4d: the whole arm turning with the clavicle reads 0; a hand that shakes 4
+    degrees there and back against its forearm reads 4, over 2 in every sample, and its
+    there-and-backs."""
+    frames = []
+    for k in range(7):
+        body = about_z(20 * k)
+        hand = qmul(body, about_x(4 * (k % 2)))
+        frames.append({"clavicle_r": body, "hand_r": hand})
+    ((arm, rows),) = arm_moves(arm_file(tmp_path, frames))
+    assert arm == "his right arm"
+    by = {r.bone: r for r in rows}
+    assert by["upperarm_r"].largest == pytest.approx(0.0, abs=0.05)
+    assert by["lowerarm_r"].largest == pytest.approx(0.0, abs=0.05)
+    assert by["hand_r"].largest == pytest.approx(4.0, abs=0.05)
+    assert by["hand_r"].over == 1.0 and len(by["hand_r"].backs) == 5
 
 
 def test_a_finger_carried_by_a_turning_hand_does_not_move(tmp_path):
