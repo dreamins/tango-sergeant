@@ -3290,6 +3290,141 @@ window is made one-sided, and that comes to me. The hand's own turning on her ba
 degrees a sample in the ochos) is 17.16's and 17.17's and is not changed here: the owner's
 "also" may mean both.
 
+### 17.19 The openings are held too; a finger presses before it opens; the palm is laid on nine points **[design, to build; walk_in-held's numbers are Opus's (`1a511fb`, on the branch `fingers-held-17-18`), the signs read by me from its anim file; nothing here run]**
+
+17.18 is built to item 4 and walk_in misses six of its numbers. The steps are gone (every
+hand 3.0 degrees a sample at most, from 15 to 42); the rest is not: twitches 15, 1, 0, 13 (his
+right, his left, her right, her left); the resting hands still move in 45 and 49 % of the
+samples; a joint is under 0 for the whole clip; `CURL_EXTRA` after the third laying (her
+pinky_01_l, 4 samples, 1 degree); his `FINGER_OFF` 1.1 -> 3.9 cm; his `hand_r` 2.25 degrees
+off at one sample.
+
+**I was wrong about the openings.** 17.18 took 17.11's opening for a moment's event and let
+it "pass at its speed". It is the hands' usual state: some joint is under 0 in 9 to 46 % of a
+hand's joint-samples, and every joint that still moves is one of those. Read from
+walk_in-held, the sign by the hinge against a joint of the same hand that is known to close:
+
+| hand | under 0 |
+| --- | --- |
+| his right, on her back | index_01 +5; middle_01 0 to -10; ring_01 -7 to -15; pinky -15, -15 and 0 to -15: more from the index to the pinky |
+| her right, in the grip | middle and pinky -15, -15, -15 at every sample; ring_01 0 to -5; the index closed (+10, 0, +40) |
+| his left, in the grip | index_01 -5 to -10 and middle_01 -5 to -15, with their tips closed (+15, +20); the pinky closed (+35, +15, 0) |
+| her left, on his shoulder | index_01 and pinky_01 0 to -5, coming and going; the thumb's first joint 52 to 56 |
+
+Three different things are in that table, and each gets its own answer.
+
+1. **A finger at the edge of touching** (her left; his middle and the end of his pinky). The
+   hand is laid so that it touches, the test for "inside" is a gap under zero, and the
+   opening goes in steps of 5: a finger a hair inside opens 5 degrees and is a hair outside
+   the next sample. Nothing was ever in the way.
+2. **His palm lies across the slope of her back**: index closed, pinky back as far as it goes
+   and still warned as inside. 17.4 named this ("the pinky in and the index off") and gave
+   the palm a plane from the wrist and the four knuckles; the fingers reach 8 cm past the
+   knuckles, where her back is somewhere else. 17.12 tried the fingertips in the fit and
+   took it back, but it was judged by the probe, which 17.13 then found wrong by up to 10 cm
+   exactly where the hands are. That verdict is void.
+3. **The grip's fingers start inside the other hand**: her middle and little finger bent
+   back at all three joints, all the time. The grip is parted by its palms and first finger
+   bones only (17.14, 4), and `GRIP_IN` reads 0.0 only because the fingers got out by
+   bending back.
+
+**Rulings.** Both that were offered, and one before them.
+
+**A. An opening is held like a curl.** `rest[k]` is the least of `found` over the window,
+signed; the `max(found, 0)` of 17.18 goes. With the clip as window every joint of the grip
+and of a walk's resting hands is one value for the clip, so 17.18's 0.2 degrees is met by
+construction and no V is left to count as a twitch. 17.18's "no joint held under 0 for
+longer than half a count" is withdrawn: what today's bake does at every sample anyway is now
+done steadily. How far back a joint may be held is a matter for B, C and D, by joint:
+
+- a **first joint** (the knuckle) may be held back to `-FINGER_OPEN_MOST`: a knuckle does that;
+- a **second or third joint** of a resting hand held under 0 is a fault to report, not to
+  hide, and after C none is expected.
+
+**B. A finger presses before it opens.** Two depths, both under the 0.25 cm at which a wrist
+is lifted (`CLEAR_FAIL_DEPTH / 2`):
+
+- `FINGER_PRESS = 0.0015` m, in the *finding*: 17.11's opening starts only when some bone of
+  the finger is deeper than this in what it rests on or holds, and goes only until none is
+  (in steps of 1 degree, not `GRASP_STEP`). Closing stops at the first touch, as today. A
+  finger between touching and 1.5 mm in is left as it is: curl 0, found the same at every
+  sample.
+- the test of a **given** finger (17.18, "Clearance stays whole", 2) and of the second look
+  is at `CLEAR_FAIL_DEPTH / 2`: a held curl passes unless the finger is where the wrist would
+  be lifted for it. The millimetre between the two depths is what the smoothed lifts and
+  elbows may move the hand between the layings without a `CURL_EXTRA`.
+
+Skin and cloth give 1.5 mm under a finger; `CLEAR_FAIL`, `FINGER_IN` and 17.6's limits are
+all measured as before and none is loosened.
+
+**C. A resting palm is laid on nine points.** `lay_hand` takes the nearest points of the
+partner's surface under the wrist, the four knuckles **and the four fingertips of the straight
+fingers**, and the palm's plane is the least-squares plane through those nine feet, its
+normal on the side of the five's mean outward direction. Twice: the feet are found again
+under the hand as first laid. If the nine-point normal is more than `PALM_TILT_MOST`, 25
+degrees, from today's five-point one (a fingertip past the edge of her back, its nearest
+point round her side), today's is kept for that sample and the sample counted. The wrist's
+height stays today's (`HAND_DEPTH` off the feet's mean): one change at a time. `steady_hold`
+holds the result as it holds today's. This moves his hand on her back, so it is judged by
+17.17's limits as well as these, on its own tagged bakes, and it is taken out again if it
+fails them.
+
+**D. The grip is measured before it is changed.** A holds its fingers still, bent back as
+they are today. For her middle and little finger and his index and middle first joints the
+report names, at the straight pose before any closing, the capsule of the other hand each
+finger is in (`grip_names`) and how deep. That table comes to me: whether her hand slides,
+the grip parts further or the tilt changes is 17.15's design and is not guessed here.
+
+**Items**, replacing 17.18's item 4 onward; 4a to 4c on the branch, merged when walk_in
+passes after 4b.
+
+- **4a. The openings held**: `held_curls` without the `max(found, 0)`; its test "a value
+  under 0 is reached and left at `step` and is not held" becomes "a value under 0 inside the
+  window is the value kept". The report keeps "held under 0", per joint.
+- **4b. The press**: `FINGER_PRESS` in the finding (the resting hands' `stop` and the grip's
+  capsule test alike), 1-degree opening steps, the given test at `CLEAR_FAIL_DEPTH / 2`. In
+  the same commit the report for C and D, from the first laying: per resting hand the nine
+  points' depths at the laid palm with the fingers straight (least, mean, most over the clip,
+  per point), and the grip's table of D. Bake walk_in `--tag held`.
+- **4c. The nine points**: a top-level `fit_plane(points)` without `bpy`, tested out of
+  `bake.py` (nine points on a tilted plane give its normal; raising the little finger's two
+  points rolls it toward them; three points in a line give nothing and today's is kept).
+  `lay_hand` as in C. Bake walk_in, forward_ochos, back_ochos and molinete_right, tagged,
+  against the bakes of 4b.
+- **5 to 7** as 17.18 wrote them (the walks, then the turning clips and seq1, then every clip;
+  the gate at `FINGER_JUMP_DEG` 6.0; the stills and the app), with 4c in or out as its
+  numbers say.
+
+**Acceptance.**
+
+- *After 4b, walk_in* (and then weight_change_left, cadencia_in_place): every finger joint of
+  all four hands within 0.2 degrees an anim sample over the clip; twitches 0; `CURL_EXTRA` 0
+  after the second laying (so no third); `CLEAR_FAIL` 0, lift jumps 0, `GRIP_IN` 0.3 cm at
+  most, `HAND_OFF` within 2 points; feet and pelvis identical; upper and lower arms within 1
+  degree and the hands within 3 of the app's bake at every sample (the 2.25 is a wrist that
+  is no longer lifted for a finger: that is wanted); her left hand's joints not under 0 (case
+  1); his `FINGER_OFF` reported, with the joint and the count.
+- *After 4c*, against 4b's bakes: his right hand's second and third joints not under 0 and no
+  first joint under -10; no "still inside after opening" warning for a resting hand; his
+  `FINGER_OFF` at most 1 cm over the app's bake (2.1 in walk_in); `HAND_OFF`, the palms on,
+  `tango anim contacts` no worse; 17.17's limits met in back_ochos and molinete_right;
+  `PALM_TILT_MOST` reached in at most 5 % of a clip's samples.
+- *Every clip* (item 5 on): 17.18's limits for travelling hands (3.2 a sample, some joint over
+  1 degree in at most 25 % of a hand's samples), no twitch, the gate.
+
+**Back to me if**: after 4b a walk's finger still moves (the joint, its `found` per sample:
+then something else than the three cases feeds it); 4c fails any of its numbers, with the
+nine depths before and after and what got worse (then his hand keeps 4b's palm, and his
+`FINGER_OFF` and his little finger come to me as they are); D's table, when it exists;
+`FINGER_OFF` over the limit with 4c in.
+
+**Not known.** Everything: no bake. How many of the openings 1.5 mm takes away (her left
+hand's, I expect; his ring and little finger's, I do not). Whether nine points turn his palm
+enough, or the wrong way where her dress stands off her. Whether the least curl over a clip,
+with the openings in it, leaves a hand looking like a board: the stills of item 7 are for
+that. Her fingers in the grip stay bent back until D is answered; nobody has complained of
+them, and they no longer move.
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",

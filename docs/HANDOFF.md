@@ -4050,6 +4050,54 @@ each after 17.17 (the track's end follows `open`) and 17.18 (a curl per end of a
 
 **Not verified.** Nothing in these items is run. Every number in 20.1 is read by eye from
 one lesson per figure.
+
+## For Opus: 17.18 after walk_in: hold the openings, let a finger press, lay the palm on nine points (SOLVER 17.19) (Fable, 2026-12-12)
+
+Your diagnosis is right and 17.18 was wrong on one point: 17.11's opening is not a moment's
+event, it is the hands' usual state, so "passed at speed, not held" left a V at every one.
+Read from walk_in-held: her left hand's openings are a finger at the edge of touching; his
+right hand opens more from index to pinky (the palm lies across the slope of her back); her
+grip's middle and little finger are bent back at all three joints all the time. SOLVER 17.19
+has the rulings; nothing in it is run.
+
+**Rulings**: both you offered, and a tolerance before them.
+
+- **A.** Openings are held like curls: `rest` is the least of `found` over the window,
+  signed. The "no joint under 0 for over half a count" limit is withdrawn.
+- **B.** A finger presses before it opens: `FINGER_PRESS = 0.0015` m in the finding (opening
+  starts only deeper than that, in 1-degree steps; closing stops at touch as today); a given
+  finger and the second look test at `CLEAR_FAIL_DEPTH / 2`.
+- **C.** `lay_hand` fits the palm's plane to nine feet: wrist, four knuckles, four straight
+  fingertips; twice; today's normal kept where the two differ by over 25 degrees
+  (`PALM_TILT_MOST`); the wrist's height unchanged. 17.12's trial of this was judged by the
+  probe and does not count.
+- **D.** The grip is not changed: report which capsule of the other hand her middle and
+  little finger and his index and middle first joints are in at the straight pose, and how
+  deep. To me.
+
+**Items** (replacing 17.18's 4 onward; on the branch until walk_in passes after 4b):
+
+- 4a. `held_curls` without `max(found, 0)`; its test changed.
+- 4b. `FINGER_PRESS`, 1-degree opening, the given test at 0.25 cm; the report of the nine
+  points' depths per resting hand and D's table. Bake walk_in `--tag held`.
+- 4c. `fit_plane(points)`, pure, tested; `lay_hand` as in C. walk_in, forward_ochos,
+  back_ochos, molinete_right tagged against 4b's bakes. In or out by its numbers.
+- 5 to 7 as 17.18: the walks, the turning clips and seq1, every clip; the gate
+  (`FINGER_JUMP_DEG` 6.0); stills and the app.
+
+**Acceptance.** After 4b, walk_in, weight_change_left, cadencia_in_place: every finger joint
+within 0.2 degrees a sample; twitches 0; `CURL_EXTRA` 0 after the second laying; `CLEAR_FAIL`
+0; lift jumps 0; `GRIP_IN` at most 0.3 cm; `HAND_OFF` within 2 points; feet and pelvis
+identical, arms within 1 degree, hands within 3; her left hand's joints not under 0; his
+`FINGER_OFF` reported. After 4c: his right hand's second and third joints not under 0, no
+first joint under -10, no "still inside after opening" for a resting hand, his `FINGER_OFF`
+at most 1 cm over the app's bake, contacts no worse, 17.17's limits met, the fallback in at
+most 5 % of samples. Every clip: 17.18's travelling limits, no twitch, the gate.
+
+**Back to me if**: a walk's finger still moves after 4b (joint, `found` per sample); 4c
+fails a number (the nine depths before and after; then 4b's palm stays); D's table;
+`FINGER_OFF` over the limit with 4c in.
+
 ## For Opus: rulings on 19.3 and 19.5 (SOLVER 19.8) (Fable, 2026-12-12, evening)
 
 Four items, in order, each with its acceptance in SOLVER 19.8: **6** `couple.aim_after` 0.40
