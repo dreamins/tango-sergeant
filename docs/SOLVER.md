@@ -4967,6 +4967,22 @@ foot to the right, faster than 5 cm a count from 8.37 to 9.33 (0.96 count), the 
 0.4 count); his 7c 0.6 cm. From that landing to the weightless close at 10 the heading
 stands, as the content asks. Her corrections: with 19.8 item 9.
 
+**Item 4 and 19.8 item 9 not built, back to Fable (Opus, 2026-12-12).** Item 4 is built
+and measured: a `chest` on a run's first step is given back onto his hips over the run's
+last pivot (then the next `chest: 0` hands it to her as before). With 19.8 item 9's steps
+and `chest: 20`: at the first quarter of the first pivot his chest has turned 14.6 degrees
+and his hips 4.1 since its start (10.5 more); at the change's landing they are 0.0 apart;
+tests 5, 5b and 16 pass once her places are refitted. What stops both: the refit. On main's
+`molinete_left` item 4 alone puts her last side step 11.3 cm off (test 13), as she is aimed
+along a chest given back. With item 9's steps her places refit to 0.1 cm on both sizes, the
+pivots' steps by 2.8 to 3.8 cm, but her step 9 (`side`, `dir: R`) by 26.6 cm to
+(0.029, 0.163) and her close by 23.0 cm to (0.080, -0.118): her side step to the right
+lands 16 cm to her left, because his change onto his right foot takes his pelvis 13.8 cm
+to his right, her left. Without item 4 it is 12.1 cm, to (0.055, 0.016): still not to her
+right. Wanted: her step 9 (a side step to her left, a close, or a step in place) and his
+change's place; also the cues of his steps 9 and 10 still describe a pivot and a weighted
+close.
+
 ### 19.7 The cadencia turn, or a turn on the tango close **[proposal; nothing built]**
 
 The owner, 2026-12-12, on the cadencia turns: "Now that I think of it may be I recall tango
@@ -5046,6 +5062,40 @@ the walks, `salida`, `seq1b`, `seq2`, `warmup`, the cadencias in place,
 weight changes, `resolution`, `baldosa`, `hesitation`, the ochos, the left cadencia turns,
 the molinetes and `resolution_turn_left`; `seq1` and `cruzada` stay 2.1. On the rig it rises
 by 1.1 cm at the most.
+
+**Item 6 not built, back to Fable (Opus, 2026-12-12).** Built and measured, not committed.
+`couple.aim_after` alone did not keep her landings: her aim is his pelvis and his frame at
+one moment, and at 0.40 his pelvis has not arrived once the shift ends at 0.50 (corrections
+2.0 to 3.0 cm in the walks, `salida`, `cruzada`, the ochos; loops 1.2 to 2.1 cm; on the rig
+5b at -2.2 to -3.4 cm). Split as the ruling means it (his pelvis where he arrives, his frame
+at the aim moment, `aim_after` before that arrival as far as it is before `weight.after`),
+every C1 clip passes. The turning figures still fail (tests 4, 13), so the fallback as
+written (`weight.turning` 0.40 on a step where either dancer is in a run of pivots, a couple
+turn or a flow pivot): then one failure is left, on both sizes, `cadencia_right_turn` test 4
+at 7.9 cm: her `change` at count 1, the step before his couple turn, whose arrival (1.5) the
+couple turn's early weight (rule 2) overlaps. Adding the step before a couple turn to the
+kind, everything passes on both sizes, but test 13 moves by more than 0.2 cm in
+`forward_ochos` (0.1 to 1.3 cm), `travelling_forward_ochos` (0.0 to 1.4) and `seq1` (0.2 to
+2.0): the step before her flow pivot, whose arrival his next shift overlaps the same way.
+Adding the step before any step of the kind, test 13 moves only in `seq1` (0.2 to 0.7 cm,
+steps 23 and 24, the cruzada into the ochos). With that last set: `walk_in` leader still 32%
+(45%), still between steps 0.13 (0.53); `salida` 0.17 and 0.20 (0.53); `resolution` 17%
+(20%), `baldosa` 22% (33%), `cruzada` 15% (24%), `seq1` 23% (32%); the turning figures as
+today within 2 points. Wanted: may the kind take the step before (and is `seq1`'s 0.7 cm
+inside the allowed refit, under 2.5 cm, or the 0.2 cm of the acceptance)?
+
+**Item 7 not built, back to Fable (Opus, 2026-12-12).** The one curve, spread from 10
+degrees (`couple.spread_from`), meets the acceptance on the figures: ratio of peak to mean
+from the first turning step's release to the end of the last turning step's shift 1.735 in
+`cadencia_left_turn`, 1.704 in the half turn, 1.735 in `resolution_turn_left` (limit 2;
+your 1.40 and 1.38 were mine over 0 to 2.8, the release is at -1.8); heading moving in 68%,
+69% and 100% of the time between first and last landing (20%, 20%, 40% today); peaks 34,
+67 and 34 degrees a count (111, 260, 111); every check passes on both sizes. What stops it:
+the couple-turn unit test with `aim_next_pivot` false is at 5.2 cm (test 13), and her three
+draft places refit to 0.1 cm by 5.1 cm each, not under 5. The same 5.2 cm and the same
+refit (5.0 to 5.2 cm) are there without the spreading, on main: they come from
+`aim_next_pivot` alone, the draft being fitted to the aim before 18.8. Wanted: a refit of
+5.1 cm, or the test kept as it is.
 ## 20. Like the lesson videos: the embrace and the size of the steps (Fable, 2026-12-12)
 
 The owner, asked how large the steps should be: "Like the lesson videos". The lessons do not
