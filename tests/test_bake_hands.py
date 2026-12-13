@@ -85,8 +85,11 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert "self._curl(bone, posed, palm, angle, against, stop, start, hinge)" in SOURCE
     assert "for a0, a1 in chain:" in SOURCE and "def hand_part_depth(" in SOURCE
     assert "def _thumb_out(" in SOURCE
-    # 17.10: his map is made with her arm at her home, his hand's height a third side.
-    assert "def his_map(" in SOURCE and "HIS_HEIGHTS = (0.0, -0.04, -0.08, -0.12, 0.04)" in SOURCE
+    # 17.10: his map is made with her arm at her home, his hand's height a third side; 17.21:
+    # the heights from the top, his fingers across and a little up.
+    assert "def his_map(" in SOURCE and "HIS_HEIGHTS = (0.04, 0.0, -0.04, -0.08, -0.12)" in SOURCE
+    assert "LEAD_FINGERS_UP = 0.20" in SOURCE
+    assert "found = his_home_by_height(cells, t_wish)" in SOURCE
     # 17.11: a resting or holding finger that starts inside opens, at most 15 degrees a joint;
     # his home needs clear neighbours in t and phi only.
     # 17.19 B: only where it is pressed in deeper than FINGER_PRESS, a degree at a time; a

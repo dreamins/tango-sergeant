@@ -159,6 +159,9 @@ LEAD_HAND_LEFT = 0.12  # on her left shoulder blade, fingers to the spine
 LEAD_HAND_UP = (
     0.16  # above her upper spine joint: at 0.02 the hand sat on her lower back (the owner)
 )
+# 17.21 B1: his fingers across her back and a little up (11 degrees above level in her frame,
+# toward her far shoulder blade), in the wish and the track's back side alike; was -0.25 (down).
+LEAD_FINGERS_UP = 0.20
 LEAD_ELBOW_OUT = 0.07  # past her flank
 LEAD_ELBOW_DOWN = 0.0  # level with the hand: the arm rounds, it does not hang
 # Her left arm: over his right shoulder, the elbow resting on its front, the hand on his shoulder
@@ -1949,8 +1952,8 @@ def map_line(text: str, show: bool = True) -> None:
         print("NOTE " + text)
 
 
-# m from LEAD_HAND_UP, in order of preference; -0.12 only to see where the clear region ends
-HIS_HEIGHTS = (0.0, -0.04, -0.08, -0.12, 0.04)
+# m from LEAD_HAND_UP, in order of preference (17.21: the highest with a home)
+HIS_HEIGHTS = (0.04, 0.0, -0.04, -0.08, -0.12)
 HIS_MAP_TS = tuple(i / 10 - 1 for i in range(21))  # his track, back end -1, arm end 1
 HIS_HOME_T_MOST = HIS_T_MOST  # 17.17: past it his hand would leave her back
 
@@ -1983,11 +1986,13 @@ def his_map(lead: Dancer, lp: dict, lf, foll: Dancer, her_posed: dict, her_hand,
     return cells
 
 
-def his_home_cell(cells: dict, t_wish: float) -> tuple[float, int, int] | None:
+def his_home_cell(
+    cells: dict, t_wish: float, heights: tuple = HIS_HEIGHTS
+) -> tuple[float, int, int] | None:
     """17.10 as 17.11 mends it: the clear cell, its neighbours in t and phi clear (the table
-    never moves the height), nearest the wish: the present height first, then the lower ones,
-    then the higher; t weighing MAP_T_COST of phi; none from HIS_HOME_T_MOST on. A place past
-    the track's ends is not clear."""
+    never moves the height), nearest the wish: ``heights`` in their order, the first with such a
+    cell; t weighing MAP_T_COST of phi; none from HIS_HOME_T_MOST on. A place past the track's
+    ends is not clear."""
     nphi = 360 // MAP_PHI_STEP
 
     def clear(h: float, i: int, j: int) -> bool:
@@ -1997,7 +2002,7 @@ def his_home_cell(cells: dict, t_wish: float) -> tuple[float, int, int] | None:
         return mine <= CLEAR_FAIL_DEPTH and hers <= CLEAR_FAIL_DEPTH and not under
 
     i_wish = min(range(len(HIS_MAP_TS)), key=lambda i: abs(HIS_MAP_TS[i] - t_wish))
-    for h in HIS_HEIGHTS:
+    for h in heights:
         best, home = math.inf, None
         for i, t in enumerate(HIS_MAP_TS):
             if t >= HIS_HOME_T_MOST - 1e-9:
@@ -2039,8 +2044,8 @@ def best_his_cell(cells: dict, t_wish: float) -> tuple[float, int, int]:
 
 
 def his_home_roomy(cells: dict, best: tuple[float, int, int]) -> tuple[tuple, int] | None:
-    """17.20, only when 17.10's strict rule found no home at any height: ``best`` (best_his_cell's
-    cell, taken over all heights at once) is the home if it is clear, its two neighbours in phi
+    """17.20, only when 17.10's strict rule found no home at ``best``'s height: ``best``
+    (best_his_cell's cell at that height) is the home if it is clear, its two neighbours in phi
     are clear and one of its neighbouring rows of t is clear in all three cells, that row on the
     map and not past HIS_T_MOST. Returns (the home, the row of t on its other side), or None."""
     nphi = 360 // MAP_PHI_STEP
@@ -2057,6 +2062,22 @@ def his_home_roomy(cells: dict, best: tuple[float, int, int]) -> tuple[tuple, in
     for a in (-1, 1):
         if all(clear(i + a, j + b) for b in (-1, 0, 1)):
             return (h, i, j % nphi), i - a
+    return None
+
+
+def his_home_by_height(cells: dict, t_wish: float) -> tuple[tuple, int | None] | None:
+    """17.21 B2: his home at the highest height that has one. The heights from the top, each
+    by 17.10's strict rule and then by 17.20's (its best cell among that height's cells).
+    Returns (the home, None) for a strict home, (the home, the row of t on its other side) for
+    one with room on one side, or None: the bake stops."""
+    for h in sorted({k[0] for k in cells}, reverse=True):
+        at = {k: v for k, v in cells.items() if k[0] == h}
+        home = his_home_cell(at, t_wish, (h,))
+        if home is not None:
+            return home, None
+        roomy = his_home_roomy(at, best_his_cell(at, t_wish))
+        if roomy is not None:
+            return roomy
     return None
 
 
@@ -2085,10 +2106,8 @@ def find_his_home(
     her_posed = dict(fp)
     foll.pose_arm("left", her_posed, ff, wrist, elbow)
     cells = his_map(lead, lp, lf, foll, her_posed, (palm, fingers), wish_at)
-    home = his_home_cell(cells, t_wish)
-    roomy = None if home is not None else his_home_roomy(cells, best_his_cell(cells, t_wish))
-    if roomy is not None:
-        home = roomy[0]
+    found = his_home_by_height(cells, t_wish)
+    home, other = (None, None) if found is None else found
     o, f, r = foll.chest(fp)
 
     def c(v: Vector) -> str:
@@ -2158,9 +2177,9 @@ def find_his_home(
     HIS_HOME.update(t=HIS_MAP_TS[i], phi=math.radians(j * MAP_PHI_STEP), up=LEAD_HAND_UP + h)
     lt, le, _, _ = wish_at(HIS_HOME["t"], HIS_HOME["up"])
     shoulder = lead.shoulder("right", lp)
-    rule, why = "(17.10)", ""
-    if roomy is not None:
-        rule, other = "(17.10), room on one side (17.20)", roomy[1]
+    rule, why = "(17.10), the highest height with one (17.21), strict", ""
+    if other is not None:
+        rule = "(17.10), the highest height with one (17.21), room on one side (17.20)"
         if 0 <= other < len(HIS_MAP_TS):
             depths = []
             for b in (-1, 0, 1):
@@ -5263,7 +5282,9 @@ def embrace(
     spot = round_her(foll.on_body(fp, ro - rright * LEAD_HAND_LEFT + UP * hand_up))
     inward = wrap @ foll.turned(fp, rfwd)
     sideways = wrap @ foll.turned(fp, rright)
-    wrist, palm, fingers = on_back(foll.probe, fp, spot, inward, guess, sideways - UP * 0.25)
+    wrist, palm, fingers = on_back(
+        foll.probe, fp, spot, inward, guess, sideways + UP * LEAD_FINGERS_UP
+    )
     le["right"] = round_her(
         fo - fright * (foll.half_width + LEAD_ELBOW_OUT + adjust["out"]) - UP * LEAD_ELBOW_DOWN
     )
@@ -5274,7 +5295,15 @@ def embrace(
     # toward his elbow, off her back.
     reach = lead.reach("right") + PROTRACT
     wrist, palm, fingers, slide = slide_on_back(
-        foll.probe, fp, spot, inward, guess, sideways - UP * 0.25, shoulder, reach, -sideways
+        foll.probe,
+        fp,
+        spot,
+        inward,
+        guess,
+        sideways + UP * LEAD_FINGERS_UP,
+        shoulder,
+        reach,
+        -sideways,
     )
     short["slide"] = max(short.get("slide", 0.0), slide)
     # His track on her: round her left side to the outside of her left upper arm.

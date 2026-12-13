@@ -36,7 +36,7 @@ def bake_functions(*wanted: str) -> dict:
     return names
 
 
-F = bake_functions("his_home_cell", "best_his_cell", "his_home_roomy")
+F = bake_functions("his_home_cell", "best_his_cell", "his_home_roomy", "his_home_by_height")
 TS = F["HIS_MAP_TS"]
 NPHI = 360 // F["MAP_PHI_STEP"]
 
@@ -124,30 +124,51 @@ def cells_of(rows: dict) -> dict:
 
 
 def home(cells: dict) -> tuple | None:
-    """As find_his_home takes it: the strict rule, then the best cell with room on one side."""
-    strict = F["his_home_cell"](cells, 0.0)
-    if strict is not None:
-        return strict
-    roomy = F["his_home_roomy"](cells, F["best_his_cell"](cells, 0.0))
-    return None if roomy is None else roomy[0]
+    """As find_his_home takes it (17.21): the highest height with a home, each height by the
+    strict rule and then by room on one side."""
+    found = F["his_home_by_height"](cells, 0.0)
+    return None if found is None else found[0]
 
 
 def at(h: float, t: float, phi: int) -> tuple[float, int, int]:
     return h, min(range(len(TS)), key=lambda i: abs(TS[i] - t)), phi // F["MAP_PHI_STEP"]
 
 
-def test_walk_in_keeps_its_strict_home():
+def test_the_heights_are_tried_from_the_top():
+    assert list(F["HIS_HEIGHTS"]) == sorted(F["HIS_HEIGHTS"], reverse=True)
+
+
+def test_both_walks_take_the_same_home_4_cm_higher():
+    # 17.21 B2: walk_in's strict home at -8 cm (17.20) gives way to the one-sided cell at -4.
+    for rows in (WALK_IN, WALK_IN_RIGHT):
+        cells = cells_of(rows)
+        found, other = F["his_home_by_height"](cells, 0.0)
+        assert found == at(-0.04, 0.0, 330)
+        assert abs(TS[other] + 0.1) < 1e-9  # the row t -0.1 is not clear: room on one side
+
+
+def test_a_strict_home_at_the_top_height_is_taken():
     cells = cells_of(WALK_IN)
-    assert F["his_home_cell"](cells, 0.0) == at(-0.08, 0.0, 0)
-    assert home(cells) == at(-0.08, 0.0, 0)
+    for t in (-0.1, 0.0, 0.1):
+        for phi in (345, 0, 15):
+            cells[at(0.0, t, phi)] = (-0.01, -0.01, False)
+    assert F["his_home_by_height"](cells, 0.0) == (at(0.0, 0.0, 0), None)
 
 
-def test_walk_in_right_takes_the_same_cell_with_room_on_one_side():
+def test_a_map_with_no_home_stops_the_bake():
+    cells = {k: (0.01, -0.01, False) for k in cells_of(WALK_IN)}
+    assert F["his_home_by_height"](cells, 0.0) is None
+
+
+def test_walk_in_keeps_its_strict_cell_at_its_height():
+    cells = cells_of(WALK_IN)
+    assert F["his_home_cell"](cells, 0.0, (-0.08,)) == at(-0.08, 0.0, 0)
+
+
+def test_walk_in_right_has_room_on_one_side_at_minus_8():
     cells = cells_of(WALK_IN_RIGHT)
-    assert F["his_home_cell"](cells, 0.0) is None
-    best = F["best_his_cell"](cells, 0.0)
-    assert best == at(-0.08, 0.0, 0)  # over all heights: not the one-sided cell 4 cm higher
-    found, other = F["his_home_roomy"](cells, best)
+    assert F["his_home_cell"](cells, 0.0, (-0.08,)) is None
+    found, other = F["his_home_roomy"](cells, at(-0.08, 0.0, 0))
     assert found == at(-0.08, 0.0, 0)
     assert abs(TS[other] - 0.1) < 1e-9  # the row that failed, his hand 0.5 to 1.5 cm in her
 
