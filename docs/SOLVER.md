@@ -4606,3 +4606,147 @@ Build items:
    `cadencia_left_turn` and `cadencia_left_half_turn`: the heading moves in at least 60% of
    the time between the first and the last landing (12% today); peak turning speed at most
    twice the mean; tests 7b, 7c and 13 as today.
+### 19.6 The molinete: he pivots and eventually transfers weight **[design, to build; new items, 19.5's two items are not changed]**
+
+The owner, 2026-12-12, asked what his feet do in the molinete: "He pivots and eventually
+transfers weight." So: he turns on the standing foot, led by the chest with the hips after,
+and at some point in the turn he changes to the other foot and goes on turning. His heading
+keeps turning throughout (SOLVER 5: "leader continuously rotates"). The lapiz of 19.5 is a
+decoration and is no longer the base figure; 19.5 item 1 still serves it.
+
+3. **A change of weight inside a run.** A leader's `close` or `side` step with weight and a
+   `pivot`, between `action: pivot` steps, does not end the run: the heading stays the one
+   continuous turn, the free foot comes down beside the standing foot (or at its `place`)
+   and takes the weight over that count, and the run goes on over the new foot. Accept on
+   `molinete_left` written as: side step left; pivots of 45 on the left foot for her back,
+   side and forward steps; on her fourth step `{foot: RF, action: close, pivot: {degrees:
+   45}}`; pivots of 45 on the right foot for her next three; `{foot: LF, action: close,
+   pivot: {degrees: 45}}`; close. His heading moves in every sample from the first pivot's
+   start to the last landing and never turns back; the pelvis moves from one foot to the
+   other (12 cm) in one count without a stop of the turn; hips at most 260 degrees a count;
+   test 7c for him at most 0.7 cm; her corrections under 2 cm after her places are refitted.
+4. **The chest leads a run.** With `chest: c` on the first step of a run his chest is `c`
+   ahead of his hips by the middle of the first pivot (today it is reached and then held as
+   a fixed offset, which reads as a body turned in one piece) and gives it back over the
+   last pivot, so the chest starts the turn before the hips and stops before them. Accept
+   with `chest: 20`: at the first quarter of the first pivot the chest has turned at least
+   10 degrees more than the hips; at the last landing they are within 2 degrees; her
+   landings aimed along his chest as today (tests 5, 5b and 16 pass).
+
+Where in the turn he changes feet, and whether once or twice, is not known: "eventually".
+Half way is my guess (a lesson: "I collect when she goes side").
+
+### 19.7 The cadencia turn, or a turn on the tango close **[proposal; nothing built]**
+
+The owner, 2026-12-12, on the cadencia turns: "Now that I think of it may be I recall tango
+close turn, I don't recall is there a video. You can technically turn while doing almost
+anything." Looked for on 2026-12-12: no lesson of the recommended channel turns a resolution
+(forward, side, close); its half turns (medio giro) start from a side step and send her back,
+side, forward round him, which is the molinete's family. One web search found no written
+source for a turned resolution in Argentine tango either. So there is no source, and what
+follows is mine.
+
+- The single cadencia of 19.4 stays as `cadencia_left_turn`.
+- Proposed beside it, not written: `resolution_turn_left`, the tango close with the couple
+  turning a quarter to the left over its three steps (forward quick, side quick, close slow,
+  30 degrees each), her places fitted. It needs 19.5 item 2 first, for the reason below.
+- **The turn must be seen.** 19.5 item 2 as written covers it; one addition as a new item:
+
+5. **Item 2 holds below `flow.from`.** The spreading of the couple turn's pivot applies from
+   10 degrees, not from 45: the cadencia turn's steps are 30. Accept: as item 2, on
+   `cadencia_left_turn` with its 30 degree steps.
+
+## 20. Like the lesson videos: the embrace and the size of the steps (Fable, 2026-12-12)
+
+The owner, asked how large the steps should be: "Like the lesson videos". The lessons do not
+all use one embrace, so both were read from the frames first.
+
+### 20.1 What the lessons use **[read by eye from the frames of 19.2, one lesson per figure; no measuring tool, so every number is within about 10 cm]**
+
+| figure (lesson) | embrace | chests | his step, feet apart | of his leg |
+|---|---|---|---|---|
+| back ochos (video B) | close: chests together, heads touching, his right arm round her back to her far side, her left arm round his shoulders | touching | 30 to 40 cm | 0.35 to 0.45 |
+| rock turn (another teacher) | close, the same | touching | 45 to 50 cm | 0.5 |
+| forward ochos (recommended channel) | open: his hand on her back at the ribs, her hand on his upper arm, elbows open | 25 to 35 cm apart | 55 to 60 cm | 0.65 |
+| giro (recommended channel) | starts close, opens in the turn, closes | 0 to 30 cm | 60 to 70 cm | 0.7 to 0.75 |
+
+The app: chest fronts within 1 cm in the numbers, but both bodies straight from ankle to
+head and leaning 7 degrees, her head away from his, her left hand on top of his shoulder,
+his steps 16 to 25 cm in the figures (0.2 to 0.28 of his leg; the walks' stride is 45).
+
+So the lessons mix. Chosen: **close embrace as the lessons show it** for the walks, the C1
+figures, the cadencia turns and the back ochos; **an embrace that opens and closes** for the
+forward ochos and the molinetes, where the lessons open it and the turn needs the room.
+
+### 20.2 The close embrace has a shape **[design, to build]**
+
+What reads as stiff beside video B is not the distance, it is the shape: two planks with a
+hand on a shoulder.
+
+1. **Measure first.** `tango ref measure <id> --at <seconds>`: from a frame, by pose
+   estimation, the distance between the chests, the heads and each dancer's ankles over
+   that dancer's hip-to-ankle length; and `tango anim contacts` prints the same three for a
+   clip. Accept: on the four lessons of 20.1 it reproduces the table within 10 cm, and the
+   numbers below are then corrected from it.
+2. **Heads together.** In close embrace her head rests by the right side of his: the heads'
+   centres are 22 cm apart or less (to be read from the app first; by eye about 35), each
+   head turned and tilted toward the other by what that takes, no head inside the other.
+3. **The backs are soft.** The lean is shared between the ankles and the upper back: the
+   chest comes forward over a pelvis that stays back, 3 degrees at the ankles and the rest
+   in the spine, instead of 7 at the ankles. Accept: chest fronts as today (test 5b);
+   the pelvises 35 cm apart as today (the feet need it); in a side view the line from
+   ankle to shoulder is bent at the waist by 5 to 8 degrees.
+4. **Her left arm goes round him.** In close embrace her hand lies on the back of his right
+   shoulder or his upper back, the forearm across his shoulder, not on top of the shoulder:
+   `embrace.follower_left` to try `[-0.12, -0.12, -0.06]` (today `[-0.04, -0.22, -0.10]`).
+   SOLVER 17.6's limits for her arm and hand hold unchanged; the home found by 17.9 and
+   after is searched again from the new target.
+5. **His right arm.** As 17.17 builds it: on her back, the track ending short of her side.
+   In close embrace that is what video B shows (his hand at her far shoulder blade), so
+   17.17 and 17.18 are not changed by this section in close embrace.
+
+### 20.3 The embrace opens for the forward ochos and the molinetes **[design, to build; values to try]**
+
+Today `open` is 3 to 8 cm and the lessons open 25 to 35. The arms decide how far: test 16
+allows the shoulders 47.7 cm apart on the rig and the figures are at 44 to 47 already.
+
+1. **Opening slides the hands, it does not stretch the arms.** With `open` of 0.15 or more
+   her left hand slides from his back down his upper arm to the middle of the bicep (the
+   owner's earlier rule: her hand goes to the bicep when the arm is short), and his right
+   hand slides from her back toward her side under the shoulder blade. The slide follows
+   `open` over at least one count, both ways. Accept: with `open: 0.20` in `forward_ochos`
+   test 16 passes with the shoulders up to 60 cm apart measured to the hand's new place;
+   neither elbow straighter than 150 degrees; hands on the partner (`HAND_OFF` as today).
+2. **17.17 with an open embrace.** His track ends at `HIS_T_MOST` 0.2 so that his hand does
+   not leave her back for her side. Open, her side under the shoulder blade is where the
+   lessons have his hand. New: the track's end goes from 0.2 at `open` 0 to 0.45 at `open`
+   0.20, linearly. In close embrace nothing changes, so 17.17's acceptance stands as
+   written; this is an addition after it, not a change to it.
+3. **17.18 with a sliding hand.** One curl is found over the clip. A hand that slides from
+   back to side, or from back to bicep, lies on two surfaces: where a clip has both, a curl
+   is found for each end and blended over the slide. Accept: `FINGER_OFF` at most 1 cm at
+   both ends; no finger joint turning more than 1 degree outside the slide. Clips without
+   `open` of 0.15 or more are byte-identical to 17.18's.
+4. **Content, after 1 to 3:** `open: 0.20` on the pivots of `forward_ochos`,
+   `travelling_forward_ochos` and the molinetes, 0 on their last step; her places refitted.
+
+### 20.4 The steps are longer **[values and content; not changed yet, see why]**
+
+Targets from 20.1, as shares of the stepping dancer's leg: his side step in the ochos 0.4
+(36 cm; 20 today); the rock of a cadencia 0.5 (45 cm between his feet; 18 today); his and
+her steps round each other in the forward ochos and the giro 0.6 to 0.7 (55 to 60 cm; 25
+to 35 today). The walks were not in the frames looked at; `steps.stride` (S 0.45, Q 0.34)
+and `steps.side` (0.38) stay until item 1 of 20.2 has measured a walking lesson.
+
+Why not today: every turning figure's `place` values are absolute, fitted to under 2 cm
+against the other role and to the shoes' clearance (tests 7b, 7c, 13), and Opus is building
+19.3 item 1, which refits the same places. Longer steps go in as a content pass by me,
+figure by figure, when 19.3 and 19.5 have landed. Known limit, measured 2026-12-12: the rock
+of the cadencia turn at 25 cm and the couple turning 45 degrees a step puts the partners'
+shoes 5.1 cm into each other; longer rocks need the turn spread over the step (19.5 item 2)
+before they can be tried.
+
+5. **A tool for the pass.** `tango anim fit <figure>`: moves each of her `place` values by
+   the correction test 13 reports until it is under 0.2 cm, and prints the new lines
+   (what the scratch script did for 19.4). Accept: on the committed library it changes no
+   `place` by more than 0.2 cm.

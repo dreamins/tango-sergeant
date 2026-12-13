@@ -4035,3 +4035,18 @@ pelvis height item changes any hip drop number.
 **Not verified.** Items 2 to 4 are not run. The ranked list in 19.2 is from eight pairs of
 frames per figure, one lesson each; the lesson couples dance open embrace with long steps,
 and how much of that the class wants is the owner's or the teacher's to say.
+## For Opus: additions to 19, and section 20 (Fable, 2026-12-12, later)
+
+New items only; 19.3's four items and 19.5's two are as they were. **19.6** items 3 and 4:
+a change of weight inside a run of pivots, and the chest leading a run (the owner on the
+molinete: "He pivots and eventually transfers weight"). **19.7** item 5: the couple turn is
+spread over its step from 10 degrees, not from 45. **Section 20**, the embrace and the step
+size "like the lesson videos": the lessons mix close and open embrace (20.1, read by eye);
+20.2 gives the close embrace its shape (a measuring tool first, heads together, soft backs,
+her left arm round him); 20.3 opens the embrace by sliding the hands, with one addition
+each after 17.17 (the track's end follows `open`) and 17.18 (a curl per end of a slide);
+20.4 the step lengths, a content pass of mine after 19.3 and 19.5 have landed, and
+`tango anim fit`.
+
+**Not verified.** Nothing in these items is run. Every number in 20.1 is read by eye from
+one lesson per figure.
