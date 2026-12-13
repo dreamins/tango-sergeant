@@ -1452,7 +1452,21 @@ class Dancer:
         if flowing:
             # SOLVER 18.9, A: a flow pivot has the whole transition, eased evenly.
             t_pivot = flow_interval(a, window, m)
-        if rs.pivot:
+        if rs.pivot and index in self.runs and not flowing:
+            # SOLVER 19.6, 3: a change of weight that ends a run: the standing foot goes on
+            # turning over the run's curve until the landing, the heading with it.
+            s0, s1, shape, part = self.runs[index]
+            stand_time = s0
+            stand = self.foot(standing, s0)
+            spin = Spin(s0, s1, stand.xy, delta, shape, self._late(delta, shape))
+            prior = self.tracks[standing][-1]
+            if isinstance(prior, Pivoting):
+                prior = prior.prior  # the heel is already up from the run
+            self._pivot_support(standing, a, s0, delta)
+            self._push(standing, Pivoting(spin, stand, heel_pitch, prior, part), where)
+            self.turns.append(Turn(s0, s1, delta, shape, t_pivot, spin.late))
+            record.pivot = (s0, s1)
+        elif rs.pivot:
             stand_time = t_pivot[0]
             stand = self.foot(standing, t_pivot[0])
             late = 1.0 if flowing else self._late(delta)
@@ -2212,13 +2226,35 @@ def solve(
                 runs[-1].append(i)
             elif here is not None and here[1] != 0:
                 runs.append([i])
+        if dancer is leader:
+            # SOLVER 19.6, 3 (19.8, 9): his change of weight on the last pivot of a run, a
+            # `close` or `side` of the free foot with weight and a pivot the same way, ends the
+            # run instead of following it: the heading stays the one turn.
+            for run_steps in (r for r in runs if len(r) >= 2):
+                at = real.index(run_steps[-1])
+                if at + 1 >= len(real):
+                    continue
+                nxt = real[at + 1]
+                rs = all_steps[nxt].step.leader
+                foot, delta = pivot_of(all_steps[run_steps[-1]].step.leader)  # type: ignore[misc]
+                if (
+                    rs is not None
+                    and rs.action in ("close", "side")
+                    and rs.transfers
+                    and rs.foot == other(foot)
+                    and rs.pivot is not None
+                    and rs.pivot.feet != "both"
+                    and rs.pivot.degrees * delta > 0
+                ):
+                    run_steps.append(nxt)
         for run_steps in (r for r in runs if len(r) >= 2):
             first = run_steps[0]
             start_at = all_steps[first].land - wins[first] * (1.0 - motion.pivot.start)
             times = [start_at] + [all_steps[i].land for i in run_steps]
             angles = [0.0]
             for i in run_steps:
-                angles.append(angles[-1] + pivot_of(getattr(all_steps[i].step, dancer.role))[1])  # type: ignore[index]
+                rs = getattr(all_steps[i].step, dancer.role)
+                angles.append(angles[-1] + math.radians(rs.pivot.degrees))
             curve = Monotone(times, angles)
             last = len(run_steps)
             for k, i in enumerate(run_steps, start=1):

@@ -994,6 +994,35 @@ def test_test_17_measures_the_stop_between_any_two_weight_steps():
     assert any(f.startswith("17 steps") for f in check(couple, poses, strict).failures)
 
 
+def test_a_change_of_weight_ends_a_run_without_stopping_the_turn():
+    # SOLVER 19.6, 3 (19.8, 9): pivots on the left foot, then the right foot closes with weight
+    # and a pivot the same way: one turn, the heading moving until that landing.
+    p = {"foot": "LF", "action": "pivot", "pivot": {"degrees": 45}}
+    fig = figure(
+        [
+            ("S", {"foot": "LF", "action": "side", "dir": "L"}, None),
+            ("Q", p, None),
+            ("Q", p, None),
+            ("Q", p, None),
+            ("Q", {"foot": "RF", "action": "close", "pivot": {"degrees": 45}}, None),
+            ("S", {"foot": "LF", "action": "close", "weight": "none"}, None),
+        ]
+    )
+    couple = solve_figure(fig, MOTION, strict=False)
+    lead = couple.leader
+    assert sorted(lead.runs) == [1, 2, 3, 4]
+    assert lead.runs[4][3] == "last"
+    change = next(r for r in lead.landings if r.index == 4)
+    assert change.transfers and change.pivot == pytest.approx((lead.runs[4][0], change.land))
+    u = np.linspace(lead.runs[1][0], change.land, 300)
+    yaw = np.array([lead.yaw(float(t)) for t in u])
+    assert (np.diff(yaw) > 0.0).all()
+    assert math.degrees(yaw[-1] - yaw[0]) == pytest.approx(180.0)
+    assert lead.weighted == "RF"
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert not [f for f in report.failures if f.startswith(("4 ", "6 ", "7"))]
+
+
 def test_a_long_turn_turns_the_foot_the_same_way():
     fig = figure([("S", {"foot": "LF", "action": "fwd", "turn": 190}, None)])
     couple = solve_figure(fig, MOTION, strict=False)

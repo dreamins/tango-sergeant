@@ -4952,6 +4952,21 @@ nothing left to do for him; whether the count keeps it as a pause is a content m
 when item 3 lands. In `molinete_right` the same: seven pivots on the right foot, the change
 on the step out that the owner described.
 
+**Item 3 built, on the last pivot as 19.8 item 9 rules (Opus, 2026-12-12).** A leader's
+`close` or `side` of the free foot, with weight and a one-foot pivot the same way, right
+after a run of two or more `action: pivot` steps, is the run's last step: the heading's one
+monotone curve runs to its landing, the standing foot turns on that curve until the landing
+(heel already up, not raised again), the free foot lands in the turning frame, and the
+weight goes over (as a couple turn's: from where the pivot would have started). Nothing on
+main has such a step, so no clip changes until 19.8 item 9's content goes in. Measured with
+those steps of `molinete_left` (rig): the heading moves in every sample from the first
+pivot's start (0.60) to the change's landing (9.00), at 1.4 degrees a count or more, never
+back, 360 degrees; hips at most 60 degrees a count; the pelvis goes 13.8 cm from the left
+foot to the right, faster than 5 cm a count from 8.37 to 9.33 (0.96 count), the turn at
+3 degrees a count or more until the landing (it ends there, the run's end; the shift goes on
+0.4 count); his 7c 0.6 cm. From that landing to the weightless close at 10 the heading
+stands, as the content asks. Her corrections: with 19.8 item 9.
+
 ### 19.7 The cadencia turn, or a turn on the tango close **[proposal; nothing built]**
 
 The owner, 2026-12-12, on the cadencia turns: "Now that I think of it may be I recall tango
