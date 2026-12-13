@@ -4371,3 +4371,21 @@ Four commits on main, one an item; the numbers are in SOLVER 20.8's notes.
 
 Nothing was published and no untagged clip was baked: the app's `travelling_back_ochos` and
 `molinete_right` files are from before item 1 until the next release bake.
+
+## Built by Fable: the closed hand and his hand on its fingers in the walks (SOLVER 17.23) (2026-12-13)
+
+In `bake.py`, one commit, with `tests/test_bake_his_hand.py`:
+
+- `ON_FINGERS` (`hand_stays`): in a clip where his right hand keeps one cell, it is laid on
+  eight points and shifted and pitched (`lay_on_fingers`, Opus's draft of 17.22), its wrist
+  bends to `WRIST_REST` 70 (`wrist_most`), and `HAND_OFF` is read at his knuckles. Every
+  other clip keeps 17.21's item 1 to the digit.
+- The grip: her four fingers and his forefinger are closed without testing them against
+  each other (`without_fingers`, `grip_crossed`; `GRIP_IN` leaves the pairs out and prints
+  their depth); his thumb comes back (`thumb_back`) and closes up to `THUMB_HOLD` past what
+  it already stands in (`not_in`).
+
+**For Opus, next**: re-bake every clip into the app's files, run the gate over all of them
+and walk the app; nothing here was baked untagged. Open, in 17.23's last list: the turning
+clips' right hand, a sequence with one turning figure (it keeps the old laying for all of
+it), his middle finger's first joint at 0 in two clips, the arch.

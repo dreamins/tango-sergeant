@@ -4098,6 +4098,97 @@ this item 1): `back_ochos-o22.back_hand.c2.4.png`, `molinete_right-o22.back_hand
 `walk_in-o22c.embrace.c1.png`. Of the trials, `behind_leader` at count 1: `walk_in-g22` (the
 corner place), `walk_in-h4` and `cadencia_in_place-h4` (no joint under 0 first).
 
+### 17.23 What lands of 17.22: on its fingers where his hand stays; the grip closes past itself **[built by me this once (the coordinator's ruling, to save a round), baked and looked at in walk_in, walk_in_right, cadencia_in_place, back_ochos, molinete_right, forward_ochos and seq1; the turning clips' right hand is left as 17.21's item 1 has it]**
+
+17.22 came back three ways (its Built note). Ruled so that something lands, and built.
+
+**1. His right hand is laid on its fingers only where it stays.** `clear_paths` gives his
+hand a place on its track and a swing of its elbow per sample. Where both are the same over
+the whole clip (`hand_stays`: the walks, the figures in place), 17.22's laying on eight
+points is used, with `hand_shift_pitch`, and `HAND_OFF` is read at his knuckles. Where
+either moves, the clip keeps 17.21's item 1 whole: laid by its wrist, the palm read as
+before. One switch a clip (`ON_FINGERS`), never within one: a hand laid two ways in one
+clip would step between them.
+
+**2. `WRIST_REST` (70) goes with that switch.** Without it the eight points do not land:
+tried in walk_in with `WRIST_BEND` 55 throughout, his knuckles stood 2.2 cm off her in every
+sample (the hand is measured as posed, and the pose was clamped). With it, the walks ask 31
+degrees of the wrist. In a clip where the hand travels the wrist bends to 55 as before, so
+17.22's "limit it met" is the walks' and nothing is asked of the turning clips.
+
+**3. The grip: her fingers and his forefinger close past each other.** Her four fingers lie
+across his forefinger (17.19 D: 1.2 cm into each other at the straight pose in walk_in, 0.3
+to 0.6 in cadencia_in_place). Each kept the other out: his forefinger stood straight, hers
+bent back to -15. No place of her hand cures both (17.22's Built note: 49 places). So the
+two are not tested against each other:
+
+- her four fingers close on his hand less his forefinger's three bones;
+- his middle, ring and little finger close on her whole hand, as before;
+- his forefinger closes on her hand less her four fingers (her palm and thumb stop it);
+- `GRIP_IN` leaves those pairs out (`grip_crossed`) and their depth is printed beside it.
+
+What it costs: her fingers and his forefinger are 0.7 to 1.4 cm into each other, inside the
+closed hand. Looked for in the `grip` still of walk_in and from `behind_leader`: not seen.
+
+**4. His thumb comes back and closes.** After the fingers: the 45 degrees of 17.15 are
+taken back until the thumb touches her hand (`thumb_back`; 0 to 5 degrees: her fingers are
+there at once), then it closes at most `THUMB_HOLD` (20, 45, 45) on her hand less whatever
+of it the thumb already stands in (`not_in`). Opened away from that, as 17.11 has it, it
+stood up out of the hold at -15 (cadencia_in_place). Her thumb is as it was.
+
+Not built from 17.21 and 17.22: the arch (A3), the lighter fingers (A4), her place searched,
+touching read along the finger. The owner's "like an arch" is therefore still open; what is
+answered is the high five.
+
+**Numbers** (tagged bakes, `TANGO_CLEAR_SOLVE=1`, the characters' sizes). `CLEAR_FAIL` 0 and
+lift jumps 0 in all seven; the gate (`release.jumpy_clips`, `uncleared_clips`) passes on all
+seven; every grip joint 0.0 degrees a sample in all seven.
+
+| his right hand | walk_in | walk_in_right | cadencia_in_place | back_ochos | molinete_right | forward_ochos |
+| --- | --- | --- | --- | --- | --- | --- |
+| laid | on its fingers | on its fingers | on its fingers | by its wrist | by its wrist | by its wrist |
+| first joints; second, third | 15 to 25; 0 | 15 to 25; 0 to 5 | 15 to 25; 0 to 5 | as item 1 | as item 1 | as item 1 |
+| fingertip off | 1.4 cm | 1.4 | 1.3 | 8.1 | 6.3 | 7.5 |
+| on her (knuckles; palm) | 100 % | 100 % | 100 % | 90 % | 90 % | 88 % |
+| heel off, most | 1.4 cm | 1.3 | 1.3 | - | - | - |
+| upper arm / forearm / hand, a sample | 0.6 / 0.8 / 1.0 | 0.7 / 0.9 / 1.0 | 0.8 / 1.1 / 1.2 | 31.1 / 24.1 / 17.5 | 12.5 / 11.4 / 11.1 | 7.1 / 8.7 / 5.4 |
+
+The three turning columns are item 1's numbers to the digit (forward_ochos' 88 % is the
+`HAND_OFF` warning it had).
+
+| the grip | walk_in | walk_in_right | cadencia_in_place | back_ochos | molinete_right | forward_ochos |
+| --- | --- | --- | --- | --- | --- | --- |
+| his forefinger | 35, 50, 30 | 35, 50, 30 | 35, 50, 30 | 35, 50, 30 | 35, 50, 30 | 35, 50, 30 |
+| his middle finger's first joint | 30 | 30 | 0 | 35 | 30 | 0 |
+| his thumb (back; joints) | 5; 0, 45, 45 | 5; 0, 45, 45 | 0; 20, 45, 45 | 1; 0, 45, 45 | 5; 0, 45, 45 | 0; 20, 45, 45 |
+| her joints under 0 | little finger -3 | little finger -3 | none | little finger -6 | little finger -3 | thumb -8 |
+| `GRIP_IN` (0.3 cm) | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| closed past each other | 0.7 cm | 0.7 | 1.2 | 1.4 | 0.7 | 1.2 |
+
+seq1 (his hand travels, so laid by its wrist for the whole sequence): the grip as
+forward_ochos (his forefinger 35, 50, 30; his thumb 0; 20, 45, 45; her thumb -8; `GRIP_IN`
+0.1, closed past each other 1.2 cm; no excess at the wrists in 1919 of 1921 samples); his
+right hand's fingertip 7.6 cm off, palm on her 98 %, arms 7.1 / 8.7 / 5.9; his right hand's
+first joints in its walks are still bent back.
+
+**Left open, for a later round.**
+
+- The turning clips' right hand (fingertips 6 to 8 cm off, first joints at -15): 17.22's
+  reading stands (laid by a wrist with nothing under it), and so does Opus's of why the
+  eight points fail there (the pitch puts the heel into her where her back turns, the
+  clearing lifts the hand). A sequence with one turning figure keeps the old laying for
+  all of it, its walks too.
+- His middle finger's first joint at 0 in cadencia_in_place and forward_ochos (its second
+  and third close, so it does not stand up; it is not laid round her hand either).
+- Her little finger at -6 in back_ochos, her thumb at -8 in forward_ochos.
+- The arch.
+
+Stills, on the owner's machine under `out/anim/`: `walk_in-f3.behind_leader.c1.png`,
+`cadencia_in_place-f3.behind_leader.c1.png`, `forward_ochos-f3.behind_leader.c1.png`,
+`seq1-f3.behind_leader.c1.png`, `walk_in_right-f3.back_hand.c1.png`,
+`back_ochos-f3.back_hand.c2.4.png`, `molinete_right-f3.back_hand.c5.9.png`,
+`walk_in-f2.grip.c1.png` (the grip before the thumb's last change).
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",
