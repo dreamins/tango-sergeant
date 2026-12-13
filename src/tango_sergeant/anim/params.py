@@ -170,6 +170,9 @@ class Couple(_M):
     # SOLVER 19.8, 6: her landing is aimed at his frame this share of the step's own duration
     # after its landing, apart from where the weight shift ends (weight.after).
     aim_after: float = 0.40
+    # SOLVER 19.5, 2 and 19.7, 5: a couple turn's pivot of this many degrees or more, each
+    # dancer's, on a weight step of both, is spread over the step.
+    spread_from: float = 10.0
 
 
 class HerLeft(_M):

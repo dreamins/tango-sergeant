@@ -1086,6 +1086,9 @@ class Dancer:
         self.down_now = -math.inf  # the step being solved: when its foot lands
         self.held: set[int] = set()  # steps whose arrival a late close may not move (19.3, 2)
         self.turny: set[int] = set()  # steps that keep weight.turning (19.8, 6)
+        self.spread_turns: set[int] = set()  # couple turns whose pivot runs through the step
+        # ... and their heading's interval and share of the curve (SOLVER 19.5, 2)
+        self.spread_runs: dict[int, tuple[float, float, Callable[[float], float]]] = {}
         turnout = math.radians(motion.steps.turnout)
         back = motion.weight.support_back
         free = other(weighted)
@@ -1453,6 +1456,22 @@ class Dancer:
         if flowing:
             # SOLVER 18.9, A: a flow pivot has the whole transition, eased evenly.
             t_pivot = flow_interval(a, window, m)
+        # SOLVER 19.5, 2: in a couple turn the pivot is spread over its step: the standing foot
+        # turns from the release of the stepping foot to the landing, and the heading on to the
+        # end of the weight shift, both eased, instead of a swivel before the step.
+        spread = (
+            rs.pivot is not None
+            and index in self.spread_runs
+            and index not in self.runs
+            and not flowing
+        )
+        turn_from, turn_to, t_leave = t_pivot[0], t_pivot[1], t_pivot[0]
+        shape = None
+        if spread:
+            # The heading (the body, "from up to down") from the release; the standing foot from
+            # where the weight leaves it (SOLVER 5, rule 2), as before, to the landing.
+            turn_from, turn_to, shape = self.spread_runs[index]
+            t_pivot = (t_pivot[0], land)
         if rs.pivot and index in self.runs and not flowing:
             # SOLVER 19.6, 3: a change of weight that ends a run: the standing foot goes on
             # turning over the run's curve until the landing, the heading with it.
@@ -1470,12 +1489,15 @@ class Dancer:
         elif rs.pivot:
             stand_time = t_pivot[0]
             stand = self.foot(standing, t_pivot[0])
-            late = 1.0 if flowing else self._late(delta)
+            late = 1.0 if flowing or spread else self._late(delta)
             spin = Spin(t_pivot[0], t_pivot[1], stand.xy, delta, late=late)
             prior = self.tracks[standing][-1]
-            self._pivot_support(standing, a, t_pivot[0], delta, still=not flowing)
+            still = not (flowing or spread)
+            self._pivot_support(standing, a, t_pivot[0], delta, still=still)
             self._push(standing, Pivoting(spin, stand, heel_pitch, prior), where)
-            self.turns.append(Turn(t_pivot[0], t_pivot[1], delta, late=spin.late, pivot_of=index))
+            self.turns.append(
+                Turn(turn_from, turn_to, delta, shape, late=spin.late, pivot_of=index)
+            )
             record.pivot = t_pivot
         if turn:
             t0, t1, shape = self.turn_runs.get(index, (a, land, None))
@@ -1592,7 +1614,7 @@ class Dancer:
             keeps = index in self.keeps and not turning
             if turning:
                 # A couple turn: the weight leaves as the pivot starts (SOLVER 5, rule 2).
-                t0 = min(t0, t_pivot[0])
+                t0 = min(t0, t_leave)  # where the pivot started before it was spread (19.5, 2)
             elif keeps:
                 # SOLVER 18.9, C: she makes a flow pivot and he keeps moving: from his last
                 # arrival on, no hold, not even for a small pivot of his own (a large one is
@@ -2180,6 +2202,54 @@ def solve(
 
     turning = {i for i in real if couple_turn(all_steps[i].step)}
     leader.couple_turns = follower.couple_turns = turning
+
+    def pivots_stepping(rs: RoleStep | None) -> bool:
+        return (
+            rs is not None
+            and rs.action != "pivot"
+            and rs.transfers
+            and rs.pivot is not None
+            and rs.pivot.feet != "both"
+            and abs(rs.pivot.degrees) >= cfg.spread_from
+        )
+
+    # SOLVER 19.5, 2: a couple turn on a weight step of both, each with a pivot, spreads it:
+    # the heading turns from the stepping foot's release to the end of the weight shift. Such
+    # steps in a row, turning the same way, are one monotone curve, like a run of pivots, so
+    # the turn does not slow between them; at the end of each step's shift (where she aims at
+    # his frame) the heading is what it was.
+    leader.spread_turns = follower.spread_turns = {
+        i
+        for i in turning
+        if pivots_stepping(all_steps[i].step.leader) and pivots_stepping(all_steps[i].step.follower)
+    }
+    # A couple turn keeps weight.turning (19.8, 6): the end of its shift.
+    after = motion.weight.after if motion.weight.turning is None else motion.weight.turning
+    for dancer in (leader, follower):
+        groups: list[list[int]] = []
+        for n, i in enumerate(real):
+            if i not in dancer.spread_turns:
+                continue
+            deg = getattr(all_steps[i].step, dancer.role).pivot.degrees  # type: ignore[union-attr]
+            if groups and groups[-1][-1] == real[n - 1] and deg * groups[-1][0] > 0:
+                groups[-1].append(i)
+            else:
+                groups.append([deg, i])  # type: ignore[list-item]
+        for group in groups:
+            run_steps = group[1:]
+            first = run_steps[0]
+            win = wins[first]
+            split = motion.timing.slow if win >= 2 else motion.timing.quick
+            times = [all_steps[first].land - win + split.release * win]
+            angles = [0.0]
+            for i in run_steps:
+                s = all_steps[i]
+                times.append(s.land + after * COUNTS[s.step.count])
+                rs = getattr(s.step, dancer.role)
+                angles.append(angles[-1] + math.radians(rs.pivot.degrees))
+            curve = Monotone(times, angles)
+            for k, i in enumerate(run_steps, start=1):
+                dancer.spread_runs[i] = (times[k - 1], times[k], curve.share(k))
     leader.wait_for_her = {
         i
         for i in real

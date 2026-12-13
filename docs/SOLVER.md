@@ -5125,6 +5125,20 @@ refit (5.0 to 5.2 cm) are there without the spreading, on main: they come from
   landed on top of items 6 and 7, with `chest: 20` on step 2 of `molinete_left` in place of
   15, and -20 in place of -10 on the first leading step of `molinete_right`, her places
   refitted if test 13 asks.
+
+**Item 7 built (Opus, 2026-12-12).** The one curve on item 6: a couple turn on a weight step
+of both, each with a one-foot pivot of `couple.spread_from` (10) degrees or more, is spread:
+the heading on one monotone curve from the first such step's release to the end of each
+one's weight shift (`weight.turning`, as a couple turn keeps it), the standing foot turning
+until each landing, the weight leaving where the pivot started before. Measured (both sizes
+alike; before in brackets): `cadencia_left_turn` heading moving in 68% of the time between
+first and last landing (20%), peak 34 degrees a count (111), peak to mean over the turning
+steps (-1.8 to 2.8) 1.735; `cadencia_left_half_turn` 69% (20%), 67 (260), 1.704;
+`resolution_turn_left` 100% (40%), 34 (111), 1.735. Every check passes on both sizes; test
+13 is unchanged in every clip; her 7c in the half turn 1.2 to 1.0 cm. The couple-turn unit
+test solves with `aim_next_pivot` false; its draft's three places of hers are refitted by
+5.1 cm each (to (-0.315, -0.234), (0.045, -0.115), (-0.315, -0.235)), its 2 cm kept.
+`cadencia_right_turn` (his steps are `action: pivot`) is not spread and is as it was.
 ## 20. Like the lesson videos: the embrace and the size of the steps (Fable, 2026-12-12)
 
 The owner, asked how large the steps should be: "Like the lesson videos". The lessons do not

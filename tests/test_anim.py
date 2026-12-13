@@ -658,24 +658,25 @@ def test_a_hold_with_free_stay_leaves_the_free_foot_where_it_stands():
 
 
 def half_turn() -> Figure:
-    """The reference-sized cadencia turn of SOLVER 5, "The couple turn": 60 degrees a change."""
+    """The reference-sized cadencia turn of SOLVER 5, "The couple turn": 60 degrees a change.
+    Her places refitted by 5.1 cm each for her aim without his next pivot (SOLVER 19.9)."""
     p = {"degrees": 60}
     return figure(
         [
             (
                 "Q",
                 {"foot": "LF", "action": "fwd", "place": {"x": 0.18, "y": 0.0}, "pivot": p},
-                {"foot": "RF", "action": "back", "place": {"x": -0.312, "y": -0.285}, "pivot": p},
+                {"foot": "RF", "action": "back", "place": {"x": -0.315, "y": -0.234}, "pivot": p},
             ),
             (
                 "Q",
                 {"foot": "RF", "action": "back", "place": {"x": -0.18, "y": -0.12}, "pivot": p},
-                {"foot": "LF", "action": "fwd", "place": {"x": 0.092, "y": -0.136}, "pivot": p},
+                {"foot": "LF", "action": "fwd", "place": {"x": 0.045, "y": -0.115}, "pivot": p},
             ),
             (
                 "S",
                 {"foot": "LF", "action": "fwd", "place": {"x": 0.18, "y": 0.0}, "pivot": p},
-                {"foot": "RF", "action": "back", "place": {"x": -0.274, "y": -0.205}, "pivot": p},
+                {"foot": "RF", "action": "back", "place": {"x": -0.315, "y": -0.235}, "pivot": p},
             ),
             ("S", {"foot": "RF", "action": "close"}, {"foot": "LF", "action": "close"}),
         ]
@@ -698,7 +699,11 @@ def test_a_couple_turn_is_both_turning_the_same_way_unled_by_his_chest():
 def test_in_a_couple_turn_she_goes_round_him():
     # SOLVER 5, the couple turn: her weight shifts start with the pivot and go round his pelvis,
     # so her distance from him stays between its two ends; the chests stay in contact (5b).
-    couple = solve_figure(half_turn(), BEFORE_FLOW, strict=False)
+    # Solved as production aims her, without his next pivot (SOLVER 19.8, 7).
+    motion = BEFORE_FLOW.model_copy(
+        update={"couple": BEFORE_FLOW.couple.model_copy(update={"aim_next_pivot": False})}
+    )
+    couple = solve_figure(half_turn(), motion, strict=False)
     lead, foll = couple.leader, couple.follower
     pivots = {r.index: r.pivot for r in foll.landings if r.pivot is not None}
     turning = [s for s in foll.shifts if s.centre is not None]
@@ -716,7 +721,7 @@ def test_in_a_couple_turn_she_goes_round_him():
         for u in np.linspace(shift.t0, stop, 25):
             gap = math.dist(foll.pelvis(float(u)), lead.pelvis(float(u)))
             assert min(ends) - 1e-3 <= gap <= max(ends) + 1e-3
-    report = check(couple, sample(couple, BEFORE_FLOW), BEFORE_FLOW)
+    report = check(couple, sample(couple, motion), motion)
     assert not [f for f in report.failures if f.startswith(("5 ", "5b", "7b", "13"))]
     assert report.metrics["correction_max"] < 0.02
 
@@ -1023,6 +1028,32 @@ def test_a_change_of_weight_ends_a_run_without_stopping_the_turn():
     assert lead.weighted == "RF"
     report = check(couple, sample(couple, MOTION), MOTION)
     assert not [f for f in report.failures if f.startswith(("4 ", "6 ", "7"))]
+
+
+def test_a_couple_turn_spreads_its_pivot_over_the_step():
+    # SOLVER 19.5, 2: both dancers pivot the same way on a weight step: the heading turns from
+    # the first stepping foot's release to the end of the last weight shift, one monotone
+    # curve through the turning steps; the standing foot turns until each landing.
+    fig = LIB.figures["cadencia_left_turn"]
+    couple = solve_figure(fig, MOTION, lib=LIB)
+    lead = couple.leader
+    assert {0, 1, 2} <= lead.spread_turns
+    first, last = lead.landings[0], lead.landings[2]
+    t0 = first.land - 2.0 + MOTION.timing.slow.release * 2.0  # the first step: a window of 2
+    t1 = last.land + MOTION.weight.turning * 2.0  # the last turning step is a slow
+    assert lead.landings[1].pivot[1] == pytest.approx(lead.landings[1].land)
+    u = np.linspace(t0, t1, 400)
+    yaw = np.degrees([lead.yaw(float(t)) for t in u])
+    rate = np.diff(yaw) / (u[1] - u[0])
+    assert (rate > 0.0).all()  # turning left all through, no stop
+    mean = (yaw[-1] - yaw[0]) / (t1 - t0)
+    assert rate.max() <= 2.0 * mean
+    assert check(couple, sample(couple, MOTION), MOTION).failures == []
+    # Below couple.spread_from it is the swivel before the step, as before.
+    high = MOTION.model_copy(
+        update={"couple": MOTION.couple.model_copy(update={"spread_from": 31.0})}
+    )
+    assert solve_figure(fig, high, lib=LIB).leader.spread_turns == set()
 
 
 def test_a_long_turn_turns_the_foot_the_same_way():

@@ -119,6 +119,10 @@ couple:                      # SOLVER section 5; the frame is the leader's hips
   # SOLVER 19.8, 6: her landing is aimed at his frame this share of the step after its landing.
   # It was weight.after's job too; apart, the weight can arrive later and no place of hers moves.
   aim_after: 0.40
+  # SOLVER 19.5, 2: a couple turn's pivot is spread over its step, the heading from the release
+  # to the end of the weight shift, one curve through such steps in a row; from this many
+  # degrees, each dancer's (19.7, 5: the cadencia turn's steps are 30).
+  spread_from: 10
 
 embrace:                     # hand targets, x forward, y left, in the frame named
   leader_right: [-0.08, -0.06, -0.12]   # follower's frame; z from her shoulder height
