@@ -183,7 +183,7 @@ def plan_svg(couple: Couple, poses: Poses, scale: float = 400.0) -> str:
         for n, rec in enumerate(couple.dancer(role).landings):  # type: ignore[arg-type]
             if rec.target is None or rec.foot is None:
                 continue
-            k = poses.index(rec.land)
+            k = poses.index(rec.foot_down)
             yaw = float(d.foot_yaw[rec.foot][k])
             x, y = rec.target
             tip = (x + 0.06 * math.cos(yaw), y + 0.06 * math.sin(yaw))

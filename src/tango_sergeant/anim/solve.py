@@ -902,6 +902,13 @@ class Landing:
     tight: bool = False
     pivot: tuple[float, float] | None = None  # interval of a pivot on the standing foot
     touch: float | None = None  # her foot is down early, from here (SOLVER 12, A2)
+    down: float | None = None  # a close on a slow: the foot lands here, after the count (19.3, 2)
+    late: bool = False  # its arrival was moved by a late close, its own or the next (19.3, 2)
+
+    @property
+    def foot_down(self) -> float:
+        """When the moving foot is on its target: the count, or later for a late close."""
+        return self.land if self.down is None else self.down
 
 
 # (index, landing time, step duration, nominal ball, foot yaw, transfers, tight cross) ->
@@ -923,6 +930,13 @@ def around(centre: Callable[[float], Vec], t0: float, a: Vec, rb: Vec, s: float,
     r = da + (db - da) * s
     bearing = ba + turn * s
     return add(centre(u), (r * math.cos(bearing), r * math.sin(bearing)))
+
+
+def late_close(rs: RoleStep | None, count: str, motion: Motion) -> float:
+    """SOLVER 19.3, 2: how long after its count a close on a slow lands (counts; 0: on it)."""
+    if rs is None or rs.action != "close" or count != "S":
+        return 0.0
+    return motion.timing.close_late * COUNTS[count]
 
 
 def couple_turn(step: Step) -> bool:
@@ -1066,6 +1080,11 @@ class Dancer:
         # This dancer's next step, set by the caller before each step: whether a freed foot
         # stays where it stands (SOLVER, Forward ochos, the toe rule).
         self.next_step: RoleStep | None = None
+        # SOLVER 19.3, 2: a close on a slow is still landing until here; no foot leaves, and no
+        # step is measured from a foot, before it.
+        self.free_from = -math.inf
+        self.down_now = -math.inf  # the step being solved: when its foot lands
+        self.held: set[int] = set()  # steps whose arrival a late close may not move (19.3, 2)
         turnout = math.radians(motion.steps.turnout)
         back = motion.weight.support_back
         free = other(weighted)
@@ -1078,6 +1097,12 @@ class Dancer:
             self.starts[foot] = [-math.inf]
 
     # -- evaluation ---------------------------------------------------------------------------
+
+    def _partner_landing(self, index: int) -> Landing | None:
+        """The partner's landing on step ``index`` (the follower's partner is solved first)."""
+        if self.partner is None:
+            return None
+        return next((r for r in self.partner.landings if r.index == index), None)
 
     def centre_end(self, index: int, t1: float) -> Vec | None:
         """Where the partner's step ``index`` brings his body: his support point at the
@@ -1266,11 +1291,17 @@ class Dancer:
         adjust: Adjust | None = None,
         lane_shift: dict[str, float] | None = None,
         toe_rest: bool = True,
+        own: bool = False,
     ) -> Landing:
+        """Solve one step. ``own``: a step the solver adds (a hold's close, the way back to
+        neutral), which keeps its count (SOLVER 19.3, 2 is for the content's closes)."""
         record = Landing(index, self.role, land, None, "hold")
         a = land - window
+        # Where the feet are measured from and when a foot may leave: after a late close has
+        # landed (SOLVER 19.3, 2), else the window's start.
+        a_feet = max(a, self.free_from)
         if rs is None or rs.action == "hold":
-            if not self.free_collected(a) and (rs is None or rs.free != "stay"):
+            if not self.free_collected(a_feet) and (rs is None or rs.free != "stay"):
                 # Mid-stride, the free foot closes without weight on the hold's count.
                 close = RoleStep(
                     foot=other(self.weighted),
@@ -1279,7 +1310,7 @@ class Dancer:
                     partner_side=self.lane,  # type: ignore[arg-type]
                     lower=rs.lower if rs is not None else None,
                 )
-                return self.apply(index, land, window, count, close, where)
+                return self.apply(index, land, window, count, close, where, own=True)
             if not toe_rest:
                 self._settle_free(a, land, where)
             if rs is not None:
@@ -1356,7 +1387,7 @@ class Dancer:
             else:
                 self._pivot_support(foot, a, t_pivot[0], delta)
                 self._push(foot, Pivoting(spin, stand, heel_pitch, before(foot), part), where)
-                begin = a + split.release * window
+                begin = max(a + split.release * window, self.free_from)
                 collected = self.collected_xy(foot, begin, free, self.heading)
                 # SOLVER 18.4: beside the standing shoe, not in it; in a large pivot, in close.
                 large = abs(rs.pivot.degrees) >= m.pivot.tuck_from  # type: ignore[union-attr]
@@ -1411,8 +1442,10 @@ class Dancer:
             )
             self.landings.append(record)
             return record
-        stand_time = a
-        stand = self.foot(standing, a)
+        stand_time = a_feet
+        stand = self.foot(standing, a_feet)
+        down = land + (0.0 if own else self._late_close(index, rs, count, a, land))
+        self.down_now = down  # for the follower's aim (19.3, 2)
         delta = math.radians(rs.pivot.degrees) if rs.pivot else 0.0
         spin = None
         flowing = index in self.flows
@@ -1468,7 +1501,7 @@ class Dancer:
             )
         record.nominal, record.correction, record.transfers = nominal, correction, transfers
 
-        current = self.foot(moving, a)
+        current = self.foot(moving, a_feet)
         # Out of a tight cross the free foot does not collect (SOLVER 4.3, R1).
         out_of_cross = (
             rs.action not in OUT_OF_CROSS_EXCEPT
@@ -1477,13 +1510,16 @@ class Dancer:
         if spin is None and not rs.collect and dist(target, current.xy) < m.steps.replace_within:
             record.replace = True
             landed = current
+            down = land  # nothing travels: the weight goes over on the count
         else:
+            # After a late close the foot leaves once that close is down (SOLVER 19.3, 2).
+            release = max(a + split.release * window, a_feet)
             motion = self._moving(
                 rs,
-                a,
-                land,
+                a_feet,
+                down,
                 window,
-                split.release,
+                (release - a_feet) / window,
                 stand,
                 ref,
                 spin,
@@ -1523,7 +1559,12 @@ class Dancer:
             if index in self.couple_turns and self.centre is not None:
                 motion = dataclasses.replace(motion, orbit=self.centre)
             self._push(moving, motion, where)
-            landed = motion.at(land)
+            landed = motion.at(down)
+        if down > land:
+            # SOLVER 19.3, 2: the body still arrives on the standing foot until the count.
+            record.down = down
+            self.free_from = down
+            self._arrive_by(standing, a, land)
         record.target = landed.xy if record.replace else target
         if tight is not None:
             point = level_with(self.support_of(landed), tight[0], heading)
@@ -1564,16 +1605,32 @@ class Dancer:
                     if t_end is not None and t_end < land:
                         t0 = max(t0, t_end)
             t1 = land + (m.flow.arrive if keeps else m.weight.after) * duration
-            end = self.support(moving, land)
+            end = self.support(moving, down)
+            if down > land and not turning:
+                # SOLVER 19.3, 2: the body passes the standing foot on the count and the shift
+                # is centred on the late landing.
+                t0, t1 = land, 2.0 * down - land
+                record.late = True
+            over = None
             if flowing and m.flow.pass_over and record.pivot is not None and not turning:
                 # SOLVER 18.9, B: the body passes over the pivoting foot, it does not wait on it.
                 over = self._pass_over(standing, moving, record.pivot, a, land, t1, end)
                 t0 = t0 if over is None else over
+            his = self._partner_landing(index)
+            his_arrive = his.arrive if his is not None and his.late else None
+            if his_arrive is not None and his_arrive > t1 and over is None and not turning:
+                # SOLVER 19.3, 2: she arrives with him when a late close moves his arrival.
+                t1, record.late = his_arrive, True
+            last = self.shifts[-1] if self.shifts else None
+            prior = self.landings[-1] if self.landings else None
+            if last is not None and prior is not None and prior.late and prior.transfers:
+                # A late arrival (19.3, 2) is not cut short by the next shift.
+                t0 = max(t0, min(last.t1, t1 - EPS))
             start = self.pelvis(t0)  # from where the body is, even if a shift is still running
             centre, centre_end = (
                 (self.centre, self.centre_end(index, t1)) if turning else (None, None)
             )
-            self.shifts.append(Shift(t0, t1, land, start, end, moving, centre, centre_end))
+            self.shifts.append(Shift(t0, t1, down, start, end, moving, centre, centre_end))
             self.weighted = moving
             record.support, record.arrive = end, t1
             self._rest_toes(moving, standing, t0, t1, rs, toe_rest, where)
@@ -1738,6 +1795,45 @@ class Dancer:
                 rec.arrive = mid
                 break
         return mid
+
+    def _late_close(self, index: int, rs: RoleStep, count: str, a: float, land: float) -> float:
+        """SOLVER 19.3, 2: how long after its count this step's foot lands (0: on the count). A
+        close on a slow lands late when the body can still be arriving on the standing foot at
+        the count: that arrival is a shift onto it landed at the window's start, ended before
+        the count, not over a pivoting ball (18.9, B) or in a couple turn, nor one the partner
+        makes over a ball (``held``); and not his close while she makes a flow pivot (18.9,
+        C, his own timing), nor one the next step pivots on, which needs the foot down."""
+        late = late_close(rs, count, self.motion)
+        turns = self.couple_turns
+        if not late or index in self.keeps or index in turns or index - 1 in turns:
+            return 0.0
+        nxt = self.next_step
+        if (
+            nxt is not None
+            and nxt.pivot is not None
+            and nxt.foot is not None
+            and (nxt.foot if nxt.action == "pivot" else other(nxt.foot)) == rs.foot
+        ):
+            return 0.0
+        last = self.shifts[-1] if self.shifts else None
+        standing = other(rs.foot)  # type: ignore[arg-type]
+        if last is None or last.to_foot != standing or abs(last.land - a) > EPS:
+            return 0.0
+        if last.t1 > land + EPS or last.centre is not None or index - 1 in self.held:
+            return 0.0
+        if any(p.t0 - EPS <= last.t1 <= p.t1 + EPS for p in self.passages):
+            return 0.0
+        return late
+
+    def _arrive_by(self, foot: Foot, a: float, u: float) -> None:
+        """SOLVER 19.3, 2: the shift onto ``foot`` (landed at ``a``) now ends at ``u``, so the
+        body does not stand and wait for a late close (``_late_close`` has found it)."""
+        last = self.shifts[-1]
+        self.shifts[-1] = dataclasses.replace(last, t1=u)
+        for rec in reversed(self.landings):
+            if rec.transfers and rec.foot == foot and abs(rec.land - a) <= EPS:
+                rec.arrive, rec.late = u, True
+                break
 
     def _late(self, delta: float, shape: object = None) -> float:
         """SOLVER 18.5, C: pivot.late for a one-foot pivot of late_from degrees or more, not
@@ -2016,6 +2112,13 @@ def solve(
         if not transfers:
             return nominal, None
         t = land + motion.weight.after * duration
+        # SOLVER 19.3, 2: she arrives with her own late close, centred on its landing, and
+        # meets him where he arrives when a late close moves his arrival.
+        if follower.down_now > land:
+            t = 2.0 * follower.down_now - land
+        his = next((r for r in leader.landings if r.index == index), None)
+        if his is not None and his.late and his.arrive is not None:
+            t = max(t, his.arrive)
         lane = leader.lanes.get(index, "inside")
         offset = (cfg.distance + chest_at(opens, land)[0], cfg.side[lane])
         # His chest for this step: reached before she lands, the next one starts after.
@@ -2067,6 +2170,8 @@ def solve(
             dancer.flows = flow_steps(all_steps, dancer.role, motion.flow.from_) - turning
         if motion.flow.keep_moving:  # C: he keeps moving while she turns
             leader.keeps = set(follower.flows)
+    # SOLVER 19.3, 2: a late close moves both arrivals or neither; not one over a ball.
+    leader.held, follower.held = set(follower.flows), set(leader.flows)
 
     def both_feet(rs: RoleStep | None) -> Foot | None:
         if rs is not None and rs.action == "pivot" and rs.pivot is not None:
@@ -2157,7 +2262,7 @@ def solve(
             role = s.step.leader if dancer.role == "leader" else s.step.follower
             role = extra.get(i, role)
             dancer.apply(
-                i, s.land, wins[i], s.step.count, role, s.where(name), adjust, lanes, False
+                i, s.land, wins[i], s.step.count, role, s.where(name), adjust, lanes, False, True
             )
         return extra
 
@@ -2299,7 +2404,11 @@ def solve_figure(
     # ("you keep going", after the cadencia's rock; SOLVER 6).
     standing = end_weights(figure)["leader"]
     # Measured at the figure's last landing: after it the solver's own close has begun.
-    last = max((s.land for s in first.steps if s.kind == "content"), default=content_end)
+    # A late close (SOLVER 19.3, 2) at its landing, not at its count.
+    last = max(
+        (r.foot_down for r in first.leader.landings if first.steps[r.index].kind == "content"),
+        default=content_end,
+    )
     if standing is not None:
         on, off = first.leader.foot(standing, last), first.leader.foot(other(standing), last)
         yaw = first.leader.yaw(last)

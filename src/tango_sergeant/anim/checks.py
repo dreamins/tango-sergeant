@@ -359,7 +359,7 @@ def travelling(couple: Couple, poses: Poses, role: str, apart: float) -> set[int
     d = poses.dancer(role)  # type: ignore[arg-type]
     out = set()
     for rec in couple.dancer(role).landings:  # type: ignore[arg-type]
-        k = poses.index(rec.land)
+        k = poses.index(rec.foot_down)
         if not rec.transfers or not 0 <= k < len(poses.u):  # the rest's last, past the clip
             continue
         if np.linalg.norm(d.ball["LF"][k, :2] - d.ball["RF"][k, :2]) >= apart - 1e-9:
@@ -442,12 +442,12 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
         for rec in dancer.landings:
             if rec.target is None or rec.replace or rec.foot is None:
                 continue
-            k = poses.index(rec.land)
+            k = poses.index(rec.foot_down)  # a late close lands after its count (19.3, 2)
             ball = d.ball[rec.foot][k]
             off = math.hypot(ball[0] - rec.target[0], ball[1] - rec.target[1])
             if off > c.landing or abs(ball[2]) > c.landing:
                 fail.append(
-                    f"1 landing: {role} {rec.foot} {off * 1000:.1f} mm off at {at(rec.land)}"
+                    f"1 landing: {role} {rec.foot} {off * 1000:.1f} mm off at {at(rec.foot_down)}"
                 )
 
         # 2. No sliding while in contact; yaw fixed outside pivots.

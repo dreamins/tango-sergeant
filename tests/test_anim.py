@@ -917,6 +917,41 @@ def test_hold_mid_stride_closes_the_free_foot():
     assert report.failures == []
 
 
+def test_a_close_on_a_slow_arrives_during_the_slow():
+    # SOLVER 19.3, 2: the closing foot lands close_late of the slow after its count, the weight
+    # shift centred on that landing; the body arrives on the standing foot on the count.
+    fig = figure(
+        [
+            ("Q", {"foot": "LF", "action": "fwd"}, {"foot": "RF", "action": "back"}),
+            (
+                "Q",
+                {"foot": "RF", "action": "side", "dir": "R"},
+                {"foot": "LF", "action": "side", "dir": "L"},
+            ),
+            ("S", {"foot": "LF", "action": "close"}, {"foot": "RF", "action": "close"}),
+        ]
+    )
+    couple = solve_figure(fig, MOTION)
+    late = MOTION.timing.close_late * 2.0
+    assert late > 0.0
+    for dancer in (couple.leader, couple.follower):
+        side, close = dancer.landings[1], dancer.landings[2]
+        assert close.down == pytest.approx(2.0 + late)
+        assert close.arrive == pytest.approx(2.0 + 2 * late)
+        assert side.arrive == pytest.approx(2.0)  # passing the standing foot on the count
+        foot = close.foot
+        assert dancer.foot(foot, 2.0 + late - 0.05).contact is False
+        assert math.dist(dancer.foot(foot, 2.0 + late).xy, close.target) < 1e-9
+    report = check(couple, sample(couple, MOTION), MOTION)
+    assert report.failures == []
+    on_time = MOTION.model_copy(
+        update={"timing": MOTION.timing.model_copy(update={"close_late": 0.0})}
+    )
+    before = solve_figure(fig, on_time)
+    assert before.leader.landings[2].down is None
+    assert before.leader.landings[1].arrive < 2.0
+
+
 def test_a_long_turn_turns_the_foot_the_same_way():
     fig = figure([("S", {"foot": "LF", "action": "fwd", "turn": 190}, None)])
     couple = solve_figure(fig, MOTION, strict=False)

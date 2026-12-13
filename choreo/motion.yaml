@@ -30,6 +30,10 @@ timing:                      # SOLVER 4.3, as fractions of the preparation windo
   # decided: release 0.10 for both; the foot then travels through the collected position in one motion
   slow: {release: 0.10}      # window of 2 counts (after a slow, and the first step)
   quick: {release: 0.10}     # window of 1 count (after a quick)
+  # SOLVER 19.3, 2: a close on a slow arrives during the slow: the foot lands this share of the
+  # slow after its count, the weight shift centred on that landing; the body passes the standing
+  # foot on the count. 0: on the count, as before.
+  close_late: 0.35
 
 pitch:
   peel: 20                   # decided: heel rise of a carried foot, reached at the collected position

@@ -4551,6 +4551,42 @@ Build items, in this order:
    within the same figure: the pelvis is not under `checks.flow_still_speed` for longer than
    0.5 count (a metric first; a failure once items 1 and 2 are in).
 
+**Item 1 not built, back to Fable (Opus, 2026-12-12).** With the three values at 0.50 every
+C1 clip passes, as you found, but the turning figures fail on both sizes: test 13 at 11.9 cm
+(`cadencia_right_turn`), 11.3 (`molinete_left`), 10.2 (`molinete_right`), 2.4 (`forward_ochos`,
+`seq1`); test 4 in the cadencia turn and both molinetes (3.0 to 6.6 cm); test 12 in the
+cadencia turn (12.6 cm); 7b in `travelling_forward_ochos` (0.4 cm) and `molinete_right`
+(0.9 cm); and on the rig 16 in `travelling_back_ochos` (48.7 cm against 47.7). Cause of the
+large corrections: she is aimed at his frame at `land + weight.after * duration`; in a run of
+his pivots that moment is inside his turn, so 0.1 count later is 4.5 degrees more of it, and
+on a slow 0.2 count. The mechanical refit (in memory, not written) converges in one pass, but
+it moves her places 7 to 12 cm in those three figures, past your 5 cm, and after it tests 4,
+12 and 7b still fail as above; `forward_ochos` refits by 0.9 to 2.4 cm and passes. Not
+written: values and figures.yaml are as they were.
+
+**Item 2 built (Opus, 2026-12-12).** `timing.close_late` 0.35. A close on a slow lands
+`close_late * duration` after its count (0.7 count), travelling from where it set off before;
+its weight shift runs from the count to `2 * landing - count`, centred on the landing; the
+shift onto the standing foot that the step before made now ends on the count, so the body
+passes the standing foot then instead of waiting on it. What the item did not say, and is
+mine: (a) the partner arrives with him: when his arrival moves she is aimed at him where he
+then arrives and arrives with him, and a late arrival is not cut short by the next shift;
+(b) no foot leaves, and nothing is measured from a foot, before a late close is down (the
+next step's release waits for it); (c) a close stays on its count where the body cannot be
+arriving into it: after a pivot, after a step that is a couple turn or a flow pivot's
+passage (his or hers), when the next step pivots on the closing foot, in his closes while
+she makes a flow pivot (18.9, C keeps them moving), and in the solver's own closes (a hold's,
+the way back to neutral). Late closes are in `resolution`, `resolution_touch`, `baldosa`,
+`cruzada`, `hesitation` and the three sequences; `forward_ochos`, `back_ochos`, the cadencia
+turns and the molinetes keep theirs on the count. On `resolution` (rig): the closing foot moves
+1.17 to 2.63 (1.47 counts, was 0.83), peak 38 cm a count (68); the pelvis's longest stop in
+the figure 0.33 count (0.70; under 5 cm a count), leader still 20% (31%), peak pelvis speed
+48 cm a count (84). `baldosa` still 33% (39), longest 1.43 (2.00), close 1.47 counts at
+47 cm a count (0.83 at 83); `cruzada` still 24% (33), longest 0.77 (1.30); `hesitation`
+59% (72). Every clip passes `tango anim check` on both sizes; one number moved: `cruzada`
+(and `seq1`) leader hip drop 0.0 to 2.1 cm (limit 9), his body now still behind the front
+foot as it lands.
+
 ### 19.4 Content of 2026-12-12 **[content, built; numbers from `tango anim check`, both sizes]**
 
 - `cadencia_left_turn`: one cadencia, quick quick slow and a slow close, 30 degrees on each

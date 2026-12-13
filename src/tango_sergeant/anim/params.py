@@ -43,6 +43,9 @@ class Split(_M):
 class Timing(_M):
     slow: Split = Split(release=0.10)
     quick: Split = Split(release=0.10)
+    # SOLVER 19.3, 2: a close on a slow lands this share of its own duration after its count,
+    # its weight shift centred on that landing (0: on the count, as before).
+    close_late: float = Field(0.35, ge=0.0, lt=0.5)
 
 
 class Pitch(_M):
