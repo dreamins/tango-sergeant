@@ -3048,6 +3048,40 @@ breathes or as stroking: that is 13.7's question and the owner's eye. Whether hi
 standing 2.5 cm off for 0.93 counts in back_ochos shows; if it does, it comes to me with the
 counts and the elevation there, and the hand is not moved to mend it.
 
+**Built (Opus, 2026-12-12): items 1 to 3, and item 4 for the two clips and the five named
+after them; every clip and the app walk-through not done.** `0444a79` item 1 (`HIS_T_MOST`,
+`HIS_TS`, `clear_path(ts=...)` and its test), `3235688` item 2 (`CLEAR_STEEP_COST` 0.0).
+Measured at `3235688`, characters' sizes, `TANGO_CLEAR_SOLVE=1`, against the app's untagged
+bakes of 2026-12-11/12 (made before 17.16 was built):
+
+- *Item 3, the walks*: walk_in, cadencia_in_place, baldosa, cruzada are the app's bakes bone for
+  bone (`tango anim compare --before`, 0.00 degrees in every group, pelvis 0.000 cm).
+- *molinete_left, forward_ochos, travelling_forward_ochos, travelling_back_ochos, seq1*: the
+  same, 0.00 degrees in every group. Seven rows give E1's paths.
+- *back_ochos and molinete_right*, every number E1's:
+
+| | back_ochos | molinete_right | limit |
+| --- | --- | --- | --- |
+| `hand_r` / `lowerarm_r` / `upperarm_r`, degrees an anim sample | 16.3 / 16.3 / 14.1 | 24.7 / 26.8 / 30.6 | 35 |
+| her `upperarm_l` / `lowerarm_l` | 11.3 / 9.3 | 16.2 / 11.4 | 35 |
+| `release.jumpy_clips`; `uncleared_clips` | passes; passes | passes; passes | |
+| `CLEAR_FAIL`; lift jumps after smoothing | 0; 0 | 0; 0 | 0; 0 |
+| his `t`, largest | +0.20 | +0.20 | 0.2 |
+| samples the rule turned his fingers; past `WRIST_POLE` | 0; 0 | 0; 0 | |
+| his wrist asked | 75 | 79 | 85 |
+| elevation, most; longest over 55 | 59; 0.27 counts | 62; 0.10 | 65; 0.3 |
+| his palm on her; longest off; furthest off | 90 %; 0.93 counts; 2.5 cm | 99 %; 0.07; 2.4 | 88 %; 1; 4 |
+| her palm on him | 100 % | 100 % | 97 % |
+| `tango anim contacts`, his hand / her arm under his, before -> now | 0.8 -> 0.2 cm; 1.43 -> 0.00 c | 0.2 -> 0.2; 0.03 -> 0.00 | no worse |
+
+  molinete_right's `upperarm_r` 30.6 is at anim sample 106 (count 5.07), E1's 31 at 5.13. Warnings
+  as E1: `HAND_OFF` for back_ochos at its own 90 % limit, his hand's travel on her back 5.0 and
+  6.5 cm with 7 and 9 swings, `FINGER_OFF` 3.1 cm (his ring tip, back_ochos) and 3.6 (her ring
+  tip, molinete_right).
+- back_ochos and molinete_right re-baked untagged for the app; stills for the owner
+  (`back_hand`, `right_hand`: back_ochos 2.4 and 3.0, molinete_right 4.6 and 5.9) under
+  `out/anim/`. Not published.
+
 ### 17.18 The fingers hold still: a curl is found over the clip, not at every sample **[design, to build; the baseline and the hinge fault measured by me from the app's anim files of 2026-12-11/12; the rule tried only as arithmetic on those files' curls; no bake run]**
 
 The owner, 2026-12-12, on the app: "The hand is also moving it's finger whenever leader
