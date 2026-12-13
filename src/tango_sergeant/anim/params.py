@@ -81,6 +81,9 @@ class Weight(_M):
     before: float = 0.40  # fraction of the preparation window before the landing
     after: float = 0.40  # fraction of the step's own duration after it
     support_back: float = 0.04
+    # SOLVER 19.8, 6: before, after and flow.arrive on a step where either dancer is in a run of
+    # pivots, makes a couple turn or a flow pivot (None: the same values as elsewhere).
+    turning: float | None = None
 
 
 class Hips(_M):
@@ -164,6 +167,9 @@ class Couple(_M):
     # SOLVER 18.8, 1: true aims her landing at his frame with the first degrees of his next
     # lone pivot in it, as before; false (built) leaves that pivot out.
     aim_next_pivot: bool = False
+    # SOLVER 19.8, 6: her landing is aimed at his frame this share of the step's own duration
+    # after its landing, apart from where the weight shift ends (weight.after).
+    aim_after: float = 0.40
 
 
 class HerLeft(_M):

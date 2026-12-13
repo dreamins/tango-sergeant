@@ -416,7 +416,8 @@ def test_he_keeps_moving_while_she_turns():
         land, dur = couple.steps[i].land, couple.steps[i].counts
         n = next(k for k, s in enumerate(shifts) if s.land == land)
         assert shifts[n].t0 == pytest.approx(shifts[n - 1].t1)  # no hold
-        assert shifts[n].t1 == pytest.approx(land + FLOW.flow.arrive * dur)
+        # a turning step keeps weight.turning (SOLVER 19.8, 6): its arrival is the step's own
+        assert shifts[n].t1 == pytest.approx(land + lead.weights(i)[2] * dur)
     report = check(couple, sample(couple, FLOW), FLOW)
     stays = _with(FLOW, "flow", keep_moving=False)
     couple = solve_figure(LIB.figures["back_ochos"], stays, lib=LIB)

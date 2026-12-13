@@ -1085,6 +1085,7 @@ class Dancer:
         self.free_from = -math.inf
         self.down_now = -math.inf  # the step being solved: when its foot lands
         self.held: set[int] = set()  # steps whose arrival a late close may not move (19.3, 2)
+        self.turny: set[int] = set()  # steps that keep weight.turning (19.8, 6)
         turnout = math.radians(motion.steps.turnout)
         back = motion.weight.support_back
         free = other(weighted)
@@ -1585,7 +1586,8 @@ class Dancer:
             local = rotate(-landed.yaw, sub(point, landed.xy))
             self.fixed[moving].append((land, math.inf, local))
         if transfers:
-            t0 = land - m.weight.before * window
+            w_before, w_after, w_arrive = self.weights(index)
+            t0 = land - w_before * window
             turning = index in self.couple_turns
             keeps = index in self.keeps and not turning
             if turning:
@@ -1596,7 +1598,7 @@ class Dancer:
                 # arrival on, no hold, not even for a small pivot of his own (a large one is
                 # danced on the ball and keeps its rule).
                 last = self.shifts[-1] if self.shifts else None
-                t0 = land - m.flow.arrive * window
+                t0 = land - w_arrive * window
                 if last is not None and abs(last.land - a) <= EPS:
                     t0 = min(t0, last.t1)
                 for t_end in (
@@ -1618,7 +1620,7 @@ class Dancer:
                 ):
                     if t_end is not None and t_end < land:
                         t0 = max(t0, t_end)
-            t1 = land + (m.flow.arrive if keeps else m.weight.after) * duration
+            t1 = land + (w_arrive if keeps else w_after) * duration
             end = self.support(moving, down)
             if down > land and not turning:
                 # SOLVER 19.3, 2: the body passes the standing foot on the count and the shift
@@ -1809,6 +1811,15 @@ class Dancer:
                 rec.arrive = mid
                 break
         return mid
+
+    def weights(self, index: int) -> tuple[float, float, float]:
+        """weight.before, weight.after and flow.arrive for one step: weight.turning on a step
+        where either dancer turns in a run, a couple turn or a flow pivot (SOLVER 19.8, 6)."""
+        m = self.motion
+        keep = m.weight.turning
+        if keep is not None and index in self.turny:
+            return keep, keep, keep
+        return m.weight.before, m.weight.after, m.flow.arrive
 
     def _late_close(self, index: int, rs: RoleStep, count: str, a: float, land: float) -> float:
         """SOLVER 19.3, 2: how long after its count this step's foot lands (0: on the count). A
@@ -2125,21 +2136,25 @@ def solve(
     ) -> tuple[Vec, float | None]:
         if not transfers:
             return nominal, None
-        t = land + motion.weight.after * duration
+        after = leader.weights(index)[1]
+        arrive = land + after * duration
         # SOLVER 19.3, 2: she arrives with her own late close, centred on its landing, and
         # meets him where he arrives when a late close moves his arrival.
         if follower.down_now > land:
-            t = 2.0 * follower.down_now - land
+            arrive = 2.0 * follower.down_now - land
         his = next((r for r in leader.landings if r.index == index), None)
         if his is not None and his.late and his.arrive is not None:
-            t = max(t, his.arrive)
+            arrive = max(arrive, his.arrive)
+        # SOLVER 19.8, 6: his pelvis where he arrives, his frame at the aim moment
+        # (couple.aim_after), as far before that arrival as it is before weight.after.
+        t = arrive - (after - cfg.aim_after) * duration
         lane = leader.lanes.get(index, "inside")
         offset = (cfg.distance + chest_at(opens, land)[0], cfg.side[lane])
         # His chest for this step: reached before she lands, the next one starts after.
         # Not at the first degrees of his next pivot (SOLVER 18.8, 1), unless asked.
         through = None if cfg.aim_next_pivot else index
         frame = leader.step_yaw(t, through) + chest_at(chest, land)[0]
-        centre = leader.pelvis(t)
+        centre = leader.pelvis(arrive)
         if index + 1 in turning:
             # Before a couple turn his next shift starts before this one ends: she meets him
             # where this step brings him, his support point at the landing (SOLVER 5).
@@ -2270,6 +2285,13 @@ def solve(
                     her_curve = Monotone(times, totals)
                     for k, i in enumerate(run_steps, start=1):
                         follower.turn_runs[i] = (times[k - 1], times[k], her_curve.share(k))
+
+    # SOLVER 19.8, 6: the steps that keep weight.turning, for both dancers.
+    turny = set(leader.runs) | set(follower.runs) | turning | leader.flows | follower.flows
+    # And the step before each: its arrival is overlapped by the turning step's early weight
+    # (ruled 2026-12-12: cadencia_right_turn's change before the couple turn, test 4).
+    turny |= {i - 1 for i in turny}
+    leader.turny = follower.turny = turny
 
     def run(dancer: Dancer, adjust: Adjust | None, lanes: dict[str, float] | None) -> dict:
         def role_of(j: int) -> RoleStep | None:

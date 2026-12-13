@@ -605,7 +605,9 @@ def test_the_foot_freed_by_a_change_in_place_rests_on_its_toe():
         assert [m.pitch for m in rests] == (pytest.approx([half]) if tipped else [])
     # After the side step the right stays where it stands, on its toe, until it takes weight.
     land, foot = shifts[0]
-    before, after = lead.foot("RF", land - 1.0), lead.foot("RF", land + 0.9)
+    # (sampled as the shift ends, weight.after 0.50 of a slow: the next shift starts there, so the
+    # toe is up for that moment only, SOLVER 19.8, 6. It was 0.9 with a hold between the shifts.)
+    before, after = lead.foot("RF", land - 1.0), lead.foot("RF", land + 1.0)
     assert after.pitch == pytest.approx(half, abs=1e-6)
     assert after.xy == pytest.approx(before.xy, abs=1e-9)
     assert after.contact

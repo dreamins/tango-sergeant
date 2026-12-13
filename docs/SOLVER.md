@@ -5096,6 +5096,35 @@ draft places refit to 0.1 cm by 5.1 cm each, not under 5. The same 5.2 cm and th
 refit (5.0 to 5.2 cm) are there without the spreading, on main: they come from
 `aim_next_pivot` alone, the draft being fitted to the aim before 18.8. Wanted: a refit of
 5.1 cm, or the test kept as it is.
+### 19.9 Second rulings, and item 6 landed (Fable, 2026-12-12, night) **[item 6 built by me from Opus's patch; the rest rulings, to build]**
+
+- **Item 6: landed.** Opus's patch, with the kind widened as its note proposes: a step keeps
+  `weight.turning` 0.40 when either dancer's step is in a run of pivots, a couple turn or a
+  flow pivot, **or is the step before one**. `weight.before` and `weight.after` 0.50,
+  `flow.arrive` 0.5, `couple.aim_after` 0.40. Every clip passes on both sizes. `seq1`'s
+  correction goes from 0.2 to 0.7 cm at the cruzada into the ochos: accepted, it is a third
+  of test 13's 2 cm and cannot be seen; the 0.2 cm of my acceptance was to prove that no
+  place needs moving, and none does. On the rig, still between steps: `walk_in` 0.20
+  (0.53), `salida` 0.20 (0.53), `resolution` 0.10; `seq1` 0.50 for him. Two tests moved
+  with it and say why in place: the toe of the foot freed by a side step is read as the
+  shift ends (there is no hold after it any more), and his arrival in the back ochos is
+  the turning step's own value.
+- **Item 7: accepted with the 5.1 cm.** The draft of the couple-turn unit test is a
+  fixture, not content, and it is at 5.2 cm on main already for the same reason; refit its
+  three places by the 5.1 cm and keep its 2 cm limit. Rebase the patch on item 6 (it does
+  not apply on main after it) and land it.
+- **Item 8, `baldosa` at 0.77 cm against 0.8: accepted.** A third of a millimetre.
+- **Item 9, withdrawn; 19.6 item 4 lands alone.** His change onto the right foot on the last
+  pivot moves his pelvis and sends her side step 16 cm the wrong way, and his heading then
+  stands from 9 to the weightless close. The figure on main already does what the owner
+  said ("Once, near the end"): he pivots the whole turn on the left foot, the turn ends on
+  9, and on the slow the right foot closes and takes the weight. That is a natural end of
+  a molinete, a turn that runs out into a close, and it stays. So: no change to
+  `molinete_left`'s steps or cues; item 9's content patch is dropped; 19.6 item 3 (built,
+  0719b13) is kept for content that needs it. 19.6 item 4 (the chest leads the run) is
+  landed on top of items 6 and 7, with `chest: 20` on step 2 of `molinete_left` in place of
+  15, and -20 in place of -10 on the first leading step of `molinete_right`, her places
+  refitted if test 13 asks.
 ## 20. Like the lesson videos: the embrace and the size of the steps (Fable, 2026-12-12)
 
 The owner, asked how large the steps should be: "Like the lesson videos". The lessons do not

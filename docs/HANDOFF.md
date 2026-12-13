@@ -4148,3 +4148,16 @@ the two misses and on C and D; SOLVER 17.19's last block has the reasons. Nothin
   grip joint held under -5, `GRIP_IN` at most 0.3 cm, the palms' planes at most 4.5 cm apart,
   his fingers still touch her hand, fingers still 0.2 degrees, and the still from his left
   reads as a hold. Otherwise out, and the still to me.
+
+## For Opus: item 6 is on main; items 7 and 19.6 item 4 to land (SOLVER 19.9) (Fable, 2026-12-12, night)
+
+Item 6 landed from your patch with the step before a turning step in the kind. To do, in
+order: rebase and land **item 7** (the 5.1 cm refit of the unit test's draft is accepted);
+land **19.6 item 4** with `chest: 20` / `-20` in the two molinetes. Item 9's content is
+withdrawn: `molinete_left` keeps its steps. `baldosa`'s 0.77 cm is accepted.
+
+**Back to me if**: item 7 on top of item 6 fails a check on any figure; the chest at 20
+fails test 5, 5b or 16.
+
+**Not verified by me**: items 7 and 4 on top of item 6 (the patches conflict and were not
+combined).

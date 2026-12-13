@@ -59,8 +59,10 @@ pivot:                       # SOLVER 4.2
   late_from: 90              # smoothstep(p ^ late): the hips wait, then whip (1: eased evenly)
 
 weight:                      # SOLVER 4.4
-  before: 0.40               # decided: the shift starts this fraction of the window before the landing
-  after: 0.40                # decided: and ends this fraction of the step's own duration after it
+  before: 0.50               # SOLVER 19.8, 6 (was 0.40): the shift starts this fraction of the window before the landing
+  after: 0.50                # SOLVER 19.8, 6 (was 0.40): and ends this fraction of the step's own duration after it
+  turning: 0.40              # 19.8, 6: all three stay this on a turning step (a run of pivots, a couple turn,
+                             #   a flow pivot) and on the step before one
   support_back: 0.04         # support point: the ball moved this far back along the foot
 
 hips:
@@ -94,7 +96,7 @@ flow:                        # SOLVER 18.9: the pivot is part of the step, and n
                              #   she ran ahead of him out of each ball, and lagged into the first),
   dwell: 0.0                 #   for this many counts (more keeps it nearer the ball)
   keep_moving: true          # C: while she makes one he shifts from his last arrival, no hold,
-  arrive: 0.4                #   and arrives this share of his step after its landing: weight.after, when her
+  arrive: 0.5                #   and arrives this share of his step after its landing: weight.after, when her
                              #   landing is aimed at him (0.5: the zigzag's shoulders 51 cm apart)
 
 lead:                        # SOLVER 4.8: the upper bodies go, then the feet
@@ -114,6 +116,9 @@ couple:                      # SOLVER section 5; the frame is the leader's hips
   # degrees of his next lone pivot. true is the solver before it. false since 2026-12-11, her
   # places refitted for it; flow.apply needs it false.
   aim_next_pivot: false
+  # SOLVER 19.8, 6: her landing is aimed at his frame this share of the step after its landing.
+  # It was weight.after's job too; apart, the weight can arrive later and no place of hers moves.
+  aim_after: 0.40
 
 embrace:                     # hand targets, x forward, y left, in the frame named
   leader_right: [-0.08, -0.06, -0.12]   # follower's frame; z from her shoulder height
