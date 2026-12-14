@@ -5281,3 +5281,32 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   accepted, build the neck (item 10); the foot at 10.40 is Opus's (item 9); the finger
   joints warning goes to 17.24 (item 12).
 - `molinete_left` baked: the gate clean; his palm on her 98 %, off 3.3 cm at most; her palm 100 %, off 1.9; `FINGER_OFF` hers 5.7 cm, his 8.6 (6.8 before); her hand along his spine 6.8 cm, 5 swings, his along hers 3.6 cm, 6 swings (both warn); heads at their nearest 2.3 cm (hers) and 3.9 (his), at 12.20; a tipped shoe of hers 0.4 cm under the floor at 2.70 (warns over 0.3; not compared with before). `turns1` was not baked.
+
+## SOLVER 20.11 items 9 to 12: built; one head back to Fable (Opus, 2026-12-14)
+
+- Branch `solver-2011`, on `fable-2011-5`. No content changed. Every clip passes on both
+  sizes, and all 30 are baked (`s2011z`) with the gate clean. The numbers are in SOLVER
+  20.11's last note.
+- **Item 9** (`pose.let_go`): a foot that leaves the floor lets go of its peel at most 20
+  degrees an anim sample, pitch and yaw, and its heel waits until the toe is 3 cm up. Her
+  foot at 10.40 now goes -72 to -20 degrees over a quarter count. Seven clips' poses change,
+  each at such a release. Checks 6, 7b and 7c are none worse.
+- **Item 10** (bake: `neck_back`, `stood_up`): the out-share of the lean (`lean_out` in
+  `poses.json`) is taken back in the neck, and the head is stood up by as much. The collect
+  is cleared (her 1.7 cm there is gone, his 2.6 → 7.6), `molinete_left` is 4.8 / 7.8, and the
+  head is upright within 1 degree.
+  **Back to Fable:** `molinete_right` and `turns1` at 10.00, her head 3.0 cm from his neck. It
+  is her forward step crossing close in front of him; without the neck it was 1.9. The
+  breathing trial (0.04 on her forward steps): circle 50.3 / 40.8 / 304 and 46.9 / 35.3 /
+  335; her head 2.0 and 3.6.
+- **Item 11** (bake: `give_line`): her place on her track is a line in her shoulders'
+  distance, fitted to the reach rule, eased over half a count, and her hand goes there. The
+  warning counts only what that does not explain. `molinete_right`: 3.1 cm, 2 swings (all of
+  it 8.9 cm, 7 swings); `molinete_left` 1.5 cm, 0 swings. The closed clips move her hand 0.0
+  to 2.8 cm and none warns.
+  **Back to Fable:** the ochos still warn (`back_ochos`, `forward_ochos`,
+  `travelling_back_ochos`, `seq1`, and `turns1`'s ochos). Where she pivots in close, her give wants her hand toward his
+  back, and her table's clearance holds it toward the arm end.
+- **Item 12:** traced to 17.24 item 2 (`WRIST_REST` in every clip, `a785c96`). The count was
+  of every try of every laying; as keyed no joint is inside in any clip, and his palm is on
+  her as before. The warning now counts the hands as keyed and prints the tries beside it.

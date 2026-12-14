@@ -7101,7 +7101,7 @@ before to after:
   in `molinete_right`.
 - `cadencia_right_turn`: the same warnings.
 
-### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[checks 5 and 16, the 41.5 cm test and `OPEN_MAX` built as specified; items 1, 3, 2 (a), 6, 7 and 8 built; items 2 (b) and 4 built, her hand on his back and the heads back to Fable; item 5 shown with `--step` overrides, its bake failing the gate on her free foot; see the notes at the end (Opus, 2026-12-14)]**
+### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[checks 5 and 16, the 41.5 cm test and `OPEN_MAX` built as specified; items 1, 3, 2 (a), 6, 7 and 8 built; items 2 (b) and 4 built, her hand on his back and the heads back to Fable; item 5 shown with `--step` overrides, its bake failing the gate on her free foot; see the notes at the end (Opus, 2026-12-14). Item 5 written (Fable); items 9, 11 and 12 built and met; item 10 built, the collect cleared, her head 3.0 cm from his neck at 10.00 back to Fable; item 11's ochos back to Fable (Opus, 2026-12-14)]**
 
 The owner, 2026-12-14, on the app: "Better better. Milinettes the follow still has to travel
 more". Then, on the limit of 20.10 items 6, 8 and 9 (the pelvises within 41.5 cm through the
@@ -7811,3 +7811,163 @@ shows it.
     before; 765 for one joint in this branch's bake). It belongs in 17.24 as its next item:
     trace which of 17.24's changes lays his palm so, and bring it back to 60 or fewer
     without losing item 2's palm on her.
+
+**Items 9 to 12 built (Opus, 2026-12-14).** Branch `solver-2011`, on `fable-2011-5`. No
+content changed. Every clip passes on both sizes. All 30 clips are baked on the characters'
+sizes with the clear solve (`s2011z`), and the release gate is clean in every one.
+
+*Item 9, a peel let go at a rate (`pose.let_go`).* It runs after the heel's rise, over each
+run of samples where a foot is off the floor.
+- Its yaw is eased where it steps more than 20 degrees an anim sample.
+- Its pitch comes back toward flat at no more than 20 degrees an anim sample (`PEEL_RATE`).
+  It starts only once the toe is 3 cm up (`TOE_CLEAR`); until then the toe rises at item 6's
+  0.5 m a count.
+- A pass back from the landing keeps the landing as scripted.
+
+In `molinete_right` at 10.40 her left foot's pitch now goes -72, -63, -43, -23, -20 degrees
+from 10.33 to 10.60, with the toe held at 3.0 cm and the yaw within 20 a sample. It lands as
+before.
+- **The gate is clean** in `molinete_right`, `molinete_left` and `turns1` (and in every clip).
+- **Poses changed**, on both sizes: `turns1`, `forward_ochos`, `back_ochos`,
+  `travelling_forward_ochos`, `cadencia_right_turn`, `molinete_left` and `molinete_right`.
+  Each change is a release of this kind. Every other clip's poses are byte for byte the same.
+- **Checks 6, 7b and 7c:** none is worse.
+  - `molinete_right`: her own shoes 0.80 → 0.78 cm.
+  - Check 11's hip drop: `turns1` and `molinete_right` 7.52 → 7.47 cm (default sizes),
+    `forward_ochos` 1.23 → 0.18 (the characters').
+  - The warnings are the same.
+- **Not touched:** a pitch that drops more than 20 degrees a sample as a heel rises. That
+  is not a release: the walk's 26 at 1.27, and his left heel's 31 at 9.53 in
+  `molinete_right` as that foot leaves the floor.
+
+*Item 10, the neck (bake `pose_body`, `neck_back`, `stood_up`).*
+- `pose._lean` keeps the share of the lean over the closed lean, and `poses.json` carries it
+  as `lean_out` (only in clips with `hips_out`: the two molinetes and `turns1`).
+- With the whole lean, the neck's base lies further on than with the closed lean by more
+  than the upper spine joint (`spine_03`, the torso's top) does. The neck tilts back far
+  enough to take that back, together with its own half of the out-share, and the head turns
+  forward as much. So the head moves as `spine_03` does.
+- Tilting back about the lean's axis after the head's turn from the chest left the head up to
+  7 degrees off upright. The out-share of that is taken out about the head joint.
+- The bake's head note now names the partner's bone nearest the head and the head's largest
+  tilt from upright.
+
+Heads at their nearest, cm (the bake, characters' sizes):
+
+| | hers | his | her tilt, his tilt (deg) |
+|---|---|---|---|
+| `molinete_right`, item 5's bake | 1.7 (14.10, the collect) | 2.6 (14.20) | |
+| `molinete_right` now | 3.0 (10.00, his neck) | 7.6 (14.20) | 0.9, 0.7 |
+| `molinete_left`, item 5's bake | 2.3 (12.20) | 3.9 | |
+| `molinete_left` now | 4.8 (8.00) | 7.8 (12.20) | 0.9, 0.8 |
+| `turns1` now | 3.0 (10.00, his neck) | 7.5 (14.20) | 0.9, 0.7 |
+| the walks (`walk_in`), the closed embrace | 8.3 | 9.5 | 0.8, 0.7 |
+
+- **The collect is cleared:** her head's nearest is no longer there, and his is 7.6.
+- **Not met at 10.00:** her head is 3.0 cm from his neck in `molinete_right`, and the same in
+  `turns1`. Her lean there is all out-share (11.6 degrees, the closed lean 0), and the neck
+  takes it all back. Without the neck it was 1.9 cm (at 9.90), so the lean was not what brought her
+  head there.
+  - It is her forward step: she crosses close in front of him at `open` 0.10 and
+    `hips_out` 0.09, and her head passes his neck.
+  - **Back to Fable**, with the content: a step, a turn of her head, or a head that gives
+    way, is not the neck's.
+- **The closed figures' heads are unchanged:** without `hips_out` the bake does what it did.
+  No head or hair warning anywhere.
+
+*The breathing* (`--step`: `open` 0.04 on her forward steps, back to 0.10 after them,
+`hips_out` held; her places refitted; tag `s2011bz`):
+
+| | from him | apart | path | her head | his head | her hand unexplained |
+|---|---|---|---|---|---|---|
+| `molinete_right` as written | 52.0 | 42.5 | 316 | 3.0 (10.00) | 7.6 (14.20) | 3.1 cm, 2 swings |
+| `molinete_right` breathing | 50.3 | 40.8 | 304 | 2.0 (9.90) | 7.6 | 2.9 cm, 1 swing |
+| `molinete_left` as written | 48.2 | 36.4 | 345 | 4.8 (8.00) | 7.8 (12.20) | 1.5 cm, 0 swings |
+| `molinete_left` breathing | 46.9 | 35.3 | 335 | 3.6 (8.00) | 7.8 | 1.9 cm, 1 swing |
+
+- Her two forward steps come in by 6 cm (51 → 45 and 52 → 46 cm from him). That costs her
+  circle 1.7 and 1.3 cm in the mean, and the right one goes under item 8's 50 and 42.
+- Her head comes 0.5 cm nearer in the right one and 1.4 in the left.
+
+*Item 11, her hand follows her give (bake `give_line`, `HER_BASE`, `HER_EASED`).*
+- Her place on her track is now a straight line in how far her left shoulder joint is from
+  his right, `a + b·d`. It is fitted per clip to the reach rule's place (17.8 step 1, sample
+  by sample). It never goes back toward his back as she goes out (b ≥ 0), and it is level
+  where the distance varies by less than 1 cm (rms).
+- It is eased over half a count. The same place is used in his table, in hers and for her
+  hand.
+- Her wrist goes where that place lays it, eased over half a count in his frame: his arm
+  moves her track under it sample by sample. Her table's t comes on top of that.
+- The bake prints her hand's whole movement along his spine as before. Beside it, it prints
+  the movement that place does not explain, and the warning is on that one (limits as
+  before).
+- In `molinete_right` the line is 0.112 + 1.636 × d over 30.3 to 47.6 cm (places 0.61 to
+  0.89). The reach rule's own place is off it by 0.005 in the mean and 0.034 at most.
+
+| her hand along his spine | before (item 5's bake) | now: all | now: unexplained |
+|---|---|---|---|
+| `molinete_right` | 9.7 cm, 7 swings | 8.9 cm, 7 swings | **3.1 cm, 2 swings** |
+| `molinete_left` | 6.8 cm, 5 swings | 6.7 cm, 3 swings | **1.5 cm, 0 swings** |
+| `turns1` | 10.0, 9 (`s2011f`) | 8.9 cm, 9 swings | 4.2 cm, 6 swings |
+
+- **Acceptance met** in `molinete_right`: the unexplained movement is under 4 cm, with no more
+  than 2 swings.
+- `turns1` holds the right molinete and forward ochos, and warns: 2 of its swings are the
+  molinete's (7.40, 8.60), 4 are in its ochos and after them (11.30, 22.10 to 24.00).
+- **The ochos clips** (they open the embrace too) still warn, now on what is unexplained:
+  - `back_ochos` 7.2 cm, 3 swings (all of it 7.8, 3; round 2's bake 6.6, 5).
+  - `forward_ochos` 6.9, 3 (all of it 5.3, 3; 5.7, 4 with this branch's bake.py before item 11).
+  - `travelling_back_ochos` 6.3, 3 (all of it 6.6, 1).
+  - `seq1` 6.1, 3, in its forward ochos.
+  - `travelling_forward_ochos` no longer warns: 1.3 cm, 0 swings (all of it 5.7, 3).
+
+  Traced in `forward_ochos`: where she pivots close in (1.7 to 2.3 and 6.3 to 6.8), her give
+  takes her place toward his back (0.42). Her table's clearance (17.9) holds her hand toward the arm end (t up to +0.33), because her forearm would go into him there. That
+  holding is what is unexplained. Back to Fable: the give and the table disagree there.
+- **The closed clips:** her give's line is level in every one (the shoulders' distance varies
+  less than 1 cm), and her hand moves 0.0 to 2.8 cm along his spine with at most 1 swing
+  (`cadencia_right_turn` the most). None warns. In the two baked both ways it moved as
+  before: `walk_in` 0.6 → 0.2 cm, `cadencia_right_turn` 3.5 → 2.8 cm, 1 swing.
+- Her fingertips (`FINGER_OFF` 5.4 to 5.9 cm in the molinetes) stay open, as ruled.
+
+*Item 12, "finger joints still inside after opening" (17.24's).* Bisected on
+`molinete_right` with today's poses, each bake.py of 17.24 in turn:
+
+| bake.py | joints counted | his palm on her |
+|---|---|---|
+| before 17.24 (`ab0184c`) | pinky 50, middle 45, ring 32 | 78 % |
+| item 1, the lift relaid (`ce9da1c`) | the same | 77 % |
+| item 2, `WRIST_REST` in every clip (`a785c96`) | pinky 753, middle 728, ring 713, index 556 | 100 % |
+| item 5, the lift held (`14daed1`) | the same | 100 % |
+
+- **Item 2 is the change:** his wrist bending back to 70 degrees in every clip, not only where
+  the hand is laid on its fingers. The palm lies flat on her, so the first try of a laying
+  puts the knuckles in more often.
+- **The count was of tries, not of the result.** The warning counted every pose of the hand
+  in every try of every laying. That includes the tries the last step then lifted the wrist
+  out of, and the layings before the last. The hand as keyed has none: in `molinete_right` no
+  joint is still inside in any of its 1202 hands laid, and his palm is on her 100 % (off 1.8
+  cm at most).
+- Now the warning counts the hands as keyed: the last try of the last laying, and the second
+  look's curl. The count over all tries is still printed beside it.
+- In the batch, as keyed: none in any clip (362 to 2402 hands laid in each). Over all the
+  tries his fingers' first joints count 400 to 1400 where his hand travels, and his thumb in
+  half the tries where it is laid on its fingers (the walks), as before.
+- Before 17.24 the count was also of tries. Its 50 were not hands as keyed either.
+
+*Against main's anim files* (the contact table, `s2011z` against `out/anim`, palm on % / off
+cm / fingertip cm):
+
+| clip | against main (beyond 2 %, 0.5 cm, 0.3 cm in) |
+|---|---|
+| `back_ochos` | her palm on 96 → 99 %; her fingertip 5.2 → 5.9 |
+| `forward_ochos` | her fingertip 5.3 → 6.9 |
+| `molinete_left` | his palm off 1.4 → 3.0; his fingertip 3.9 → 9.1 |
+| `molinete_right` | her palm off 1.6 → 2.6; her fingertip 5.3 → 5.9; his palm off 1.0 → 2.1; his fingertip 4.6 → 5.5 |
+| `resolution_touch` | her fingertip 3.8 → 3.0 |
+| `turns1` | her palm off 1.6 → 2.6; his palm off 1.0 → 2.1; his fingertip 4.6 → 5.8 |
+| `weight_change_left` | her fingertip 3.0 → 2.0 |
+
+The other 23 are the same within those. No hand or arm goes into the partner beyond main's,
+no palm is on less than on main, and no `CLEAR_FAIL` or lift jump is in any clip. The
+molinetes' rows are mostly item 5's larger circle.
