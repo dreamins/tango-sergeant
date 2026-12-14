@@ -1983,6 +1983,7 @@ LIFT_SPEED = 0.20  # m a count: embrace.lift_speed when the poses file has none 
 LIFT_EXTRA = {"his": 0.0, "her": 0.0}  # 17.15: the most the last step added past the smooth lift
 LIFT_JUMPS: list = []  # (count, who, m)
 LIFT_RELAYS = 2  # 17.24: the smooth lift made again from a laying's lifts, at most so often
+LIFT_HOLD = 0.5  # counts: 17.24 item 5, a smooth lift does not come down for less than this
 LIFT_WHY: dict = {}  # 17.24: (who, sample) -> what the last step lifted the wrist out of
 # The arm out of the partner on the posed mesh: as she pivots, her side turns into his forearm
 # where no cell of his table is clear; his elbow opens away from her (his hand stays on her
@@ -3751,10 +3752,15 @@ def bake(
         }
         smoothed = bool(jumps or any(elbow_most.values()))
         lift_given, elbow_given = found, elbow_found  # as the first laying left them
+        # 17.24 item 5: a lift's size does not come down for less than LIFT_HOLD, and its
+        # direction is the mean over the same span (17.15 had a quarter count either side).
+        lift_hold = round(LIFT_HOLD * spc)
+        lift_around = lift_hold // 2
         if smoothed:
-            # 17.15: a vector, at its own speed, the direction over a quarter count either side.
+            # 17.15: a vector, at its own speed.
             lift_given = {
-                who: lift_envelope(found[who], lift_speed / spc, round(spc / 4)) for who in RESTING
+                who: lift_envelope(found[who], lift_speed / spc, lift_around, hold=lift_hold)
+                for who in RESTING
             }
             elbow_given = {
                 who: elbow_envelope(elbow_found[who], lift_speed / spc, round(spc / 4))
@@ -3816,7 +3822,7 @@ def bake(
                 curls_again = False
             if again:
                 lift_given = relift(
-                    lift_given, lift_found, stepping, lift_speed / spc, round(spc / 4)
+                    lift_given, lift_found, stepping, lift_speed / spc, lift_around, lift_hold
                 )
                 relaid.append((laying, sorted(stepping), len(jumps)))
             laying += 1
@@ -4957,17 +4963,34 @@ def reach_place(
     return best, (forth if best >= 0 else behind)
 
 
+def held_sizes(sizes: list[float], span: int) -> list[float]:
+    """SOLVER 17.24 item 5: a lift's size closed over ``span`` samples (LIFT_HOLD) before its
+    speed is limited: the largest within half the span either side, then the smallest of that
+    within the same. Where the size falls and rises again within the span it stays at the
+    lower of the two heights it falls from and rises to; never below ``sizes``; a fall that
+    lasts longer than the span is kept."""
+    half = span // 2
+    if half <= 0:
+        return list(sizes)
+    n = len(sizes)
+    top = [max(sizes[max(0, k - half) : k + half + 1]) for k in range(n)]
+    return [min(top[max(0, k - half) : k + half + 1]) for k in range(n)]
+
+
 def lift_envelope(
-    raw: list[Vector], speed: float, around: int = 0, most: float | None = None
+    raw: list[Vector], speed: float, around: int = 0, most: float | None = None, hold: int = 0
 ) -> list[Vector]:
     """A wrist's lift over the clip (SOLVER 17.3): its length's upper envelope at ``speed`` a
     sample, at most ``most`` (CLEAR_LIFT_MOST); its direction the nearest lift's, or with
     ``around`` (17.15) the mean of the lifts' directions that many samples either side, each
-    weighed by its length. A hand lifts and comes back smoothly and does not pop. The same
-    for an elbow's move out of the partner (elbow_envelope)."""
+    weighed by its length. With ``hold`` (17.24 item 5) the length is first closed over that
+    many samples (held_sizes), so it does not come down and go up again within them. A hand
+    lifts and comes back smoothly and does not pop. The same for an elbow's move out of the
+    partner (elbow_envelope)."""
     n = len(raw)
     most = CLEAR_LIFT_MOST if most is None else most
-    env = slew_envelope([min(v.length, most) for v in raw], [speed] * n)
+    sizes = held_sizes([min(v.length, most) for v in raw], hold)
+    env = slew_envelope(sizes, [speed] * n)
     if around:
         raw = [sum(raw[max(0, k - around) : k + around + 1], Vector()) for k in range(n)]
     ways: list[Vector | None] = [v.normalized() if v.length > 1e-6 else None for v in raw]
@@ -4986,12 +5009,13 @@ def jumpy_hands(jumps: list) -> set[str]:
     return {who for _, who, _ in jumps}
 
 
-def relift(given: dict, found: dict, hands: set, speed: float, around: int) -> dict:
+def relift(given: dict, found: dict, hands: set, speed: float, around: int, hold: int = 0) -> dict:
     """SOLVER 17.24: the lift to lay at once more. For each of ``hands`` the envelope of 17.15
     made again from the lifts the last laying found (the smooth lift given plus what its last
-    step added); every other hand keeps the lift it was given."""
+    step added), held over ``hold`` samples (item 5); every other hand keeps the lift it was
+    given."""
     return {
-        who: lift_envelope(found[who], speed, around) if who in hands else given[who]
+        who: lift_envelope(found[who], speed, around, hold=hold) if who in hands else given[who]
         for who in given
     }
 
