@@ -4715,6 +4715,119 @@ Open after this: the gates of 1a (audio scatter under 3 ms; three tap runs withi
 3a (the 8 best of 40 within 5 ms, on the home Wi-Fi and on the hotspot) wait for those numbers;
 everything in stage B waits for the second phone.
 
+**Built (Opus, 2026-12-14): stage B ahead of the second phone.** Items 3 (the rest), 4, 6 (the
+slider), 7 on the screens, 8 and 10 are in the app and the APK. A computer plays the other phone
+in `tango sync pair`, so everything except the gates was walked with one browser. Settings,
+**Two phones in sync**, **Dance together** opens it.
+
+- **3, pairing.** The host's phone listens (UDP, port 47100) and shows a QR code and the same
+  thing as text lines to type: its addresses, the port, a 12-character key and, when it opened a
+  hotspot, the Wi-Fi name and password. The QR holds a `tangosergeant://pair?...` link. The
+  app's intent filter opens that link, so any camera app can read the code and **the app asks
+  for no camera** (test: no CAMERA in the manifest). Without a camera app, the joiner pastes or
+  types the lines. The joiner joins the hotspot itself (`WifiNetworkSpecifier`, needs
+  `CHANGE_NETWORK_STATE`, the one permission added), dials each address, then runs 40 round
+  trips and refuses as stage A does. Every packet is HMAC-SHA256 under the key (`pairlink.js`,
+  `PairLink.java`). The content check: both send the app version and `figures.json`'s digest,
+  and a mismatch says "Update the app on both phones." The drill list (`pairdrills.js`) shows
+  every drill of either phone. A row can be started only when both phones hold every build of
+  it at the same revision; otherwise the row says who lacks it.
+- **4, the shared start.** Both press Ready (each phone first loads and decodes both speeds).
+  The host's Start sets `at` at least 3 s ahead on the shared clock, and each phone maps it to
+  its audio clock through `pairclock.contextTimeFor` (shared time, minus the link offset, minus
+  the native tie, minus its own tap-along delay, plus the fine tune, against
+  `getOutputTimestamp()`). `at` is the instant the run's music start plays, so either phone can
+  join late into a running song (`Engine.startOf`, the `when` of `play`).
+- **7 on the screens.** The lobby shows the roles and Swap, the drill list, and each dancer's
+  own voice, calls and half-time calls. The pair's speed is half time when either phone's stage
+  says half ("your partner needs half time"). Each phone plays its own level, layer and persona.
+  Learn cards run on the phone that needs them while the other shows "Partner is learning".
+  Pause/Resume (the key, the headset press, an interruption), WHAT? and Stop act on both
+  phones. In a paired run the drill keys are Pocket lock and Pause while running, and Resume
+  and Stop while paused. A WHAT? on one phone explains there, shows WAIT and "Partner asked.
+  Wait." on the other, and restarts both at half time on the shared clock. Each dancer rates
+  their own run, and "Waiting for your partner" shows until both have.
+- **6, the fine tune.** On the joiner only: a slider of ±60 ms in steps of 5, and "Play the
+  clicks on both" (the host at 1000 Hz, the joiner at 2500 Hz) to set it by ear. It is kept per
+  output.
+- **8, keeping in step.** Every 10 s the dialer repeats 10 round trips and both phones report
+  how far their mapping has moved. Over 50 ms apart, "Out of step. Pause and tap along." is
+  spoken in the next rest of at least 1.2 s; over 20 ms, the next start or resume is anchored
+  afresh. After 5 s of silence the link counts as lost: "Link lost." is spoken in the next rest,
+  each phone plays on, and the lobby waits for the partner. Background and screen off work as a
+  run alone does (the run's foreground service). A changed output pauses both phones, with "The
+  sound moved to …: tap along on it, then resume." **Rate trim is not built:** item 1 has not
+  measured a rate difference that needs it.
+- **10, sending a drill.** A row the partner lacks has "Send to partner (size)". The first send
+  shows the pack notice. The offer lists every build of the row, with each file's size and
+  SHA-256. The receiver pulls missing files in 960-byte parts, checks each file's hash and stores
+  it in the pack store (`packs.partnerStore`). A build is listed only when every file has
+  arrived, so a cut transfer leaves nothing playable; offered again, it fetches only the missing
+  files. A wrong hash is refused (tests in Node and Python). A received drill is marked "From
+  your partner" in the lobby and in the pack list. It has no send button, and the computer will
+  not pass it on either.
+
+Choices the SPEC left open:
+
+- The shared clock is the listener's, which is the host's on the phones. The browser can only
+  dial (HTTP POST to `/pair` every 60 ms, and `/clock`), so on the computer either end works.
+- A paired run skips the spoken outline before the music (the two dancers' outlines differ in length). Both phones count the same, so a
+  WHAT? stops both at once, not at the phrase end; the restart waits for the explanation's
+  length plus 2 s.
+- Send offers every build of the row the partner lacks (normal and half time together).
+- The words "Paused.", "From the top.", "Partner asked. Wait.", "Link lost." and "Out of step.
+  Pause and tap along." are added to `compile.APP_WORDS` (test). Their clips come with the next
+  `tango build`. Until then the app shows them as text and plays the rest silent.
+- `tango sync pair` (`syncpair.py`) is the computer's side: `--join <code>` dials,
+  `--role`/`--drill`/`--auto` set up a session, and stdin takes `list, role, swap, drill, ready,
+  learn, start, pause, resume, what, stop, rate, send, quit`.
+
+Questions for Fable:
+
+1. Does the QR-by-link reading pass? It needs any camera app that opens links (most do on
+   Android 9 and later); the in-app scanner the SPEC may have meant would need the camera
+   permission. Left out.
+2. `CHANGE_NETWORK_STATE` (normal, not dangerous) is added so the joiner can join the host's
+   hotspot without leaving the app. Is that within "the SPEC's permissions"?
+3. Is the listener's clock as the shared clock right, or should it always be the host's
+   whichever phone listens? On phones they are the same phone.
+
+Walked: headless Chrome at 412x924 under `tango serve`, against `tango sync pair` with the
+computer as host and then as joiner (`out/mock/sync/01` to `18`). Pairing; a drill received with
+its mark; the Learn card; the shared start; the partner's WHAT?; the half-time restart; pause,
+resume, stop; rate and wait; back in the lobby; swap; Send with the notice; the drill chosen; the
+fine tune hidden on the host. No console errors. A run alone was unchanged. Gradle
+`assembleDebug` builds (no release APK).
+
+**Waiting for two phones:** item 1b's gates, item 4's offset at the earpieces, item 6's slider
+acceptance, item 8's lost link and drift on a real hotspot, item 10's 5 MB in under 30 s and the
+flight-mode replay, and item 9's acceptance with two dancers.
+
+**The owner's morning with two phones** (the computer only builds the app; the dancing needs it
+not):
+
+1. With this branch merged, `uv run tango apk --install` with each phone attached by USB in
+   turn (the APK signed with the owner's key installs over the app and keeps its progress; a
+   debug APK would not). On each, Settings, **Two phones in sync**, **Tap along** with the
+   earphones that phone will use (three runs on each).
+2. On the leader's phone: **Dance together**, **Show a code**; when asked, **Open a hotspot**
+   and answer Android's dialogs (screenshot them).
+3. On the follower's phone: scan the QR with the camera app and open the link. Or **Dance
+   together**, **Join your partner**, and type the lines. Accept the Wi-Fi prompt. Both screens
+   should say "Paired · clocks within … ms".
+4. If seq1 shows "Your partner doesn't have this drill", press **Send to partner** on the phone
+   that has it and time it (gate: about 5 MB in under 30 s).
+5. Choose seq1, check the roles (Swap if needed), press **Ready** on both, then **Start** on the
+   host.
+6. Gates: record both phones from the middle of the room for 2 minutes and run `tango sync check
+   <recording>` (goal 20 ms, accepted 30); then the two of you tap along on the joiner's
+   **Play the clicks on both** and set the fine tune until the clicks sound as one.
+7. Try pause, WHAT? on each phone, a stop, one rating each, and swap roles for a second run.
+   Then turn on flight mode on both and play the sent drill alone on the receiving phone.
+8. Walk one phone out of range for 10 s during a run (expect "Link lost." in a rest), then come
+   back.
+9. Copy the Sync lab results on both phones and send them with the recording.
+
 ## "They BOTH don't do enough": amplitude (Fable, 2026-12-13)
 
 The owner on the release with forward ochos at 16bc30c: better, but both dancers do too

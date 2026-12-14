@@ -5,7 +5,9 @@
 // and every file at <address>/pack/<sha256>. The builds he picks are downloaded, each file is
 // checked against its hash, and kept in the origin private file system:
 //
-//   packs/state.json        the source address and the builds on this device
+//   packs/state.json        the source address and the builds on this device (a build sent by
+//                           the partner's phone has from: "partner"; files arriving from it
+//                           are listed in incoming until the build is whole)
 //   packs/files/<sha256>    the files, once each however many builds use them
 //
 // A build is listed only when every file of it is here and checked, so a download that stops
@@ -27,12 +29,21 @@ async function folder(...names) {
   return dir;
 }
 
+/**
+ * The device's state; empty only when there is none yet. A read that fails otherwise (the file
+ * replaced under it by a write at the same moment, as the automatic update does at start) is
+ * tried again, then throws: an empty state written back would forget every drill.
+ */
 async function readState() {
-  try {
-    const file = await (await (await folder()).getFileHandle("state.json")).getFile();
-    return JSON.parse(await file.text());
-  } catch {
-    return { source: null, builds: {} };
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const file = await (await (await folder()).getFileHandle("state.json")).getFile();
+      return JSON.parse(await file.text());
+    } catch (err) {
+      if (err?.name === "NotFoundError") return { source: null, builds: {} };
+      if (attempt >= 5) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 40 * (attempt + 1)));
+    }
   }
 }
 
@@ -86,7 +97,75 @@ export async function packFetch(url, init) {
 export async function localBuilds() {
   if (!supported()) return [];
   const state = await readState();
-  return Object.values(state.builds).map((b) => ({ ...b.entry, fingerprint: b.fingerprint || null }));
+  return Object.values(state.builds).map((b) => ({
+    ...b.entry,
+    fingerprint: b.fingerprint || null,
+    revision: b.revision,
+    from: b.from || null,
+  }));
+}
+
+/** {build id: {revision, files, from}} of the builds on this device (pairdrills.js). */
+export async function localIndex() {
+  if (!supported()) return {};
+  const state = await readState();
+  return Object.fromEntries(
+    Object.entries(state.builds).map(([id, b]) => [id, { revision: b.revision, files: b.files, from: b.from || null }]),
+  );
+}
+
+/** The manifest entries of builds on this device, as a pack lists them (to send to the partner). */
+export async function packEntries(ids) {
+  const state = await readState();
+  return ids
+    .filter((id) => state.builds[id])
+    .map((id) => ({ id, ...state.builds[id] }));
+}
+
+/** A file of this device's packs by its SHA-256, as bytes. */
+export async function readPackFile(sha) {
+  const file = await (await (await folder("files")).getFileHandle(sha)).getFile();
+  return new Uint8Array(await file.arrayBuffer());
+}
+
+/**
+ * The store a drill from the partner's phone arrives into (transfer.js): each file is written as
+ * it comes and checked, but the builds are listed only at commit, marked from: "partner". The
+ * files of a transfer under way are kept by the sweep, so one that stops resumes with what is
+ * missing.
+ */
+export function partnerStore() {
+  const shas = (builds) => builds.flatMap((b) => b.files.map((f) => f.sha256));
+  return {
+    async has(sha) {
+      try {
+        await (await folder("files")).getFileHandle(sha);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async put(sha, bytes) {
+      await writeFile(await folder("files"), sha, bytes);
+    },
+    async begin(builds) {
+      if (navigator.storage.persist) await navigator.storage.persist().catch(() => false);
+      await roomFor(builds.reduce((s, b) => s + size(b.files), 0));
+      const state = await readState();
+      state.incoming = [...new Set([...(state.incoming || []), ...shas(builds)])];
+      await writeState(state);
+    },
+    async commit(builds) {
+      const state = await readState();
+      for (const b of builds) keep(state, b, "partner");
+      const done = new Set(shas(builds));
+      state.incoming = (state.incoming || []).filter((s) => !done.has(s));
+      await writeState(state);
+    },
+    async abort() {
+      // nothing is listed; the files already checked stay in incoming for the next try
+    },
+  };
 }
 
 // ---------- the source ----------
@@ -252,13 +331,14 @@ export async function importPack({ manifest, entries, name, other }, progress = 
   await sweep(state);
 }
 
-function keep(state, b) {
+function keep(state, b, from = null) {
   state.builds[b.id] = {
     revision: b.revision,
     entry: b.entry,
     files: b.files,
     fingerprint: b.fingerprint || null,
     at: new Date().toISOString(),
+    ...(from ? { from } : {}),
   };
   if (state.declined) state.declined = state.declined.filter((id) => id !== b.id); // wanted again
 }
@@ -364,6 +444,7 @@ export async function autoUpdate(progress = () => {}) {
 
 async function sweep(state) {
   const used = new Set(Object.values(state.builds).flatMap((b) => b.files.map((f) => f.sha256)));
+  for (const sha of state.incoming || []) used.add(sha); // a drill still arriving from the partner
   const files = await folder("files");
   for (const name of await present(files)) if (!used.has(name)) await files.removeEntry(name);
 }

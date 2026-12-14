@@ -13,7 +13,7 @@ export class HttpWire {
     this.key = key;
     this.onPacket = onPacket;
     this.pollMs = pollMs;
-    this.fetch = doFetch;
+    this.fetch = (url, init) => doFetch(url, init); // a browser's fetch must not be called as a method
     this.queue = [];
     this.busy = false;
     this.timer = null;

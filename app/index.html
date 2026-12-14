@@ -221,7 +221,8 @@
       <div id="meta"><span id="rep"></span><span id="unverified" hidden>unverified footwork</span></div>
       <div id="drill-3d" class="stage" hidden></div>
       <button id="what" class="what">WHAT?</button>
-      <div class="row"><button id="lock">Pocket lock</button><button id="stop">Stop</button></div>
+      <p id="pair-note" class="notice" hidden></p>
+      <div class="row"><button id="lock">Pocket lock</button><button id="pause" hidden>Pause</button><button id="stop">Stop</button></div>
       <div id="pocket" hidden><p>Locked. Hold for a second to unlock.<br />Headset: one press pauses, two presses is WHAT?</p></div>
     </main>
 
@@ -237,17 +238,19 @@
         <div id="lost-choices" class="choices"></div>
       </div>
       <p id="rate-result"></p>
+      <p id="rate-wait" class="notice" hidden></p>
       <button id="rate-skip">Skip</button>
     </main>
     <main id="sync" class="screen" hidden>
       <!-- SPEC 11, "Two phones in sync"; P18 stage A: each phone's delay by tapping along. -->
       <h2>Two phones in sync</h2>
       <p id="sync-disclaimer" class="hint"></p>
-      <p class="hint">Dancing with two phones comes in a later version. Here now: your delay through the earphones you dance with, found by tapping along, and the Sync lab's measurements.</p>
+      <p class="hint">Each of you hears the music and your own calls in your own earphones, on one clock.</p>
+      <button id="sync-pair" class="primary">Dance together</button>
       <h3>Tap along</h3>
       <p id="sync-output" class="hint"></p>
       <p id="sync-kept"></p>
-      <button id="sync-tap" class="primary">Tap along</button>
+      <button id="sync-tap">Tap along</button>
       <button id="sync-recheck">Tap along again · 12 clicks</button>
       <h3>Measurements</h3>
       <button id="sync-open-lab">Sync lab</button>
@@ -297,6 +300,89 @@
       <div class="row"><button id="lab-copy">Copy the results</button><button id="lab-share">Share</button></div>
       <button id="lab-clear">Clear the results</button>
       <button id="lab-back">Back</button>
-    </main>    <div id="watermark" aria-hidden="true"></div>
+    </main>
+
+    <main id="pair" class="screen" hidden>
+      <!-- SPEC 11, "Pairing": one phone shows a code, the other scans it with its camera app or
+           types the line under it. P18 stage B. -->
+      <h2>Dance together</h2>
+      <p id="pair-disclaimer" class="hint"></p>
+      <div id="pair-choose" class="stack">
+        <button id="pair-host" class="primary">Show a code</button>
+        <p id="pair-host-note" class="hint">Your partner's phone scans it with its camera.</p>
+        <button id="pair-join">Join your partner</button>
+      </div>
+      <div id="pair-show" class="stack" hidden>
+        <div id="pair-qr" class="qr"></div>
+        <p class="hint">Scan this with your partner's phone camera, or type a line on it:</p>
+        <pre id="pair-lines" class="diag"></pre>
+        <button id="pair-hotspot">No Wi-Fi here? Open a hotspot</button>
+        <p id="pair-hotspot-text" class="hint" hidden></p>
+        <div id="pair-hotspot-ask" class="row" hidden><button id="pair-hotspot-go" class="primary">Continue</button><button id="pair-hotspot-cancel">Cancel</button></div>
+      </div>
+      <div id="pair-enter" class="stack" hidden>
+        <p id="pair-enter-how" class="hint"></p>
+        <label>Code or line
+          <input id="pair-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.20:47100 abcd-efgh-jkmn" />
+        </label>
+        <label id="pair-as-box" hidden>This browser
+          <select id="pair-as">
+            <option value="joiner">joins: the computer hosts</option>
+            <option value="host">hosts: tango sync pair --role joiner</option>
+          </select>
+        </label>
+        <button id="pair-connect" class="primary">Join</button>
+      </div>
+      <p id="pair-status"></p>
+      <button id="pair-back">Back</button>
+    </main>
+
+    <main id="lobby" class="screen" hidden>
+      <!-- SPEC 11: roles, the drill both phones have, each dancer's own calls, then ready. -->
+      <h2>Together</h2>
+      <p id="lobby-link" class="hint"></p>
+      <div class="row roles"><p id="lobby-roles"></p><button id="lobby-swap" class="small">Swap</button></div>
+      <h3>Drill</h3>
+      <div id="lobby-drills"></div>
+      <p id="lobby-notice" class="notice"></p>
+      <div id="lobby-send-ask" class="stack" hidden>
+        <p id="lobby-send-text"></p>
+        <div class="row"><button id="lobby-send-yes" class="primary">Send</button><button id="lobby-send-no">Cancel</button></div>
+      </div>
+      <h3>Your calls</h3>
+      <div class="form">
+        <label>Voice <select id="lobby-persona"></select></label>
+        <label>Calls
+          <select id="lobby-level">
+            <option value="mine">My levels · more help on weak figures</option>
+            <option value="L1">L1 · every step called</option>
+            <option value="L2">L2 · figure names, 4 counts ahead</option>
+            <option value="L3">L3 · figure names, just in time</option>
+          </select>
+        </label>
+        <label>Half-time calls
+          <select id="lobby-calls">
+            <option value="auto">Auto · steps first, then by the chest</option>
+            <option value="steps">Steps</option>
+            <option value="chest">By the chest</option>
+          </select>
+        </label>
+      </div>
+      <p id="lobby-speed" class="hint"></p>
+      <h3>Sound</h3>
+      <p id="lobby-tap" class="hint"></p>
+      <button id="lobby-tap-go">Tap along</button>
+      <div id="lobby-fine-box" class="stack" hidden>
+        <label>Fine tune <output id="lobby-fine-out"></output>
+          <input id="lobby-fine" type="range" min="-60" max="60" step="5" />
+        </label>
+        <p class="hint">Both phones click together, yours high: move until the clicks sound as one.</p>
+        <button id="lobby-clicks">Play the clicks on both</button>
+      </div>
+      <button id="lobby-ready" class="primary">Ready</button>
+      <button id="lobby-start" class="primary" hidden>Start</button>
+      <button id="lobby-leave">Leave</button>
+    </main>
+    <div id="watermark" aria-hidden="true"></div>
   </body>
 </html>

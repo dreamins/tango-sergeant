@@ -92,14 +92,28 @@ export class Engine {
     return s;
   }
 
-  async play({ cues, ticks = [], music }, timeline, from = null) {
+  /** The song time a run from `from` (null: the first count-in) starts its music at. */
+  static startOf(timeline, from = null) {
+    const first = timeline.events.find((e) => e.type === "count");
+    return Math.max(0, (from ?? (first ? first.at : 0)) - PRE_ROLL);
+  }
+
+  /**
+   * `when`: the context time at which the music's start is to play (two phones in sync start
+   * together at one); null: at once. Started late, the run joins where the music is by then.
+   */
+  async play({ cues, ticks = [], music }, timeline, from = null, { when = null } = {}) {
     const ctx = this.context();
     await ctx.resume();
     this.stop();
-    const first = timeline.events.find((e) => e.type === "count");
-    const target = from ?? (first ? first.at : 0);
-    const offset = Math.max(0, target - PRE_ROLL);
-    const t0 = ctx.currentTime + 0.25; // context time at which song time `offset` plays
+    let offset = Engine.startOf(timeline, from);
+    let t0 = when ?? ctx.currentTime + 0.25; // context time at which song time `offset` plays
+    const late = ctx.currentTime + 0.05 - t0;
+    if (late > 0) {
+      offset += late;
+      t0 += late;
+    }
+    this.late = Math.max(0, late);
 
     const gain = ctx.createGain();
     gain.connect(ctx.destination);
@@ -166,6 +180,21 @@ export class Engine {
         (when - ctx.currentTime) * 1000 + 30,
       );
     });
+  }
+
+  /**
+   * One clip during the run at song time `songTime` (or now, if that has passed), over the
+   * music, ducking it ("Link lost" in a rest). Resolves false when not playing.
+   */
+  async clipAt(url, songTime) {
+    if (!this.playing) return false;
+    const buf = await this.buffer(url);
+    if (!this.playing) return false;
+    const when = Math.max(this.ctx.currentTime + 0.05, this.t0 + songTime - this.offset);
+    this.source(buf, when, 0);
+    this.gain.gain.setTargetAtTime(DUCK, when, ATTACK);
+    this.gain.gain.setTargetAtTime(1, when + buf.duration, RELEASE);
+    return true;
   }
 
   /** Play voice clips one after another without music (explanations). Resolves when done. */

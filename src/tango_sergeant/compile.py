@@ -245,8 +245,16 @@ def l1_options(lib: Library, figure: str, role: str, preview: bool = True) -> li
     return options
 
 
-# Said by the app on the headset's pause and resume (SPEC section 10, pocket).
-APP_WORDS = ("Paused.", "From the top.")
+# Said by the app on the headset's pause and resume (SPEC section 10, pocket), and by two phones
+# in sync (SPEC 11): the partner's WHAT?, a lost link and the pair out of step, in a rest
+# (app/pairclock.js, app/pairsession.js).
+APP_WORDS = (
+    "Paused.",
+    "From the top.",
+    "Partner asked. Wait.",
+    "Link lost.",
+    "Out of step. Pause and tap along.",
+)
 
 
 def outline_text(lib: Library, steps: list[ExpandedStep], half: bool) -> str:

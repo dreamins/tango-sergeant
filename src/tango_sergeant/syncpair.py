@@ -386,6 +386,14 @@ class Pair:
 
         return all(same(i) for i in ids)
 
+    def title_of(self, drill: str) -> str:
+        """The sequence's name, as the app shows it ("Warm-up"), else the id."""
+        try:
+            figures = json.loads((self.out / "figures.json").read_text(encoding="utf-8"))
+            return figures["sequences"][drill.split("/")[-1]]["name"]
+        except (OSError, ValueError, KeyError, IndexError):
+            return drill
+
     def group_of(self, drill: str | None) -> list[str]:
         return self.library.groups().get(drill or "", [])
 
@@ -445,7 +453,8 @@ class Pair:
                 self.phase = "rating"
                 self.ready = {"host": False, "joiner": False}
                 if self.auto:
-                    self.later(1.5, lambda: self.post("rated"))
+                    # a dancer takes a moment to rate: the other screen says it waits meanwhile
+                    self.later(4.0, lambda: self.post("rated"))
         elif kind == "rated":
             pass
         self.maybe_start()
@@ -521,7 +530,7 @@ class Pair:
                     "sha": sha,
                     "size": len(data),
                     "total": total,
-                    "title": drill,
+                    "title": self.title_of(drill),
                 }
             )
             self.log(f"offered {drill}: {len(ids)} build(s), {total / 2**20:.1f} MB")
@@ -798,6 +807,10 @@ class Listener:
         listener = self
 
         class Handler(BaseHTTPRequestHandler):
+            # Kept alive: a browser polls every 60 ms, and a connection each time runs Windows
+            # out of sockets during a drill transfer.
+            protocol_version = "HTTP/1.1"
+
             def _head(self, code: int, length: int = 0) -> None:
                 self.send_response(code)
                 self.send_header("Access-Control-Allow-Origin", "*")

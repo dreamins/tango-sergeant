@@ -212,3 +212,19 @@ def test_the_command_prints_the_line_and_the_link(tmp_path, monkeypatch):
     assert "tangosergeant://pair?" in result.output
     bad = CliRunner().invoke(app, ["sync", "pair", "--join", "1.2.3.4 nope", "--seconds", "0.1"])
     assert bad.exit_code == 1
+
+
+def test_the_words_a_paired_run_says_are_rendered_with_every_drill():
+    """app/pairclock.js and pairsession.js speak these in a rest; compile.py renders them."""
+    import re
+
+    from tango_sergeant.compile import APP_WORDS
+
+    said = set()
+    for name in ("pairclock.js", "pairsession.js"):
+        text = (ROOT / "app" / name).read_text(encoding="utf-8")
+        said |= set(
+            re.findall(r'export const (?:LINK_LOST|OUT_OF_STEP|PARTNER_ASKED\w*) = "([^"]+)"', text)
+        )
+    assert said == {"Link lost.", "Out of step. Pause and tap along.", "Partner asked. Wait."}
+    assert said <= set(APP_WORDS)

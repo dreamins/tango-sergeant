@@ -6,9 +6,11 @@ import { commandSize } from "./layout.js";
 import { decodeAnim, drillU, loopU, StaleApp, stepStops } from "./motion.js";
 import { appVersion, endRun, exportFile, isApp, keepScreenOn, lastExit, onBack, startRun } from "./native.js";
 import * as packs from "./packs.js";
+import { FROM_PARTNER } from "./pairdrills.js";
 import { screenAt } from "./plan.js";
 import { chipOf, headline, noteLine, sequenceChips, stepAt, stepRows, chipLabel } from "./sequence.js";
 import { LEVELS, Progress, QUIZ_ANSWERS, RATINGS } from "./progress.js";
+import { initPair, pairBack } from "./pairui.js";
 import { initSync, syncBack } from "./syncui.js";
 import {
   chooseBuild,
@@ -89,7 +91,8 @@ let sitePreview = false; // served as the public site (no videos), drills downlo
 
 let refusedBuilds = []; // downloaded drills made for another version of the app (SPEC 11)
 
-async function loadLibrary() {
+/** The drills on offer; `refresh`: again after a drill arrived (no link opened, no quiz). */
+async function loadLibrary({ refresh = false } = {}) {
   let library;
   try {
     library = await fetchJSON("library.json");
@@ -125,6 +128,7 @@ async function loadLibrary() {
   else if (!groups.length) status("No drills built yet: run `tango build`, then reload.");
   if (groups.some((g) => g.id === settings.group)) $("build").value = settings.group;
   fillPersonas();
+  if (refresh) return;
   if (openLink()) return;
   if (!preview && !progress.data.quizDone && Object.keys(figureData.figures).length) startQuiz();
 }
@@ -345,6 +349,7 @@ function setWhat(text) {
 
 async function headsetToggle() {
   if (!session) return;
+  if (session.pair) return session.pair.toggle(); // both phones pause and resume together
   if (!$("drill").hidden && engine.playing && !session.pending) {
     const t = engine.songTime(Number(settings.calibration || 0));
     session.paused = { rep: t === null ? 0 : screenAt(session.timeline, t).rep ?? 0 };
@@ -370,7 +375,7 @@ function headsetWhat() {
  * Load and start `build` for the current session, from song time `from` (null: the start).
  * A run from the start begins with the outline of the sequence, without music (SPEC 10, 10).
  */
-async function play(build, from = null, { outline = from === null } = {}) {
+async function play(build, from = null, { outline = from === null, when = null } = {}) {
   status("Loading…");
   const timeline = build === session.build && session.timeline ? session.timeline : await fetchJSON(build.timeline);
   let persona = settings.persona;
@@ -407,7 +412,8 @@ async function play(build, from = null, { outline = from === null } = {}) {
     if (session?.build !== build || $("drill").hidden) return;
   }
   engine.onEnded = finishRun;
-  await engine.play(loaded, timeline, from);
+  // `when()`: a paired run's context time to start at, worked out once the audio is loaded
+  await engine.play(loaded, timeline, from, { when: when === null ? null : when() });
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(draw);
 }
@@ -429,24 +435,7 @@ async function start() {
     engine.context(); // create inside the tap so audio is allowed to start
     claimRun(figureData.sequences?.[g.sequence]?.name || g.sequence);
     const first = g.normal || g.half;
-    const firstTimeline = await fetchJSON(first.timeline);
-    const figures = drillFigures(firstTimeline);
-    session = {
-      group: g,
-      figures,
-      overrides: {}, // WHAT? changes when a fixed level is chosen for all figures
-      levels() {
-        return { ...levelsFor(settings.level, this.figures, progress), ...this.overrides };
-      },
-      stage() {
-        return progress.stage(this.group.sequence, this.figures);
-      },
-      build: first,
-      timeline: firstTimeline,
-      pending: null,
-      whatFigure: null, // set by WHAT?: the run then counts as Lost there
-      learn: settings.level === "mine" ? figures.filter((f) => progress.level(f) === "L0") : [],
-    };
+    session = makeSession(g, first, await fetchJSON(first.timeline));
     nextLearnCard();
   } catch (err) {
     status(`Could not start: ${err.message}`);
@@ -456,6 +445,28 @@ async function start() {
   }
 }
 
+/** A run's session: its group, figures, levels, build and timeline, and a pending WHAT?. */
+function makeSession(g, first, firstTimeline, extra = {}) {
+  const figures = drillFigures(firstTimeline);
+  return {
+    group: g,
+    figures,
+    overrides: {}, // WHAT? changes when a fixed level is chosen for all figures
+    levels() {
+      return { ...levelsFor(settings.level, this.figures, progress), ...this.overrides };
+    },
+    stage() {
+      return progress.stage(this.group.sequence, this.figures);
+    },
+    build: first,
+    timeline: firstTimeline,
+    pending: null,
+    whatFigure: null, // set by WHAT?: the run then counts as Lost there
+    learn: settings.level === "mine" ? figures.filter((f) => progress.level(f) === "L0") : [],
+    ...extra,
+  };
+}
+
 /** Before a drill with L0 figures: one Learn card each, then the drill (SPEC section 7). */
 function nextLearnCard() {
   const figure = session.learn.shift();
@@ -463,6 +474,7 @@ function nextLearnCard() {
     showExplain(figure, { why: "New to you. Learn it first:", learn: true });
     return;
   }
+  if (session.pair) return session.pair.learned(); // a paired run starts on the shared clock
   play(chooseBuild(session.group, settings.speed, session.stage())).catch((err) => {
     status(`Could not start: ${err.message}`);
     show("setup");
@@ -479,6 +491,7 @@ function finishRun() {
   stopPlayback();
   endRun();
   if (!session) return show("setup");
+  if (session.pair && !session.pair.ending) return session.pair.ended(); // both stop
   if (session.whatFigure) {
     // WHAT? already said where it went wrong: count the run as Lost there, without asking
     const { stage } = progress.rate({
@@ -487,9 +500,11 @@ function finishRun() {
       lostIn: session.whatFigure,
       demote: false,
     });
+    const pair = session.pair;
     session = null;
     status(`Counted as Lost. Next run: ${stage === "slow" ? "half time" : "normal speed"}.`);
     describePlan();
+    if (pair) return pair.rated(); // "Waiting for your partner", or the lobby
     return show("setup");
   }
   showRating();
@@ -512,6 +527,17 @@ function runInfo() {
 
 function what() {
   if (!session || !engine.playing) return;
+  if (session.pair) {
+    // Together: the figure drops a level on this phone, both wait while it is explained here,
+    // then both restart the repetition at half time on the shared clock (SPEC 11).
+    if (session.pending) return;
+    const t = engine.songTime(Number(settings.calibration || 0));
+    const found = t === null ? null : figureAt(session.timeline, t);
+    if (!found) return;
+    session.pending = { figure: found.figure, start: found.start, presses: 1 };
+    setWhat(`${figureName(found.figure)}: stopping both`);
+    return session.pair.what(found.figure, found.start.rep ?? 0, explainSeconds(found.figure));
+  }
   if (session.pending) {
     session.pending.presses += 1; // a second press: back to L0 (learn it again)
     setWhat(`${figureName(session.pending.figure)}: learn it again`);
@@ -526,6 +552,15 @@ function what() {
   engine.stopAt(at).then((stopped) => {
     if (stopped && session?.pending) explainWhat();
   });
+}
+
+/** How long WHAT?'s short explanation of `figure` takes to say, in seconds (an estimate). */
+function explainSeconds(figure) {
+  const fig = figureData.figures[figure];
+  const fields = shortFields().filter((k) => has(fig, k));
+  if (!clipUrls(fig, fields).length) return 0;
+  const words = fields.map((k) => fig.explain[k]).join(" ").split(/\s+/).length;
+  return words / 2.6 + 0.45 * fields.length;
 }
 
 function explainWhat() {
@@ -651,7 +686,7 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
   if (wayIn.length) wayIn[0].prepend(el("div", `The way in: ${figureName(fig.lead_in)}`, { class: "way-in-label" }));
   $("explain-steps").replaceChildren(...wayIn, ...(fig?.steps || []).map(stepItem));
   $("explain-unverified").hidden = !fig || fig.verified;
-  $("explain-go").hidden = !(canResume || learn);
+  $("explain-go").hidden = !(canResume || learn) || (canResume && Boolean(session?.pair));
   $("explain-go").textContent = learn ? "Got it: drill" : "Resume";
   $("explain-listen").hidden = canResume || !clipUrls(fig, cardFields(r)).length;
   $("explain-back").textContent = canResume ? "Stop the drill" : learn ? "Drill it anyway" : "Back";
@@ -664,7 +699,8 @@ function showExplain(figure, { why = "", resume: canResume = false, learn = fals
     const done = urls.length ? engine.playClips(urls) : Promise.resolve(true);
     done.then((finished) => {
       // eyes-free: carry on by itself once the explanation has been heard
-      if (finished && explainMode === "resume" && !$("explain").hidden) resume();
+      // A paired run restarts on the shared clock instead (pairui.js).
+      if (finished && explainMode === "resume" && !$("explain").hidden && !session?.pair) resume();
     });
   }
 }
@@ -854,6 +890,7 @@ function explainBack() {
   if (explainMode === "resume") {
     session.pending = null;
     endRun();
+    if (session.pair) return session.pair.stop();
     finishRun();
   } else if (explainMode === "learn") {
     nextLearnCard(); // drilled as L1 this time, stays L0
@@ -893,7 +930,9 @@ function rate(rating, lostIn = null) {
   $("rate-result").textContent = lines.join(" · ");
   $("rate-choices").hidden = true;
   $("lost").hidden = true;
+  const pair = session.pair;
   session = null;
+  if (pair) return pair.rated();
   setTimeout(() => {
     describePlan();
     show("setup");
@@ -1453,7 +1492,8 @@ async function drawPackRows(manifest) {
     tick.checked = st === "missing" || st === "update";
     tick.disabled = !manifest || st === "gone";
     const words = wrong ? "made for a different version of the app: rebuild the pack" : STATE_WORDS[st];
-    label.append(tick, ` ${name}${half} · ${build.title || build.track} · ${packs.mb(build.size)} · ${words}`);
+    const from = build.from === "partner" ? ` · ${FROM_PARTNER}` : ""; // sent by the partner (SPEC 11)
+    label.append(tick, ` ${name}${half} · ${build.title || build.track} · ${packs.mb(build.size)} · ${words}${from}`);
     const action = st === "missing" ? "Download" : st === "update" ? "Update" : "Delete";
     const b = el("button", action, { class: "small" });
     b.disabled = (st === "missing" || st === "update") && !packManifest;
@@ -1687,6 +1727,7 @@ for (const id of ["tick", "pan"]) {
 $("start").addEventListener("click", start);
 $("stop").addEventListener("click", () => {
   if (session) session.pending = null;
+  if (session?.pair) return session.pair.stop();
   finishRun();
 });
 $("what").addEventListener("click", what);
@@ -1759,7 +1800,9 @@ for (const b of document.querySelectorAll("#rate-choices button")) {
   });
 }
 $("rate-skip").addEventListener("click", () => {
+  const pair = session?.pair;
   session = null;
+  if (pair) return pair.rated();
   show("setup");
 });
 $("quiz-answers").replaceChildren(
@@ -1789,6 +1832,38 @@ $("import").addEventListener("change", async (ev) => {
 
 restoreSettings();
 initSync({ context: () => engine.context(), show });
+// Dancing together (SPEC 11; P18 stage B): pairui.js runs the lobby and the shared controls,
+// and plays through these.
+initPair({
+  engine,
+  progress,
+  settings,
+  save,
+  show,
+  status,
+  el,
+  option,
+  fetchJSON,
+  figureName,
+  role,
+  groups: () => groups,
+  figureData: () => figureData,
+  session: () => session,
+  setSession: (s) => (session = s),
+  makeSession,
+  nextLearnCard,
+  play,
+  explainWhat,
+  showRating,
+  setCommand,
+  setWhat,
+  clipUrl,
+  claimRun,
+  stopPlayback,
+  finishRun,
+  layerFor,
+  reloadLibrary: () => loadLibrary({ refresh: true }),
+});
 loadLibrary();
 appVersion().then((v) => {
   if (v) $("version").textContent = `Version ${v}`;
@@ -1808,7 +1883,7 @@ onBack(backPressed);
  */
 function backPressed() {
   if (!$("pocket").hidden || !$("rate").hidden) return true;
-  if (syncBack()) return true;
+  if (pairBack() || syncBack()) return true;
   if (!$("drill").hidden || (!$("explain").hidden && explainMode === "resume")) {
     if (engine.playing && !session?.pending) headsetToggle();
     if (window.confirm("Stop the drill?")) {
