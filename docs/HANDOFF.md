@@ -5102,3 +5102,28 @@ SOLVER 17.24. Nothing in the code, the content or the values changed; this is do
 - The arch is her right hand on his left in the grip (17.21 A3), not her left hand on his
   back. Item 3 builds it alone on 17.23's grip.
 - Item 4 is a proposal for the waiting foot's 35 degrees, only if it reads as a twist.
+
+## SOLVER 17.24 items 1 to 3: built; item 1 lands, the rest back to Fable (Opus, 2026-12-14)
+
+Branch `solver-1724` (from `b89dca8`): item 1 and its report. Items 2 and 3 are built and
+measured on their own branches, `solver-1724-item2` and `solver-1724-item3`, and are not in
+`solver-1724`. The numbers are in SOLVER 17.24's Built note; tagged bakes,
+`TANGO_CLEAR_SOLVE=1`.
+
+- Item 1 (the smooth lift made again from what the last laying found, at most twice more):
+  molinete_left's lift jumps 1 to 0, travelling_forward_ochos 1 to 0; no clip has more. Back
+  to Fable: back_ochos keeps her 3 jumps (1.1 to 1.0 cm). Her hand's lift is a saw every
+  second sample (her little finger's knuckle in his shirt), and the envelope's own speed
+  (0.67 cm a sample) with a turn of 13 to 37 degrees a sample is a 1 cm step.
+- Item 2 (his resting wrist to 70 in every clip): fingertip and palm in molinete_left (3.9
+  cm, 100 %) and forward_ochos (2.6, 100 %) as asked; molinete_right and turns1 4.6 cm,
+  back_ochos 5.0 cm and one jump of his lift (1.1 cm at 3.90, the envelope falling at its
+  full speed while the lift turns 10 degrees). Back to Fable with the samples there.
+- Item 3 (the arch): heel on his palm, `GRIP_IN` 0.0, one candidate, the grip's joints still;
+  but her fingers and his forefinger close 1.7 cm past each other (0.7 and 1.2 today), her
+  little finger's knuckle is 1.4 cm off his palm, and in forward_ochos her wrist is asked 14.8
+  degrees past its reach. Back to Fable with the stills.
+- The gate passes on every bake; `CLEAR_FAIL` 0. Item 4 not built.
+
+Re-bake for `solver-1724`: the clips with a lift jump today, which item 1 lays again:
+`molinete_left`, `back_ochos`, `travelling_forward_ochos`. Every other clip bakes as before.

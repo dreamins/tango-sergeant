@@ -4195,7 +4195,7 @@ Stills, on the owner's machine under `out/anim/`: `walk_in-f3.behind_leader.c1.p
 `back_ochos-f3.back_hand.c2.4.png`, `molinete_right-f3.back_hand.c5.9.png`,
 `walk_in-f2.grip.c1.png` (the grip before the thumb's last change).
 
-### 17.24 His right hand in the turning clips, the lift that still jumps, and the arch (Fable, 2026-12-14) **[rulings; items 1 to 3 to build, in this order; item 4 a proposal; two trials baked by me and not committed]**
+### 17.24 His right hand in the turning clips, the lift that still jumps, and the arch (Fable, 2026-12-14) **[rulings; item 1 built, its back_ochos back to Fable; items 2 and 3 built, measured and back to Fable, on their own branches; item 4 a proposal, not built; see the Built note]**
 
 Bakes of this round: tagged, `TANGO_CLEAR_SOLVE=1`, the characters' sizes, in my own
 worktree's `out/`. Three codes: main before SOLVER 20.10's items 8 and 9 (`528b898`), main
@@ -4286,6 +4286,119 @@ The smoothing has to hold what the last laying adds; then the wrist.
 **Not known.** Whether item 1 quiets back_ochos with the longer wrist (not tried: it needs
 the code). Whether the first joints leave -15 once the hand lies flatter: in the trial they
 did not. Whether the arch shows at the app's size.
+
+**Built (Opus, 2026-12-14): item 1 lands, its back_ochos comes back; items 2 and 3 come
+back.** Tagged bakes, `TANGO_CLEAR_SOLVE=1`, the characters' sizes, in my worktree's `out/`,
+up to eight at once (so the seconds are long). "Today" is my bake of `b89dca8` (tag `b24`,
+the same numbers as the app's files of `ab0184c`) or, where not baked, the app's file.
+Branch `solver-1724`: item 1 (`037b554`) and its report (`ce9da1c`). Item 2 is
+`solver-1724-item2`, item 3 `solver-1724-item3`, neither merged into it.
+
+*Item 1, built.* After a laying with the lift given, a hand whose lift steps more than
+`LIFT_JUMP` gets the envelope of 17.15 again from that laying's lifts (`relift`), and the clip
+is laid once more, `LIFT_RELAYS` = 2 times at most; the fingers' third laying stays once.
+Where jumps are left, the bake prints the lifts round the worst one, per sample: the smooth
+lift given, the lift found, the step and turn from the sample before, the track's `t` and
+`phi`, and what the last step lifted the wrist out of.
+
+| lift jumps over 1 cm | today | item 1 | layings | the hands, s (today, item 1) |
+| --- | --- | --- | --- | --- |
+| molinete_left | 1: his 1.1 cm at 7.20 | **0** | 3 | 382, 526 |
+| travelling_forward_ochos | 1 (the app's file) | **0** | 3 | -, 358 |
+| back_ochos | 3: hers 1.1 at 3.47, 3.50, 3.87 | **3: hers 1.0** at 3.93, 3.97, 3.47 | 4 | 358, 464 (345 baked alone) |
+| every clip with none today (walk_in, walk_in_right, cadencia_in_place, molinete_right, forward_ochos, seq1, turns1 ...) | 0 | 0, laid as before | 2 or 3 | as before |
+
+- molinete_left: the last step adds past the smooth lift his 0.0 cm (1.5); his palm on her
+  90 % (off 0.40 counts, 3.1 cm; was 0.43 and 3.3), fingertip 6.5 cm; his hand on her back
+  1.6 cm along the spine and 2.9 across, 1 swing (1.8, 3.0, 1). Arms 24.5 / 23.4 / 12.2
+  degrees a sample (24.6 / 23.6 / 12.2). walk_in baked: every number as before.
+- `CLEAR_FAIL` 0 and the gate (`jumpy_clips` with the fingers at 6.0, `uncleared_clips`)
+  passes on every bake of this note; no arm row over 35 degrees a sample.
+- **back_ochos, back to you** (more than two more layings would not help). Her lift round the
+  worst jump, `back_ochos-f1`, cm (given, found; step, turn; what was lifted out of):
+
+  | sample (count) | 175 (3.83) | 176 (3.87) | 177 (3.90) | 178 (3.93) | 179 (3.97) | 180 (4.00) |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | given; found | 1.00; 1.00 | 0.94; 1.13 | 0.66; 0.66 | 1.32; 1.65 | 0.66; 0.66 | 0.86; 1.16 |
+  | step; turn | 0.67; 2 deg | 0.70; 37 | 0.69; 34 | **1.05**; 19 | **1.02**; 13 | 0.62; 24 |
+  | lifted out of | - | her pinky knuckle 0.5 cm in his shirt | - | the same, 0.3 | - | the same, 0.3 |
+
+  Her `t` and `phi` 0 throughout. Every second sample her little finger's knuckle is in his
+  shirt and the last step lifts her hand 0.2 to 0.3 cm; the envelope made again from that is
+  itself a saw (0.66, 1.32, 0.66: the envelope's speed, `lift_speed` 0.20 m a count, is 0.67
+  cm a sample), and the lift's direction turns 13 to 37 degrees a sample. A step of 0.67 cm
+  that turns 30 degrees is already 1 cm. The two more layings took the steps from 1.1 to 1.0
+  cm; none goes under.
+
+*Item 2, built on item 1 and measured; back to you, not merged.* `wrist_most(role, side)`:
+`WRIST_REST` for his right hand in every clip. Today and item 2 (`r2`), his right hand:
+
+| | molinete_left | molinete_right | back_ochos | forward_ochos | turns1 |
+| --- | --- | --- | --- | --- | --- |
+| fingertip furthest off (4.0) | 6.5 / **3.9** | 6.8 / **4.6** | 7.6 / **5.0** (index, 3.47) | 7.9 / **2.6** | 7.6 / **4.6** |
+| palm on (97 %); furthest off | 90 %, 3.3 / 100 %, 1.4 | 92 %, 3.7 / 100 %, 1.0 | 93 %, 4.3 / 97 %, 5.7 | 91 %, 3.1 / 100 %, 0.5 | 94 %, 3.8 / 100 %, 1.0 |
+| lift jumps (0) | 0 (item 1) / 0 | 0 / 0 | 3 hers / **1: his 1.1 at 3.90** | 0 / 0 | 0 / 0 |
+| on her back: along, across; swings | 1.6, 2.9; 1 / 1.6, 2.9; 1 | 1.8, 3.0; 1 / 1.8, 3.1; 1 | 2.2, 2.4; 1 / 3.7, **4.9; 2** | 0.9, 1.9; 0 / the same | - / 2.7, 3.9; 2 |
+| the wrist asked, most | 67 / 76 | 68 / 76 | 92 / 92 | 65 / 74 | - / 76 |
+| arms, degrees a sample | 24.6 / 23.6 / 12.2, then 24.5 / 23.4 / 12.2 | 17.8 / 11.4 / 12.2, then 21.4 / 11.4 / 16.4 | 24.7 / 16.9 / 15.3, then 16.6 / 13.7 / 19.5 | 17.3 / 19.7 / 10.2, then 17.3 / 19.7 / 9.1 | 18.3 / 11.4 / 16.5, then 21.4 / 11.4 / 16.4 |
+| first joints kept | -15 to -7 / -15 | -15 to 5 / -15 to -14 | -15 to -8 / -15 | -15 / -15 | - / -15 to -5 |
+
+`CLEAR_FAIL` 0 and the gate passes in all five; his hand on her back is within its warning
+in all five (back_ochos 3.7 cm along, 2 swings: at it). Met in molinete_left and
+forward_ochos. Missed: the fingertip in molinete_right and turns1 (4.6) and back_ochos (5.0),
+and back_ochos' lift jump. The aim (the fingertip under 3 cm, the first joints above -15) is
+met in forward_ochos only for the fingertip.
+
+back_ochos at 3.4 to 4.0 still steps, as you asked to hear (`back_ochos-d2`, item 2 with
+item 3, his lift to the digit as `r2`): his lift falls from 5.9 to 1.7 cm over 3.77 to 4.00 at
+the envelope's full speed (0.67 cm a sample), `t` from -0.20 to -0.08 and `phi` from -26 to
+-12 as his hand comes back toward home. At 3.87 the last step moves the wrist 0.3 and 0.1 cm
+out of her for his arm (forearm, lever 0.50: the elbow's move had not taken it out), and the
+lift turns 11 degrees; the next step is 1.12 cm (0.67 of the fall, 0.16 added, 10 degrees
+of turn). Nothing of his hand was in her at 3.77 to 4.00. As with hers in item 1, the
+envelope's own speed leaves 0.33 cm a sample for any turn or addition.
+
+*Item 3, built and measured; back to you, not merged.* Her right hand turned about its heel
+(`arch_angle`, `arched`) by asin(`GRIP_ARCH` / her knuckles' reach from the heel, the index's
+and the little finger's mean), her fingers straight from there and closed as 17.23 has them;
+`grip_excess` weighs the arched fingers. The bake measures her heel and four knuckles off his
+palm's plane less the two palms' touching (the NOTE "the arch", `ARCH` warnings past 0.3 cm
+and outside 1.5 to 2.5 cm, an `arch` cell in `tango anim contacts`) and names the bones
+closed furthest past each other.
+
+| the grip | walk_in, today / arch | cadencia_in_place, today / arch | forward_ochos, today / arch |
+| --- | --- | --- | --- |
+| candidate kept; free samples; excess most | -20 70 30 -45; 241 of 241; 0.0 / -20 75 30 -60; 241; 0.0 | 0 60 15 -45; 241; 0.0 / -20 75 30 -60; 241; 0.0 | -30 60 30 -45; 405 of 421; 3.7 / the same; **364; 14.8** |
+| heel off his palm (0.3) | - / 0.00 | - / 0.00 | - / 0.00 |
+| knuckles off it, index, middle, ring, little (1.5 to 2.5) | - / 1.8, 2.1, 2.0, **1.4** | - / 1.8, 2.1, 2.0, **1.4** | - / **1.2** to 1.8, 1.6 to 2.1, 1.5 to 2.0, **0.9** to 1.4 |
+| `GRIP_IN` (0.3) | 0.1 / 0.0 | 0.1 / 0.0 | 0.1 / 0.1 |
+| closed past each other (no more than today) | 0.7 / **1.7** (her little finger's tip in his forefinger's first bone) | 1.2 / **1.7** | 1.2 / **1.3** |
+| her joints under 0 | little finger -3 / none | thumb -8 / none | thumb -8 / none |
+| her four fingers (first, second, third) | 70 10 40, 20 55 40, 0 0 40, -3 0 0 / 70 5 15, 55 0 40, 30 5 10, 15 0 5 | - / as walk_in | - / 70 15 5, 35 0 40, 20 0 5, 20 0 0; thumb 0 0 0 |
+| 17.19 D at the straight pose (cm in) | her little finger 1.19, his forefinger 1.19 / -0.23, -0.25 | 0.34, 0.55 / -0.23, -0.25 | 0.34, 0.55 / 0.08 (most 0.33), -0.33 |
+| grip joints a sample | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 |
+
+- Met: the heel, `GRIP_IN`, one candidate a clip with no excess in walk_in and
+  cadencia_in_place, every grip joint 0.0 a sample, the gate, her joints all 0 or more. In
+  those two nothing of either hand is inside the other at the straight pose (the reason for
+  17.23's closing past each other is gone there). Her fingers reach his hand from the arch:
+  each of the four stops on it short of its most.
+- Missed: closed past each other 1.7 cm (today 0.7 and 1.2), her little finger's knuckle
+  1.4 cm (it sits lower in her hand than the others: with the reach set from all four
+  knuckles, a trial, the knuckles were 1.7, 2.1, 2.0, 1.4), and in forward_ochos the arched
+  fingers go 14.8 degrees past her wrist's reach in 57 samples (17.21's line: over 10 comes
+  to you), so her wrist clamps the arch down to 0.9 cm at the little finger.
+- Tried, not committed (`walk_in-t3`): with nothing inside at the start, her four fingers
+  closing on his whole hand and his forefinger on hers: closed past each other 0.0, `GRIP_IN`
+  0.0, but his forefinger stops at 0, 10, 30 and stands up out of the hold in the `grip` still
+  (17.22's fault), her little finger at 0, 0, 5.
+- The stills, count 1 (`out/anim/` of my worktree, not the owner's): `behind_leader`
+  `walk_in-s0` / `walk_in-a3`, `cadencia_in_place-s0` / `-a3`, `forward_ochos-s0` / `-a3f`;
+  `grip` `walk_in-s0g` / `-a3g`, `cadencia_in_place-s0g` / `-a3g`, `forward_ochos-s0g` /
+  `-a3fg`, and `walk_in-t3.grip.c1.png`. From behind him, at this size, today's and the
+  arch's read the same: a closed hand in walk_in and cadencia_in_place, half hidden by his
+  head in forward_ochos. From `grip` the back of her hand stands more upright over his
+  fingers; her palm is turned from the camera, so the air under it is not seen in this view.
 
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
