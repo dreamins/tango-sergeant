@@ -5222,3 +5222,45 @@ SOLVER 17.24's last note.
   than with item 2, palm shares the same, fingertips within 0.2 cm, `CLEAR_FAIL` 0, the gate
   0 problems, arms at most 24.5 degrees a sample.
 - Re-bake: all clips.
+
+## SOLVER 20.11 after the rulings: items 2, 4, 6, 7 and 8 built; two lines back (Opus, 2026-12-14)
+
+Branch `solver-2011`: `d09010d` and `1d38a96` on the merge of `main` (`f9ecc32`). The numbers
+are in SOLVER 20.11's last note. No content changed. Every clip passes on both sizes.
+
+- Item 2 (a): check 16 against the bake's reach, to the wrist (his 54.5, hers 49.9 on the
+  characters' sizes). `molinete_right` at `open: 0.10` passes (53.3); 0.13 and 0.145 fail.
+- Item 2 (b): out of reach, his hand goes on round her back toward her flank, and only past it
+  toward his elbow. At `open: 0.10` his palm is on her 100 % (was 82), off 0.9 cm at most, and
+  his `FINGER_OFF` is 3.7 (was 8.1). The gate is clean.
+  **Back to Fable:** her hand. It moves 11.4 cm along his spine with 9 swings (5.8 and 7 today)
+  and her `FINGER_OFF` is 6.0 (5.2). Her give follows her shoulder round him; (b) does not
+  touch it.
+- Item 4: `hips_out` on his step, at most 0.10, and both torsos lean by half of it, to 13
+  degrees. On her side step: pelvises +9.9 cm, chests within 0.6 cm, 5b and 16 as today.
+  **Back to Fable:** the heads come within 4 cm (hers 2.8, his 4.0), since the lean carries
+  a head about twice as far as a chest. A neck that keeps the head over the chest is one way;
+  not built.
+- Item 6 traced. At 10.20 her trailing left foot holds her down: out of contact, still on
+  its toe, 52 cm behind its hip joint.
+  - Built: a free foot holds the hips no lower than standing astride and 2 cm. Past that it
+    rises, at most 0.5 m a count.
+  - Check 11 at `open: 0.18`: 12.5 → 6.9 cm (characters' sizes 7.1). Her landings are within
+    the ruling's bound, and today's content is no lower (6.0 and 4.8).
+- Item 7: `max_foot_speed` 5.0. Item 8: the strict `xfail` test of her circle.
+- Item 5 with `--step`:
+  - The route as written stops at 46 to 48 cm from him. Her forward steps at 0.04 hold two
+    landings at 36. Check 5's 0.56 stops `hips_out` near 0.08 on top of `open: 0.10`, where
+    the route's 0.10 + 0.10 needs 0.57.
+  - Keeping 0.04 on the forward steps but with `hips_out` there too: 50.5, 41.0, 306.
+  - `open: 0.10` with `hips_out: 0.09` on every step of the turn passes every check on both
+    sizes: 51.9 from him, 42.4 apart, path 315.
+  - Its bake has his palm on her 100 %, no `HAND_OFF`, `FINGER_OFF` hers 6.3 and his 4.8.
+    **The gate fails:** her free left foot turns 50 degrees in one sample at 10.40 (its peel let
+    go while it turns), the same without item 6. Heads 1.9 and 3.4 cm.
+- Re-bake with the code alone: item 6's six clips on the characters' sizes. They are turns1,
+  back_ochos, travelling_back_ochos, cadencia_right_turn, molinete_left and molinete_right. Her
+  hips rise by at most 2.7 cm, her free foot by as much. All six are baked (`s2011d`; turns1
+  `s2011c`) with the gate clean and no new warning.
+- Seen, not from 20.11: since 17.24's merge, his right hand's "finger joints still inside
+  after opening" counts rose about fifteenfold (molinete_right about 60 to about 990 samples).
