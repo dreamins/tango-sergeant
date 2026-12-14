@@ -4576,3 +4576,30 @@ under the other): offsets +23.4, -41.7, +0.3 (overlapping, crossing zero) and +1
 drifts 0, +3, -2.5 and +1.2 ms per minute come back within 0.009 ms of the mean and 0.022 ms
 per minute of the drift (asked: 1 ms and 0.5). Real rooms and phone speakers will be worse;
 item 1 is the first real test.
+
+**Built (Opus, 2026-12-13): item 5, the estimator only** (`app/tapalong.js`,
+`tests/js/tapalong.test.mjs`; no screen yet). `estimate(clicks, taps)` takes the scheduled click
+instants and the touch time stamps in ms on one clock, drops the first four taps, matches each
+of the rest to its click, keeps one tap per click (the one nearer the beat), and returns the
+median difference and the standard deviation, or a refusal with "Tap once more, on every click"
+when fewer than 12 are good or the spread is over 60 ms. Choices the SPEC left open:
+
+- "Within 200 ms of a click" is read as within 200 ms of where the click is *heard*: a
+  Bluetooth set's 150 to 370 ms is past half of the 600 ms between clicks, so raw distance to
+  the nearest scheduled click would match a slow set's taps to the next click. The estimator
+  first finds where the taps fall between the clicks (a circular median), taking the delay to
+  lie between -100 and 500 ms; a set slower than 500 ms would read 600 ms short.
+- "One tap 400 ms out" is tested as a stray extra tap: it lands 200 ms early on the next click,
+  which already has its own tap, and changes nothing (0 ms in 100 of 100 seeded runs). If the
+  dancer instead taps that click 400 ms late and not on the beat, one of the 16 is lost and the
+  median moves by about half the gap between its middle two: in 10,000 runs it moved 1.4 ms at
+  the median, 5.5 ms at the 95th percentile, and stayed within 3 ms in 78 %. No estimator does
+  much better with 16 taps at a 25 ms spread (a trimmed or gated mean reaches about 90 %), so
+  I kept the SPEC's median. For Fable, if that reading was meant.
+
+Acceptance: 16 taps with a 25 ms spread around delays from -50 to 400 ms, seeds 1 to 100 chosen
+before running: within 16 ms in 98 of 100 (asked: 95). Over 100,000 runs the rate is 96.7 %,
+which is the median's 2 sigma (about 8 ms) as the SPEC says; one batch of 100 in about seven
+falls under 95, so 95 of 100 is a fair but tight bar. Refusals (tests): 11 good taps; 15 taps
+in all; a 90 ms spread (its spread inside the 200 ms window still reads over 60 ms in 92 % of
+runs, so a very loose tapper is sometimes let through; the SPEC's rule, kept).
