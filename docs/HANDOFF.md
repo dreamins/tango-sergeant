@@ -4603,3 +4603,32 @@ which is the median's 2 sigma (about 8 ms) as the SPEC says; one batch of 100 in
 falls under 95, so 95 of 100 is a fair but tight bar. Refusals (tests): 11 good taps; 15 taps
 in all; a 90 ms spread (its spread inside the 200 ms window still reads over 60 ms in 92 % of
 runs, so a very loose tapper is sometimes let through; the SPEC's rule, kept).
+
+**Built (Opus, 2026-12-13): item 7, the state reducer only** (`app/pairsession.js`,
+`tests/js/pairsession.test.mjs`; no screen, no link). The session's state is folded from every
+message held, sorted by the shared-clock instant each was pressed (then host before joiner,
+then the phone's own count), so two phones with the same messages have the same state whatever
+order they arrived in, and a message seen twice counts once. Messages: `role`, `swap`, `drill`
+(host only), `speed` (each phone's stage), `ready`, `learning`, `start`, `pause`, `resume`,
+`what`, `stop`, `rated`; `forPhone(state, self, now)` gives that phone's role, its WHAT? drops,
+the figure to explain if it pressed, and "Partner asked. Wait." / "Waiting for your partner" /
+"Partner is learning". Choices the SPEC left open:
+
+- Order by when a button was pressed, not by when its action takes effect: a resume pressed at
+  21.0 s for a restart at 23.0 s, then a pause pressed at 21.5 s, leaves both paused.
+- The sender picks the effect instant (`at`) and the reducer holds it to at least 3 s after the
+  press for a start and 2 s for a resume or a WHAT?; for a WHAT? the pressing phone should make
+  it long enough for its explanation. Two WHAT?s: each phone drops its own figure, the later
+  press sets the restart.
+- A WHAT? while paused restarts both at half time too. The speed stays half until the next
+  start; a resume after a WHAT? does not go back to normal speed.
+- Levels do not cross the link: the state lists the figures each phone drops by its own WHAT?,
+  and only that phone applies them to its progress. Roles are set by a `role` message (the
+  host's setting at pairing); `swap`, `drill`, `ready` and `role` act only between runs.
+- The run playing to its end is a `stop` too, which both phones send; the second is a no-op.
+
+Acceptance (Node): every sender of a pause, a resume and a WHAT? (8 ways), pressed within one
+second in six timings including a three-way tie, and every order of arrival on each phone with
+one message delivered twice: 1,728 pairs of phones, all ending in the same state, equal to the
+fold of the sorted messages. A WHAT? on the joiner drops a level on the joiner only and shows
+"Partner asked. Wait." on the host until the restart.
