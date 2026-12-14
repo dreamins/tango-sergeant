@@ -4739,6 +4739,16 @@ The partners' shoes in `forward_ochos` are now 0.8 cm apart (1.9 before; the lim
 without moving her landings). Item 1 (the free foot out of a cross) only after the owner
 chooses the lesson's way for the forward ochos.
 
+**Items 3 and 4 not built, back to Fable (Opus, 2026-12-13);** the numbers are at the end of
+SOLVER 20.10. Item 3: her chest does not follow his chest. Today's back ochos pass 15c
+because her chest starts 9.9 degrees off him, under its gate of 10. Any larger step or chest
+of his crosses the gate, and her chest cannot turn 10 degrees in the room before the pivot
+while he steps toward it (it reaches him, 2 to 6 degrees turned). Item 4: `chest.keep`
+(10 degrees) holds his chest to her. She lags his hips by 6 to 21 degrees in the molinete,
+so his chest cannot be 20 ahead of his hips unless her landings move round him 11 to 21 cm.
+With keep relaxed only to see it, test 16 fails on the rig (56.8 cm). Nothing in content,
+the solver or `motion.yaml` was changed; no clip was re-baked.
+
 **Not started: "more gusto :)"** (the owner, 2026-12-13) beyond size: decisive weight
 arrivals, the chest leading the hips, contrast between quick and slow, a free-foot
 embellishment. Nothing in `motion.yaml` was changed this round.

@@ -6157,7 +6157,7 @@ cannot change that. Two items, each with the step to try through `--step`:
 
 Then I set the two steps in `figures.yaml` and refit.
 
-### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[to build, after the owner's answers]**
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[to build, after the owner's answers; items 3 and 4 tried, back to Fable, see the note at the end]**
 
 The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
 partners move fully", has the table: ours before and now, and the lessons). Done in content
@@ -6197,3 +6197,66 @@ for him. What content could not do, in the order I would take it:
    at 39 to 43 cm from him. Fewer and larger steps are content (four eighths become
    three sixths, and so on), not the solver, but they change the count and which foot she
    ends on: for me, once the owner gives the count (question 3 there).
+
+**Items 3 and 4 not built, back to Fable (Opus, 2026-12-13).** Both were traced; neither
+can meet its acceptance without a limit moving, and no limit was moved. Nothing is
+committed but this note.
+
+*Item 3.* His chest's timing is not the cause: her chest does not follow his chest at all.
+In `pose.sample` her chest is her hips turned toward his pelvis (with 18.5 B's look-ahead);
+his `chest` reaches her only through where her landings are aimed. Starting his chest lead
+earlier (`CHEST_LEAD` 0.0 to 0.5, or -0.1 to 0.4, in place of 0.10 to 0.60) leaves 15c as it
+is (her chest 4 to 5 degrees). What 15c meets is its own gate. At the start of the span
+before her fourth pivot (count 3.8) her chest is held at the waist's limit, and it is 9.9
+degrees off him in today's figure, under the gate of 10, so 15c does not apply. Any larger
+step or chest of his puts it over. Her chest then reaches him by the pivot's start, in every
+variant, but he moves 5 to 8 degrees toward it with his own side step in that 0.3 count, so
+it turns only 2 to 6 degrees in the room. Today's figure turns her chest 4.9 degrees there,
+and would fail just the same if the gate let it in. Default and characters' sizes give the
+same numbers:
+
+| his step, chest | off him at the span's start | he moves toward her chest | her chest turns before the pivot | off him at the pivot | 15c |
+|---|---|---|---|---|---|
+| 0.20, 12 (today) | 9.9 | 5.0 | 4.9 | 0.0 | not applied |
+| 0.24, 12 | 10.3 | 5.0 | 5.2 | 0.0 | fails |
+| 0.30, 12 | 10.8 | 5.0 | 5.6 | 0.2 | fails |
+| 0.20, 15 | 10.4 | 6.3 | 3.6 | 0.5 | fails |
+| 0.20, 18 | 10.9 | 7.6 | 2.2 | 1.1 | fails |
+| 0.30, 15 (the acceptance) | 11.3 | 6.2 | 4.2 | 0.8 | fails |
+
+No rule that keeps her chest nearest him can turn it 10 degrees there. 15b lets it go past
+him only as far as the plain rule's own error (5.0 degrees at the pivot), which would give
+at most 11.3 - 6.2 + 5.0 = 10.1, at the edge and by turning her chest past him. With the
+acceptance's steps her places refit to within 0.05 cm (each 12 to 14 cm further back: (-0.520,
+0.182), (-0.628, -0.173), (-0.635, 0.106), (-0.528, -0.039)), and 15c is then the only
+failure on both sizes. What would change it is 15c itself, which is for you: for example
+her chest closing its gap to him before the foot turns, instead of turning 10 degrees in
+the room while he comes to meet it.
+
+*Item 4.* Aiming her landings in a run of his pivots by his hips alone (`follower_adjust`,
+the frame without `chest_at` for a step in `leader.runs`) was built and measured, and it
+does not give the chest. His chest is held within `chest.keep` (10 degrees, 18.7 A) of the
+bearing to her pelvis. In today's `molinete_right` she lags his hips through the turn: the
+bearing to her is 6 to 21 degrees behind his hips (a turn to the right), and his chest is on
+it, behind his hips, not ahead. So his chest 20 degrees ahead needs her 10 degrees or more
+ahead of his hips: her landings 16 to 31 degrees further round him, about 11 to 21 cm, the
+opposite of "her landings not moving". Measured, both sizes (`chest: -20` on step 2, step
+6's -10 taken out):
+
+- with the solver as it is: his chest at -20 (her landings swing round by up to 13.5 cm);
+  7b 4.6 cm at count 5.67, 6 her pelvis 2.51 m/s, 11 her hips 9.2 cm low (9.8 on the rig),
+  13 13.5 cm, 16 48.8 cm on the rig. With -15 and step 6's -10 kept: 11 (9.7 and 11.6 cm),
+  13 10.2 cm, 16 49.3 cm.
+- with her landings from his hips: his chest reaches only -11.4 (keep). Her foot reaches
+  4.53 m/s at count 9.63 (6), her shoe and his 0.2 cm into each other at count 11.47 (7b),
+  test 13 6.8 cm (her landings move round, because today's content already leads with his
+  chest in both runs: -10 here, +10 in `molinete_left`, whose landings move 6.9 cm the
+  same way); 16 50.3 cm on the rig.
+- the same with `chest.keep` 30, to see what keep holds back (not a proposal): the chest
+  reaches -20, test 16 on the rig is 56.8 cm (limit 47.7), and 6, 7b and 13 are as above.
+
+So the chest ahead of his hips in the turn needs her ahead of his hips too (her landings
+moving), or his chest further from her than 18.7 A allows, which also opens the embrace
+past test 16 on the characters' sizes. Which one is yours to say. Read against the
+DANCE_RULES row "molinetes, his chest from his hips": in today's clip his chest is on her,
+behind his hips (up to 21 degrees through the turn), not ahead of them.
