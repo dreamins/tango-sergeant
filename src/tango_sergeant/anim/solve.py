@@ -942,6 +942,7 @@ class Landing:
     touch: float | None = None  # her foot is down early, from here (SOLVER 12, A2)
     down: float | None = None  # a close on a slow: the foot lands here, after the count (19.3, 2)
     late: bool = False  # its arrival was moved by a late close, its own or the next (19.3, 2)
+    frame: float | None = None  # the heading its place is measured in (SOLVER 4.1)
 
     @property
     def foot_down(self) -> float:
@@ -1596,6 +1597,7 @@ class Dancer:
                 index, land, duration, nominal, yaw_target, transfers, tight
             )
         record.nominal, record.correction, record.transfers = nominal, correction, transfers
+        record.frame = heading
 
         current = self.foot(moving, a_feet)
         # Out of a tight cross the free foot does not collect (SOLVER 4.3, R1).
@@ -1716,9 +1718,15 @@ class Dancer:
                     t0 = max(t0, t_pivot[1])
                 # Her pivot, then her step: the body leaves the standing foot only once the
                 # pivot on it is over, and a pivot just before stays still too (SOLVER 5).
+                # While he turns in place she travels round him: a small pivot does not hold
+                # her, her body rides on as his does through his own (SOLVER 20.11, item 3:
+                # held, her free foot crossed under her far hip and her hips sank 7.9 cm).
+                small = -1.0
+                if self.partner is not None and index in self.partner.runs:
+                    small = SMALL_PIVOT
                 for t_end in (
-                    record.pivot[1] if record.pivot else None,
-                    self._pivot_end(standing),
+                    record.pivot[1] if record.pivot and abs(delta) > small + EPS else None,
+                    self._pivot_end(standing, small),
                 ):
                     if t_end is not None and t_end < land:
                         t0 = max(t0, t_end)
@@ -2086,6 +2094,7 @@ class Couple:
     problems: list[Problem] = field(default_factory=list)
     chest: list[ChestCue] = field(default_factory=list)  # the leader's led chest
     opens: list[ChestCue] = field(default_factory=list)  # the embrace opened (SOLVER 14), m
+    hips_outs: list[ChestCue] = field(default_factory=list)  # her hips out (20.11, item 4), m
 
     def dancer(self, role: Role) -> Dancer:
         return self.leader if role == "leader" else self.follower
@@ -2244,6 +2253,17 @@ def solve(
         for i, s in enumerate(all_steps)
         if s.step.leader is not None and s.step.leader.open is not None
     ]
+    # His `hips_out` (SOLVER 20.11, item 4): her pelvis further out the same way; both torsos
+    # lean in over what her pelvis is really out by (pose._lean), so the chests stay.
+    hips_outs = [
+        ChestCue(
+            s.land - wins[i] + CHEST_LEAD[0] * wins[i],
+            s.land - wins[i] + CHEST_LEAD[1] * wins[i],
+            s.step.leader.hips_out,
+        )
+        for i, s in enumerate(all_steps)
+        if s.step.leader is not None and s.step.leader.hips_out is not None
+    ]
 
     def follower_adjust(
         index: int,
@@ -2269,7 +2289,8 @@ def solve(
         # (couple.aim_after), as far before that arrival as it is before weight.after.
         t = arrive - (after - cfg.aim_after) * duration
         lane = leader.lanes.get(index, "inside")
-        offset = (cfg.distance + chest_at(opens, land)[0], cfg.side[lane])
+        out = chest_at(opens, land)[0] + chest_at(hips_outs, land)[0]
+        offset = (cfg.distance + out, cfg.side[lane])
         # His chest for this step: reached before she lands, the next one starts after.
         # Not at the first degrees of his next pivot (SOLVER 18.8, 1), unless asked.
         through = None if cfg.aim_next_pivot else index
@@ -2541,6 +2562,7 @@ def solve(
         motion.first_window,
         chest=chest,
         opens=opens,
+        hips_outs=hips_outs,
     )
     problems = leader.problems + follower.problems
     for s in all_steps:
@@ -2615,6 +2637,27 @@ def pivots_out(couple: Couple) -> list[tuple[float, float, Foot]]:
             couple.total_counts,
         )
         out.append((rec.pivot[0], end, foot))  # type: ignore[arg-type]
+    return out
+
+
+def refit_places(couple: Couple, least: float = 0.0005) -> list[tuple[str, int, Vec, float]]:
+    """Her places that would bring each correction of the clip's own content to nothing:
+    (figure, the step's index in it, place x and y, the correction now), for corrections over
+    ``least`` m. Her foot lands where the leader wants her whatever its place says, so the place
+    only moves the correction; a tight cross (its correction sideways only) and a step without a
+    place are left out."""
+    out = []
+    for rec in couple.follower.landings:
+        s = couple.steps[rec.index]
+        rs = s.step.follower
+        if s.kind != "content" or s.figure is None or rs is None or rs.place is None:
+            continue
+        if rec.correction is None or rec.correction <= least or rec.tight:
+            continue
+        if rec.target is None or rec.nominal is None or rec.frame is None:
+            continue
+        dx, dy = rotate(-rec.frame, sub(rec.target, rec.nominal))
+        out.append((s.figure, s.step_in_figure, (rs.place.x + dx, rs.place.y + dy), rec.correction))
     return out
 
 

@@ -21,6 +21,15 @@ from .solve import Couple, Dancer, Problem, chest_at, other
 FEET = ("LF", "RF")
 SIDES = {"left": 1.0, "right": -1.0}
 RISE_STEP = math.radians(0.5)  # grid for the heel-rise search, refined by bisection
+# m: SOLVER 20.11, item 6, a free foot's hold on the hips past astride; the ruling allows 3 cm
+# at her landings, 1 cm of it left to the smoothing (erode_smooth) of the hips' height.
+ASTRIDE_SLACK = 0.02
+LIFT_RATE = 0.50  # m a count: item 6, a free foot's rise from the floor, and its fall to it
+# SOLVER 20.11, item 9: a peeled foot that leaves the floor lets go of its peel, and turns to
+# the travelling foot's yaw, at most 20 degrees an anim sample (15 a count) each; its heel does
+# not come down while its toe (the ball) is within TOE_CLEAR of the floor.
+PEEL_RATE = math.radians(20.0) * 15  # radians a count
+TOE_CLEAR = 0.03
 
 
 @dataclass
@@ -46,6 +55,9 @@ class DancerPoses:
     # (n, 2): radians along the room axes, added to the lean: the lead comes first (SOLVER 4.8)
     intent: np.ndarray
     torso: float  # hip joints to the upper spine, m
+    # radians: the share of `lean` over the closed lean, for her hips out (SOLVER 20.11, item
+    # 4); the bake's neck takes it back (item 10). None where there is none.
+    lean_out: np.ndarray | None = None
 
     def tilt(self) -> np.ndarray:
         """(n, 2): the whole incline above the hips, the lean toward the chest plus the
@@ -301,6 +313,86 @@ def hip_release(heading: np.ndarray, own: np.ndarray, partner: np.ndarray, h) ->
     return math.radians(h.release) * np.sin(d) * ramp
 
 
+def _spans(free: np.ndarray) -> list[tuple[int, int]]:
+    """The runs of True in ``free``: (first, past the last)."""
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], free.astype(int), [0]])))
+    return list(zip(edges[0::2].tolist(), edges[1::2].tolist(), strict=True))
+
+
+def _rate_limited(values: np.ndarray, a: int, b: int, most: float) -> np.ndarray:
+    """``values[a:b]`` smoothed, the samples either side held, until no step is over ``most``
+    (or as near as the span allows)."""
+    out = values.copy()
+    lo, hi = max(a - 1, 0), min(b, len(values) - 1)
+    for _ in range(2000):
+        seg = out[lo : hi + 1]
+        if np.abs(np.diff(seg)).max(initial=0.0) <= most + 1e-9:
+            break
+        inner = 0.25 * seg[:-2] + 0.5 * seg[1:-1] + 0.25 * seg[2:]
+        out[lo + 1 : hi] = inner
+    return out
+
+
+def let_go(
+    u: np.ndarray,
+    contact: np.ndarray,
+    scripted: np.ndarray,
+    pitch: np.ndarray,
+    yaw: np.ndarray,
+    ball: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """SOLVER 20.11, item 9: over each span a foot is off the floor, where its peel is let go
+    (its pitch comes back toward ``scripted``) faster than PEEL_RATE, the pitch comes back at
+    that rate, and only once its ball is TOE_CLEAR off the floor (the ball rises to it at
+    LIFT_RATE while the heel waits, and comes back down at that rate after); where its yaw
+    turns faster than PEEL_RATE, the turn is spread over the span. Spans within the rates
+    are left as they are."""
+    if len(u) < 3:
+        return pitch, yaw, ball
+    dt = float(u[1] - u[0])
+    turn, rise = PEEL_RATE * dt, LIFT_RATE * dt
+    pitch, yaw, ball = pitch.copy(), yaw.copy(), ball.copy()
+    for a, b in _spans(~contact):
+        if np.abs(np.diff(yaw[max(a - 1, 0) : min(b, len(u) - 1) + 1])).max(initial=0.0) > turn:
+            yaw = _rate_limited(yaw, a, b, turn)
+        start = max(a - 1, 0)
+        if np.diff(pitch[start : b + 1]).max(initial=0.0) <= turn:
+            continue
+        z = ball[:, 2].copy()
+        q = pitch.copy()
+        let = False  # the peel let go: from here on the span is as written (its landing)
+        for k in range(a, b):
+            pending = not let and k > 0 and q[k - 1] < scripted[k] - 1e-6
+            let = let or (k > a and not pending)
+            if pending and z[k] < TOE_CLEAR:
+                z[k] = max(z[k], min(TOE_CLEAR, (z[k - 1] if k > 0 else 0.0) + rise))
+            elif k > a:
+                z[k] = max(z[k], z[k - 1] - rise)
+            step = turn if let or z[k] >= TOE_CLEAR - 1e-9 else 0.0
+            q[k] = min(pitch[k], (q[k - 1] if k > 0 else pitch[k]) + step)
+        # It lands as written: back from the contact at the end, the same rates.
+        for k in range(b - 1, a - 1, -1):
+            nxt_q = pitch[k + 1] if k + 1 < len(u) else q[k]
+            nxt_z = ball[k + 1, 2] if k + 1 < len(u) else z[k]
+            if k + 1 < b:
+                nxt_q, nxt_z = q[k + 1], z[k + 1]
+            q[k] = min(pitch[k], max(q[k], nxt_q - turn))
+            z[k] = max(ball[k, 2], min(z[k], nxt_z + rise))
+        pitch[a:b], ball[a:b, 2] = q[a:b], z[a:b]
+    return pitch, yaw, ball
+
+
+def _from_contact(contact: np.ndarray, u: np.ndarray) -> np.ndarray:
+    """Per sample, the counts to the nearest sample where the foot is in contact (0 there; a
+    count past either end where it never is)."""
+    far = np.full(len(u), np.inf)
+    at = u[contact]
+    if len(at):
+        k = np.clip(np.searchsorted(at, u), 1, len(at)) - 1
+        far = np.minimum(np.abs(u - at[k]), np.abs(u - at[np.minimum(k + 1, len(at) - 1)]))
+    return np.minimum(far, 1.0)
+
+
 def _dancer(
     d: Dancer,
     motion: Motion,
@@ -323,7 +415,7 @@ def _dancer(
     hips_xy = _hip_joints(pelvis_xy, pelvis_yaw, body.hip_width / 2)
     reach = motion.hips.reach * body.leg
     share = weight_share(d, u)
-    ball, foot_yaw, pitch, contact, ankle = {}, {}, {}, {}, {}
+    ball, foot_yaw, pitch, contact, ankle, limit = {}, {}, {}, {}, {}, {}
     scripted_of = {}
     for foot in FEET:
         poses = [d.foot(foot, float(t)) for t in u]  # type: ignore[arg-type]
@@ -349,6 +441,9 @@ def _dancer(
             body, motion, hips_xy[foot], ball[foot], foot_yaw[foot], scripted, for_feet, own
         )
         pitch[foot] = np.minimum(scripted, -rise)
+        pitch[foot], foot_yaw[foot], ball[foot] = let_go(
+            u, contact[foot], scripted, pitch[foot], foot_yaw[foot], ball[foot]
+        )
         ankle[foot] = _ankles(body, ball[foot], foot_yaw[foot], pitch[foot])
         dxy = np.hypot(
             hips_xy[foot][:, 0] - ankle[foot][:, 0], hips_xy[foot][:, 1] - ankle[foot][:, 1]
@@ -363,10 +458,26 @@ def _dancer(
                     f"leg ({reach:.2f} m) at count {u[k]:.2f}",
                 )
             )
-        limit = ankle[foot][:, 2] + np.sqrt(np.clip(own * own - dxy * dxy, 0.0, None))
-        raw = np.minimum(raw, limit)  # min(stand - lower, h_reach) (SOLVER 4.4)
+        limit[foot] = ankle[foot][:, 2] + np.sqrt(np.clip(own * own - dxy * dxy, 0.0, None))
+    # SOLVER 20.11, item 6: a free foot (out of contact) holds the hips no lower than standing
+    # astride the two feet would (the leg less its height over half the feet apart, and
+    # ASTRIDE_SLACK); past that it is the free foot that rises off the floor, not the hips that
+    # sink. It rises and comes down at most LIFT_RATE from the floor, so the hips give at the
+    # moment the foot leaves it.
+    apart = np.linalg.norm(ankle["LF"][:, :2] - ankle["RF"][:, :2], axis=1)
+    astride = body.leg - np.sqrt(np.clip(body.leg**2 - (apart / 2) ** 2, 0.0, None))
+    floor = wanted - astride - ASTRIDE_SLACK
+    cap = {foot: LIFT_RATE * _from_contact(contact[foot], u) for foot in FEET}
+    for foot in FEET:
+        up = np.minimum(np.maximum(limit[foot], floor), limit[foot] + cap[foot])
+        raw = np.minimum(raw, np.where(contact[foot], limit[foot], up))  # (SOLVER 4.4)
     half = int(round(motion.hips.smooth / 2 * motion.samples_per_count))
     height = erode_smooth(raw, half)
+    for foot in FEET:
+        lift = np.clip(height - limit[foot], 0.0, cap[foot])
+        lift = np.where(contact[foot], 0.0, lift)
+        ball[foot][:, 2] += lift
+        ankle[foot][:, 2] += lift
     hip = {foot: np.column_stack([xy, height]) for foot, xy in hips_xy.items()}
     return dict(
         dancer=d,
@@ -488,6 +599,55 @@ def facing_errors(lead: dict | DancerPoses, foll: dict | DancerPoses) -> np.ndar
     return worst
 
 
+def _in_force(cues: list, couple: Couple, u: np.ndarray) -> np.ndarray:
+    """Per sample, a leader's cue value in force, m: the larger of its value at that moment
+    and the one her weight last arrived with (her landing is placed with the value at its
+    count, and she comes back in only with her next step with weight)."""
+    if not cues:
+        return np.zeros(len(u))
+    now = np.array([chest_at(cues, float(x))[0] for x in u])
+    held = np.zeros(len(u))
+    for rec in sorted(couple.follower.landings, key=lambda r: r.land):
+        if not rec.transfers or rec.arrive is None:
+            continue
+        held = np.where(u >= rec.arrive, chest_at(cues, rec.land)[0], held)
+    return np.maximum(now, held)
+
+
+def open_in_force(couple: Couple, u: np.ndarray) -> np.ndarray:
+    """Per sample, the leader's `open` in force, m (SOLVER 14, 20.11); 0 closed."""
+    return _in_force(couple.opens, couple, u)
+
+
+def hips_out_in_force(couple: Couple, u: np.ndarray) -> np.ndarray:
+    """Per sample, the leader's `hips_out` in force, m (SOLVER 20.11, item 4)."""
+    return _in_force(couple.hips_outs, couple, u)
+
+
+def hips_out_by(couple: Couple, u: np.ndarray, pelvis_xy: np.ndarray) -> np.ndarray:
+    """SOLVER 20.11, item 4: per sample, how far her pelvis really is out by his `hips_out`,
+    m. Each landing of hers with weight is placed with the value at its count; between two,
+    her pelvis carries it over as far as it has gone from the one support to the next."""
+    out = np.zeros(len(u))
+    if not couple.hips_outs:
+        return out
+    was = 0.0
+    for s in sorted(couple.follower.shifts, key=lambda s: s.t0):
+        value = chest_at(couple.hips_outs, s.land)[0]
+        a, b = np.array(s.start), np.array(s.end)
+        ab = b - a
+        span = float(ab @ ab)
+        if span > 1e-12:
+            frac = np.clip((pelvis_xy - a) @ ab / span, 0.0, 1.0)
+        else:
+            frac = (u >= s.t1).astype(float)
+        during = (u >= s.t0) & (u <= s.t1)
+        out = np.where(during, was + (value - was) * frac, out)
+        out = np.where(u > s.t1, value, out)
+        was = value
+    return out
+
+
 def embrace_shut(couple: Couple, u: np.ndarray) -> np.ndarray:
     """1 with the embrace closed, falling to 0 as the leader opens it (SOLVER 14)."""
     if not couple.opens:
@@ -500,13 +660,23 @@ def embrace_open(errors: np.ndarray) -> np.ndarray:
     return 1.0 - _ease(math.radians(15.0), math.radians(45.0), errors)
 
 
-def _lean(lead: dict, foll: dict, motion: Motion, shut: np.ndarray | None = None) -> None:
+def _lean(
+    lead: dict,
+    foll: dict,
+    motion: Motion,
+    shut: np.ndarray | None = None,
+    out: np.ndarray | None = None,
+) -> None:
     """Each torso inclines toward its chest yaw, above the hip joints, until the chests touch
-    (SOLVER 4.5, R1): reach = (D - contact) / 2, lean = min(asin(reach / torso), max_lean)."""
+    (SOLVER 4.5, R1): reach = (D - contact) / 2, lean = min(asin(reach / torso), max_lean).
+    Over her hips out (``out``, m, SOLVER 20.11 item 4) each leans further by half of it, so
+    that the chests stay where they would be, up to chest.max_lean_out."""
     lb, fb = lead["dancer"].body, foll["dancer"].body
     gap = lead["pelvis_xy"] - foll["pelvis_xy"]
     distance = np.hypot(gap[:, 0], gap[:, 1])
     contact = lb.chest_depth + fb.chest_depth - motion.chest.press
+    if out is not None:  # 20.11, item 4: the closed lean as if her hips were not out
+        distance = distance - out
     reach = np.clip((distance - contact) / 2.0, 0.0, None)
     opened = embrace_open(facing_errors(lead, foll))
     if shut is not None:  # while the embrace is opened (SOLVER 14) both stand upright
@@ -515,6 +685,13 @@ def _lean(lead: dict, foll: dict, motion: Motion, shut: np.ndarray | None = None
     for r, body in ((lead, lb), (foll, fb)):
         angle = np.arcsin(np.clip(reach / body.torso, 0.0, 1.0))
         r["lean"] = np.minimum(angle, top) * opened
+        r["lean_out"] = None
+        if out is not None and np.any(out > 0.0):
+            carry = np.sin(r["lean"]) + out / 2.0 / body.torso
+            most = math.radians(motion.chest.max_lean_out)
+            closed = r["lean"]
+            r["lean"] = np.minimum(np.arcsin(np.clip(carry, 0.0, 1.0)), np.maximum(most, closed))
+            r["lean_out"] = r["lean"] - closed
 
 
 def _frame_point(
@@ -573,7 +750,8 @@ def sample(couple: Couple, motion: Motion) -> Poses:
                 limit,
             )
         r["head_yaw"] = r["chest_yaw"] + math.radians(motion.head[role])
-    _lean(raw["leader"], raw["follower"], motion, embrace_shut(couple, u))
+    out = hips_out_by(couple, u, raw["follower"]["pelvis_xy"])
+    _lean(raw["leader"], raw["follower"], motion, embrace_shut(couple, u), out)
     intent = intention(leads(couple, motion), u, motion)
     for role in ("leader", "follower"):
         r = raw[role]
@@ -657,6 +835,7 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             lean=r["lean"],
             intent=intent,
             torso=r["dancer"].body.torso,
+            lean_out=r.get("lean_out"),
         )
     loop = _loop(dancers["leader"], dancers["follower"], motion, couple.name, problems)
     return Poses(

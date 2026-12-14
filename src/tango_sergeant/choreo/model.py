@@ -46,9 +46,11 @@ class Pivot(Strict):
 
 
 # SOLVER 14: where the embrace may open (a close too: it gives the embrace back on the last
-# step), and under how much, so the couple stays within test 5's distance band.
-OPEN_ACTIONS = ("hold", "change", "side", "close", "fwd", "back")  # fwd, back: SOLVER 18.2
-OPEN_MAX = 0.15
+# step), and under how much, so the couple stays within test 5's distance band. fwd, back:
+# SOLVER 18.2; pivot: 20.11, item 1 (the embrace breathes through a turn he makes in place).
+OPEN_ACTIONS = ("hold", "change", "side", "close", "fwd", "back", "pivot")
+OPEN_MAX = 0.21  # SOLVER 20.11: the lessons' pelvises at 48 to 56 cm, 13 to 21 over our 35
+HIPS_OUT_MAX = 0.10  # SOLVER 20.11, item 4 (ruled): her hips out under her chest, at most
 # SOLVER 15: a step's own length, a factor on its default place, on travelling steps only.
 STRIDE_ACTIONS = ("fwd", "back", "side")
 STRIDE_RANGE = (0.5, 1.5)
@@ -77,6 +79,10 @@ class RoleStep(Strict):
     # Leader only: the embrace opens this far, metres, held until changed; her pelvis is wanted
     # at couple.distance + open along his chest (SOLVER 14). 0 closes it again.
     open: float | None = None
+    # Leader only: her hips this much further out along his chest, metres, held until changed,
+    # both torsos leaning in over the difference so that the chests stay where `open` puts them
+    # (SOLVER 20.11, item 4). Where `open` may be; at most HIPS_OUT_MAX. 0 gives it back.
+    hips_out: float | None = None
     # This step's length as a share of its default (SOLVER 15): the cruzada's step longer than
     # the salida's last. Not with `place`; the lane's sideways part is not scaled.
     stride: float | None = None
@@ -109,6 +115,11 @@ class RoleStep(Strict):
                 raise ValueError(f"'open' does not apply to action {self.action!r}")
             if not 0.0 <= self.open < OPEN_MAX:
                 raise ValueError(f"'open' must be from 0 to under {OPEN_MAX} m: {self.open}")
+        if self.hips_out is not None:
+            if self.action not in OPEN_ACTIONS:
+                raise ValueError(f"'hips_out' does not apply to action {self.action!r}")
+            if not 0.0 <= self.hips_out <= HIPS_OUT_MAX:
+                raise ValueError(f"'hips_out' must be from 0 to {HIPS_OUT_MAX} m: {self.hips_out}")
         if self.stride is not None:
             if self.action not in STRIDE_ACTIONS:
                 raise ValueError(f"'stride' does not apply to action {self.action!r}")
@@ -189,6 +200,8 @@ class Step(Strict):
             raise ValueError("only the leader's step takes 'chest': her chest aims at him")
         if self.follower is not None and self.follower.open is not None:
             raise ValueError("only the leader's step takes 'open': he lets her out")
+        if self.follower is not None and self.follower.hips_out is not None:
+            raise ValueError("only the leader's step takes 'hips_out': he lets her out")
         return self
 
     def role(self, role: Role) -> RoleStep | None:

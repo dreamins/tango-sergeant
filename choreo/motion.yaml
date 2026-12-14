@@ -86,6 +86,10 @@ chest:
   stretch: 15                # the twist her hips allow this much of the window later, and this many deg more
   lead_from: 45
   keep: 10                   # SOLVER 18.7, A: his chest stays within this of the bearing to her pelvis
+  # SOLVER 20.11, item 4: over her hips out (`hips_out`) both lean in by asin(e / 2 / torso), e
+  # what her pelvis is out beyond couple.distance + the open in force, up to this (degrees; the
+  # giro lesson's chests 29 cm and pelvises 48). max_lean (default 7) stays for the closed embrace.
+  max_lean_out: 13
 
 flow:                        # SOLVER 18.9: the pivot is part of the step, and nobody stops
   apply: true                # on since 2026-12-11, her places refitted for it; false: as before 18.9
@@ -191,7 +195,10 @@ rig:
 checks:                      # SOLVER section 8
   count_seconds: 0.5         # the fastest registered track is about 120 counts a minute
   max_body_speed: 2.5        # decided: pelvis and chest
-  max_foot_speed: 4.0        # decided: balls of the feet, once the foot no longer stops when collected
+  # Balls of the feet, once the foot no longer stops when collected. SOLVER 20.11, item 7 (was
+  # 4.0, decided for steps of the old size): a foot passing from behind to ahead of a 42 cm step
+  # swings 84 cm in about 0.35 s, 4.5 m/s at the top; the giro lesson's 3.5 to 5. For review.
+  max_foot_speed: 5.0
   clearance: 0.06
   # R1, test 7b: a shoe in plan is a capsule from the heel (rig ball_to_heel behind the ball) to
   # shoe_toe ahead of it, shoe_half_width around. Sized on the leader's oxford (30 cm long,
@@ -203,7 +210,9 @@ checks:                      # SOLVER section 8
   landing: 0.001
   sliding: 0.001
   weight: 0.03
-  embrace: {min: 0.25, max: 0.50, facing: 45}
+  # Test 5, pelvis to pelvis: max while the embrace is closed, max_open while an `open` is in
+  # force (SOLVER 20.11: the lessons' turn reaches 56 cm).
+  embrace: {min: 0.25, max: 0.50, max_open: 0.56, facing: 45}
   loop: 0.01
   max_hip_drop: 0.09         # decided: either role, every C1 figure and drill (SOLVER 8.11)
   max_hip_drop_walk: 0.02    # decided: the leader in walk_in

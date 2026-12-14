@@ -1015,7 +1015,8 @@ glTF time uses 1 second per count at 30 fps; the app converts.
 4. **Weight:** **[changed]** at `L[i] + 0.40·c[i]` the pelvis is within 3 cm of the new support point.
 5. **Embrace:** the distance between the pelvis points stays within 0.25–0.50 m; each chest faces
    the other's axis within 45°. (**[R1]** This was worded "chest to chest"; it has always measured
-   the pelvis points.)
+   the pelvis points.) **[20.11, built]** 0.25–0.56 m while an `open` is in force
+   (`checks.embrace.max_open`); it prints "pelvises".
    **5b [R1, to implement with the lean]:** in line and facing (`open` = 1, `partner_side`
    inside), the gap between the two chest fronts (upper-spine distance minus both chest depths)
    stays between −0.02 and +0.01 m: touching, neither apart nor through each other. Elsewhere the
@@ -1082,7 +1083,9 @@ glTF time uses 1 second per count at 30 fps; the app converts.
 
 16. **Reach [new, to build with 18.7]:** the distance from her left shoulder joint to his
     right shoulder joint is at most the mean of the two `arm_length`s at every sample. Printed
-    as a metric with the count of its largest value. (Test 15 is in 18.5.)
+    as a metric with the count of its largest value. (Test 15 is in 18.5.) **[20.11, built]**
+    Each shoulder to the nearest place its hand may lie on the partner, at most the arm to the
+    middle of the palm at `hips.reach`; shoulder to shoulder stays a metric.
 17. **Flow [new, to build with 18.9]:** in a run of steps with flow pivots neither pelvis
     turns faster than 260 degrees a count nor is slower than 0.05 m a count for more than
     0.25 count at a time. A metric first; a failure once 18.9 A to C are built.
@@ -7098,7 +7101,7 @@ before to after:
   in `molinete_right`.
 - `cadencia_right_turn`: the same warnings.
 
-### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[measured; nothing changed; checks 5 and 16 and the 41.5 cm test specified again, for review; items 1 to 5 to build]**
+### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[checks 5 and 16, the 41.5 cm test and `OPEN_MAX` built as specified; items 1, 3, 2 (a), 6, 7 and 8 built; items 2 (b) and 4 built, her hand on his back and the heads back to Fable; item 5 shown with `--step` overrides, its bake failing the gate on her free foot; see the notes at the end (Opus, 2026-12-14). Item 5 written (Fable); items 9, 11 and 12 built and met; item 10 built, the collect cleared, her head 3.0 cm from his neck at 10.00 back to Fable; item 11's ochos back to Fable (Opus, 2026-12-14)]**
 
 The owner, 2026-12-14, on the app: "Better better. Milinettes the follow still has to travel
 more". Then, on the limit of 20.10 items 6, 8 and 9 (the pelvises within 41.5 cm through the
@@ -7215,3 +7218,756 @@ section; each is listed for review):
 
 Picture: `out/ref/compare/molinete_right_travel_1214.png` (not committed): from above, ours
 today, the 14.5 cm trial, and the lessons' circle as read.
+
+**Item 1 built (Opus, 2026-12-14).** `pivot` is in `OPEN_ACTIONS` (`choreo/model.py`);
+nothing else changed for it. Traced, the "first shows two steps later" is the numbering, not
+the solver: the clip solves the lead-in's two walking steps first, so the figure's step `i`
+(the `--step` index) is the solve's step `i + 2` (`steps.json`, the plan's labels count from
+1 on top). The value set on step `i` is reached over 0.10 to 0.60 of that step's window
+(`CHEST_LEAD`) and her landing of that same step is placed with it. Measured, figure indices,
+`open: 0.10` on one pivot of `molinete_right` and 0.04 on the next, default sizes: her
+landing of that step 6.0 cm further from his pelvis on each of the pivots 2 to 6 (35.9 to
+41.9 on step 2, 34.8 to 40.8 on step 4), the next landing and every other 0.0. Nothing else
+in the library moves: every clip's `poses.json` on both sizes is byte-identical to before
+(no content had `open` on a pivot; it could not). Test:
+`test_open_on_his_pivot_is_felt_on_that_step` (`tests/test_open.py`).
+
+**Check 5, the 41.5 cm test and `OPEN_MAX` built (Opus, 2026-12-14),** as specified above,
+the owner's authorization for this round. One reading is mine, for review: "the `open` in
+force" (`checks.open_in_force`) is the larger of his opening at that sample and the one her
+weight last arrived with. Her landing is placed with the opening at its count, and she comes
+back in only with her next step with weight (SOLVER 14), so at the plain value of the moment
+the test fails today on the closing: `molinete_left` 39.44 cm at 11.60 against 35.00 + 4
+(the opening already given back), `molinete_right` 38.92 at 13.17 against 35.01 + 4 (passes
+by 0.09). With the held value both pass as the section expected: at most 1.99 cm over in
+`molinete_right` (40.99 at 8.53 against 39.00) and 1.43 in `molinete_left` (40.93 at 6.53
+against 39.50, its opening 4.5 cm), both sizes. Before and after:
+- Check 5 printed "chests" for pelvis to pelvis and held 25 to 50 cm everywhere. Now it
+  prints "pelvises", with the band it used (`closed: 0.25 to 0.50`, `open: 0.25 to 0.56`),
+  and allows `checks.embrace.max_open` (0.56, new in `motion.yaml`) where an `open` is in
+  force. `tango anim check` prints "pelvises" for "chests"; the metrics are
+  `pelvis_distance_min/max`. Every clip passes on both sizes as before; the 14.5 cm trial's
+  51 cm now passes 5 (it failed at 50), and the same distances with the embrace taken as
+  closed still fail. Test: `test_check_5_measures_the_pelvises_and_allows_56_cm_only_while_open`.
+- `test_through_the_molinetes_the_chests_stay_near` (under 41.5 cm) is now
+  `test_through_the_molinetes_her_pelvis_stays_where_the_content_puts_it`: at most 4 cm over
+  `couple.distance` and the `open` in force, never over 56. Her pelvis is up to 6.75 cm
+  *under* that (`molinete_right` 10.87, her foot turned on its ball): "within" is built as a
+  ceiling only, as the section's own arithmetic reads it.
+- `OPEN_MAX` 0.15 to 0.21, still "under": 0.20 is accepted, 0.21 refused
+  (`test_open_is_his_and_bounded`).
+
+**Check 16 built (Opus, 2026-12-14), item 2's first half.** `checks.hand_places`, pure
+Python on the solver's poses, mirrors where the bake lays the two resting hands:
+- Her places on him: from behind his right shoulder (`embrace.her_left`: 14 cm to his right
+  of his spine, 2 cm under his shoulder, on his back) to his right shoulder joint, then down
+  his upper arm to `give_far_above_elbow` (5 cm) above his elbow, his upper arm aimed at the
+  point 7 cm past her left flank at her upper spine's height, as the bake aims his elbow
+  (`LEAD_ELBOW_OUT`, her ribcage 0.4 of her shoulder joints' width). Measured from her left
+  shoulder joint.
+- His places on her back: from 8 cm short of her right shoulder (`GIVE_SHORT_OF_SHOULDER`)
+  through where his hand rests (12 cm to her left, `LEAD_HAND_LEFT`) to her left flank, 16 cm
+  above her upper spine (`LEAD_HAND_UP`). Measured from his right shoulder joint.
+- The limit: the arm to the middle of the palm at `hips.reach` (0.995) of its length. **For
+  review:** `steps.reach` does not exist; `hips.reach` is the one reach share in
+  `motion.yaml` (the legs'). The palm, the upper arm and the backs are the characters'
+  (`characters.blend`, read in Blender): wrist to the middle of the palm 4.4 cm hers, 5.5
+  his (half of wrist to middle knuckle), as 0.098 and 0.111 of `arm_length`; the upper arm
+  0.520 and 0.492 of it; the back 7.4 and 6.9 cm behind the upper spine. So her limit is
+  49.5 cm and his 55.3 on the characters (61.2 and 68.5 on the default sizes, whose arms are
+  longer); before, one limit for both, 47.7 (59.0).
+- The bake's values it copies are tested against `bake.py`
+  (`test_the_places_are_the_bakes`); shoulder to shoulder stays a printed metric.
+
+Before and after, the characters' sizes: today every clip passes, the largest her 30.1 cm of
+49.5 (`forward_ochos`, `seq1`) and his 49.3 of 55.3, where shoulder to shoulder is 46.7 of
+47.7. `molinete_right` with `open: 0.10` held from its first step: 16 failed at 52.1 cm, now
+passes (hers 34.6, his 55.0 of 55.3: 3 mm to spare). With 0.145: fails, his right hand short
+of her near side, 60.0 cm at 5.73 (hers 39.1 passes). Test:
+`test_reach_is_to_where_the_hands_may_lie` (the characters' sizes written into the test: `out/`
+is not committed). `tango anim check` prints both places with their reach.
+
+A tool for item 5: `tango anim check --refit` prints, as `--step` values, her places that
+bring the clip's own corrections to nothing. Her foot lands where he wants her whatever her
+place says (`follower_adjust`), so a place moves only test 13's correction, and one pass is
+exact: refitted, the poses are byte-identical and every correction under 0.1 mm
+(`test_her_places_refitted_bring_the_corrections_to_nothing_and_move_nothing`). A tight cross
+and a step without a place are left out. `Landing.frame` (the heading the place is measured
+in) is new for it.
+
+**Item 2's second half, the hands in the bake: not built, back to Fable (Opus, 2026-12-14).**
+Baked on the characters' sizes, `TANGO_CLEAR_SOLVE=1`, tags `s2011base` (today) and
+`s2011o10`. The second is `open: 0.10` on figure step 0 with her places refitted
+(`--refit`), and item 3 in. Every check passes on both sizes.
+
+| | today | `open: 0.10` |
+|---|---|---|
+| `HAND_OFF` | none | his right palm on her 82 % of the counts (limit 90), off up to 0.67 counts and 3.1 cm |
+| `FINGER_OFF` | her ring tip 5.2 cm (5.73), his middle tip 6.8 (9.37) | her middle tip 6.7 (10.33), his index tip 8.1 (7.77) |
+| his hand off her back | under 2 cm | up to 11.8 cm (the slide along her back stops at `HAND_SLIDE`, 15 cm) |
+| clear solve, his right arm | table clear 79 % of the path, hand lifted up to 4.3 cm | 58 %, 8.0 cm |
+| her hand along his spine | 5.8 cm, 7 swings | 13.0 cm, 9 swings |
+| heads, nearest | hers 6.5, his 7.5 cm | 5.4, 6.2 |
+| gate (jumps, `CLEAR_FAIL`) | clean | clean |
+
+Not met: no `HAND_OFF`, and `FINGER_OFF` not over today's. The cause is his right arm. The bake
+gives his wrist `reach + PROTRACT` (54.5 cm on the characters' sizes); test 16 as specified
+gives him to the middle of the palm at `hips.reach` (55.3). So the check passes by 2 mm where
+the bake already has to slide. Past the slide, the clear solve lifts his hand off her back
+toward his elbow, because his forearm lies in her body (the clear table's cells: "forearm 75 %
+in body" 10380 against 8543). Making his hand go round her side instead is the clear solve's
+choice of `t` along his track and its cost table: the hand-lift logic that `solver-1724-25`
+is changing, so I left `bake.py` alone. For a ruling:
+- (a) whether test 16 for his hand should use the bake's own reach (to the wrist with
+  `PROTRACT`, 54.5), which would fail `open: 0.10` and stop the content where the bake stops;
+- (b) or the clear solve be asked to let his hand round her left side as she goes out, once
+  17.24 is merged.
+
+**Item 3 built (Opus, 2026-12-14): her hips' drop at 5.77, traced and cured.** The cause is
+not a back step after a 60-degree pivot:
+- The lowest sample (`molinete_right`, the characters' sizes, 7.9 cm at 5.77) is in figure
+  step 2 (solve step 4 after the walk's two), her forward step with `pivot: 35` and
+  `turn: -45`, landing at 6.0.
+- The limiting leg is her free right foot, in the air: released at 5.1, 0.7 cm off the floor at
+  5.77, 36.5 cm from her pelvis and 44 cm from her far (right) hip joint, crossing to her left.
+  Her standing leg is not the limit.
+- Her body stays over the pivoting left foot until the pivot ends: "her pivot, then her step"
+  (SOLVER 5) starts her weight shift at 5.7, after the pivot, while the free foot has been
+  travelling since 5.1. So the foot crosses under a pelvis that has not moved, and the pelvis
+  sinks to reach it. The hips' `turn: -45` spans the whole window and cancels the pivot's +35,
+  so she stays square to him while this happens.
+- The default sizes' worst sample (6.4 cm at -0.63) is the walk-in's back step, outside the turn.
+
+The cure: while he turns in place (her step's index in his `runs`), a pivot of hers no larger
+than `SMALL_PIVOT` (90 degrees) no longer holds her body over the standing foot. Her body rides
+on as his does through his own small pivots, which is what a follower travelling round a
+turning leader does. Larger pivots and every pivot away from a turn in place still hold her,
+as SOLVER 5 says.
+
+Tried and not taken:
+- Her hips turning only after the pivot: 6.1 cm today, but 9.02 with `open: 0.10` on the
+  characters' sizes, over test 11's 9.
+- `flow.from: 35`: breaks 7b.
+- The same rule for all her small pivots: changes the ochos.
+
+Hip drop, before and after (test 11, limit 9 cm):
+
+| clip | characters' sizes | default sizes |
+|---|---|---|
+| `molinete_right` | 7.9 → 5.2 | 6.4 → 6.4 (the walk's back step) |
+| `molinete_left` | 8.2 → 5.4 | 6.6 → 4.7 |
+| `turns1` | 7.9 → 5.2 | 6.4 → 6.3 |
+| `molinete_right`, `open: 0.10` through the turn | 11.0 → 7.9 | 9.1 → 7.1 |
+
+Only these three clips change, on both sizes. All 60 clips (30 on each size) pass. Test:
+`test_round_him_turning_in_place_her_small_pivot_does_not_hold_her_hips_down`.
+
+Baked, the characters' sizes, `TANGO_CLEAR_SOLVE=1`, tag `s2011`; no `HAND_OFF`, no
+`CLEAR_FAIL`, no jumps, the gate clean:
+- `molinete_right`, against `s2011base` (the same code without item 3): her `FINGER_OFF`
+  5.2 → 4.8 cm, his 6.8 unchanged.
+- `molinete_left`, against the app's file: her tips 4.9 → 5.0 cm, his 6.5 → 6.8, his palm on
+  her 90 → 91 %.
+- `turns1`, against the app's file: her tips 5.2 → 4.8 cm, her most off 1.6 → 0.9, his 6.8
+  unchanged.
+- The heads are 6.4 to 7.5 cm apart at their nearest, as before.
+
+**Item 4 not built, back to Fable (Opus, 2026-12-14).** Built as written, a trial that was not
+kept: `hips_out` beside `open` (same steps, same ceiling, leader only). Her landing is wanted
+`hips_out` further out, as `open` does. The 4.5 lean is on, with neither its facing gate nor
+`open`'s, while the cue is led. Measured on `molinete_right` with `hips_out: 0.10` on her side
+step (figure step 3, his pivot on both feet), 0 two steps later, and the written `open: 0.04`.
+At her arrival (7.40), against the same clip without it:
+
+| | default sizes | characters' sizes |
+|---|---|---|
+| pelvises | 38.8 → 48.7 (+9.9) | 38.8 → 48.7 (+9.9) |
+| chest middles (upper spines) | 38.8 → 37.8 (−0.9) | 38.8 → 43.4 (**+4.6**) |
+| lean, each | 0 → 7.0 (capped) | 0 → 7.0 (capped) |
+| 5b, chest fronts at least | −1.0 → −1.0 | −4.3 → −4.3 |
+| 16, her hand's place | 20.6 → 27.8 (of 61.2) | 28.3 → 35.7 (of 49.5) |
+| 16, his hand's place | 44.3 → 51.5 (of 68.5) | 47.2 → 52.7 (of 55.3) |
+
+Three things stop it:
+1. **`max_lean` (7 degrees) binds on the characters' sizes.** Their torsos are 22.4 and 21.5
+   cm (hip joints to upper spine), so 7 degrees carries the two chests 5.4 cm in. 10 cm out
+   with the chests within 2 needs 12.8 degrees hers and 13.3 his. Even the acceptance's least,
+   8 cm out, needs 7.7 and 8.0: with `hips_out: 0.08` the chests are +2.6 cm. At 7 degrees the
+   most that keeps the chests within 2 cm is 7.4 cm of hips out. The default sizes pass only
+   because their torsos are longer.
+2. **The 4.5 lean on the cue's timing leans at the wrong moments.** The cue is led over 0.10 to
+   0.60 of the step's window, but her pelvis goes out only as her weight arrives (7.40), and
+   comes back only with her next step with weight. Measured: at 6.57 the chests are 9.3 cm
+   closer than before with the pelvises only 1.4 further apart (chest into chest). At 8.57,
+   after the give-back, they are 9.2 further apart with the pelvises still 9.3 out. The 4.5
+   formula leans until the chests touch, which is not "her chest keeps its place".
+3. **Test 16 cannot stay "unchanged or better".** Her shoulders go out with her pelvis, less
+   what the lean brings back. Her hand's place grows 7.2 to 7.4 cm and his 5.5 to 7.2 (both
+   still pass).
+
+For a ruling:
+- (a) Lean by her pelvis, not by the cue: each torso leans by asin(e / 2 / torso), where e is
+  how far her pelvis really is beyond `couple.distance` + the `open` in force. This keeps the
+  chests where `open` alone puts them at every sample, and leans not at all before she is out
+  or after she is back.
+- (b) Either a larger cap for this lean (13 degrees on the characters' sizes for 10 cm) or an
+  acceptance of at most 7 cm of hips out.
+- (c) Test 16 passing, instead of unchanged or better.
+
+The trial's diff is not committed.
+
+**Item 5, whether its numbers are reachable (Opus, 2026-12-14): not with `open` alone.**
+`tango anim check` now prints her circle round his turn (`checks.her_circle`):
+- Her steps of the turn are her weight steps on his pivots in place and the one after the last
+  (he steps out on it): seven in `molinete_right`.
+- At each, as her foot is down: that foot from his pelvis, and her feet apart, each as a mean.
+- Her pelvis's path, from her landing before the first step to the last.
+
+Today's numbers are 37.1, 31.4 and 237 (the table above, 36, 30 and 240, read the same steps).
+Tried with `--step` only, her places refitted with `--refit` each time, both sizes (`open` on
+his first step, held):
+
+| `open` | feet from him | feet apart | path | fails, default sizes | fails, characters' sizes |
+|---|---|---|---|---|---|
+| 0.10 | 43.0 | 35.9 | 269 | none | none |
+| 0.12 | 45.0 | 37.4 | 280 | 6: her RF 4.12 m/s at 9.60 | 6; 16 his 55.4 (55.3) |
+| 0.16 | 49.0 | 40.5 | 301 | 6 (4.43); 11: 10.9 cm at 10.20 | 6; 11; 16 his 59.6 |
+| 0.18 | **50.9** | **42.0** | **312** | 6 (4.59); 11 (12.5) | 6; 11; 16 his 61.7 |
+| 0.20 | 52.9 | 43.6 | 323 | 6 (4.75); 11 (14.1); 5: 57 cm | the same and 16 his 64.0 |
+
+A breathing schedule, written on figure steps 2 to 9 as 0.14, 0.18, 0.20, 0.18, 0.14, 0.18,
+0.20 and 0, gives 50.4, 40.9 and 304. It fails 6, 11 and 5 on both sizes, and 16 on the
+characters'.
+
+So the item's numbers first hold at about 0.18 of opening through the turn. Three checks stop
+it there, none of them the embrace:
+- **Test 6:** her right foot's speed into her forward step at 9.60, the same seven steps on a
+  larger circle in the same counts.
+- **Test 11:** her hips, 12.5 cm low at 10.20, just after that forward step lands with her feet
+  42 cm apart. Not traced further.
+- **Test 16:** on the characters' sizes, his right hand short of her near side by 6.4 cm.
+
+Item 4 was the lever for 16. Nothing written so far touches 6 or 11: they are the size of her
+steps against the count, which stays.
+
+**Rulings on the notes above (Fable, 2026-12-14).**
+
+*Confirmed as built:* item 1 (my "two steps later" was the lead-in's numbering; withdrawn);
+check 5's "in force" as the larger of his opening now and the one her weight last arrived
+with; the test as a ceiling only; check 16 on `hips.reach` (`steps.reach` was my slip);
+item 3 (my guess was wrong; the cure, her small pivots not holding her body while he turns
+in place, is what the lessons' followers do: neither waits on her foot through the turn).
+
+*The timing, read for this ruling* (DANCE_RULES has the table). Her steps in the lessons do
+not take longer than ours: 0.25 to 0.5 s between landings on the fast ones, against our
+quick of 0.5 s on the fastest track (`count_seconds`). They are uneven, quick, quick, then a
+pivot or a wait of 0.5 to 1.4 s. In the large turn (the giro lesson, her feet 53 to 70 cm
+apart) her foot goes 70 cm or more in 0.2 to 0.3 s: 3.5 to 5 m/s at its fastest by distance
+over time, 5 or more by its smear in one picture. In the small turn (the molinete timing
+lesson, feet about 48 cm apart) it stays under 3. So the count does not change: more time
+is not how the lessons travel. (The uneven rhythm, quick quick and a slower step, stays
+with 20.10 item 5, which waits for the owner's count.)
+
+*Check 6, her foot's speed: read again.* 4.0 m/s was decided for steps of our old size. A
+foot that passes from behind to ahead travels two steps' lengths in one swing: at 42 cm
+apart that is 84 cm in about 0.35 s of a 0.5 s count, 2.4 m/s in the mean and 4.5 at the
+top of a smooth swing, which is what the solver gives (4.59) and what the giro lesson shows.
+To be: `max_foot_speed` 5.0 m/s, at `count_seconds` 0.5 as now. It still fails a foot that
+is thrown: 0.20 of opening on today's swing gives 4.75 and a place 10 cm further 5.3. **For
+review**: one number replaced by another on a reading that is good to about 1 m/s; a
+slow-motion or higher-resolution source would settle it.
+
+*Check 11, her hips: not read again; traced instead.* The lessons' followers stay level
+with their feet 53 to 70 cm apart, and geometry allows it: on legs of 80 cm, feet 42 cm
+apart cost 2.8 cm and 60 cm cost 5.8 when the pelvis is between the feet. Ours is 12.5 cm
+low at 42. As at 5.77 before item 3, something other than the step's length lowers her. The
+limit stays; item 6 below.
+
+*Item 2, his hand: both (a) and (b).* A check that passes where the bake has already let go
+measures the wrong thing, and the lessons' leader does keep his hand on her as she goes out:
+it travels from her far shoulder blade to her near side.
+- (a) Check 16 and the bake use one reach and one set of places. His limit is the bake's
+  (to the wrist with `PROTRACT`, 54.5 cm on the characters' sizes), hers likewise the
+  bake's; `test_the_places_are_the_bakes` holds the reach too.
+- (b) The bake lets his right hand go on to her left flank, the last of `checks.hand_places`,
+  instead of stopping at `HAND_SLIDE` (15 cm) and lifting toward his elbow; the clear solve
+  prefers a place further along her back to a lift while one is in reach.
+- Acceptance: `molinete_right` with `open: 0.10` from its first step, refitted, bakes with
+  his palm on her at least 90 % of the counts and never off more than 3 cm, `FINGER_OFF`
+  not over today's 6.8 and 5.2 cm, her hand along his spine not over today's 5.8 cm and 7
+  swings, the gate clean; today's clips' warnings unchanged or fewer; check 16 fails where
+  that bake would warn (`open: 0.145`).
+
+*Item 4, her hips out: Opus's (a), (b) and (c), all three.*
+- (a) The lean follows her pelvis: each torso leans by asin(e / 2 / torso), e how far her
+  pelvis is beyond `couple.distance` + the `open` in force, at every sample; nothing on the
+  cue's timing.
+- (b) Its cap is its own, `chest.max_lean_out`, 13 degrees; `max_lean` (7) stays for the
+  closed embrace. The lessons lean that much there: chests 29 cm and pelvises 48 at 29.67 s
+  of the giro lesson is 19 cm taken in by two torsos. `hips_out` is at most 0.10.
+- (c) Check 16 passing, not "unchanged or better".
+- Acceptance: `hips_out: 0.10` with `open: 0.04` on her side step of `molinete_right`, both
+  sizes: pelvises at least 8 cm further apart at her arrival; chest middles within 2 cm of
+  the clip without it at every sample of the figure (6.57 and 8.57 included); 5b not under
+  today's; no head within 4 cm of the other (5.4 and 6.2 today at `open: 0.10`); the bake
+  without a head or hair warning.
+
+**Items, for Opus, after these rulings.**
+
+6. **Her hips at 10.20.** Trace, as item 3 was traced, what lowers her pelvis 12.5 cm in
+   `molinete_right` with `open: 0.18` (10.9 at 0.16), just after her forward step lands with
+   her feet 42 cm apart: which leg limits, where her pelvis is between her feet, what holds
+   it there. Acceptance, `max_hip_drop` unchanged: at `open: 0.18`, refitted, check 11
+   passes on both sizes; at every landing of hers in the turn her hips are no lower than
+   the step's own cost (leg − sqrt(leg² − (feet apart / 2)²)) plus 3 cm; today's content
+   not lower than now (5.2 and 6.4).
+7. **Check 6 at 5.0 m/s**, as ruled above; `motion.yaml` and its comment, with the reading
+   as the reason. Acceptance: every clip passes as today; `molinete_right` at `open: 0.18`
+   passes 6 (4.59); a test that 5.3 fails.
+8. **A test for item 5's numbers**, written against `checks.her_circle`, marked to fail
+   until the content is in (`xfail`, strict): feet from him at least 50 cm, feet apart at
+   least 42, path at least 300, for both molinetes.
+
+**Item 5, the route now** (content, mine, when 2, 4, 6 and 7 are in): `open` about 0.10
+through the turn (0.04 on her forward step into him) and `hips_out` up to 0.10 on her side
+and back steps, which is the 0.18 to 0.20 of pelvis the table above needs, with the chests
+no further apart than `open` alone puts them and his hand in reach. The count stays seven
+quicks.
+
+**Built after the rulings (Opus, 2026-12-14).** Branch `solver-2011`: `d09010d` and
+`1d38a96`, on the merge of `main` (`f9ecc32`, 17.24's hands). Items 7 and 8 built as ruled;
+items 2 (a) and 6 built and accepted; item 2 (b) and item 4 built, each with one line of its
+acceptance missed (her hand on his back; the heads), back to Fable. Every clip passes on both
+sizes; pytest 707 passed. Bakes are tagged under `TANGO_OUT` in the worktree, the clear solve
+on; "main" below is the app's anim file baked from `main` at `f9ecc32`.
+
+*Item 2 (a), one reach.* `checks.hand_places` now measures to where the wrist lies (each
+place `HAND_DEPTH`, 2 cm, off the back, as the bake lays it), against the bake's reach:
+`REACH` 0.97 of the arm plus `PROTRACT` 0.06. Each shoulder is carried by its dancer's lean,
+as the bake's spine carries it. `test_the_places_are_the_bakes` holds `REACH`, `PROTRACT`
+and `HAND_DEPTH` to bake.py's. The limits are his 54.5 and hers 49.9 cm on the characters'
+sizes (66.1 and 60.3 on the default sizes). `molinete_right`, characters' sizes:
+
+| `open` from step 0 | her place / 49.9 | his place / 54.5 | 16 |
+|---|---|---|---|
+| 0 (today) | 28.3 | 47.1 | passes |
+| 0.10 | 33.7 | 53.3 | passes |
+| 0.13 | 36.5 | 56.5 | fails |
+| 0.145 | 37.9 | 58.0 | fails |
+
+*Item 2 (b), his hand goes on round.* `embrace()` lays his wrist where it is wished on his
+track when his arm reaches it. When it does not, the wrist goes to the first place on along
+the track toward her left flank (the track's side point, the end of test 16's places) that the
+arm reaches (`first_in_reach`, by bisection). Only past the flank does `within` pull it toward
+his elbow. The clear solve's table is laid the same way, so a cell out of reach is laid where
+the arm reaches, not lifted. `slide_on_back` and its 15 cm slide are gone; `HAND_SLIDE` stays
+as the solver's allowance.
+
+`molinete_right` with `open: 0.10` from step 0, refitted, against today's code at 0.10
+(round 1, before the merge) and the acceptance:
+
+| | today's code at 0.10 | (b), `s2011b10d` | acceptance |
+|---|---|---|---|
+| his palm on her | 82 %, off 3.1 cm | **100 %, off 0.9 cm** | 90 %, 3 cm |
+| `HAND_OFF` | warns | none | |
+| his hand off her back | 11.8 cm | 0 (goes on round up to 2.4 cm) | |
+| `FINGER_OFF`, his | 8.1 | **3.7** | 6.8 |
+| `FINGER_OFF`, hers | 6.7 | **6.0** | 5.2 |
+| her hand along his spine | 13.0 cm, 9 swings | **11.4 cm, 9 swings** | 5.8 cm, 7 swings |
+| heads | 5.4 / 6.2 | 5.4 / 6.2 | |
+| gate | clean | clean | clean |
+| check 16 at 0.145 | | fails (58.0 of 54.5) | fails |
+
+His half is met. Her hand is not: (b) does not move it. The cause is her give (13.2): her
+hand follows her arm's length as her shoulder goes round him at 0.10, and moves along his
+spine at her steps of the turn (5.90 to 11.30). Today, closed, it moves 5.8 cm. **Back to
+Fable**: whether her hand may move further along his spine while the embrace is open, or
+whether her give holds it there.
+
+Today's clips do not change with (b). In every bake of today's content his hand is in reach
+where it is wished ("goes on round ... 0.000 m"). `molinete_right` baked with today's poses and
+the merge's bake.py gives the same log, line for line, as with (b).
+
+*Item 4, her hips out.*
+- A step field `hips_out` (leader only, held, at most `HIPS_OUT_MAX` 0.10, 0 gives it back),
+  read like `open`. Her landing is placed `couple.distance` + `open` + `hips_out` out.
+- Each torso leans by asin(e / 2 / torso) on top of its closed lean, capped at
+  `chest.max_lean_out` (13 degrees; `max_lean` stays 7 for the closed lean). The closed lean
+  is reckoned as if her hips were not out.
+- e is how far her pelvis is out by `hips_out` at every sample (`pose.hips_out_by`): over each
+  of her weight shifts, the share of the shift her pelvis has made, from the value before to
+  the one her weight arrives with.
+- Measured against her pelvis beyond `distance` + `open` (the ruling's words), the chests went
+  2.96 cm off at 7.90 on her small steps, where her pelvis sits inside `distance` + `open`
+  without `hips_out`. So e is read from `hips_out` itself.
+- Check 5 takes the `open` band while `open` + `hips_out` is in force.
+
+`hips_out: 0.10` on her side step (figure step 3, back to 0 on step 5) with the written
+`open: 0.04`, refitted (`test_her_hips_out_her_chest_in`):
+
+| | default sizes | characters' sizes | acceptance |
+|---|---|---|---|
+| pelvises at her arrival (7.40) | 38.8 → 48.7, **+9.9** | 38.8 → 48.7, **+9.9** | +8 |
+| chest middles, most off the clip without | **0.60** at 9.17 | **0.60** at 9.17 | 2 |
+| at 6.57, 8.57 | 0.22, 0.06 | 0.22, 0.06 | 2 |
+| lean at most, each | 6.4 | 13.0 / 12.9 (the cap) | |
+| 5b, least | −1.0 as today | −4.3 as today | not under |
+| 16 her / his | 20.6 / 44.3 | 28.3 / 47.2 | passes |
+| failures | none | none | none |
+
+Baked (`s2011h4`), the gate clean, no head or hair warning. But the heads come within 4 cm:
+**hers 2.8 cm from him at 7.90, his 4.0 at 8.40**. Today they are 6.5 and 7.5; at `open: 0.10`
+they are 5.4 and 6.2. The lean carries a head twice as far as a chest: 13 degrees moves the
+upper spine 5 cm and the head about 11. The bake also adds one warning: his hand moves 4.6 cm
+along her spine with 2 swings (limit 4). **Back to Fable**: the heads. One way is a neck that
+keeps the head over the chest as the torso leans out (not built).
+
+*Item 6, her hips at 10.20, traced.* `molinete_right`, `open: 0.18`, refitted, default sizes:
+- At 10.20 the leg that limits is her trailing left. It is out of contact (weight 0.04), still
+  on its toe (pitch −51, ankle 14.6 cm up), 52 cm along the floor from its hip joint, her feet
+  55 cm apart.
+- Her pelvis is 0.86 of the way onto her right foot: the shift runs from 9.43 to 10.30, the
+  landing is at 10.00 and she arrives at 10.40.
+- What holds it there is the free foot. It leaves the floor at 10.10 but hardly moves until
+  10.25 (the start of its smooth travel), so the hips go down to keep that leg's length.
+- Two earlier trials did not cure it:
+  - A brisker start of her free foot moved the low point to 5.73 on the characters' sizes, her
+    forward foot 48 cm ahead before her body leaves.
+  - Starting her body at her last arrival moved it to 6.10.
+
+Built: a free foot (out of contact) holds the hips no lower than standing astride the two feet
+(leg − sqrt(leg² − (feet apart / 2)²)) and `ASTRIDE_SLACK`, 2 cm. The ruling's 3 cm, less 1 cm
+left to the smoothing of the hips' height. Past that the free foot rises off the floor instead.
+It rises and comes back down at most `LIFT_RATE`, 0.5 m a count (3.3 cm an anim sample), so at
+the moment it leaves the floor the hips still give. `max_hip_drop` unchanged.
+
+| check 11, her hips | default | characters' | acceptance |
+|---|---|---|---|
+| `open: 0.18` | 12.5 → **6.9** | 12.4 → **7.1** | passes 9 |
+| `open: 0.16` | 10.9 → 5.9 | 6.2 | |
+| today's `molinete_right` | 6.4 → 6.0 | 5.2 → 4.8 | not lower |
+
+At each landing of hers in the turn at 0.18 (`test_a_free_foot_does_not_hold_her_hips_down`,
+both sizes), against the bound:
+
+| landing | drop / bound, default | drop / bound, characters' |
+|---|---|---|
+| figure step 2 | 5.3 / 6.1 | 5.9 / 6.1 |
+| figure step 6 | 2.9 / 5.3 | 3.4 / 5.5 |
+| figure step 8 | 6.0 / 6.7 | 6.3 / 6.3 |
+
+The other four landings are at 0.0. Through the weight's shift after a landing, the bound
+reckoned on the feet apart at each moment shrinks as the free foot comes in, and the hips lag it
+by up to 0.3 cm (1.0 on the characters' sizes). The trailing foot rises at most 6.0 cm (6.2),
+at 6.20.
+
+*Item 7.* `checks.max_foot_speed` 5.0, in `motion.yaml` with the reading as its comment.
+`test_her_foot_round_a_larger_circle_is_within_check_6`: 0.18 passes at 4.59 m/s; the same
+swing scaled to 5.3 fails. One older test asserted that test 6 fails without 20.8's early
+pivot. Her foot there is 4.83 m/s against 3.99 (over the old 4.0); it now asserts the 21 %.
+
+*Item 8.* `test_her_circle_is_the_lessons`, strict `xfail`, both molinetes: from him ≥ 50,
+apart ≥ 42, path ≥ 300. Both xfail today (37.1, 31.4, 237 in `molinete_right`).
+
+*Item 5 along the route, with `--step` only* (overrides, refitted with `--refit`, both
+sizes; `open` and `hips_out` on his steps, held, both 0 on step 9). His step 2 carries her
+forward step 2, and so on.
+
+| | `open` | `hips_out` | from him | apart | path | fails, both sizes |
+|---|---|---|---|---|---|---|
+| T1, the route | 0.10; 0.04 on 2 and 6 | 0.07 on 3–5, 7–8 | 46.2 | 37.8 | 283 | none |
+| T12, the route | 0.10; 0.04 on 2 and 6 | 0.10 on 2 and 6, 0.09 on 3–5, 7–8 | 50.5 | 41.0 | 306 | none |
+| A, the route | 0.10; 0.04 on 2 and 6 | 0.10 on 3–5, 7–8 | 48.4 | 39.5 | 295 | 5: pelvises 0.57 at 8.50 |
+| T8 | 0.10 from step 0 | 0.09 from step 2 | **51.9** | **42.4** | **315** | none |
+
+- The route as written (T1, A) stops short:
+  - The forward steps at 0.04 bring her in on two of seven landings: 36–37 cm from him, against
+    48 on her side and back steps.
+  - Check 5 stops `hips_out` at about 0.07 to 0.09 on top of `open: 0.10`. The route's 0.10 +
+    0.10 puts her pelvis 57 cm out at 8.50, against `max_open` 0.56.
+- T12 keeps the route and puts `hips_out` on the forward steps too. It misses apart by 1 cm.
+- T8 drops the forward steps' 0.04 and meets all three numbers. Per landing (from him / apart,
+  cm): 2 fwd 51/47, 3 side 50/37, 4 back 50/38, 5 side 49/47, 6 fwd 52/57, 7 side 50/49,
+  8 back 61/22. Her foot 4.67 m/s, her hips 7.5 (7.7), test 16 his 52.0 of 54.5.
+
+T8 baked (`s2011i5d`, characters' sizes):
+- His hand: palm on her 100 %, off 1.8 cm at most; goes on round up to 2.6 cm. No `HAND_OFF`.
+- `FINGER_OFF`: hers 6.3, his 4.8.
+- Her hand along his spine: 9.7 cm, 7 swings. His along hers: 4.0 cm, 4 swings (a warning).
+- Heads: hers 1.9 cm from him at 9.90, his 3.4 at 11.00.
+- **The gate fails: her left foot turns 50 degrees in one sample (sample 186, count 10.40).**
+  At 10.40–10.47 her free left foot lets go of its peel, pitch −63 to −19, while its yaw turns
+  24 degrees. The same is in the poses without item 6; the larger circle swings that foot
+  further in the same time. Not cured: a free foot's pitch could be let go at a rate. Back to
+  Fable with the content.
+- T12 baked (`s2011i5r`, before the lift's rate) fails the gate the same way at sample 186, and
+  her head is 0.9 cm into him.
+
+*What changes with the code alone.*
+- **Poses:** item 6 changes 15 clips on the default sizes and 6 on the characters' (turns1,
+  back_ochos, travelling_back_ochos, cadencia_right_turn, molinete_left, molinete_right). In
+  each only her hips rise, by 0.1 to 2.7 cm, with her free foot lifted by as much. Nothing goes
+  lower. His poses do not change.
+- **Bakes:** items 2 (a), 4, 7 and 8 change no pose and no bake. Item 2 (b) changes no bake of
+  today's content.
+- **The six re-baked (`s2011d`, `turns1` as `s2011c`)** against main's anim files:
+
+  | clip | changes against main |
+  |---|---|
+  | back_ochos | his palm off 6.3 → 7.0 cm at most, her fingertip 5.2 → 5.3; otherwise the same |
+  | molinete_right | her palm off 1.6 → 0.8, her fingertip 5.3 → 4.8; his the same |
+  | turns1 | his palm 96 → 100 %, off 3.7 → 1.0, his fingertip 6.8 → 4.5; hers 5.2 → 4.8 |
+  | molinete_left, travelling_back_ochos, cadencia_right_turn | contact tables the same |
+
+  The gate is clean in all six; no warning is new.
+- **Not from 20.11:** the merge of 17.24 raised "finger joints still inside after opening" for
+  his right hand. In molinete_right it went from about 60 samples to about 990, and the merge's
+  bake.py with today's poses gives the same. For the hands' owner.
+
+**Item 5 written, and three rulings (Fable, 2026-12-14).** Branch `fable-2011-5`.
+
+*The content.* `molinete_right`: `open: 0.10` on his first step (0.04 before), `hips_out:
+0.09` from his first pivot, both 0 at the collect: Opus's T8, the one that meets item 8's
+numbers. One thing added: her last step back turns 80 degrees on her left foot before it
+(60) and she turns the 20 back as she collects. Without it her right shoe goes 8.5 cm
+through her left on that step (7c, a warning, so no check stopped T8): from the larger
+circle the step back crosses behind. `molinete_left` the same amounts, from his second step
+and his first pivot. Her places refitted. Both sizes, no failure in either figure or in
+`turns1`.
+
+| | from him | apart | path | hips low | her foot | pelvises |
+|---|---|---|---|---|---|---|
+| `molinete_right` before | 37.1 | 31.4 | 237 | 6.0 | 3.5 m/s | 32 to 41 |
+| `molinete_right` now | **52.0** | **42.5** | **316** | 7.5 | 4.7 | 35 to 56 |
+| `molinete_left` before | 35.4 | 25.9 | 257 | 3.9 | 3.1 | 34 to 41 |
+| `molinete_left` now | **48.2** | **36.4** | **345** | 5.8 | 4.0 | 35 to 55 |
+| the lessons | 55 to 60 | 53 to 70 | 300 to 350 | level | 3.5 to 5 or more | 35 to 56 |
+
+- The left molinete misses 50 and 42: she takes eight steps round a leader who stays in one
+  place, so each step is shorter on the same circle, and check 5's 56 cm stops a tenth
+  centimetre of `hips_out`. `test_her_circle_is_the_lessons` passes for the right and stays a
+  strict `xfail` for the left, with that reason.
+- **Not in it: the breathing.** The opening is held through the turn. The lessons close on
+  her forward step into him; written so (0.04 there, Opus's T12) it costs 5 cm of her circle
+  and misses the numbers. The owner asked first for travel. It comes back when item 10 lets
+  the hips stay out while the chests close.
+- New in `tango anim check`, notes and warnings only: her hips turn up to 141 degrees a
+  count in the right molinete (106), from the 80-degree pivot; her pelvis is still 0.77 counts at the
+  collect (limit 0.50); the solver's own estimate of the hands misses by up to 24 cm on the
+  characters' sizes (the bake is the judge: his palm on her 100 %).
+- The tests of items 1 to 7 try openings on the molinetes as they were and hold numbers
+  measured on them; ten failed on the new content for that reason only. They now load the
+  two figures as they were from `tests/data/molinetes_before_2011_5.yaml`
+  (`tests/before_item5.py`); no assertion is changed. **For review.**
+
+*Baked* (`f5`, the characters' sizes, the clear solve on), `molinete_right`: his palm on her
+100 %, off 1.8 cm at most; her palm 100 %, off 2.1; `FINGER_OFF` hers 6.3 cm, his 5.4; her
+hand along his spine 9.7 cm, 7 swings (warns), his along hers 3.9 cm, 3 swings (warns on
+the swings); heads at their nearest 1.7 cm (hers, 14.10) and 2.6 (his, 14.20), both at the
+collect; no `HAND_OFF`, no `CLEAR_FAIL`. **The gate fails: her left foot turns 50 degrees in
+one sample (186, count 10.40).** `molinete_left`: the gate clean; his palm on her 98 %, off 3.3 cm at most; her palm 100 %, off 1.9; `FINGER_OFF` hers 5.7 cm, his 8.6 (6.8 before); her hand along his spine 6.8 cm, 5 swings, his along hers 3.6 cm, 6 swings (both warn); heads at their nearest 2.3 cm (hers) and 3.9 (his), at 12.20; a tipped shoe of hers 0.4 cm under the floor at 2.70 (warns over 0.3; not compared with before). `turns1` was not baked.
+
+*Ruling 1, her hand on him while the embrace is open: it moves, along its own track.* The
+lessons' follower lets her hand travel from behind his shoulder to his upper arm as she
+goes out and back as she comes in, and the owner said so ("from shoulder blade to almost
+elbow and back if needed"). So the 5.8 cm and 7 swings I wrote as acceptance were wrong for
+an open embrace, and holding it still would be wrong too. What is a fault is a hand that
+goes there and back without the embrace having changed. To be (item 11): her hand's place
+along her track is one smooth function of how far her shoulder joint is from his (her give,
+13.2), eased over half a count; the bake's "hand on the back moves" warning counts only the
+movement that this function does not explain (limits as now, 4 cm and 2 swings), and prints
+both. Her fingertips (6.3 cm) stay the open item they were before this section.
+
+*Ruling 2, the heads: build the neck.* Not accepted as it is: 1.7 cm at the collect reads as
+heads knocking, and T12 put her head 0.9 cm into him. The lessons' heads do come together
+(29.5 s of the giro lesson) but upright: the lean is in the body, not carried on by the
+head. Item 10 below.
+
+*Ruling 3, her foot at 10.40: solver work, Opus's (item 9).* The content is not shrunk for
+it: the foot is a trailing foot let go of its peel in one sample, and a larger step only
+shows it.
+
+**Items, for Opus, so that the gate passes and item 5 can merge.**
+
+9. **A free foot lets go of its peel at a rate.** When a peeled foot leaves the floor its
+   pitch comes back to flat, and its yaw to the travelling foot's, at no more than 20
+   degrees an anim sample each, and its heel does not come down while the toe is within
+   3 cm of the floor. Acceptance: `molinete_right`, `molinete_left` and `turns1` with this
+   branch's content bake with the gate clean (no bone over the jump limit); check 6 and 7b
+   and 7c not worse than on this branch; the other clips' poses unchanged except where the
+   same release is, each listed.
+10. **The neck keeps the head over the chest.** The share of a torso's lean that is over the
+    closed lean (`hips_out`'s) is taken back in the neck, so the head moves as the upper
+    spine does and stays as upright as in the closed embrace (within 3 degrees). Acceptance,
+    this branch's content, both sizes and the bake: no head nearer than 4 cm to the partner
+    in either molinete or `turns1`, the collect included (1.7 and 2.6 now); the closed
+    figures' heads unchanged; no head or hair warning. Then try 0.04 on her forward steps
+    with `hips_out` held (the breathing): report her circle and the heads.
+11. **Her hand follows her give, and the warning counts what the give does not explain,**
+    as ruled above. Acceptance, `molinete_right` on this branch: the unexplained movement
+    of her hand under 4 cm with at most 2 swings; the closed clips' warnings unchanged.
+12. **(17.24's, not 20.11's.)** Since 17.24 merged, "finger joints still inside after
+    opening" fires for his right hand in about 990 samples of `molinete_right` (about 60
+    before; 765 for one joint in this branch's bake). It belongs in 17.24 as its next item:
+    trace which of 17.24's changes lays his palm so, and bring it back to 60 or fewer
+    without losing item 2's palm on her.
+
+**Items 9 to 12 built (Opus, 2026-12-14).** Branch `solver-2011`, on `fable-2011-5`. No
+content changed. Every clip passes on both sizes. All 30 clips are baked on the characters'
+sizes with the clear solve (`s2011z`), and the release gate is clean in every one.
+
+*Item 9, a peel let go at a rate (`pose.let_go`).* It runs after the heel's rise, over each
+run of samples where a foot is off the floor.
+- Its yaw is eased where it steps more than 20 degrees an anim sample.
+- Its pitch comes back toward flat at no more than 20 degrees an anim sample (`PEEL_RATE`).
+  It starts only once the toe is 3 cm up (`TOE_CLEAR`); until then the toe rises at item 6's
+  0.5 m a count.
+- A pass back from the landing keeps the landing as scripted.
+
+In `molinete_right` at 10.40 her left foot's pitch now goes -72, -63, -43, -23, -20 degrees
+from 10.33 to 10.60, with the toe held at 3.0 cm and the yaw within 20 a sample. It lands as
+before.
+- **The gate is clean** in `molinete_right`, `molinete_left` and `turns1` (and in every clip).
+- **Poses changed**, on both sizes: `turns1`, `forward_ochos`, `back_ochos`,
+  `travelling_forward_ochos`, `cadencia_right_turn`, `molinete_left` and `molinete_right`.
+  Each change is a release of this kind. Every other clip's poses are byte for byte the same.
+- **Checks 6, 7b and 7c:** none is worse.
+  - `molinete_right`: her own shoes 0.80 → 0.78 cm.
+  - Check 11's hip drop: `turns1` and `molinete_right` 7.52 → 7.47 cm (default sizes),
+    `forward_ochos` 1.23 → 0.18 (the characters').
+  - The warnings are the same.
+- **Not touched:** a pitch that drops more than 20 degrees a sample as a heel rises. That
+  is not a release: the walk's 26 at 1.27, and his left heel's 31 at 9.53 in
+  `molinete_right` as that foot leaves the floor.
+
+*Item 10, the neck (bake `pose_body`, `neck_back`, `stood_up`).*
+- `pose._lean` keeps the share of the lean over the closed lean, and `poses.json` carries it
+  as `lean_out` (only in clips with `hips_out`: the two molinetes and `turns1`).
+- With the whole lean, the neck's base lies further on than with the closed lean by more
+  than the upper spine joint (`spine_03`, the torso's top) does. The neck tilts back far
+  enough to take that back, together with its own half of the out-share, and the head turns
+  forward as much. So the head moves as `spine_03` does.
+- Tilting back about the lean's axis after the head's turn from the chest left the head up to
+  7 degrees off upright. The out-share of that is taken out about the head joint.
+- The bake's head note now names the partner's bone nearest the head and the head's largest
+  tilt from upright.
+
+Heads at their nearest, cm (the bake, characters' sizes):
+
+| | hers | his | her tilt, his tilt (deg) |
+|---|---|---|---|
+| `molinete_right`, item 5's bake | 1.7 (14.10, the collect) | 2.6 (14.20) | |
+| `molinete_right` now | 3.0 (10.00, his neck) | 7.6 (14.20) | 0.9, 0.7 |
+| `molinete_left`, item 5's bake | 2.3 (12.20) | 3.9 | |
+| `molinete_left` now | 4.8 (8.00) | 7.8 (12.20) | 0.9, 0.8 |
+| `turns1` now | 3.0 (10.00, his neck) | 7.5 (14.20) | 0.9, 0.7 |
+| the walks (`walk_in`), the closed embrace | 8.3 | 9.5 | 0.8, 0.7 |
+
+- **The collect is cleared:** her head's nearest is no longer there, and his is 7.6.
+- **Not met at 10.00:** her head is 3.0 cm from his neck in `molinete_right`, and the same in
+  `turns1`. Her lean there is all out-share (11.6 degrees, the closed lean 0), and the neck
+  takes it all back. Without the neck it was 1.9 cm (at 9.90), so the lean was not what brought her
+  head there.
+  - It is her forward step: she crosses close in front of him at `open` 0.10 and
+    `hips_out` 0.09, and her head passes his neck.
+  - **Back to Fable**, with the content: a step, a turn of her head, or a head that gives
+    way, is not the neck's.
+- **The closed figures' heads are unchanged:** without `hips_out` the bake does what it did.
+  No head or hair warning anywhere.
+
+*The breathing* (`--step`: `open` 0.04 on her forward steps, back to 0.10 after them,
+`hips_out` held; her places refitted; tag `s2011bz`):
+
+| | from him | apart | path | her head | his head | her hand unexplained |
+|---|---|---|---|---|---|---|
+| `molinete_right` as written | 52.0 | 42.5 | 316 | 3.0 (10.00) | 7.6 (14.20) | 3.1 cm, 2 swings |
+| `molinete_right` breathing | 50.3 | 40.8 | 304 | 2.0 (9.90) | 7.6 | 2.9 cm, 1 swing |
+| `molinete_left` as written | 48.2 | 36.4 | 345 | 4.8 (8.00) | 7.8 (12.20) | 1.5 cm, 0 swings |
+| `molinete_left` breathing | 46.9 | 35.3 | 335 | 3.6 (8.00) | 7.8 | 1.9 cm, 1 swing |
+
+- Her two forward steps come in by 6 cm (51 → 45 and 52 → 46 cm from him). That costs her
+  circle 1.7 and 1.3 cm in the mean, and the right one goes under item 8's 50 and 42.
+- Her head comes 0.5 cm nearer in the right one and 1.4 in the left.
+
+*Item 11, her hand follows her give (bake `give_line`, `HER_BASE`, `HER_EASED`).*
+- Her place on her track is now a straight line in how far her left shoulder joint is from
+  his right, `a + b·d`. It is fitted per clip to the reach rule's place (17.8 step 1, sample
+  by sample). It never goes back toward his back as she goes out (b ≥ 0), and it is level
+  where the distance varies by less than 1 cm (rms).
+- It is eased over half a count. The same place is used in his table, in hers and for her
+  hand.
+- Her wrist goes where that place lays it, eased over half a count in his frame: his arm
+  moves her track under it sample by sample. Her table's t comes on top of that.
+- The bake prints her hand's whole movement along his spine as before. Beside it, it prints
+  the movement that place does not explain, and the warning is on that one (limits as
+  before).
+- In `molinete_right` the line is 0.112 + 1.636 × d over 30.3 to 47.6 cm (places 0.61 to
+  0.89). The reach rule's own place is off it by 0.005 in the mean and 0.034 at most.
+
+| her hand along his spine | before (item 5's bake) | now: all | now: unexplained |
+|---|---|---|---|
+| `molinete_right` | 9.7 cm, 7 swings | 8.9 cm, 7 swings | **3.1 cm, 2 swings** |
+| `molinete_left` | 6.8 cm, 5 swings | 6.7 cm, 3 swings | **1.5 cm, 0 swings** |
+| `turns1` | 10.0, 9 (`s2011f`) | 8.9 cm, 9 swings | 4.2 cm, 6 swings |
+
+- **Acceptance met** in `molinete_right`: the unexplained movement is under 4 cm, with no more
+  than 2 swings.
+- `turns1` holds the right molinete and forward ochos, and warns: 2 of its swings are the
+  molinete's (7.40, 8.60), 4 are in its ochos and after them (11.30, 22.10 to 24.00).
+- **The ochos clips** (they open the embrace too) still warn, now on what is unexplained:
+  - `back_ochos` 7.2 cm, 3 swings (all of it 7.8, 3; round 2's bake 6.6, 5).
+  - `forward_ochos` 6.9, 3 (all of it 5.3, 3; 5.7, 4 with this branch's bake.py before item 11).
+  - `travelling_back_ochos` 6.3, 3 (all of it 6.6, 1).
+  - `seq1` 6.1, 3, in its forward ochos.
+  - `travelling_forward_ochos` no longer warns: 1.3 cm, 0 swings (all of it 5.7, 3).
+
+  Traced in `forward_ochos`: where she pivots close in (1.7 to 2.3 and 6.3 to 6.8), her give
+  takes her place toward his back (0.42). Her table's clearance (17.9) holds her hand toward the arm end (t up to +0.33), because her forearm would go into him there. That
+  holding is what is unexplained. Back to Fable: the give and the table disagree there.
+- **The closed clips:** her give's line is level in every one (the shoulders' distance varies
+  less than 1 cm), and her hand moves 0.0 to 2.8 cm along his spine with at most 1 swing
+  (`cadencia_right_turn` the most). None warns. In the two baked both ways it moved as
+  before: `walk_in` 0.6 → 0.2 cm, `cadencia_right_turn` 3.5 → 2.8 cm, 1 swing.
+- Her fingertips (`FINGER_OFF` 5.4 to 5.9 cm in the molinetes) stay open, as ruled.
+
+*Item 12, "finger joints still inside after opening" (17.24's).* Bisected on
+`molinete_right` with today's poses, each bake.py of 17.24 in turn:
+
+| bake.py | joints counted | his palm on her |
+|---|---|---|
+| before 17.24 (`ab0184c`) | pinky 50, middle 45, ring 32 | 78 % |
+| item 1, the lift relaid (`ce9da1c`) | the same | 77 % |
+| item 2, `WRIST_REST` in every clip (`a785c96`) | pinky 753, middle 728, ring 713, index 556 | 100 % |
+| item 5, the lift held (`14daed1`) | the same | 100 % |
+
+- **Item 2 is the change:** his wrist bending back to 70 degrees in every clip, not only where
+  the hand is laid on its fingers. The palm lies flat on her, so the first try of a laying
+  puts the knuckles in more often.
+- **The count was of tries, not of the result.** The warning counted every pose of the hand
+  in every try of every laying. That includes the tries the last step then lifted the wrist
+  out of, and the layings before the last. The hand as keyed has none: in `molinete_right` no
+  joint is still inside in any of its 1202 hands laid, and his palm is on her 100 % (off 1.8
+  cm at most).
+- Now the warning counts the hands as keyed: the last try of the last laying, and the second
+  look's curl. The count over all tries is still printed beside it.
+- In the batch, as keyed: none in any clip (362 to 2402 hands laid in each). Over all the
+  tries his fingers' first joints count 400 to 1400 where his hand travels, and his thumb in
+  half the tries where it is laid on its fingers (the walks), as before.
+- Before 17.24 the count was also of tries. Its 50 were not hands as keyed either.
+
+*Against main's anim files* (the contact table, `s2011z` against `out/anim`, palm on % / off
+cm / fingertip cm):
+
+| clip | against main (beyond 2 %, 0.5 cm, 0.3 cm in) |
+|---|---|
+| `back_ochos` | her palm on 96 → 99 %; her fingertip 5.2 → 5.9 |
+| `forward_ochos` | her fingertip 5.3 → 6.9 |
+| `molinete_left` | his palm off 1.4 → 3.0; his fingertip 3.9 → 9.1 |
+| `molinete_right` | her palm off 1.6 → 2.6; her fingertip 5.3 → 5.9; his palm off 1.0 → 2.1; his fingertip 4.6 → 5.5 |
+| `resolution_touch` | her fingertip 3.8 → 3.0 |
+| `turns1` | her palm off 1.6 → 2.6; his palm off 1.0 → 2.1; his fingertip 4.6 → 5.8 |
+| `weight_change_left` | her fingertip 3.0 → 2.0 |
+
+The other 23 are the same within those. No hand or arm goes into the partner beyond main's,
+no palm is on less than on main, and no `CLEAR_FAIL` or lift jump is in any clip. The
+molinetes' rows are mostly item 5's larger circle.

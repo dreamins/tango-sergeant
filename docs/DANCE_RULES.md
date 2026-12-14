@@ -223,8 +223,22 @@ date, then change the content.
   pelvises go from about 35 to 48 to 56 cm; her arm on the closed side goes from bent, hand
   behind his shoulder, to nearly straight, hand on his upper arm. The ochos were not read
   again this time (SOLVER 20.1 has the earlier reading: the embrace opens for them).
-  **Held by:** nothing yet. Checks 5 and 16 and the test of 41.5 cm hold the opposite; they
-  are specified again in SOLVER 20.11 and wait for review and for Opus.
+  **Held by:** check 5 (25 to 56 cm while an opening is in force), check 16 (to where the
+  hands may lie) and `test_through_the_molinetes_her_pelvis_stays_where_the_content_puts_it`,
+  as built from SOLVER 20.11 on 2026-12-14. That it breathes with her steps: nothing yet.
+
+  How long her steps take, and how fast her foot goes, read the same day from the feet at 10
+  and 5 pictures a second (a landing is read to about 0.1 s; no beat was tracked, so these
+  are seconds, not counts):
+
+  | lesson | her landings, s | between them | her foot |
+  |---|---|---|---|
+  | giro lesson (large turn) | 26.95, then a pivot on the spot 27.4 to 27.9, 28.1, 28.35, (hidden 28.9 to 29.3), 29.6, 30.1 | 1.15 with the pivot, 0.25, 0.5 | collected at 27.9, down 70 cm away or more at 28.1: 2.3 to 3.5 m/s in the mean, so 3.5 to 5 at its fastest; its smear in one picture (at most 1/30 s) is about 20 cm, which is 5 m/s or more |
+  | molinete timing lesson (small turn) | 166.2, 166.9, 167.3, 167.8, then she stands 168.0 to 169.4 | 0.7, 0.4, 0.5 | about 50 cm in 0.4 s: 1.2 m/s in the mean, 2 to 3 at its fastest |
+
+  So her steps are not longer in time than ours (a quick is 0.5 s on the fastest track):
+  the lessons' fast steps take 0.25 to 0.5 s, and they are uneven, two quick ones and then
+  a pivot or a wait. The large turn is made with a faster foot, not with more time.
 - "her hand is still poking through him" (2026-12-08)
   **Reading:** no arm, hand or finger is ever inside the partner.
   **Held by:** the bake's `CLEAR_FAIL` and the release gate.
@@ -396,10 +410,14 @@ the owner by eye from the "Behind me" view.
   **Reading:** her path round him in both molinetes has to be visibly larger: a larger
   circle, longer steps. Ours: her feet land 36 cm from his pelvis, 30 cm apart, and her
   pelvis travels 240 cm in the turn; the lessons: 55 to 60 cm from his standing foot, 53 to
-  70 cm apart. NOT DONE on 2026-12-14: no content or value that passes today's checks makes
-  it larger (the embrace's reach, check 16, stops it at 5 cm of opening against today's 4);
-  SOLVER 20.11 has the measurements and the items.
-  **Held by:** nothing yet; SOLVER 20.11 item 5 gives the numbers to hold.
+  70 cm apart. In the content since 2026-12-14 (SOLVER 20.11, item 5; a branch, not yet in
+  the app: its bake does not pass the release gate, items 9 to 11): the embrace opens 10 cm
+  and her hips go 9 cm further out through the turn. Right molinete: her feet land 52 cm
+  from his pelvis, 42 apart, her pelvis travels 316 cm (were 37, 31 and 237). Left: 48, 36
+  and 345 (35, 26 and 257).
+  **Held by:** `test_her_circle_is_the_lessons` (at least 50 cm, 42 cm and 300 cm) for the
+  right molinete; for the left it is marked as expected to fail (eight steps round a leader
+  who stays in one place).
 
 ### Tango close, and with a turn
 

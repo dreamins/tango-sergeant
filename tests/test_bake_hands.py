@@ -67,7 +67,7 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
         and "clear_paths(\n                lead, foll, n, spc, gives" in SOURCE
     )
     # 17.9: her table runs about the home of 17.8's map, with its own turns of the elbow.
-    assert "her_table(lead, theirs, foll, fp, ff, line, her_cfg)" in SOURCE
+    assert "her_table(lead, theirs, foll, fp, ff, line, her_cfg, HER_BASE[ks[m]])" in SOURCE
     assert 'clear_path(tables, wished["her"], HER_PHIS)' in SOURCE
     assert "lay_hand(" in SOURCE and "clear=True" in SOURCE
     # Until 17.3 meets 17.6 the passes before it stay the default, the solve on trial only.
@@ -981,3 +981,25 @@ def test_above_the_pole_the_hand_keeps_its_turn():
     rule, _ = fingers_from_arm()
     fingers, palm, _, bend = rule(_forearm(85), OUT, _on_surface(0), 1.0)
     assert fingers is None and bend is None and palm == (-0.0, -0.0, -1.0)
+
+
+def test_her_place_is_one_line_of_how_far_her_shoulder_is_from_his():
+    # SOLVER 20.11, item 11: her hand's place along her track follows her give, the distance of
+    # her shoulder joint from his, by one straight line over the clip: the reach rule's places
+    # fitted, never back toward his back as she goes out, level when the shoulders stay put.
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "give_line")
+    names = {"GIVE_STILL": constant("GIVE_STILL")}
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    line = names["give_line"]
+    dists = [0.30 + 0.01 * k for k in range(20)]
+    a, b = line(
+        dists, [0.5 + 2.0 * (d - 0.30) + (0.03 if k % 2 else -0.03) for k, d in enumerate(dists)]
+    )
+    assert b == pytest.approx(2.0, abs=0.1) and a + b * 0.30 == pytest.approx(0.5, abs=0.03)
+    a, b = line(dists, [0.9 - (d - 0.30) for d in dists])
+    assert b == 0.0 and a == pytest.approx(0.9 - 0.095)
+    a, b = line([0.30, 0.301, 0.299] * 5, [0.6, 0.7, 0.5] * 5)
+    assert (a, b) == (pytest.approx(0.6), 0.0)
+    assert "HER_BASE[:] = eased(resample(ks, places, n), spc, HER_EASE)" in SOURCE
+    assert "unexplained.append(" in SOURCE and "what her give does not explain" in SOURCE

@@ -1631,8 +1631,8 @@ def _print_report(report) -> None:
         f"{report.name}: correction {m['correction_max']:.3f} m, hip drop "
         f"{m['leader.hip_drop']:.3f}/{m['follower.hip_drop']:.3f} m, pelvis "
         f"{m['leader.pelvis_speed']:.1f}/{m['follower.pelvis_speed']:.1f} m/s, feet "
-        f"{m['leader.foot_speed']:.1f}/{m['follower.foot_speed']:.1f} m/s, chests "
-        f"{m['chest_distance_min']:.2f}-{m['chest_distance_max']:.2f} m, clearance "
+        f"{m['leader.foot_speed']:.1f}/{m['follower.foot_speed']:.1f} m/s, pelvises "
+        f"{m['pelvis_distance_min']:.2f}-{m['pelvis_distance_max']:.2f} m, clearance "
         f"{m['clearance_min']:.2f} m, "
         + (
             f"shoes {m['shoe_gap_min'] * 100:.1f} cm apart, "
@@ -1649,6 +1649,20 @@ def _print_report(report) -> None:
         + (
             f", shoulders up to {m['reach_max'] * 100:.1f} cm at count {m['reach_at']:.2f}"
             if "reach_max" in m
+            else ""
+        )
+        + "".join(
+            f", {who} hand's place up to {m[f'reach_{who}_max'] * 100:.1f} cm "
+            f"(reach {m[f'reach_{who}_limit'] * 100:.1f})"
+            for who in ("her", "his")
+            if f"reach_{who}_max" in m
+        )
+        + (
+            f", her circle round his turn ({m['circle_steps']:.0f} steps): feet "
+            f"{m['circle_from_him'] * 100:.1f} cm from his pelvis and "
+            f"{m['circle_apart'] * 100:.1f} apart in the mean, her pelvis "
+            f"{m['circle_path'] * 100:.0f} cm"
+            if "circle_path" in m
             else ""
         )
         + (
@@ -1777,6 +1791,14 @@ def anim_check(
     rig: RigOption = None,
     sets: SetOption = None,
     steps: StepOption = None,
+    refit: Annotated[
+        bool,
+        typer.Option(
+            help="Also print, as --step values, the places of hers that would bring the clip's "
+            "own corrections to nothing (her foot lands where he wants her whatever the place "
+            "says: the place only moves test 13)."
+        ),
+    ] = False,
 ) -> None:
     """Solve and run the section 8 checks; print the tuning metrics. Exits 1 on any failure.
 
@@ -1784,7 +1806,7 @@ def anim_check(
     (10) are in the test suite.
 
     Per line: largest follower correction, hip drop (leader/follower), peak pelvis and ball
-    speeds at the fastest track tempo, chest distance range, closest ball to a planted partner
+    speeds at the fastest track tempo, pelvis to pelvis range, closest ball to a planted partner
     foot, how far apart the partners' shoes are at the nearest (test 7b), and how far the clip
     is from repeating seamlessly.
     """
@@ -1800,6 +1822,14 @@ def anim_check(
         if poses_json(poses) != poses_json(_solve_one(lib, name, motion)[1]):
             report.failures.append("8 determinism: a second solve gives different poses")
         _print_report(report)
+        if refit:
+            from .anim.solve import refit_places
+
+            for fig, index, (x, y), was in refit_places(couple):
+                typer.echo(
+                    f"  refit (correction {was * 100:.1f} cm): "
+                    f'--step "{fig}.{index}.follower.place={{x: {x:.3f}, y: {y:.3f}}}"'
+                )
         failed += not report.ok
     if failed:
         typer.secho(f"{failed} failed", fg=typer.colors.RED)

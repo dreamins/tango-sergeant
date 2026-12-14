@@ -4,6 +4,7 @@ a shift and a pitch that put the lowest knuckle and the lowest fingertip just of
 
 import ast
 import math
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -136,3 +137,82 @@ def test_only_her_fingers_and_his_forefinger_close_past_each_other():
     assert all(his.startswith("index") for _, his in pairs)
     assert not any(hers.startswith(("palm", "thumb")) for hers, _ in pairs)
     assert "if grip_crossed(i, j):  # 17.23: reported, not GRIP_IN" in SOURCE
+
+
+def test_out_of_reach_his_hand_goes_on_round_to_her_flank():
+    # SOLVER 20.11, item 2 (b): where his arm does not reach the place wished on her back, the
+    # first place on along his track toward her left flank that it reaches; at the flank if
+    # none does (and only then is the wrist pulled toward his elbow, off her back).
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if getattr(n, "name", "") == "first_in_reach")
+    names: dict = {"Callable": Callable}
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    first = names["first_in_reach"]
+
+    def far(t):  # shoulder to wrist: 0.60 m at home, nearer toward the flank at t = 0.25
+        return 0.60 - 0.4 * t
+
+    assert first(far, 0.0, 0.25, 0.62) == 0.0  # in reach: where wished
+    assert first(far, 0.0, 0.25, 0.545) == pytest.approx(0.1375, abs=1e-3)
+    assert first(far, 0.0, 0.25, 0.45) == 0.25  # not even at the flank
+    assert first(far, -0.4, 0.25, 0.80) == -0.4  # the back end, in reach
+    assert first(far, -0.4, 0.25, 0.70) == pytest.approx(-0.25, abs=1e-3)  # on toward home
+    assert "first_in_reach(" in SOURCE.split("def embrace(")[1]
+    assert "def slide_on_back(" not in SOURCE
+
+
+def test_the_neck_keeps_the_head_over_the_chest():
+    # SOLVER 20.11, item 10: the lean over the closed lean (her hips out) carries the neck's base
+    # forward of where the upper spine takes it; the neck tilts back so that the head comes back
+    # by as much (the head turned forward as far, upright), and not at all without it.
+    tree = ast.parse(SOURCE)
+    nodes = [
+        n
+        for n in tree.body
+        if (isinstance(n, ast.FunctionDef) and n.name == "neck_back")
+        or (
+            isinstance(n, ast.Assign)
+            and any(getattr(t, "id", "") == "NECK_BACK_MOST" for t in n.targets)
+        )
+    ]
+    names: dict = {"math": math}
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), names)
+    back = names["neck_back"]
+
+    class V(tuple):
+        def __sub__(self, o):
+            return V(a - b for a, b in zip(self, o, strict=True))
+
+        def dot(self, o):
+            return sum(a * b for a, b in zip(self, o, strict=True))
+
+    lean, out, neck = math.radians(13), math.radians(6), 0.10
+    toward = V((1.0, 0.0, 0.0))
+    beta = back(V((0.05, 0.0, 0.2)), V((0.02, 0.0, 0.2)), toward, lean, out, neck)
+    # The neck's base 3 cm further on than the upper spine takes it, and the neck itself
+    # leaning half of the out-share further: both come back.
+    shift = 0.03 + neck * (math.sin(lean / 2) - math.sin((lean - out) / 2))
+    assert neck * (math.sin(lean / 2) - math.sin(lean / 2 - beta)) == pytest.approx(shift)
+    assert back(V((0.02, 0.0, 0.2)), V((0.02, 0.0, 0.2)), toward, lean, 0.0, neck) == 0.0
+    huge = back(V((0.5, 0.0, 0.2)), V((0.0, 0.0, 0.2)), toward, lean, out, neck)
+    assert huge == math.radians(40)
+    body = SOURCE.split("def pose_body(")[1].split("\n    def ")[0]
+    assert "neck_back(" in body
+    # Upright: the out-share of what the head's turn leaves tilted is taken out, nothing in
+    # the closed figures (out is 0 there).
+    assert "stood_up(posed[NECK[1]], self.rest[NECK[1]], min(out / lean, 1.0))" in body
+    assert body.index("if out > 1e-6:\n            # 20.11, item 10: the head") > 0
+
+
+def test_finger_joints_left_inside_are_counted_as_keyed():
+    # SOLVER 20.11, item 12 (17.24's): the warning counts each resting hand as keyed, the last
+    # try of the last laying (and the second look's curl); the tries the last step lifted the
+    # wrist out of are printed beside it, not warned of. 17.24's wrist (WRIST_REST in every
+    # clip) laid more first tries with the knuckles in, so that count rose fifteenfold.
+    after_lift = SOURCE.split("for _ in range(CLEAR_LIFTS + 1 + ELBOW_TRIES):")[1]
+    assert "FINGERS_SHORT_KEPT[who, k] = list(me.short[ARMS[side]])  # as keyed" in after_lift
+    second_look = SOURCE.split("def recheck_arm(")[1].split("\n        def ")[0]
+    assert "FINGERS_SHORT_KEPT[who, k] = list(me.short[ARMS[side]])" in second_look
+    assert "NOTE warn: finger joints still inside after opening 15 degrees as keyed" in SOURCE
+    assert "NOTE warn: finger joints still inside after opening 15 degrees (the" not in SOURCE
+    assert "WRIST_REST if (role, side) == RESTING_HIS else WRIST_BEND" in SOURCE

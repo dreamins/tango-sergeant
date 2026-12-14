@@ -23,8 +23,12 @@ from .pose import (
     embrace_shut,
     facing_errors,
     hip_release,
+    hips_out_in_force,
+    open_in_force,
 )
 from .solve import Couple, flow_windows, join_windows, pivots_out, turns_in_place
+
+__all__ = ["hips_out_in_force", "open_in_force"]  # re-exported from pose (SOLVER 20.11)
 
 # 5b: her weight still settling on a foot turned on its still ball (SOLVER 8, 5b).
 SETTLING = 0.005
@@ -190,12 +194,128 @@ def own_shoes(
 
 
 def shoulder_reach(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
-    """SOLVER 18.7, test 16: per sample, her left shoulder joint to his right one (m)."""
+    """SOLVER 18.7: per sample, her left shoulder joint to his right one (m). A metric since
+    SOLVER 20.11; test 16 measures to where the hands may lie (``hand_places``)."""
     return np.linalg.norm(foll.shoulder["left"] - lead.shoulder["right"], axis=1)
+
+
+# SOLVER 20.11, test 16: the characters' upper arms (measured on the rig, 2026-12-14), as
+# shares of arm_length so that both sets of sizes have them, and their backs behind the upper
+# spine, m, as the bake's Dancer.back_depth finds them.
+UPPER_ARM = {"leader": 0.492, "follower": 0.520}
+BACK_DEPTH = {"leader": 0.069, "follower": 0.074}
+# The bake's reach (bake.py, the same names; ruled in 20.11, item 2 (a)): shoulder joint to
+# wrist at most REACH of the arm plus PROTRACT, the wrist HAND_DEPTH off the back it lies on.
+REACH = 0.97
+PROTRACT = 0.06
+HAND_DEPTH = 0.02
+# The bake's places for the resting hands (bake.py, the same names): his hand on her back above
+# her upper spine and to her left, the back end of his track short of her far shoulder, his
+# elbow past her flank (her ribcage's half width a share of her shoulder joints' width).
+LEAD_HAND_UP = 0.16
+LEAD_HAND_LEFT = 0.12
+GIVE_SHORT_OF_SHOULDER = 0.08
+LEAD_ELBOW_OUT = 0.07
+HALF_WIDTH = 0.4
+
+
+def _frame(origin: np.ndarray, yaw: np.ndarray, x: float, y: float, z) -> np.ndarray:
+    c, s = np.cos(yaw), np.sin(yaw)
+    return np.column_stack([origin[:, 0] + c * x - s * y, origin[:, 1] + s * x + c * y, z])
+
+
+def _leaned(d: DancerPoses, p: np.ndarray) -> np.ndarray:
+    """A point of the upper body (n, 3) carried along the floor by the incline above the hips,
+    as the bake's spine carries it (the shoulders in the poses are upright)."""
+    tilt = d.tilt()
+    angle = np.hypot(tilt[:, 0], tilt[:, 1])
+    unit = tilt / np.maximum(angle, 1e-12)[:, None]
+    carry = (p[:, 2] - d.pelvis[:, 2]) * np.sin(angle)
+    return p + np.column_stack([unit * carry[:, None], np.zeros(len(p))])
+
+
+def _to_polyline(p: np.ndarray, points: list[np.ndarray]) -> np.ndarray:
+    """Per sample, the distance from ``p`` to the polyline through ``points`` (all (n, 3))."""
+    out = np.full(len(p), np.inf)
+    for a, b in zip(points, points[1:], strict=False):
+        ab = b - a
+        t = np.sum((p - a) * ab, axis=1) / np.maximum(np.sum(ab * ab, axis=1), 1e-12)
+        near = a + ab * np.clip(t, 0.0, 1.0)[:, None]
+        out = np.minimum(out, np.linalg.norm(p - near, axis=1))
+    return out
+
+
+def hand_places(
+    lead: DancerPoses, foll: DancerPoses, lb, fb, motion: Motion
+) -> tuple[np.ndarray, float, np.ndarray, float]:
+    """SOLVER 20.11, test 16: per sample, her left shoulder joint to the nearest place her hand
+    may lie on him (from behind his right shoulder, as embrace.her_left puts it, over the
+    shoulder and down the outside of his upper arm to give_far_above_elbow above his elbow, his
+    upper arm aimed past her flank as the bake aims it), and his right shoulder joint to the
+    nearest place his hand may lie on her back (from her far shoulder blade, short of her far
+    shoulder, through where his hand rests, to her near side), to where the wrist lies there;
+    each with its limit, the bake's reach (REACH of the arm and PROTRACT). Returns (hers, her
+    limit, his, his limit). The bake lays the hands on the same places (HAND_OFF, FINGER_OFF).
+    """
+    his_spine, her_spine = lead.spine(), foll.spine()
+    shoulder = _leaned(lead, lead.shoulder["right"])
+    her_shoulder = _leaned(foll, foll.shoulder["left"])
+    hl = motion.embrace.her_left
+    behind = _frame(
+        his_spine,
+        lead.chest_yaw,
+        -(BACK_DEPTH["leader"] + HAND_DEPTH),
+        -hl.right,
+        shoulder[:, 2] - hl.below,
+    )
+    flank = HALF_WIDTH * fb.shoulder_width
+    elbow = _frame(her_spine, foll.chest_yaw, 0.0, flank + LEAD_ELBOW_OUT, her_spine[:, 2])
+    axis = elbow - shoulder
+    axis = axis / np.maximum(np.linalg.norm(axis, axis=1), 1e-9)[:, None]
+    down = UPPER_ARM["leader"] * lb.arm_length - motion.embrace.give_far_above_elbow
+    hers = _to_polyline(her_shoulder, [behind, shoulder, shoulder + axis * down])
+    z = her_spine[:, 2] + LEAD_HAND_UP
+    back = -(BACK_DEPTH["follower"] + HAND_DEPTH)
+    far = _frame(
+        her_spine, foll.chest_yaw, back, -(fb.shoulder_width / 2 - GIVE_SHORT_OF_SHOULDER), z
+    )
+    home = _frame(her_spine, foll.chest_yaw, back, LEAD_HAND_LEFT, z)
+    near = _frame(her_spine, foll.chest_yaw, 0.0, flank, z)
+    his = _to_polyline(shoulder, [far, home, near])
+    return hers, REACH * fb.arm_length + PROTRACT, his, REACH * lb.arm_length + PROTRACT
 
 
 def pelvis_gap(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
     return np.linalg.norm(lead.pelvis[:, :2] - foll.pelvis[:, :2], axis=1)
+
+
+def her_circle(couple: Couple, poses: Poses) -> dict[str, float]:
+    """SOLVER 20.11, item 5: how far she travels round him while he turns in place. Her steps
+    of the turn are her weight steps on his pivots in place and the one after the last (he
+    steps out on it); at each, as her foot is down, that foot from his pelvis and her two feet
+    apart, each in the mean, m; and her pelvis's path from her landing before the first to the
+    last, m. Empty without a turn in place."""
+    runs = set(couple.leader.runs)
+    landings = [r for r in couple.follower.landings if r.transfers and r.foot is not None]
+    on = [n for n, r in enumerate(landings) if r.index in runs]
+    if not on:
+        return {}
+    first, last = on[0], min(on[-1] + 1, len(landings) - 1)
+    lead, foll = poses.leader, poses.follower
+    out, apart = [], []
+    for rec in landings[first : last + 1]:
+        k = poses.index(rec.foot_down)
+        out.append(np.linalg.norm(foll.ball[rec.foot][k, :2] - lead.pelvis[k, :2]))
+        apart.append(np.linalg.norm(foll.ball["LF"][k, :2] - foll.ball["RF"][k, :2]))
+    a = landings[max(first - 1, 0)].foot_down
+    seg = (poses.u >= a) & (poses.u <= landings[last].foot_down)
+    path = np.linalg.norm(np.diff(foll.pelvis[seg, :2], axis=0), axis=1).sum()
+    return {
+        "circle_steps": float(len(out)),
+        "circle_from_him": float(np.mean(out)),
+        "circle_apart": float(np.mean(apart)),
+        "circle_path": float(path),
+    }
 
 
 def chest_front_gap(lead: DancerPoses, foll: DancerPoses, lb, fb) -> np.ndarray:
@@ -616,15 +736,22 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
         for side, err in d.frame_error.items():
             metrics[f"{role}.{side}_hand_short"] = float(err.max())
 
-    # 5. Embrace.
+    # 5. Embrace: pelvis to pelvis, the wider band while an `open` is in force (SOLVER 20.11).
     lead, foll = poses.leader, poses.follower
-    gap = np.linalg.norm(lead.pelvis[:, :2] - foll.pelvis[:, :2], axis=1)
-    metrics["chest_distance_min"] = float(gap.min())
-    metrics["chest_distance_max"] = float(gap.max())
+    gap = pelvis_gap(lead, foll)
+    metrics["pelvis_distance_min"] = float(gap.min())
+    metrics["pelvis_distance_max"] = float(gap.max())
     e = c.embrace
-    if gap.min() < e.min or gap.max() > e.max:
-        k = int(np.argmin(gap)) if gap.min() < e.min else int(np.argmax(gap))
-        fail.append(f"5 embrace: chests {gap[k]:.2f} m apart at {at(poses.u[k])}")
+    out = open_in_force(couple, poses.u) + hips_out_in_force(couple, poses.u)
+    top = np.where(out > 0.0, e.max_open, e.max)
+    miss = np.maximum(e.min - gap, gap - top)
+    if miss.max() > 0.0:
+        k = int(np.argmax(miss))
+        band = "open" if top[k] > e.max else "closed"
+        fail.append(
+            f"5 embrace: pelvises {gap[k]:.2f} m apart at {at(poses.u[k])} "
+            f"({band}: {e.min:.2f} to {top[k]:.2f})"
+        )
     worst = 0.0
     for d, p in ((lead, foll), (foll, lead)):
         aim = np.arctan2(p.pelvis[:, 1] - d.pelvis[:, 1], p.pelvis[:, 0] - d.pelvis[:, 0])
@@ -739,17 +866,26 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     for kind, text in torso_hips_leg(couple, poses, motion, metrics):
         (fail if kind == "fail" else warn).append(text)
 
-    # 16. Reach (SOLVER 18.7): her left shoulder joint and his right are never further apart
-    # than the mean of the two arms.
+    # 16. Reach (SOLVER 18.7, specified again in 20.11): each resting arm reaches the nearest
+    # place its hand may lie on the partner. Shoulder to shoulder is a metric.
     reach = shoulder_reach(lead, foll)
     k = int(np.argmax(reach))
-    arms = (couple.leader.body.arm_length + couple.follower.body.arm_length) / 2
     metrics["reach_max"], metrics["reach_at"] = float(reach[k]), float(u[k])
-    if reach[k] > arms + 1e-9:
-        fail.append(
-            f"16 reach: her left and his right shoulder {reach[k] * 100:.1f} cm apart at "
-            f"{at(poses.u[k])} (the arms' mean {arms * 100:.1f})"
-        )
+    bodies = couple.leader.body, couple.follower.body
+    hers, her_limit, his, his_limit = hand_places(lead, foll, *bodies, motion)
+    for who, dist, limit, text in (
+        ("her", hers, her_limit, "her left shoulder to the nearest place her hand may lie on him"),
+        ("his", his, his_limit, "his right shoulder to the nearest place his hand may lie on her"),
+    ):
+        k = int(np.argmax(dist))
+        metrics[f"reach_{who}_max"], metrics[f"reach_{who}_at"] = float(dist[k]), float(u[k])
+        metrics[f"reach_{who}_limit"] = limit
+        if dist[k] > limit + 1e-9:
+            fail.append(
+                f"16 reach: {text} {dist[k] * 100:.1f} cm at {at(poses.u[k])} (the bake's "
+                f"reach: {limit * 100:.1f})"
+            )
+    metrics.update(her_circle(couple, poses))
 
     # 17. Flow (SOLVER 18.9): nobody travelling stops and no hips whip through a run of flow
     # pivots; a failure with checks.flow_fails (on since 2026-12-11), a note without.

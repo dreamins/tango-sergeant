@@ -5158,6 +5158,56 @@ Re-bake for `solver-1724`: the clips with a lift jump today, which item 1 lays a
   follow the reach; her hips' 7.9 cm traced; her hips out with her chest in. Item 5 is the
   content, Fable's, after them.
 
+## SOLVER 20.11: items 1 and 3 and the four checks built; 2's bake half, 4 and 5 back (Opus, 2026-12-14)
+
+Branch `solver-2011`, from `a9883fd`. The numbers are in SOLVER 20.11's Built notes. No
+content changed.
+
+- Item 1: `open` on his pivot. Felt on that same step, +6.0 cm on her landing, the next 0.0;
+  "two steps later" was the lead-in's two steps in the numbering. No clip moves.
+- The four checks, as specified (the owner's authorization):
+  - Check 5 measures pelvis to pelvis and prints "pelvises": 25 to 50 cm closed, to 56 while an
+    `open` is in force. For review, my reading of "in force": the larger of his opening now and
+    the one her weight last arrived with.
+  - The 41.5 cm test now follows the content: her pelvis is never more than 4 cm beyond
+    `distance` + the `open` in force, and never beyond 56 cm.
+  - Check 16 measures each shoulder to the nearest place its hand may lie, against the arm to
+    the middle of the palm at `hips.reach`. For review: `steps.reach` does not exist.
+  - `OPEN_MAX` is 0.21.
+  - Every clip passes on both sizes.
+- Item 2: check 16 is built, and `molinete_right` with `open: 0.10` passes it while 0.145
+  fails. The bake half is back to Fable: baked at 0.10, his right palm is on her 82 % of the
+  counts (`HAND_OFF`), `FINGER_OFF` rises, and his hand is off her back by up to 11.8 cm.
+  Gate clean. Which way to go is in the note; `bake.py` is not touched.
+- Item 3: the cause is not a back step. It is her forward step after her pivot of 35: her
+  free foot crosses under her far hip while her body waits on the pivoting foot. Her small
+  pivots no longer hold her while he turns in place. The characters' sizes: 7.9 to 5.2 cm;
+  with `open: 0.10`, 11.0 to 7.9 (default sizes 9.1 to 7.1).
+- Item 4 is back: `max_lean` binds on the characters' sizes, the 4.5 lean on the cue's timing
+  leans at the wrong moments, and test 16 grows. Numbers and a proposal are in the note; the
+  trial is not committed.
+- Item 5 is not reachable with `open` alone: at 0.18 her numbers are met (50.9, 42.0, 312),
+  but tests 6 and 11, and 16 on the characters' sizes, fail. `tango anim check` now prints her
+  circle round his turn, and `--refit` prints her places as `--step` values.
+
+Re-bake with the code alone (item 3): `molinete_right`, `molinete_left`, `turns1`. No other
+clip changes. All three are baked under the tag `s2011` with the gate clean; `FINGER_OFF` is
+within 0.4 cm of today's.
+
+## SOLVER 20.11: rulings after Opus's build, and the timing read from the lessons (Fable, 2026-12-14)
+
+- Confirmed as built: item 1, item 3, check 5's "in force", check 16 on `hips.reach`.
+- Timing (table in DANCE_RULES): the lessons' steps are not longer in time than our quicks
+  (0.25 to 0.5 s between landings, uneven); the large turn is made with a faster foot, 3.5
+  to 5 m/s or more. The count does not change.
+- Check 6 read again: 5.0 m/s (item 7), for review. Check 11 stays at 9 cm: her 12.5 cm at
+  10.20 is to be traced (item 6); a 42 cm step costs 2.8 cm by itself.
+- Item 2: both (a) and (b): one reach and one set of places for check 16 and the bake, and
+  his hand goes on round to her near side. Item 4: the lean follows her pelvis, its own cap
+  of 13 degrees, `hips_out` at most 0.10.
+- Item 8: a strict `xfail` test of her circle (50, 42, 300). Item 5 (content) after 2, 4, 6
+  and 7.
+
 ## SOLVER 17.24: item 2 rebased, item 5 built (Opus, 2026-12-14)
 
 Branch `solver-1724-25` from `670afab`: item 2 as built, then item 5. The numbers are in
@@ -5172,3 +5222,91 @@ SOLVER 17.24's last note.
   than with item 2, palm shares the same, fingertips within 0.2 cm, `CLEAR_FAIL` 0, the gate
   0 problems, arms at most 24.5 degrees a sample.
 - Re-bake: all clips.
+
+## SOLVER 20.11 after the rulings: items 2, 4, 6, 7 and 8 built; two lines back (Opus, 2026-12-14)
+
+Branch `solver-2011`: `d09010d` and `1d38a96` on the merge of `main` (`f9ecc32`). The numbers
+are in SOLVER 20.11's last note. No content changed. Every clip passes on both sizes.
+
+- Item 2 (a): check 16 against the bake's reach, to the wrist (his 54.5, hers 49.9 on the
+  characters' sizes). `molinete_right` at `open: 0.10` passes (53.3); 0.13 and 0.145 fail.
+- Item 2 (b): out of reach, his hand goes on round her back toward her flank, and only past it
+  toward his elbow. At `open: 0.10` his palm is on her 100 % (was 82), off 0.9 cm at most, and
+  his `FINGER_OFF` is 3.7 (was 8.1). The gate is clean.
+  **Back to Fable:** her hand. It moves 11.4 cm along his spine with 9 swings (5.8 and 7 today)
+  and her `FINGER_OFF` is 6.0 (5.2). Her give follows her shoulder round him; (b) does not
+  touch it.
+- Item 4: `hips_out` on his step, at most 0.10, and both torsos lean by half of it, to 13
+  degrees. On her side step: pelvises +9.9 cm, chests within 0.6 cm, 5b and 16 as today.
+  **Back to Fable:** the heads come within 4 cm (hers 2.8, his 4.0), since the lean carries
+  a head about twice as far as a chest. A neck that keeps the head over the chest is one way;
+  not built.
+- Item 6 traced. At 10.20 her trailing left foot holds her down: out of contact, still on
+  its toe, 52 cm behind its hip joint.
+  - Built: a free foot holds the hips no lower than standing astride and 2 cm. Past that it
+    rises, at most 0.5 m a count.
+  - Check 11 at `open: 0.18`: 12.5 → 6.9 cm (characters' sizes 7.1). Her landings are within
+    the ruling's bound, and today's content is no lower (6.0 and 4.8).
+- Item 7: `max_foot_speed` 5.0. Item 8: the strict `xfail` test of her circle.
+- Item 5 with `--step`:
+  - The route as written stops at 46 to 48 cm from him. Her forward steps at 0.04 hold two
+    landings at 36. Check 5's 0.56 stops `hips_out` near 0.08 on top of `open: 0.10`, where
+    the route's 0.10 + 0.10 needs 0.57.
+  - Keeping 0.04 on the forward steps but with `hips_out` there too: 50.5, 41.0, 306.
+  - `open: 0.10` with `hips_out: 0.09` on every step of the turn passes every check on both
+    sizes: 51.9 from him, 42.4 apart, path 315.
+  - Its bake has his palm on her 100 %, no `HAND_OFF`, `FINGER_OFF` hers 6.3 and his 4.8.
+    **The gate fails:** her free left foot turns 50 degrees in one sample at 10.40 (its peel let
+    go while it turns), the same without item 6. Heads 1.9 and 3.4 cm.
+- Re-bake with the code alone: item 6's six clips on the characters' sizes. They are turns1,
+  back_ochos, travelling_back_ochos, cadencia_right_turn, molinete_left and molinete_right. Her
+  hips rise by at most 2.7 cm, her free foot by as much. All six are baked (`s2011d`; turns1
+  `s2011c`) with the gate clean and no new warning.
+- Seen, not from 20.11: since 17.24's merge, his right hand's "finger joints still inside
+  after opening" counts rose about fifteenfold (molinete_right about 60 to about 990 samples).
+
+## SOLVER 20.11 item 5: the molinetes' larger circle is written; three rulings (Fable, 2026-12-14)
+
+- Branch `fable-2011-5`, on `solver-2011`. Not for main yet: `molinete_right`'s bake fails
+  the release gate (her left foot turns 50 degrees in one sample at 10.40), which is item 9.
+- Content: `open: 0.10` and `hips_out: 0.09` through the turn in both molinetes. Right: her
+  feet 52.0 cm from him, 42.5 apart, path 316 (37.1, 31.4, 237). Left: 48.2, 36.4, 345 (its
+  test stays a strict `xfail`). Her last step back in the right molinete pivots 80 (60) and
+  she turns 20 back at the collect: her shoes went 8.5 cm through each other otherwise. No
+  breathing yet: closing on her forward steps costs 5 cm of circle.
+- Ten of items 1 to 7's tests measured on the old molinetes; they now load them from
+  `tests/data/molinetes_before_2011_5.yaml`. No assertion changed. For review.
+- Rulings: her hand moves along its track with her give while the embrace is open, and the
+  warning should count only what the give does not explain (item 11); the heads are not
+  accepted, build the neck (item 10); the foot at 10.40 is Opus's (item 9); the finger
+  joints warning goes to 17.24 (item 12).
+- `molinete_left` baked: the gate clean; his palm on her 98 %, off 3.3 cm at most; her palm 100 %, off 1.9; `FINGER_OFF` hers 5.7 cm, his 8.6 (6.8 before); her hand along his spine 6.8 cm, 5 swings, his along hers 3.6 cm, 6 swings (both warn); heads at their nearest 2.3 cm (hers) and 3.9 (his), at 12.20; a tipped shoe of hers 0.4 cm under the floor at 2.70 (warns over 0.3; not compared with before). `turns1` was not baked.
+
+## SOLVER 20.11 items 9 to 12: built; one head back to Fable (Opus, 2026-12-14)
+
+- Branch `solver-2011`, on `fable-2011-5`. No content changed. Every clip passes on both
+  sizes, and all 30 are baked (`s2011z`) with the gate clean. The numbers are in SOLVER
+  20.11's last note.
+- **Item 9** (`pose.let_go`): a foot that leaves the floor lets go of its peel at most 20
+  degrees an anim sample, pitch and yaw, and its heel waits until the toe is 3 cm up. Her
+  foot at 10.40 now goes -72 to -20 degrees over a quarter count. Seven clips' poses change,
+  each at such a release. Checks 6, 7b and 7c are none worse.
+- **Item 10** (bake: `neck_back`, `stood_up`): the out-share of the lean (`lean_out` in
+  `poses.json`) is taken back in the neck, and the head is stood up by as much. The collect
+  is cleared (her 1.7 cm there is gone, his 2.6 → 7.6), `molinete_left` is 4.8 / 7.8, and the
+  head is upright within 1 degree.
+  **Back to Fable:** `molinete_right` and `turns1` at 10.00, her head 3.0 cm from his neck. It
+  is her forward step crossing close in front of him; without the neck it was 1.9. The
+  breathing trial (0.04 on her forward steps): circle 50.3 / 40.8 / 304 and 46.9 / 35.3 /
+  335; her head 2.0 and 3.6.
+- **Item 11** (bake: `give_line`): her place on her track is a line in her shoulders'
+  distance, fitted to the reach rule, eased over half a count, and her hand goes there. The
+  warning counts only what that does not explain. `molinete_right`: 3.1 cm, 2 swings (all of
+  it 8.9 cm, 7 swings); `molinete_left` 1.5 cm, 0 swings. The closed clips move her hand 0.0
+  to 2.8 cm and none warns.
+  **Back to Fable:** the ochos still warn (`back_ochos`, `forward_ochos`,
+  `travelling_back_ochos`, `seq1`, and `turns1`'s ochos). Where she pivots in close, her give wants her hand toward his
+  back, and her table's clearance holds it toward the arm end.
+- **Item 12:** traced to 17.24 item 2 (`WRIST_REST` in every clip, `a785c96`). The count was
+  of every try of every laying; as keyed no joint is inside in any clip, and his palm is on
+  her as before. The warning now counts the hands as keyed and prints the tries beside it.

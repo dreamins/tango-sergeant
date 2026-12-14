@@ -23,7 +23,10 @@ def _r(values: np.ndarray) -> list:
 
 
 def _dancer(d: DancerPoses) -> dict:
-    return {
+    out = {}
+    if d.lean_out is not None and np.any(d.lean_out > 0.0):
+        out["lean_out"] = _r(d.lean_out)  # SOLVER 20.11, item 10: the neck takes it back
+    return out | {
         "pelvis": _r(d.pelvis),
         "pelvis_yaw": _r(d.pelvis_yaw),
         "chest_yaw": _r(d.chest_yaw),
