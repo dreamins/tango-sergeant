@@ -4752,3 +4752,29 @@ the solver or `motion.yaml` was changed; no clip was re-baked.
 **Not started: "more gusto :)"** (the owner, 2026-12-13) beyond size: decisive weight
 arrivals, the chest leading the hips, contrast between quick and slow, a free-foot
 embellishment. Nothing in `motion.yaml` was changed this round.
+
+## "More gusto", beyond size: the walks and the cadencia (Fable, 2026-12-13)
+
+Measured against the walk lesson and the rock step lesson, table in DANCE_RULES ("Both
+partners move fully"). The fault in the walks was their length. Changed, content only:
+every walk in `walk_in`, `walk_in_right` and `walk_out` is `stride: 1.4` (56 cm between the
+feet on the rig's bodies, was 41; the lesson about 65 to 80), the salida's step outside her
+`stride: 1.3` (52, was 37), the rock of `cadencia_in_place`, `cadencia_in_place_right` and
+`hesitation` 42 cm (was 28; the lesson 50 to 60). Every clip that ends in an exit walk
+changes with them, so every anim file wants a rebake.
+
+Measured and left alone: the weight's arrival (half-way as the foot lands, over it 0.8 of
+a count later, as in the lesson), so `weight.before` and `weight.after` stay 0.50; the
+chest over the hips in a walk (5 degrees of lean, as before). Nothing in `motion.yaml`
+changed. The cadencia turns keep their rock: the owner had just called them better.
+
+Margins that shrank: in a walk her hips drop 6.9 cm on the rig's bodies (8.5 on the
+default ones; check 11 fails at 9) and his shoe passes 1.1 cm from her standing foot
+(0.7 on the default ones; check 7b fails under 0.5). `stride: 1.5` fails both.
+
+Two tests were changed, not loosened in their numbers: `test_stride_one_changes_nothing`
+reads the salida's first step (the walk's now has a stride), and
+`test_the_cadencia_turn_steps_to_the_side` measures the turn's 2 cm between the partners'
+shoes with the exit walks at one stride, as they were when that limit was set; with the
+longer walks the whole clip's least gap is the walk's 0.7 cm, which check 7b still holds.
+`test_the_walks_and_the_rock_are_a_dancers_size` is new.

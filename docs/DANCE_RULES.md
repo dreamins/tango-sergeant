@@ -61,8 +61,8 @@ date, then change the content.
   fault seen from two sides, not as two more rules; the second is not understood for
   certain (see the question below). "More gusto" is read as the same again and wider:
   danced with intent, not cautiously. Beyond size that means a weight that arrives and
-  does not drift, a chest that leads the hips, and quicks that differ from slows. None of
-  those three has been measured or changed yet; only the sizes in the table have.
+  does not drift, a chest that leads the hips, and quicks that differ from slows: measured
+  below the table, for the walks, the salida and the cadencia.
   **Measured, 2026-12-13,** against the lessons of the channel the teacher recommended
   (lesson frames read by eye, so its column is rough; ours from the solver, the rig's
   sizes; feet apart as a step lands):
@@ -87,11 +87,37 @@ date, then change the content.
   at the end of what their geometry allows; her steps in the molinetes and both dancers'
   steps in the forward ochos are still about half the lesson's. Why, and what would
   change it: SOLVER 20.10.
+  **The walks and the cadencia, same day** (the walk lesson and the rock step lesson of the
+  same channel; ours on the rig's sizes; a count is half a slow):
+
+  | | before | now | lesson |
+  |---|---|---|---|
+  | walk, feet apart as the step lands | 41 cm | 56 | about 65 to 80 |
+  | walk outside, his first step | 54 cm | 66 | not read |
+  | salida, the step outside her | 37 cm | 52 | not read |
+  | cadencia, the rock | 28 cm | 42 | about 50 to 60 |
+  | walk, his hips as his foot lands, of the way to it | 41 % | 43 % | about half |
+  | walk, his hips nine tenths of the way | 0.93 counts after landing | 0.80 | about a count (0.3 to 0.4 s) |
+  | walk, his chest ahead of his hips | lean 5 degrees, turned 6 at most | unchanged | a lean of about that size, both |
+  | fastest the hips go, slow walk | 0.30 m a count | 0.42 | not read |
+  | fastest the hips go, cadencia quick | 0.41 m a count | 0.62 | not read (shown slowly) |
+
+  **So:** what was wrong in the walks was their length, and that is changed (`stride: 1.4`
+  on each walk; the rock's `place`). The arrival of the weight already matched the lesson:
+  the hips are half-way as the foot lands and over it a count later, and a dancer walking
+  through does the same. `weight.before` and `weight.after` stay 0.50: 0.30 would put his
+  hips 61 % of the way at landing, ahead of the lesson, and it is the value SOLVER 19.8
+  set so that nobody stops. The quick is faster than the slow by the same half as before,
+  both faster. Nothing in `motion.yaml` changed. Longer than 1.4 her hips drop past check
+  11's 9 cm; at 1.4 they drop 6.9 cm on the rig's bodies (4.9 at 1.3) and his shoe passes
+  1.1 cm from her standing foot (2.4 before; the limit is 0.5).
   **Held by:** `test_both_partners_move_fully_in_the_turns` (her hips over 45 degrees from
   her chest in both molinetes, a pivot written on each forward and back step);
   `test_the_leader_steps_to_the_side_in_the_forward_ochos` (his feet over 28 cm apart at
   every landing); `test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis` (his
-  hips 65 to 75 degrees from side to side). Size against a dancer's: by eye, and by
+  hips 65 to 75 degrees from side to side);
+  `test_the_walks_and_the_rock_are_a_dancers_size` (feet over 55 cm apart in the walks, 40
+  in the rock, on the default bodies). Size against a dancer's: by eye, and by
   `tango anim check`'s numbers; there is no check that fails a figure for being small.
   **Owner:** (1) the forward ochos in the lesson go the same way, he and she, which by
   the feet is cross system once she has taken her first step without him; you said

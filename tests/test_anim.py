@@ -1426,7 +1426,17 @@ def test_the_cadencia_turn_steps_to_the_side(name, least):
     assert (side.foot, side.action, side.direct) == ("RF", "side", True)
     _, report = _report(name)
     assert report.failures == []
-    assert report.metrics["shoe_gap_min"] >= least
+    # The turn's own steps: the clip's exit is two walks, which since 2026-12-13 are 1.4
+    # strides long and pass 0.7 cm from her standing foot (check 7b holds that, above). The
+    # limit here was set with the walks at one stride, so that is what it is measured with.
+    from tango_sergeant.cli import _with_steps
+
+    walk = [f"walk_in.{i}.{role}.stride=1.0" for i in (0, 1) for role in ("leader", "follower")]
+    lib = _with_steps(LIB, walk)
+    couple = solve_figure(lib.figures[name], MOTION, lib=lib)
+    turn = check(couple, sample(couple, MOTION), MOTION)
+    assert turn.failures == []
+    assert turn.metrics["shoe_gap_min"] >= least
 
 
 def test_the_cadencia_is_one_step_and_three_weights():
@@ -1487,6 +1497,27 @@ def test_both_partners_move_fully_in_the_turns():
         twist = np.degrees(poses.follower.chest_yaw - poses.follower.pelvis_yaw)
         twist = (twist + 180.0) % 360.0 - 180.0
         assert np.abs(twist).max() > 45
+
+
+@pytest.mark.parametrize(
+    ("name", "least"),
+    [("walk_in", 0.55), ("walk_in_right", 0.55), ("walk_out", 0.55), ("cadencia_in_place", 0.40)],
+)
+def test_the_walks_and_the_rock_are_a_dancers_size(name, least):
+    # The owner, 2026-12-13: "more gusto :)". The walks are 1.4 strides (60 cm between the
+    # feet on these bodies, 43 until then; the lesson's couple about 65 to 80) and the
+    # cadencia's rock 42 cm (28 until then; the lesson's 50 to 60). Each role's feet are this
+    # far apart as each of its steps lands, and nothing fails.
+    couple, report = _report(name)
+    assert report.failures == []
+    poses = sample(couple, MOTION)
+    for role in ("leader", "follower"):
+        d = poses.dancer(role)
+        own = [r for r in couple.dancer(role).landings if couple.steps[r.index].figure == name]
+        assert own
+        for r in own:
+            k = poses.index(r.land)
+            assert math.dist(d.ball["LF"][k][:2], d.ball["RF"][k][:2]) > least
 
 
 def test_the_zigzag_turns_her_hips_past_a_quarter_between_steps():

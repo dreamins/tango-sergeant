@@ -41,9 +41,9 @@ def test_a_longer_stride_lands_further_along_the_step(figure):
 
 
 def test_stride_one_changes_nothing():
-    plain = first_landing(LIB, "walk_in", "leader")  # a figure whose first step has no stride
-    lib = _with_steps(LIB, ["walk_in.0.leader.stride=1.0", "walk_in.0.follower.stride=1.0"])
-    assert first_landing(lib, "walk_in", "leader").nominal == pytest.approx(plain.nominal)
+    plain = first_landing(LIB, "salida", "leader")  # a figure whose first step has no stride
+    lib = _with_steps(LIB, ["salida.0.leader.stride=1.0", "salida.0.follower.stride=1.0"])
+    assert first_landing(lib, "salida", "leader").nominal == pytest.approx(plain.nominal)
 
 
 def test_stride_is_bounded_and_only_on_travelling_steps():
