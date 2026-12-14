@@ -1981,6 +1981,7 @@ LIFT_JUMP = 0.01  # 17.14: a hand's lift changing more than this between samples
 LIFT_SPEED = 0.20  # m a count: embrace.lift_speed when the poses file has none (17.15)
 LIFT_EXTRA = {"his": 0.0, "her": 0.0}  # 17.15: the most the last step added past the smooth lift
 LIFT_JUMPS: list = []  # (count, who, m)
+LIFT_RELAYS = 2  # 17.24: the smooth lift made again from a laying's lifts, at most so often
 # The arm out of the partner on the posed mesh: as she pivots, her side turns into his forearm
 # where no cell of his table is clear; his elbow opens away from her (his hand stays on her
 # back), each try by the depth over the point's share of the elbow's move.
@@ -3770,25 +3771,62 @@ def bake(
 
         held = keep_all(curl_found)
         extras: list[dict] = []
-        for laying in (2, 3):
+        # 17.24: where a hand's lift still steps more than LIFT_JUMP after a laying with the
+        # lift given, the smooth lift is made again from the lifts that laying found (the smooth
+        # lift plus what its last step added) and the clip is laid once more; LIFT_RELAYS times
+        # at most. The fingers' third laying (17.18) is still once, after the second.
+        relaid: list[tuple[int, list[str], int]] = []  # (laying, the hands, jumps before)
+        curls_again = True
+        laying = 2
+        while True:
             contacts = Contacts(spc, poses["u0"], gate=clear_solve, keep_all=clear_solve)
             if recorder is not None:
                 recorder.__init__()
             LIFT_EXTRA.update(his=0.0, her=0.0)
             ELBOW_EXTRA.update(his=0.0, her=0.0)
             RECHECKED.update(his=0, her=0)  # the last laying's
-            _, out_most, jumps, _, laid = lay(lift_given, elbow_given, held, target_mean)
+            given_now = lift_given
+            lift_found, out_most, jumps, _, laid = lay(lift_given, elbow_given, held, target_mean)
             extras.append(laid["extra"])
-            needed = any(e for h in HANDS for e in laid["extra"][h])
-            if laying == 3 or not needed:
+            needed = curls_again and any(e for h in HANDS for e in laid["extra"][h])
+            stepping = jumpy_hands(jumps)
+            again = bool(stepping) and len(relaid) < LIFT_RELAYS
+            if not (needed or again):
                 break
-            for h in HANDS:
-                for k, e in enumerate(laid["extra"][h]):
-                    for joint, d in e.items():
-                        curl_found[h][k][joint] = min(
-                            curl_found[h][k][joint], held[h][k][joint] - d
-                        )
-            held = keep_all(curl_found)
+            if needed:
+                for h in HANDS:
+                    for k, e in enumerate(laid["extra"][h]):
+                        for joint, d in e.items():
+                            curl_found[h][k][joint] = min(
+                                curl_found[h][k][joint], held[h][k][joint] - d
+                            )
+                held = keep_all(curl_found)
+                curls_again = False
+            if again:
+                lift_given = relift(
+                    lift_given, lift_found, stepping, lift_speed / spc, round(spc / 4)
+                )
+                relaid.append((laying, sorted(stepping), len(jumps)))
+            laying += 1
+        if relaid:
+            print(
+                f"NOTE the lift made again from the last laying's (17.24): {len(relaid)} more "
+                "layings ("
+                + "; ".join(
+                    f"after laying {at}, {' and '.join(w)}, {j} jumps" for at, w, j in relaid
+                )
+                + f"); {laying} layings in all, {len(jumps)} jumps left"
+            )
+        if jumps and relaid:
+            # 17.24: back to Fable with the lifts per sample round the worst jump.
+            count, who, _ = max(jumps, key=lambda j: j[2])
+            k0 = round((count - poses["u0"]) * spc)
+            rows = [
+                f"{k} ({poses['u0'] + k / spc:.2f}) given {given_now[who][k].length * 100:.2f} "
+                f"found {lift_found[who][k].length * 100:.2f}"
+                for k in range(max(0, k0 - 4), min(n, k0 + 4))
+            ]
+            print(f"NOTE the lift round the worst jump left (17.24), {who}, cm: " + "; ".join(rows))
         for h in HANDS:
             for line in curl_report(
                 HAND_NAMES[h],
@@ -4920,6 +4958,22 @@ def lift_envelope(
     for k in reversed(range(n)):
         ways[k] = last = ways[k] or last
     return [(w or Vector()) * min(e, most) for w, e in zip(ways, env, strict=True)]
+
+
+def jumpy_hands(jumps: list) -> set[str]:
+    """SOLVER 17.24: the resting hands ("his", "her") whose lift steps more than LIFT_JUMP
+    between two samples somewhere, from a laying's jumps (count, who, m)."""
+    return {who for _, who, _ in jumps}
+
+
+def relift(given: dict, found: dict, hands: set, speed: float, around: int) -> dict:
+    """SOLVER 17.24: the lift to lay at once more. For each of ``hands`` the envelope of 17.15
+    made again from the lifts the last laying found (the smooth lift given plus what its last
+    step added); every other hand keeps the lift it was given."""
+    return {
+        who: lift_envelope(found[who], speed, around) if who in hands else given[who]
+        for who in given
+    }
 
 
 def elbow_envelope(raw: list[Vector], speed: float, around: int = 0) -> list[Vector]:

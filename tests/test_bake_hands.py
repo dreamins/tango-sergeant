@@ -121,7 +121,12 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     )
     # 17.18: the curls found are kept over a window and the clip is laid again, the fingers
     # given; a third time, once, where a finger had to open further.
-    assert "held = keep_all(curl_found)" in SOURCE and "for laying in (2, 3):" in SOURCE
+    assert "held = keep_all(curl_found)" in SOURCE
+    assert "needed = curls_again and any(" in SOURCE and "curls_again = False" in SOURCE
+    # 17.24: a lift that still steps is smoothed again from what that laying found, and the
+    # clip laid once more, at most twice.
+    assert "again = bool(stepping) and len(relaid) < LIFT_RELAYS" in SOURCE
+    assert "LIFT_RELAYS = 2" in SOURCE
     # The arm too, on the posed mesh as the gate measures it: his elbow opens out of her side
     # (the wrist moves where the point is near it), smoothed over the clip and laid again.
     assert "arm = arm_deepest(me, side, mine, on)" in SOURCE
@@ -236,6 +241,29 @@ def test_the_lift_is_smoothed_as_a_vector():
     assert max(abs(a.y - b.y) for a, b in zip(mean, mean[1:], strict=False)) < 0.001
     for got, need in zip(mean, flips, strict=True):
         assert got.length >= need.length - 1e-12
+
+
+def test_a_lift_that_still_steps_is_smoothed_again_from_what_was_found():
+    """SOLVER 17.24: the hand whose lift steps gets the envelope of the lifts the last laying
+    found (the smooth lift plus what its last step added); the other keeps what it was given."""
+    tree = ast.parse(SOURCE)
+    names: dict = {"Vector": Vec, "CLEAR_LIFT_MOST": constant("CLEAR_LIFT_MOST")}
+    for fn in ("lift_envelope", "slew_envelope", "relift", "jumpy_hands"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    jumps = [(7.2, "his", 0.011), (7.3, "his", 0.0105)]
+    assert names["jumpy_hands"](jumps) == {"his"} and names["jumpy_hands"]([]) == set()
+    given = {"his": [Vec(0.01, 0.0)] * 5, "her": [Vec(0.0, 0.005)] * 5}
+    # The last step added 1.5 cm at one sample: a step of 1.5 cm in, 1.5 cm out.
+    found = {"his": [Vec(0.01, 0.0)] * 2 + [Vec(0.025, 0.0)] + [Vec(0.01, 0.0)] * 2}
+    found["her"] = given["her"]
+    again = names["relift"](given, found, {"his"}, 0.005, 0)
+    assert again["her"] is given["her"]
+    lengths = [round(v.length, 4) for v in again["his"]]
+    assert lengths == [0.015, 0.02, 0.025, 0.02, 0.015]
+    steps = [abs(a - b) for a, b in zip(lengths, lengths[1:], strict=False)]
+    assert max(steps) <= 0.005 + 1e-9
+    assert all(a >= f.length - 1e-12 for a, f in zip(lengths, found["his"], strict=True))
 
 
 def test_the_longest_stretch_off_the_partner():
