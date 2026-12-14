@@ -7229,3 +7229,120 @@ exact: refitted, the poses are byte-identical and every correction under 0.1 mm
 (`test_her_places_refitted_bring_the_corrections_to_nothing_and_move_nothing`). A tight cross
 and a step without a place are left out. `Landing.frame` (the heading the place is measured
 in) is new for it.
+
+**Item 3 built (Opus, 2026-12-14): her hips' drop at 5.77, traced and cured.** The cause is
+not a back step after a 60-degree pivot:
+- The lowest sample (`molinete_right`, the characters' sizes, 7.9 cm at 5.77) is in figure
+  step 2 (solve step 4 after the walk's two), her forward step with `pivot: 35` and
+  `turn: -45`, landing at 6.0.
+- The limiting leg is her free right foot, in the air: released at 5.1, 0.7 cm off the floor at
+  5.77, 36.5 cm from her pelvis and 44 cm from her far (right) hip joint, crossing to her left.
+  Her standing leg is not the limit.
+- Her body stays over the pivoting left foot until the pivot ends: "her pivot, then her step"
+  (SOLVER 5) starts her weight shift at 5.7, after the pivot, while the free foot has been
+  travelling since 5.1. So the foot crosses under a pelvis that has not moved, and the pelvis
+  sinks to reach it. The hips' `turn: -45` spans the whole window and cancels the pivot's +35,
+  so she stays square to him while this happens.
+- The default sizes' worst sample (6.4 cm at -0.63) is the walk-in's back step, outside the turn.
+
+The cure: while he turns in place (her step's index in his `runs`), a pivot of hers no larger
+than `SMALL_PIVOT` (90 degrees) no longer holds her body over the standing foot. Her body rides
+on as his does through his own small pivots, which is what a follower travelling round a
+turning leader does. Larger pivots and every pivot away from a turn in place still hold her,
+as SOLVER 5 says.
+
+Tried and not taken:
+- Her hips turning only after the pivot: 6.1 cm today, but 9.02 with `open: 0.10` on the
+  characters' sizes, over test 11's 9.
+- `flow.from: 35`: breaks 7b.
+- The same rule for all her small pivots: changes the ochos.
+
+Hip drop, before and after (test 11, limit 9 cm):
+
+| clip | characters' sizes | default sizes |
+|---|---|---|
+| `molinete_right` | 7.9 → 5.2 | 6.4 → 6.4 (the walk's back step) |
+| `molinete_left` | 8.2 → 5.4 | 6.6 → 4.7 |
+| `turns1` | 7.9 → 5.2 | 6.4 → 6.3 |
+| `molinete_right`, `open: 0.10` through the turn | 11.0 → 7.9 | 9.1 → 7.1 |
+
+Only these three clips change, on both sizes. All 60 clips (30 on each size) pass. Test:
+`test_round_him_turning_in_place_her_small_pivot_does_not_hold_her_hips_down`.
+
+**Item 4 not built, back to Fable (Opus, 2026-12-14).** Built as written, a trial that was not
+kept: `hips_out` beside `open` (same steps, same ceiling, leader only). Her landing is wanted
+`hips_out` further out, as `open` does. The 4.5 lean is on, with neither its facing gate nor
+`open`'s, while the cue is led. Measured on `molinete_right` with `hips_out: 0.10` on her side
+step (figure step 3, his pivot on both feet), 0 two steps later, and the written `open: 0.04`.
+At her arrival (7.40), against the same clip without it:
+
+| | default sizes | characters' sizes |
+|---|---|---|
+| pelvises | 38.8 → 48.7 (+9.9) | 38.8 → 48.7 (+9.9) |
+| chest middles (upper spines) | 38.8 → 37.8 (−0.9) | 38.8 → 43.4 (**+4.6**) |
+| lean, each | 0 → 7.0 (capped) | 0 → 7.0 (capped) |
+| 5b, chest fronts at least | −1.0 → −1.0 | −4.3 → −4.3 |
+| 16, her hand's place | 20.6 → 27.8 (of 61.2) | 28.3 → 35.7 (of 49.5) |
+| 16, his hand's place | 44.3 → 51.5 (of 68.5) | 47.2 → 52.7 (of 55.3) |
+
+Three things stop it:
+1. **`max_lean` (7 degrees) binds on the characters' sizes.** Their torsos are 22.4 and 21.5
+   cm (hip joints to upper spine), so 7 degrees carries the two chests 5.4 cm in. 10 cm out
+   with the chests within 2 needs 12.8 degrees hers and 13.3 his. Even the acceptance's least,
+   8 cm out, needs 7.7 and 8.0: with `hips_out: 0.08` the chests are +2.6 cm. At 7 degrees the
+   most that keeps the chests within 2 cm is 7.4 cm of hips out. The default sizes pass only
+   because their torsos are longer.
+2. **The 4.5 lean on the cue's timing leans at the wrong moments.** The cue is led over 0.10 to
+   0.60 of the step's window, but her pelvis goes out only as her weight arrives (7.40), and
+   comes back only with her next step with weight. Measured: at 6.57 the chests are 9.3 cm
+   closer than before with the pelvises only 1.4 further apart (chest into chest). At 8.57,
+   after the give-back, they are 9.2 further apart with the pelvises still 9.3 out. The 4.5
+   formula leans until the chests touch, which is not "her chest keeps its place".
+3. **Test 16 cannot stay "unchanged or better".** Her shoulders go out with her pelvis, less
+   what the lean brings back. Her hand's place grows 7.2 to 7.4 cm and his 5.5 to 7.2 (both
+   still pass).
+
+For a ruling:
+- (a) Lean by her pelvis, not by the cue: each torso leans by asin(e / 2 / torso), where e is
+  how far her pelvis really is beyond `couple.distance` + the `open` in force. This keeps the
+  chests where `open` alone puts them at every sample, and leans not at all before she is out
+  or after she is back.
+- (b) Either a larger cap for this lean (13 degrees on the characters' sizes for 10 cm) or an
+  acceptance of at most 7 cm of hips out.
+- (c) Test 16 passing, instead of unchanged or better.
+
+The trial's diff is not committed.
+
+**Item 5, whether its numbers are reachable (Opus, 2026-12-14): not with `open` alone.**
+`tango anim check` now prints her circle round his turn (`checks.her_circle`):
+- Her steps of the turn are her weight steps on his pivots in place and the one after the last
+  (he steps out on it): seven in `molinete_right`.
+- At each, as her foot is down: that foot from his pelvis, and her feet apart, each as a mean.
+- Her pelvis's path, from her landing before the first step to the last.
+
+Today's numbers are 37.1, 31.4 and 237 (the table above, 36, 30 and 240, read the same steps).
+Tried with `--step` only, her places refitted with `--refit` each time, both sizes (`open` on
+his first step, held):
+
+| `open` | feet from him | feet apart | path | fails, default sizes | fails, characters' sizes |
+|---|---|---|---|---|---|
+| 0.10 | 43.0 | 35.9 | 269 | none | none |
+| 0.12 | 45.0 | 37.4 | 280 | 6: her RF 4.12 m/s at 9.60 | 6; 16 his 55.4 (55.3) |
+| 0.16 | 49.0 | 40.5 | 301 | 6 (4.43); 11: 10.9 cm at 10.20 | 6; 11; 16 his 59.6 |
+| 0.18 | **50.9** | **42.0** | **312** | 6 (4.59); 11 (12.5) | 6; 11; 16 his 61.7 |
+| 0.20 | 52.9 | 43.6 | 323 | 6 (4.75); 11 (14.1); 5: 57 cm | the same and 16 his 64.0 |
+
+A breathing schedule, written on figure steps 2 to 9 as 0.14, 0.18, 0.20, 0.18, 0.14, 0.18,
+0.20 and 0, gives 50.4, 40.9 and 304. It fails 6, 11 and 5 on both sizes, and 16 on the
+characters'.
+
+So the item's numbers first hold at about 0.18 of opening through the turn. Three checks stop
+it there, none of them the embrace:
+- **Test 6:** her right foot's speed into her forward step at 9.60, the same seven steps on a
+  larger circle in the same counts.
+- **Test 11:** her hips, 12.5 cm low at 10.20, just after that forward step lands with her feet
+  42 cm apart. Not traced further.
+- **Test 16:** on the characters' sizes, his right hand short of her near side by 6.4 cm.
+
+Item 4 was the lever for 16. Nothing written so far touches 6 or 11: they are the size of her
+steps against the count, which stays.

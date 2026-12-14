@@ -141,6 +141,21 @@ def test_reach_is_to_where_the_hands_may_lie():
             assert sixteen and all("his right shoulder" in f for f in sixteen)
 
 
+def test_round_him_turning_in_place_her_small_pivot_does_not_hold_her_hips_down():
+    # SOLVER 20.11, item 3: with 10 cm of opening, her hips sank 11.0 cm at 5.77 (7.9 closed),
+    # her body held over her pivoting foot while the free one crossed under her far hip. Riding
+    # on through a small pivot while he turns in place, the drop is under test 11's 9.
+    lib = _with_steps(LIB, ["molinete_right.0.leader.open=0.10"])
+    for motion, worst in ((RIG, 0.080), (MOTION, 0.072)):
+        couple = solve_figure(lib.figures["molinete_right"], motion, strict=False, lib=lib)
+        report = check(couple, sample(couple, motion), motion)
+        assert not [f for f in report.failures if f.startswith("11")]
+        assert report.metrics["follower.hip_drop"] < worst
+    # Away from a turn in place her small pivots still hold her (the ochos are as they were).
+    couple = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
+    assert not any(couple.leader.runs)
+
+
 def test_the_places_are_the_bakes():
     # Test 16 mirrors where the bake lays the resting hands: the same values in bake.py.
     import tango_sergeant.anim.checks as checks

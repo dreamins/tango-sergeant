@@ -146,6 +146,24 @@ def test_her_places_refitted_bring_the_corrections_to_nothing_and_move_nothing()
     assert poses_json(sample(again, MOTION)) == poses_json(sample(couple, MOTION))
 
 
+def test_her_circle_round_his_turn_grows_with_the_opening():
+    # SOLVER 20.11, item 5's measures: her seven steps round him in molinete_right.
+    from tango_sergeant.anim.checks import her_circle
+
+    found = []
+    for amount in (0.04, 0.10):
+        lib = _with_steps(LIB, [f"molinete_right.0.leader.open={amount}"])
+        couple = solve_figure(lib.figures["molinete_right"], MOTION, strict=False, lib=lib)
+        found.append(her_circle(couple, sample(couple, MOTION)))
+    today, opened = found
+    assert today["circle_steps"] == 7
+    assert 0.35 < today["circle_from_him"] < 0.40 and 2.2 < today["circle_path"] < 2.6
+    assert opened["circle_from_him"] > today["circle_from_him"] + 0.05
+    assert opened["circle_path"] > today["circle_path"]
+    couple = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
+    assert her_circle(couple, sample(couple, MOTION)) == {}
+
+
 def test_the_embrace_closes_on_a_step_where_she_takes_weight():
     from tango_sergeant.choreo.validate import check_open
 

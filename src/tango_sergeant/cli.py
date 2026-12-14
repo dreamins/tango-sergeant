@@ -1658,6 +1658,14 @@ def _print_report(report) -> None:
             if f"reach_{who}_max" in m
         )
         + (
+            f", her circle round his turn ({m['circle_steps']:.0f} steps): feet "
+            f"{m['circle_from_him'] * 100:.1f} cm from his pelvis and "
+            f"{m['circle_apart'] * 100:.1f} apart in the mean, her pelvis "
+            f"{m['circle_path'] * 100:.0f} cm"
+            if "circle_path" in m
+            else ""
+        )
+        + (
             f", hips turn up to {m['flow_turn_max']:.0f} deg a count, still "
             f"{m['flow_still_max']:.2f} counts"
             if "flow_turn_max" in m

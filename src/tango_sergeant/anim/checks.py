@@ -288,6 +288,35 @@ def open_in_force(couple: Couple, u: np.ndarray) -> np.ndarray:
     return np.maximum(now, held)
 
 
+def her_circle(couple: Couple, poses: Poses) -> dict[str, float]:
+    """SOLVER 20.11, item 5: how far she travels round him while he turns in place. Her steps
+    of the turn are her weight steps on his pivots in place and the one after the last (he
+    steps out on it); at each, as her foot is down, that foot from his pelvis and her two feet
+    apart, each in the mean, m; and her pelvis's path from her landing before the first to the
+    last, m. Empty without a turn in place."""
+    runs = set(couple.leader.runs)
+    landings = [r for r in couple.follower.landings if r.transfers and r.foot is not None]
+    on = [n for n, r in enumerate(landings) if r.index in runs]
+    if not on:
+        return {}
+    first, last = on[0], min(on[-1] + 1, len(landings) - 1)
+    lead, foll = poses.leader, poses.follower
+    out, apart = [], []
+    for rec in landings[first : last + 1]:
+        k = poses.index(rec.foot_down)
+        out.append(np.linalg.norm(foll.ball[rec.foot][k, :2] - lead.pelvis[k, :2]))
+        apart.append(np.linalg.norm(foll.ball["LF"][k, :2] - foll.ball["RF"][k, :2]))
+    a = landings[max(first - 1, 0)].foot_down
+    seg = (poses.u >= a) & (poses.u <= landings[last].foot_down)
+    path = np.linalg.norm(np.diff(foll.pelvis[seg, :2], axis=0), axis=1).sum()
+    return {
+        "circle_steps": float(len(out)),
+        "circle_from_him": float(np.mean(out)),
+        "circle_apart": float(np.mean(apart)),
+        "circle_path": float(path),
+    }
+
+
 def chest_front_gap(lead: DancerPoses, foll: DancerPoses, lb, fb) -> np.ndarray:
     """Between the two chest fronts, along the floor: the pelvis gap less what each lean
     carries the upper spine forward, less both chest depths (SOLVER 8, test 5b)."""
@@ -854,6 +883,7 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
                 f"16 reach: {text} {dist[k] * 100:.1f} cm at {at(poses.u[k])} (the arm to the "
                 f"middle of the palm at hips.reach: {limit * 100:.1f})"
             )
+    metrics.update(her_circle(couple, poses))
 
     # 17. Flow (SOLVER 18.9): nobody travelling stops and no hips whip through a run of flow
     # pivots; a failure with checks.flow_fails (on since 2026-12-11), a note without.

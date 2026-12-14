@@ -1718,9 +1718,15 @@ class Dancer:
                     t0 = max(t0, t_pivot[1])
                 # Her pivot, then her step: the body leaves the standing foot only once the
                 # pivot on it is over, and a pivot just before stays still too (SOLVER 5).
+                # While he turns in place she travels round him: a small pivot does not hold
+                # her, her body rides on as his does through his own (SOLVER 20.11, item 3:
+                # held, her free foot crossed under her far hip and her hips sank 7.9 cm).
+                small = -1.0
+                if self.partner is not None and index in self.partner.runs:
+                    small = SMALL_PIVOT
                 for t_end in (
-                    record.pivot[1] if record.pivot else None,
-                    self._pivot_end(standing),
+                    record.pivot[1] if record.pivot and abs(delta) > small + EPS else None,
+                    self._pivot_end(standing, small),
                 ):
                     if t_end is not None and t_end < land:
                         t0 = max(t0, t_end)
