@@ -136,7 +136,8 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert "elbow_envelope(elbow_found[who], lift_speed / spc, round(spc / 4))" in SOURCE
     # 17.15: at the smoothed lift the last step still lifts while anything of the hand is in
     # (one pass at the smooth lift left his pinky 0.6 cm in her dress), and says how far.
-    assert "lift_envelope(found[who], lift_speed / spc, round(spc / 4))" in SOURCE
+    assert "lift_envelope(found[who], lift_speed / spc, lift_around, hold=lift_hold)" in SOURCE
+    assert "lift_around = lift_hold // 2" in SOURCE
     assert "LIFT_EXTRA[who] = max(LIFT_EXTRA[who], (wrist - smooth_at).length)" in SOURCE
     assert "clear(h, i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)" in SOURCE
     assert "arm_under(foll, her_posed, lead, posed)" in SOURCE
@@ -223,7 +224,7 @@ class Vec:
 def envelope_function():
     tree = ast.parse(SOURCE)
     names: dict = {"Vector": Vec, "CLEAR_LIFT_MOST": constant("CLEAR_LIFT_MOST")}
-    for fn in ("lift_envelope", "slew_envelope"):
+    for fn in ("lift_envelope", "slew_envelope", "held_sizes"):
         node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
         exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
     return names["lift_envelope"]
@@ -251,7 +252,7 @@ def test_a_lift_that_still_steps_is_smoothed_again_from_what_was_found():
     found (the smooth lift plus what its last step added); the other keeps what it was given."""
     tree = ast.parse(SOURCE)
     names: dict = {"Vector": Vec, "CLEAR_LIFT_MOST": constant("CLEAR_LIFT_MOST")}
-    for fn in ("lift_envelope", "slew_envelope", "relift", "jumpy_hands"):
+    for fn in ("lift_envelope", "slew_envelope", "held_sizes", "relift", "jumpy_hands"):
         node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
         exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
     jumps = [(7.2, "his", 0.011), (7.3, "his", 0.0105)]
@@ -267,6 +268,45 @@ def test_a_lift_that_still_steps_is_smoothed_again_from_what_was_found():
     steps = [abs(a - b) for a, b in zip(lengths, lengths[1:], strict=False)]
     assert max(steps) <= 0.005 + 1e-9
     assert all(a >= f.length - 1e-12 for a, f in zip(lengths, found["his"], strict=True))
+
+
+def test_a_lift_does_not_come_down_for_less_than_half_a_count():
+    """SOLVER 17.24 item 5: her lift in back_ochos at 3.83 to 4.00 (cm) sawed, down and up
+    again every second sample. Closed over LIFT_HOLD (half a count, 15 samples at 30 a count)
+    it stays at the lower of the heights it falls from and rises to; a fall longer than the
+    span is kept; never below what was found."""
+    tree = ast.parse(SOURCE)
+    names: dict = {"Vector": Vec, "CLEAR_LIFT_MOST": constant("CLEAR_LIFT_MOST")}
+    for fn in ("lift_envelope", "slew_envelope", "held_sizes", "relift"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    held, envelope = names["held_sizes"], names["lift_envelope"]
+    span = round(constant("LIFT_HOLD") * 30)
+    assert span == 15
+    saw = [1.13, 0.66, 1.65, 0.66, 1.16]
+    # Alone, no step down between its ends.
+    alone = held(saw, span)
+    assert all(b >= a - 1e-12 for a, b in zip(alone, alone[1:], strict=False))
+    # Among lower lifts: the two valleys filled to the lower side, the peak between kept.
+    inside = held([1.0] * 10 + saw + [1.0] * 10, span)[10:15]
+    assert inside == [1.13, 1.13, 1.65, 1.16, 1.16]
+    assert held(saw, 0) == saw
+    # A valley shorter than the span is filled to the lower side; a longer one is kept.
+    short = held([2.0] * 10 + [0.0] * 10 + [1.0] * 10, span)
+    assert short[10:20] == [1.0] * 10 and short[:10] == [2.0] * 10
+    long = held([1.0] * 5 + [0.0] * 20 + [1.0] * 5, span)
+    assert long[12:18] == [0.0] * 6
+    for got, need in zip(held(saw * 6, span), saw * 6, strict=True):
+        assert got >= need
+    # In the envelope (m) at 0.67 cm a sample: without the hold it saws (down to 0.98 and up
+    # again, twice); with it, it goes down once, after the peak, and never up again within.
+    raw = [Vec(0.01)] * 10 + [Vec(v / 100) for v in saw] + [Vec(0.0116)] * 10
+    sawed = [round(v.length * 100, 4) for v in envelope(raw, 0.0067, 8)]
+    assert sawed[10:15] == [1.13, 0.98, 1.65, 0.98, 1.16]
+    smooth = [round(v.length * 100, 4) for v in envelope(raw, 0.0067, 8, hold=span)]
+    assert smooth[10:15] == [1.13, 1.13, 1.65, 1.16, 1.16]
+    again = names["relift"]({"her": raw}, {"her": raw}, {"her"}, 0.0067, 8, span)
+    assert [round(v.length * 100, 4) for v in again["her"]] == smooth
 
 
 def test_the_longest_stretch_off_the_partner():

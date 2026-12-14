@@ -84,9 +84,9 @@ LAY_FINGERS_TRIES = 2
 ON_FINGERS = [False]
 HEEL_OFF_MOST = 0.03  # m
 WRIST_BEND = math.radians(55)  # the most the hand bends away from the forearm
-# SOLVER 17.22, 17.23: his resting right hand's wrist bends back this far where the hand is
-# laid on its fingers (ON_FINGERS: a palm on her back with the forearm coming at it at 60
-# degrees in the walks); WRIST_BEND everywhere else.
+# SOLVER 17.22 to 17.24: his resting right hand's wrist bends back this far in every clip (a
+# palm on her back with the forearm coming at it at 60 to 74 degrees); WRIST_BEND for the grip's
+# hands and hers on his shoulder. ON_FINGERS still chooses how his hand is laid.
 WRIST_REST = math.radians(70)
 RESTING_HIS = ("leader", "right")  # his resting hand (RESTING's), for wrist_most
 # SOLVER 17.16 (ruling after item 0): a resting hand's laid fingers are turned on the surface
@@ -458,10 +458,11 @@ def curl_chain(points, axis, curls):
     return out
 
 
-def wrist_most(role: str, side: str, on_fingers: bool) -> float:
-    """SOLVER 17.23: how far a wrist may bend from its forearm: WRIST_REST for his resting right
-    hand in a clip where it is laid on its fingers, WRIST_BEND for every other hand and clip."""
-    return WRIST_REST if on_fingers and (role, side) == RESTING_HIS else WRIST_BEND
+def wrist_most(role: str, side: str) -> float:
+    """SOLVER 17.24 item 2: how far a wrist may bend from its forearm: WRIST_REST for his
+    resting right hand in every clip (17.23: only where it was laid on its fingers),
+    WRIST_BEND for every other hand."""
+    return WRIST_REST if (role, side) == RESTING_HIS else WRIST_BEND
 
 
 def fingers_from_arm(axis, out, wish, share=1.0, side=WRIST_SIDE, most=WRIST_BEND):
@@ -1224,7 +1225,7 @@ class Dancer:
         point = fingers.normalized()
         bend = axis.angle(point, 0.0)
         self.bend_most[side] = max(self.bend_most.get(side, 0.0), bend)
-        most = wrist_most(self.role, side, ON_FINGERS[0])
+        most = wrist_most(self.role, side)
         if bend > most:
             point = axis.slerp(point, most / bend)
         posed[hand] = aim(carried, turn @ knuckles0, turn @ palm0, point, palm)
@@ -1905,7 +1906,7 @@ def arm_hand(
     s = ARMS[side]
     lower = posed[f"lowerarm_{s}"]
     axis = me.carried(f"hand_{s}", posed).translation - lower.translation
-    most = wrist_most(me.role, side, ON_FINGERS[0])  # 17.23: his reaches WRIST_REST
+    most = wrist_most(me.role, side)  # 17.24: his reaches WRIST_REST in every clip
     got, _, e, _ = fingers_from_arm(tuple(axis), tuple(-palm), fingers, share, most=most)
     turn = lower.to_3x3().normalized()
     if got is None:
@@ -1982,6 +1983,7 @@ LIFT_SPEED = 0.20  # m a count: embrace.lift_speed when the poses file has none 
 LIFT_EXTRA = {"his": 0.0, "her": 0.0}  # 17.15: the most the last step added past the smooth lift
 LIFT_JUMPS: list = []  # (count, who, m)
 LIFT_RELAYS = 2  # 17.24: the smooth lift made again from a laying's lifts, at most so often
+LIFT_HOLD = 0.5  # counts: 17.24 item 5, a smooth lift does not come down for less than this
 LIFT_WHY: dict = {}  # 17.24: (who, sample) -> what the last step lifted the wrist out of
 # The arm out of the partner on the posed mesh: as she pivots, her side turns into his forearm
 # where no cell of his table is clear; his elbow opens away from her (his hand stays on her
@@ -3609,7 +3611,7 @@ def bake(
                             # As keyed (the last try): the fingers as pose_hand pointed them
                             # against the palm it was given, and the roll it chose.
                             a_, f_ = axis.normalized(), hand.normalized()
-                            most_ = wrist_most(*RESTING_HIS, ON_FINGERS[0])
+                            most_ = wrist_most(*RESTING_HIS)
                             if terms[0] > most_:
                                 f_ = a_.slerp(f_, most_ / terms[0])
                             HIS_LAST[k] = (*terms, hand is not fingers, f_.angle(palm, 0.0))
@@ -3750,10 +3752,15 @@ def bake(
         }
         smoothed = bool(jumps or any(elbow_most.values()))
         lift_given, elbow_given = found, elbow_found  # as the first laying left them
+        # 17.24 item 5: a lift's size does not come down for less than LIFT_HOLD, and its
+        # direction is the mean over the same span (17.15 had a quarter count either side).
+        lift_hold = round(LIFT_HOLD * spc)
+        lift_around = lift_hold // 2
         if smoothed:
-            # 17.15: a vector, at its own speed, the direction over a quarter count either side.
+            # 17.15: a vector, at its own speed.
             lift_given = {
-                who: lift_envelope(found[who], lift_speed / spc, round(spc / 4)) for who in RESTING
+                who: lift_envelope(found[who], lift_speed / spc, lift_around, hold=lift_hold)
+                for who in RESTING
             }
             elbow_given = {
                 who: elbow_envelope(elbow_found[who], lift_speed / spc, round(spc / 4))
@@ -3815,7 +3822,7 @@ def bake(
                 curls_again = False
             if again:
                 lift_given = relift(
-                    lift_given, lift_found, stepping, lift_speed / spc, round(spc / 4)
+                    lift_given, lift_found, stepping, lift_speed / spc, lift_around, lift_hold
                 )
                 relaid.append((laying, sorted(stepping), len(jumps)))
             laying += 1
@@ -3898,7 +3905,7 @@ def bake(
                         first = None
                 return best[1], best[0]
 
-            his_most = wrist_most(*RESTING_HIS, ON_FINGERS[0])
+            his_most = wrist_most(*RESTING_HIS)
             steep = {k for k, terms in HIS_WRIST.items() if terms[1] > his_most}
             thin = {k for k, terms in HIS_WRIST.items() if terms[3] < WISH_FULL}
             steep_at, steep_run = longest(steep)
@@ -4956,17 +4963,34 @@ def reach_place(
     return best, (forth if best >= 0 else behind)
 
 
+def held_sizes(sizes: list[float], span: int) -> list[float]:
+    """SOLVER 17.24 item 5: a lift's size closed over ``span`` samples (LIFT_HOLD) before its
+    speed is limited: the largest within half the span either side, then the smallest of that
+    within the same. Where the size falls and rises again within the span it stays at the
+    lower of the two heights it falls from and rises to; never below ``sizes``; a fall that
+    lasts longer than the span is kept."""
+    half = span // 2
+    if half <= 0:
+        return list(sizes)
+    n = len(sizes)
+    top = [max(sizes[max(0, k - half) : k + half + 1]) for k in range(n)]
+    return [min(top[max(0, k - half) : k + half + 1]) for k in range(n)]
+
+
 def lift_envelope(
-    raw: list[Vector], speed: float, around: int = 0, most: float | None = None
+    raw: list[Vector], speed: float, around: int = 0, most: float | None = None, hold: int = 0
 ) -> list[Vector]:
     """A wrist's lift over the clip (SOLVER 17.3): its length's upper envelope at ``speed`` a
     sample, at most ``most`` (CLEAR_LIFT_MOST); its direction the nearest lift's, or with
     ``around`` (17.15) the mean of the lifts' directions that many samples either side, each
-    weighed by its length. A hand lifts and comes back smoothly and does not pop. The same
-    for an elbow's move out of the partner (elbow_envelope)."""
+    weighed by its length. With ``hold`` (17.24 item 5) the length is first closed over that
+    many samples (held_sizes), so it does not come down and go up again within them. A hand
+    lifts and comes back smoothly and does not pop. The same for an elbow's move out of the
+    partner (elbow_envelope)."""
     n = len(raw)
     most = CLEAR_LIFT_MOST if most is None else most
-    env = slew_envelope([min(v.length, most) for v in raw], [speed] * n)
+    sizes = held_sizes([min(v.length, most) for v in raw], hold)
+    env = slew_envelope(sizes, [speed] * n)
     if around:
         raw = [sum(raw[max(0, k - around) : k + around + 1], Vector()) for k in range(n)]
     ways: list[Vector | None] = [v.normalized() if v.length > 1e-6 else None for v in raw]
@@ -4985,12 +5009,13 @@ def jumpy_hands(jumps: list) -> set[str]:
     return {who for _, who, _ in jumps}
 
 
-def relift(given: dict, found: dict, hands: set, speed: float, around: int) -> dict:
+def relift(given: dict, found: dict, hands: set, speed: float, around: int, hold: int = 0) -> dict:
     """SOLVER 17.24: the lift to lay at once more. For each of ``hands`` the envelope of 17.15
     made again from the lifts the last laying found (the smooth lift given plus what its last
-    step added); every other hand keeps the lift it was given."""
+    step added), held over ``hold`` samples (item 5); every other hand keeps the lift it was
+    given."""
     return {
-        who: lift_envelope(found[who], speed, around) if who in hands else given[who]
+        who: lift_envelope(found[who], speed, around, hold=hold) if who in hands else given[who]
         for who in given
     }
 
