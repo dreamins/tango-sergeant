@@ -124,6 +124,28 @@ def test_check_5_measures_the_pelvises_and_allows_56_cm_only_while_open():
     assert [f for f in fives(couple) if "pelvises" in f and "closed: 0.25 to 0.50" in f]
 
 
+def test_her_places_refitted_bring_the_corrections_to_nothing_and_move_nothing():
+    # `tango anim check --refit`: the places that take the corrections an opening makes away
+    # (SOLVER 20.11, item 5 is written with them); her feet land where they did.
+    from tango_sergeant.anim.output import poses_json
+    from tango_sergeant.anim.solve import refit_places
+
+    opened = ["molinete_right.0.leader.open=0.10"]
+    lib = _with_steps(LIB, opened)
+    couple = solve_figure(lib.figures["molinete_right"], MOTION, strict=False, lib=lib)
+    places = refit_places(couple)
+    assert max(was for *_, was in places) > 0.05
+    fitted = _with_steps(
+        LIB,
+        opened
+        + [f"{f}.{i}.follower.place={{x: {x:.4f}, y: {y:.4f}}}" for f, i, (x, y), _ in places],
+    )
+    again = solve_figure(fitted.figures["molinete_right"], MOTION, strict=False, lib=fitted)
+    corrections = [r.correction for r in again.follower.landings if r.correction is not None]
+    assert max(corrections) < 0.001
+    assert poses_json(sample(again, MOTION)) == poses_json(sample(couple, MOTION))
+
+
 def test_the_embrace_closes_on_a_step_where_she_takes_weight():
     from tango_sergeant.choreo.validate import check_open
 

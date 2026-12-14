@@ -1651,6 +1651,12 @@ def _print_report(report) -> None:
             if "reach_max" in m
             else ""
         )
+        + "".join(
+            f", {who} hand's place up to {m[f'reach_{who}_max'] * 100:.1f} cm "
+            f"(reach {m[f'reach_{who}_limit'] * 100:.1f})"
+            for who in ("her", "his")
+            if f"reach_{who}_max" in m
+        )
         + (
             f", hips turn up to {m['flow_turn_max']:.0f} deg a count, still "
             f"{m['flow_still_max']:.2f} counts"
@@ -1777,6 +1783,14 @@ def anim_check(
     rig: RigOption = None,
     sets: SetOption = None,
     steps: StepOption = None,
+    refit: Annotated[
+        bool,
+        typer.Option(
+            help="Also print, as --step values, the places of hers that would bring the clip's "
+            "own corrections to nothing (her foot lands where he wants her whatever the place "
+            "says: the place only moves test 13)."
+        ),
+    ] = False,
 ) -> None:
     """Solve and run the section 8 checks; print the tuning metrics. Exits 1 on any failure.
 
@@ -1800,6 +1814,14 @@ def anim_check(
         if poses_json(poses) != poses_json(_solve_one(lib, name, motion)[1]):
             report.failures.append("8 determinism: a second solve gives different poses")
         _print_report(report)
+        if refit:
+            from .anim.solve import refit_places
+
+            for fig, index, (x, y), was in refit_places(couple):
+                typer.echo(
+                    f"  refit (correction {was * 100:.1f} cm): "
+                    f'--step "{fig}.{index}.follower.place={{x: {x:.3f}, y: {y:.3f}}}"'
+                )
         failed += not report.ok
     if failed:
         typer.secho(f"{failed} failed", fg=typer.colors.RED)

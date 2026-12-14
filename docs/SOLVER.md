@@ -1083,7 +1083,9 @@ glTF time uses 1 second per count at 30 fps; the app converts.
 
 16. **Reach [new, to build with 18.7]:** the distance from her left shoulder joint to his
     right shoulder joint is at most the mean of the two `arm_length`s at every sample. Printed
-    as a metric with the count of its largest value. (Test 15 is in 18.5.)
+    as a metric with the count of its largest value. (Test 15 is in 18.5.) **[20.11, built]**
+    Each shoulder to the nearest place its hand may lie on the partner, at most the arm to the
+    middle of the palm at `hips.reach`; shoulder to shoulder stays a metric.
 17. **Flow [new, to build with 18.9]:** in a run of steps with flow pivots neither pelvis
     turns faster than 260 degrees a count nor is slower than 0.05 m a count for more than
     0.25 count at a time. A metric first; a failure once 18.9 A to C are built.
@@ -7189,3 +7191,41 @@ against 39.50, its opening 4.5 cm), both sizes. Before and after:
   ceiling only, as the section's own arithmetic reads it.
 - `OPEN_MAX` 0.15 to 0.21, still "under": 0.20 is accepted, 0.21 refused
   (`test_open_is_his_and_bounded`).
+
+**Check 16 built (Opus, 2026-12-14), item 2's first half.** `checks.hand_places`, pure
+Python on the solver's poses, mirrors where the bake lays the two resting hands:
+- Her places on him: from behind his right shoulder (`embrace.her_left`: 14 cm to his right
+  of his spine, 2 cm under his shoulder, on his back) to his right shoulder joint, then down
+  his upper arm to `give_far_above_elbow` (5 cm) above his elbow, his upper arm aimed at the
+  point 7 cm past her left flank at her upper spine's height, as the bake aims his elbow
+  (`LEAD_ELBOW_OUT`, her ribcage 0.4 of her shoulder joints' width). Measured from her left
+  shoulder joint.
+- His places on her back: from 8 cm short of her right shoulder (`GIVE_SHORT_OF_SHOULDER`)
+  through where his hand rests (12 cm to her left, `LEAD_HAND_LEFT`) to her left flank, 16 cm
+  above her upper spine (`LEAD_HAND_UP`). Measured from his right shoulder joint.
+- The limit: the arm to the middle of the palm at `hips.reach` (0.995) of its length. **For
+  review:** `steps.reach` does not exist; `hips.reach` is the one reach share in
+  `motion.yaml` (the legs'). The palm, the upper arm and the backs are the characters'
+  (`characters.blend`, read in Blender): wrist to the middle of the palm 4.4 cm hers, 5.5
+  his (half of wrist to middle knuckle), as 0.098 and 0.111 of `arm_length`; the upper arm
+  0.520 and 0.492 of it; the back 7.4 and 6.9 cm behind the upper spine. So her limit is
+  49.5 cm and his 55.3 on the characters (61.2 and 68.5 on the default sizes, whose arms are
+  longer); before, one limit for both, 47.7 (59.0).
+- The bake's values it copies are tested against `bake.py`
+  (`test_the_places_are_the_bakes`); shoulder to shoulder stays a printed metric.
+
+Before and after, the characters' sizes: today every clip passes, the largest her 30.1 cm of
+49.5 (`forward_ochos`, `seq1`) and his 49.3 of 55.3, where shoulder to shoulder is 46.7 of
+47.7. `molinete_right` with `open: 0.10` held from its first step: 16 failed at 52.1 cm, now
+passes (hers 34.6, his 55.0 of 55.3: 3 mm to spare). With 0.145: fails, his right hand short
+of her near side, 60.0 cm at 5.73 (hers 39.1 passes). Test:
+`test_reach_is_to_where_the_hands_may_lie` (the characters' sizes written into the test: `out/`
+is not committed). `tango anim check` prints both places with their reach.
+
+A tool for item 5: `tango anim check --refit` prints, as `--step` values, her places that
+bring the clip's own corrections to nothing. Her foot lands where he wants her whatever her
+place says (`follower_adjust`), so a place moves only test 13's correction, and one pass is
+exact: refitted, the poses are byte-identical and every correction under 0.1 mm
+(`test_her_places_refitted_bring_the_corrections_to_nothing_and_move_nothing`). A tight cross
+and a step without a place are left out. `Landing.frame` (the heading the place is measured
+in) is new for it.

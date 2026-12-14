@@ -1,15 +1,17 @@
 """SOLVER 18.7: the embrace has a reach (chest.keep, test 16)."""
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from tango_sergeant.anim.checks import check, shoulder_reach
-from tango_sergeant.anim.params import load_motion
+from tango_sergeant.anim.params import Rig, load_motion
 from tango_sergeant.anim.pose import chest_keep, sample
 from tango_sergeant.anim.solve import solve_figure
 from tango_sergeant.choreo import load_library
+from tango_sergeant.cli import _with_steps
 
 LIB = load_library()
 MOTION = load_motion()
@@ -69,10 +71,11 @@ def test_reach_is_her_left_shoulder_to_his_right():
     )
 
 
-def test_reach_fails_when_the_shoulders_part_further_than_the_arms():
+def test_reach_fails_when_the_places_are_further_than_the_arms():
     couple, p = _poses("forward_ochos", MOTION)
     report = check(couple, p, MOTION)
     assert "reach_max" in report.metrics
+    assert {"reach_her_max", "reach_his_max"} <= set(report.metrics)
     assert not [f for f in report.failures if f.startswith("16")]
     short = MOTION.model_copy(update={"chest": MOTION.chest.model_copy(update={"keep": 180.0})})
     bodies = (couple.leader.body, couple.follower.body)
@@ -85,3 +88,65 @@ def test_reach_fails_when_the_shoulders_part_further_than_the_arms():
         for body, arm in zip(bodies, arms, strict=True):
             object.__setattr__(body, "arm_length", arm)
     assert [f for f in report.failures if f.startswith("16 reach")]
+
+
+# The characters' sizes (rig_metrics.json, measured by `tango anim characters`; out/ is not
+# committed), on which SOLVER 20.11 measured the reach.
+CHARACTERS = {
+    "follower": {
+        "ankle_height": 0.1222,
+        "arm_length": 0.4529,
+        "ball_to_ankle": 0.1054,
+        "ball_to_heel": 0.1609,
+        "chest_depth": 0.15,
+        "eye_height": 1.5616,
+        "heel_height": 0.0077,
+        "hip_width": 0.1838,
+        "leg": 0.7783,
+        "shoulder_height": 1.3307,
+        "shoulder_width": 0.3157,
+        "torso": 0.2241,
+    },
+    "leader": {
+        "ankle_height": 0.088,
+        "arm_length": 0.5004,
+        "ball_to_ankle": 0.1269,
+        "ball_to_heel": 0.1603,
+        "chest_depth": 0.2151,
+        "eye_height": 1.6265,
+        "heel_height": 0.0,
+        "hip_width": 0.2194,
+        "leg": 0.8574,
+        "shoulder_height": 1.3911,
+        "shoulder_width": 0.4128,
+        "torso": 0.2146,
+    },
+}
+RIG = MOTION.model_copy(update={"rig": Rig.model_validate(CHARACTERS)})
+
+
+def test_reach_is_to_where_the_hands_may_lie():
+    # SOLVER 20.11, test 16 specified again: `molinete_right` with 10 cm of opening through the
+    # turn passes on the characters' sizes, though its shoulders part 52 cm (over the arms'
+    # mean, 47.7, the old limit); 14.5 cm fails it, his right hand short of her near side.
+    for amount, ok in ((0.10, True), (0.145, False)):
+        lib = _with_steps(LIB, [f"molinete_right.0.leader.open={amount}"])
+        couple = solve_figure(lib.figures["molinete_right"], RIG, strict=False, lib=lib)
+        report = check(couple, sample(couple, RIG), RIG)
+        assert report.metrics["reach_max"] > 0.5
+        sixteen = [f for f in report.failures if f.startswith("16")]
+        if ok:
+            assert sixteen == []
+        else:
+            assert sixteen and all("his right shoulder" in f for f in sixteen)
+
+
+def test_the_places_are_the_bakes():
+    # Test 16 mirrors where the bake lays the resting hands: the same values in bake.py.
+    import tango_sergeant.anim.checks as checks
+
+    source = (Path(checks.__file__).parent / "blender" / "bake.py").read_text(encoding="utf-8")
+    for name in ("LEAD_HAND_LEFT", "GIVE_SHORT_OF_SHOULDER", "LEAD_ELBOW_OUT"):
+        assert f"{name} = {getattr(checks, name)}" in source
+    assert f"    {checks.LEAD_HAND_UP}  # above her upper spine joint" in source
+    assert f"return {checks.HALF_WIDTH} * (self.head_rest(" in source

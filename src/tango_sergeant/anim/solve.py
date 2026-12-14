@@ -942,6 +942,7 @@ class Landing:
     touch: float | None = None  # her foot is down early, from here (SOLVER 12, A2)
     down: float | None = None  # a close on a slow: the foot lands here, after the count (19.3, 2)
     late: bool = False  # its arrival was moved by a late close, its own or the next (19.3, 2)
+    frame: float | None = None  # the heading its place is measured in (SOLVER 4.1)
 
     @property
     def foot_down(self) -> float:
@@ -1596,6 +1597,7 @@ class Dancer:
                 index, land, duration, nominal, yaw_target, transfers, tight
             )
         record.nominal, record.correction, record.transfers = nominal, correction, transfers
+        record.frame = heading
 
         current = self.foot(moving, a_feet)
         # Out of a tight cross the free foot does not collect (SOLVER 4.3, R1).
@@ -2615,6 +2617,27 @@ def pivots_out(couple: Couple) -> list[tuple[float, float, Foot]]:
             couple.total_counts,
         )
         out.append((rec.pivot[0], end, foot))  # type: ignore[arg-type]
+    return out
+
+
+def refit_places(couple: Couple, least: float = 0.0005) -> list[tuple[str, int, Vec, float]]:
+    """Her places that would bring each correction of the clip's own content to nothing:
+    (figure, the step's index in it, place x and y, the correction now), for corrections over
+    ``least`` m. Her foot lands where the leader wants her whatever its place says, so the place
+    only moves the correction; a tight cross (its correction sideways only) and a step without a
+    place are left out."""
+    out = []
+    for rec in couple.follower.landings:
+        s = couple.steps[rec.index]
+        rs = s.step.follower
+        if s.kind != "content" or s.figure is None or rs is None or rs.place is None:
+            continue
+        if rec.correction is None or rec.correction <= least or rec.tight:
+            continue
+        if rec.target is None or rec.nominal is None or rec.frame is None:
+            continue
+        dx, dy = rotate(-rec.frame, sub(rec.target, rec.nominal))
+        out.append((s.figure, s.step_in_figure, (rs.place.x + dx, rs.place.y + dy), rec.correction))
     return out
 
 
