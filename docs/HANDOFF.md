@@ -4714,3 +4714,31 @@ computer on the same Wi-Fi). The results come back by Copy or Share.
 Open after this: the gates of 1a (audio scatter under 3 ms; three tap runs within 15 ms) and
 3a (the 8 best of 40 within 5 ms, on the home Wi-Fi and on the hotspot) wait for those numbers;
 everything in stage B waits for the second phone.
+
+## "They BOTH don't do enough": amplitude (Fable, 2026-12-13)
+
+The owner on the release with forward ochos at 16bc30c: better, but both dancers do too
+little, in the ochos and the molinetes. Measured against the lessons and written into
+DANCE_RULES ("Both partners move fully", with a table) and SOLVER 20.10.
+
+Done, content only: in both molinetes her hips turn 35 to 60 degrees from her chest on
+her forward and back steps (since the hook came back on 2026-12-13 she had gone round him
+square: my regression); `molinete_left` opens 4.5 cm, not 8. The forward ochos keep
+their steps and are larger for him (feet 29 to 42 cm apart, hips 40 right and 30 left).
+
+Not done: her steps in the molinetes and both dancers' steps in the forward ochos are
+still about half the lesson's. The forward ochos are at the end of their geometry (she
+goes the other way to his step); the lesson's way, both to the same side, passes alone
+at nearly twice the size and fails out of the cross in seq1 (20.10 item 1), and needs the
+owner's word because by the feet it is cross system. Back ochos cannot grow for check
+15c (item 3). Three questions for the owner are at the end of that DANCE_RULES section.
+The partners' shoes in `forward_ochos` are now 0.8 cm apart (1.9 before; the limit is 0.5).
+
+**For Opus, in this order (SOLVER 20.10 has each with its acceptance numbers):** item 3
+(back ochos, check 15c against his larger step), item 4 (his chest leading a run of pivots
+without moving her landings). Item 1 (the free foot out of a cross) only after the owner
+chooses the lesson's way for the forward ochos.
+
+**Not started: "more gusto :)"** (the owner, 2026-12-13) beyond size: decisive weight
+arrivals, the chest leading the hips, contrast between quick and slow, a free-foot
+embellishment. Nothing in `motion.yaml` was changed this round.

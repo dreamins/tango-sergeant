@@ -33,9 +33,8 @@ date, then change the content.
   mechanism (`collect: true`); the back ochos' steps; for the forward ochos the next rule.
 - "Forward ochos are still escaping you. Again the guy STEPS to the side" (2026-12-13)
   **Reading:** in the forward ochos too: side, collect, side.
-  **Held by:** `test_the_leader_steps_to_the_side_in_the_forward_ochos`: side steps of 20 cm
-  with her second and third ochos, his feet over 30 cm apart. **Not yet whole:** with her
-  first and fourth ochos he still closes (SOLVER 20.5 says why, and what has to be asked).
+  **Held by:** `test_the_leader_steps_to_the_side_in_the_forward_ochos`: a side step with
+  each of her four ochos, his feet over 28 cm apart at every landing.
 - "THe molinettes look completely wrong like the guy is just magically rotating."
   (2026-12-12)
   **Reading:** a turn must be seen to come from somewhere: chest before hips, a step or a
@@ -43,6 +42,64 @@ date, then change the content.
   **Held by:** check 17 (nobody travelling stops); the lead of the chest in a run of
   pivots, `test_the_chest_leads_a_run_and_gives_it_back`; the hook and the walk before
   it, `test_the_molinete_has_one_hook_and_his_shoes_stay_apart`. The look: by eye only.
+
+## Both partners move fully
+
+**Both partners move fully: big steps, full pivots, his frame turns. Timid reads wrong.**
+
+- "Ochos look genuinely better! and cadenzia turn. I htink problem with ochos is now lack
+  of frame movement by the follow. Follow moves A LOT compared to lead." (2026-12-13)
+- "Samw for molinettes, the follow in right molinette ends about a whole frame away from
+  lead so she needs the space to unwinde" (2026-12-13)
+- "She doesn't do enough either" (2026-12-13)
+- "Thats the problem they BOTH don't do enough" (2026-12-13)
+- "more gusto :)" (2026-12-13)
+  **Reading:** the size of everything is the fault, for both of them: his steps and the
+  turn of his chest and hips, her steps and the turn of her hips under a chest that stays
+  toward him. A figure whose steps pass every check but are half the size of a dancer's
+  is wrong. "Lack of frame movement" and "ends a whole frame away" are read as the same
+  fault seen from two sides, not as two more rules; the second is not understood for
+  certain (see the question below). "More gusto" is read as the same again and wider:
+  danced with intent, not cautiously. Beyond size that means a weight that arrives and
+  does not drift, a chest that leads the hips, and quicks that differ from slows. None of
+  those three has been measured or changed yet; only the sizes in the table have.
+  **Measured, 2026-12-13,** against the lessons of the channel the teacher recommended
+  (lesson frames read by eye, so its column is rough; ours from the solver, the rig's
+  sizes; feet apart as a step lands):
+
+  | | before | now | lesson |
+  |---|---|---|---|
+  | forward ochos, his feet apart | 25 to 37 cm | 29 to 42 | about 65 |
+  | forward ochos, her feet apart | 15 to 29 cm | 16 to 30 | 55 to 60 |
+  | forward ochos, his hips side to side | 60 degrees | 70 | little; his chest about 30 to 40 |
+  | forward ochos, his chest from his hips | up to 46 degrees | up to 55 | about 30 |
+  | forward ochos, her hips from her chest | up to 62 degrees | up to 67 | about 60 to 80 |
+  | forward ochos, pelvis path, he / she | 126 / 109 cm | 152 / 105 | both travel about 50 cm an ocho |
+  | molinetes, her hips from her chest | 20 degrees through the turn | 53 to 57 | clearly turned on forward and back steps |
+  | molinetes, her feet apart | 20 to 39 cm | 18 to 39 | 55 to 65 |
+  | molinetes, her steps a turn | 7 | 7 | about 4 |
+  | molinetes, his chest from his hips | 14 to 33 degrees | 22 to 33 | not read |
+  | molinetes, hips apart, he to she | 32 to 44 cm | 32 to 47 | chest to chest, feet 25 to 30 apart |
+  | back ochos, his / her feet apart | 32 / 41 to 49 cm | unchanged | not read (the lesson is solo) |
+  | zigzag, his / her feet apart | 34 to 55 / 42 to 56 cm | unchanged | not read |
+
+  **So:** her hips in the molinetes are mended; the forward ochos are a little larger and
+  at the end of what their geometry allows; her steps in the molinetes and both dancers'
+  steps in the forward ochos are still about half the lesson's. Why, and what would
+  change it: SOLVER 20.10.
+  **Held by:** `test_both_partners_move_fully_in_the_turns` (her hips over 45 degrees from
+  her chest in both molinetes, a pivot written on each forward and back step);
+  `test_the_leader_steps_to_the_side_in_the_forward_ochos` (his feet over 28 cm apart at
+  every landing); `test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis` (his
+  hips 65 to 75 degrees from side to side). Size against a dancer's: by eye, and by
+  `tango anim check`'s numbers; there is no check that fails a figure for being small.
+  **Owner:** (1) the forward ochos in the lesson go the same way, he and she, which by
+  the feet is cross system once she has taken her first step without him; you said
+  parallel. Parallel and small, or the lesson's way and large? (2) "ends about a whole
+  frame away": at the end of the right molinete their hips are 35 cm apart, as at the
+  start of every clip. Is it the end you mean, or the whole turn (the lesson's couple are
+  chest to chest all the way round)? (3) the molinete's count: the lesson's follower takes
+  about four steps to a whole turn, ours seven. How many does the class take?
 
 ## Flow and timing
 
@@ -196,7 +253,9 @@ the owner by eye from the "Behind me" view.
   right, 12 cm out each time, the last three also back (18, 18, 28 cm), and he turns 35
   degrees to his right and 25 to his left to carry her across. He ends 22 cm behind where
   he began and she has come forward with him. That he gives ground, and the sizes, are a
-  guess (SOLVER 20.9).
+  guess (SOLVER 20.9). Sized up later that day ("they BOTH don't do enough"): 14 to 18 cm
+  out, 24 to 32 back, 40 degrees to his right and 30 to his left; see "Both partners move
+  fully".
   **Held by:** `test_the_leader_steps_to_the_side_in_the_forward_ochos` (a side step with
   each of her four, the opposite foot to hers, feet apart at every landing, shoes apart);
   see also "The leader moves".

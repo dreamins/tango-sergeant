@@ -6156,3 +6156,44 @@ cannot change that. Two items, each with the step to try through `--step`:
    all four ochos. Back to me if this moves her in any other figure by more than 1 cm.
 
 Then I set the two steps in `figures.yaml` and refit.
+
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[to build, after the owner's answers]**
+
+The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
+partners move fully", has the table: ours before and now, and the lessons). Done in content
+that day: her hips turn again in both molinetes; the forward ochos are 14 to 30 % larger
+for him. What content could not do, in the order I would take it:
+
+1. **A free foot leaving a cross goes through his feet.** The forward ochos the lesson's
+   way (he and she to the same side; his step `place.y` 0.34, `chest` 15, her pivots -70,
+   140, -140, 140, -70) pass alone with his feet 46 cm apart and hers 57 to 66. In seq1 she
+   starts them from the cross, her right foot on her left side, and its path to a landing
+   on her right goes 34 cm in front of her standing foot, through his left foot: 7b, 9 cm,
+   at count 41.2, and check 11 with it. Wanted: a free foot that starts crossed and is
+   bound for the other side passes close by the standing foot (within the tuck's radius),
+   not through the partner's side. Accept: seq1 with that forward_ochos has no failure, and
+   `test_her_own_shoes_stay_apart_through_flow_pivots` is unchanged. Only if the owner
+   chooses that way (question 1 there).
+2. **Her stride ends at check 11.** With his step 38 cm or his chest 20 degrees in that
+   same variant her feet land 69 cm apart and her hips drop 9.3 to 19 cm (limit 9). That
+   is her leg, not a rule to loosen: 66 cm is her largest stride on this rig. Nothing to
+   build; it bounds item 1.
+3. **Back ochos: check 15c stops any larger step of his.** `back_ochos` with his side
+   steps 24 to 32 cm (20 now) or his chest 16 to 20 degrees (12 now) fails 15c at count
+   4.10: her chest has turned 1 to 4 degrees (at least 10) before her third pivot. I think his
+   chest's turn is scheduled by his step, and the longer step delays it past her pivot's
+   start; not traced. Wanted: his chest's lead for her pivot starts by her pivot's start whatever the
+   length of his own step. Accept: `back_ochos` with `place.y` 0.30 and `chest` 15 passes
+   on both sizes; no other figure's `correction_max` moves by more than 1 cm.
+4. **Molinetes: his chest cannot lead by more.** With `chest: -15` to `-20` from the
+   first pivot of `molinete_right` her forward foot goes 5.7 to 6.1 cm into his hooked
+   foot (7b, count 5.67) or her foot passes 4 m/s (check 6, 4.6 to 6.5 m/s at count 9.6
+   and 10.5). Her landing follows his chest, so more lead swings her whole path round
+   him. Wanted: his chest ahead of his hips through a run of pivots without her landings
+   moving (the chest leads the turn; her place round him is set by his hips). Accept:
+   `molinete_right` with `chest: -20` from its first pivot passes on both sizes, his
+   chest 18 to 22 degrees ahead of his hips through the turn.
+5. **Her steps in the molinetes** are 30 cm of circle because she takes seven to a turn
+   at 39 to 43 cm from him. Fewer and larger steps are content (four eighths become
+   three sixths, and so on), not the solver, but they change the count and which foot she
+   ends on: for me, once the owner gives the count (question 3 there).

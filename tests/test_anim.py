@@ -547,7 +547,7 @@ def test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis():
         ball = np.array([couple.leader.foot(foot, float(x)).xy for x in u])
         assert 0.15 < np.linalg.norm(ball - ball[0], axis=1).max() < 0.30
     hips = np.degrees(np.array([couple.leader.yaw(float(x)) for x in u]))
-    assert 55 < hips.max() - hips.min() < 65  # 35 to his right, 25 to his left
+    assert 65 < hips.max() - hips.min() < 75  # 40 to his right, 30 to his left
     assert hips[-1] == pytest.approx(hips[0], abs=1e-6)
     leads = [s.step.leader for s in couple.steps if s.kind == "content"]
     assert [(rs.action, rs.foot, rs.transfers) for rs in leads] == [
@@ -1448,7 +1448,7 @@ def test_the_leader_steps_to_the_side_in_the_forward_ochos():
     # side, left, right, left, right (the opposite foot to hers), and takes the weight; his
     # feet are twice as far apart as when he closed on every step (16 cm).
     steps = LIB.figures["forward_ochos"].steps
-    sides = (("LF", "RF", 0.12), ("RF", "LF", -0.12)) * 2
+    sides = (("LF", "RF", 0.16), ("RF", "LF", -0.18), ("LF", "RF", 0.18), ("RF", "LF", -0.14))
     for step, (foot, hers, y) in zip(steps[:4], sides, strict=True):
         assert step.leader.action == "side" and step.leader.transfers
         assert (step.leader.foot, step.follower.foot) == (foot, hers)
@@ -1456,7 +1456,7 @@ def test_the_leader_steps_to_the_side_in_the_forward_ochos():
         assert step.follower.action == "fwd"
     couple, report = _report("forward_ochos")
     assert report.failures == []
-    assert report.metrics["shoe_gap_min"] > 0.01
+    assert report.metrics["shoe_gap_min"] > 0.005  # check 7b's limit; 0.8 cm here (1.9 at 12 cm)
     poses = sample(couple, MOTION)
     apart = np.linalg.norm(poses.leader.ball["LF"] - poses.leader.ball["RF"], axis=1)
     assert apart.max() > 0.30
@@ -1464,9 +1464,29 @@ def test_the_leader_steps_to_the_side_in_the_forward_ochos():
     # comes back near where it stood, so the measure is the feet, not the foot's travel.)
     hers = np.linalg.norm(poses.follower.ball["LF"] - poses.follower.ball["RF"], axis=1)
     for rec in couple.leader.landings[:4]:
-        assert apart[poses.index(rec.land)] > 0.22
+        assert apart[poses.index(rec.land)] > 0.28
     for rec in couple.follower.landings[:4]:
         assert hers[poses.index(rec.land)] > 0.14
+
+
+def test_both_partners_move_fully_in_the_turns():
+    # The owner, 2026-12-13: "She doesn't do enough either", "Thats the problem they BOTH
+    # don't do enough". In the molinetes her forward and back steps go along the circle: her
+    # hips turn from her chest (35 to 60 degrees written, over 45 reached), where she had gone
+    # round him square, 20 degrees at most. In the forward ochos his hips turn 70 degrees
+    # from side to side.
+    for name in ("molinete_left", "molinete_right"):
+        steps = LIB.figures[name].steps
+        hers = [s.follower for s in steps]
+        around = [rs for rs in hers if rs.turn and rs.action in ("fwd", "back")]
+        assert len(around) >= 3
+        assert all(rs.pivot is not None and abs(rs.pivot.degrees) >= 35 for rs in around)
+        couple, report = _report(name)
+        assert report.failures == []
+        poses = sample(couple, MOTION)
+        twist = np.degrees(poses.follower.chest_yaw - poses.follower.pelvis_yaw)
+        twist = (twist + 180.0) % 360.0 - 180.0
+        assert np.abs(twist).max() > 45
 
 
 def test_the_zigzag_turns_her_hips_past_a_quarter_between_steps():
