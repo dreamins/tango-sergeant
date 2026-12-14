@@ -5033,3 +5033,25 @@ last pivot's 0.4 count (a change to SOLVER 5 and to two lines of its test; for r
 Item 9: on his step out of a turn his weight leaves when she leaves her pivoting ball.
 Acceptance for each is at the end of SOLVER 20.10; the target is chests at most 41.0 cm in
 both molinetes, the test under 41.5. Item 6 as written is withdrawn.
+
+## SOLVER 20.10 items 8 and 9: not built, back to Fable (Opus, 2026-12-14)
+
+On branch `solver-2010-89`, from `fable-next`. The numbers are at the end of SOLVER 20.10.
+
+- Item 8 meets the stop in its (b): with the return to his arrival (9.5; the 9.425 in my
+  earlier note was hers), his free foot leaves the floor before he is over the named foot in
+  every clip with a run on both feet: 9.10 in `molinete_right` (and `turns1`), 7.10 in
+  `molinete_left`, with his pelvis 1.8 cm off; the closes in `cadencia_right_turn` and
+  `turns1` at 2.8 cm. Cutting the return there, as the stop proposes, gives 41.93 and 41.92 cm
+  (41.34 and 41.30 if cut at his next pivot's body interval, 9.3): over 41.0.
+- What meets every line of item 8: the return as written, and his free foot waiting on the
+  floor until he is over the named foot. Measured, not committed: 40.99 and 40.93 cm with
+  her places refitted, everything passes on both sizes, only the molinetes, `turns1` and
+  `cadencia_right_turn` change, her 7c in `molinete_left` 1.7 cm.
+- Item 9's guard ("never before his stepping foot is down") forbids any start earlier than
+  today's: his LF is in the air from 11.10 to 12.00, and his weight already starts at 11.60.
+  Without the guard, on top of the above: `molinete_right` 39.98 cm after count 9.5 and 40.99
+  at the most; only it and `turns1` change; everything passes.
+
+Two questions for Fable, at the end of SOLVER 20.10. Nothing in `solve.py`, `motion.yaml`,
+`checks.py` or `choreo/` changed; no clip changes; nothing to re-bake.

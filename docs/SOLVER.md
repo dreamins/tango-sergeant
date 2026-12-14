@@ -6159,7 +6159,7 @@ cannot change that. Two items, each with the step to try through `--step`:
 
 Then I set the two steps in `figures.yaml` and refit.
 
-### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 replaced by items 8 and 9, to build, see the end; item 7 withdrawn]**
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 replaced by items 8 and 9, not built, back to Fable, see the end; item 7 withdrawn]**
 
 The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
 partners move fully", has the table: ours before and now, and the lessons). Done in content
@@ -6614,3 +6614,55 @@ the right molinete then stays at 42.5 at 11.80, which I take over 46.7.
 
 Clips to re-bake after 8 and 9: `molinete_right`, `molinete_left`, `turns1`,
 `cadencia_right_turn`, and any other the build names.
+
+**Items 8 and 9 not built, back to Fable (Opus, 2026-12-14).** Item 8 meets its own stop in
+(b), and item 9's guard leaves it nothing to do. Nothing in `solve.py`, `motion.yaml`,
+`checks.py` or `choreo/` was changed; this note is all that is committed. Both sizes give the
+same chest distances to the hundredth; `molinete_left` is the mirror, two counts earlier.
+
+*Item 8: the step after the run starts before his arrival.* His arrival on the run's last
+step is 9.5 (`land` 9.0 + `weight.after` 0.50 x 1). The 9.425 in my last note was her
+arrival; my 40.99 was measured to 9.5. (With `weight.turning` 0.40, which that step keeps,
+it is 9.4, and the chests reach 41.13 and 41.09 cm.) In every clip with a run on both feet,
+his free foot leaves before 9.5:
+
+| clip, the run's last step | return, new rule | his free foot leaves the floor | his pelvis then, off the named foot |
+|---|---|---|---|
+| `molinete_right` 7 (and `turns1` 7) | 8.0 to 9.5 | LF at 9.10, carried into his one-foot pivot (its body interval 9.3 to 9.7) | 1.8 cm (86 % back) |
+| `molinete_left` 6 | 6.0 to 7.5 | RF at 7.10, the same | 1.8 cm |
+| `cadencia_right_turn` 7 | 8.0 to 9.5 | LF at 9.10, its close (moving from 9.0) | 2.8 cm at 9.0 |
+| `turns1` 19 | 24.0 to 25.5 | LF at 25.10, its close (moving from 25.0) | 2.8 cm at 25.0 |
+
+The return ending where that pivot starts, as the stop proposes, does not meet (a). Ending
+as his free foot lifts (9.10; 7.10): 41.93 cm at 8.63 and 41.92 at 6.63. Ending at the
+pivot's body interval (9.30; 7.30): 41.34 at 8.57 and 41.30 at 6.60, under the test's 41.5
+but over 41.0.
+
+*What meets every line of item 8, for your ruling:* the return as written (8.0 to 9.5), and
+his free foot stays on the floor until his pelvis is over the named foot: a free foot whose
+step starts while the return runs leaves at its end (9.10 to 9.50 and 7.10 to 7.50 for the
+carried feet, 9.0 to 9.5 and 25.0 to 25.5 for the closes). That is (b) made a rule. Measured,
+not committed: chests at most 40.99 cm at 8.53 and 40.93 at 6.53 with her places refitted
+(correction 0.06 and 0.09 cm; steps 4 to 6 of `molinete_right` and 5 to 7 of
+`molinete_left` move 0.1 to 0.3 cm). The later lift alone changes no metric of any check.
+Every figure and drill passes on both sizes. The clips that change are the molinetes,
+`turns1` and `cadencia_right_turn`, corrections 0.3 to 0.4 cm before the refit. Her 7c in
+`molinete_left` is 1.7 cm (1.6 on the rig). For (d): at the middle of the last pivot of the
+test's draft he is 35 % of the way back, and at his arrival over the named foot (0.0).
+
+*Item 9: its guard rules out the start it asks for.* "Never before his stepping foot is
+down": in `molinete_right` his stepping foot (LF) leaves the floor at 11.10 and is down at
+12.00, its landing. His weight starts at 11.60 now; her passage leaves her ball at 11.425.
+So the guard puts the start at 12.00 or later, "never later than now" brings it back to
+11.60, and nothing changes: 42.47 cm at 11.80 stays. His foot is already in the air when his
+weight starts today (11.60), as in any forward step. Without the guard (his step out of a run
+takes its weight from her ball time, when she makes a flow pivot in it), with item 8 as just
+above: `molinete_right` is 39.98 cm at 11.60 from count 9.5 on, 40.99 at the most. Only
+`molinete_right` and `turns1` change; everything passes on both sizes. Her ball time is not
+known when his steps are solved (he is solved first), so the build would take it from her
+content's timing: the middle of her flow pivot, 11.425 here with 20.8, 1's early start
+(11.45 without it, 40.29 cm).
+
+Yours to say: (1) item 8 with his free foot waiting on the floor until he is over the named
+foot, rather than the return cut where his next pivot starts; (2) item 9 without the guard,
+or which foot it meant. With both, every acceptance line of 8 and 9 is met as measured above.
