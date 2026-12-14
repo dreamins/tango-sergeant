@@ -1776,6 +1776,7 @@ def anim_check(
     ] = None,
     rig: RigOption = None,
     sets: SetOption = None,
+    steps: StepOption = None,
 ) -> None:
     """Solve and run the section 8 checks; print the tuning metrics. Exits 1 on any failure.
 
@@ -1790,7 +1791,7 @@ def anim_check(
     from .anim.checks import check
     from .anim.output import poses_json
 
-    lib = _library()
+    lib = _with_steps(_library(), steps)
     motion = _with(_motion(rig), sets)
     failed = 0
     for name in names or [*lib.sequences, *lib.figures]:
