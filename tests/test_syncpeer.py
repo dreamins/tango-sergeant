@@ -177,3 +177,11 @@ def test_the_manifest_has_the_hotspot_permissions_and_no_microphone():
     assert 'usesPermissionFlags="neverForLocation"' in manifest
     for location in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"):
         assert re.search(rf'{location}"\s+android:maxSdkVersion="32"', manifest)
+    # Those permissions imply hardware that Play would then require; none of it is needed.
+    for feature in ("location", "location.gps", "location.network", "wifi"):
+        assert re.search(
+            rf'uses-feature\s+android:name="android\.hardware\.{re.escape(feature)}"'
+            r'\s+android:required="false"',
+            manifest,
+        )
+    assert not re.search(r'uses-feature[^>]*required="true"', manifest)
