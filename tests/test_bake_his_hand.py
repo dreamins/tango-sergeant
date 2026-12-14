@@ -4,6 +4,7 @@ a shift and a pitch that put the lowest knuckle and the lowest fingertip just of
 
 import ast
 import math
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -136,3 +137,25 @@ def test_only_her_fingers_and_his_forefinger_close_past_each_other():
     assert all(his.startswith("index") for _, his in pairs)
     assert not any(hers.startswith(("palm", "thumb")) for hers, _ in pairs)
     assert "if grip_crossed(i, j):  # 17.23: reported, not GRIP_IN" in SOURCE
+
+
+def test_out_of_reach_his_hand_goes_on_round_to_her_flank():
+    # SOLVER 20.11, item 2 (b): where his arm does not reach the place wished on her back, the
+    # first place on along his track toward her left flank that it reaches; at the flank if
+    # none does (and only then is the wrist pulled toward his elbow, off her back).
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if getattr(n, "name", "") == "first_in_reach")
+    names: dict = {"Callable": Callable}
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    first = names["first_in_reach"]
+
+    def far(t):  # shoulder to wrist: 0.60 m at home, nearer toward the flank at t = 0.25
+        return 0.60 - 0.4 * t
+
+    assert first(far, 0.0, 0.25, 0.62) == 0.0  # in reach: where wished
+    assert first(far, 0.0, 0.25, 0.545) == pytest.approx(0.1375, abs=1e-3)
+    assert first(far, 0.0, 0.25, 0.45) == 0.25  # not even at the flank
+    assert first(far, -0.4, 0.25, 0.80) == -0.4  # the back end, in reach
+    assert first(far, -0.4, 0.25, 0.70) == pytest.approx(-0.25, abs=1e-3)  # on toward home
+    assert "first_in_reach(" in SOURCE.split("def embrace(")[1]
+    assert "def slide_on_back(" not in SOURCE

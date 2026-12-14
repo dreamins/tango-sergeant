@@ -23,8 +23,12 @@ from .pose import (
     embrace_shut,
     facing_errors,
     hip_release,
+    hips_out_in_force,
+    open_in_force,
 )
-from .solve import Couple, chest_at, flow_windows, join_windows, pivots_out, turns_in_place
+from .solve import Couple, flow_windows, join_windows, pivots_out, turns_in_place
+
+__all__ = ["hips_out_in_force", "open_in_force"]  # re-exported from pose (SOLVER 20.11)
 
 # 5b: her weight still settling on a foot turned on its still ball (SOLVER 8, 5b).
 SETTLING = 0.005
@@ -195,13 +199,16 @@ def shoulder_reach(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
     return np.linalg.norm(foll.shoulder["left"] - lead.shoulder["right"], axis=1)
 
 
-# SOLVER 20.11, test 16: the characters' arms and backs (measured on the rig, 2026-12-14), as
-# shares of arm_length so that both sets of sizes have them: the upper arm, and the wrist to
-# the middle of the palm (half the wrist to the middle knuckle); the back behind the upper
-# spine, m, as the bake's Dancer.back_depth finds it.
+# SOLVER 20.11, test 16: the characters' upper arms (measured on the rig, 2026-12-14), as
+# shares of arm_length so that both sets of sizes have them, and their backs behind the upper
+# spine, m, as the bake's Dancer.back_depth finds them.
 UPPER_ARM = {"leader": 0.492, "follower": 0.520}
-PALM = {"leader": 0.111, "follower": 0.098}
 BACK_DEPTH = {"leader": 0.069, "follower": 0.074}
+# The bake's reach (bake.py, the same names; ruled in 20.11, item 2 (a)): shoulder joint to
+# wrist at most REACH of the arm plus PROTRACT, the wrist HAND_DEPTH off the back it lies on.
+REACH = 0.97
+PROTRACT = 0.06
+HAND_DEPTH = 0.02
 # The bake's places for the resting hands (bake.py, the same names): his hand on her back above
 # her upper spine and to her left, the back end of his track short of her far shoulder, his
 # elbow past her flank (her ribcage's half width a share of her shoulder joints' width).
@@ -215,6 +222,16 @@ HALF_WIDTH = 0.4
 def _frame(origin: np.ndarray, yaw: np.ndarray, x: float, y: float, z) -> np.ndarray:
     c, s = np.cos(yaw), np.sin(yaw)
     return np.column_stack([origin[:, 0] + c * x - s * y, origin[:, 1] + s * x + c * y, z])
+
+
+def _leaned(d: DancerPoses, p: np.ndarray) -> np.ndarray:
+    """A point of the upper body (n, 3) carried along the floor by the incline above the hips,
+    as the bake's spine carries it (the shoulders in the poses are upright)."""
+    tilt = d.tilt()
+    angle = np.hypot(tilt[:, 0], tilt[:, 1])
+    unit = tilt / np.maximum(angle, 1e-12)[:, None]
+    carry = (p[:, 2] - d.pelvis[:, 2]) * np.sin(angle)
+    return p + np.column_stack([unit * carry[:, None], np.zeros(len(p))])
 
 
 def _to_polyline(p: np.ndarray, points: list[np.ndarray]) -> np.ndarray:
@@ -236,56 +253,40 @@ def hand_places(
     shoulder and down the outside of his upper arm to give_far_above_elbow above his elbow, his
     upper arm aimed past her flank as the bake aims it), and his right shoulder joint to the
     nearest place his hand may lie on her back (from her far shoulder blade, short of her far
-    shoulder, through where his hand rests, to her near side); each with its limit, the arm to
-    the middle of the palm at hips.reach of its length. Returns (hers, her limit, his, his
-    limit). What the arms really reach is the bake's to judge (HAND_OFF, FINGER_OFF)."""
+    shoulder, through where his hand rests, to her near side), to where the wrist lies there;
+    each with its limit, the bake's reach (REACH of the arm and PROTRACT). Returns (hers, her
+    limit, his, his limit). The bake lays the hands on the same places (HAND_OFF, FINGER_OFF).
+    """
     his_spine, her_spine = lead.spine(), foll.spine()
-    shoulder = lead.shoulder["right"]
+    shoulder = _leaned(lead, lead.shoulder["right"])
+    her_shoulder = _leaned(foll, foll.shoulder["left"])
     hl = motion.embrace.her_left
     behind = _frame(
-        his_spine, lead.chest_yaw, -BACK_DEPTH["leader"], -hl.right, shoulder[:, 2] - hl.below
+        his_spine,
+        lead.chest_yaw,
+        -(BACK_DEPTH["leader"] + HAND_DEPTH),
+        -hl.right,
+        shoulder[:, 2] - hl.below,
     )
     flank = HALF_WIDTH * fb.shoulder_width
     elbow = _frame(her_spine, foll.chest_yaw, 0.0, flank + LEAD_ELBOW_OUT, her_spine[:, 2])
     axis = elbow - shoulder
     axis = axis / np.maximum(np.linalg.norm(axis, axis=1), 1e-9)[:, None]
     down = UPPER_ARM["leader"] * lb.arm_length - motion.embrace.give_far_above_elbow
-    hers = _to_polyline(foll.shoulder["left"], [behind, shoulder, shoulder + axis * down])
+    hers = _to_polyline(her_shoulder, [behind, shoulder, shoulder + axis * down])
     z = her_spine[:, 2] + LEAD_HAND_UP
-    back = -BACK_DEPTH["follower"]
+    back = -(BACK_DEPTH["follower"] + HAND_DEPTH)
     far = _frame(
         her_spine, foll.chest_yaw, back, -(fb.shoulder_width / 2 - GIVE_SHORT_OF_SHOULDER), z
     )
     home = _frame(her_spine, foll.chest_yaw, back, LEAD_HAND_LEFT, z)
     near = _frame(her_spine, foll.chest_yaw, 0.0, flank, z)
     his = _to_polyline(shoulder, [far, home, near])
-    r = motion.hips.reach
-    return (
-        hers,
-        r * fb.arm_length * (1.0 + PALM["follower"]),
-        his,
-        r * lb.arm_length * (1.0 + PALM["leader"]),
-    )
+    return hers, REACH * fb.arm_length + PROTRACT, his, REACH * lb.arm_length + PROTRACT
 
 
 def pelvis_gap(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
     return np.linalg.norm(lead.pelvis[:, :2] - foll.pelvis[:, :2], axis=1)
-
-
-def open_in_force(couple: Couple, u: np.ndarray) -> np.ndarray:
-    """Per sample, the leader's `open` in force, m (SOLVER 14, 20.11): the larger of his
-    opening at that moment and the one her weight last arrived with (her landing is placed with
-    the opening at its count, and she comes back in only with her next step with weight). 0
-    with the embrace closed."""
-    if not couple.opens:
-        return np.zeros(len(u))
-    now = np.array([chest_at(couple.opens, float(x))[0] for x in u])
-    held = np.zeros(len(u))
-    for rec in sorted(couple.follower.landings, key=lambda r: r.land):
-        if not rec.transfers or rec.arrive is None:
-            continue
-        held = np.where(u >= rec.arrive, chest_at(couple.opens, rec.land)[0], held)
-    return np.maximum(now, held)
 
 
 def her_circle(couple: Couple, poses: Poses) -> dict[str, float]:
@@ -741,7 +742,8 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     metrics["pelvis_distance_min"] = float(gap.min())
     metrics["pelvis_distance_max"] = float(gap.max())
     e = c.embrace
-    top = np.where(open_in_force(couple, poses.u) > 0.0, e.max_open, e.max)
+    out = open_in_force(couple, poses.u) + hips_out_in_force(couple, poses.u)
+    top = np.where(out > 0.0, e.max_open, e.max)
     miss = np.maximum(e.min - gap, gap - top)
     if miss.max() > 0.0:
         k = int(np.argmax(miss))
@@ -880,8 +882,8 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
         metrics[f"reach_{who}_limit"] = limit
         if dist[k] > limit + 1e-9:
             fail.append(
-                f"16 reach: {text} {dist[k] * 100:.1f} cm at {at(poses.u[k])} (the arm to the "
-                f"middle of the palm at hips.reach: {limit * 100:.1f})"
+                f"16 reach: {text} {dist[k] * 100:.1f} cm at {at(poses.u[k])} (the bake's "
+                f"reach: {limit * 100:.1f})"
             )
     metrics.update(her_circle(couple, poses))
 

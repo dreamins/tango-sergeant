@@ -26,6 +26,7 @@ import os
 import re
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import bpy
@@ -108,8 +109,9 @@ ROLL_MAX = math.radians(210)
 # made the hand jump up to 89 degrees in one sample. Per count, from motion.yaml embrace
 # (hold_shift, hold_turn) through poses.json; these when a poses file has none.
 HOLD = {"shift": 0.45, "turn": 300.0}
-# Out of reach (outside partner), his right hand slides along her back toward her left side, at
-# most this far, before it would leave her back (SOLVER "Embrace"; embrace.hand_slide in params).
+# The solver's allowance for his right hand's miss (SOLVER "Embrace"; embrace.hand_slide in
+# params). Until SOLVER 20.11 the bake slid his hand this far toward her left side and then
+# lifted it toward his elbow; now it goes on round her back to her flank (embrace(), below).
 HAND_SLIDE = 0.15
 ON_BACK = 0.02  # a hand counts as on her back within this of the surface
 PROTRACT = 0.06  # how far a shoulder can come forward with its shoulder blade, m
@@ -4024,13 +4026,14 @@ def bake(
             f"deg, the hand lifted up to {h * 100:.1f} cm"
         )
     print(
-        f"NOTE his right hand slides along her back up to {short.get('slide', 0):.3f} m "
-        f"(limit {HAND_SLIDE:.2f}); off her back up to {max(short.get('off_back', 0), 0):.3f} m"
+        f"NOTE his right hand goes on round her back toward her flank up to "
+        f"{short.get('slide', 0):.3f} m (20.11, out of reach where wished); off her back up to "
+        f"{max(short.get('off_back', 0), 0):.3f} m"
     )
     if short.get("off_back", 0) > ON_BACK:
         print(
             f"NOTE warn: his right hand leaves her back by up to {short['off_back']:.3f} m "
-            f"(more than {ON_BACK:.2f}; the slide stops at {HAND_SLIDE:.2f} m)"
+            f"(more than {ON_BACK:.2f}; out of reach even at her flank)"
         )
     print(
         f"NOTE his right arm reaches {lead.reach('right'):.3f} m; her back needs up to "
@@ -5389,40 +5392,6 @@ def on_back(
     return at + normal * HAND_DEPTH, -normal, along
 
 
-def slide_on_back(
-    probe: Probe,
-    posed: dict,
-    spot: Vector,
-    inward: Vector,
-    guess: Vector,
-    fingers: Vector,
-    shoulder: Vector,
-    reach: float,
-    along: Vector,
-) -> tuple[Vector, Vector, Vector, float]:
-    """The palm laid on the back at ``spot``, slid along ``along`` (on the surface) until the
-    arm reaches it, at most HAND_SLIDE: (wrist, palm, fingers, slide). Out of reach even then,
-    the hand stays at the full slide and the caller pulls it toward the arm."""
-
-    def at(s: float) -> tuple[Vector, Vector, Vector]:
-        return on_back(probe, posed, spot + along * s, inward, guess + along * s, fingers)
-
-    first = at(0.0)
-    if (first[0] - shoulder).length <= reach:
-        return (*first, 0.0)
-    best, lo, hi = at(HAND_SLIDE), 0.0, HAND_SLIDE
-    if (best[0] - shoulder).length > reach:
-        return (*best, HAND_SLIDE)
-    for _ in range(12):
-        mid = (lo + hi) / 2
-        hand = at(mid)
-        if (hand[0] - shoulder).length <= reach:
-            best, hi = hand, mid
-        else:
-            lo = mid
-    return (*best, hi)
-
-
 def within(target: Vector, shoulder: Vector, reach: float, toward: Vector) -> Vector:
     """``target`` moved along the way to ``toward`` until the arm reaches it."""
     if (target - shoulder).length <= reach:
@@ -5435,6 +5404,24 @@ def within(target: Vector, shoulder: Vector, reach: float, toward: Vector) -> Ve
         else:
             lo = mid
     return target.lerp(toward, hi)
+
+
+def first_in_reach(far: Callable[[float], float], lo: float, hi: float, reach: float) -> float:
+    """SOLVER 20.11, item 2 (b): the first place from ``lo`` toward ``hi`` on a hand's track
+    (``far(t)``: shoulder to wrist there, m) that the arm reaches; ``lo`` if it does, ``hi`` if
+    none does. The track's way from ``lo`` to ``hi`` comes nearer the shoulder."""
+    if far(lo) <= reach or hi <= lo:
+        return lo
+    if far(hi) > reach:
+        return hi
+    a, b = lo, hi
+    for _ in range(14):
+        mid = (a + b) / 2
+        if far(mid) <= reach:
+            b = mid
+        else:
+            a = mid
+    return b
 
 
 def track_length(track: list[Vector]) -> float:
@@ -5636,21 +5623,10 @@ def embrace(
     shoulder = lead.shoulder("right", lp)
     short["need_leader"] = max(short.get("need_leader", 0.0), (wrist - shoulder).length)
     short["chest_gap"] = max(short.get("chest_gap", 0.0), (fo - lo).length)
-    # Out of reach: slide along her back toward her left side, then (only past HAND_SLIDE)
-    # toward his elbow, off her back.
+    # Out of reach: SOLVER 20.11, item 2 (b), his hand goes on along his track round to her left
+    # flank (below), and only past it toward his elbow, off her back; it no longer slides off
+    # her back toward her left (HAND_SLIDE).
     reach = lead.reach("right") + PROTRACT
-    wrist, palm, fingers, slide = slide_on_back(
-        foll.probe,
-        fp,
-        spot,
-        inward,
-        guess,
-        sideways + UP * LEAD_FINGERS_UP,
-        shoulder,
-        reach,
-        -sideways,
-    )
-    short["slide"] = max(short.get("slide", 0.0), slide)
     # His track on her: round her left side to the outside of her left upper arm.
     side_hit = foll.probe.hit(
         fp,
@@ -5686,15 +5662,25 @@ def embrace(
     track = (back, [wrist, side, far])
     if tracks is not None:
         tracks["his"] = track
-    wrist, palm, fingers = along_track(
-        track, give["his"], (palm, fingers), ((back_palm, back_fingers), (far_palm, far_fingers))
+    ends = ((back_palm, back_fingers), (far_palm, far_fingers))
+    # 20.11, item 2 (b): where his arm does not reach the place wished, the first place on
+    # toward her left flank (the end of test 16's places) that it reaches.
+    flank = (side - wrist).length / max(track_length(track[1]), 1e-9)
+    t_his = first_in_reach(
+        lambda t: (along_track(track, t, (palm, fingers), ends)[0] - shoulder).length,
+        give["his"],
+        flank,
+        reach,
     )
+    wished = along_track(track, give["his"], (palm, fingers), ends)[0]
+    wrist, palm, fingers = along_track(track, t_his, (palm, fingers), ends)
+    short["slide"] = max(short.get("slide", 0.0), (wrist - wished).length)
     if not clear:
         wrist, palm, fingers = onto_surface(foll.probe, fp, wrist, palm, fingers)
     # His elbow goes out with his hand toward her arm, so that his forearm comes to it from
     # outside her (13.1); her track keeps his elbow where it was.
     elbow = le["right"].copy()
-    le["right"] = le["right"] + lright * cfg["elbow_out"] * max(give["his"], 0.0)
+    le["right"] = le["right"] + lright * cfg["elbow_out"] * max(t_his, 0.0)
     lt["right"] = wrist if clear else within(wrist, shoulder, reach, le["right"])
     short["leader"] = max(short["leader"], (lt["right"] - wrist).length)
     off = foll.probe.signed(fp, lt["right"]) - HAND_DEPTH

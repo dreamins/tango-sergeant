@@ -10,7 +10,13 @@ import pytest
 from pydantic import ValidationError
 
 from old_figures import old_library
-from tango_sergeant.anim.checks import check, open_in_force, pelvis_gap, weight_windows
+from tango_sergeant.anim.checks import (
+    check,
+    hips_out_in_force,
+    open_in_force,
+    pelvis_gap,
+    weight_windows,
+)
 from tango_sergeant.anim.curves import erode_smooth, rotate, sub
 from tango_sergeant.anim.lead import leads, windows
 from tango_sergeant.anim.output import plan_svg, poses_json, steps_json
@@ -895,7 +901,8 @@ def test_through_the_molinetes_her_pelvis_stays_where_the_content_puts_it(name):
     couple = solve_figure(LIB.figures[name], MOTION, lib=LIB)
     poses = sample(couple, MOTION)
     gap = pelvis_gap(poses.leader, poses.follower)
-    wanted = MOTION.couple.distance + open_in_force(couple, poses.u)
+    out = open_in_force(couple, poses.u) + hips_out_in_force(couple, poses.u)  # item 4
+    wanted = MOTION.couple.distance + out
     assert (gap - wanted).max() <= 0.04
     assert gap.max() <= 0.56
 

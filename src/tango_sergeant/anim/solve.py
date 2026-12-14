@@ -2094,6 +2094,7 @@ class Couple:
     problems: list[Problem] = field(default_factory=list)
     chest: list[ChestCue] = field(default_factory=list)  # the leader's led chest
     opens: list[ChestCue] = field(default_factory=list)  # the embrace opened (SOLVER 14), m
+    hips_outs: list[ChestCue] = field(default_factory=list)  # her hips out (20.11, item 4), m
 
     def dancer(self, role: Role) -> Dancer:
         return self.leader if role == "leader" else self.follower
@@ -2252,6 +2253,17 @@ def solve(
         for i, s in enumerate(all_steps)
         if s.step.leader is not None and s.step.leader.open is not None
     ]
+    # His `hips_out` (SOLVER 20.11, item 4): her pelvis further out the same way; both torsos
+    # lean in over what her pelvis is really out by (pose._lean), so the chests stay.
+    hips_outs = [
+        ChestCue(
+            s.land - wins[i] + CHEST_LEAD[0] * wins[i],
+            s.land - wins[i] + CHEST_LEAD[1] * wins[i],
+            s.step.leader.hips_out,
+        )
+        for i, s in enumerate(all_steps)
+        if s.step.leader is not None and s.step.leader.hips_out is not None
+    ]
 
     def follower_adjust(
         index: int,
@@ -2277,7 +2289,8 @@ def solve(
         # (couple.aim_after), as far before that arrival as it is before weight.after.
         t = arrive - (after - cfg.aim_after) * duration
         lane = leader.lanes.get(index, "inside")
-        offset = (cfg.distance + chest_at(opens, land)[0], cfg.side[lane])
+        out = chest_at(opens, land)[0] + chest_at(hips_outs, land)[0]
+        offset = (cfg.distance + out, cfg.side[lane])
         # His chest for this step: reached before she lands, the next one starts after.
         # Not at the first degrees of his next pivot (SOLVER 18.8, 1), unless asked.
         through = None if cfg.aim_next_pivot else index
@@ -2549,6 +2562,7 @@ def solve(
         motion.first_window,
         chest=chest,
         opens=opens,
+        hips_outs=hips_outs,
     )
     problems = leader.problems + follower.problems
     for s in all_steps:

@@ -108,6 +108,8 @@ class Hips(_M):
 class Chest(_M):
     limit: float = 45.0
     max_lean: float = 7.0  # degrees: the torso leans toward the partner (SOLVER 4.5)
+    # degrees: the lean over her hips out (`hips_out`, SOLVER 20.11, item 4), its own cap
+    max_lean_out: float = 13.0
     press: float = 0.01  # m: how far the chests press into each other at the lean
     # SOLVER 18.5, B: before and through her pivots of lead_from degrees or more her chest may
     # take the twist her hips allow up to ahead (of the window) later, and stretch beyond limit.
@@ -308,7 +310,7 @@ class EmbraceCheck(_M):
 class Checks(_M):
     count_seconds: float = 0.5
     max_body_speed: float = 2.5
-    max_foot_speed: float = 4.0
+    max_foot_speed: float = 5.0  # SOLVER 20.11, item 7 (was 4.0)
     max_hip_drop: float = 0.09
     max_hip_drop_walk: float = 0.02
     max_c1_correction: float = 0.02

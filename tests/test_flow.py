@@ -473,6 +473,10 @@ def test_a_large_pivot_after_a_quick_starts_as_the_weight_starts():
     assert report.metrics["follower.foot_speed"] < MOTION.checks.max_foot_speed
     late = _with(MOTION, "flow", early=False)
     couple = solve_figure(figure, late, lib=LIB)
-    failures = check(couple, sample(couple, late), late).failures
-    assert any(f.startswith("17 flow") for f in failures)
-    assert any(f.startswith("6 smoothness") for f in failures)
+    hurried = check(couple, sample(couple, late), late)
+    assert any(f.startswith("17 flow") for f in hurried.failures)
+    # Her free foot 4.83 m/s against 3.99: over test 6's 4.0 of the time, not its 5.0 since
+    # SOLVER 20.11, item 7.
+    speed = hurried.metrics["follower.foot_speed"]
+    assert speed > 1.2 * report.metrics["follower.foot_speed"]
+    assert speed > 4.0
