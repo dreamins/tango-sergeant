@@ -120,3 +120,72 @@ export function estimate(clicks, taps, opts = {}) {
     message: "",
   };
 }
+
+// ---------- the click (item 2's shape) ----------
+
+// The click every tap-along and lab run plays: a sine at the pitch, a 4 ms raised-cosine rise,
+// a 15 ms decay, 80 ms long; the same as sync.click_wave, so `tango sync check` hears it.
+export const CLICK = { hz: 1000, partnerHz: 2500, rise: 0.004, decay: 0.015, length: 0.08, gain: 0.6 };
+
+/** One click's samples at `sampleRate`, starting on its first sample. */
+export function clickSamples(sampleRate, hz = CLICK.hz, gain = CLICK.gain) {
+  const n = Math.round(CLICK.length * sampleRate) + 1;
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const tau = i / sampleRate;
+    const rise = 0.5 * (1 - Math.cos((Math.PI * Math.min(tau, CLICK.rise)) / CLICK.rise));
+    const decay = Math.exp(-Math.max(tau - CLICK.rise, 0) / CLICK.decay);
+    out[i] = gain * rise * decay * Math.sin(2 * Math.PI * hz * tau);
+  }
+  return out;
+}
+
+// ---------- the re-check and what is kept (SPEC: "Tap along again, any time"; item 6) ----------
+
+export const RECHECK_CLICKS = 12;
+// 12 clicks leave 8 taps after the four dropped; the 20-click run's 12 of 16 good becomes 6 of 8.
+export const RECHECK = { drop: DROP, minGood: 6 };
+export const IN_STEP_MS = 30;
+export const IN_STEP = "You are in step";
+
+/**
+ * The 30 ms rule. stored: {mine, partner?, fineTune?}; fresh: {mine, partner?} (ms; partner is
+ * the other phone's tap result, absent with one phone). If the pair's new difference is within
+ * `rule` of the stored one nothing changes; if not, the new results replace the old and a fine
+ * tune is dropped. Returns {inStep, store}.
+ */
+export function recheck(stored, fresh, rule = IN_STEP_MS) {
+  const diff = (r) => r.mine - (r.partner ?? 0);
+  if (stored && Math.abs(diff(fresh) - diff(stored)) <= rule) return { inStep: true, store: stored };
+  return {
+    inStep: false,
+    store: { mine: fresh.mine, ...(fresh.partner !== undefined ? { partner: fresh.partner } : {}), fineTune: null },
+  };
+}
+
+/** Tap results kept on this phone per output (SPEC: "kept on that phone per output"). */
+export class TapStore {
+  constructor(storage = globalThis.localStorage, key = "tapAlong") {
+    this.storage = storage;
+    this.key = key;
+  }
+
+  all() {
+    try {
+      return JSON.parse(this.storage?.getItem(this.key) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  get(output) {
+    return this.all()[output] || null;
+  }
+
+  set(output, entry) {
+    const all = this.all();
+    all[output] = { ...entry, at: entry.at ?? Date.now() };
+    this.storage?.setItem(this.key, JSON.stringify(all));
+    return all[output];
+  }
+}

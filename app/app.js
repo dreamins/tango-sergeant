@@ -9,6 +9,7 @@ import * as packs from "./packs.js";
 import { screenAt } from "./plan.js";
 import { chipOf, headline, noteLine, sequenceChips, stepAt, stepRows, chipLabel } from "./sequence.js";
 import { LEVELS, Progress, QUIZ_ANSWERS, RATINGS } from "./progress.js";
+import { initSync, syncBack } from "./syncui.js";
 import {
   chooseBuild,
   drillFigures,
@@ -138,6 +139,9 @@ function showPreview() {
   for (const id of ["calib", "tick", "pan", "show-couple"]) $(id).closest("label").hidden = true;
   $("calib").closest("label").nextElementSibling.hidden = true; // its hint
   $("redo-quiz").hidden = true;
+  // Two phones in sync needs the app and a drill: not on the public preview's first screen.
+  $("open-sync").hidden = true;
+  $("sync-readout").hidden = true;
   const tile = (title, sub) => {
     const b = el("button");
     b.append(el("span", title, { class: "tile-title" }), el("span", sub, { class: "tile-sub" }));
@@ -1784,6 +1788,7 @@ $("import").addEventListener("change", async (ev) => {
 });
 
 restoreSettings();
+initSync({ context: () => engine.context(), show });
 loadLibrary();
 appVersion().then((v) => {
   if (v) $("version").textContent = `Version ${v}`;
@@ -1803,6 +1808,7 @@ onBack(backPressed);
  */
 function backPressed() {
   if (!$("pocket").hidden || !$("rate").hidden) return true;
+  if (syncBack()) return true;
   if (!$("drill").hidden || (!$("explain").hidden && explainMode === "resume")) {
     if (engine.playing && !session?.pending) headsetToggle();
     if (window.confirm("Stop the drill?")) {
@@ -1882,6 +1888,7 @@ function pageIsCurrent(now) {
 /** Where the page stands, as a link that reopens it there after the reload. */
 function placeLink() {
   if (!$("figures").hidden) return glossaryTab === "sequences" ? "#sequences" : "#figures";
+  if (!$("sync").hidden) return "#sync";
   if (!$("sequence").hidden && seqCard) return `#sequence=${encodeURIComponent(seqCard.id)}`;
   if (!$("explain").hidden && explainMode === "card") {
     return `#card=${encodeURIComponent(explainFigure)}&role=${cardRole || role()}`;

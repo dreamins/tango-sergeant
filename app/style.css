@@ -378,3 +378,18 @@ button.small { padding: 8px 12px; font-size: .95rem; }
 
 /* The build fingerprint: which files this page shows (it reloads itself when they change). */
 #watermark { position: fixed; right: 6px; bottom: 4px; font-size: 11px; color: #fff5; pointer-events: none; z-index: 9; font-family: monospace; }
+
+/* Two phones in sync (SPEC 11, P18 stage A): the Tap along pad, the Sync lab. */
+input[type="text"] { font: inherit; font-size: 1.05rem; background: transparent; color: var(--fg);
+  border: none; border-bottom: 1px solid var(--line-strong); border-radius: 0; padding: 10px 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.readout { white-space: pre-line; }
+#sync h3, #synclab h3 { margin-bottom: -6px; }
+#synclab pre.diag { margin: 0; }
+.tap-pad { width: min(72vw, 300px); aspect-ratio: 1; align-self: center; border-radius: 50%;
+  font-size: 1.1rem; line-height: 1.4; color: var(--dim); background: var(--raise);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tap-pad:not(:disabled) { color: var(--fg); border-color: var(--fg); }
+.tap-pad.hit { animation: tap-hit 0.15s ease-out; }
+@keyframes tap-hit { from { background: var(--line-strong); } to { background: var(--raise); } }
+#tap-result { margin: 0; line-height: 1.5; }

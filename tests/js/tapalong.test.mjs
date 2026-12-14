@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AGAIN, clickTimes, estimate, median } from "../../app/tapalong.js";
+import {
+  AGAIN,
+  clickSamples,
+  clickTimes,
+  estimate,
+  median,
+  RECHECK,
+  RECHECK_CLICKS,
+  recheck,
+  TapStore,
+} from "../../app/tapalong.js";
 
 // A small seeded generator (mulberry32) and normal draws, so every run is the same.
 function rng(seed) {
@@ -108,4 +118,44 @@ test("taps are judged in time order whatever order they come in", () => {
   const taps = tapsFor(rng(2), 140);
   const shuffled = [...taps].reverse();
   assert.deepEqual(estimate(clicks, shuffled), estimate(clicks, taps));
+});
+
+test("the click is item 2's, sample for sample", () => {
+  // Values from tango_sergeant.sync.click_wave(48000, 1000.0, 0.0, 0.6).
+  const w = clickSamples(48000, 1000, 0.6);
+  assert.equal(w.length, 3841);
+  const want = { 10: 0.003870465, 100: 0.159810469, 1000: -0.169163617 };
+  for (const [i, v] of Object.entries(want)) assert.ok(Math.abs(w[i] - v) < 1e-6, `${i}: ${w[i]}`);
+});
+
+test("a re-check is 12 clicks: 8 taps judged, 6 good needed", () => {
+  const short = clickTimes(5000, RECHECK_CLICKS);
+  const taps = short.map((c, i) => c + 90 + (i % 3) * 10);
+  const r = estimate(short, taps, RECHECK);
+  assert.ok(r.ok);
+  assert.equal(r.used, 8);
+  const sloppy = taps.map((t, i) => (i >= 4 && i < 7 ? t + 300 : t)); // 5 good of 8
+  assert.equal(estimate(short, sloppy, RECHECK).ok, false);
+});
+
+test("a re-check within 30 ms changes nothing stored; one beyond replaces both and drops the fine tune", () => {
+  const stored = { mine: 210, partner: 180, fineTune: 4 };
+  const same = recheck(stored, { mine: 235, partner: 190 }); // difference 45 against 30: 15 ms
+  assert.equal(same.inStep, true);
+  assert.equal(same.store, stored);
+  const moved = recheck(stored, { mine: 260, partner: 185 }); // difference 75: 45 ms
+  assert.equal(moved.inStep, false);
+  assert.deepEqual(moved.store, { mine: 260, partner: 185, fineTune: null });
+  assert.equal(recheck({ mine: 40 }, { mine: 65 }).inStep, true); // one phone: its own result
+  assert.equal(recheck(null, { mine: 65 }).inStep, false);
+});
+
+test("results are kept per output", () => {
+  const memory = { items: {}, getItem: (k) => memory.items[k] ?? null, setItem: (k, v) => (memory.items[k] = v) };
+  const store = new TapStore(memory);
+  store.set("speaker:Phone speaker", { mine: 35, spread: 12, at: 1 });
+  store.set("bluetooth:Buds", { mine: 240, spread: 20, at: 2 });
+  assert.equal(new TapStore(memory).get("bluetooth:Buds").mine, 240);
+  assert.equal(store.get("wired:none"), null);
+  assert.deepEqual(Object.keys(store.all()), ["speaker:Phone speaker", "bluetooth:Buds"]);
 });

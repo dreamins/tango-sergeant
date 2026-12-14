@@ -4632,3 +4632,85 @@ second in six timings including a three-way tie, and every order of arrival on e
 one message delivered twice: 1,728 pairs of phones, all ending in the same state, equal to the
 fold of the sorted messages. A WHAT? on the joiner drops a level on the joiner only and shows
 "Partner asked. Wait." on the host until the restart.
+
+**Built (Opus, 2026-12-13): the rest of stage A.** What one phone and the computer can do is
+in; the gates that need the owner's phone are open, and the screens to measure them are built.
+
+- **4, the test** (`tests/test_app.py`): for every role, level (L0 to L3, mixed), layer and
+  persona, the screen at every count and step instant is the same, ticks and count words land
+  only on those instants, and the voices a build carries move no count.
+- **3a, the link against the computer.** `tango sync peer` (`syncpeer.py`) answers the clock
+  exchange over UDP and, for a browser, as an HTTP POST to `/clock` on the same port; it prints
+  the address and a 12-character key to type, then each run's round trips (least, median, 95th
+  percentile), whether the 8 best agree within 5 ms, and over several runs the rate difference
+  and the offset's scatter. `--delay-ms` holds each answer to show pairing refuse. On the phone
+  the exchange runs natively (`ClockLink.java` in the app's own plugin, no new Capacitor
+  package): a UDP socket stamped with `elapsedRealtimeNanos`, every packet HMAC-SHA256 under the
+  key; a browser uses `app/clocklink.js` over HTTP with the same packets (`app/hmac.js`, since
+  `crypto.subtle` needs a secure page). The arithmetic is `app/clocks.js` and mirrors the peer's
+  on a shared fixture. Tests: a wrong key is dropped (UDP and HTTP); a socket delayed 35 ms is
+  refused; the stats agree in both languages. The hotspot: `startHotspot` opens a local-only
+  hotspot after the text below, asking "nearby devices" (Android 13+) or location with Location
+  on (12 and earlier); the manifest gains those two and the Wi-Fi state ones, nothing else, no
+  microphone (test). The Android project builds (Gradle `assembleDebug`, the worktree's
+  toolchain from `local/tools`, a scratch key; no release APK was made).
+  For the coordinator: the store build declares these permissions too (SPEC: "the same
+  permissions and no others"), and Play may ask for a location declaration in its console.
+- **1a, the Sync lab** (Settings, "Two phones in sync", "Sync lab"): output name (native:
+  Bluetooth, wire or speaker by product name), sample rate, `baseLatency`, `outputLatency`; the
+  audio clock measured for 60 s (`getOutputTimestamp()` every 100 ms: scatter and rate, gate
+  3 ms) and, in the app, the page's clock tied to the native one by 20 bracketed calls; tap
+  runs per output with "last three agree within 15 ms" and Bluetooth minus speaker; the link
+  (40 round trips, or every 10 s for 5 minutes); the hotspot; Copy and Share the results as
+  JSON. Nothing in it touches drills.
+- **5 and 6 on the phone:** "Tap along" (20 clicks) keeps the result per output on the phone
+  (`TapStore`); "Tap along again" (12 clicks) applies the 30 ms rule (`recheck`, tests). The
+  click is item 2's shape at 1000 Hz, sample for sample (test against `sync.click_wave`). Taps
+  are judged against the page time each click is heard, from `getOutputTimestamp()` (the median
+  of its readings during the run); the drills will schedule through the same mapping, so its
+  constant cancels. The counter shows taps, never the clicks, so nobody taps to the screen.
+  Choices: the re-check's 12 clicks leave 8 taps, so it needs 6 good (the 20-click run's 12 of
+  16, scaled); with one phone the rule compares the phone's own result. The fine-tune slider
+  is not built: it needs two phones playing on the shared clock (stage B).
+- **9, the words** (`app/syncwords.js`, tests): the SPEC's disclaimer, word for word (test
+  reads the SPEC); the text before the hotspot's permission, one for "nearby devices" and one
+  for location, both saying the app reads no location; the plain refusals for a slow or
+  disagreeing link; the Settings readout of each output's tap result and spread and the last
+  link. **10's wording:** `app/packs.js` and the lines `tango serve --pack` and
+  `tango pack --file` print.
+
+Walked in headless Chrome at 412x924 under `tango serve` (screenshots in `out/mock/sync/`):
+Settings, Two phones, Tap along (a run, a re-check, a refused re-check), the Sync lab (a link
+run and 25 s of the 5-minute run against `tango sync peer` over HTTP, the 60 s audio clock:
+scatter 0.52 ms in headless Chrome), the readout, the `#synclab` link. No overlaps, nothing
+wider than the screen, no console errors from these screens.
+
+**The owner's morning: the Sync lab on his phone** (an APK built from this commit; the
+computer on the same Wi-Fi). The results come back by Copy or Share.
+
+1. On the computer, in the repository: `uv run tango sync peer`. If Windows asks whether
+   Python may use the network, allow it on private networks. Leave it running.
+2. On the phone: Settings, **Two phones in sync**, **Sync lab**.
+3. Without earphones: **Measure the audio clock (60 s)**; leave the phone alone until it
+   ends.
+4. Connect the Bluetooth earphones; **Measure the audio clock (60 s)** again. The first line
+   of "This phone's sound" should name them. The same with a wired set, if there is one.
+5. Without earphones: **Tap along (20 clicks)**, **Start**, tap the circle on every click by
+   ear; then **Tap again** twice more, and **Back**. Three runs.
+6. The same three runs with each Bluetooth set, and with a wire if there is one.
+7. In **The link**, type the line the computer shows for the home Wi-Fi (address, then key;
+   of several lines, the one with the home network's address, usually 192.168...), then **40 round trips** three times, then **5 minutes** once (leave the screen on).
+8. **Open a hotspot**, read the text, **Continue**, and answer Android's dialogs; screenshot
+   each dialog. Location has to be on (Android 12 and earlier).
+9. Join the Wi-Fi name it shows from the computer, with the password it shows. Stop the peer
+   (Ctrl+C) and start `uv run tango sync peer` again; if Windows asks again, allow it, on
+   public networks too if it offers that.
+10. On the phone, type the new line the computer shows, then **40 round trips** three times
+    and **5 minutes** once. Then **Close the hotspot**, and put the computer back on the home
+    Wi-Fi.
+11. **Copy the results** (or **Share**) and send them, with a screenshot of the computer's
+    window and the dialogs from step 8.
+
+Open after this: the gates of 1a (audio scatter under 3 ms; three tap runs within 15 ms) and
+3a (the 8 best of 40 within 5 ms, on the home Wi-Fi and on the hotspot) wait for those numbers;
+everything in stage B waits for the second phone.

@@ -85,6 +85,8 @@
         <button id="export">Export progress</button>
         <label class="file">Import progress <input id="import" type="file" accept="application/json,.json" /></label>
         <button id="redo-quiz">Redo the first-run quiz</button>
+        <p id="sync-readout" class="hint readout" hidden></p>
+        <button id="open-sync">Two phones in sync</button>
         <p id="version" class="hint"></p>
       </details>
       <details id="packs" hidden>
@@ -237,6 +239,64 @@
       <p id="rate-result"></p>
       <button id="rate-skip">Skip</button>
     </main>
-    <div id="watermark" aria-hidden="true"></div>
+    <main id="sync" class="screen" hidden>
+      <!-- SPEC 11, "Two phones in sync"; P18 stage A: each phone's delay by tapping along. -->
+      <h2>Two phones in sync</h2>
+      <p id="sync-disclaimer" class="hint"></p>
+      <p class="hint">Dancing with two phones comes in a later version. Here now: your delay through the earphones you dance with, found by tapping along, and the Sync lab's measurements.</p>
+      <h3>Tap along</h3>
+      <p id="sync-output" class="hint"></p>
+      <p id="sync-kept"></p>
+      <button id="sync-tap" class="primary">Tap along</button>
+      <button id="sync-recheck">Tap along again · 12 clicks</button>
+      <h3>Measurements</h3>
+      <button id="sync-open-lab">Sync lab</button>
+      <button id="sync-back">Back</button>
+    </main>
+
+    <main id="tap" class="screen" hidden>
+      <h2 id="tap-title">Tap along</h2>
+      <p id="tap-how" class="hint"></p>
+      <p id="tap-output" class="hint"></p>
+      <button id="tap-pad" class="tap-pad" disabled>Tap here<br />on every click</button>
+      <p id="tap-count" class="hint"></p>
+      <p id="tap-result"></p>
+      <button id="tap-start" class="primary">Start</button>
+      <button id="tap-back">Back</button>
+    </main>
+
+    <main id="synclab" class="screen" hidden>
+      <h2>Sync lab</h2>
+      <p class="hint">Measurements for two phones in sync. Nothing here changes your drills. When you are done, Copy the results and send them.</p>
+      <h3>This phone's sound</h3>
+      <pre id="lab-audio" class="diag"></pre>
+      <button id="lab-clock">Measure the audio clock (60 s)</button>
+      <h3>Tap along runs</h3>
+      <p class="hint">Three runs on each output: the phone's speaker, a wire, each Bluetooth set.</p>
+      <pre id="lab-taps" class="diag"></pre>
+      <button id="lab-tap">Tap along (20 clicks)</button>
+      <h3>The link, with your computer</h3>
+      <p class="hint">On the computer run <code>tango sync peer</code>, then type the line it shows.</p>
+      <label>Address and key
+        <input id="lab-peer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.20:47100 abcd-efgh-jkmn" />
+      </label>
+      <div class="row"><button id="lab-link" class="primary">40 round trips</button><button id="lab-drift">5 minutes</button></div>
+      <pre id="lab-link-out" class="diag"></pre>
+      <div id="lab-hotspot-box" class="stack" hidden>
+        <h3>This phone's hotspot</h3>
+        <p class="hint">For the link without a router: the computer joins this phone's Wi-Fi.</p>
+        <button id="lab-hotspot">Open a hotspot</button>
+        <div id="lab-hotspot-before" class="stack" hidden>
+          <p id="lab-hotspot-text"></p>
+          <div class="row"><button id="lab-hotspot-go" class="primary">Continue</button><button id="lab-hotspot-cancel">Cancel</button></div>
+        </div>
+        <pre id="lab-hotspot-out" class="diag" hidden></pre>
+        <button id="lab-hotspot-close" hidden>Close the hotspot</button>
+      </div>
+      <h3>Results</h3>
+      <div class="row"><button id="lab-copy">Copy the results</button><button id="lab-share">Share</button></div>
+      <button id="lab-clear">Clear the results</button>
+      <button id="lab-back">Back</button>
+    </main>    <div id="watermark" aria-hidden="true"></div>
   </body>
 </html>
