@@ -4195,6 +4195,98 @@ Stills, on the owner's machine under `out/anim/`: `walk_in-f3.behind_leader.c1.p
 `back_ochos-f3.back_hand.c2.4.png`, `molinete_right-f3.back_hand.c5.9.png`,
 `walk_in-f2.grip.c1.png` (the grip before the thumb's last change).
 
+### 17.24 His right hand in the turning clips, the lift that still jumps, and the arch (Fable, 2026-12-14) **[rulings; items 1 to 3 to build, in this order; item 4 a proposal; two trials baked by me and not committed]**
+
+Bakes of this round: tagged, `TANGO_CLEAR_SOLVE=1`, the characters' sizes, in my own
+worktree's `out/`. Three codes: main before SOLVER 20.10's items 8 and 9 (`528b898`), main
+with them (`ab0184c`), and main with one line tried (`wrist_most` giving `WRIST_REST` to his
+resting right hand in every clip, not only where it is laid on its fingers).
+
+| his right hand | molinete_left, before 8 and 9 | molinete_left, main | molinete_left, `WRIST_REST` tried | back_ochos, main (`528b898`: 8 and 9 do not touch it) | back_ochos, `WRIST_REST` tried |
+| --- | --- | --- | --- | --- | --- |
+| fingertip furthest off | 6.5 cm (2.57) | 6.5 (2.57) | 3.9 (6.97) | 7.6 (0.93) | 5.7 (3.57) |
+| palm on her; furthest off | 90 %; 3.3 cm | 90 %; 3.3 | 100 %; 1.4 | 93 %; 4.3 | 98 %; 5.9 |
+| lift jumps over 1 cm left after the smoothing | 0 | 1: his 1.1 cm at 7.20 | 1: his 1.1 at 7.20 | his 0 (hers 3 of 1.1) | his 8, up to 2.3 at 3.4 to 4.0 |
+| the last laying added past the smooth lift | 0.8 cm | 1.5 | 1.5 | 0.5 | 2.0 |
+| the wrist moved out of her | 3.3 cm | 3.7 | 3.7 | 1.8 | 7.2 |
+| his hand on her back, along the spine; swings | 1.7 cm; 1 | 1.8; 1 | 1.8; 1 | 2.2; 1 | 5.7; 2 (warns) |
+| first joints kept | -15 to -7 | -15 to -7 | -15 | - | -15 |
+| the gate | passes | passes | passes | passes | passes |
+
+**What is right (the ruling).** His right hand lies on her back with its palm on her through
+the whole clip and its fingers lying on her, across her back: no fingertip more than 3 cm
+off, nothing of it bent back as a resting shape, and it does not hop. It may slide along
+her as the couple turns (the owner, 2026-12-06). Today's turning clips miss that by the
+fingertips (6.5 to 7.6 cm) and by the palm (90 to 93 % of the counts). So `FINGER_OFF` and
+`HAND_OFF` warn rightly and their limits stay.
+
+**The trace of item 3 (molinete_left after items 8 and 9).**
+
+- *The palm at 90 % is not new.* The bake before items 8 and 9 has the same 90 %, off for up
+  to 0.43 count and 3.3 cm, and the same fingertip. It is the turning clips' standing fault
+  (17.23, "left open").
+- *The lift jump is new, and it is item 8's.* At count 7.0 her right upper arm stands in his
+  hand's home (the clear table, sample 270: his index knuckle 1.9 cm in; 1.0 before items 8
+  and 9). His weight is still on its way back over his left foot then (20.10 item 8: the
+  return runs to 7.5), so he stands 1 cm nearer her arm than he did. The first laying's lift
+  jumps 4 times (5 before), it is smoothed, and the second laying has to add 1.5 cm past the
+  smooth lift (0.8 before): one step between two samples is then 1.1 cm, over `LIFT_JUMP`
+  by a millimetre. His hand's swing on her back is there in both (one swing over 2 cm, at
+  7.30 before and 7.20 now). The release gate passes: it reads bones, and no bone jumps.
+
+**What the trial says.** A wrist that bends back to 70 is what brings the fingers down
+(17.22 said so; molinete_left: 3.9 cm and 100 %). But it gives the clearing a longer hand
+to push: in back_ochos at 3.4 to 4.0, 17.22's old event, his wrist is moved 7.2 cm out of
+her and the last laying adds 2.0 cm in steps of up to 2.3. So the wrist cannot come first.
+The smoothing has to hold what the last laying adds; then the wrist.
+
+**Items (Opus), one commit each.**
+
+1. **The smooth lift takes in what the last laying added.** After the second laying, where
+   a hand's lift still steps more than `LIFT_JUMP` between two samples, the envelope of
+   17.15 is made again from the lifts as found at the second laying (the smooth lift plus
+   what was added) and the hands are laid once more at it; at most twice more. `LIFT_JUMP`
+   is not changed. Accept: molinete_left, lift jumps 0 (1 now); back_ochos, hers 0 (3 of
+   1.1 cm now); no clip of the seven of 17.23 has more jumps than today, `CLEAR_FAIL` 0, the
+   gate passes, no arm row over 35 degrees a sample; the bake's time for the hands reported
+   (280 s a clip now). Back to me if a clip needs more than two more layings: the lifts per
+   sample round the worst jump.
+2. **`WRIST_REST` for his resting right hand in every clip**, on item 1 (`wrist_most`
+   without `on_fingers`; `ON_FINGERS` still chooses the laying). Accept, against today's
+   bakes: molinete_left, molinete_right, back_ochos, forward_ochos and turns1: his fingertip
+   at most 4.0 cm off (6.5 to 7.6 now; tried: 3.9 in molinete_left), his palm on her 97 %
+   or more (90 to 93), lift jumps 0, his hand on her back not over the 4 cm and 2 swings it
+   is warned at, `CLEAR_FAIL` 0, the gate. The walks and the figures in place are not to
+   change (they already use it). Back to me if back_ochos at 3.4 to 4.0 still steps after
+   item 1: then per sample there, which part of his hand is in which part of her, the lift
+   and his track's `t`.
+   *Aim, reported, not holding the commit:* the fingertip under 3 cm, so that `FINGER_OFF`
+   is quiet; the first joints above -15.
+3. **The arch (17.21 A3), on 17.23's grip.** The owner, 2026-12-13: "Her hand should be
+   almost resting on his, it be in the air like an arch". It is her right hand on his left,
+   in the grip; it was drafted once (17.21's item 4: the heel 0.0 cm off his palm, her
+   knuckles 1.8 and 1.6 cm off, both as asked) and fell with A4's finger counts, which
+   17.23 has since answered another way. Build A3 alone: the heel of her hand touches his
+   palm, her knuckles are `GRIP_ARCH` 2.0 cm further off it than touching, her fingers start
+   straight above his hand and close as 17.23 has them (past his forefinger). Accept, in
+   walk_in, cadencia_in_place and forward_ochos: heel within 0.3 cm of his palm; knuckles
+   1.5 to 2.5 cm off it; `GRIP_IN` 0.3 cm at most; closed past each other no more than
+   today (0.7 to 1.4 cm); every grip joint 0.0 degrees a sample; one candidate a clip, no
+   excess in the walks; from `behind_leader` still a closed hand (17.22's test: nothing of
+   his stands out of it); from `grip` air shows under her palm. Stills of both, count 1,
+   beside today's. The fingertip counts of 17.21 and 17.22 are not asked. Back to me if her
+   fingers no longer reach his hand from the arch (then how many hold, and the still).
+4. **A proposal, not to build unless the coordinator or the owner sees a twist:** his free
+   foot that waits on the floor (20.10 item 8) lifts 35.3 degrees off his heading in the
+   right molinete and 28.5 in the left (11.2 and 10.2 before). If that reads as a twisted
+   foot in the Feet view: while it waits it turns on its ball with his hips, as both feet do
+   through the run on both feet, and lifts from there. Acceptance then: it lifts within 15
+   degrees of his heading, in contact until then, and nothing else of item 8 moves.
+
+**Not known.** Whether item 1 quiets back_ochos with the longer wrist (not tried: it needs
+the code). Whether the first joints leave -15 once the hand lies flatter: in the trial they
+did not. Whether the arch shows at the app's size.
+
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
 The owner, 2026-12-10, on the app: "ochos don't look like ochos. She is just walking back",

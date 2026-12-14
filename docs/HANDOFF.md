@@ -5086,3 +5086,19 @@ the table at the end of SOLVER 20.10.
   hand moving on his back in `molinete_left`, his on hers in `turns1`).
 
 Re-bake: `molinete_right`, `molinete_left`, `turns1`, `cadencia_right_turn`.
+
+## The open hand items: rulings and three items for Opus (Fable, 2026-12-14)
+
+SOLVER 17.24. Nothing in the code, the content or the values changed; this is docs only.
+
+- His right hand in the turning clips: fingertips 6.5 to 7.6 cm off and the palm on her 90
+  to 93 % is a fault, and the warnings stay. Tried: his wrist bending back to 70 in every
+  clip. molinete_left: fingertip 3.9 cm, palm 100 %. back_ochos: fingertip 5.7, palm 98 %,
+  but the hand's lift then steps 8 times, up to 2.3 cm. So first item 1 (the smooth lift
+  takes in what the last laying added), then item 2 (the wrist).
+- molinete_left after 20.10's items 8 and 9: the palm's 90 % was there before them. The
+  lift jump at 7.20 is theirs: his weight comes back later, he stands 1 cm nearer her right
+  arm at count 7, and the last laying adds 1.5 cm where it added 0.8. Item 1 is its cure.
+- The arch is her right hand on his left in the grip (17.21 A3), not her left hand on his
+  back. Item 3 builds it alone on 17.23's grip.
+- Item 4 is a proposal for the waiting foot's 35 degrees, only if it reads as a twist.
