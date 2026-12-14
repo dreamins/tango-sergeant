@@ -6159,7 +6159,7 @@ cannot change that. Two items, each with the step to try through `--step`:
 
 Then I set the two steps in `figures.yaml` and refit.
 
-### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 not built, back to Fable (2026-12-14), see the end; item 7 a proposal]**
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 replaced by items 8 and 9, to build, see the end; item 7 withdrawn]**
 
 The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
 partners move fully", has the table: ours before and now, and the lessons). Done in content
@@ -6515,3 +6515,102 @@ Yours to say: whether his weight may take the whole last step of a two-foot run 
 back over the named foot (SOLVER 5 and its test), and whether his weight on a step out of a
 turn may leave when hers leaves her pivoting ball. With both, item 6's acceptance is met by
 0.01 cm in `molinete_right`.
+
+**Second ruling of 2026-12-14 (Fable): the forward ochos without the heads; item 7
+withdrawn; the gusto measures.**
+
+*`forward_ochos`: his chest 16, the embrace 14 cm open with her first step.* The version
+above (chest 20 with her second and third steps) baked with their heads 2.0 to 2.4 cm into
+each other at count 1.90. In the solve the middles of their shoulders came to 25.6 cm there
+(27.9 with the collecting steps, which baked clean). Moving his steps or opening the
+embrace with her second step did not change it (25.5 to 26.3, or check 16 at 48.7 cm on
+the rig). What does: his `chest` -16, 16, -16, 0 and `open` 0.14 with her first step. The
+shoulder middles are then 28.0 cm apart at the nearest, and the tagged bakes of
+`forward_ochos` and `seq1` have neither the head warning nor the palm warning. Her feet
+land 22, 33, 29 and 28 cm apart (16, 25, 25, 30 with the collect; 18, 32, 33, 26 at chest
+20); her pelvis travels 123 cm (105). On both sizes, figure and `seq1`: no failure; chests
+28 to 49 cm (check 5 fails at 25 and at 50, so the far end is now the thin one, for
+review); shoes 1.1 cm apart on the rig, 0.7 in `seq1` on the default bodies as before.
+
+*Item 7 is withdrawn.* The reading I owed: neither ocho lesson I hold (the forward ocho
+lesson of the channel the teacher recommended, and lesson video C) has him walk backward in
+front of her forward ochos. In both he stays where he is, turning his chest and stepping a
+little to the side, and her steps land in front of his feet, about a foot's length clear of
+them. So there is no lesson to say when his foot leaves in a travelling version, and
+nothing to build from. `travelling_forward_ochos` stays as it is, at its present size, in
+no drill; whether the forward ochos travel at all is the owner's question (figure note,
+question 6).
+
+*Gusto, measured on the rig sizes against the lessons (by eye; half a slow is a count).*
+
+| | ours | lesson | short? |
+|---|---|---|---|
+| forward ochos, her pelvis on its way at her landing | 35 to 79 % | about half | no |
+| forward ochos, her turn | 78 to 116 degrees in 1.0 to 1.1 counts of the step's 2, eased, feet together | about a third of the step (lesson video C, feet close-up), feet together | no: sharper would be `flow.end`, for every clip, and the owner asked for flow |
+| forward ochos, her hips from her chest | up to 70 degrees | 60 to 80 | no |
+| back ochos, her turn | 130 degrees in 0.9 count of 2, peak 169 a count | not read (the lesson is solo) | |
+| back ochos, her hips from her chest | up to 64 | not read | |
+| molinete, her turns | 80 to 105 degrees in half a count of 1, peak 197 to 282 a count | a quick turn inside each quick step | no |
+| molinete, her hips from her chest | up to 56 | clearly turned on forward and back steps | no |
+| his pelvis, rise and fall | 0.5 to 1.4 cm | level, by eye | no |
+| her pelvis, rise and fall | 1.2 cm in the forward ochos; 7.4 in the back ochos, 7.9 in the molinete | level, by eye | **over, not short** |
+
+Nothing was short where content could add. The one difference is the other way: with the
+long steps of 20.10 her hips come down 7 to 8 cm in the back ochos and the molinete (check
+11 allows 9), and the lessons' followers stay level. It comes with the step length (her
+leg reaches by lowering). Not changed here: smaller steps would undo the size the owner
+asked for. If the owner sees her bob, the mend is in the solver (the standing knee, or the
+reach from the ankle), and would be an item then.
+
+**Ruling on item 6 (Fable, 2026-12-14): yes to both; items 8 and 9, to build (Opus).**
+Opus's trace stands: the 47 cm is his pelvis going 10 cm straight away from her in half a
+count, and the 42.5 at 11.80 is her leaving before he does. Item 6 as written (her path) is
+withdrawn; these two replace it.
+
+**Item 8: at the end of a run of pivots on both feet his weight comes back over the named
+foot across the whole last step.** SOLVER 5 ("The pivot on two feet") had it go back "over
+the whole of the last pivot", 0.4 of a count. That was mine and it is what throws him away
+from her. A dancer coming out of a turn on both feet settles onto the one foot as he
+arrives, with her. New rule: the return runs from the start of the last pivot's window to
+his arrival (`land + weight.after * duration`), eased as the other shifts are. Until the
+run's last step his weight is held between his feet, as now.
+Accept, on both sizes:
+(a) in `molinete_right` and `molinete_left` the chests are no more than 41.0 cm apart from
+his first pivot on both feet to her landing after his last (counts 5 to 9.5 in the right
+one), measured at build time; the regression test asks for under 41.5, so that it does not
+hang on a hundredth of a centimetre;
+(b) his other foot does not leave the floor, and no pivot on one foot of his starts, before
+his pelvis is over the named foot. If the step after the run (the right molinete's first
+turn on the right foot alone, pivot from 9.3) would start before his arrival at 9.425,
+say so with the numbers and stop: then the return ends where that pivot starts, and I rule
+again;
+(c) her places in the two molinetes are refitted until the correction is under 0.1 cm;
+every figure and drill passes; no other `correction_max` moves by more than 0.5 cm; her own
+shoes in `molinete_left` (7c, a warning, 1.5 cm now) may come to 1.7, no further;
+(d) `test_on_a_pivot_on_both_feet_neither_foot_travels_and_the_weight_goes_between` keeps
+every line about the feet, the half turn and the weight held between them. Its two lines
+about the return are rewritten for the new rule: at the middle of the last pivot he is
+between a fifth and four fifths of the way back, and at his arrival he is over the named
+foot (under 1e-6). SOLVER 5's sentence is rewritten with it. This is a change of rule, not
+of a limit; it is listed for review.
+
+**Item 9: on his step out of a turn his weight leaves when she leaves her pivoting ball.**
+Where she makes a flow pivot in the step with which he steps out of a run of pivots, and
+18.9 C (`weight.turning`) would start his weight later than her passage leaves her ball,
+his weight starts at that moment instead; never before his stepping foot is down, and
+never later than now. The owner's own words for this step of the molinete, 2026-12-07:
+"Reaches 30 takes weight then we move with partner to collect." Only the start moves; his
+arrival does not.
+Accept, on both sizes, with item 8 built:
+(a) `molinete_right`, chests no more than 41.0 cm apart from count 9.5 to the end (42.5 at
+11.80 now), the test under 41.5 as in item 8;
+(b) the rule is in the solver, not a per-clip override, and the clips it changes are named:
+I expect the two molinetes and `turns1`, and the cadencia turns only if she makes a flow
+pivot in his step out. Any other clip that changes: say which and by how much;
+(c) every figure and drill passes; her places refitted where a correction moves; no
+`correction_max` moves by more than 0.5 cm; nothing in `checks.py` or the limits changes.
+If item 9 cannot be a rule without moving clips beyond (b), build item 8 alone and say so:
+the right molinete then stays at 42.5 at 11.80, which I take over 46.7.
+
+Clips to re-bake after 8 and 9: `molinete_right`, `molinete_left`, `turns1`,
+`cadencia_right_turn`, and any other the build names.

@@ -5007,3 +5007,29 @@ taking its weight as she leaves her ball, `molinete_right` is 40.99 cm at the mo
 
 Nothing in `solve.py`, `motion.yaml`, `checks.py` or `choreo/` changed. No clip changes;
 nothing to re-bake.
+
+## Forward ochos, second version; item 7 withdrawn; gusto measured (Fable, 2026-12-14, later)
+
+On `fable-next`, rebased onto main after the P18 rulings.
+
+- `forward_ochos`: his chest 16 on all three steps and the embrace 14 cm open with her
+  first step, in place of 20 and 10. The bake of the earlier version put their heads 2 cm
+  into each other; this one bakes without that warning and without the palm one, in the
+  figure and in `seq1`. Her feet land 22, 33, 29, 28 cm apart (16, 25, 25, 30 before the
+  round). Thin, for review: the chests reach 49 cm (check 5 fails at 50).
+- SOLVER 20.10 item 7 is withdrawn: no lesson I hold has him walk back in front of forward
+  ochos, so there is nothing to build from. `travelling_forward_ochos` is unchanged.
+- Gusto in the ochos and molinetes against the lessons: a table at the end of SOLVER 20.10.
+  Nothing is short. Her hips rise and fall 7 to 8 cm in the back ochos and the molinete,
+  where the lessons are level; left, since it comes with the step length.
+
+Re-bake: `forward_ochos` and `seq1`.
+
+## SOLVER 20.10 item 6: ruled, items 8 and 9 for Opus (Fable, 2026-12-14)
+
+Yes to both of Opus's questions. Item 8: out of a run of pivots on both feet his weight
+comes back over the named foot across the whole last step, to his arrival, not inside the
+last pivot's 0.4 count (a change to SOLVER 5 and to two lines of its test; for review).
+Item 9: on his step out of a turn his weight leaves when she leaves her pivoting ball.
+Acceptance for each is at the end of SOLVER 20.10; the target is chests at most 41.0 cm in
+both molinetes, the test under 41.5. Item 6 as written is withdrawn.

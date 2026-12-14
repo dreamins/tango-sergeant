@@ -1571,21 +1571,22 @@ def test_back_ochos_are_larger_and_her_chest_has_met_him_before_her_foot_turns(m
 def test_his_side_steps_in_the_forward_ochos_do_not_collect():
     # The owner, 2026-12-07: "he steps to side but doesn't collect then changes weight and
     # again doesn't collect". SOLVER 20.10, ruling of 2026-12-14: his foot coming in crossed
-    # hers in the air and held his chest at 12 degrees; going straight out it turns 20 and
-    # her two middle steps land with her feet 30 cm or more apart (25 before).
+    # hers in the air and held his chest at 12 degrees; going straight out it turns 16 and
+    # her first three steps land with her feet 22, 33 and 29 cm apart (16, 25, 25 before).
+    # At 20 degrees (33 and 33 cm) the bake put their heads 2 cm into each other.
     steps = LIB.figures["forward_ochos"].steps
     lead = [s.leader for s in steps[:4]]
     assert [rs.action for rs in lead] == ["side"] * 4
     assert [bool(rs.direct) for rs in lead] == [False, True, True, True]
     assert not any(rs.collect for rs in lead)
-    assert [rs.chest for rs in lead] == [-16, 20, -20, 0]
+    assert [rs.chest for rs in lead] == [-16, 16, -16, 0]
     couple, report = _report("forward_ochos")
     assert report.failures == []
     poses = sample(couple, MOTION)
     her = poses.dancer("follower")
-    for rec in couple.follower.landings[1:3]:
+    for rec, least in zip(couple.follower.landings[:3], (0.20, 0.31, 0.27), strict=True):
         i = poses.index(rec.land)
-        assert np.linalg.norm(her.ball["LF"][i, :2] - her.ball["RF"][i, :2]) >= 0.30
+        assert np.linalg.norm(her.ball["LF"][i, :2] - her.ball["RF"][i, :2]) >= least
 
 
 def test_the_zigzag_turns_her_hips_past_a_quarter_between_steps():

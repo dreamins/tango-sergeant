@@ -227,10 +227,13 @@ def _flow_report(name, motion=MOTION, lib=LIB):
 
 def test_a_landing_travels_with_its_balls_apart():
     # Today's forward_ochos: he steps to the side with every ocho, so all four of his steps
-    # travel; her first lands 15 cm from the other foot, her other three 28 to 29.
+    # travel. Since 2026-12-14 (the embrace 14 cm open with her first step) her first lands
+    # 22 cm from the other foot, over the 20 that counts as travelling, so all four of hers
+    # travel too and check 17 now watches her first step as well; until then it landed 15
+    # to 16 cm away and only her other three counted.
     couple, poses, report = _flow_report("forward_ochos")
     assert travelling(couple, poses, "leader", MOTION.checks.flow_travel) == {0, 1, 2, 3}
-    assert travelling(couple, poses, "follower", MOTION.checks.flow_travel) == {1, 2, 3}
+    assert travelling(couple, poses, "follower", MOTION.checks.flow_travel) == {0, 1, 2, 3}
     # forward_ochos as on 2026-12-12: he closes beside his standing foot (balls 15 to 16 cm
     # apart) and does not travel; her second and third steps do (27 and 25 cm), her first
     # lands 11 cm from the other foot and her last 18.
