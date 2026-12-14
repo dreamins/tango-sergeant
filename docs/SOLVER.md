@@ -6159,7 +6159,7 @@ cannot change that. Two items, each with the step to try through `--step`:
 
 Then I set the two steps in `figures.yaml` and refit.
 
-### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling, see the end; items 1 and 5 wait for the owner's answers]**
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 not built, back to Fable (Opus, 2026-12-14), see the end; item 5 waits for the owner's count]**
 
 The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
 partners move fully", has the table: ours before and now, and the lessons). Done in content
@@ -6348,3 +6348,46 @@ class).
 `test_a_large_pivot_after_a_quick_starts_as_the_weight_starts` (her foot 4.35 m/s when the
 figure is taken on quicks) and drops her hips 8.9 cm on the rig; 10 cm on the third fails
 15a (her twist over the limit 0.67 count, at most 0.60).
+
+**Item 1 not built, back to Fable (Opus, 2026-12-14).** Neither (a) nor (b) fails where
+item 1 acts. Their overlaps are not a free foot passing a standing foot: in (a) both feet
+are in the air, and in (b) her landing is on his standing foot. A way round a standing foot
+that leaves the landings where they are does not touch either one. Nothing in `solve.py` or
+`motion.yaml` was changed. Her places were refitted as before (by the correction, a scratch
+refit, until under 0.1 cm), and both sizes gave the same numbers. `tango anim check` now takes
+`--step`, and 7b says whether each of the two shoes is on the floor or in the air
+(`test_anim_check_takes_a_step_and_says_where_the_shoes_meet`).
+
+*(a) `forward_ochos`, his `chest` -20, 20, -20.* 7b fails 5.0 cm at count 3.37, his LF
+against her RF, both in the air (2.0 and 2.2 cm up), balls 12.1 cm apart. His LF is on its
+way out of his collect (released 2.2, down at 4.0). Her RF is on its way from the tuck of
+her 116-degree pivot to her landing (released 2.3, down at 4.0), and its path bows 12 cm
+toward him. The two cross in plan at the same moment. The same happens in the step before:
+3.4 cm at 1.37, his RF against her LF, both in the air. Her free foot passes his standing RF
+3.8 cm clear, so item 1 has nothing to do there. Over Fable's range, his `chest` 16, 20, 24
+and 28 give 2.1, 5.0, 7.5 and 8.5 cm at 3.37, always with both feet in the air. Only at 28 is
+there one overlap of item 1's kind, and it is not the largest: 2.1 cm at 3.67, her free RF
+past his standing RF. Her places refitted for 20: (0.041, 0.276), (0.265, -0.305), (0.301,
+0.264), (0.121, 0.108).
+
+*What clears it is content:* his three side steps `collect: false, direct: true` (20.7,
+from where his foot stands, as the owner's 2026-12-07 "steps to side but doesn't collect"
+describes). His landings and her places do not move, and the two free feet no longer cross.
+With `chest` -20, 20, -20, 7b passes (the shoes 1.1 cm apart) and her feet are 16, 32, 33
+and 26 cm apart at her landings (his 29, 39, 39, 42). It then fails only 5: the chests are
+24 cm apart at count 1.90 in the figure, and at 43.90 in `seq1`. By the acceptance's last
+line, that is content for Fable. With `chest` -16, 16, -16 and the same steps, everything
+passes on both sizes in `forward_ochos`, `seq1` and `turns1`. Her feet are 16, 28, 29, 28 cm
+apart, the shoes 1.1 cm apart (0.7 in `seq1` and `turns1`, as today), and `seq1`'s
+correction is 1.4 cm, as today. Her places for 16: (0.011, 0.281), (0.236, -0.283), (0.267,
+0.249), (0.104, 0.134).
+
+*(b) `travelling_forward_ochos`, his steps at x -0.34, -0.30, -0.30, -0.23.* 7b fails 8.1
+cm at count 1.80. That is her LF coming down onto his standing LF (0.6 cm up), and from her
+landing at 2.0 to his LF leaving at 2.2 both shoes are on the floor, 7.8 cm into each other,
+the balls 8.2 cm apart. The cause is her refitted landing itself, which his frame puts on
+his foot. With 14 and 18 cm longer steps it is 9.0 cm, the balls 6.0 and 4.2 cm apart. When
+his second step moves 8 cm to either side, her RF lands on his standing RF at 4.0 instead:
+7.1 cm with both on the floor, 7.5 at 4.33. Item 1's kind does occur in this variant, but it
+comes second: his free RF passes her standing RF 1.1 cm into it at count 0.77 (3.0 and 4.6 cm
+with the longer steps). Building item 1 would remove that one and leave the landing.

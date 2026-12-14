@@ -1618,3 +1618,20 @@ def test_anim_check_prints_how_far_apart_the_partners_shoes_are():
     assert result.exit_code == 0, result.output
     gap = _report("walk_in")[1].metrics["shoe_gap_min"]
     assert f"shoes {gap * 100:.1f} cm apart" in result.output
+
+
+def test_anim_check_takes_a_step_and_says_where_the_shoes_meet():
+    # SOLVER 20.10, item 1 (not built): `--step` on `tango anim check`, and test 7b names
+    # whether each of the two shoes is on the floor or in the air where they meet. With his
+    # chest at 20 degrees in the forward ochos the shoes meet with both feet in the air.
+    from typer.testing import CliRunner
+
+    from tango_sergeant.cli import app
+
+    chest = [f"forward_ochos.{i}.leader.chest={c}" for i, c in enumerate((-20, 20, -20))]
+    args = ["anim", "check", "forward_ochos"]
+    for item in chest:
+        args += ["--step", item]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1, result.output
+    assert "leader LF (in the air) and follower RF (in the air)" in result.output

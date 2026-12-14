@@ -95,9 +95,14 @@ def segment_distance(a1, b1, a2, b2) -> np.ndarray:
 
 
 def _shoe_gap(lead: DancerPoses, foll: DancerPoses, motion: Motion) -> tuple[float, tuple]:
-    """The least gap between a leader's shoe and a follower's shoe that are both low."""
+    """The least gap between a leader's shoe and a follower's shoe that are both low, and where:
+    (sample, the two feet, each on the floor or in the air there)."""
     c = motion.checks
     best, where = math.inf, (0, "")
+
+    def state(d: DancerPoses, foot: str, k: int) -> str:
+        return "on the floor" if d.contact[foot][k] else "in the air"
+
     for lf in FEET:
         a1, b1 = _shoe(lead, lf, motion.rig.body("leader"), c)
         for ff in FEET:
@@ -107,7 +112,10 @@ def _shoe_gap(lead: DancerPoses, foll: DancerPoses, motion: Motion) -> tuple[flo
             gap = np.where(low, gap, np.inf)
             k = int(np.argmin(gap))
             if gap[k] < best:
-                best, where = float(gap[k]), (k, f"leader {lf} and follower {ff}")
+                text = (
+                    f"leader {lf} ({state(lead, lf, k)}) and follower {ff} ({state(foll, ff, k)})"
+                )
+                best, where = float(gap[k]), (k, text)
     return best, where
 
 

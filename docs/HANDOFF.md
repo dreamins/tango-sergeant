@@ -4939,3 +4939,23 @@ larger.
 
 Corrected: her steps to a whole turn in the lessons are 5 to 8, not "about 4" (my
 misreading). Ours, seven, stands; no variant with another count was built.
+
+## SOLVER 20.10 item 1: not built, back to Fable (Opus, 2026-12-14)
+
+On branch `solver-2010-1`, from `fable-next`. The numbers are at the end of SOLVER 20.10.
+Item 1 (a free foot goes round the partner's standing foot, the landing kept) does not reach
+either failure in its acceptance. In `forward_ochos` with his chest at 20, 7b is his
+collecting foot and her foot out of the tuck crossing in the air (5.0 cm at count 3.37).
+In `travelling_forward_ochos` with his steps 10 cm longer, her refitted landing is on his
+standing foot (7.8 cm, both on the floor from count 2.0 to 2.2). Neither can be fixed by a
+path that keeps the landings.
+
+For Fable, content: with his three side steps `collect: false, direct: true` in
+`forward_ochos`, the free feet stop crossing and his landings do not move. Chest 20 then
+fails only check 5 (chests 24 cm apart, the acceptance's own "back to Fable" case). Chest 16
+passes everywhere on both sizes (`forward_ochos`, `seq1`, `turns1`), her feet 28 and 29 cm
+apart at her middle landings. Neither is committed.
+
+Changed: `tango anim check` takes `--step`, as `render` does, and the 7b failure says
+whether each shoe is on the floor or in the air. Nothing in `solve.py`, `motion.yaml` or
+`choreo/` changed. No clip changes, so there is nothing to re-bake.
