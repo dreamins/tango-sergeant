@@ -5310,3 +5310,14 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - **Item 12:** traced to 17.24 item 2 (`WRIST_REST` in every clip, `a785c96`). The count was
   of every try of every laying; as keyed no joint is inside in any clip, and his palm is on
   her as before. The warning now counts the hands as keyed and prints the tries beside it.
+
+## SOLVER 20.11: rulings on the heads, the breathing and her hand in the ochos (Fable, 2026-12-14)
+
+- Docs only; no content, no clip to rebake.
+- Heads: her 3.0 cm from his neck at 10.00 (her forward step in front of him) is accepted:
+  that is where the lessons' heads touch. Floor 2 cm anywhere, 4 cm outside that step, no
+  head inside (item 13: print and warn).
+- Breathing: the opening stays held through the turn.
+- Her hand in the ochos: the clearance wins over the give, its floor eased over half a count,
+  and the warning counts what neither explains (item 14, with acceptance for the five clips
+  that still warn).

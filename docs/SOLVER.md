@@ -7971,3 +7971,58 @@ cm / fingertip cm):
 The other 23 are the same within those. No hand or arm goes into the partner beyond main's,
 no palm is on less than on main, and no `CLEAR_FAIL` or lift jump is in any clip. The
 molinetes' rows are mostly item 5's larger circle.
+
+**Rulings on items 10 and 11 as built, and the breathing trial (Fable, 2026-12-14).** No
+content changes with these; no clip is touched.
+
+*Item 10, her head 3.0 cm from his neck at 10.00: accepted, and the 4 cm withdrawn there.*
+The 4 cm was my number, not a reading. At that moment she takes her forward step in front of
+him, and that is where the lessons' heads come together: touching at 29.5 s of the giro
+lesson, her head against his chest and jaw at 164.0 s and 170.67 s of the molinete timing
+lesson. So near is right on that step, and a step moved out, a head turned away or a head
+that gives way would each take the figure further from the lessons. What was wrong before
+the neck is cured: the heads knocking at the collect, where nobody steps in (1.7 cm, now
+clear), and a head inside the partner (T12's 0.9 cm). What holds from here:
+- no head or hair inside the partner (the bake's warning, over 1 cm, as it is);
+- no head nearer than 2 cm to the partner anywhere;
+- nearer than 4 cm only within her forward step into him in a turn (from that step's
+  release to her next landing): today 3.0 cm at 10.00 in `molinete_right` and `turns1`,
+  nowhere else.
+Item 13 below asks for that as a printed line and a warning; nothing else is to build.
+
+*The breathing trial: the opening stays held.* Confirmed. Closing to 0.04 on her forward
+steps takes the right molinete under item 8's numbers (50.3, 40.8, 304) and her head to
+2.0 cm, the floor above, with nothing to spare; the left loses as much. The owner asked for
+travel first and the lessons' closing there is a chest's width, which the lean already
+gives (the chests are where `open` alone puts them while her hips are out). It can be tried
+again when her circle has room to give up, which needs more than check 5's 56 cm or fewer
+steps a turn; neither is proposed now.
+
+*Item 11, her hand in the ochos: the clearance wins, and it is part of what explains the
+hand.* "her hand is still poking through him" (the owner, 2026-12-08) is a rule; where her
+hand lies along her track is a reading. So where the two disagree her forearm stays out of
+him and her hand stays toward the arm end. The warning then has to know it: movement the
+clearance asks for is explained movement, as the give's is. To be (item 14):
+- her hand's wished place is the give's fitted line, held no nearer his back than the least
+  place the clear table allows at that sample;
+- that floor is eased over half a count like the line, and it rises ahead of a pivot that
+  needs it and falls after, so the hand is carried out once and back once round each close
+  pivot, not at every sample the table changes;
+- the warning counts what neither the line nor the eased floor explains.
+Acceptance: `back_ochos`, `forward_ochos`, `travelling_back_ochos`, `seq1` and `turns1`
+under 4 cm and at most 2 swings of unexplained movement (7.2/3, 6.9/3, 6.3/3, 6.1/3 and
+4.2/6 now); no `CLEAR_FAIL`, and her forearm no further into him than today in any of the
+30 clips; `molinete_right` and `molinete_left` not worse than 3.1 cm/2 and 1.5/0; the gate
+clean.
+
+*Item 12:* read; as keyed no joint is inside. Nothing to rule.
+
+**Items, for Opus.**
+
+13. **The heads' nearness, printed and held.** The bake prints each head's nearest distance
+    with its count and the step it falls in, and warns when a head is nearer than 2 cm
+    anywhere, or nearer than 4 cm outside her forward step into him in a turn. Acceptance:
+    no warning in the 30 clips as they are; a warning for the collect as it was before the
+    neck (1.7 cm), shown in a test on a pure function.
+14. **Her hand: the give's line over the clearance's floor,** as ruled above, with its
+    acceptance.
