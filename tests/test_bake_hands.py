@@ -127,6 +127,9 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     # clip laid once more, at most twice.
     assert "again = bool(stepping) and len(relaid) < LIFT_RELAYS" in SOURCE
     assert "LIFT_RELAYS = 2" in SOURCE
+    # Where jumps are left, the lifts round the worst, with what the last step lifted out of.
+    assert "NOTE the lift round the worst jump left (17.24)" in SOURCE
+    assert 'why.append(f"arm (lever {lever:.2f}) {depth * 100:.1f}")' in SOURCE
     # The arm too, on the posed mesh as the gate measures it: his elbow opens out of her side
     # (the wrist moves where the point is near it), smoothed over the clip and laid again.
     assert "arm = arm_deepest(me, side, mine, on)" in SOURCE

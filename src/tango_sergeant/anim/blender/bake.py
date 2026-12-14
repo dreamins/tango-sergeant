@@ -1982,6 +1982,7 @@ LIFT_SPEED = 0.20  # m a count: embrace.lift_speed when the poses file has none 
 LIFT_EXTRA = {"his": 0.0, "her": 0.0}  # 17.15: the most the last step added past the smooth lift
 LIFT_JUMPS: list = []  # (count, who, m)
 LIFT_RELAYS = 2  # 17.24: the smooth lift made again from a laying's lifts, at most so often
+LIFT_WHY: dict = {}  # 17.24: (who, sample) -> what the last step lifted the wrist out of
 # The arm out of the partner on the posed mesh: as she pivots, her side turns into his forearm
 # where no cell of his table is clear; his elbow opens away from her (his hand stays on her
 # back), each try by the depth over the point's share of the elbow's move.
@@ -3012,6 +3013,7 @@ def bake(
     HER_HOME.clear()
     HIS_HOME.clear()
     LIFT_EXTRA.update(his=0.0, her=0.0)
+    LIFT_WHY.clear()
     ELBOW_EXTRA.update(his=0.0, her=0.0)
     RECHECKED.update(his=0, her=0)
     GRIP_APART_SHORT[0] = GRIP_PLANE_LEFT[0] = GRIP_EXCESS[0] = 0.0
@@ -3579,6 +3581,8 @@ def bake(
                     # The arm itself (the forearm in her side as she pivots): its elbow moves
                     # out of what it is in, or, near the wrist, the wrist does.
                     was = math.inf  # the arm's depth before the last elbow move
+                    why: list[str] = LIFT_WHY.setdefault((who, k), [])
+                    why.clear()  # 17.24: the last laying's, per hand and sample
                     share = wish_share(targets["wish"][side], palm)  # 17.16's m, unheld
                     for _ in range(CLEAR_LIFTS + 1 + ELBOW_TRIES):
                         me.pose_arm(side, mine, fwd, wrist, elbows[side])
@@ -3611,11 +3615,17 @@ def bake(
                             HIS_LAST[k] = (*terms, hand is not fingers, f_.angle(palm, 0.0))
                             HIS_LAST[k] += (me.rolls.get(side, 0.0),)
                         deepest = min(
-                            (on.gap(p, r) for p, r, _ in me.limb(side, mine)[len(ARM_PARTS) :]),
+                            (
+                                (*on.gap(p, r), part, p)
+                                for p, r, part in me.limb(side, mine)[len(ARM_PARTS) :]
+                            ),
                             key=lambda gap: gap[0],
                         )
                         if deepest[0] < -CLEAR_FAIL_DEPTH / 2:
                             wrist = wrist + deepest[1] * (-deepest[0] + 0.002)
+                            # 17.24: what the last step lifted the hand out of, and how deep
+                            mesh = on.nearest(deepest[3])[2]
+                            why.append(f"{deepest[2]} in her {mesh} {-deepest[0] * 100:.1f}")
                             continue
                         arm = arm_deepest(me, side, mine, on)
                         if arm is None:
@@ -3626,6 +3636,7 @@ def bake(
                         # can point out of her): the wrist moves.
                         if lever < ELBOW_LEVER_LEAST or depth > was - ELBOW_GAIN_LEAST:
                             wrist = wrist + out * (depth + 0.002)
+                            why.append(f"arm (lever {lever:.2f}) {depth * 100:.1f}")
                             was = math.inf
                             continue
                         was = depth
@@ -3818,15 +3829,23 @@ def bake(
                 + f"); {laying} layings in all, {len(jumps)} jumps left"
             )
         if jumps and relaid:
-            # 17.24: back to Fable with the lifts per sample round the worst jump.
+            # 17.24: back to Fable with the lifts per sample round the worst jump: the smooth
+            # lift given and the lift found (cm), the step from the sample before (cm) and the
+            # found lift's turn (deg), his track's t and swing, and what the last step lifted
+            # the wrist out of (part, her mesh, cm deep).
             count, who, _ = max(jumps, key=lambda j: j[2])
             k0 = round((count - poses["u0"]) * spc)
-            rows = [
-                f"{k} ({poses['u0'] + k / spc:.2f}) given {given_now[who][k].length * 100:.2f} "
-                f"found {lift_found[who][k].length * 100:.2f}"
-                for k in range(max(0, k0 - 4), min(n, k0 + 4))
-            ]
-            print(f"NOTE the lift round the worst jump left (17.24), {who}, cm: " + "; ".join(rows))
+            rows = []
+            for k in range(max(1, k0 - 4), min(n, k0 + 4)):
+                a, b = lift_found[who][k - 1], lift_found[who][k]
+                turn = math.degrees(a.angle(b, 0.0)) if a.length and b.length else 0.0
+                rows.append(
+                    f"{k} ({poses['u0'] + k / spc:.2f}) given {given_now[who][k].length * 100:.2f}"
+                    f" found {b.length * 100:.2f} step {(b - a).length * 100:.2f} turn {turn:.0f}"
+                    f" t {paths[who][0][k]:+.2f} phi {math.degrees(paths[who][1][k]):+.0f}"
+                    f" [{', '.join(LIFT_WHY.get((who, k), [])) or '-'}]"
+                )
+            print(f"NOTE the lift round the worst jump left (17.24), {who}: " + "; ".join(rows))
         for h in HANDS:
             for line in curl_report(
                 HAND_NAMES[h],
