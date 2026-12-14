@@ -46,8 +46,9 @@ class Pivot(Strict):
 
 
 # SOLVER 14: where the embrace may open (a close too: it gives the embrace back on the last
-# step), and under how much, so the couple stays within test 5's distance band.
-OPEN_ACTIONS = ("hold", "change", "side", "close", "fwd", "back")  # fwd, back: SOLVER 18.2
+# step), and under how much, so the couple stays within test 5's distance band. fwd, back:
+# SOLVER 18.2; pivot: 20.11, item 1 (the embrace breathes through a turn he makes in place).
+OPEN_ACTIONS = ("hold", "change", "side", "close", "fwd", "back", "pivot")
 OPEN_MAX = 0.15
 # SOLVER 15: a step's own length, a factor on its default place, on travelling steps only.
 STRIDE_ACTIONS = ("fwd", "back", "side")

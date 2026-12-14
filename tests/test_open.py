@@ -72,6 +72,36 @@ def test_open_is_his_and_bounded():
         _with_steps(LIB, ["forward_ochos.0.follower.open=0.05"])
 
 
+def her_landings(lib, name: str) -> dict[int, float]:
+    """Her landing feet from his pelvis, by the figure's own step index (the lead-in's steps
+    come first in the solve, so its indices are not the figure's)."""
+    couple = solve_figure(lib.figures[name], MOTION, strict=False, lib=lib)
+    out = {}
+    for rec in couple.follower.landings:
+        s = couple.steps[rec.index]
+        if s.figure == name and s.kind not in ("rest", "padding") and rec.target is not None:
+            out[s.step_in_figure] = math.dist(rec.target, couple.leader.pelvis(rec.land))
+    return out
+
+
+def test_open_on_his_pivot_is_felt_on_that_step():
+    # SOLVER 20.11, item 1: `open` is his on a pivot too, and the value set on a step moves her
+    # landing of that same step. (The "two steps later" of the request was the lead-in's two
+    # walking steps, which come first in the solve's numbering.)
+    assert RoleStep(foot="RF", action="pivot", pivot={"degrees": -45}, open=0.1).open == 0.1
+    before = her_landings(LIB, "molinete_right")
+    for i in (2, 3, 4, 5, 6):
+        lib = _with_steps(
+            LIB,
+            [f"molinete_right.{i}.leader.open=0.10", f"molinete_right.{i + 1}.leader.open=0.04"],
+        )
+        assert lib.figures["molinete_right"].steps[i].leader.action == "pivot"
+        after = her_landings(lib, "molinete_right")
+        assert after[i] - before[i] >= 0.04
+        assert abs(after[i + 1] - before[i + 1]) < 0.02
+        assert all(abs(after[j] - before[j]) < 1e-9 for j in before if j not in (i, i + 1))
+
+
 def test_the_embrace_closes_on_a_step_where_she_takes_weight():
     from tango_sergeant.choreo.validate import check_open
 

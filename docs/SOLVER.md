@@ -7150,3 +7150,16 @@ section; each is listed for review):
 
 Picture: `out/ref/compare/molinete_right_travel_1214.png` (not committed): from above, ours
 today, the 14.5 cm trial, and the lessons' circle as read.
+
+**Item 1 built (Opus, 2026-12-14).** `pivot` is in `OPEN_ACTIONS` (`choreo/model.py`);
+nothing else changed for it. Traced, the "first shows two steps later" is the numbering, not
+the solver: the clip solves the lead-in's two walking steps first, so the figure's step `i`
+(the `--step` index) is the solve's step `i + 2` (`steps.json`, the plan's labels count from
+1 on top). The value set on step `i` is reached over 0.10 to 0.60 of that step's window
+(`CHEST_LEAD`) and her landing of that same step is placed with it. Measured, figure indices,
+`open: 0.10` on one pivot of `molinete_right` and 0.04 on the next, default sizes: her
+landing of that step 6.0 cm further from his pelvis on each of the pivots 2 to 6 (35.9 to
+41.9 on step 2, 34.8 to 40.8 on step 4), the next landing and every other 0.0. Nothing else
+in the library moves: every clip's `poses.json` on both sizes is byte-identical to before
+(no content had `open` on a pivot; it could not). Test:
+`test_open_on_his_pivot_is_felt_on_that_step` (`tests/test_open.py`).
