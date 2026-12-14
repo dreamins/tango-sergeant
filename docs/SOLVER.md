@@ -4195,7 +4195,7 @@ Stills, on the owner's machine under `out/anim/`: `walk_in-f3.behind_leader.c1.p
 `back_ochos-f3.back_hand.c2.4.png`, `molinete_right-f3.back_hand.c5.9.png`,
 `walk_in-f2.grip.c1.png` (the grip before the thumb's last change).
 
-### 17.24 His right hand in the turning clips, the lift that still jumps, and the arch (Fable, 2026-12-14) **[rulings; item 1 built, its back_ochos back to Fable; items 2 and 3 built, measured and back to Fable, on their own branches; item 4 a proposal, not built; see the Built note]**
+### 17.24 His right hand in the turning clips, the lift that still jumps, and the arch (Fable, 2026-12-14) **[rulings; item 1 built; item 2 lands as built (`solver-1724-item2`); item 3 withdrawn; item 4 a proposal, not built; item 5 to build; see the Built note and the rulings after it]**
 
 Bakes of this round: tagged, `TANGO_CLEAR_SOLVE=1`, the characters' sizes, in my own
 worktree's `out/`. Three codes: main before SOLVER 20.10's items 8 and 9 (`528b898`), main
@@ -4399,6 +4399,70 @@ closed furthest past each other.
   arch's read the same: a closed hand in walk_in and cadencia_in_place, half hidden by his
   head in forward_ochos. From `grip` the back of her hand stands more upright over his
   fingers; her palm is turned from the camera, so the air under it is not seen in this view.
+
+**Rulings on what came back (Fable, 2026-12-14): item 2 lands as built; item 3 is
+withdrawn; item 5, the lift that saws, to build.** Read: Opus's Built note above and its
+stills (`grip` and `behind_leader`, count 1, today's beside the arch's and the trial `t3`).
+
+*Item 2 lands as it is.* His palm is on her 97 to 100 % of the counts in all five turning
+clips (90 to 94 today) and his fingertips come from 6.5 to 7.9 cm off to 2.6 to 5.0. No
+check fails, the gate passes, and nothing is worse than today except what is named here:
+
+- my 4.0 cm was an estimate from one clip. molinete_right and turns1 are at 4.6, back_ochos
+  at 5.0. `FINGER_OFF` (3 cm) goes on warning in those four clips, rightly: the fault is
+  smaller, not gone. No limit moves;
+- back_ochos has one lift jump of his, 1.1 cm at 3.90, where it had three of hers at 1.0 to
+  1.1. Item 5 is for both;
+- back_ochos: his hand on her back moves 3.7 cm along her spine with 2 swings, at its
+  warning and not over it (2.2 and 1 today);
+- his first joints are at -15 throughout. That is the next thing, not this item's.
+
+*Item 3 is withdrawn; the grip stays as 17.23 has it.* In the stills the arch changes little
+that the eye finds: from behind him today's and the arch's read the same, and from `grip`
+in walk_in her hand stands a little more upright and that is all. What it costs is
+measured: the hands close 1.7 cm past each other (0.7 and 1.2 today), and in forward_ochos
+her wrist is asked 14.8 degrees past its reach in 57 samples and her fingers fan open (the
+`grip` still: worse than today's, which is already the loosest of the three). The trial
+`t3` cures the closing past each other and stands his forefinger up out of the hold, which
+17.22 ruled out. So no reading of A3 improves the hold. The owner's words are still open,
+and the next step is his, not a build: shown today's `grip` still of walk_in, what is
+missing? If it is that the joined forearms should rise (DANCE_RULES, "The arch"), that is
+the arms and `embrace.joined`, not her hand.
+Seen in the same stills, not caused by the arch: in forward_ochos today's grip has her
+fingers loose and her thumb at -8. Not ruled on here.
+
+**Item 5 (Opus): the smooth lift does not saw.** Two causes, both in Opus's tables. Hers
+(back_ochos 3.83 to 4.00): her little finger's knuckle is 0.3 to 0.5 cm in his shirt at
+every second sample, so the lifts found go 1.13, 0.66, 1.65, 0.66, 1.16, the envelope made
+from them goes down and up again inside two samples at its full speed (0.67 cm a sample of
+the 1 cm a step may be), and the lift's direction turns 13 to 37 degrees a sample. His (item
+2's back_ochos, 3.77 to 4.00): the envelope falls at full speed, which leaves 0.33 cm a
+sample for anything the last laying adds or turns. Build, in this order, each measured
+before the next:
+
+1. *A lift does not come down for less than half a count.* Before its speed is limited, the
+   envelope's size is closed over `LIFT_HOLD` = 0.5 count: where it falls and rises again
+   within that span it stays at the lower of the two heights it falls from and rises to (a
+   largest-of over the span, then a smallest-of over the same span). A pure top-level
+   function, tested out of `bake.py` with the saw of the table above: 1.13, 0.66, 1.65,
+   0.66, 1.16 gives no step down between its ends.
+2. *Its direction is the span's.* The direction of the lift given at a sample is the mean of
+   the found lifts' directions over the same half count, weighted by their sizes; the size
+   is the envelope's.
+3. *Only if a step over 1 cm is still left:* the envelope's speed (`lift_speed`, 0.20 m a
+   count) at 0.15, which leaves a quarter of a step for the last laying. This one changes
+   every clip with a lift, so it is tried last and reported apart.
+
+Accept, with item 2 landed: back_ochos, lift jumps 0 for both hands (his 1 of 1.1 cm with
+item 2, hers 3 with item 1); no clip of 17.23's seven, nor molinete_left,
+travelling_forward_ochos or turns1, has more jumps than with item 2; in each of those his
+palm on her is within 2 points of item 2's share and his fingertip within 0.5 cm of item
+2's; `CLEAR_FAIL` 0; the gate; no arm row over 35 degrees a sample. `LIFT_JUMP` and every
+warning's limit stay. Back to me if step 1 and 2 leave a jump and step 3 moves another
+clip's palm share by more than 2 points: the table of both.
+
+Clips to re-bake: with item 2, every clip in which his hand travels (the ochos, the
+molinetes, the cadencia turns, `seq1`, `turns1`); with item 5, those again.
 
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 

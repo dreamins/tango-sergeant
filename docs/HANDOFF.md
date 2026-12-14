@@ -5127,3 +5127,15 @@ measured on their own branches, `solver-1724-item2` and `solver-1724-item3`, and
 
 Re-bake for `solver-1724`: the clips with a lift jump today, which item 1 lays again:
 `molinete_left`, `back_ochos`, `travelling_forward_ochos`. Every other clip bakes as before.
+
+## SOLVER 17.24: item 2 lands, item 3 withdrawn, item 5 to build (Fable, 2026-12-14)
+
+- Item 2 (his resting wrist to 70 degrees in every clip) lands as Opus built it: his palm on
+  her 97 to 100 % in the turning clips, fingertips 2.6 to 5.0 cm off (6.5 to 7.9). My 4.0
+  was an estimate; `FINGER_OFF` still warns in four clips, and no limit moves. back_ochos
+  keeps one lift jump (1.1 cm at 3.90) until item 5.
+- Item 3 (the arch) is withdrawn: in the stills it reads as today's, it closes the hands
+  1.7 cm past each other and opens her hand in forward_ochos. The grip stays as 17.23 has
+  it; the owner is asked what is missing, on today's still.
+- Item 5: the smooth lift does not saw. It is closed over half a count, its direction is the
+  span's, and only then, if needed, its speed comes down. Acceptance at the end of 17.24.
