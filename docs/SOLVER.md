@@ -7384,3 +7384,87 @@ it there, none of them the embrace:
 
 Item 4 was the lever for 16. Nothing written so far touches 6 or 11: they are the size of her
 steps against the count, which stays.
+
+**Rulings on the notes above (Fable, 2026-12-14).**
+
+*Confirmed as built:* item 1 (my "two steps later" was the lead-in's numbering; withdrawn);
+check 5's "in force" as the larger of his opening now and the one her weight last arrived
+with; the test as a ceiling only; check 16 on `hips.reach` (`steps.reach` was my slip);
+item 3 (my guess was wrong; the cure, her small pivots not holding her body while he turns
+in place, is what the lessons' followers do: neither waits on her foot through the turn).
+
+*The timing, read for this ruling* (DANCE_RULES has the table). Her steps in the lessons do
+not take longer than ours: 0.25 to 0.5 s between landings on the fast ones, against our
+quick of 0.5 s on the fastest track (`count_seconds`). They are uneven, quick, quick, then a
+pivot or a wait of 0.5 to 1.4 s. In the large turn (the giro lesson, her feet 53 to 70 cm
+apart) her foot goes 70 cm or more in 0.2 to 0.3 s: 3.5 to 5 m/s at its fastest by distance
+over time, 5 or more by its smear in one picture. In the small turn (the molinete timing
+lesson, feet about 48 cm apart) it stays under 3. So the count does not change: more time
+is not how the lessons travel. (The uneven rhythm, quick quick and a slower step, stays
+with 20.10 item 5, which waits for the owner's count.)
+
+*Check 6, her foot's speed: read again.* 4.0 m/s was decided for steps of our old size. A
+foot that passes from behind to ahead travels two steps' lengths in one swing: at 42 cm
+apart that is 84 cm in about 0.35 s of a 0.5 s count, 2.4 m/s in the mean and 4.5 at the
+top of a smooth swing, which is what the solver gives (4.59) and what the giro lesson shows.
+To be: `max_foot_speed` 5.0 m/s, at `count_seconds` 0.5 as now. It still fails a foot that
+is thrown: 0.20 of opening on today's swing gives 4.75 and a place 10 cm further 5.3. **For
+review**: one number replaced by another on a reading that is good to about 1 m/s; a
+slow-motion or higher-resolution source would settle it.
+
+*Check 11, her hips: not read again; traced instead.* The lessons' followers stay level
+with their feet 53 to 70 cm apart, and geometry allows it: on legs of 80 cm, feet 42 cm
+apart cost 2.8 cm and 60 cm cost 5.8 when the pelvis is between the feet. Ours is 12.5 cm
+low at 42. As at 5.77 before item 3, something other than the step's length lowers her. The
+limit stays; item 6 below.
+
+*Item 2, his hand: both (a) and (b).* A check that passes where the bake has already let go
+measures the wrong thing, and the lessons' leader does keep his hand on her as she goes out:
+it travels from her far shoulder blade to her near side.
+- (a) Check 16 and the bake use one reach and one set of places. His limit is the bake's
+  (to the wrist with `PROTRACT`, 54.5 cm on the characters' sizes), hers likewise the
+  bake's; `test_the_places_are_the_bakes` holds the reach too.
+- (b) The bake lets his right hand go on to her left flank, the last of `checks.hand_places`,
+  instead of stopping at `HAND_SLIDE` (15 cm) and lifting toward his elbow; the clear solve
+  prefers a place further along her back to a lift while one is in reach.
+- Acceptance: `molinete_right` with `open: 0.10` from its first step, refitted, bakes with
+  his palm on her at least 90 % of the counts and never off more than 3 cm, `FINGER_OFF`
+  not over today's 6.8 and 5.2 cm, her hand along his spine not over today's 5.8 cm and 7
+  swings, the gate clean; today's clips' warnings unchanged or fewer; check 16 fails where
+  that bake would warn (`open: 0.145`).
+
+*Item 4, her hips out: Opus's (a), (b) and (c), all three.*
+- (a) The lean follows her pelvis: each torso leans by asin(e / 2 / torso), e how far her
+  pelvis is beyond `couple.distance` + the `open` in force, at every sample; nothing on the
+  cue's timing.
+- (b) Its cap is its own, `chest.max_lean_out`, 13 degrees; `max_lean` (7) stays for the
+  closed embrace. The lessons lean that much there: chests 29 cm and pelvises 48 at 29.67 s
+  of the giro lesson is 19 cm taken in by two torsos. `hips_out` is at most 0.10.
+- (c) Check 16 passing, not "unchanged or better".
+- Acceptance: `hips_out: 0.10` with `open: 0.04` on her side step of `molinete_right`, both
+  sizes: pelvises at least 8 cm further apart at her arrival; chest middles within 2 cm of
+  the clip without it at every sample of the figure (6.57 and 8.57 included); 5b not under
+  today's; no head within 4 cm of the other (5.4 and 6.2 today at `open: 0.10`); the bake
+  without a head or hair warning.
+
+**Items, for Opus, after these rulings.**
+
+6. **Her hips at 10.20.** Trace, as item 3 was traced, what lowers her pelvis 12.5 cm in
+   `molinete_right` with `open: 0.18` (10.9 at 0.16), just after her forward step lands with
+   her feet 42 cm apart: which leg limits, where her pelvis is between her feet, what holds
+   it there. Acceptance, `max_hip_drop` unchanged: at `open: 0.18`, refitted, check 11
+   passes on both sizes; at every landing of hers in the turn her hips are no lower than
+   the step's own cost (leg − sqrt(leg² − (feet apart / 2)²)) plus 3 cm; today's content
+   not lower than now (5.2 and 6.4).
+7. **Check 6 at 5.0 m/s**, as ruled above; `motion.yaml` and its comment, with the reading
+   as the reason. Acceptance: every clip passes as today; `molinete_right` at `open: 0.18`
+   passes 6 (4.59); a test that 5.3 fails.
+8. **A test for item 5's numbers**, written against `checks.her_circle`, marked to fail
+   until the content is in (`xfail`, strict): feet from him at least 50 cm, feet apart at
+   least 42, path at least 300, for both molinetes.
+
+**Item 5, the route now** (content, mine, when 2, 4, 6 and 7 are in): `open` about 0.10
+through the turn (0.04 on her forward step into him) and `hips_out` up to 0.10 on her side
+and back steps, which is the 0.18 to 0.20 of pelvis the table above needs, with the chests
+no further apart than `open` alone puts them and his hand in reach. The count stays seven
+quicks.

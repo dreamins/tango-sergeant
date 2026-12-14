@@ -5193,3 +5193,17 @@ content changed.
 Re-bake with the code alone (item 3): `molinete_right`, `molinete_left`, `turns1`. No other
 clip changes. All three are baked under the tag `s2011` with the gate clean; `FINGER_OFF` is
 within 0.4 cm of today's.
+
+## SOLVER 20.11: rulings after Opus's build, and the timing read from the lessons (Fable, 2026-12-14)
+
+- Confirmed as built: item 1, item 3, check 5's "in force", check 16 on `hips.reach`.
+- Timing (table in DANCE_RULES): the lessons' steps are not longer in time than our quicks
+  (0.25 to 0.5 s between landings, uneven); the large turn is made with a faster foot, 3.5
+  to 5 m/s or more. The count does not change.
+- Check 6 read again: 5.0 m/s (item 7), for review. Check 11 stays at 9 cm: her 12.5 cm at
+  10.20 is to be traced (item 6); a 42 cm step costs 2.8 cm by itself.
+- Item 2: both (a) and (b): one reach and one set of places for check 16 and the bake, and
+  his hand goes on round to her near side. Item 4: the lean follows her pelvis, its own cap
+  of 13 degrees, `hips_out` at most 0.10.
+- Item 8: a strict `xfail` test of her circle (50, 42, 300). Item 5 (content) after 2, 4, 6
+  and 7.
