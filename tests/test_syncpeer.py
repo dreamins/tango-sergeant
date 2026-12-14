@@ -170,8 +170,10 @@ def test_the_manifest_has_the_hotspot_permissions_and_no_microphone():
         "NEARBY_WIFI_DEVICES",
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
+        "CHANGE_NETWORK_STATE",  # the joiner's dialog to join the app hotspot (stage B)
     }
     assert "RECORD_AUDIO" not in manifest
+    assert "CAMERA" not in manifest  # the QR code is read by the phone's own camera app
     assert 'usesPermissionFlags="neverForLocation"' in manifest
     for location in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"):
         assert re.search(rf'{location}"\s+android:maxSdkVersion="32"', manifest)

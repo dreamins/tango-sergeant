@@ -23,6 +23,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Two phones in sync (SPEC 11, "Pairing"): the partner's QR code is a
+                 tangosergeant://pair link; the phone's own camera app opens the app with it, so the
+                 app needs no camera permission. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tangosergeant" android:host="pair" />
+            </intent-filter>
+
         </activity>
 
         <!-- A run plays on with the screen off (SPEC 11): see PlaybackService. -->
@@ -60,4 +70,7 @@
         android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="32" />
+    <!-- The joiner joins that hotspot through Android's own dialog (way 2 of "Pairing", Android 10
+         and later): asking for a network is an install-time permission, no dialog of its own. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
 </manifest>

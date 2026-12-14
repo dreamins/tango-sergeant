@@ -7,14 +7,20 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.location.LocationManager;
 import android.media.AudioAttributes;
+import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.wifi.SoftApConfiguration;
 import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiManager;
+import android.net.wifi.WifiNetworkSpecifier;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -42,9 +48,10 @@ import java.util.Collections;
  * headset unplugged ("interrupt"), and a media-playback foreground service so the run plays on
  * with the screen off.
  *
- * <p>For two phones in sync (SPEC 11, P18 stage A): the clock exchange at a native socket
- * (ClockLink), the monotonic clock for the page to tie performance.now() to, the output the
- * sound goes to, the phone's addresses, and a local-only hotspot. The hotspot needs "nearby
+ * <p>For two phones in sync (SPEC 11, P18): the clock exchange at a native socket (ClockLink),
+ * the pair link's socket (PairLink), the monotonic clock for the page to tie performance.now()
+ * to, the output the sound goes to and its changes in a run, the phone's addresses, a local-only
+ * hotspot, and joining the partner's hotspot through Android's dialog. The hotspot needs "nearby
  * devices" on Android 13 and later, "location" with Location on before; it reads no location.
  */
 @CapacitorPlugin(
@@ -79,10 +86,13 @@ public class TangoNativePlugin extends Plugin {
         int count = call.getInt("count", 40);
         int gap = call.getInt("gapMs", 25);
         int timeout = call.getInt("timeoutMs", 500);
+        Network network = joined;
         new Thread(
             () -> {
                 try {
-                    call.resolve(new JSObject(ClockLink.exchange(host, port, key, count, gap, timeout).toString()));
+                    call.resolve(
+                        new JSObject(ClockLink.exchange(host, port, key, count, gap, timeout, network).toString())
+                    );
                 } catch (Exception e) {
                     call.reject(e.getMessage() != null ? e.getMessage() : e.toString());
                 }
@@ -90,6 +100,179 @@ public class TangoNativePlugin extends Plugin {
             "clock-exchange"
         )
             .start();
+    }
+
+    // ---------- the pair link (P18 stage B) ----------
+
+    private PairLink pair;
+    private Network joined; // the app hotspot of the partner, joined by joinWifi
+    private ConnectivityManager.NetworkCallback joining;
+
+    private void closePair() {
+        if (pair != null) {
+            pair.close();
+            pair = null;
+        }
+    }
+
+    /** {port, key}: listen for the partner's phone (the host). Resolves {port}. */
+    @PluginMethod
+    public void pairListen(PluginCall call) {
+        String key = call.getString("key");
+        if (key == null) {
+            call.reject("key is needed");
+            return;
+        }
+        closePair();
+        try {
+            pair = PairLink.listen(call.getInt("port", 47100), key, this::pairPacket);
+        } catch (Exception e) {
+            try {
+                pair = PairLink.listen(0, key, this::pairPacket); // the port is taken: any other
+            } catch (Exception e2) {
+                call.reject(e2.toString());
+                return;
+            }
+        }
+        JSObject r = new JSObject();
+        r.put("port", pair.port());
+        call.resolve(r);
+    }
+
+    /** {host, port, key}: dial the host's phone (the joiner). */
+    @PluginMethod
+    public void pairDial(PluginCall call) {
+        String host = call.getString("host");
+        Integer port = call.getInt("port");
+        String key = call.getString("key");
+        if (host == null || port == null || key == null) {
+            call.reject("host, port and key are needed");
+            return;
+        }
+        closePair();
+        Network network = joined;
+        new Thread(
+            () -> {
+                try {
+                    pair = PairLink.dial(host, port, key, network, this::pairPacket);
+                    call.resolve();
+                } catch (Exception e) {
+                    call.reject(e.toString());
+                }
+            },
+            "pair-dial"
+        )
+            .start();
+    }
+
+    private void pairPacket(String json) {
+        JSObject data = new JSObject();
+        data.put("json", json);
+        notifyListeners("pairPacket", data);
+    }
+
+    /** {json}: one packet to the partner, sealed here. */
+    @PluginMethod
+    public void pairSend(PluginCall call) {
+        PairLink link = pair;
+        String json = call.getString("json");
+        if (link == null || json == null) {
+            call.resolve();
+            return;
+        }
+        new Thread(
+            () -> {
+                try {
+                    link.send(json);
+                } catch (Exception e) {
+                    Log.w("TangoSergeant", "pair send", e);
+                }
+                call.resolve();
+            },
+            "pair-send"
+        )
+            .start();
+    }
+
+    @PluginMethod
+    public void pairClose(PluginCall call) {
+        closePair();
+        call.resolve();
+    }
+
+    /**
+     * {ssid, password}: join the partner's app hotspot through Android's own dialog (SPEC 11,
+     * "Pairing", way 2; Android 10 or later). It has no internet: the phone keeps its own, and
+     * only the pair link's sockets are bound to it. Resolves when joined.
+     */
+    @PluginMethod
+    public void joinWifi(PluginCall call) {
+        String ssid = call.getString("ssid");
+        String password = call.getString("password");
+        if (ssid == null) {
+            call.reject("ssid is needed");
+            return;
+        }
+        if (Build.VERSION.SDK_INT < 29) {
+            call.reject("Android 10 or later is needed to join from the app.", "old");
+            return;
+        }
+        leaveWifi();
+        WifiNetworkSpecifier.Builder spec = new WifiNetworkSpecifier.Builder().setSsid(ssid);
+        if (password != null && !password.isEmpty()) spec.setWpa2Passphrase(password);
+        NetworkRequest request = new NetworkRequest.Builder()
+            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .setNetworkSpecifier(spec.build())
+            .build();
+        ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+        final boolean[] answered = { false };
+        joining = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                joined = network;
+                if (!answered[0]) {
+                    answered[0] = true;
+                    call.resolve();
+                }
+            }
+
+            @Override
+            public void onUnavailable() {
+                if (!answered[0]) {
+                    answered[0] = true;
+                    call.reject("The phone did not join the Wi-Fi.", "unavailable");
+                }
+            }
+
+            @Override
+            public void onLost(Network network) {
+                if (network.equals(joined)) joined = null;
+            }
+        };
+        try {
+            cm.requestNetwork(request, joining);
+        } catch (RuntimeException e) {
+            joining = null;
+            call.reject(e.toString(), "failed");
+        }
+    }
+
+    @PluginMethod
+    public void leaveWifi(PluginCall call) {
+        leaveWifi();
+        call.resolve();
+    }
+
+    private void leaveWifi() {
+        if (joining != null) {
+            ConnectivityManager cm = (ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            try {
+                cm.unregisterNetworkCallback(joining);
+            } catch (RuntimeException ignored) {}
+            joining = null;
+        }
+        joined = null;
     }
 
     /** {us}: the monotonic clock the exchange stamps with, for a bracketed call from the page. */
@@ -103,6 +286,10 @@ public class TangoNativePlugin extends Plugin {
     /** {id, kind, name}: where media sound goes now (Bluetooth, a wire or USB, or the speaker). */
     @PluginMethod
     public void audioOutput(PluginCall call) {
+        call.resolve(currentOutput());
+    }
+
+    private JSObject currentOutput() {
         AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
         AudioDeviceInfo best = null;
         int bestRank = -1;
@@ -120,7 +307,46 @@ public class TangoNativePlugin extends Plugin {
         r.put("kind", kind);
         r.put("name", name);
         r.put("id", kind + ":" + name);
-        call.resolve(r);
+        return r;
+    }
+
+    // The output changing in a run (an earpiece set disconnects, a wire is plugged in): SPEC 11,
+    // "The output changes": that phone pauses, so both do.
+    private AudioDeviceCallback outputs;
+    private String runOutput;
+
+    private void watchOutput() {
+        AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        runOutput = currentOutput().getString("id");
+        outputs = new AudioDeviceCallback() {
+            private void changed() {
+                JSObject now = currentOutput();
+                String id = now.getString("id");
+                if (id != null && !id.equals(runOutput)) {
+                    runOutput = id;
+                    notifyListeners("output", now);
+                    emit("interrupt", "output");
+                }
+            }
+
+            @Override
+            public void onAudioDevicesAdded(AudioDeviceInfo[] added) {
+                changed();
+            }
+
+            @Override
+            public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) {
+                changed();
+            }
+        };
+        audio.registerAudioDeviceCallback(outputs, new Handler(Looper.getMainLooper()));
+    }
+
+    private void unwatchOutput() {
+        if (outputs != null) {
+            ((AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE)).unregisterAudioDeviceCallback(outputs);
+            outputs = null;
+        }
     }
 
     private static int outputRank(int type) {
@@ -349,6 +575,7 @@ public class TangoNativePlugin extends Plugin {
             new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
             ContextCompat.RECEIVER_NOT_EXPORTED
         );
+        watchOutput();
 
         PlaybackService.wanted = true;
         if (!PlaybackService.running) {
@@ -374,6 +601,8 @@ public class TangoNativePlugin extends Plugin {
     protected void handleOnDestroy() {
         endRunQuietly();
         closeHotspot(); // SPEC 11: the hotspot is closed when the session ends
+        closePair();
+        leaveWifi();
     }
 
     private void endRunQuietly() {
@@ -390,6 +619,7 @@ public class TangoNativePlugin extends Plugin {
     /** The media session, audio focus and headset receiver of a run. */
     private void releaseSession() {
         Context context = getContext();
+        unwatchOutput();
         if (session != null) {
             session.setActive(false);
             session.release();

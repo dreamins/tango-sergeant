@@ -73,6 +73,19 @@ final class ClockLink {
      */
     static JSONObject exchange(String host, int port, String key, int count, int gapMs, int timeoutMs)
         throws Exception {
+        return exchange(host, port, key, count, gapMs, timeoutMs, null);
+    }
+
+    /** As above, over `network` when it is not the default one (the app's hotspot joined). */
+    static JSONObject exchange(
+        String host,
+        int port,
+        String key,
+        int count,
+        int gapMs,
+        int timeoutMs,
+        android.net.Network network
+    ) throws Exception {
         byte[] k = key.getBytes(StandardCharsets.UTF_8);
         InetAddress address = InetAddress.getByName(host);
         long run = new SecureRandom().nextInt(Integer.MAX_VALUE);
@@ -81,6 +94,7 @@ final class ClockLink {
         int bad = 0;
         byte[] buffer = new byte[2048];
         try (DatagramSocket socket = new DatagramSocket()) {
+            if (network != null) network.bindSocket(socket);
             socket.setSoTimeout(timeoutMs);
             JSONObject prev = null;
             for (int seq = 1; seq <= count; seq++) {

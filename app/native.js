@@ -211,6 +211,91 @@ export async function stopHotspot() {
   if (Tango) await Tango.stopHotspot().catch(() => {});
 }
 
+// ---------- the pair link (SPEC 11; P18 stage B) ----------
+
+/**
+ * The native pair socket (PairLink.java): the host listens, the joiner dials; packets that
+ * open under the key come to `onPacket` as objects, clock requests are answered natively.
+ * Null in a browser, which reaches only `tango sync pair`, over HTTP (pairwire.js).
+ */
+export class NativeWire {
+  constructor({ onPacket }) {
+    this.onPacket = onPacket;
+    this.listener = null;
+  }
+
+  async open() {
+    if (!this.listener) {
+      this.listener = await Tango.addListener("pairPacket", ({ json }) => {
+        try {
+          this.onPacket(JSON.parse(json));
+        } catch {
+          /* not JSON: dropped */
+        }
+      });
+    }
+  }
+
+  /** Listen on `port` (another if it is taken): resolves the port listened on. */
+  async listen({ port, key }) {
+    await this.open();
+    return (await Tango.pairListen({ port, key })).port;
+  }
+
+  async dial({ host, port, key }) {
+    await this.open();
+    await Tango.pairDial({ host, port, key });
+  }
+
+  send(packet) {
+    Tango.pairSend({ json: JSON.stringify(packet) }).catch(() => {});
+  }
+
+  start() {}
+
+  async stop() {
+    await Tango.pairClose().catch(() => {});
+    await this.listener?.remove();
+    this.listener = null;
+  }
+}
+
+export const nativeWire = (opts) => (Tango?.pairListen ? new NativeWire(opts) : null);
+
+/** Join the partner's app hotspot through Android's own dialog (way 2 of "Pairing"). */
+export async function joinWifi({ ssid, password }) {
+  if (!Tango?.joinWifi) throw Object.assign(new Error("Only in the Android app."), { code: "browser" });
+  return Tango.joinWifi({ ssid, password });
+}
+
+export async function leaveWifi() {
+  if (Tango?.leaveWifi) await Tango.leaveWifi().catch(() => {});
+}
+
+/**
+ * A pairing link opened the app (the camera app scanned the partner's code): `fn(url)` now
+ * for the link that started the app, and for every one after.
+ */
+export async function onPairLink(fn) {
+  if (!App) return;
+  App.addListener("appUrlOpen", ({ url }) => url?.startsWith("tangosergeant:") && fn(url));
+  try {
+    const launch = await App.getLaunchUrl();
+    if (launch?.url?.startsWith("tangosergeant:")) fn(launch.url);
+  } catch {
+    /* an older App plugin */
+  }
+}
+
+/** The sound's output changing during a run: `fn({id, kind, name})`. */
+export function onOutputChange(fn) {
+  if (Tango) {
+    Tango.addListener("output", (out) => fn(out));
+    return;
+  }
+  navigator.mediaDevices?.addEventListener?.("devicechange", async () => fn(await audioOutput()));
+}
+
 /** The app's version and build date (Settings), or null in a browser. */
 export async function appVersion() {
   if (!App) return null;
