@@ -24,6 +24,7 @@ RISE_STEP = math.radians(0.5)  # grid for the heel-rise search, refined by bisec
 # m: SOLVER 20.11, item 6, a free foot's hold on the hips past astride; the ruling allows 3 cm
 # at her landings, 1 cm of it left to the smoothing (erode_smooth) of the hips' height.
 ASTRIDE_SLACK = 0.02
+LIFT_RATE = 0.50  # m a count: item 6, a free foot's rise from the floor, and its fall to it
 
 
 @dataclass
@@ -304,6 +305,17 @@ def hip_release(heading: np.ndarray, own: np.ndarray, partner: np.ndarray, h) ->
     return math.radians(h.release) * np.sin(d) * ramp
 
 
+def _from_contact(contact: np.ndarray, u: np.ndarray) -> np.ndarray:
+    """Per sample, the counts to the nearest sample where the foot is in contact (0 there; a
+    count past either end where it never is)."""
+    far = np.full(len(u), np.inf)
+    at = u[contact]
+    if len(at):
+        k = np.clip(np.searchsorted(at, u), 1, len(at)) - 1
+        far = np.minimum(np.abs(u - at[k]), np.abs(u - at[np.minimum(k + 1, len(at) - 1)]))
+    return np.minimum(far, 1.0)
+
+
 def _dancer(
     d: Dancer,
     motion: Motion,
@@ -370,17 +382,20 @@ def _dancer(
     # SOLVER 20.11, item 6: a free foot (out of contact) holds the hips no lower than standing
     # astride the two feet would (the leg less its height over half the feet apart, and
     # ASTRIDE_SLACK); past that it is the free foot that rises off the floor, not the hips that
-    # sink.
+    # sink. It rises and comes down at most LIFT_RATE from the floor, so the hips give at the
+    # moment the foot leaves it.
     apart = np.linalg.norm(ankle["LF"][:, :2] - ankle["RF"][:, :2], axis=1)
     astride = body.leg - np.sqrt(np.clip(body.leg**2 - (apart / 2) ** 2, 0.0, None))
     floor = wanted - astride - ASTRIDE_SLACK
+    cap = {foot: LIFT_RATE * _from_contact(contact[foot], u) for foot in FEET}
     for foot in FEET:
-        free = np.where(contact[foot], limit[foot], np.maximum(limit[foot], floor))
-        raw = np.minimum(raw, free)  # min(stand - lower, h_reach) (SOLVER 4.4)
+        up = np.minimum(np.maximum(limit[foot], floor), limit[foot] + cap[foot])
+        raw = np.minimum(raw, np.where(contact[foot], limit[foot], up))  # (SOLVER 4.4)
     half = int(round(motion.hips.smooth / 2 * motion.samples_per_count))
     height = erode_smooth(raw, half)
     for foot in FEET:
-        lift = np.where(contact[foot], 0.0, np.clip(height - limit[foot], 0.0, None))
+        lift = np.clip(height - limit[foot], 0.0, cap[foot])
+        lift = np.where(contact[foot], 0.0, lift)
         ball[foot][:, 2] += lift
         ankle[foot][:, 2] += lift
     hip = {foot: np.column_stack([xy, height]) for foot, xy in hips_xy.items()}
