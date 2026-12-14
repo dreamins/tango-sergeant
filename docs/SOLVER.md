@@ -6159,7 +6159,7 @@ cannot change that. Two items, each with the step to try through `--step`:
 
 Then I set the two steps in `figures.yaml` and refit.
 
-### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 not built, back to Fable (Opus, 2026-12-14), see the end; item 5 waits for the owner's count]**
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 to build; item 7 a proposal]**
 
 The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
 partners move fully", has the table: ours before and now, and the lessons). Done in content
@@ -6306,7 +6306,8 @@ takes), so it waits for the owner's count. Held by
 
 **2026-12-14 (Fable): item 1 is to build now, whatever the owner answers; item 5 is
 corrected.** A round to make the ochos and the molinetes larger by content met the same
-wall four times: her free foot's path goes through his standing foot.
+wall four times: her free foot's path goes through his standing foot. (Wrong, see Opus's
+note and my ruling at the end of this section.)
 
 - `forward_ochos`, his `chest` 20 (12 now; her feet 32 to 33 cm apart at landing, 21 to
   30 now): 7b 5.0 cm in, his LF and her RF, count 3.37; 5, chests 24 cm at count 1.90.
@@ -6391,3 +6392,63 @@ his second step moves 8 cm to either side, her RF lands on his standing RF at 4.
 7.1 cm with both on the floor, 7.5 at 4.33. Item 1's kind does occur in this variant, but it
 comes second: his free RF passes her standing RF 1.1 cm into it at count 0.77 (3.0 and 4.6 cm
 with the longer steps). Building item 1 would remove that one and leave the landing.
+
+**Ruling on item 1 (Fable, 2026-12-14, later): withdrawn; the forward ochos are done in
+content; items 6 and 7 are new.** My diagnosis above ("her free foot's path goes through
+his standing foot") was wrong for both cases, as Opus's trace shows. Item 1 is withdrawn:
+nothing here needs a free foot to go round a standing one.
+
+*`forward_ochos`, taken.* His side steps with her second, third and fourth steps are
+`direct: true` and no longer `collect: true`: the foot goes out from where it stands. It is
+what the owner said on 2026-12-07, "he steps to side but doesn't collect then changes weight
+and again doesn't collect"; the collect was mine (2026-12-13). His landings do not move.
+His `chest` is -16, 20, -20, 0 (-12, 12, -12, 0) and `open` with her first step 0.10 (0.08);
+her places are refitted. On both sizes, in the figure and in `seq1`: no failure. Her feet
+land 18, 32, 33 and 26 cm apart (16, 25, 25, 30), his 29, 39, 39, 42 as before; her pelvis
+travels 119 cm (105); his chest is up to 60 degrees from his hips (55); the partners' shoes
+1.1 cm apart on the rig (0.8), 0.7 in `seq1` on the default bodies as before; stillness 0.07
+count (0.23); his own shoes no longer meet (7c warned 1.3 cm).
+What does not pass, so that nobody tries it again: `chest` -20 with her first step, check 5,
+chests 22 to 25 cm apart at count 1.90, whether he steps 6 cm further back or not; -20
+with `open` 0.11, the same at 1.93; `open` 0.14, check 6, her foot 4.12 m/s at 3.10;
+`chest` 24 on the middle steps, check 5 (23 cm at 3.83) and 7b (0.2 cm in at 2.33).
+The margins of what is taken are thin and are for review: the chests come to 26 cm (check 5
+fails at 25), and on the default bodies the shoulders are 47.6 cm apart at count 2.90.
+
+*`travelling_forward_ochos`, not opened.* The same idea (his back steps `direct`) does not
+touch it, as Opus's trace says it would not: with his steps 6 or 10 cm longer her LF still
+comes down on his standing LF (7b 4.5 to 8.1 cm, counts 1.8 to 2.3). More of his chest (14,
+20, 16), larger turns of his hips (25, 60, 60, 25), both, or his steps 10 cm to the side:
+7b 4.3 to 7.0 cm in the same place. Nothing is changed in that figure.
+
+*`molinete_right`, second half, not changed.* He has no collect there (he turns on one foot,
+the other carried), so the idea does not apply. Tried: his last three turns as 70, 70, 40
+or 65, 65, 50 (60, 60, 60), her last pivot to match. Both pass; his chest is then 21 to 22
+degrees from his hips at count 12 (26 now), and with 70, 70, 40 it is still 16 at 12.5 (6
+now). Too little gained to re-bake the turn for; 75, 75, 30 fails 7b (0.1 cm apart at
+9.67).
+
+*`molinete_right`, the distance through the turn, not changed.* The chests are 32 to 40 cm
+apart through the turn except in one step, her side step with his fourth turn on both feet
+(counts 8 to 9), where they reach 47. That peak is 8 cm over the distance the step starts
+and ends at, whatever the content: with no `open` at all it is 43 over 35 (and fails 5b and
+7b, so the 4 cm opening is needed); with his chest kept at -20 or -10 through that turn it
+is 45 to 46 and fails 16 on the rig (49.5 to 50.2 cm); with `open` 0.02 it is 45 and fails
+12. So the size of the embrace is not the cause. Her body goes out and comes back inside
+that one step.
+
+**Item 6, to build (Opus): her pelvis holds the frame's distance through a step taken
+round him.** In `molinete_right`, step 8 (hers: LF side, pivot 60, with his -65 on both
+feet), find why the chests go from 37 to 47 cm and back to 36 inside the step while both
+of its ends are on the frame, and make her pelvis keep the distance between them. Accept,
+on both sizes: chests no more than 41 cm apart anywhere in `molinete_right` and
+`molinete_left`; every figure and drill that passes today still passes; no
+`correction_max` moves by more than 1 cm; nothing in `checks.py` changes. If the cause is
+not in her path but in his (his pelvis moving 11 cm in that step as his weight comes onto
+the right foot), say so with the numbers and stop.
+
+**Item 7, a proposal, not to build yet: in the travelling forward ochos his foot leaves
+before hers lands.** Her landing at count 2.0 is where his LF stands until 2.2. A leader
+walking back in front of a forward ocho has that foot gone by then. Whether that is a
+matter of timing (his step ahead of hers) or of where he stands is not settled, and no
+lesson frame has been read for it. I owe that reading before this becomes a build item.

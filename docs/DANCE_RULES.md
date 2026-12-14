@@ -70,11 +70,11 @@ date, then change the content.
   | | before | now | lesson |
   |---|---|---|---|
   | forward ochos, his feet apart | 25 to 37 cm | 29 to 42 | about 65 |
-  | forward ochos, her feet apart | 15 to 29 cm | 16 to 30 | 55 to 60 |
+  | forward ochos, her feet apart | 15 to 29 cm | 16 to 30; 18 to 33 since 2026-12-14 (the two middle steps 32 and 33, were 25) | 55 to 60 |
   | forward ochos, his hips side to side | 60 degrees | 70 | little; his chest about 30 to 40 |
   | forward ochos, his chest from his hips | up to 46 degrees | up to 55 | about 30 |
   | forward ochos, her hips from her chest | up to 62 degrees | up to 67 | about 60 to 80 |
-  | forward ochos, pelvis path, he / she | 126 / 109 cm | 152 / 105 | both travel about 50 cm an ocho |
+  | forward ochos, pelvis path, he / she | 126 / 109 cm | 152 / 105; 152 / 119 since 2026-12-14 | both travel about 50 cm an ocho |
   | molinetes, her hips from her chest | 20 degrees through the turn | 53 to 57 | clearly turned on forward and back steps |
   | molinetes, her feet apart | 20 to 39 cm | 18 to 39 | 55 to 65 |
   | molinetes, her steps a turn | 7 | 7 | 5 to 6 in the giro lesson, 7 to 8 in the molinete timing lesson (counted again 2026-12-14 from frames at 10 a second; "about 4" was a misreading) |
@@ -135,9 +135,20 @@ date, then change the content.
   and 5 or 16; with his steps 8 cm wider his feet reach 47 but hers shrink to 18 to 20, so
   that is not taken. The travelling forward ochos with his steps 10 to 18 cm longer fail
   7b the same way (7.5 to 9 cm). The molinete in seven equal parts, with or without his
-  hips waiting to the end, fails 11 and 12 (and 6 and 16). All of these are one thing: her
-  free foot is drawn straight through where he stands. SOLVER 20.10, item 1, is now a
-  build item for it. Kept: the zigzag, a little longer (the table).
+  hips waiting to the end, fails 11 and 12 (and 6 and 16). Kept: the zigzag, a little
+  longer (the table). I wrote here that all of these were her free foot drawn through
+  where he stands; that was wrong (Opus's trace, SOLVER 20.10).
+  **2026-12-14, later: in the forward ochos his foot does not come in.** "There are two
+  versions, one is he just shifts weight, one more common is he steps to side but doesn't
+  collect then changes weight and again doesn't collect just slighly lifts the ball of
+  foot." (2026-12-07)
+  **Reading:** his side step goes out from where the foot stands. Since 2026-12-13 I had
+  the foot come in beside the other first; that was mine, and it is what held his chest
+  at 12 degrees (his foot coming in met hers in the air).
+  **Held by:** `test_his_side_steps_in_the_forward_ochos_do_not_collect`.
+  With it his chest turns 16 and 20 degrees and her feet land 18, 32, 33 and 26 cm apart
+  (16, 25, 25, 30); the lesson's are 55 to 60. The travelling forward ochos and the
+  molinetes are not changed by it (SOLVER 20.10, the ruling at its end).
 
 ## Flow and timing
 

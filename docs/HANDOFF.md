@@ -4959,3 +4959,28 @@ apart at her middle landings. Neither is committed.
 Changed: `tango anim check` takes `--step`, as `render` does, and the 7b failure says
 whether each shoe is on the floor or in the air. Nothing in `solve.py`, `motion.yaml` or
 `choreo/` changed. No clip changes, so there is nothing to re-bake.
+
+## Forward ochos: his side steps do not collect (Fable, 2026-12-14)
+
+On branch `fable-next`, not main, on top of Opus's `solver-2010-1`.
+
+Ruling on SOLVER 20.10 item 1: withdrawn. My diagnosis in the section before last (her free
+foot through his standing foot) was wrong; Opus's trace is right (two feet crossing in the
+air in the forward ochos, her landing on his standing foot in the travelling ones).
+
+Taken, content only: in `forward_ochos` his side steps with her second, third and fourth
+steps are `direct` and no longer collect, the owner's own words of 2026-12-07 ("steps to
+side but doesn't collect"). His chest turns -16, 20, -20 (12 before), the embrace opens 10
+cm with her first step (8), her places are refitted. Her feet land 18, 32, 33, 26 cm apart
+(16, 25, 25, 30). No failure on either size in the figure or in `seq1`. Thin margins, for
+review: chests 26 cm at the nearest (check 5 fails at 25); shoulders 47.6 cm on the default
+bodies. `test_anim_check_takes_a_step_and_says_where_the_shoes_meet` (Opus's) now sets the
+old collecting steps with `--step` before it asks for the old overlap; it asserts the same
+thing as before.
+
+Re-bake: `forward_ochos` and `seq1`. Nothing else changes.
+
+Not opened, numbers in SOLVER 20.10: the travelling forward ochos (the same idea does
+nothing there; item 7 is a proposal I still owe a lesson reading for); the molinete's second
+half (a little gained, not worth a re-bake); the distance through the right molinete (47 cm
+in one step whatever the embrace; item 6 for Opus).
