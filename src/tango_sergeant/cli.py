@@ -1889,5 +1889,120 @@ def sync_peer(
             typer.echo(f"{peer.bad} packet(s) dropped: their code did not match the key")
 
 
+@sync_app.command("pair")
+def sync_pair(
+    join: Annotated[
+        str | None,
+        typer.Option(
+            help="Dial a phone that shows a code: its link (tangosergeant://pair?...) or the "
+            "line under it. Without this, the computer shows the line and waits."
+        ),
+    ] = None,
+    role: Annotated[
+        str | None,
+        typer.Option(help="host or joiner (default: host when waiting, joiner when dialing)."),
+    ] = None,
+    port: Annotated[int, typer.Option(help="The port to wait on, UDP and HTTP.")] = 47100,
+    key: Annotated[
+        str | None, typer.Option(help="The session key (12 characters); a new one if not given.")
+    ] = None,
+    drill: Annotated[
+        str | None, typer.Option(help="As the host: the drill to pick first (track/sequence).")
+    ] = None,
+    auto: Annotated[
+        bool,
+        typer.Option(
+            help="Answer as a phone would: ready on a drill it has, rated after a run; as the "
+            "host, pick a drill and start once the partner is ready."
+        ),
+    ] = True,
+    content: Annotated[
+        str | None,
+        typer.Option(help="Claim this app content build id (to see pairing refuse another)."),
+    ] = None,
+    seconds: Annotated[
+        float | None, typer.Option(help="Stop after this long (default: quit or Ctrl+C).")
+    ] = None,
+) -> None:
+    """The computer as the partner's phone (SPEC 11, "Two phones in sync"; P18 stage B): pair
+    with the app, follow a run, send or receive a drill.
+
+    The app in a browser under `tango serve` (Settings, Two phones in sync, Dance together):
+    as the joiner, type the line this prints; as the host, a browser cannot show a code that
+    works, so start this with `--role joiner` and type its line on the host screen. A phone in
+    the app scans or types this line, or shows its code for `--join`.
+
+    Type commands while it runs: list, drill <track/sequence>, ready, start, pause [rep],
+    resume, what <figure> [rep], stop, rate, swap, role leader|follower, learn on|off,
+    send <track/sequence>, quit. What a partner sends is kept under out/sync-received/.
+    """
+    import sys
+    import threading
+    import time
+
+    from . import syncpair, syncpeer
+
+    out = out_dir()
+    role = role or ("joiner" if join else "host")
+    if role not in ("host", "joiner"):
+        raise _fail("--role is host or joiner")
+    if join:
+        try:
+            code = syncpair.parse_code(join)
+        except ValueError as err:
+            raise _fail(str(err)) from err
+        session_key = code["key"]
+    else:
+        session_key = syncpeer.clean_key(key) if key else syncpeer.new_key()
+        if len(session_key) != syncpeer.KEY_LENGTH or set(session_key) - set(syncpeer.KEY_ALPHABET):
+            raise _fail(f"a key is {syncpeer.KEY_LENGTH} of: {syncpeer.KEY_ALPHABET}")
+    pair = syncpair.Pair(
+        session_key,
+        role,
+        listener=not join,
+        out=out,
+        content=content,
+        auto=auto,
+        log=lambda line: typer.echo(line),
+    )
+    typer.echo(
+        f"This computer is the {role}; app content {pair.content or 'unknown (no figures.json)'}; "
+        f"{len(pair.library.builds)} drill build(s) here."
+    )
+    pair.first_drill = drill
+    try:
+        if join:
+            end = syncpair.Dialer(pair, code["addresses"][0], code["port"])
+            typer.echo(f"Dialing {code['addresses'][0]}:{code['port']}...")
+        else:
+            end = syncpair.Listener(pair, port=port)
+            addresses = syncpeer.local_addresses() or ["<this computer's address>"]
+            typer.echo("On the other end, Join, and type one of these (or paste the link):")
+            for a in addresses:
+                typer.echo(f"  {a}:{end.port} {syncpeer.show_key(session_key)}")
+            typer.echo(f"  {syncpair.pair_link(addresses, end.port, session_key)}")
+            typer.echo(f"  127.0.0.1:{end.port} {syncpeer.show_key(session_key)}  (a browser here)")
+    except OSError as err:
+        raise _fail(f"cannot open the link: {err}") from err
+    done = threading.Event()
+
+    def read_commands() -> None:
+        for line in sys.stdin:
+            if pair.command(line) == "quit":
+                break
+        done.set()
+
+    if seconds is None:
+        threading.Thread(target=read_commands, daemon=True).start()
+    try:
+        end_at = None if seconds is None else time.monotonic() + seconds
+        while not done.is_set() and (end_at is None or time.monotonic() < end_at):
+            time.sleep(0.1)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        end.close()
+
+
 if __name__ == "__main__":
     app()

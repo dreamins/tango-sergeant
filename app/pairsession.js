@@ -20,10 +20,13 @@
 //   ready  { ready: bool }                  the sender has loaded and decoded its audio
 //   learning { learning: bool }             the sender is on a Learn card
 //   start  { at }                           both ready: the run starts at `at`, 3 s ahead or more
-//   pause  {}                               both stop together
-//   resume { at }                           both restart the repetition from its count-in at `at`
-//   what   { figure, at }                   the sender's WHAT?: it drops `figure` a level, the
-//                                           partner waits, both restart at half time at `at`
+//   pause  { rep }                          both stop together; `rep` is the repetition playing
+//                                           at the press (the sender reads it off the shared
+//                                           timeline), the one a resume restarts
+//   resume { at }                           both restart that repetition from its count-in at `at`
+//   what   { figure, at, rep }              the sender's WHAT?: it drops `figure` a level, the
+//                                           partner waits, both restart repetition `rep` at half
+//                                           time at `at`
 //   stop   {}                               the run ends on both (also sent when it plays out)
 //   rated  {}                               the sender has rated the run
 //
@@ -68,6 +71,7 @@ export function initialState() {
     runs: 0,
     speed: "normal", // the pair's, fixed when a run starts; WHAT? makes it half
     at: null, // the shared instant the current start or restart's count-in begins
+    rep: 0, // the repetition the current start or restart plays from
     pausedAt: null,
     what: null, // { by, figure } of the last WHAT? until the next resume or start
     drops: { host: [], joiner: [] }, // figures each phone drops a level, in order
@@ -146,6 +150,7 @@ function apply(s, m) {
         s.runs += 1;
         s.speed = s.stages.host === "half" || s.stages.joiner === "half" ? "half" : "normal";
         s.at = later(m.at, m.sent, START_LEAD_MS);
+        s.rep = 0;
         s.pausedAt = null;
         s.what = null;
         s.rated = both(false);
@@ -155,6 +160,7 @@ function apply(s, m) {
       if (s.phase === "running") {
         s.phase = "paused";
         s.pausedAt = m.sent;
+        if (Number.isInteger(m.rep) && m.rep >= 0) s.rep = m.rep;
       }
       break;
     case "resume":
@@ -172,6 +178,7 @@ function apply(s, m) {
         s.at = later(m.at, m.sent, RESUME_LEAD_MS);
         s.pausedAt = null;
         s.what = { by: m.from, figure: m.figure };
+        if (Number.isInteger(m.rep) && m.rep >= 0) s.rep = m.rep;
         s.drops[m.from] = [...s.drops[m.from], m.figure];
       }
       break;
