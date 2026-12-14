@@ -1111,6 +1111,9 @@ class Dancer:
         self.flows: set[int] = set()  # steps with a flow pivot of this dancer (SOLVER 18.9)
         self.passages: list[Passage] = []  # the pelvis over the balls of flow pivots (18.9, B)
         self.keeps: set[int] = set()  # his steps while she makes a flow pivot (18.9, C)
+        # SOLVER 20.10, item 9: his step out of a run of pivots while she makes a flow pivot,
+        # and when her body leaves her pivoting ball, by her content's timing.
+        self.out_of_run: dict[int, float] = {}
         self.centre: Callable[[float], Vec] | None = None
         self.partner: Dancer | None = None
         self.landings: list[Landing] = []
@@ -1267,6 +1270,15 @@ class Dancer:
         if travels and onball and onball[-1][2] == math.inf:
             onball[-1] = (onball[-1][0], onball[-1][1], motion.t0)
 
+    def _after_return(self, standing: Foot, leave: float) -> float:
+        """SOLVER 20.10, item 8: when the free foot may leave the floor. While the weight is
+        still coming back over ``standing`` at the end of a run of pivots on both feet, the
+        other foot stays down until it is over (``leave`` otherwise)."""
+        for held in self.planted[standing]:
+            if held.r0 <= leave < held.r1:
+                return held.r1
+        return leave
+
     def _pivot_support(
         self, foot: Foot, a: float, t0: float, delta: float, still: bool = True
     ) -> None:
@@ -1404,9 +1416,11 @@ class Dancer:
                 last = index in self.run_ends
                 first = not (planted and planted[-1].open)
                 # A single pivot goes out over its first half and back over its second; in a
-                # run, out over the whole first and back over the whole last.
+                # run, out over the whole first, and back from the start of the last one's
+                # window to his arrival, the whole last step (SOLVER 20.10, item 8): back over
+                # the last pivot alone took him 10 cm away from her in 0.4 count.
                 half = (t_pivot[0] + t_pivot[1]) / 2 if last and first else t_pivot[1]
-                back_from = half if first else t_pivot[0]
+                back = (half, t_pivot[1]) if first else (a, land + m.weight.after * duration)
                 if first:
                     # The weight goes between the feet over the first pivot (its first half if
                     # it is also the last), from where the body is when it starts.
@@ -1417,9 +1431,9 @@ class Dancer:
                     )
                     planted.append(Planted(t_pivot[0], half, here, between))
                 if last:
-                    # ... and back over the named foot over the last (its second half). The turn
-                    # has undone any cross, so the foot's own support point is used from then.
-                    planted[-1] = dataclasses.replace(planted[-1], r0=back_from, r1=t_pivot[1])
+                    # ... and back over the named foot. The turn has undone any cross, so the
+                    # foot's own support point is used from then.
+                    planted[-1] = dataclasses.replace(planted[-1], r0=back[0], r1=back[1])
                     fixed = self.fixed[foot]
                     if fixed and fixed[-1][1] == math.inf:
                         fixed[-1] = (fixed[-1][0], t_pivot[1], fixed[-1][2])
@@ -1431,7 +1445,7 @@ class Dancer:
             else:
                 self._pivot_support(foot, a, t_pivot[0], delta)
                 self._push(foot, Pivoting(spin, stand, heel_pitch, before(foot), part), where)
-                begin = max(a + split.release * window, self.free_from)
+                begin = self._after_return(foot, max(a + split.release * window, self.free_from))
                 collected = self.collected_xy(foot, begin, free, self.heading)
                 # SOLVER 18.4: beside the standing shoe, not in it; in a large pivot, in close.
                 large = abs(rs.pivot.degrees) >= m.pivot.tuck_from  # type: ignore[union-attr]
@@ -1603,7 +1617,7 @@ class Dancer:
             down = land  # nothing travels: the weight goes over on the count
         else:
             # After a late close the foot leaves once that close is down (SOLVER 19.3, 2).
-            release = max(a + split.release * window, a_feet)
+            release = self._after_return(standing, max(a + split.release * window, a_feet))
             motion = self._moving(
                 rs,
                 a_feet,
@@ -1685,6 +1699,10 @@ class Dancer:
                 t0 = land - w_arrive * window
                 if last is not None and abs(last.land - a) <= EPS:
                     t0 = min(t0, last.t1)
+                if index in self.out_of_run:
+                    # SOLVER 20.10, item 9: out of a run of pivots his weight leaves as hers
+                    # leaves her pivoting ball, if that is earlier; not before his window.
+                    t0 = max(a, min(t0, self.out_of_run[index]))
                 for t_end in (
                     record.pivot[1] if record.pivot and abs(delta) > SMALL_PIVOT + EPS else None,
                     self._pivot_end(standing, SMALL_PIVOT),
@@ -2442,6 +2460,19 @@ def solve(
     # (ruled 2026-12-12: cadencia_right_turn's change before the couple turn, test 4).
     turny |= {i - 1 for i in turny}
     leader.turny = follower.turny = turny
+
+    # SOLVER 20.10, item 9: his step out of a run of pivots, while she makes a flow pivot in
+    # it: when her passage leaves her pivoting ball, the middle of her pivot (18.9, B), timed
+    # from the content (18.9, A, with 20.8, 1's early start from her landing on its count).
+    # He is solved before her, so it cannot be read from her solve.
+    for i in leader.keeps:
+        if i - 1 in leader.runs and i not in leader.runs:
+            win = wins[i]
+            a = all_steps[i].land - win
+            t0, t1 = flow_interval(a, win, motion)
+            if motion.flow.early and win < 2:
+                t0 = min(t0, a)
+            leader.out_of_run[i] = (t0 + t1) / 2
 
     # SOLVER 19.6, 4: a chest led on a step of a run of his pivots (its first, or the first
     # that leads) is given back onto his hips over the run's last pivot: the chest starts the
