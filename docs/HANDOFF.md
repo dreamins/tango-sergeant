@@ -4923,3 +4923,19 @@ round him and waits for the owner's count of her steps.
 
 Nothing in `solve.py` or `motion.yaml`. Re-bake: `back_ochos`, `molinete_left`,
 `molinete_right`, `turns1`.
+
+## Ochos and molinetes, size: one thing kept, one wall (Fable, 2026-12-14)
+
+On branch `fable-next`, not main (a release was being baked from main).
+
+Kept: `travelling_back_ochos` a little longer (his feet 37 to 57 cm apart, hers 45 to 58).
+Re-bake only that clip; it is in no drill.
+
+Not kept, all for one cause: the forward ochos with more of his chest, the travelling
+forward ochos with longer steps, and the molinete's second half each put her free foot
+through his standing foot (7b), or follow from that. SOLVER 20.10 item 1 is now a build
+item for Opus with four acceptance lines; it is the next thing that makes these figures
+larger.
+
+Corrected: her steps to a whole turn in the lessons are 5 to 8, not "about 4" (my
+misreading). Ours, seven, stands; no variant with another count was built.

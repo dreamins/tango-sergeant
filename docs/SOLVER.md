@@ -6303,3 +6303,48 @@ foot 4.5 to 5.4 m/s at count 9.63) and, on the rig's sizes, test 16 (50.3 cm). T
 needs her last steps further round him, which is item 5's question (how many steps she
 takes), so it waits for the owner's count. Held by
 `test_his_chest_leads_his_hips_into_the_molinete`.
+
+**2026-12-14 (Fable): item 1 is to build now, whatever the owner answers; item 5 is
+corrected.** A round to make the ochos and the molinetes larger by content met the same
+wall four times: her free foot's path goes through his standing foot.
+
+- `forward_ochos`, his `chest` 20 (12 now; her feet 32 to 33 cm apart at landing, 21 to
+  30 now): 7b 5.0 cm in, his LF and her RF, count 3.37; 5, chests 24 cm at count 1.90.
+  With his steps 6 cm further back and `open` 0.12 and 0.14: 7b 1.5 cm in at 3.37; 16,
+  51.7 cm on the rig.
+- `travelling_forward_ochos`, his back steps 10 cm longer (-0.34, -0.30, -0.30, -0.23):
+  7b 8.1 cm in, his LF and her LF, count 1.80. His second step moved 8 cm to either side
+  clears that one and meets the next: 7.5 cm, his RF and her RF, count 4.33.
+- `molinete_right` in seven equal parts (51 to 52 degrees): 11 (her hips 10.0 cm low on
+  the rig) and 12 (4.2 cm); with his hips waiting to the sixth pivot also 6 (4.16 m/s) and
+  16 (48.6 cm).
+
+**Item 1, as a build item (Opus).** Wanted: a free foot of hers whose straight path from
+where it stands to its landing passes within a shoe of his standing foot goes round it, on
+the side away from his other foot, as `steps.cross_clearance` already makes a crossing foot
+go round her own standing ball; her landing does not move. The same for his free foot
+round hers. No new limit and none moved. Accept, on both sizes, all at once:
+(a) `forward_ochos` with his `chest` at -20, 20, -20 and her places refitted passes, her
+feet 30 cm or more apart at her second and third landings;
+(b) `travelling_forward_ochos` with his steps at x -0.34, -0.30, -0.30, -0.23 and her places
+refitted passes;
+(c) every figure and drill that passes today still passes, and no `correction_max` moves by
+more than 1 cm;
+(d) `tests/test_flow.py::test_a_large_pivot_after_a_quick_starts_as_the_weight_starts`
+passes unchanged.
+If (a) passes on 7b and then fails 5 (the chests 24 cm apart), say so and stop: that one is
+content (he gives more ground) and comes back to me.
+
+**Item 5, corrected.** Her steps to a whole turn in the lessons, counted again from frames
+at 10 a second: 5 to 6 in the giro lesson (a turn "with acceleration", about three seconds
+round), 7 to 8 in the molinete timing lesson. "About four" was my misreading of stills
+three to a second. Ours is seven, inside what the lessons show, so no variant with another
+count was built: there is none to prefer. The owner's question stays (how many in the
+class).
+
+**Kept from that round:** `travelling_back_ochos`, his steps 5, 5, 4 and 10 cm longer
+(x 0.21, 0.27, 0.29, 0.55), her places refitted: his feet land 37 to 57 cm apart (34 to
+55), hers 45 to 58 (42 to 56). Longer still (10 cm on the first two) fails
+`test_a_large_pivot_after_a_quick_starts_as_the_weight_starts` (her foot 4.35 m/s when the
+figure is taken on quicks) and drops her hips 8.9 cm on the rig; 10 cm on the third fails
+15a (her twist over the limit 0.67 count, at most 0.60).

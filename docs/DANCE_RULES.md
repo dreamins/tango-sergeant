@@ -77,11 +77,11 @@ date, then change the content.
   | forward ochos, pelvis path, he / she | 126 / 109 cm | 152 / 105 | both travel about 50 cm an ocho |
   | molinetes, her hips from her chest | 20 degrees through the turn | 53 to 57 | clearly turned on forward and back steps |
   | molinetes, her feet apart | 20 to 39 cm | 18 to 39 | 55 to 65 |
-  | molinetes, her steps a turn | 7 | 7 | about 4 |
+  | molinetes, her steps a turn | 7 | 7 | 5 to 6 in the giro lesson, 7 to 8 in the molinete timing lesson (counted again 2026-12-14 from frames at 10 a second; "about 4" was a misreading) |
   | molinetes, his chest from his hips | 14 to 33 degrees | 22 to 33; since 20.10's ruling 18 to 20 ahead of them into the turn, where it was 3 to 17 behind | not read |
   | molinetes, hips apart, he to she | 32 to 44 cm | 32 to 47 | chest to chest, feet 25 to 30 apart |
   | back ochos, his / her feet apart | 32 / 41 to 49 cm | 42 / 52 to 64 (20.10's ruling) | not read (the lesson is solo) |
-  | zigzag, his / her feet apart | 34 to 55 / 42 to 56 cm | unchanged | not read |
+  | zigzag, his / her feet apart | 34 to 55 / 42 to 56 cm | 37 to 57 / 45 to 58 (2026-12-14) | not read |
 
   **So:** her hips in the molinetes are mended; the forward ochos are a little larger and
   at the end of what their geometry allows; her steps in the molinetes and both dancers'
@@ -126,8 +126,18 @@ date, then change the content.
   parallel. Parallel and small, or the lesson's way and large? (2) "ends about a whole
   frame away": at the end of the right molinete their hips are 35 cm apart, as at the
   start of every clip. Is it the end you mean, or the whole turn (the lesson's couple are
-  chest to chest all the way round)? (3) the molinete's count: the lesson's follower takes
-  about four steps to a whole turn, ours seven. How many does the class take?
+  chest to chest all the way round)? (3) the molinete's count: the lessons' followers take
+  five to eight steps to a whole turn (two lessons, by eye), ours seven. How many does the
+  class take?
+  **2026-12-14, what the ochos and the second half of the molinete still meet.** Tried, on
+  both sizes, and not kept: the forward ochos with his chest 16 to 28 (her feet 31 to 39 cm
+  apart, from 21 to 30) fail 7b (her free foot through his standing foot, 1.5 to 8.5 cm in)
+  and 5 or 16; with his steps 8 cm wider his feet reach 47 but hers shrink to 18 to 20, so
+  that is not taken. The travelling forward ochos with his steps 10 to 18 cm longer fail
+  7b the same way (7.5 to 9 cm). The molinete in seven equal parts, with or without his
+  hips waiting to the end, fails 11 and 12 (and 6 and 16). All of these are one thing: her
+  free foot is drawn straight through where he stands. SOLVER 20.10, item 1, is now a
+  build item for it. Kept: the zigzag, a little longer (the table).
 
 ## Flow and timing
 
