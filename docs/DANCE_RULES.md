@@ -78,9 +78,9 @@ date, then change the content.
   | molinetes, her hips from her chest | 20 degrees through the turn | 53 to 57 | clearly turned on forward and back steps |
   | molinetes, her feet apart | 20 to 39 cm | 18 to 39 | 55 to 65 |
   | molinetes, her steps a turn | 7 | 7 | about 4 |
-  | molinetes, his chest from his hips | 14 to 33 degrees | 22 to 33 | not read |
+  | molinetes, his chest from his hips | 14 to 33 degrees | 22 to 33; since 20.10's ruling 18 to 20 ahead of them into the turn, where it was 3 to 17 behind | not read |
   | molinetes, hips apart, he to she | 32 to 44 cm | 32 to 47 | chest to chest, feet 25 to 30 apart |
-  | back ochos, his / her feet apart | 32 / 41 to 49 cm | unchanged | not read (the lesson is solo) |
+  | back ochos, his / her feet apart | 32 / 41 to 49 cm | 42 / 52 to 64 (20.10's ruling) | not read (the lesson is solo) |
   | zigzag, his / her feet apart | 34 to 55 / 42 to 56 cm | unchanged | not read |
 
   **So:** her hips in the molinetes are mended; the forward ochos are a little larger and
@@ -117,7 +117,9 @@ date, then change the content.
   every landing); `test_forward_ochos_lead_with_his_chest_and_pivot_her_on_her_axis` (his
   hips 65 to 75 degrees from side to side);
   `test_the_walks_and_the_rock_are_a_dancers_size` (feet over 55 cm apart in the walks, 40
-  in the rock, on the default bodies). Size against a dancer's: by eye, and by
+  in the rock, on the default bodies);
+  `test_back_ochos_are_larger_and_her_chest_has_met_him_before_her_foot_turns`;
+  `test_his_chest_leads_his_hips_into_the_molinete`. Size against a dancer's: by eye, and by
   `tango anim check`'s numbers; there is no check that fails a figure for being small.
   **Owner:** (1) the forward ochos in the lesson go the same way, he and she, which by
   the feet is cross system once she has taken her first step without him; you said

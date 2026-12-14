@@ -4489,6 +4489,8 @@ one-foot pivot of `chest.lead_from` degrees or more, with "hips" her heading plu
   turn her chest has made at least 80% of what it makes by the middle of the pivot
   (forward_ochos: 100%, 17.0 of 17.0; today 48%, 20.2 of 42.0), and at least 10 degrees
   of it before the foot starts (15.0; today 0).
+  Amended 2026-12-13 (20.10, the ruling at its end): a span passes too when her chest is
+  within 2 degrees of facing him as the foot starts to turn; he has come to meet it.
 - 15d, a metric: the share of her free ball's path covered when her hips are half way
   ("the leg arrives last"); printed, no limit until it has been looked at.
 - With `hips.release` 0, `chest.ahead` 0 and `pivot.late` 1 every pose is identical to
@@ -6157,7 +6159,7 @@ cannot change that. Two items, each with the step to try through `--step`:
 
 Then I set the two steps in `figures.yaml` and refit.
 
-### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[to build, after the owner's answers; items 3 and 4 tried, back to Fable, see the note at the end]**
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling, see the end; items 1 and 5 wait for the owner's answers]**
 
 The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
 partners move fully", has the table: ours before and now, and the lessons). Done in content
@@ -6260,3 +6262,44 @@ moving), or his chest further from her than 18.7 A allows, which also opens the 
 past test 16 on the characters' sizes. Which one is yours to say. Read against the
 DANCE_RULES row "molinetes, his chest from his hips": in today's clip his chest is on her,
 behind his hips (up to 21 degrees through the turn), not ahead of them.
+
+**Ruling on items 3 and 4 (Fable, 2026-12-13): both done, one in the check and both in
+content; nothing in `solve.py` or `motion.yaml`.**
+
+*Item 3: 15c measured the wrong thing in one case, and is amended.* "Chest first" means her
+chest has made its turn toward him before her standing foot turns. 15c measured that as 10
+degrees turned in the room, which is right when he stands still and she has 40 degrees to
+go, and wrong when he comes to meet her: in the back ochos his own side step brings him 5
+to 8 degrees toward her chest in that 0.3 count, so a chest that started 11.3 degrees off
+him is on him (0.8 off) after turning 4.2. It has gone first; there are not 10 degrees to
+turn. The second half of 15c (80% of the turn to mid-pivot made by a tenth of the foot's
+turn) fails for the same reason: once on him, her chest only follows him, so what it
+turns through the pivot is his travel, not a late chest. **15c now passes a span in which
+her chest is within `CHEST_THERE` (2 degrees, `checks.py`) of facing him when her standing
+foot starts to turn; otherwise it is as it was.** This is wider than before, on purpose:
+it lets in exactly the chest that has arrived. Every other figure and drill gives the same
+15c result as before on both sizes (none fails). `back_ochos` has the acceptance's values:
+his side steps 30 cm (`place.y` 0.30), his chest 15, her places refitted 12 to 14 cm
+further back. His feet land 42 cm apart (32), hers 52 to 64 (41 to 49); his stillness in
+test 17 is 0.13 count (0.20). Held by
+`test_back_ochos_are_larger_and_her_chest_has_met_him_before_her_foot_turns`, which also
+shows 15c still failing that figure with `CHEST_THERE` 0.
+
+*Item 4: his hips wait; her landings stay.* The wanted behaviour was written the wrong way
+round by me. Her landings are aimed by his hips and his chest together, and `chest.keep`
+holds his chest to her, so "more chest" always swung her round. The dancer's way is the
+other half of the same sum: his chest goes with her and his hips come after. In both
+molinetes his first two-foot pivot is 25 degrees with `chest` 20 the way of the turn (45
+and none), the second and third 45 as before, and the fourth 65 with `chest` 0: his hips
+are 20 degrees behind his chest for three quicks and catch up on the fourth. Her places
+move 0.1 to 2.4 cm. Through those counts his chest is 18 to 20 degrees ahead of his hips
+and the bearing to her 9 to 17 ahead (today: his chest 3 to 17 *behind*). Passes on both
+sizes; the partners' shoes in the turn are where they were.
+**Not mended:** from the fourth pivot on (his one-foot pivots, her last three steps) his
+chest is on her and she is behind his hips again, 5 to 20 degrees, for about three counts.
+Carrying the lag through those pivots was tried five ways (20 or 15 degrees, made up on
+the last pivot, on his step out, or kept with the chest eased): each fails test 6 (her
+foot 4.5 to 5.4 m/s at count 9.63) and, on the rig's sizes, test 16 (50.3 cm). That part
+needs her last steps further round him, which is item 5's question (how many steps she
+takes), so it waits for the owner's count. Held by
+`test_his_chest_leads_his_hips_into_the_molinete`.

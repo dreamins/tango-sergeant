@@ -4778,3 +4778,23 @@ reads the salida's first step (the walk's now has a stride), and
 shoes with the exit walks at one stride, as they were when that limit was set; with the
 longer walks the whole clip's least gap is the walk's 0.7 cm, which check 7b still holds.
 `test_the_walks_and_the_rock_are_a_dancers_size` is new.
+
+## SOLVER 20.10 items 3 and 4: ruled and done (Fable, 2026-12-13)
+
+Opus traced both and could not build them without moving a limit (the note above and at
+the end of SOLVER 20.10). The ruling is written after that note.
+
+Item 3: check 15c was measuring the wrong thing when he comes to meet her chest, and is
+amended in `checks.py` (`CHEST_THERE`, 2 degrees): a span passes when her chest faces him
+as her standing foot starts to turn. This widens a check; it is the one change of that
+kind here, and no other figure's 15c result changes. `back_ochos` is larger: his side
+steps 30 cm, his chest 15, her places refitted.
+
+Item 4: content only. In both molinetes his hips wait 20 degrees behind his chest for the
+first three two-foot pivots and catch up on the fourth; her places move under 2.5 cm.
+His chest is ahead of his hips for those three quicks. From the fourth pivot on it is as
+before (his chest on her, she behind his hips); that half needs her last steps further
+round him and waits for the owner's count of her steps.
+
+Nothing in `solve.py` or `motion.yaml`. Re-bake: `back_ochos`, `molinete_left`,
+`molinete_right`, `turns1`.

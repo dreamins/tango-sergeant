@@ -1469,36 +1469,40 @@ figures:
       her pivot, apart again on her next step. The size is still a guess.
       OWNER / TEACHER: (1) his feet in the back ochos on the spot; (2) the count; (3) what
       leads into it.
+      LARGER (2026-12-13, SOLVER 20.10 item 3): his side steps are 30 cm and his chest 15
+      degrees (20 and 12), her places refitted 12 to 14 cm further back: his feet land 42 cm
+      apart (32), hers 52 to 64 (41 to 49). Check 15c had stopped this; it was amended, not
+      the figure bent to it: her chest is on him when her foot starts to turn.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
       - count: S
-        leader: {foot: LF, action: side, dir: L, chest: 12, open: 0.03, place: {x: 0.0, y: 0.20}}
-        follower: {foot: RF, action: back, pivot: {degrees: 90}, place: {x: -0.401, y: 0.187}}
+        leader: {foot: LF, action: side, dir: L, chest: 15, open: 0.03, place: {x: 0.0, y: 0.30}}
+        follower: {foot: RF, action: back, pivot: {degrees: 90}, place: {x: -0.520, y: 0.182}}
         cue: {short: "OCHO", long: "Chest to the left and a small step to the left onto your left foot: she pivots and steps back, across to your left"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step back behind yourself, across him"}
         note: "first ocho; his side step (20 cm) is a guess"
         verified: false
       - count: S
-        leader: {foot: RF, action: side, dir: R, collect: true, chest: -12, open: 0.08, place: {x: 0.0, y: -0.20}}
-        follower: {foot: LF, action: back, pivot: {degrees: -180}, place: {x: -0.486, y: -0.174}}
+        leader: {foot: RF, action: side, dir: R, collect: true, chest: -15, open: 0.08, place: {x: 0.0, y: -0.30}}
+        follower: {foot: LF, action: back, pivot: {degrees: -180}, place: {x: -0.628, y: -0.173}}
         cue: {short: "OCHO", long: "Chest to the right; your right foot comes in beside the left while she pivots, then steps out to the right as she steps back, across to your right"}
         lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step back behind yourself, across him"}
         note: "second ocho: a half turn on her right foot; he collects while she turns and steps out with her step (lesson video B, the feet)"
         verified: false
       - count: S
-        leader: {foot: LF, action: side, dir: L, collect: true, chest: 12, open: 0.06, place: {x: 0.0, y: 0.20}}
-        follower: {foot: RF, action: back, pivot: {degrees: 180}, place: {x: -0.493, y: 0.105}}
+        leader: {foot: LF, action: side, dir: L, collect: true, chest: 15, open: 0.06, place: {x: 0.0, y: 0.30}}
+        follower: {foot: RF, action: back, pivot: {degrees: 180}, place: {x: -0.635, y: 0.106}}
         cue: {short: "OCHO", long: "Chest to the left; your left foot comes in beside the right while she pivots, then steps out to the left as she steps back, across to your left"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step back behind yourself, across him"}
         note: "third ocho"
         verified: false
       - count: S
-        leader: {foot: RF, action: side, dir: R, collect: true, chest: 0, open: 0, place: {x: 0.0, y: -0.20}}
-        follower: {foot: LF, action: back, pivot: {degrees: -180}, place: {x: -0.407, y: -0.034}}
+        leader: {foot: RF, action: side, dir: R, collect: true, chest: 0, open: 0, place: {x: 0.0, y: -0.30}}
+        follower: {foot: LF, action: back, pivot: {degrees: -180}, place: {x: -0.528, y: -0.039}}
         cue: {short: "OCHO", long: "Chest back to the front; your right foot comes in while she pivots and steps out to the right as she steps back in front of you; the embrace closes"}
         lead: {short: "Chest to front", long: "Bring your chest back to the front; she comes back in front of you"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step back behind yourself, in front of him"}
@@ -2163,6 +2167,9 @@ figures:
       What is not done, and why, is in the right molinete's note and SOLVER 20.10.
       OWNER / TEACHER: (1) does the class's molinete have the hook, and where in the turn?
       (2) the count; (3) her steps and which comes first; (4) what comes before it.
+      HIS CHEST FIRST (2026-12-13, SOLVER 20.10 item 4): as in the right molinete, mirrored:
+      his first two-foot pivot is 25 degrees with his chest 20 to the left, the fourth 65 with
+      his chest back.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
@@ -2184,14 +2191,14 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: cross, cross: behind, place: {x: -0.04, y: -0.31}}
-        follower: {foot: RF, action: change, place: {x: 0.003, y: 0.262}}
+        follower: {foot: RF, action: change, place: {x: 0.004, y: 0.261}}
         cue: {short: "HOOK", long: "Out of the walk the left foot does not pass: it hooks behind the right, as she would cross, and takes the weight"}
         lead: {short: "Onto the hook", long: "Let your body settle onto the hooked foot; your chest stays facing her"}
         feel: {short: "He shifts, shift", long: "His body settles over the other foot: change at the same moment"}
         note: "owner: I hook them; only one hook; starts with a crusada-like thing; there needs to be a hook (2026-12-13). Her change with it: a guess"
         verified: false
       - count: Q
-        leader: {foot: LF, action: pivot, pivot: {degrees: 45, feet: both}}
+        leader: {foot: LF, action: pivot, chest: 20, pivot: {degrees: 25, feet: both}}
         follower: {foot: LF, action: fwd, turn: 45, pivot: {degrees: -35}, place: {x: 0.105, y: -0.494}}
         cue: {short: "UNWIND", long: "Turn to the left on both feet: the hook starts to come undone. She steps forward, round you"}
         lead: {short: "Whole body left", long: "Turn your whole body to the left on both feet, chest and hips together; she goes round you"}
@@ -2208,15 +2215,15 @@ figures:
         verified: false
       - count: Q
         leader: {foot: LF, action: pivot, pivot: {degrees: 45, feet: both}}
-        follower: {foot: LF, action: back, turn: 45, pivot: {degrees: 45}, place: {x: -0.211, y: -0.247}}
+        follower: {foot: LF, action: back, turn: 45, pivot: {degrees: 45}, place: {x: -0.224, y: -0.266}}
         cue: {short: "UNWIND", long: "Keep turning left on both feet: she steps back, round you"}
         lead: {short: "Whole body left", long: "Turn your whole body to the left on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, back", long: "His chest takes you round: step back along the circle"}
         note: "her step: a guess"
         verified: false
       - count: Q
-        leader: {foot: LF, action: pivot, pivot: {degrees: 45, feet: both}}
-        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: -45}, place: {x: -0.033, y: -0.233}}
+        leader: {foot: LF, action: pivot, chest: 0, pivot: {degrees: 65, feet: both}}
+        follower: {foot: RF, action: side, dir: R, turn: 45, pivot: {degrees: -45}, place: {x: -0.020, y: -0.214}}
         cue: {short: "UNWIND", long: "Half way round: your feet have come uncrossed and you are over the left foot; she steps to the side"}
         lead: {short: "Whole body left", long: "Turn your whole body to the left on both feet, chest and hips together; she goes round you"}
         feel: {short: "Face him, side", long: "Face him and step to the side, round him"}
@@ -2416,6 +2423,12 @@ figures:
       closer in the turns is for the owner. SOLVER 20.10.
       OWNER: does the class's molinete have the hook, and where in the turn?
       OWNER / TEACHER: (1) the count; (2) her steps; (3) is his last step with her last step?
+      HIS CHEST FIRST (2026-12-13, SOLVER 20.10 item 4): his chest goes with her and his hips
+      come after. His first two-foot pivot is 25 degrees with his chest 20 to the right (45
+      and none), the fourth 65 with his chest back (45): for three quicks his chest is 18 to
+      20 degrees ahead of his hips, where it had been 3 to 17 behind them. Her places move
+      under 2.5 cm. From the fourth pivot on it is as before, his chest on her and she behind
+      his hips: carrying it further put her foot over 4 m/s.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
@@ -2429,15 +2442,15 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: cross, cross: behind, place: {x: -0.04, y: 0.31}}
-        follower: {foot: LF, action: change, place: {x: 0.003, y: -0.262}}
+        follower: {foot: LF, action: change, place: {x: 0.004, y: -0.261}}
         cue: {short: "HOOK", long: "Hook the right foot behind the left, as she would cross, and take the weight on it. Let the embrace open a little"}
         lead: {short: "Onto the hook", long: "Let your body settle onto the hooked foot; your chest stays facing her"}
         feel: {short: "He shifts, shift", long: "His body settles over the other foot: change at the same moment"}
         note: "owner: I hook them; only one hook; there needs to be a hook (2026-12-13). Her change with it: a guess"
         verified: false
       - count: Q
-        leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: RF, action: fwd, turn: -45, pivot: {degrees: 35}, place: {x: 0.104, y: 0.490}}
+        leader: {foot: RF, action: pivot, chest: -20, pivot: {degrees: -25, feet: both}}
+        follower: {foot: RF, action: fwd, turn: -45, pivot: {degrees: 35}, place: {x: 0.103, y: 0.490}}
         cue: {short: "UNWIND", long: "Turn to the right on both feet: the hook starts to come undone. She steps forward, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, forward", long: "His chest turns and takes you round him: step forward along the circle"}
@@ -2453,15 +2466,15 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: RF, action: back, turn: -45, pivot: {degrees: -60}, place: {x: -0.231, y: 0.177}}
+        follower: {foot: RF, action: back, turn: -45, pivot: {degrees: -60}, place: {x: -0.249, y: 0.192}}
         cue: {short: "UNWIND", long: "Keep turning right on both feet: she steps back, round you"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "He turns, back", long: "His chest takes you round: step back along the circle"}
         note: "her step: a guess"
         verified: false
       - count: Q
-        leader: {foot: RF, action: pivot, pivot: {degrees: -45, feet: both}}
-        follower: {foot: LF, action: side, dir: L, turn: -45, pivot: {degrees: 60}, place: {x: -0.029, y: 0.253}}
+        leader: {foot: RF, action: pivot, chest: 0, pivot: {degrees: -65, feet: both}}
+        follower: {foot: LF, action: side, dir: L, turn: -45, pivot: {degrees: 60}, place: {x: -0.016, y: 0.233}}
         cue: {short: "UNWIND", long: "Half way round: your feet have come uncrossed and you are over the right foot; she steps to the side"}
         lead: {short: "Whole body right", long: "Turn your whole body to the right on both feet, chest and hips together; she goes round you"}
         feel: {short: "Face him, side", long: "Face him and step to the side, round him"}
@@ -2469,7 +2482,7 @@ figures:
         verified: false
       - count: Q
         leader: {foot: RF, action: pivot, chest: -10, pivot: {degrees: -60}}
-        follower: {foot: RF, action: fwd, turn: -60, pivot: {degrees: 45}, place: {x: 0.190, y: 0.467}}
+        follower: {foot: RF, action: fwd, turn: -60, pivot: {degrees: 45}, place: {x: 0.190, y: 0.468}}
         cue: {short: "PIVOT", long: "Go on turning to the right on the right foot alone, the left foot beside it: she steps forward"}
         lead: {short: "Chest leads right", long: "Your chest turns to the right a little ahead of your hips and takes her round; stay tall over the one foot"}
         feel: {short: "Hips turn, forward", long: "His chest takes you round: turn your hips along the circle, chest still to him, and step forward round him"}

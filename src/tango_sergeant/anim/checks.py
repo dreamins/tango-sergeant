@@ -197,6 +197,11 @@ def chest_front_gap(lead: DancerPoses, foll: DancerPoses, lb, fb) -> np.ndarray:
     return pelvis_gap(lead, foll) - forward - lb.chest_depth - fb.chest_depth
 
 
+# 15c: her chest has gone first when it is this near facing him (degrees) as her standing
+# foot starts to turn: it has nothing left to turn (SOLVER 20.10, item 3).
+CHEST_THERE = 2.0
+
+
 def torso_hips_leg(
     couple: Couple, poses: Poses, motion: Motion, metrics: dict
 ) -> list[tuple[str, str]]:
@@ -208,7 +213,9 @@ def torso_hips_leg(
     span: never further off him than the plain rule (hips +- limit) at the same
     moment. 15c where her chest starts a span over 10 degrees off him, it turns at least 10
     degrees before her standing foot does, and by a tenth of the foot's turn has made 80% of
-    what it makes by the pivot's middle. 15d a metric: her free ball's share of its path when
+    what it makes by the pivot's middle; or it faces him within CHEST_THERE as the foot
+    starts to turn, when he has come to meet it and it has nothing left to turn (SOLVER
+    20.10, item 3). 15d a metric: her free ball's share of its path when
     her hips are half way round."""
     c = motion.chest
     lead, foll = poses.leader, poses.follower
@@ -292,13 +299,15 @@ def torso_hips_leg(
             )
             share = moved[tenth] / moved[mid] if moved[mid] > 1e-9 else 1.0
             firsts.append(float(share))
-            if math.degrees(moved[p0]) < 10.0 or share < 0.8:
+            there = off[p0] <= math.radians(CHEST_THERE)
+            if not there and (math.degrees(moved[p0]) < 10.0 or share < 0.8):
                 out.append(
                     (
                         "fail",
                         f"15c chest first: before the pivot at count "
                         f"{rec.pivot[0]:.2f} her chest turns {math.degrees(moved[p0]):.0f} "
-                        f"degrees (at least 10) and by a tenth of the foot's turn "
+                        f"degrees (at least 10, or to within {CHEST_THERE:.0f} of him: it is "
+                        f"{math.degrees(off[p0]):.1f} off) and by a tenth of the foot's turn "
                         f"{share * 100:.0f}% of its turn to mid-pivot (at least 80%)",
                     )
                 )

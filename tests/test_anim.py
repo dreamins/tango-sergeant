@@ -1520,6 +1520,54 @@ def test_the_walks_and_the_rock_are_a_dancers_size(name, least):
             assert math.dist(d.ball["LF"][k][:2], d.ball["RF"][k][:2]) > least
 
 
+@pytest.mark.parametrize(("name", "way"), [("molinete_left", 1), ("molinete_right", -1)])
+def test_his_chest_leads_his_hips_into_the_molinete(name, way):
+    # SOLVER 20.10, item 4, as ruled: his chest goes with her and his hips come after. His
+    # first two-foot pivot is 25 degrees with his chest 20 the way of the turn, the fourth 65
+    # with his chest back: from half a count after the first to the third's landing his chest
+    # is 18 degrees or more ahead of his hips (it was 3 to 17 behind), and she is ahead of
+    # his hips too. Nothing fails.
+    steps = LIB.figures[name].steps
+    both = [i for i, s in enumerate(steps) if s.leader.pivot and s.leader.pivot.feet == "both"]
+    assert [steps[i].leader.pivot.degrees * way for i in both] == [25, 45, 45, 65]
+    assert [steps[i].leader.chest for i in both] == [20 * way, None, None, 0]
+    couple, report = _report(name)
+    assert report.failures == []
+    poses = sample(couple, MOTION)
+    first = next(s for s in couple.steps if s.figure == name and s.step_in_figure == both[0])
+    third = next(s for s in couple.steps if s.figure == name and s.step_in_figure == both[2])
+    a, b = poses.index(first.land + 0.5), poses.index(third.land)
+    lead, foll = poses.leader, poses.follower
+    ahead = np.degrees(lead.chest_yaw[a : b + 1] - lead.heading[a : b + 1]) * way
+    ahead = (ahead + 180.0) % 360.0 - 180.0
+    assert ahead.min() >= 18
+    to_her = foll.pelvis[a : b + 1, :2] - lead.pelvis[a : b + 1, :2]
+    bearing = np.degrees(np.arctan2(to_her[:, 1], to_her[:, 0]) - lead.heading[a : b + 1]) * way
+    bearing = (bearing + 180.0) % 360.0 - 180.0
+    assert bearing.min() > 5
+
+
+def test_back_ochos_are_larger_and_her_chest_has_met_him_before_her_foot_turns(monkeypatch):
+    # SOLVER 20.10, item 3. His side steps are 30 cm and his chest 15 degrees (20 and 12 until
+    # 2026-12-13, which was as far as check 15c let them go). 15c asked her chest for 10
+    # degrees in the room before her foot turns; here it starts 11.3 degrees off him and he
+    # comes 6.2 toward it with his own step, so it turns 4.2 and faces him (0.8 off) when the
+    # foot starts: it has gone first, and has nothing left to turn. 15c passes a chest that is
+    # within CHEST_THERE of him at that moment, and still fails this one without that.
+    from tango_sergeant.anim import checks
+
+    lead = [s.leader for s in LIB.figures["back_ochos"].steps[:4]]
+    assert [rs.place.y for rs in lead] == [0.30, -0.30, 0.30, -0.30]
+    assert [rs.chest for rs in lead] == [15, -15, 15, 0]
+    couple, report = _report("back_ochos")
+    assert report.failures == []
+    poses = sample(couple, MOTION)
+    assert checks.torso_hips_leg(couple, poses, MOTION, {}) == []
+    monkeypatch.setattr(checks, "CHEST_THERE", 0.0)
+    found = checks.torso_hips_leg(couple, poses, MOTION, {})
+    assert [text for kind, text in found if kind == "fail" and text.startswith("15c")]
+
+
 def test_the_zigzag_turns_her_hips_past_a_quarter_between_steps():
     # The owner, 2026-12-13: "ochos are infinity simbols she needs to travel and turn". Her
     # hips turn 65 to 75 degrees to either side of facing him (60 until then), and she still
