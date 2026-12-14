@@ -5139,3 +5139,18 @@ Re-bake for `solver-1724`: the clips with a lift jump today, which item 1 lays a
   it; the owner is asked what is missing, on today's still.
 - Item 5: the smooth lift does not saw. It is closed over half a count, its direction is the
   span's, and only then, if needed, its speed comes down. Acceptance at the end of 17.24.
+
+## SOLVER 17.24: item 2 rebased, item 5 built (Opus, 2026-12-14)
+
+Branch `solver-1724-25` from `670afab`: item 2 as built, then item 5. The numbers are in
+SOLVER 17.24's last note.
+
+- Item 5, all three steps: a lift's size closed over half a count before its speed limit
+  (`held_sizes`, `LIFT_HOLD` 0.5); its direction the mean over the same 15 samples (8 either
+  side since 17.15, now 7); `embrace.lift_speed` 0.15 in `motion.yaml`, which the elbows'
+  envelope shares. Steps 1 and 2 left his jump in back_ochos (1.1, then 1.04 cm at 3.90: his
+  lift falls without rising, so nothing to close); step 3 took it to 0.
+- Accepted on every line over the ten clips: back_ochos 0 jumps for both hands, no clip more
+  than with item 2, palm shares the same, fingertips within 0.2 cm, `CLEAR_FAIL` 0, the gate
+  0 problems, arms at most 24.5 degrees a sample.
+- Re-bake: all clips.

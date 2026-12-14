@@ -4195,7 +4195,7 @@ Stills, on the owner's machine under `out/anim/`: `walk_in-f3.behind_leader.c1.p
 `back_ochos-f3.back_hand.c2.4.png`, `molinete_right-f3.back_hand.c5.9.png`,
 `walk_in-f2.grip.c1.png` (the grip before the thumb's last change).
 
-### 17.24 His right hand in the turning clips, the lift that still jumps, and the arch (Fable, 2026-12-14) **[rulings; item 1 built; item 2 lands as built (`solver-1724-item2`); item 3 withdrawn; item 4 a proposal, not built; item 5 to build; see the Built note and the rulings after it]**
+### 17.24 His right hand in the turning clips, the lift that still jumps, and the arch (Fable, 2026-12-14) **[rulings; item 1 built; item 2 lands as built (`solver-1724-item2`); item 3 withdrawn; item 4 a proposal, not built; item 5 built (`solver-1724-25`); see the Built notes and the rulings between them]**
 
 Bakes of this round: tagged, `TANGO_CLEAR_SOLVE=1`, the characters' sizes, in my own
 worktree's `out/`. Three codes: main before SOLVER 20.10's items 8 and 9 (`528b898`), main
@@ -4463,6 +4463,71 @@ clip's palm share by more than 2 points: the table of both.
 
 Clips to re-bake: with item 2, every clip in which his hand travels (the ochos, the
 molinetes, the cadencia turns, `seq1`, `turns1`); with item 5, those again.
+
+**Item 5 built (Opus, 2026-12-14): all three steps; accepted on every line.** Branch
+`solver-1724-25`, from `670afab`: item 2 as it was built (`4c26d8d`, rebased), then item 5.
+Tagged bakes, `TANGO_CLEAR_SOLVE=1`, the characters' sizes, in my worktree's `out/`, up to
+ten at once. "Item 2" is `r2` (molinete_left, molinete_right, back_ochos, forward_ochos,
+turns1: item 1 and item 2, the same code less the report of the worst jump) or `i2` (the
+rest: this branch before item 5).
+
+- Step 1, `held_sizes`: before its speed is limited, a lift's size is closed over
+  `LIFT_HOLD` = 0.5 count (15 samples): the largest within 7 samples either side, then the
+  smallest of that within the same. Used where the lift is smoothed (17.15) and where it is
+  made again (17.24 item 1, `relift`); not for the elbows. Tested with the saw of the table:
+  alone, 1.13, 0.66, 1.65, 0.66, 1.16 closes to 1.65 throughout; among lifts of 1.0 cm it
+  gives 1.13, 1.13, 1.65, 1.16, 1.16 (the two valleys filled to the lower side; the peak
+  between them is not a valley and stays), where the envelope without it gives 1.13, 0.98,
+  1.65, 0.98, 1.16.
+- Step 2: the lift's direction is the size-weighted mean of the found lifts' directions over
+  the same span, 7 samples either side (`lift_around`). It was that already since 17.15, over
+  8 either side (a quarter count, rounded up); now the same 15 samples as the hold.
+- Step 3: `embrace.lift_speed` 0.15 in `motion.yaml` (0.20, the default, stays in
+  `params.py` and `LIFT_SPEED`). The elbow's envelope (`elbow_envelope`) runs at the same
+  value, so it is slower too.
+
+back_ochos after each step (his right hand; his lift round the jump in cm):
+
+| back_ochos | item 2 | step 1 | steps 1, 2 | steps 1 to 3 |
+| --- | --- | --- | --- | --- |
+| lift jumps | 1: his 1.1 at 3.90 | 1: his 1.1 at 3.90 | 1: his 1.0 (1.04) at 3.90 | **0** |
+| hers | 0 | 0 | 0 | 0 |
+| fingertip off; palm on | 5.0; 97 % | 5.5; 97 % | 5.5; 97 % | 5.2; 97 % |
+| the steps at 3.83, 3.87, 3.90 | 0.67, 0.85, 1.12 | 0.67, 0.80, 1.06 | 0.67, 0.78, 1.04 | under 1 |
+
+Steps 1 and 2 left his jump, as the tables of the Built note said they might: his lift falls
+5.9 to 1.6 cm over 3.77 to 4.00 without rising again, so there is no valley to close, and
+the arm's push of 0.2 to 0.3 cm at 3.87 turns it 10 degrees whatever the direction given.
+Her saw was already gone with item 2 (0 jumps of hers in `r2`). Step 3 was needed, and
+moves no clip's palm share (below), so it is not back to you.
+
+Every clip of the acceptance, his right hand, item 2 / item 5:
+
+| clip | fingertip off (cm) | palm on her | lift jumps | arms a sample, his / hers (upper / fore / hand) |
+| --- | --- | --- | --- | --- |
+| walk_in | 1.8 / 1.7 | 100 / 100 % | 0 / 0 | - / 1.7, 3.8, 3.9; 1.9, 3.1, 3.7 |
+| walk_in_right | 1.4 / 1.4 | 100 / 100 | 0 / 0 | - / 2.7, 5.5, 5.1; 1.9, 3.2, 3.5 |
+| cadencia_in_place | 1.5 / 1.5 | 100 / 100 | 0 / 0 | - / 1.1, 2.2, 2.2; 1.1, 1.6, 2.4 |
+| back_ochos | 5.0 / 5.2 | 97 / 97 | **1 / 0** | 16.6, 13.7, 19.5 / 18.4, 11.2, 18.7; 11.8, 10.4, 7.2 |
+| molinete_right | 4.6 / 4.6 | 100 / 100 | 0 / 0 | 21.4, 11.4, 16.4 / 20.8, 11.0, 15.8; 11.3, 15.3, 10.4 |
+| forward_ochos | 2.6 / 2.6 | 100 / 100 | 0 / 0 | 17.3, 19.7, 9.1 / 17.3, 19.7, 9.0; 12.0, 17.5, 12.1 |
+| seq1 | 6.1 / 6.1 | 100 / 100 | 0 / 0 | 17.7, 19.7, 13.3 / 17.8, 19.7, 13.4; 10.4, 16.3, 12.4 |
+| molinete_left | 3.9 / 3.9 | 100 / 100 | 0 / 0 | 24.5, 23.4, 12.2 / 24.5, 24.3, 12.2; 12.3, 13.7, 9.0 |
+| travelling_forward_ochos | 2.7 / 2.8 | 100 / 100 | 0 / 0 | - / 13.4, 18.2, 7.8; 6.7, 5.9, 9.6 |
+| turns1 | 4.6 / 4.6 | 100 / 100 | 0 / 0 | 21.4, 11.4, 16.4 / 20.8, 11.0, 16.2; 12.7, 15.3, 10.4 |
+
+- Accepted: back_ochos 0 jumps for both hands; no clip has more jumps than with item 2; palm
+  shares unchanged (0 points); fingertips within 0.2 cm (back_ochos 5.0 to 5.2); the gate
+  (`jumpy_clips` with the fingers at 6.0, `uncleared_clips`) 0 problems on all ten and on
+  every bake of the steps; `CLEAR_FAIL` 0; no arm row over 35 degrees a sample (the most
+  24.5). `LIFT_JUMP` and every warning's limit as they were.
+- Unchanged warnings: `FINGER_OFF` for his hand in back_ochos (5.2 cm), molinete_right,
+  turns1 (4.6), seq1 (6.1, at 46.83, as with item 2), molinete_left (3.9); her hand on his
+  back in back_ochos (6.7 cm, 5 swings, as with item 2). His hand on her back in back_ochos
+  3.8 cm along, 5.1 across, 2 swings (3.7, 4.9, 2): at its warning, not over.
+- Clips to re-bake: all. Item 2 changes every clip in which his hand travels; item 5's
+  slower envelope and the hold change every clip whose lift or elbow is smoothed after the
+  first laying, the walks included (walk_in's fingertip 1.8 to 1.7 cm).
 
 ## 18. Ochos with their pivot, and the molinete on one foot (Fable, 2026-12-10)
 
