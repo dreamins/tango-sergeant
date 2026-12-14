@@ -890,7 +890,10 @@ def serve(
     typer.echo(f"serving http://{host}:{port}/ ({count} builds); Ctrl+C to stop")
     if pack:
         typer.echo(f"drill pack at /pack/, for pages from: {', '.join(sorted(origins))}")
-        typer.echo("the pack holds your recordings: your own devices only, never a public address")
+        typer.echo(
+            "the pack holds your recordings: for your own devices and the partner you dance with; "
+            "never a public address"
+        )
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -939,7 +942,10 @@ def pack_show(
     if file:
         dest = write_file(m, blobs, out_dir() / "pack" / f"{name}{EXTENSION}")
         typer.echo(f"wrote {dest} ({dest.stat().st_size / 2**20:.1f} MB)")
-        typer.echo("it holds your recordings: copy it to your own devices only, never share it")
+        typer.echo(
+            "it holds your recordings: for your own devices and the partner you dance with; "
+            "don't share it"
+        )
         return
     typer.echo(f"pages that may download it: {', '.join(sorted(allowed_origins()))}")
     if files:

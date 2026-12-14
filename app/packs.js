@@ -17,7 +17,7 @@ const PARALLEL = 6;
 const TYPES = { json: "application/json", opus: "audio/ogg", ogg: "audio/ogg", mp3: "audio/mpeg" };
 
 export const PRIVACY =
-  "Drill packs contain music recordings. They are for your own devices only. Don't share a pack or its address.";
+  "Drill packs contain music recordings. They are for your own devices and the partner you dance with. Don't share a pack or its address.";
 
 export const supported = () => Boolean(globalThis.navigator?.storage?.getDirectory);
 
