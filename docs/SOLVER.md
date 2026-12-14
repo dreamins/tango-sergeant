@@ -7036,7 +7036,7 @@ before to after:
   in `molinete_right`.
 - `cadencia_right_turn`: the same warnings.
 
-### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[measured; nothing changed; checks 5 and 16 and the 41.5 cm test specified again, for review; items 1 to 5 to build]**
+### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[checks 5 and 16, the 41.5 cm test and `OPEN_MAX` built as specified; items 1 and 3 built; item 2 built for the check, its bake half back to Fable; item 4 back to Fable; item 5 not reachable with `open` alone; see the notes at the end (Opus, 2026-12-14)]**
 
 The owner, 2026-12-14, on the app: "Better better. Milinettes the follow still has to travel
 more". Then, on the limit of 20.10 items 6, 8 and 9 (the pelvises within 41.5 cm through the
@@ -7230,6 +7230,34 @@ exact: refitted, the poses are byte-identical and every correction under 0.1 mm
 and a step without a place are left out. `Landing.frame` (the heading the place is measured
 in) is new for it.
 
+**Item 2's second half, the hands in the bake: not built, back to Fable (Opus, 2026-12-14).**
+Baked on the characters' sizes, `TANGO_CLEAR_SOLVE=1`, tags `s2011base` (today) and
+`s2011o10`. The second is `open: 0.10` on figure step 0 with her places refitted
+(`--refit`), and item 3 in. Every check passes on both sizes.
+
+| | today | `open: 0.10` |
+|---|---|---|
+| `HAND_OFF` | none | his right palm on her 82 % of the counts (limit 90), off up to 0.67 counts and 3.1 cm |
+| `FINGER_OFF` | her ring tip 5.2 cm (5.73), his middle tip 6.8 (9.37) | her middle tip 6.7 (10.33), his index tip 8.1 (7.77) |
+| his hand off her back | under 2 cm | up to 11.8 cm (the slide along her back stops at `HAND_SLIDE`, 15 cm) |
+| clear solve, his right arm | table clear 79 % of the path, hand lifted up to 4.3 cm | 58 %, 8.0 cm |
+| her hand along his spine | 5.8 cm, 7 swings | 13.0 cm, 9 swings |
+| heads, nearest | hers 6.5, his 7.5 cm | 5.4, 6.2 |
+| gate (jumps, `CLEAR_FAIL`) | clean | clean |
+
+Not met: no `HAND_OFF`, and `FINGER_OFF` not over today's. The cause is his right arm. The bake
+gives his wrist `reach + PROTRACT` (54.5 cm on the characters' sizes); test 16 as specified
+gives him to the middle of the palm at `hips.reach` (55.3). So the check passes by 2 mm where
+the bake already has to slide. Past the slide, the clear solve lifts his hand off her back
+toward his elbow, because his forearm lies in her body (the clear table's cells: "forearm 75 %
+in body" 10380 against 8543). Making his hand go round her side instead is the clear solve's
+choice of `t` along his track and its cost table: the hand-lift logic that `solver-1724-25`
+is changing, so I left `bake.py` alone. For a ruling:
+- (a) whether test 16 for his hand should use the bake's own reach (to the wrist with
+  `PROTRACT`, 54.5), which would fail `open: 0.10` and stop the content where the bake stops;
+- (b) or the clear solve be asked to let his hand round her left side as she goes out, once
+  17.24 is merged.
+
 **Item 3 built (Opus, 2026-12-14): her hips' drop at 5.77, traced and cured.** The cause is
 not a back step after a 60-degree pivot:
 - The lowest sample (`molinete_right`, the characters' sizes, 7.9 cm at 5.77) is in figure
@@ -7268,6 +7296,16 @@ Hip drop, before and after (test 11, limit 9 cm):
 
 Only these three clips change, on both sizes. All 60 clips (30 on each size) pass. Test:
 `test_round_him_turning_in_place_her_small_pivot_does_not_hold_her_hips_down`.
+
+Baked, the characters' sizes, `TANGO_CLEAR_SOLVE=1`, tag `s2011`; no `HAND_OFF`, no
+`CLEAR_FAIL`, no jumps, the gate clean:
+- `molinete_right`, against `s2011base` (the same code without item 3): her `FINGER_OFF`
+  5.2 → 4.8 cm, his 6.8 unchanged.
+- `molinete_left`, against the app's file: her tips 4.9 → 5.0 cm, his 6.5 → 6.8, his palm on
+  her 90 → 91 %.
+- `turns1`, against the app's file: her tips 5.2 → 4.8 cm, her most off 1.6 → 0.9, his 6.8
+  unchanged.
+- The heads are 6.4 to 7.5 cm apart at their nearest, as before.
 
 **Item 4 not built, back to Fable (Opus, 2026-12-14).** Built as written, a trial that was not
 kept: `hips_out` beside `open` (same steps, same ceiling, leader only). Her landing is wanted

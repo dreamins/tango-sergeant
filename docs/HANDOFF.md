@@ -5157,3 +5157,39 @@ Re-bake for `solver-1724`: the clips with a lift jump today, which item 1 lays a
 - For Opus, SOLVER 20.11 items 1 to 4: `open` on his pivot and felt on that step; the hands
   follow the reach; her hips' 7.9 cm traced; her hips out with her chest in. Item 5 is the
   content, Fable's, after them.
+
+## SOLVER 20.11: items 1 and 3 and the four checks built; 2's bake half, 4 and 5 back (Opus, 2026-12-14)
+
+Branch `solver-2011`, from `a9883fd`. The numbers are in SOLVER 20.11's Built notes. No
+content changed.
+
+- Item 1: `open` on his pivot. Felt on that same step, +6.0 cm on her landing, the next 0.0;
+  "two steps later" was the lead-in's two steps in the numbering. No clip moves.
+- The four checks, as specified (the owner's authorization):
+  - Check 5 measures pelvis to pelvis and prints "pelvises": 25 to 50 cm closed, to 56 while an
+    `open` is in force. For review, my reading of "in force": the larger of his opening now and
+    the one her weight last arrived with.
+  - The 41.5 cm test now follows the content: her pelvis is never more than 4 cm beyond
+    `distance` + the `open` in force, and never beyond 56 cm.
+  - Check 16 measures each shoulder to the nearest place its hand may lie, against the arm to
+    the middle of the palm at `hips.reach`. For review: `steps.reach` does not exist.
+  - `OPEN_MAX` is 0.21.
+  - Every clip passes on both sizes.
+- Item 2: check 16 is built, and `molinete_right` with `open: 0.10` passes it while 0.145
+  fails. The bake half is back to Fable: baked at 0.10, his right palm is on her 82 % of the
+  counts (`HAND_OFF`), `FINGER_OFF` rises, and his hand is off her back by up to 11.8 cm.
+  Gate clean. Which way to go is in the note; `bake.py` is not touched.
+- Item 3: the cause is not a back step. It is her forward step after her pivot of 35: her
+  free foot crosses under her far hip while her body waits on the pivoting foot. Her small
+  pivots no longer hold her while he turns in place. The characters' sizes: 7.9 to 5.2 cm;
+  with `open: 0.10`, 11.0 to 7.9 (default sizes 9.1 to 7.1).
+- Item 4 is back: `max_lean` binds on the characters' sizes, the 4.5 lean on the cue's timing
+  leans at the wrong moments, and test 16 grows. Numbers and a proposal are in the note; the
+  trial is not committed.
+- Item 5 is not reachable with `open` alone: at 0.18 her numbers are met (50.9, 42.0, 312),
+  but tests 6 and 11, and 16 on the characters' sizes, fail. `tango anim check` now prints her
+  circle round his turn, and `--refit` prints her places as `--step` values.
+
+Re-bake with the code alone (item 3): `molinete_right`, `molinete_left`, `turns1`. No other
+clip changes. All three are baked under the tag `s2011` with the gate clean; `FINGER_OFF` is
+within 0.4 cm of today's.
