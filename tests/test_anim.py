@@ -32,7 +32,7 @@ from tango_sergeant.anim.solve import (
     turns_in_place,
 )
 from tango_sergeant.choreo import load_library
-from tango_sergeant.choreo.model import Figure, RoleStep, Sequence
+from tango_sergeant.choreo.model import COUNTS, Figure, RoleStep, Sequence
 
 LIB = load_library()
 # The figures of 2026-12-12 that solver mechanisms are tested on (tests/fixtures).
@@ -119,7 +119,8 @@ def test_the_leg_carrying_the_weight_keeps_its_bend(name):
 @pytest.mark.parametrize("name", ["molinete_left", "molinete_right"])
 def test_the_free_foot_of_a_pivot_trails_on_its_toe(name):
     # SOLVER 12, A3: through each of his one-foot pivots the free foot is heel up `trail`, its
-    # ball on the floor; between two of them in a run it stays up.
+    # ball on the floor; between two of them in a run it stays up. Out of a run on both feet
+    # the pivot is on one foot once that foot leaves the floor (SOLVER 20.10, item 8).
     couple, poses = solved(LIB.figures[name])
     lead = couple.leader
     trail = math.radians(MOTION.pivot.trail)
@@ -129,8 +130,9 @@ def test_the_free_foot_of_a_pivot_trails_on_its_toe(name):
             if not (isinstance(c, Carried) and c.trail):
                 continue
             seen += 1
-            span = c.spin.t1 - c.spin.t0
-            w = (poses.u > c.spin.t0 + 0.25 * span) & (poses.u < c.spin.t1 - 0.25 * span)
+            t0 = max(c.spin.t0, c.t0)
+            span = c.spin.t1 - t0
+            w = (poses.u > t0 + 0.25 * span) & (poses.u < c.spin.t1 - 0.25 * span)
             assert np.all(poses.leader.pitch[foot][w] <= -trail + 1e-6)
             assert np.all(poses.leader.ball[foot][w, 2] < 1e-6)
             if c.hold:
@@ -821,10 +823,15 @@ def test_on_a_pivot_on_both_feet_neither_foot_travels_and_the_weight_goes_betwee
     between = ((supports[0][0] + supports[1][0]) / 2, (supports[0][1] + supports[1][1]) / 2)
     held = np.linspace(pivots[0][1], pivots[-1][0], 30)
     assert max(math.dist(lead.pelvis(u), between) for u in held) < 1e-9
-    # ... and goes back over the whole of the last pivot, not part of it.
+    # ... and goes back over the whole last step, from the start of its window to his arrival
+    # (SOLVER 20.10, item 8): part of the way at the middle of the last pivot, over the foot
+    # by the arrival.
+    last = [r for r in lead.landings if r.pivot is not None][-1]
+    arrive = last.land + MOTION.weight.after * 1.0  # a quick
     mid = (pivots[-1][0] + pivots[-1][1]) / 2
-    assert math.dist(lead.pelvis(mid), between) > 0.25 * math.dist(between, lead.pelvis(t1))
-    assert math.dist(lead.pelvis(t1), lead.support_of(lead.foot("RF", t1))) < 1e-6
+    back = math.dist(lead.pelvis(mid), between) / math.dist(between, lead.pelvis(arrive))
+    assert 0.2 < back < 0.8
+    assert math.dist(lead.pelvis(arrive), lead.support_of(lead.foot("RF", arrive))) < 1e-6
     after = t1 + 0.01
     right = rotate(-lead.yaw(after), sub(lead.foot("RF", after).xy, lead.foot("LF", after).xy))
     assert right[1] < 0  # the right foot is on his right again: uncrossed
@@ -832,6 +839,61 @@ def test_on_a_pivot_on_both_feet_neither_foot_travels_and_the_weight_goes_betwee
     # return of his weight, so the other checks are asked of the figure in the library.
     report = check(couple, sample(couple, MOTION), MOTION)
     assert not [f for f in report.failures if f.startswith("2 ")]
+
+
+def solved_by_name(name: str):
+    if name in LIB.sequences:
+        return solve_drill(LIB.sequences[name], LIB, MOTION)
+    return solve_figure(LIB.figures[name], MOTION, lib=LIB)
+
+
+@pytest.mark.parametrize(
+    "name", ["molinete_right", "molinete_left", "cadencia_right_turn", "turns1"]
+)
+def test_out_of_a_run_on_both_feet_his_free_foot_waits_until_his_weight_is_over(name):
+    # SOLVER 20.10, item 8: his weight comes back over the named foot across the whole last
+    # step of the run, to his arrival, and his other foot does not leave the floor before.
+    couple = solved_by_name(name)
+    lead = couple.leader
+    assert lead.run_ends
+    for i in lead.run_ends:
+        rec = next(r for r in lead.landings if r.index == i)
+        named = rec.foot
+        free = "LF" if named == "RF" else "RF"
+        window = COUNTS[couple.steps[i].step.count]
+        arrive = rec.land + MOTION.weight.after * window
+        assert math.dist(lead.pelvis(arrive), lead.support_of(lead.foot(named, arrive))) < 1e-6
+        a = rec.land - window
+        assert all(lead.foot(free, u).contact for u in np.linspace(a, arrive - 1e-6, 60))
+        # ... and the return is not over before the step's end: the foot did wait for it.
+        assert math.dist(lead.pelvis(rec.land), lead.support_of(lead.foot(named, rec.land))) > 0.01
+
+
+def test_out_of_the_molinete_his_weight_leaves_as_hers_leaves_her_ball():
+    # SOLVER 20.10, item 9: on his step out of the run, while she makes a flow pivot, his
+    # weight starts when her body leaves her pivoting ball, which the solver takes from her
+    # content's timing (he is solved before her); her solve agrees with it.
+    couple = solve_figure(LIB.figures["molinete_right"], MOTION, lib=LIB)
+    lead, foll = couple.leader, couple.follower
+    assert list(lead.out_of_run) == [10]
+    for i, leaves in lead.out_of_run.items():
+        hers = next(r for r in foll.landings if r.index == i)
+        assert hers.pivot is not None
+        assert math.isclose(leaves, (hers.pivot[0] + hers.pivot[1]) / 2, abs_tol=1e-9)
+        assert any(abs(t - leaves) < 1e-9 for p in foll.passages for t in p.times)
+        his = next(s for s in lead.shifts if abs(s.land - couple.steps[i].land) < 1e-9)
+        assert math.isclose(his.t0, leaves, abs_tol=1e-9)
+        assert his.t0 >= couple.steps[i].land - COUNTS[couple.steps[i].step.count]
+
+
+@pytest.mark.parametrize("name", ["molinete_right", "molinete_left"])
+def test_through_the_molinetes_the_chests_stay_near(name):
+    # SOLVER 20.10, items 8 and 9: 46.7 cm out of his run on both feet, and 42.5 out of his
+    # turn, before; 40.99 and 40.93 at the most when built.
+    couple = solve_figure(LIB.figures[name], MOTION, lib=LIB)
+    poses = sample(couple, MOTION)
+    gap = np.linalg.norm(poses.leader.pelvis[:, :2] - poses.follower.pelvis[:, :2], axis=1)
+    assert gap.max() < 0.415
 
 
 def test_in_a_couple_turn_her_moving_foot_never_cuts_inside_the_arc():
