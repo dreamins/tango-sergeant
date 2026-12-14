@@ -410,10 +410,14 @@ the owner by eye from the "Behind me" view.
   **Reading:** her path round him in both molinetes has to be visibly larger: a larger
   circle, longer steps. Ours: her feet land 36 cm from his pelvis, 30 cm apart, and her
   pelvis travels 240 cm in the turn; the lessons: 55 to 60 cm from his standing foot, 53 to
-  70 cm apart. NOT DONE on 2026-12-14: no content or value that passes today's checks makes
-  it larger (the embrace's reach, check 16, stops it at 5 cm of opening against today's 4);
-  SOLVER 20.11 has the measurements and the items.
-  **Held by:** nothing yet; SOLVER 20.11 item 5 gives the numbers to hold.
+  70 cm apart. In the content since 2026-12-14 (SOLVER 20.11, item 5; a branch, not yet in
+  the app: its bake does not pass the release gate, items 9 to 11): the embrace opens 10 cm
+  and her hips go 9 cm further out through the turn. Right molinete: her feet land 52 cm
+  from his pelvis, 42 apart, her pelvis travels 316 cm (were 37, 31 and 237). Left: 48, 36
+  and 345 (35, 26 and 257).
+  **Held by:** `test_her_circle_is_the_lessons` (at least 50 cm, 42 cm and 300 cm) for the
+  right molinete; for the left it is marked as expected to fail (eight steps round a leader
+  who stays in one place).
 
 ### Tango close, and with a turn
 

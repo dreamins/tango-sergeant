@@ -6,16 +6,16 @@ import numpy as np
 import pytest
 import typer
 
+from before_item5 import library
 from tango_sergeant.anim.checks import check, open_in_force, pelvis_gap
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import embrace_shut, sample
 from tango_sergeant.anim.solve import chest_at, solve_figure
-from tango_sergeant.choreo import load_library
 from tango_sergeant.choreo.model import RoleStep
 from tango_sergeant.cli import _with_steps
 
 MOTION = load_motion()
-LIB = load_library()
+LIB = library()  # the molinetes as before SOLVER 20.11 item 5: what these tests measure on
 
 
 def opened(amount: float):

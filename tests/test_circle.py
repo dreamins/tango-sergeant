@@ -2,6 +2,7 @@
 
 import pytest
 
+from before_item5 import library
 from tango_sergeant.anim.checks import check, her_circle
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
@@ -11,17 +12,18 @@ from tango_sergeant.cli import _with_steps
 
 MOTION = load_motion()
 LIB = load_library()
+BEFORE = library()  # the molinetes as before SOLVER 20.11 item 5
 
 
 def refitted(name: str, steps: list[str], motion=MOTION):
     """The figure with ``steps`` and her places refitted (`tango anim check --refit`)."""
-    lib = _with_steps(LIB, steps)
+    lib = _with_steps(BEFORE, steps)
     couple = solve_figure(lib.figures[name], motion, strict=False, lib=lib)
     fits = [
         f"{f}.{i}.follower.place={{x: {x:.4f}, y: {y:.4f}}}"
         for f, i, (x, y), _ in refit_places(couple)
     ]
-    lib = _with_steps(LIB, steps + fits)
+    lib = _with_steps(BEFORE, steps + fits)
     return solve_figure(lib.figures[name], motion, strict=False, lib=lib)
 
 
@@ -47,11 +49,24 @@ def test_her_foot_round_a_larger_circle_is_within_check_6():
     assert [f for f in report.failures if f.startswith("6 smoothness: follower")]
 
 
-@pytest.mark.xfail(strict=True, reason="SOLVER 20.11, item 5: the molinetes' content is Fable's")
-@pytest.mark.parametrize("name", ["molinete_right", "molinete_left"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "molinete_right",
+        pytest.param(
+            "molinete_left",
+            marks=pytest.mark.xfail(
+                strict=True,
+                reason="SOLVER 20.11, item 5: eight steps round a leader who stays in one "
+                "place; 48 and 36 cm at check 5's 56 cm of pelvises",
+            ),
+        ),
+    ],
+)
 def test_her_circle_is_the_lessons(name):
     # Item 8: her feet at least 50 cm from his pelvis and 42 apart in the mean, her pelvis
-    # 300 cm round him (today about 37, 31 and 240).
+    # 300 cm round him (before item 5 about 37, 31 and 240). Item 5, 2026-12-14: the right
+    # molinete 52.0, 42.5 and 316 on the default sizes; the left 48.2, 36.4 and 345.
     couple = solve_figure(LIB.figures[name], MOTION, strict=False, lib=LIB)
     circle = her_circle(couple, sample(couple, MOTION))
     assert circle["circle_from_him"] >= 0.50

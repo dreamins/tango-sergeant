@@ -5264,3 +5264,20 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   `s2011c`) with the gate clean and no new warning.
 - Seen, not from 20.11: since 17.24's merge, his right hand's "finger joints still inside
   after opening" counts rose about fifteenfold (molinete_right about 60 to about 990 samples).
+
+## SOLVER 20.11 item 5: the molinetes' larger circle is written; three rulings (Fable, 2026-12-14)
+
+- Branch `fable-2011-5`, on `solver-2011`. Not for main yet: `molinete_right`'s bake fails
+  the release gate (her left foot turns 50 degrees in one sample at 10.40), which is item 9.
+- Content: `open: 0.10` and `hips_out: 0.09` through the turn in both molinetes. Right: her
+  feet 52.0 cm from him, 42.5 apart, path 316 (37.1, 31.4, 237). Left: 48.2, 36.4, 345 (its
+  test stays a strict `xfail`). Her last step back in the right molinete pivots 80 (60) and
+  she turns 20 back at the collect: her shoes went 8.5 cm through each other otherwise. No
+  breathing yet: closing on her forward steps costs 5 cm of circle.
+- Ten of items 1 to 7's tests measured on the old molinetes; they now load them from
+  `tests/data/molinetes_before_2011_5.yaml`. No assertion changed. For review.
+- Rulings: her hand moves along its track with her give while the embrace is open, and the
+  warning should count only what the give does not explain (item 11); the heads are not
+  accepted, build the neck (item 10); the foot at 10.40 is Opus's (item 9); the finger
+  joints warning goes to 17.24 (item 12).
+- `molinete_left` baked: the gate clean; his palm on her 98 %, off 3.3 cm at most; her palm 100 %, off 1.9; `FINGER_OFF` hers 5.7 cm, his 8.6 (6.8 before); her hand along his spine 6.8 cm, 5 swings, his along hers 3.6 cm, 6 swings (both warn); heads at their nearest 2.3 cm (hers) and 3.9 (his), at 12.20; a tipped shoe of hers 0.4 cm under the floor at 2.70 (warns over 0.3; not compared with before). `turns1` was not baked.

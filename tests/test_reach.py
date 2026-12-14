@@ -6,14 +6,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from before_item5 import library
 from tango_sergeant.anim.checks import check, shoulder_reach
 from tango_sergeant.anim.params import Rig, load_motion
 from tango_sergeant.anim.pose import chest_keep, sample
 from tango_sergeant.anim.solve import solve_figure
-from tango_sergeant.choreo import load_library
 from tango_sergeant.cli import _with_steps
 
-LIB = load_library()
+LIB = library()  # the molinetes as before SOLVER 20.11 item 5: what these tests measure on
 MOTION = load_motion()
 TODAY = MOTION.model_copy(update={"chest": MOTION.chest.model_copy(update={"keep": 180.0})})
 

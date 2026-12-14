@@ -7723,3 +7723,91 @@ T8 baked (`s2011i5d`, characters' sizes):
 - **Not from 20.11:** the merge of 17.24 raised "finger joints still inside after opening" for
   his right hand. In molinete_right it went from about 60 samples to about 990, and the merge's
   bake.py with today's poses gives the same. For the hands' owner.
+
+**Item 5 written, and three rulings (Fable, 2026-12-14).** Branch `fable-2011-5`.
+
+*The content.* `molinete_right`: `open: 0.10` on his first step (0.04 before), `hips_out:
+0.09` from his first pivot, both 0 at the collect: Opus's T8, the one that meets item 8's
+numbers. One thing added: her last step back turns 80 degrees on her left foot before it
+(60) and she turns the 20 back as she collects. Without it her right shoe goes 8.5 cm
+through her left on that step (7c, a warning, so no check stopped T8): from the larger
+circle the step back crosses behind. `molinete_left` the same amounts, from his second step
+and his first pivot. Her places refitted. Both sizes, no failure in either figure or in
+`turns1`.
+
+| | from him | apart | path | hips low | her foot | pelvises |
+|---|---|---|---|---|---|---|
+| `molinete_right` before | 37.1 | 31.4 | 237 | 6.0 | 3.5 m/s | 32 to 41 |
+| `molinete_right` now | **52.0** | **42.5** | **316** | 7.5 | 4.7 | 35 to 56 |
+| `molinete_left` before | 35.4 | 25.9 | 257 | 3.9 | 3.1 | 34 to 41 |
+| `molinete_left` now | **48.2** | **36.4** | **345** | 5.8 | 4.0 | 35 to 55 |
+| the lessons | 55 to 60 | 53 to 70 | 300 to 350 | level | 3.5 to 5 or more | 35 to 56 |
+
+- The left molinete misses 50 and 42: she takes eight steps round a leader who stays in one
+  place, so each step is shorter on the same circle, and check 5's 56 cm stops a tenth
+  centimetre of `hips_out`. `test_her_circle_is_the_lessons` passes for the right and stays a
+  strict `xfail` for the left, with that reason.
+- **Not in it: the breathing.** The opening is held through the turn. The lessons close on
+  her forward step into him; written so (0.04 there, Opus's T12) it costs 5 cm of her circle
+  and misses the numbers. The owner asked first for travel. It comes back when item 10 lets
+  the hips stay out while the chests close.
+- New in `tango anim check`, notes and warnings only: her hips turn up to 141 degrees a
+  count in the right molinete (106), from the 80-degree pivot; her pelvis is still 0.77 counts at the
+  collect (limit 0.50); the solver's own estimate of the hands misses by up to 24 cm on the
+  characters' sizes (the bake is the judge: his palm on her 100 %).
+- The tests of items 1 to 7 try openings on the molinetes as they were and hold numbers
+  measured on them; ten failed on the new content for that reason only. They now load the
+  two figures as they were from `tests/data/molinetes_before_2011_5.yaml`
+  (`tests/before_item5.py`); no assertion is changed. **For review.**
+
+*Baked* (`f5`, the characters' sizes, the clear solve on), `molinete_right`: his palm on her
+100 %, off 1.8 cm at most; her palm 100 %, off 2.1; `FINGER_OFF` hers 6.3 cm, his 5.4; her
+hand along his spine 9.7 cm, 7 swings (warns), his along hers 3.9 cm, 3 swings (warns on
+the swings); heads at their nearest 1.7 cm (hers, 14.10) and 2.6 (his, 14.20), both at the
+collect; no `HAND_OFF`, no `CLEAR_FAIL`. **The gate fails: her left foot turns 50 degrees in
+one sample (186, count 10.40).** `molinete_left`: the gate clean; his palm on her 98 %, off 3.3 cm at most; her palm 100 %, off 1.9; `FINGER_OFF` hers 5.7 cm, his 8.6 (6.8 before); her hand along his spine 6.8 cm, 5 swings, his along hers 3.6 cm, 6 swings (both warn); heads at their nearest 2.3 cm (hers) and 3.9 (his), at 12.20; a tipped shoe of hers 0.4 cm under the floor at 2.70 (warns over 0.3; not compared with before). `turns1` was not baked.
+
+*Ruling 1, her hand on him while the embrace is open: it moves, along its own track.* The
+lessons' follower lets her hand travel from behind his shoulder to his upper arm as she
+goes out and back as she comes in, and the owner said so ("from shoulder blade to almost
+elbow and back if needed"). So the 5.8 cm and 7 swings I wrote as acceptance were wrong for
+an open embrace, and holding it still would be wrong too. What is a fault is a hand that
+goes there and back without the embrace having changed. To be (item 11): her hand's place
+along her track is one smooth function of how far her shoulder joint is from his (her give,
+13.2), eased over half a count; the bake's "hand on the back moves" warning counts only the
+movement that this function does not explain (limits as now, 4 cm and 2 swings), and prints
+both. Her fingertips (6.3 cm) stay the open item they were before this section.
+
+*Ruling 2, the heads: build the neck.* Not accepted as it is: 1.7 cm at the collect reads as
+heads knocking, and T12 put her head 0.9 cm into him. The lessons' heads do come together
+(29.5 s of the giro lesson) but upright: the lean is in the body, not carried on by the
+head. Item 10 below.
+
+*Ruling 3, her foot at 10.40: solver work, Opus's (item 9).* The content is not shrunk for
+it: the foot is a trailing foot let go of its peel in one sample, and a larger step only
+shows it.
+
+**Items, for Opus, so that the gate passes and item 5 can merge.**
+
+9. **A free foot lets go of its peel at a rate.** When a peeled foot leaves the floor its
+   pitch comes back to flat, and its yaw to the travelling foot's, at no more than 20
+   degrees an anim sample each, and its heel does not come down while the toe is within
+   3 cm of the floor. Acceptance: `molinete_right`, `molinete_left` and `turns1` with this
+   branch's content bake with the gate clean (no bone over the jump limit); check 6 and 7b
+   and 7c not worse than on this branch; the other clips' poses unchanged except where the
+   same release is, each listed.
+10. **The neck keeps the head over the chest.** The share of a torso's lean that is over the
+    closed lean (`hips_out`'s) is taken back in the neck, so the head moves as the upper
+    spine does and stays as upright as in the closed embrace (within 3 degrees). Acceptance,
+    this branch's content, both sizes and the bake: no head nearer than 4 cm to the partner
+    in either molinete or `turns1`, the collect included (1.7 and 2.6 now); the closed
+    figures' heads unchanged; no head or hair warning. Then try 0.04 on her forward steps
+    with `hips_out` held (the breathing): report her circle and the heads.
+11. **Her hand follows her give, and the warning counts what the give does not explain,**
+    as ruled above. Acceptance, `molinete_right` on this branch: the unexplained movement
+    of her hand under 4 cm with at most 2 swings; the closed clips' warnings unchanged.
+12. **(17.24's, not 20.11's.)** Since 17.24 merged, "finger joints still inside after
+    opening" fires for his right hand in about 990 samples of `molinete_right` (about 60
+    before; 765 for one joint in this branch's bake). It belongs in 17.24 as its next item:
+    trace which of 17.24's changes lays his palm so, and bring it back to 60 or fewer
+    without losing item 2's palm on her.
