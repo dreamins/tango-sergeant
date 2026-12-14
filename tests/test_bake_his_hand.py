@@ -100,15 +100,15 @@ def test_his_hand_is_on_its_fingers_only_where_it_keeps_one_cell():
     assert 'ON_FINGERS[0] = hand_stays(*paths["his"])' in SOURCE
 
 
-def test_his_resting_wrist_bends_to_70_only_on_its_fingers():
-    """17.23: WRIST_REST for his right hand where it is laid on its fingers; WRIST_BEND for it
-    in a clip where it travels, and for the grip's two hands and her left in every clip."""
+def test_his_resting_wrist_bends_to_70_in_every_clip():
+    """17.24 item 2: WRIST_REST for his right hand in every clip, laid on its fingers or by its
+    wrist (17.23: only on its fingers); WRIST_BEND for the grip's two hands and her left."""
     most = bake_functions("wrist_most")["wrist_most"]
-    assert math.degrees(most("leader", "right", True)) == pytest.approx(70.0)
-    assert math.degrees(most("leader", "right", False)) == pytest.approx(55.0)
+    assert math.degrees(most("leader", "right")) == pytest.approx(70.0)
     for role, side in (("leader", "left"), ("follower", "right"), ("follower", "left")):
-        assert math.degrees(most(role, side, True)) == pytest.approx(55.0)
-    assert "most = wrist_most(self.role, side, ON_FINGERS[0])" in SOURCE
+        assert math.degrees(most(role, side)) == pytest.approx(55.0)
+    assert "most = wrist_most(self.role, side)" in SOURCE
+    assert "ON_FINGERS[0]" not in SOURCE.split("def wrist_most(")[1].split("\ndef ")[0]
 
 
 CAPSULES = [f"palm {i}" for i in range(4)] + [

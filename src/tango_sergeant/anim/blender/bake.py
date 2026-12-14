@@ -84,9 +84,9 @@ LAY_FINGERS_TRIES = 2
 ON_FINGERS = [False]
 HEEL_OFF_MOST = 0.03  # m
 WRIST_BEND = math.radians(55)  # the most the hand bends away from the forearm
-# SOLVER 17.22, 17.23: his resting right hand's wrist bends back this far where the hand is
-# laid on its fingers (ON_FINGERS: a palm on her back with the forearm coming at it at 60
-# degrees in the walks); WRIST_BEND everywhere else.
+# SOLVER 17.22 to 17.24: his resting right hand's wrist bends back this far in every clip (a
+# palm on her back with the forearm coming at it at 60 to 74 degrees); WRIST_BEND for the grip's
+# hands and hers on his shoulder. ON_FINGERS still chooses how his hand is laid.
 WRIST_REST = math.radians(70)
 RESTING_HIS = ("leader", "right")  # his resting hand (RESTING's), for wrist_most
 # SOLVER 17.16 (ruling after item 0): a resting hand's laid fingers are turned on the surface
@@ -458,10 +458,11 @@ def curl_chain(points, axis, curls):
     return out
 
 
-def wrist_most(role: str, side: str, on_fingers: bool) -> float:
-    """SOLVER 17.23: how far a wrist may bend from its forearm: WRIST_REST for his resting right
-    hand in a clip where it is laid on its fingers, WRIST_BEND for every other hand and clip."""
-    return WRIST_REST if on_fingers and (role, side) == RESTING_HIS else WRIST_BEND
+def wrist_most(role: str, side: str) -> float:
+    """SOLVER 17.24 item 2: how far a wrist may bend from its forearm: WRIST_REST for his
+    resting right hand in every clip (17.23: only where it was laid on its fingers),
+    WRIST_BEND for every other hand."""
+    return WRIST_REST if (role, side) == RESTING_HIS else WRIST_BEND
 
 
 def fingers_from_arm(axis, out, wish, share=1.0, side=WRIST_SIDE, most=WRIST_BEND):
@@ -1224,7 +1225,7 @@ class Dancer:
         point = fingers.normalized()
         bend = axis.angle(point, 0.0)
         self.bend_most[side] = max(self.bend_most.get(side, 0.0), bend)
-        most = wrist_most(self.role, side, ON_FINGERS[0])
+        most = wrist_most(self.role, side)
         if bend > most:
             point = axis.slerp(point, most / bend)
         posed[hand] = aim(carried, turn @ knuckles0, turn @ palm0, point, palm)
@@ -1905,7 +1906,7 @@ def arm_hand(
     s = ARMS[side]
     lower = posed[f"lowerarm_{s}"]
     axis = me.carried(f"hand_{s}", posed).translation - lower.translation
-    most = wrist_most(me.role, side, ON_FINGERS[0])  # 17.23: his reaches WRIST_REST
+    most = wrist_most(me.role, side)  # 17.24: his reaches WRIST_REST in every clip
     got, _, e, _ = fingers_from_arm(tuple(axis), tuple(-palm), fingers, share, most=most)
     turn = lower.to_3x3().normalized()
     if got is None:
@@ -3605,7 +3606,7 @@ def bake(
                             # As keyed (the last try): the fingers as pose_hand pointed them
                             # against the palm it was given, and the roll it chose.
                             a_, f_ = axis.normalized(), hand.normalized()
-                            most_ = wrist_most(*RESTING_HIS, ON_FINGERS[0])
+                            most_ = wrist_most(*RESTING_HIS)
                             if terms[0] > most_:
                                 f_ = a_.slerp(f_, most_ / terms[0])
                             HIS_LAST[k] = (*terms, hand is not fingers, f_.angle(palm, 0.0))
@@ -3879,7 +3880,7 @@ def bake(
                         first = None
                 return best[1], best[0]
 
-            his_most = wrist_most(*RESTING_HIS, ON_FINGERS[0])
+            his_most = wrist_most(*RESTING_HIS)
             steep = {k for k, terms in HIS_WRIST.items() if terms[1] > his_most}
             thin = {k for k, terms in HIS_WRIST.items() if terms[3] < WISH_FULL}
             steep_at, steep_run = longest(steep)
