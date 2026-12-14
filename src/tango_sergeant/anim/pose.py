@@ -25,6 +25,11 @@ RISE_STEP = math.radians(0.5)  # grid for the heel-rise search, refined by bisec
 # at her landings, 1 cm of it left to the smoothing (erode_smooth) of the hips' height.
 ASTRIDE_SLACK = 0.02
 LIFT_RATE = 0.50  # m a count: item 6, a free foot's rise from the floor, and its fall to it
+# SOLVER 20.11, item 9: a peeled foot that leaves the floor lets go of its peel, and turns to
+# the travelling foot's yaw, at most 20 degrees an anim sample (15 a count) each; its heel does
+# not come down while its toe (the ball) is within TOE_CLEAR of the floor.
+PEEL_RATE = math.radians(20.0) * 15  # radians a count
+TOE_CLEAR = 0.03
 
 
 @dataclass
@@ -50,6 +55,9 @@ class DancerPoses:
     # (n, 2): radians along the room axes, added to the lean: the lead comes first (SOLVER 4.8)
     intent: np.ndarray
     torso: float  # hip joints to the upper spine, m
+    # radians: the share of `lean` over the closed lean, for her hips out (SOLVER 20.11, item
+    # 4); the bake's neck takes it back (item 10). None where there is none.
+    lean_out: np.ndarray | None = None
 
     def tilt(self) -> np.ndarray:
         """(n, 2): the whole incline above the hips, the lean toward the chest plus the
@@ -305,6 +313,75 @@ def hip_release(heading: np.ndarray, own: np.ndarray, partner: np.ndarray, h) ->
     return math.radians(h.release) * np.sin(d) * ramp
 
 
+def _spans(free: np.ndarray) -> list[tuple[int, int]]:
+    """The runs of True in ``free``: (first, past the last)."""
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], free.astype(int), [0]])))
+    return list(zip(edges[0::2].tolist(), edges[1::2].tolist(), strict=True))
+
+
+def _rate_limited(values: np.ndarray, a: int, b: int, most: float) -> np.ndarray:
+    """``values[a:b]`` smoothed, the samples either side held, until no step is over ``most``
+    (or as near as the span allows)."""
+    out = values.copy()
+    lo, hi = max(a - 1, 0), min(b, len(values) - 1)
+    for _ in range(2000):
+        seg = out[lo : hi + 1]
+        if np.abs(np.diff(seg)).max(initial=0.0) <= most + 1e-9:
+            break
+        inner = 0.25 * seg[:-2] + 0.5 * seg[1:-1] + 0.25 * seg[2:]
+        out[lo + 1 : hi] = inner
+    return out
+
+
+def let_go(
+    u: np.ndarray,
+    contact: np.ndarray,
+    scripted: np.ndarray,
+    pitch: np.ndarray,
+    yaw: np.ndarray,
+    ball: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """SOLVER 20.11, item 9: over each span a foot is off the floor, where its peel is let go
+    (its pitch comes back toward ``scripted``) faster than PEEL_RATE, the pitch comes back at
+    that rate, and only once its ball is TOE_CLEAR off the floor (the ball rises to it at
+    LIFT_RATE while the heel waits, and comes back down at that rate after); where its yaw
+    turns faster than PEEL_RATE, the turn is spread over the span. Spans within the rates
+    are left as they are."""
+    if len(u) < 3:
+        return pitch, yaw, ball
+    dt = float(u[1] - u[0])
+    turn, rise = PEEL_RATE * dt, LIFT_RATE * dt
+    pitch, yaw, ball = pitch.copy(), yaw.copy(), ball.copy()
+    for a, b in _spans(~contact):
+        if np.abs(np.diff(yaw[max(a - 1, 0) : min(b, len(u) - 1) + 1])).max(initial=0.0) > turn:
+            yaw = _rate_limited(yaw, a, b, turn)
+        start = max(a - 1, 0)
+        if np.diff(pitch[start : b + 1]).max(initial=0.0) <= turn:
+            continue
+        z = ball[:, 2].copy()
+        q = pitch.copy()
+        let = False  # the peel let go: from here on the span is as written (its landing)
+        for k in range(a, b):
+            pending = not let and k > 0 and q[k - 1] < scripted[k] - 1e-6
+            let = let or (k > a and not pending)
+            if pending and z[k] < TOE_CLEAR:
+                z[k] = max(z[k], min(TOE_CLEAR, (z[k - 1] if k > 0 else 0.0) + rise))
+            elif k > a:
+                z[k] = max(z[k], z[k - 1] - rise)
+            step = turn if let or z[k] >= TOE_CLEAR - 1e-9 else 0.0
+            q[k] = min(pitch[k], (q[k - 1] if k > 0 else pitch[k]) + step)
+        # It lands as written: back from the contact at the end, the same rates.
+        for k in range(b - 1, a - 1, -1):
+            nxt_q = pitch[k + 1] if k + 1 < len(u) else q[k]
+            nxt_z = ball[k + 1, 2] if k + 1 < len(u) else z[k]
+            if k + 1 < b:
+                nxt_q, nxt_z = q[k + 1], z[k + 1]
+            q[k] = min(pitch[k], max(q[k], nxt_q - turn))
+            z[k] = max(ball[k, 2], min(z[k], nxt_z + rise))
+        pitch[a:b], ball[a:b, 2] = q[a:b], z[a:b]
+    return pitch, yaw, ball
+
+
 def _from_contact(contact: np.ndarray, u: np.ndarray) -> np.ndarray:
     """Per sample, the counts to the nearest sample where the foot is in contact (0 there; a
     count past either end where it never is)."""
@@ -364,6 +441,9 @@ def _dancer(
             body, motion, hips_xy[foot], ball[foot], foot_yaw[foot], scripted, for_feet, own
         )
         pitch[foot] = np.minimum(scripted, -rise)
+        pitch[foot], foot_yaw[foot], ball[foot] = let_go(
+            u, contact[foot], scripted, pitch[foot], foot_yaw[foot], ball[foot]
+        )
         ankle[foot] = _ankles(body, ball[foot], foot_yaw[foot], pitch[foot])
         dxy = np.hypot(
             hips_xy[foot][:, 0] - ankle[foot][:, 0], hips_xy[foot][:, 1] - ankle[foot][:, 1]
@@ -605,10 +685,13 @@ def _lean(
     for r, body in ((lead, lb), (foll, fb)):
         angle = np.arcsin(np.clip(reach / body.torso, 0.0, 1.0))
         r["lean"] = np.minimum(angle, top) * opened
+        r["lean_out"] = None
         if out is not None and np.any(out > 0.0):
             carry = np.sin(r["lean"]) + out / 2.0 / body.torso
             most = math.radians(motion.chest.max_lean_out)
-            r["lean"] = np.minimum(np.arcsin(np.clip(carry, 0.0, 1.0)), np.maximum(most, r["lean"]))
+            closed = r["lean"]
+            r["lean"] = np.minimum(np.arcsin(np.clip(carry, 0.0, 1.0)), np.maximum(most, closed))
+            r["lean_out"] = r["lean"] - closed
 
 
 def _frame_point(
@@ -752,6 +835,7 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             lean=r["lean"],
             intent=intent,
             torso=r["dancer"].body.torso,
+            lean_out=r.get("lean_out"),
         )
     loop = _loop(dancers["leader"], dancers["follower"], motion, couple.name, problems)
     return Poses(

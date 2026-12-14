@@ -1,14 +1,16 @@
-"""SOLVER 20.11: her circle round him in the molinetes (items 5, 7 and 8)."""
+"""SOLVER 20.11: her circle round him in the molinetes (items 5, 7, 8 and 9)."""
 
+import numpy as np
 import pytest
 
 from before_item5 import library
 from tango_sergeant.anim.checks import check, her_circle
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import sample
-from tango_sergeant.anim.solve import refit_places, solve_figure
+from tango_sergeant.anim.solve import refit_places, solve_drill, solve_figure
 from tango_sergeant.choreo import load_library
 from tango_sergeant.cli import _with_steps
+from test_reach import RIG
 
 MOTION = load_motion()
 LIB = load_library()
@@ -72,3 +74,35 @@ def test_her_circle_is_the_lessons(name):
     assert circle["circle_from_him"] >= 0.50
     assert circle["circle_apart"] >= 0.42
     assert circle["circle_path"] >= 3.00
+
+
+def test_a_peel_is_let_go_at_a_rate():
+    # SOLVER 20.11, item 9: her trailing left foot in molinete_right let go of its peel in one
+    # anim sample at 10.40 (pitch -63 to -19, its yaw 24 degrees): the bake's foot turned 50
+    # degrees, over the release gate's 45. Now, off the floor, a foot's pitch comes back and its
+    # yaw turns at most 20 degrees an anim sample, and its heel comes down only with its ball
+    # 3 cm off the floor (until the peel is let go; its landing is as written).
+    from tango_sergeant.anim.pose import TOE_CLEAR
+
+    for motion in (MOTION, RIG):
+        for name in ("molinete_right", "molinete_left", "turns1"):
+            if name in LIB.sequences:
+                couple = solve_drill(LIB.sequences[name], LIB, motion, strict=False)
+            else:
+                couple = solve_figure(LIB.figures[name], motion, strict=False, lib=LIB)
+            poses = sample(couple, motion)
+            step = motion.samples_per_count // 15  # an anim sample
+            foll = poses.follower
+            for foot in ("LF", "RF"):
+                free = ~foll.contact[foot]
+                pitch = np.degrees(foll.pitch[foot])
+                yaw = np.degrees(foll.foot_yaw[foot])
+                for k in range(step, len(poses.u)):
+                    if not (free[k] and free[k - step]):
+                        continue
+                    assert abs(yaw[k] - yaw[k - step]) <= 20.0 + 1e-6, (name, foot, poses.u[k])
+                    assert pitch[k] - pitch[k - step] <= 20.0 + 1e-6, (name, foot, poses.u[k])
+    couple = solve_figure(LIB.figures["molinete_right"], RIG, strict=False, lib=LIB)
+    foll = sample(couple, RIG).follower
+    k = np.searchsorted(sample(couple, RIG).u, 10.47)
+    assert foll.ball["LF"][k, 2] >= TOE_CLEAR - 1e-6  # her heel comes down with her toe clear
