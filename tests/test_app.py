@@ -582,3 +582,61 @@ def test_a_run_of_quick_calls_is_hurried_only_where_the_next_needs_it(
         assert [(c["file"], round(c["start"], 6)) for c in cues] == [
             (p.file, round(p.start, 6)) for p in placed
         ]
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+@pytest.mark.parametrize("half", [False, True])
+def test_count_instants_do_not_depend_on_role_level_layer_or_persona(tmp_path, half):
+    """SPEC 11, "Two phones in sync" (P18 item 4): a run's timeline is one thing, the same on
+    both phones; role, level, layer and persona change what is spoken, never when a count falls.
+    The instants every count and step fall on, and what the screen shows there, are the same for
+    every combination; each phone's ticks and count words land only on those instants."""
+    lib = _torso_library()
+    tl = compile_drill(
+        grid(), lib, "basic", voices_for(lib, personas=("fast", "slow")), reps=3, half=half
+    )
+    alone = compile_drill(
+        grid(), lib, "basic", voices_for(lib, personas=("slow",)), reps=3, half=half
+    )
+
+    def instants(t):
+        return [
+            (e["type"], e.get("at", e.get("time")))
+            for e in t["events"]
+            if e["type"] in ("count", "step")
+        ]
+
+    assert instants(tl) == instants(alone)  # the voices a build carries move no count
+    counts = sorted({e["at"] for e in tl["events"] if e["type"] == "count"})
+    steps = sorted({e["time"] for e in tl["events"] if e["type"] == "step"})
+    on_grid = set(counts) | set(steps)
+    probe = [t + 0.001 for t in sorted(on_grid)]
+    seen = {}
+    for persona in ("fast", "slow"):
+        for role in ("leader", "follower"):
+            for layer in ("steps", "torso"):
+                for level in ("L0", "L1", "L2", "L3", json.dumps({"walk_pair": "L3"})):
+                    path = tmp_path / "tl.json"
+                    path.write_text(json.dumps(tl), encoding="utf-8")
+                    out = subprocess.run(
+                        [
+                            NODE,
+                            str(ROOT / "tests" / "js" / "plan_cli.mjs"),
+                            str(path),
+                            persona,
+                            f"{level}@{role}@{layer}",
+                            *map(str, probe),
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    )
+                    js = json.loads(out.stdout)
+                    seen[(persona, role, layer, level)] = js["screens"]
+                    assert all(t in on_grid for t, _ in js["ticks"]), (persona, role, level)
+                    for c in js["cues"]:
+                        if c["kind"] == "count":
+                            assert c["start"] in counts, (persona, role, layer, level, c)
+    first = next(iter(seen.values()))
+    assert all(screens == first for screens in seen.values())
+    assert [s["count"] for s in first if s["mode"] == "count"]  # the count-in is on the screen
