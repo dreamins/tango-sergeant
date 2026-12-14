@@ -785,6 +785,11 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
   smoothstep that took it to the midpoint in the first. With a single two-foot pivot: to the
   midpoint over its first half, back over its second. Her landing on that step is then aimed
   at him where he ends, as any landing is.
+  **[changed 2026-12-14, SOLVER 20.10 item 8]** In a run the return takes the whole last
+  step: from the start of the last two-foot pivot's window to his arrival (`land +
+  weight.after * duration`), the same smoothstep. Over the pivot's 0.4 count alone it took him
+  10 cm straight away from her in the molinetes. His free foot whose next step starts while
+  the return runs stays on the floor until it is over: it leaves at the return's end.
 - **The figure for it** (rig's sizes, f8b7d3f + 30025ad, weight on the hook): the turn itself
   has no failure at all: corrections under 0.1 cm through step 6, chest fronts -1.5 cm, shoe
   gap positive throughout the turn. Only the two end effects above fail, with or without a
@@ -854,7 +859,8 @@ the floor, and the turn undoes the cross: after 180° the right foot is on the r
     foot carried round the standing ball on one, heel raise held up through the whole run
     (raised over the first interval, lowered over the last quarter of the last window).
   - The pelvis rules keep their timing: to the midpoint over the first two-foot pivot's
-    interval, back over the last two-foot pivot's interval.
+    interval, back over the last two-foot pivot's interval (since 2026-12-14 over its whole
+    step, to his arrival: SOLVER 20.10, item 8).
   - **Her side.** On a couple turn against a run, her required pelvis position already follows
     his frame, so it now goes round steadily. Her hips heading during the run follows the same
     curve as his (her `turn` values summed, passing through the same landings), instead of
@@ -6159,7 +6165,7 @@ cannot change that. Two items, each with the step to try through `--step`:
 
 Then I set the two steps in `figures.yaml` and refit.
 
-### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 replaced by items 8 and 9, to build as ruled at the end; item 7 withdrawn]**
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 replaced by items 8 and 9, built (2026-12-14), see the end; item 7 withdrawn]**
 
 The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
 partners move fully", has the table: ours before and now, and the lessons). Done in content
@@ -6699,3 +6705,61 @@ Acceptance as in item 9: (a) `molinete_right` at most 41.0 cm from count 9.5 to 
 
 The fallback of item 9 stands: if it cannot be a rule, item 8 alone.
 Re-bake after both: `molinete_right`, `molinete_left`, `turns1`, `cadencia_right_turn`.
+
+**Items 8 and 9 built (Opus, 2026-12-14).** Both as ruled, in `solve.py`, with no switch.
+Item 8: the return of a run on both feet runs from the start of the last pivot's window to
+`land + weight.after * duration`, and `Dancer._after_return` holds a free foot whose step
+starts inside that return on the floor until its end (his carried foot into a one-foot pivot,
+or a step of it). Item 9: `Dancer.out_of_run` is his step out of a run of pivots in which she
+makes a flow pivot, with the middle of her pivot by her content's timing (18.9 A, with 20.8
+item 1's start from her landing on its count); the 18.9 C start on that step is that time if
+earlier, and not before his window. In every clip the time agrees with her solve's (11.425
+in `molinete_right` and in `turns1`). Both sizes give the same distances to the hundredth.
+
+| acceptance | measured |
+|---|---|
+| 8 (a) chests, both molinetes, first two-foot pivot to her landing after his last | at most 40.99 cm at 8.53 (right), 40.93 at 6.53 (left); 46.73 and 46.70 before |
+| 8 (b) his free foot down until his pelvis is over the named foot | it lifts at 9.50, 7.50 (both molinetes, `turns1`), 9.50 and 25.50 (the closes of `cadencia_right_turn` and `turns1`); his pelvis then on the foot's support point (0.000 um) |
+| 8 (c) her places refitted, correction under 0.1 cm | `molinete_right` steps 4 to 6 and `molinete_left` 5 to 7 moved 0.1 to 0.3 cm; corrections 0.06 and 0.09 cm |
+| 8 (c) no other `correction_max` moves by more than 0.5 cm | `turns1` and `cadencia_right_turn` 0.0 to 0.4 cm (not refitted: 8 (c) names the molinetes); every other clip as before |
+| 8 (c) her 7c in `molinete_left` at most 1.7 cm | 1.7 cm (1.6 on the rig), 1.5 before |
+| 8 (d) the SOLVER 5 test | its lines on the feet, the half turn and the hold unchanged; at the middle of the last pivot 35 % of the way back, at his arrival over the named foot (under 1e-6) |
+| 9 (a) `molinete_right`, count 9.5 to the end | at most 39.98 cm, at 11.60; 42.47 at 11.80 before |
+| 9 (b) the clips that change | `molinete_right` and `turns1` (his weight on the step out from 11.425, was 11.60) |
+| 8 and 9: every figure and drill on both sizes | all 30 pass, nothing in `checks.py` or the limits changed |
+
+Clips that change: `molinete_right`, `molinete_left`, `turns1`, `cadencia_right_turn`; no
+other. Footwork is unchanged; `choreo/figures.yaml` has only her six refitted places.
+
+*The waiting foot against his hips (asked for).* Through the run on both feet his free foot is
+at most 5.9 degrees off his heading (6.4 in `turns1`'s second run). While it waits, his
+one-foot pivot turns his body on: at its lift it is 35.3 degrees off in `molinete_right` and
+`turns1` (9.50) and 28.5 in `molinete_left` (7.50). Before, it lifted at 9.10 and 7.10, 11.2
+and 10.2 degrees off; at 9.30 and 7.30, where his pivot's body interval starts, it is 23.4
+and 19.7. In `cadencia_right_turn` and `turns1`'s second run, where a close follows, at most
+5.0. Built all the same, as ruled; for the owner's eye in the app.
+
+*Tests.* `test_on_a_pivot_on_both_feet_neither_foot_travels_and_the_weight_goes_between`, its
+two lines on the return rewritten as ruled. New:
+`test_out_of_a_run_on_both_feet_his_free_foot_waits_until_his_weight_is_over` (the two
+molinetes, `cadencia_right_turn`, `turns1`),
+`test_out_of_the_molinete_his_weight_leaves_as_hers_leaves_her_ball` and
+`test_through_the_molinetes_the_chests_stay_near` (under 41.5 cm). For review, one reading
+changed: `test_the_free_foot_of_a_pivot_trails_on_its_toe` takes the middle half of a
+one-foot pivot from when the free foot leaves the floor, where that is after the pivot's
+start (9.50 in place of 9.0): out of a run on both feet he is on one foot only from then. The
+limit (heel up `pivot.trail`) is the same.
+
+*In the bake* (tagged, `TANGO_CLEAR_SOLVE=1`, the characters' sizes; the four clips also
+baked from the code before, which gives the app's bakes exactly: same fingerprints and
+contact tables). The gate is clean: no jump, nothing uncleared, before and after. Warnings,
+before to after:
+- `molinete_right`: his palm's "on the partner 88 %" warning is gone; the fingertips off the
+  partner 5.2 and 6.8 cm (5.9, 7.6); her hand on his back moves 5.8 cm with 7 swings (6.5, 9).
+- `molinete_left`, two new: his right palm on her 90 % of the counts, at the limit (no
+  warning before), and his hand's lift jumps 1.1 cm between two samples once, at count 7.20
+  (over 1 cm warns), inside his return (7.0 to 7.5), not traced. Gone: her hand on his back
+  moving 6.2 cm. Her fingertip off 4.9 cm (5.3); 7c 1.6 cm (1.5).
+- `turns1`: his hand on her back no longer moves over its limit (4.5 cm before); the rest as
+  in `molinete_right`.
+- `cadencia_right_turn`: the same warnings.

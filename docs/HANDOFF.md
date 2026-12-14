@@ -5063,3 +5063,26 @@ return keeps its whole span (to his arrival), and my stop clause is withdrawn. I
 guard "never before his stepping foot is down" is dropped (my mistake); his weight on the
 step out starts when she leaves her pivoting ball, by her content's timing. Both as Opus
 measured them: 40.99 and 40.93 cm. The text is at the end of SOLVER 20.10.
+
+## SOLVER 20.10 items 8 and 9: built (Opus, 2026-12-14)
+
+On branch `solver-2010-89`, from `fable-next`. Every acceptance line with its number is in
+the table at the end of SOLVER 20.10.
+
+- Chests at most 40.99 cm in `molinete_right` (46.73 before; 39.98 after count 9.5, 42.47
+  before) and 40.93 in `molinete_left` (46.70), on both sizes; all 30 clips pass on both.
+- His free foot leaves the floor only when his weight is over the named foot (9.50, 7.50;
+  the closes 9.50 and 25.50). His weight on the right molinete's step out starts at 11.425
+  (11.60), with her leaving her ball.
+- Her places refitted in both molinetes (six places, 0.1 to 0.3 cm). `turns1` and
+  `cadencia_right_turn` corrections 0.4 cm. Her own shoes in `molinete_left` 1.7 cm (1.5).
+- For the owner's eye: the waiting foot is up to 35 degrees off his heading as it lifts in
+  `molinete_right` (28.5 in the left), 11 before; it was at most 6 through the run itself.
+- One test reading for review: the trailing toe through a one-foot pivot is measured from
+  when the foot leaves the floor.
+- Tagged bakes (`TANGO_CLEAR_SOLVE=1`) of the four clips: gate clean. Two new warnings, both
+  in `molinete_left`: his palm on her 90 % of the counts (at the limit), and his hand's lift
+  jumps 1.1 cm once at count 7.20. Three warnings gone (his palm in `molinete_right`, her
+  hand moving on his back in `molinete_left`, his on hers in `turns1`).
+
+Re-bake: `molinete_right`, `molinete_left`, `turns1`, `cadencia_right_turn`.
