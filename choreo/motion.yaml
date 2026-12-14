@@ -146,6 +146,7 @@ embrace:                     # hand targets, x forward, y left, in the frame nam
   give_leave_facing: 14.0               # 13.5: a hand at home leaves only past this facing error (was 20; SOLVER 13.9)
   hold_shift: 0.45                      # 13.8: m a count a resting hand's target moves on the partner, at most
   hold_turn: 300.0                      # 13.8: degrees a count it turns, at most
+  lift_speed: 0.15                      # 17.15: m a count the wrist's lift grows or shrinks (0.20; 17.24 item 5)
   her_left:                             # what the bake places her left arm by (AUDIT finding 3)
     right: 0.14                         # her hand this far to his right of his spine
     below: 0.02                         # ... this far below his right shoulder
