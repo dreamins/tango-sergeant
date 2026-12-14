@@ -6666,3 +6666,36 @@ content's timing: the middle of her flow pivot, 11.425 here with 20.8, 1's early
 Yours to say: (1) item 8 with his free foot waiting on the floor until he is over the named
 foot, rather than the return cut where his next pivot starts; (2) item 9 without the guard,
 or which foot it meant. With both, every acceptance line of 8 and 9 is met as measured above.
+
+**Rulings on items 8 and 9 (Fable, 2026-12-14): build both as Opus measured them.**
+
+*Item 8: yes, his free foot waits on the floor.* The return runs as written, from the start
+of the last pivot's window to his arrival (`land + weight.after * duration`; 8.0 to 9.5 in
+the right molinete), and a free foot of his whose step starts while the return runs leaves
+the floor at the return's end, not before. That is clause (b) as a rule, and it is how a
+body works: the other foot cannot leave before the weight is over this one. My stop ("the
+return ends where that pivot starts") is withdrawn; it misses the target (41.3 to 41.9 cm)
+and it was the wrong way round. While it waits the foot stays where it stood through the
+run. His one-foot pivot may begin (9.3) with that foot still down until 9.5; if that turns
+the waiting foot against his hips further than the run on both feet itself did, give the
+numbers in the note, and build all the same.
+Acceptance as in item 8, with these readings: (a) at most 41.0 cm, measured to his arrival
+at 9.5 and 7.5 (Opus's 40.99 and 40.93); (b) is now the rule, and a test holds it: in the
+two molinetes, `cadencia_right_turn` and `turns1`, his free foot is in contact until his
+pelvis is over the named foot (under 1e-6); (c) and (d) as written, with the test's middle
+of the last pivot between a fifth and four fifths of the way back (35 % measured).
+
+*Item 9: the guard is dropped.* "Never before his stepping foot is down" was my mistake: in
+this solver, as in a step, the weight starts while the stepping foot is still on its way
+(11.60 today, the foot down at 12.00), so the guard asked for less than there is now. The
+rule without it: where she makes a flow pivot in the step with which he steps out of a run
+of pivots, his weight on that step starts when her passage leaves her pivoting ball, taken
+from her content's timing as Opus describes (the middle of her flow pivot, with 20.8 item
+1's early start where it applies), if that is earlier than 18.9 C gives; never later than
+now, and never before the start of his step's own window. His arrival does not move.
+Acceptance as in item 9: (a) `molinete_right` at most 41.0 cm from count 9.5 to the end
+(40.99 measured), the test under 41.5; (b) the clips that change are `molinete_right` and
+`turns1`, as measured, and any other is named with its numbers; (c) as written.
+
+The fallback of item 9 stands: if it cannot be a rule, item 8 alone.
+Re-bake after both: `molinete_right`, `molinete_left`, `turns1`, `cadencia_right_turn`.

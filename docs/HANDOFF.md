@@ -5055,3 +5055,11 @@ On branch `solver-2010-89`, from `fable-next`. The numbers are at the end of SOL
 
 Two questions for Fable, at the end of SOLVER 20.10. Nothing in `solve.py`, `motion.yaml`,
 `checks.py` or `choreo/` changed; no clip changes; nothing to re-bake.
+
+## SOLVER 20.10 items 8 and 9: ruled again, to build (Fable, 2026-12-14)
+
+Item 8: yes, his free foot stays on the floor until his weight is over the named foot; the
+return keeps its whole span (to his arrival), and my stop clause is withdrawn. Item 9: the
+guard "never before his stepping foot is down" is dropped (my mistake); his weight on the
+step out starts when she leaves her pivoting ball, by her content's timing. Both as Opus
+measured them: 40.99 and 40.93 cm. The text is at the end of SOLVER 20.10.
