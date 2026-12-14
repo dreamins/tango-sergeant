@@ -1116,11 +1116,129 @@ lock and again with the screen turned off; one press pauses and resumes, two pre
 WHAT?; a call arriving pauses the run; back never ends a run silently. The phone acceptance of
 the earlier stages (section 14) is done in this app, not in Chrome.
 
-### Two phones in sync **[new: owner's feature, 2026-12-05]**
+### Two phones in sync **[new: owner's feature, 2026-12-05; revised 2026-12-13]**
+
+**[revised 2026-12-13]** The owner asked again: "Can we build two phone synchronization ...
+Ideas like nfc, time, bluetooth IDK how do we syncrhonize two phones to sub 100ms?", then: "May
+be both can tap to the beat on their screen", and on which phones: "I think at this point
+everyone has a decent android phone, we can say a disclaimer". This revision keeps the design
+of 2026-12-05 (a QR code, a local Wi-Fi link, an NTP-style clock exchange, one timeline with
+two voices) and changes four things: the target is argued from sources; the earphones' delay is
+found by **tapping along**, with the two-earpiece slider kept as the fine tune; the content
+check follows "Drill packs"; and every other way of syncing the owner named is answered
+below. Nothing here is measured yet: the first build item is the measurement.
 
 The leader and the follower each carry a phone and wear their own earphones. Both phones play
 the same music on the same counts; each speaks its own dancer's calls. No server, no internet,
-no computer: both phones have the same APK installed.
+no computer, no account. Both phones run the Android app (the APK or the store build); a
+browser cannot open the link, so the page does not offer pairing, and an iPhone partner is out
+of scope for now.
+
+**The target is what the two dancers hear.** Not when the phones schedule: the sound at the
+leader's ears against the sound at the follower's.
+
+- **Goal: within 20 ms. Accepted: within 30 ms. Over 50 ms the app says so.** 100 ms is a
+  fifth of a count at 120 counts a minute and is plainly wrong: two people in an embrace would
+  each be led onto a different beat.
+- Why 20 to 30: musicians playing together over a delay start to have trouble at about 28 ms
+  one way [S1], and two sounds stop being heard as one event at about 25 to 30 ms [S2]. A
+  person's own taps to a steady beat scatter by a few tens of milliseconds [S3], so two dancers
+  on one loudspeaker are already this far apart in their feet. Under 20 ms nothing is gained.
+- The dancers do not hear each other's phone, so the two copies of the music cannot be heard
+  against each other as an echo; what matters is the count they step on.
+
+**The error budget, at the ears.** Design values; "spike" means item 1 measures it.
+
+| Term | Left alone | After the design | How |
+|---|---|---|---|
+| Clock offset between the phones | 100 ms to 2 s on the wall clocks | 3 ms | NTP-style exchange on the local link, native timestamps (spike) |
+| Each phone's link clock to its audio clock | unknown | 3 ms per phone | `getOutputTimestamp()` read over several seconds (spike: is it steady in the WebView) |
+| Drift over a 4-minute run | up to 12 ms at 50 parts per million | 5 ms | re-measured every 10 s; a playback-rate trim if needed |
+| Output delay, phone speaker or wire | 10 to 60 ms, differs per phone | with the term below | tap along |
+| Output delay, Bluetooth earphones | 150 to 370 ms, differs per set [S5] | 10 ms tapped by one person on both phones; about 25 ms with each dancer on their own; 5 ms after the fine tune | tap along, then the fine tune by ear (spike) |
+| A Bluetooth set's delay changing while it plays | not known | 10 ms | spike; the tap-along re-check when it is felt |
+| Web Audio scheduling | 0 | 0 | every sound is started at a sample-exact time on the audio clock, as now |
+
+Added as independent errors this is about 15 ms with the fine tune and about 30 ms with
+tapping alone; added at their worst, 30 and 50. The earphones are the whole problem: every
+other term is small once the link exists.
+
+**What is known about each way of syncing** (the owner's list, and why one was chosen).
+
+- **A shared "start at the next whole 10 seconds" on the system clock.** No. Android leaves
+  its clock alone until a time source differs from it by a threshold shown as 2000 ms in the
+  platform's own documentation, and before Android 12 preferred the carrier's time signal to
+  NTP [S6]. Two phones can each be a second out, and no app can set the clock.
+- **GPS time.** Accurate, but it needs a satellite fix, and a milonga is indoors. No.
+- **NFC tap.** Phone-to-phone NFC (Android Beam) was deprecated in Android 10 and removed in
+  14 [S7]. What is left is one phone emulating a card and the other reading it, native code on
+  both sides, to carry an address and a key that a QR code carries with no code at all. It
+  could only ever pair, not sync. No.
+- **Bluetooth Low Energy.** Messages go out in connection intervals of 7.5 ms at best and
+  usually tens of milliseconds, the radio is already carrying both sets of earphones, and one
+  phone must act as a peripheral, which the Capacitor community plugin does not do (its README
+  sends such users to other plugins) [S8]. Good enough for control, too coarse and too much
+  code for the clock. No.
+- **Through a server on the internet.** Would need internet at the milonga and a server this
+  project does not have, and would send both phones' addresses to it. Round trips of 50 to
+  200 ms with uneven jitter make the clock worse than on a local link. No.
+- **WebRTC data channel.** Works in a browser, but needs signalling: with no server that is a
+  QR code scanned in each direction, and local addresses hidden behind mDNS. Not for this
+  build. It is the way in if a browser or an iPhone is ever to join.
+- **An acoustic chirp** (one phone plays, the other listens). Two-way, with each phone hearing
+  both chirps, it measures the two loudspeakers against each other to under a millisecond, and
+  no clock exchange is needed. But the dancers wear earphones, and a microphone cannot hear an
+  earpiece in an ear; recording in the WebView puts Android's audio into its call mode and
+  moves a Bluetooth set off its music path [S9], changing the very delay being measured; and
+  it needs the microphone permission. Not in the app. The microphone that is used is the
+  computer's, for acceptance (`tango sync check`, below).
+- **`AudioContext.outputLatency`.** Chrome and the WebView have it, as an estimate from the
+  platform [S4]; Bluetooth sets are known to report much less delay than they have [S4]. Read
+  and shown in the spike, never trusted for the earphones.
+- **An NTP-style exchange on a local Wi-Fi link.** Chosen. Round trips of a few milliseconds,
+  no internet, no server, and it carries the controls too.
+- **Tapping along to the beat** (the owner's idea; how rhythm games set their audio offset).
+  Chosen for the earphones: it measures the sound where it is heard, with any earphones, with
+  no microphone and no permission, and can be repeated at any time. Its limits are below.
+
+**Pairing: a QR code, then Wi-Fi.** "Dance together" on one phone (the host) shows a QR code;
+the other (the joiner) scans it. No accounts, no names, no list of nearby phones. The code
+carries the host's address and port and a one-time session key, and the link is a plain local
+socket opened by the native side, every message authenticated with that key. Three ways to be
+on one network, tried in this order:
+
+1. **Both phones are already on the same Wi-Fi** (at home, at a studio). The code alone is
+   enough.
+2. **The host opens a local-only hotspot** for the session and the code carries its name and
+   password. It has no internet behind it [S10]. The joiner's phone shows one system dialog to
+   connect and keeps its own internet [S11]; this needs Android 10 or later on the joiner.
+   Android asks the host for the "nearby devices" permission, or on Android 12 and earlier for
+   "location" with Location switched on [S10]. The app reads no location and says so before
+   the system asks.
+3. **By hand, if the hotspot will not start:** the host turns on the phone's ordinary hotspot
+   in Android's settings, the partner joins it as any Wi-Fi, and then scans the code. No
+   permission and no code of ours; the pairing screen gives these three steps in words.
+
+Under the code the same address and key are shown as text, to type when a camera will not
+read. Scanning uses the phone's camera app through a link that opens the app, or a scanner in
+the app; Opus picks what needs fewest permissions. Google's Nearby Connections stays the
+transport of last resort if the spike shows that neither 2 nor 3 works on the owner's phones;
+the rest of this section does not depend on the transport.
+
+The pairing screen carries one line, always: "Works best on two recent Android phones. If you
+feel out of step, tap along to re-sync."
+
+**Same content.** The music is not in the app: each phone needs the same build from the same
+drill pack ("Drill packs"). On connecting, the phones compare the app's content build id and,
+per build, the pack's revision. The host's drill list shows what both phones have; a drill
+only one has is greyed with "Your partner doesn't have this drill." A different app build
+refuses pairing: "Update the app on both phones." Whether the partner's phone may hold the
+music at all, and whether one phone may send a drill to the other over this link, is the
+owner's to decide (the pack notice says "your own devices only"); until then the app sends no
+drill.
+
+**Roles.** The host keeps its role setting and the joiner gets the other; "Swap roles" on
+either phone swaps both, between runs only. The host chooses drill, track and repetitions.
 
 **What is shared and what is not.** A run's timeline (track, drill, speed, repetitions, rests,
 free spans, the instant every count falls) is one thing, fixed before the run starts and the
@@ -1128,95 +1246,175 @@ same on both phones. Everything spoken is each phone's own: role, level per figu
 (steps or torso), persona, panning, tips, between-repetition lines. No audio and no progress
 crosses the link, only control messages and clock measurements.
 
-**Pairing: a QR code over Wi-Fi.** One phone hosts ("Dance together" shows a QR code), the
-other scans it. The code carries the host's address and port, a one-time session key and, when
-the phones are not already on one network, the name and password of a local-only hotspot that
-the host opens for the session (no internet behind it; Android asks the joiner once to
-connect). At home on one Wi-Fi the hotspot is not needed. The link is a plain local socket;
-every message is authenticated with the session key. Why this and not the others (my
-judgement, not measured): Bluetooth delivers in slots of 7.5 ms or more with jitter and both
-radios are already carrying the earphones, too coarse for the clock; Wi-Fi Direct pairing is
-unreliable between makes of phone; network discovery fails on guest networks and needs a
-"which phone?" list, where a QR code between two people standing together needs none and
-carries the key as well. If the hotspot route fails in the spike, Google's Nearby Connections
-is the fallback; the rest of this section does not depend on the transport.
-
-**Same content.** On connecting, the phones compare the app version and a hash of the packed
-content. If they differ, pairing is refused: "Install the same app file on both phones." (For
-this the APK also goes on the practice partner's phone, and nowhere else; see "Not for
-distribution". The owner should confirm that this is acceptable.)
-
-**Roles.** The host keeps its role setting and the joiner gets the other; "Swap roles" on
-either phone swaps both, between runs only. The host chooses drill, track and repetitions.
-
 **Clock.** The joiner measures the host's clock with an NTP-style exchange: 40 round trips at
-pairing, timestamps taken natively at the socket on a monotonic clock, offset from the 8 with
+pairing, timestamps taken natively at the socket on the monotonic clock, offset from the 8 with
 the shortest round trip. Each phone relates that monotonic clock to its own audio clock
-(`AudioContext.getOutputTimestamp()`), and all scheduling stays on the audio clock as now.
-The exchange repeats every 10 s during a run to measure the rate difference between the two
-phones (tens of parts per million: up to about 10 ms over a three-minute run if ignored). The
-joiner corrects by trimming its playback rate by at most 0.1 %, and at a repetition's start by
-re-anchoring; never by a jump inside a repetition. Pairing fails with a plain message if the
-shortest round trip is over 30 ms or the 8 best disagree by more than 5 ms.
+(`AudioContext.getOutputTimestamp()`, with `performance.now()` tied to the native clock by a
+bracketed call), and all scheduling stays on the audio clock as now. Pairing fails with a plain
+message if the shortest round trip is over 30 ms or the 8 best disagree by more than 5 ms.
+The exchange repeats every 10 s during a run and gives the rate difference between the two
+phones' audio clocks (tens of parts per million, my estimate: about 10 ms over a run if
+ignored). If the spike finds more than 10 ms over four minutes, the joiner trims its playback
+rate by at most 0.1 % (under 2 cents of pitch), music and calls together, never a jump inside
+a repetition; if it finds less, nothing is corrected inside a run and every start, resume and
+restart is anchored afresh.
 
-**Tolerance.** Clock to clock: within 5 ms. At the ears: within 20 ms, which is below what two
-people stepping together can notice (my estimate). The two dancers do not hear each other's
-phone, so the music cannot phase; what matters is that they step on the same count.
+**The earphones' delay: tap along.** Before the first paired run on an output (the phone's
+speaker, a wire, each Bluetooth set is its own), each dancer taps along on their own phone:
 
-**Output latency: the pair calibration.** The clocks are the small error. The large one is the
-earphones: Bluetooth sets delay the sound by 100 to 300 ms, each by a different amount, and the
-phone cannot measure it reliably. So before the first paired run, and again whenever either
-phone's output device changes, the app asks for a calibration: both phones play the same click
-on the shared clock, one dancer puts one earpiece of each phone in each ear and moves a slider
-until the two clicks become one. The result is stored on the joiner per pair of output
-devices and applied to its scheduling. Each phone's own Screen timing setting still applies to
-its picture. A paired run does not start uncalibrated. (That an ear can match two clicks to
-within about 5 ms is my expectation; measure it.)
+- The phone plays a plain click, one every 600 ms, 20 of them, through the output the dancer
+  will dance with. The dancer taps the screen on each click. Both dancers do it at the same
+  time; it takes 12 seconds.
+- The first four taps are dropped. Each of the rest is compared with the instant its click
+  was scheduled, using the touch event's own time stamp, not the time the page handled it.
+  The result is the median of those differences: that phone's delay from "scheduled" to
+  "heard and tapped".
+- The run is refused, with "Tap once more, on every click", when fewer than 12 taps land
+  within 200 ms of a click or their spread (standard deviation) is over 60 ms.
+- The phone then plays everything earlier by its own result, so both phones' sound arrives on
+  the shared timeline. The result is kept on that phone per output and used until the output
+  changes; it never leaves the phone except as one number to the partner for the readout.
+
+What tapping can and cannot do:
+
+- A person's taps scatter around their own mean by 20 to 30 ms at this speed [S3], so 16
+  taps give that mean to about 6 ms (their median to about 8), and 8 taps to about 9.
+- People tap early, by tens of milliseconds, and by a different amount each: trained
+  musicians little, others more [S3] (from memory of the same literature: about 15 against
+  about 50 ms). The earliness that both dancers share cancels, because only the difference
+  between the phones matters. The part that differs between two people does not, and is my
+  main doubt: I expect the pair to land within about 25 ms of each other, not within 10.
+  (That a dancer's tapping earliness matches where they feel the beat in their feet, which
+  would make this difference harmless, is a hope and not a known thing.)
+- The touch screen adds 10 to 35 ms, 20 being typical of current Android phones [S12]. Two
+  recent phones differ by less than the tapping does, so it is left in and no step measures
+  it. This is what the disclaimer is for.
+- So tapping takes a Bluetooth pair from 150 to 370 ms apart to about 25, which meets
+  "accepted", in 12 seconds, with nothing to explain.
+
+**The fine tune, by ear** (optional; offered as "Still out of step? Fine tune"). Both phones
+play the same click on the shared clock; one dancer puts one earpiece of each phone in each
+ear and moves a slider on the joiner until the two clicks become one. Two clicks fuse into
+one below about 5 ms apart and are heard as two above about 10 [S13], so the slider ends
+within a few milliseconds, and no one's tapping is in the result. It is stored on the joiner
+on top of both tap results, for that pair of outputs. The slider starts from the tap results
+and moves 60 ms either way.
+
+**Tap along again, any time.** Between runs, and from the pause screen, "Tap along" asks both
+dancers for 12 clicks. If the pair's new difference is within 30 ms of the stored one the
+phones say "You are in step" and change nothing; if not, the new results replace the old and a
+fine tune is dropped. This is the cure for a Bluetooth set whose delay has moved, and the
+answer the disclaimer promises.
 
 **Speed, levels and layers for two different people.**
 
 - Speed is the pair's: half time if either dancer's speed stage for the drill is half time.
-- Level and layer are each dancer's own, on their own phone. Levels change what is spoken, not
-  when the counts fall, so two levels can share a run.
+- Level, layer and persona are each dancer's own, on their own phone. They change what is
+  spoken, not when the counts fall, so two levels can share a run.
 - A dancer with an L0 figure in the drill gets its Learn card on their phone first; the other
   phone says and shows "Partner is learning" and waits.
 - A run danced below a dancer's own speed stage changes that dancer's figure levels as usual
   and leaves their speed stage alone.
 
-**Shared controls.** Pause, resume, WHAT? and stop on either phone (button or headset) act on
-both. A message carries the action and the shared-clock instant it takes effect.
+**Shared controls.** Start, pause, resume, WHAT? and stop on either phone (button or headset)
+act on both. A message carries the action and the shared-clock instant it takes effect.
 
+- Start: only when both phones have loaded and decoded their audio and reported ready, at an
+  instant at least 3 s ahead.
 - Pause: both stop together. Resume: both restart the repetition from its count-in, at an
   instant at least 2 s ahead.
 - WHAT? belongs to the dancer who pressed. That phone drops the figure a level and speaks the
   explanation for its role; the other phone says "Partner asked. Wait." and changes no level.
   Then both restart the repetition at half time together.
-- A run starts only when both phones have loaded and decoded their audio and reported ready.
+- Stop on either phone ends the run on both.
 
 **Ratings and progress.** One rating per dancer, on their own phone, changing only their own
 levels and speed stage; "where?" is asked of each separately. Nothing is negotiated and no
 progress is merged. The next run can start when both have rated ("Waiting for your partner").
 
-**When the link drops in a run.** Both phones keep playing: the run is already scheduled and
-the clocks drift only a few milliseconds over what is left. Each phone retries quietly and says
-"Link lost" in the next rest phrase, never inside a figure. While the link is down a pause or
-WHAT? acts on that phone alone, which then stays paused: resuming together needs the link; if
-it does not return the phone offers "Continue alone". When the link returns the clocks are
-measured again, and a difference over 20 ms is corrected at the next repetition's start.
-Ratings are taken as usual. An unpaired phone behaves exactly as the single-phone app.
+**When something goes wrong in a run.**
+
+- **The link drops.** Both phones keep playing: the run is already scheduled and the clocks
+  drift only a few milliseconds over what is left. Each phone retries quietly and says "Link
+  lost" in the next rest phrase, never inside a figure. While the link is down a pause or
+  WHAT? acts on that phone alone, which then stays paused: resuming together needs the link;
+  if it does not return the phone offers "Continue alone". When the link returns the clocks
+  are measured again.
+- **A phone goes to the background or its screen turns off.** Nothing changes: the run plays
+  under the foreground service ("The Android app"), and the link and its clock exchange live
+  on the native side, not in the page.
+- **A call, or another loss of audio focus, on one phone** pauses that phone as now, and that
+  pause is sent like any other: both stop.
+- **The output changes** (an earpiece falls out, a set disconnects): that phone pauses, so
+  both do. If the new output has no tap result, the phone asks for one before resuming.
+- **Drift.** Each 10 s exchange gives the offset the phones expect at the ears. Over 20 ms:
+  corrected by the rate trim, or at the next anchor if there is no trim. Over 50 ms at a
+  rest: both phones say "Out of step. Pause and tap along." The phones cannot see a Bluetooth
+  set's delay moving; that is found by the dancers, and by tapping along.
+- An unpaired phone behaves exactly as the single-phone app.
+
+**Privacy.** Nothing leaves the two phones, and nothing but control messages and clock
+readings passes between them. No server, no account, no name: a session is a random key that
+dies with it. The tap results and the fine tune stay on the phone that made them. The
+microphone is not used. The hotspot is closed when the session ends. The one permission
+Android attaches to the hotspot is named for location or nearby devices; the app says before
+the system dialog that it reads no location, and way 3 above needs no permission at all. The
+store build declares the same permissions and no others.
 
 **Not the target.** One shared loudspeaker, or two phones playing aloud in one room (the
 remaining offset would be heard as an echo). Each dancer wears their own earphones.
 
-**Measuring it.** Settings shows the link's round trip, offset and rate difference. For
-acceptance, both phones play a click run aloud next to one microphone and `tango sync check
-<recording>` reports the offset between the two click trains over the run.
+**Measuring it.** Settings shows the link's round trip, offset and rate difference, and each
+phone's tap result and spread. For acceptance, both phones play a click run, each at its own
+pitch, and the computer records them through one microphone: the two loudspeakers side by
+side, or one earpiece of each phone laid at the microphone. `tango sync check <recording>`
+reports the offset between the two click trains: its mean, its spread and its drift over the
+run.
 
-**Acceptance.** In flight mode with Wi-Fi on, away from any network: pairing by QR in under a
-minute; `tango sync check` within 10 ms over a three-minute run on the phones' own speakers;
-after the pair calibration two dancers step together on seq1 with each hearing only their own
-calls; pause and WHAT? from either headset act on both; walking out of range and back does not
-stop either phone.
+**Acceptance.** In flight mode with Wi-Fi on, away from any network, on the owner's phone and
+a second Android phone:
+
+1. pairing by QR code in under a minute;
+2. on the loudspeakers, the offset `tango sync check` reports stays within 5 ms of its own
+   mean over a three-minute run, and its mean is the same within 5 ms in three runs;
+3. with each dancer's own earphones and tapping alone, `tango sync check` at the earpieces
+   reports within 30 ms; after the fine tune, within 10 ms;
+4. two dancers step together on seq1, each hearing only their own calls;
+5. pause and WHAT? from either headset act on both;
+6. walking out of range and back stops neither phone, and both screens off changes nothing.
+
+**Sources.** Read on 2026-12-13; what is marked "from memory" was not found again.
+
+- [S1] Chafe and others (2010), as reported in Cheston (2024),
+  https://cms.mus.cam.ac.uk/sites/default/files/cheston2024.pdf : trouble from 28 ms one way.
+  Chafe's own pages say there is no sharp cliff: https://ccrma.stanford.edu/~cc/shtml/ensDelay.shtml
+- [S2] Rofe and Reuben (2017), citing Haas, https://eprints.whiterose.ac.uk/126501/ :
+  simultaneity up to 25 to 30 ms.
+- [S3] Repp (2005), "Sensorimotor synchronization: a review of the tapping literature",
+  https://doi.org/10.3758/BF03206433 ; Repp and Su (2013),
+  https://link.springer.com/article/10.3758/s13423-012-0371-2 : taps come tens of
+  milliseconds early; less so and less scattered in musicians. The figures 20 to 30 ms of
+  scatter (about 4 % of the interval) and 15 against 50 ms of earliness are from memory of
+  Repp (2005) and Aschersleben (2002).
+- [S4] https://web.dev/articles/audio-output-latency ; the intent to ship,
+  https://groups.google.com/a/chromium.org/g/blink-dev/c/dTQniJNVVMY : an estimate from the
+  platform. That Bluetooth sets report less than they have: a developer's measurements,
+  https://www.lesswrong.com/posts/ooXEzrX7Y9Go6D7st
+- [S5] https://www.rtings.com/headphones/learn/research/latency (SBC 173 ms, aptX 166 ms, a
+  wire 7 ms on one set; 241 and 266 ms on others); https://soundguys.com/android-bluetooth-latency-22732
+  (four Android phones: SBC about 308 ms, AAC about 369 ms).
+- [S6] https://source.android.com/docs/core/connect/time-source
+- [S7] https://en.wikipedia.org/wiki/Android_Beam
+- [S8] https://github.com/capacitor-community/bluetooth-le (README: "If you need the
+  peripheral role, take a look at these plugins"). The 7.5 ms interval is from memory of the
+  Bluetooth specification.
+- [S9] https://chromium.googlesource.com/chromium/src/+/78d0de138346e6edfc8c33bdd22c45b3eec4f3d0
+- [S10] https://developer.android.com/develop/connectivity/wifi/localonlyhotspot
+- [S11] https://developer.android.com/develop/connectivity/wifi/wifi-bootstrap
+- [S12] https://android-developers.googleblog.com/2021/03/an-update-on-androids-audio-latency.html
+- [S13] Litovsky and others on the precedence effect, e.g.
+  https://www.cmu.edu/dietrich/psychology/shinn/publications/pdfs/2001/2001jasa_litovsky.pdf :
+  clicks fuse at 1 to 5 ms; the echo threshold for clicks is 2 to 10 ms.
 
 ### The public preview and the sequence card **[new: owner decision, 2026-12-07]**
 

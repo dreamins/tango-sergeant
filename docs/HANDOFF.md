@@ -4416,3 +4416,95 @@ refitted. Three content tests follow the new steps, and one mechanism test
 For the owner: that he gives ground is my guess. The other way to keep parallel system and
 a step with every ocho is a much larger turn of his on the spot, which the solver does not
 pass. Test 14 passes on her fourth step with little to spare (0.47 of 0.5).
+
+## For Opus: two phones in sync, revised (SPEC 11, "Two phones in sync"; P18) (Fable, 2026-12-13)
+
+The owner asked how two phones are synced to under 100 ms, and added: "May be both can tap to
+the beat on their screen", and "I think at this point everyone has a decent android phone, we
+can say a disclaimer". The SPEC section of 2026-12-05 is revised, not replaced; this list
+replaces "For Opus (P18)" in the note of 2026-12-05 above. Documents only: nothing was built
+or measured, and every number in the SPEC's budget is a design value until item 1.
+
+What changed against 2026-12-05: the target (goal 20 ms at the ears, accepted 30, told over
+50) with its sources; the earphones' delay by tapping along, on each phone, with the
+two-earpiece slider as the optional fine tune; the phone's own hotspot by hand as the third
+way onto one network; the content check by app build id and pack revision; the rate trim only
+if item 1 shows it is needed; no microphone in the app.
+
+Items, in order. Each is done when its numbers are in this file.
+
+1. **The measurement, before any feature.** A "Sync lab" screen in the app (Settings; in the
+   APK, and what applies of it in the browser under `tango serve`), a bare native socket, and
+   item 2's command. On the owner's phone and a second Android phone, report:
+   - per phone and output (speaker, wire, each Bluetooth set at hand): `baseLatency`,
+     `outputLatency`; the scatter of `getOutputTimestamp()` against `performance.now()` over
+     60 s (standard deviation in ms); the audio clock's rate against the monotonic clock in
+     parts per million;
+   - the link, on a home Wi-Fi, on the local-only hotspot and on the phone's own hotspot:
+     whether the hotspot starts and is joined and which system dialogs appear on each phone;
+     the round trip (least, median, 95th percentile); the offset's scatter over 5 minutes;
+     the rate difference between the phones;
+   - both phones playing a click run on the shared clock, recorded by the computer: the
+     offset's spread and drift over 3 minutes, three times (SPEC acceptance 2);
+   - tapping: three people, 20 clicks at 600 ms, three times each on each phone, through a
+     speaker and through a Bluetooth set: each run's median and spread; then, for two people
+     each on their own phone and Bluetooth set, the offset at the earpieces by item 2 after
+     applying the tap results; the same after one person has done the fine tune by ear, with
+     the click sliders on a bare page.
+   **Gates.** Clock: the 8 best of 40 agree within 5 ms. Audio clock: the scatter is under
+   3 ms. Tapping: one person's three runs on one output agree within 15 ms, and two people
+   end within 30 ms at the earpieces in at least 4 of 5 tries. Fine tune: within 10 ms. A gate
+   that fails comes back to Fable with the numbers; do not tune the method.
+2. **`tango sync check <recording>`** (`src/tango_sergeant/sync.py`): two click trains told
+   apart by pitch; prints the offset's mean, standard deviation and drift (ms per minute).
+   Acceptance: on synthetic recordings with a known offset and drift, in tests, it returns
+   the offset within 1 ms and the drift within 0.5 ms per minute, with noise added and one
+   train 12 dB under the other.
+3. **The link.** Native side: the socket, the session key and message authentication, the
+   clock exchange, the three ways onto one network, the QR code and its text form, the
+   content check (app build id; per build the pack revision), the drill list of what both
+   have. Acceptance: pairing in under 60 s in flight mode with Wi-Fi on, five times out of
+   five; a message with a wrong key is dropped (test); pairing refuses over a 30 ms least
+   round trip (test with a delayed socket); a drill one phone lacks cannot be started.
+4. **One timeline, one start.** A test that the count instants from `plan.js` do not depend
+   on role, level, layer or persona. Ready from both, then a start instant at least 3 s
+   ahead. Acceptance: SPEC acceptance 2 (within 5 ms of its mean over 3 minutes; the mean
+   the same within 5 ms in three runs).
+5. **Tap along.** The estimator is a pure function in a DOM-free module with Node tests: for
+   16 taps drawn with a 25 ms spread around a known delay it returns the delay within 16 ms
+   in 95 of 100 seeded runs; it drops the first four; it refuses fewer than 12 good taps or
+   a spread over 60 ms; one tap 400 ms out does not move the result by more than 3 ms. On
+   the phones: the result is kept per output, the output is named by the native side, a new
+   output asks for a tap run before a paired run. Acceptance: SPEC acceptance 3, first half
+   (within 30 ms at the earpieces).
+6. **The fine tune and the re-check.** The slider on the joiner, 60 ms either way, from the
+   tap results; "Tap along" between runs and from the pause screen, 12 clicks, with the
+   30 ms rule. Acceptance: SPEC acceptance 3, second half (within 10 ms); a re-check within
+   30 ms changes nothing stored (test); one beyond it replaces both results and drops the
+   fine tune (test).
+7. **Two people.** Roles and the swap; the pair's speed; each dancer's level, layer and
+   persona; the Learn card and "Partner is learning"; shared start, pause, resume, WHAT? and
+   stop; a rating per dancer and "Waiting for your partner". The session's state is a pure
+   reducer over messages with Node tests: from any order of a pause, a resume and a WHAT?
+   sent by the two phones within one second, both phones end in the same state. Acceptance:
+   SPEC acceptance 5, and a WHAT? on one phone changes no level on the other.
+8. **When something goes wrong.** The exchange every 10 s; the rate trim only if item 1
+   measured more than 10 ms over four minutes; a lost link; the background and the screen
+   off; a call; a changed output; "Out of step". Acceptance: a 10-minute click run stays
+   within 10 ms of its starting offset by `tango sync check`; with one phone put in flight
+   mode in a figure both play to the end and "Link lost" is spoken in the next rest and not
+   before; SPEC acceptance 6; disconnecting a Bluetooth set pauses both phones.
+9. **The words and the release.** The disclaimer line; the text before the hotspot's
+   permission; the Settings readout; the manifest's new permissions and no others, and no
+   microphone; `docs/SETUP.md` and the README; then SPEC acceptance 1 and 4 with two dancers.
+   Walk the app on both phones before any release.
+
+Asked of the owner (in the final message of this turn, not answered yet):
+
+1. May the partner's phone hold the music, and may one phone send a drill to the other over
+   the pair link? Until answered the partner needs the pack by the usual routes and the app
+   sends nothing.
+2. The hotspot the app opens needs Android's "location" permission on Android 12 and earlier,
+   with Location on (the owner's phone), or "nearby devices" on later ones; the app reads no
+   location. Acceptable, or only the two ways that need no permission?
+3. A second Android phone and the earphones both dancers will use are needed for item 1.
