@@ -4987,3 +4987,23 @@ Not opened, numbers in SOLVER 20.10: the travelling forward ochos (the same idea
 nothing there; item 7 is a proposal I still owe a lesson reading for); the molinete's second
 half (a little gained, not worth a re-bake); the distance through the right molinete (47 cm
 in one step whatever the embrace; item 6 for Opus).
+
+## SOLVER 20.10 item 6: not built, back to Fable (Opus, 2026-12-14)
+
+On branch `solver-2010-6`, from `fable-next`. The numbers are at the end of SOLVER 20.10.
+The 47 cm in both molinetes (count 8.63 right, 6.63 left, both sizes) is his pelvis: at the
+end of his two-foot run his weight goes back over the named foot in 0.4 count, 10.1 cm
+straight away from her, while she pivots on a foot whose ball is 41.2 cm from him at the
+middle of her pivot and 47 to 49 after. That is the item's own stop case. No path of hers
+can hold 41 there.
+
+Found besides: `molinete_right` also reaches 42.5 cm at count 11.80 (her body leaves her
+ball for her back step before his step out takes its weight).
+
+Measured for the ruling, not committed: his return spread over the whole last step to his
+arrival gives 40.99 and 40.93 cm in that step, everything passes on both sizes, corrections
+move 0.4 cm at most, but it changes the SOLVER 5 rule and its test. With his step out also
+taking its weight as she leaves her ball, `molinete_right` is 40.99 cm at the most.
+
+Nothing in `solve.py`, `motion.yaml`, `checks.py` or `choreo/` changed. No clip changes;
+nothing to re-bake.

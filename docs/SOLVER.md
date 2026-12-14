@@ -6159,7 +6159,7 @@ cannot change that. Two items, each with the step to try through `--step`:
 
 Then I set the two steps in `figures.yaml` and refit.
 
-### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 to build; item 7 a proposal]**
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 not built, back to Fable (2026-12-14), see the end; item 7 a proposal]**
 
 The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
 partners move fully", has the table: ours before and now, and the lessons). Done in content
@@ -6461,3 +6461,57 @@ before hers lands.** Her landing at count 2.0 is where his LF stands until 2.2. 
 walking back in front of a forward ocho has that foot gone by then. Whether that is a
 matter of timing (his step ahead of hers) or of where he stands is not settled, and no
 lesson frame has been read for it. I owe that reading before this becomes a build item.
+
+**Item 6 not built, back to Fable (Opus, 2026-12-14).** The cause is the one the item
+names as its stop: his pelvis, not her path. Nothing in `solve.py`, `motion.yaml`,
+`checks.py` or `choreo/` was changed; this note is all that is committed. Both sizes give
+the same numbers to the millimetre, and `molinete_left` is the mirror at counts two earlier
+(its numbers in brackets).
+
+*The peak, 46.7 cm at count 8.63 (6.63).* From 8.13 to 8.63 the chests go from 37.3 to
+46.7 cm. In that half count his pelvis moves 11.2 cm, 10.1 of it straight away from her;
+hers moves 10.5 cm, round him, and comes 0.2 cm nearer (11.1, 10.1, 10.4, 0.1). His move is
+the end of his run of two-foot pivots: his weight goes from between his feet, (-0.214,
+1.416), back over the right foot, (-0.317, 1.475), over the interval of the last pivot,
+8.30 to 8.70 (SOLVER 5, "back over the whole of the last pivot", held by
+`test_on_a_pivot_on_both_feet_neither_foot_travels_and_the_weight_goes_between`). Her path
+is a straight one in the room: one 18.9 B passage from 7.3 through her right ball at 8.425
+(the middle of her 60-degree pivot, 8.0 to 8.85) to her arrival on the side step at 9.425.
+Both ends are on the frame because her landing at 9.0 is aimed at where he arrives.
+
+*Why no path of hers can hold 41.* Her body is over the ball of the foot she pivots on at
+8.425, and that point is 38.6 cm from his pelvis at 8.0, 41.2 at 8.425, 49.3 at 8.85 and 47.3
+at 9.425 (38.5, 41.1, 49.1, 47.6). The landing it stands on is aimed at him before he moves
+(36.5 cm at 8.0). So at 18.9 B's own moment the distance is already over 41, whatever she
+does with her pelvis before or after it, and through the rest of her pivot the foot she
+stands on is 47 to 49 cm from him.
+
+*A second peak, not in the item: 42.5 cm at 11.80 in `molinete_right`* (41.7 at 12.00; the
+left molinete has none over 41). Her passage leaves her left ball at 11.425, the middle of
+her -60 pivot, for her back step (she arrives at 12.8, 39.0 cm from him), while his step out
+takes its weight from 11.6 (18.9 C: `weight.turning`, 0.4 of its one-count window). From
+11.5 to 11.8 she moves 4.6
+cm, 4.4 of it away from him, and he 2.5, 2.0 toward her. This one is timing between the two
+of them; the item's acceptance ("anywhere in `molinete_right`") meets it too.
+
+*Measured, not committed, to make the ruling short:*
+- His weight back over the named foot from the start of the last pivot's window to his
+  arrival (8.0 to 9.425; `land + weight.after * duration`), in place of the pivot's
+  interval: the step's peak is 40.99 cm at 8.53 (40.93 at 6.53). Every figure and drill
+  passes on both sizes; corrections move 0.3 cm in the molinetes and 0.4 in `turns1` and
+  `cadencia_right_turn`, the only other clips that change; her own shoes in
+  `molinete_left` warn 1.7 cm at 6.57 (1.5). It fails the SOLVER 5 test named above, which
+  asks for the return over the last pivot itself, so it is a change to that rule.
+  `molinete_right` is then 42.47 at 11.80.
+- Other spans for that return: from the pivot's middle or end, or over the window to the
+  landing, move her correction 2.0 to 2.5 cm (test 13 fails in `molinete_right` and
+  `turns1`); from the pivot's start to his arrival, 1.8 cm.
+- With the first, and his step out taking its weight from 11.425 (as she leaves her ball)
+  instead of 11.6: `molinete_right` 40.99 cm at the most, and `tango anim check
+  molinete_right` passes on both sizes. Tried as a one-clip override only, not as a rule.
+
+So item 6 is buildable only in his path, and only at the edge (40.99 and 40.93 against 41).
+Yours to say: whether his weight may take the whole last step of a two-foot run to come
+back over the named foot (SOLVER 5 and its test), and whether his weight on a step out of a
+turn may leave when hers leaves her pivoting ball. With both, item 6's acceptance is met by
+0.01 cm in `molinete_right`.
