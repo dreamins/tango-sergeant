@@ -4431,7 +4431,8 @@ two-earpiece slider as the optional fine tune; the phone's own hotspot by hand a
 way onto one network; the content check by app build id and pack revision; the rate trim only
 if item 1 shows it is needed; no microphone in the app.
 
-Items, in order. Each is done when its numbers are in this file.
+Items. Each is done when its numbers are in this file. The order is under "The owner's
+answers" below: one-phone work first.
 
 1. **The measurement, before any feature.** A "Sync lab" screen in the app (Settings; in the
    APK, and what applies of it in the browser under `tango serve`), a bare native socket, and
@@ -4499,12 +4500,54 @@ Items, in order. Each is done when its numbers are in this file.
    microphone; `docs/SETUP.md` and the README; then SPEC acceptance 1 and 4 with two dancers.
    Walk the app on both phones before any release.
 
-Asked of the owner (in the final message of this turn, not answered yet):
+### The owner's answers, 2026-12-13, and the order they give
 
-1. May the partner's phone hold the music, and may one phone send a drill to the other over
-   the pair link? Until answered the partner needs the pack by the usual routes and the app
-   sends nothing.
-2. The hotspot the app opens needs Android's "location" permission on Android 12 and earlier,
-   with Location on (the owner's phone), or "nearby devices" on later ones; the app reads no
-   location. Acceptable, or only the two ways that need no permission?
-3. A second Android phone and the earphones both dancers will use are needed for item 1.
+1. Sending a drill to the partner's phone: **"Yes, send it".** SPEC "Sending a drill to the
+   partner"; the pack notice is reworded in "Drill packs". New item 10 below.
+2. The app-opened hotspot with its permission: **"Yes, offer it".** The SPEC stands; the text
+   before the system dialog is in "Pairing".
+3. A second phone: **"I have only one but soon will have another".** So the order below
+   replaces "in order" above. The item numbers stay as they are.
+
+**Stage A: one phone and the computer. Nothing here waits for a second phone.**
+
+- **2**, **5** (the estimator and its Node tests) and **7** (the reducer and its Node tests),
+  as pure code. **An Opus agent started on these three on 2026-12-13.**
+- **4**, the test only: the count instants from `plan.js` do not depend on role, level,
+  layer or persona.
+- **1a. The Sync lab on one phone.** Of item 1: per output, `baseLatency`, `outputLatency`,
+  the scatter of `getOutputTimestamp()` and the audio clock's rate; one person's tap runs,
+  three per output, on the speaker, a wire and each Bluetooth set at hand. Gates: the tap
+  runs on one output agree within 15 ms; the scatter is under 3 ms. Also reported, with no
+  gate: the tap result on Bluetooth minus the one on the speaker, beside the set's published
+  or expected delay. What two phones are needed for ("at the earpieces") waits for stage B.
+- **3a. The link against the computer.** The native socket, the session key, message
+  authentication and the clock exchange, with the computer as the other end: `tango sync
+  peer` answers the exchange and prints the round trip (least, median, 95th percentile), the
+  offset's scatter over 5 minutes and the rate difference. Over the home Wi-Fi, and over the
+  phone's local-only hotspot with the computer joined to it, which also shows whether the
+  hotspot starts on the owner's phone and which dialogs appear. Gate: the 8 best of 40 agree
+  within 5 ms. The tests of item 3 (wrong key dropped, refusal over 30 ms) belong here.
+- **5** and **6** on the phone, as screens: tap along, storage per output, the re-check and
+  its 30 ms rule (tests). The slider is built; its acceptance waits.
+- **9**, the words: the disclaimer, the permission text, the Settings readout.
+
+**Stage B: when the second phone is here.**
+
+- **1b. The two-phone gates** of item 1: the hotspot joined from a phone, the click run from
+  both phones recorded, two people tapping and the offset at the earpieces, the fine tune.
+  A failed gate comes back to Fable.
+- **3** (the rest: QR pairing, the content check, the drill list), **4** (the shared start),
+  **6** (the slider's acceptance), **7** on the phones, **8**, **10**, then **9**'s
+  acceptance with two dancers.
+
+10. **Sending a drill to the partner** (SPEC, "Sending a drill to the partner"). The offer on
+    the host, the transfer by file hash over the pair link, the check and the store on the
+    joiner, the "From your partner" mark, no passing on. The hash check and the
+    nothing-half-received rule are the pack store's and can be tested in stage A. Acceptance:
+    a build of about 5 MB arrives in under 30 s on the hotspot and plays with both phones in
+    flight mode after the session; a transfer cut half way leaves no playable build and
+    resumes with only the missing files; a file with a wrong hash is refused (test); a
+    received build has no send button on the joiner.
+    The notice's new wording (SPEC, "Drill packs") also goes into `app/packs.js` and the two
+    lines `tango pack` and `tango serve --pack` print; that part is stage A.

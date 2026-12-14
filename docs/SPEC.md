@@ -1232,10 +1232,23 @@ feel out of step, tap along to re-sync."
 drill pack ("Drill packs"). On connecting, the phones compare the app's content build id and,
 per build, the pack's revision. The host's drill list shows what both phones have; a drill
 only one has is greyed with "Your partner doesn't have this drill." A different app build
-refuses pairing: "Update the app on both phones." Whether the partner's phone may hold the
-music at all, and whether one phone may send a drill to the other over this link, is the
-owner's to decide (the pack notice says "your own devices only"); until then the app sends no
-drill.
+refuses pairing: "Update the app on both phones."
+
+**Sending a drill to the partner** (the owner, 2026-12-13: "Yes, send it"). A drill the
+joiner lacks, or has at another revision, shows **Send to partner (4.1 MB)** on the host.
+
+- **What is sent:** that one build and nothing else: its drill file, the track's count grid,
+  the track's audio and the voice clips the build uses, each named by its SHA-256, with the
+  build's entry from the manifest. Files the joiner already has are not sent again. Never a
+  whole pack, never the pack's address, never progress.
+- **When:** between runs, on the host's tap, once per build; the host sees the pack notice
+  and one **Send** button the first time in a session. Over the pair link, under the session
+  key. Nothing is sent by itself, and nothing to a phone that is not paired.
+- **How the joiner keeps it:** in the same store as a downloaded build, by the same rules:
+  every hash checked, nothing half-received ever played, a transfer that stops resumes with
+  the missing files. It is listed under Drill packs as "From your partner" with its size and
+  a delete button, plays after the session with no link, and is not updated by itself: a
+  newer revision arrives by being sent again. A phone cannot send on what it received.
 
 **Roles.** The host keeps its role setting and the joiner gets the other; "Swap roles" on
 either phone swaps both, between runs only. The host chooses drill, track and repetitions.
@@ -1353,8 +1366,8 @@ progress is merged. The next run can start when both have rated ("Waiting for yo
   set's delay moving; that is found by the dancers, and by tapping along.
 - An unpaired phone behaves exactly as the single-phone app.
 
-**Privacy.** Nothing leaves the two phones, and nothing but control messages and clock
-readings passes between them. No server, no account, no name: a session is a random key that
+**Privacy.** Nothing leaves the two phones, and nothing passes between them but control
+messages, clock readings and a drill the host chose to send. No server, no account, no name: a session is a random key that
 dies with it. The tap results and the fine tune stay on the phone that made them. The
 microphone is not used. The hotspot is closed when the session ends. The one permission
 Android attaches to the hotspot is named for location or nearby devices; the app says before
@@ -1604,13 +1617,15 @@ line under the two buttons: "Have a drill pack? Add it in Settings." When builds
 device it is the drill setup as before, listing them.
 
 **Private, and the app says so.** A pack holds commercial recordings. It is for the owner's own
-devices: never published, never sent to the teacher, never put on a public address.
+devices and, one drill at a time, the phone of the partner he dances with (owner decision,
+2026-12-13): never published, never sent to the teacher, never put on a public address.
 
 - The Drill packs screen carries, always: "Drill packs contain music recordings. They are for
-  your own devices only. Don't share a pack or its address."
+  your own devices and the partner you dance with. Don't share a pack or its address."
 - Adding a source shows that text once more with a single **Add** button.
-- The app only ever downloads: it has no way to send or share a pack or a build, and Copy a
-  note never includes an address.
+- The app downloads, and has one way to send: a single build to a paired phone, on the
+  host's tap ("Two phones in sync", "Sending a drill to the partner"). It has no other way
+  to send or share a pack or a build, and Copy a note never includes an address.
 - `tango pages` and the store build refuse a staged folder that contains a manifest marked
   private or any file of one (the check of "The public preview"). `tango pack` writes only
   under `out/`. A pack address is never written into a committed file.
