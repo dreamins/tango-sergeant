@@ -10,6 +10,7 @@ from pathlib import Path
 LIMITS = {"arm": 0.5, "hand": 0.5, "grip": 0.3, "tip_off": 3.0}
 HEAD = (
     "| clip | her arm | her hand | her palm on | his arm | his hand | his palm on | grip | "
+    "arch: heel; knuckles | "
     "her arm under | fails | lift jumps | untrusted |"
 )
 
@@ -32,7 +33,15 @@ def row(name: str, t: dict) -> str:
             f"{x['palm_on']} % (off {x['off_longest']:.2f} c, {x['off_most']:.1f} cm)",
         ]
 
-    cells = [name, *limb("her"), *limb("his"), f"{t['grip']:.1f}", f"{t['under']:.2f} c"]
+    arch = t.get("arch")  # 17.24 item 3: cm off his palm, least..most
+    arch_cell = (
+        f"{arch['heel'][0]:.1f}..{arch['heel'][1]:.1f}; "
+        f"{arch['knuckles'][0]:.1f}..{arch['knuckles'][1]:.1f}"
+        if arch
+        else "-"
+    )
+    cells = [name, *limb("her"), *limb("his"), f"{t['grip']:.1f}", arch_cell]
+    cells.append(f"{t['under']:.2f} c")
     cells += [str(t.get(key, "-")) for key in ("clear_fail", "lift_jumps", "untrusted")]
     return "| " + " | ".join(cells) + " |"
 

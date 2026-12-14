@@ -112,3 +112,35 @@ def test_the_bake_keeps_one_candidate_and_no_hold_filter():
     assert "kept, free, most, taken = grip_choice(excess)" in SOURCE
     assert 'GRIP_KEPT["choice"],' in SOURCE
     assert "carry.update(" not in SOURCE
+
+
+ARCH = bake_functions("arch_angle", "arched", "off_palm")
+
+
+def test_the_arch_turns_her_hand_about_its_heel():
+    """SOLVER 17.24 item 3: knuckles 8 cm from the heel rise by GRIP_ARCH (2 cm) off his palm;
+    her palm still faces his, square to her fingers, and with no arch lies on it."""
+    lift = ARCH["arch_angle"](0.08, 0.02)
+    assert 0.08 * math.sin(lift) == pytest.approx(0.02)
+    fingers, normal = (0.0, 0.0, 1.0), (1.0, 0.0, 0.0)  # his palm faces her along x
+    f, p = ARCH["arched"](fingers, normal, lift)
+    assert _dot(f, f) == pytest.approx(1.0) and _dot(p, p) == pytest.approx(1.0)
+    assert _dot(f, p) == pytest.approx(0.0, abs=1e-12)
+    assert 0.08 * f[0] == pytest.approx(0.02)  # the knuckles, away from his palm
+    assert _dot(p, normal) < 0  # her palm still faces his
+    f0, p0 = ARCH["arched"](fingers, normal, 0.0)
+    assert f0 == pytest.approx(fingers) and p0 == pytest.approx((-1.0, 0.0, 0.0))
+    assert ARCH["arch_angle"](0.01, 0.02) == pytest.approx(math.pi / 2)
+
+
+def test_off_his_palm_is_read_along_his_normal_less_touching():
+    off = ARCH["off_palm"]
+    assert off((0.024, 0.3, 0.1), (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 0.024) == pytest.approx(0.0)
+    assert off((0.044, 0.0, 0.0), (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), 0.024) == pytest.approx(0.02)
+
+
+def test_the_bake_lays_the_arch_and_weighs_it_in_the_grip_choice():
+    assert "GRIP_ARCH = 0.02  # m" in SOURCE
+    assert 'foll.pose_hand("right", fp, arch_palm, arch_fingers, straight)' in SOURCE
+    assert "hers = arched(hers, normal, lift)[0]" in SOURCE
+    assert "NOTE the arch (17.24)" in SOURCE

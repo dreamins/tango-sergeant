@@ -228,7 +228,7 @@ GRIP_APART_TRIES = 8  # the wrists moved apart by the depth found, until it is g
 GRIP_APART_DONE = 0.0005  # 0.05 mm: the palms touch
 GRIP_APART_SHORT = [0.0]  # deepest the palms stayed in after parting (printed)
 GRIP_PLANE_OFF = math.radians(5)  # 17.14: her palm further off his plane: both to the middle
-GRIP_PLANE_LEFT = [0.0]  # the most her palm was left off the shared plane (printed)
+GRIP_PLANE_LEFT = [0.0]  # the most her palm was left off the way it was laid (printed)
 # 17.15: the grip's plane and her tilt, chosen by what both wrists can do (degrees).
 GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 60, 90, 5  # her tilt tried
 GRIP_YAW_MOST, GRIP_YAW_STEP = 30, 10  # the grip's normal turned from across about the vertical
@@ -244,6 +244,12 @@ GRIP_KEPT: dict = {}  # 17.21 A2: the clip's one candidate, and what the samples
 GRIP_WEB = 0.01  # her knuckles this far short of his palm's edge between index and thumb
 GRIP_THUMB_OPEN = math.radians(45)  # both thumbs opened this far before her hand is placed
 GRIP_HERS_OVER = (70.0, 60.0, 40.0)  # her fingers over the web, at most
+# SOLVER 17.24 item 3 (17.21 A3): her hand an arch on his. The heel of her hand touches his
+# palm, her knuckles are this much further off it than touching: the hand turned about its
+# heel, her fingers straight from there, then closed as 17.23 closes them.
+GRIP_ARCH = 0.02  # m
+ARCH_HEEL_MOST = 0.003  # m: the heel further off his palm than this (either way) is warned
+ARCH_KNUCKLES = (0.015, 0.025)  # m: her knuckles off his palm outside this are warned
 THUMB_GRIP = (math.degrees(GRIP_THUMB_OPEN) + THUMB_CURL[0], *THUMB_CURL[1:])  # from opened
 # SOLVER 17.23: his thumb's opening is taken back until it touches her hand (the degrees
 # kept in his hand's curls as THUMB_BACK + the side letter), then it closes on her at most
@@ -3985,8 +3991,8 @@ def bake(
             f"NOTE the grip (17.15, 17.21): kept plane {yaw:+d}, tilt {tilt}, shelf {shelf}, roll "
             f"{roll:+d} deg for the clip (the samples took {g['taken']} candidates); no excess "
             f"at its wrists in {g['free']} of {g['samples']} samples, the fingers past their "
-            f"wrists' reach up to {math.degrees(g['most']):.1f} deg; her palm off the shared "
-            f"plane up to {math.degrees(GRIP_PLANE_LEFT[0]):.0f} deg; palm in palm after parting "
+            f"wrists' reach up to {math.degrees(g['most']):.1f} deg; her palm off its arch "
+            f"(17.24) up to {math.degrees(GRIP_PLANE_LEFT[0]):.0f} deg; palm in palm after parting "
             f"up to {GRIP_APART_SHORT[0] * 100:.2f} cm"
         )
     if FINGERS_OPEN_SHORT:
@@ -4540,6 +4546,9 @@ class Contacts:
         self.tip_off = {w[0]: (0.0, "-", 0.0) for w in self.WHO}  # while the palm is on
         self.grip = (0.0, "-", 0.0)
         self.crossed = 0.0  # 17.23: her fingers and his forefinger, into each other
+        self.crossed_at = "-"  # 17.24: which bones
+        # 17.24 item 3: per sample, the heel of her hand and her four knuckles off his palm
+        self.arch: list[tuple[float, list[float]]] = []
         self.under: list[float] = []  # counts where her arm is under his
         self.layer = (math.inf, 0.0)  # her arm's least height over his where they cross
         self.fails: list[tuple[float, str, str, float]] = []  # CLEAR_FAIL: count, arm, part, m
@@ -4607,9 +4616,20 @@ class Contacts:
                     continue  # palm against palm: they touch
                 depth = r1 + r2 - segment_gap(a0, a1, b0, b1)
                 if grip_crossed(i, j):  # 17.23: reported, not GRIP_IN
-                    self.crossed = max(self.crossed, depth)
+                    if depth > self.crossed:
+                        self.crossed = depth
+                        self.crossed_at = f"her {grip_names(i)} in his {grip_names(j)}"
                 elif depth > self.grip[0]:
                     self.grip = (depth, f"her {grip_names(i)} in his {grip_names(j)}", count)
+        # 17.24 item 3: the arch, off his palm's plane less the two palms' touching.
+        middle, normal, _, _ = palm_plane(lead, "left", lp)
+        plane = (tuple(middle), tuple(normal), 2 * PALM_RADIUS)
+        self.arch.append(
+            (
+                off_palm(tuple(fp["hand_r"].translation), *plane),
+                [off_palm(tuple(fp[f"{f}_01_r"].translation), *plane) for f in FINGERS],
+            )
+        )
         arm = [fp["upperarm_l"].translation, fp["lowerarm_l"].translation, fp["hand_l"].translation]
         his_arm = [
             lp["upperarm_r"].translation,
@@ -4751,13 +4771,41 @@ class Contacts:
         print(
             f"NOTE contact joined hands: deepest {depth * 100:.1f} cm into each other ({where}, "
             f"count {c:.2f}); her fingers and his forefinger, closed past each other (17.23), "
-            f"{self.crossed * 100:.1f} cm"
+            f"{self.crossed * 100:.1f} cm ({self.crossed_at})"
         )
         if depth > GRIP_IN:
             warn.append(
                 f"GRIP_IN the joined hands {depth * 100:.1f} cm into each other at count {c:.2f} "
                 f"(over {GRIP_IN * 100:.1f} cm)"
             )
+        if self.arch:
+            heels = [h for h, _ in self.arch]
+            rows = list(zip(*(ks for _, ks in self.arch), strict=True))  # per knuckle
+            knuckles = ", ".join(
+                f"{f} {min(r) * 100:.1f}..{max(r) * 100:.1f}"
+                for f, r in zip(FINGERS, rows, strict=True)
+            )
+            low, high = min(min(r) for r in rows), max(max(r) for r in rows)
+            print(
+                f"NOTE the arch (17.24): the heel of her hand off his palm "
+                f"{min(heels) * 100:.2f}..{max(heels) * 100:.2f} cm; her knuckles off it "
+                f"{knuckles} cm (GRIP_ARCH {GRIP_ARCH * 100:.1f})"
+            )
+            table["arch"] = {
+                "heel": [round(min(heels) * 100, 2), round(max(heels) * 100, 2)],
+                "knuckles": [round(low * 100, 2), round(high * 100, 2)],
+            }
+            heel = max(heels, key=abs)
+            if abs(heel) > ARCH_HEEL_MOST:
+                warn.append(
+                    f"ARCH the heel of her hand {heel * 100:.2f} cm off his palm (over "
+                    f"{ARCH_HEEL_MOST * 100:.1f} cm)"
+                )
+            if low < ARCH_KNUCKLES[0] or high > ARCH_KNUCKLES[1]:
+                warn.append(
+                    f"ARCH her knuckles {low * 100:.1f} to {high * 100:.1f} cm off his palm "
+                    f"(outside {ARCH_KNUCKLES[0] * 100:.1f} to {ARCH_KNUCKLES[1] * 100:.1f})"
+                )
         low, lc = self.layer
         under = len(self.under) / spc
         print(
@@ -6049,6 +6097,39 @@ def grip_dirs(across, wish, right, c: tuple) -> tuple:
     return normal, his, toward, hers
 
 
+def arch_angle(length: float, arch: float) -> float:
+    """SOLVER 17.24 item 3: the turn of her hand about its heel that sets points ``length``
+    along it ``arch`` further off his palm (radians; a quarter turn where it cannot)."""
+    if length <= 0.0 or arch >= length:
+        return math.pi / 2
+    return math.asin(max(arch, 0.0) / length)
+
+
+def arched(fingers, normal, angle: float) -> tuple[tuple, tuple]:
+    """SOLVER 17.24 item 3: her hand turned by ``angle`` about its heel, the knuckles away from
+    his palm. ``fingers``: hers along his palm (unit); ``normal``: his palm's, toward her
+    (unit, square to ``fingers``). Returns her fingers and the way her palm faces (toward his),
+    unit. Plain tuples and math."""
+    c, s = math.cos(angle), math.sin(angle)
+    return (
+        tuple(f * c + m * s for f, m in zip(fingers, normal, strict=True)),
+        tuple(f * s - m * c for f, m in zip(fingers, normal, strict=True)),
+    )
+
+
+def off_palm(point, middle, normal, touching: float) -> float:
+    """SOLVER 17.24 item 3: how much further a point of her hand is off his palm's plane
+    (through ``middle``, ``normal`` toward her) than ``touching`` (m; under 0: in)."""
+    return sum((p - m) * n for p, m, n in zip(point, middle, normal, strict=True)) - touching
+
+
+def arch_reach(foll: Dancer) -> float:
+    """Her right hand's knuckles from the heel, along the hand (the index's and the little
+    finger's mean, at rest): the length GRIP_ARCH is set at."""
+    rest = foll.palm_rest["r"]
+    return (rest[0][0] + rest[-1][0]) / 2
+
+
 def grip_choice(excess: list[dict]) -> tuple[tuple, int, float, int]:
     """17.21 A2: one grip candidate for the clip, from each sample's excess (the fingers past
     their wrists' reach, per candidate). Each sample takes the candidate nearest the wish with
@@ -6078,9 +6159,11 @@ def grip_excess(lead: Dancer, lp, lf, lt, le, foll: Dancer, fp, ff, ft, fe) -> d
     across, wish = -ft["hold"]["right"][0], lt["hold"]["left"][1]
     right = lead.chest(lp)[2]
     limit = WRIST_BEND - GRIP_BEND_SPARE
+    lift = arch_angle(arch_reach(foll), GRIP_ARCH)  # 17.24 item 3: her hand as it is laid
     out = {}
     for c in grip_candidates():
-        _, his, _, hers = grip_dirs(tuple(across), tuple(wish), tuple(right), c)
+        normal, his, _, hers = grip_dirs(tuple(across), tuple(wish), tuple(right), c)
+        hers = arched(hers, normal, lift)[0]
         out[c] = max(
             his_fore.angle(Vector(his), 0.0) - limit, her_fore.angle(Vector(hers), 0.0) - limit, 0.0
         )
@@ -6106,7 +6189,8 @@ def join_hands(
     and his roll: ``choice``, the clip's one candidate (``grip_choice``); his left hand open,
     its thumb opened in his palm's plane, the plane read from his bones; her palm on it,
     against his, her fingers turned toward his thumb, slid along them until her knuckles are
-    GRIP_WEB short of the edge of his palm between index knuckle and thumb; her thumb lifted
+    GRIP_WEB short of the edge of his palm between index knuckle and thumb; her hand turned
+    about its heel until her knuckles are GRIP_ARCH off his palm (17.24); her thumb lifted
     off his palm; parted along the shared normal by the depth of palm in palm;
     then closed in order: her four fingers over the web, his four round her hand's edge, his
     thumb onto her fingers, her thumb beside his. ``given`` (17.18): role -> the curls each
@@ -6156,18 +6240,24 @@ def join_hands(
     det = a * d - b * c
     slide = (x * d - b * y) / det - GRIP_WEB if abs(det) > 1e-9 else 0.0
     mid = mid + hers * slide
+    # 17.24 item 3: the arch. Her hand turned about its heel, where the flat palm's heel lay on
+    # his, until her knuckles are GRIP_ARCH further off his palm; her fingers straight from
+    # there, above his hand, before they close.
+    lift = arch_angle(arch_reach(foll), GRIP_ARCH)
+    arch_fingers, arch_palm = (Vector(v) for v in arched(tuple(hers), tuple(n), lift))
 
     def place_her(mid: Vector) -> Vector:
         wrist = mid - hers * along - side_h * aside
         foll.pose_arm("right", fp, ff, wrist, fe["right"])
-        foll.pose_hand("right", fp, -n, hers, straight)
+        foll.pose_hand("right", fp, arch_palm, arch_fingers, straight)
         back = foll.palm("right", fp)  # her thumb lifted off his palm: toward her hand's back
         th = fp["thumb_03_r"].translation - fp["thumb_01_r"].translation
         open_thumb(foll, "r", fp, th.cross(-back), GRIP_THUMB_OPEN)
         return wrist
 
     wrist = place_her(mid)
-    GRIP_PLANE_LEFT[0] = max(GRIP_PLANE_LEFT[0], foll.palm("right", fp).angle(-n, 0.0))
+    # Her palm off the way it was laid (the arch's, not his plane: 17.24).
+    GRIP_PLANE_LEFT[0] = max(GRIP_PLANE_LEFT[0], foll.palm("right", fp).angle(arch_palm, 0.0))
 
     # 17.14, 4: parted along the shared normal by the depth of palm in palm.
     mine = lt["left"]
