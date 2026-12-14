@@ -23,7 +23,7 @@ import numpy as np
 import soundfile as sf
 import typer
 
-from . import audio, choreo, encode, fetch, tracks
+from . import audio, choreo, encode, fetch, sync, tracks
 from . import beats as beats_mod
 from . import compile as compile_mod
 from .choreo.load import LoadError
@@ -1797,6 +1797,39 @@ def anim_check(
     if failed:
         typer.secho(f"{failed} failed", fg=typer.colors.RED)
         raise typer.Exit(1)
+
+
+sync_app = typer.Typer(
+    no_args_is_help=True, help="Two phones in sync (SPEC 11): measure how far apart they are."
+)
+app.add_typer(sync_app, name="sync")
+
+
+@sync_app.command("check")
+def sync_check(
+    recording: Annotated[Path, typer.Argument(help="The computer's recording of both phones.")],
+    host_hz: Annotated[float, typer.Option(help="The host phone's click pitch.")] = sync.HOST_HZ,
+    joiner_hz: Annotated[
+        float, typer.Option(help="The joiner phone's click pitch.")
+    ] = sync.JOINER_HZ,
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print the result and every offset as JSON.")
+    ] = False,
+) -> None:
+    """The offset between the two phones' click trains in a recording: its mean, spread and
+    drift over the run (joiner minus host, so positive when the joiner is late).
+
+    Both phones play a click run on the shared clock, each at its own pitch, and the computer
+    records them through one microphone: the loudspeakers side by side, or one earpiece of each
+    phone at the microphone. WAV or FLAC; other formats need ffmpeg.
+    """
+    if not recording.exists():
+        raise _fail(f"{recording} not found")
+    try:
+        result = sync.check(recording, host_hz, joiner_hz)
+    except sync.SyncError as err:
+        raise _fail(str(err)) from err
+    typer.echo(json.dumps(result.as_dict()) if as_json else sync.report(result))
 
 
 if __name__ == "__main__":

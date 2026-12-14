@@ -4551,3 +4551,28 @@ answers" below: one-phone work first.
     received build has no send button on the joiner.
     The notice's new wording (SPEC, "Drill packs") also goes into `app/packs.js` and the two
     lines `tango pack` and `tango serve --pack` print; that part is stage A.
+
+**Built (Opus, 2026-12-13): item 2, `tango sync check <recording>`** (`src/tango_sergeant/sync.py`,
+`tests/test_sync.py`). Stage A, pure code.
+Choices the SPEC left open:
+
+- Pitches: the host clicks at 1000 Hz and the joiner at 2500 Hz (`--host-hz`, `--joiner-hz`);
+  2500 is not a harmonic of 1000 and the two bands do not hear each other. The click is a sine,
+  a 4 ms raised-cosine rise, a 15 ms decay, 80 ms long (`sync.click_wave`): item 1's click run
+  should play exactly this.
+- A click's time is where its band envelope (a 150 Hz Gaussian, zero phase, alike for both
+  trains) first rises through half of its own peak, so loudness does not move it. Each host click
+  is paired with the nearest joiner click, mutually and within half a click period; outliers
+  beyond six robust spreads of a line fit are left out and counted.
+- The offset is joiner minus host (positive when the joiner is late). Printed: the mean, the
+  standard deviation, the farthest from the mean (SPEC acceptance 2's "within 5 ms of its own
+  mean"), the drift in ms per minute from a line fit, the spread around that line, and the
+  SPEC's verdict on the mean (goal 20, accepted 30, over 50 out of step). `--json` adds every
+  pair. WAV or FLAC read directly; anything else through ffmpeg when it is on the PATH.
+
+Acceptance, on synthetic recordings made in the test (48 kHz, 2 minutes, clicks every 500 ms
+between samples, white noise, a 50 Hz hum, three lost clicks, one loud bang, one train 12 dB
+under the other): offsets +23.4, -41.7, +0.3 (overlapping, crossing zero) and +187.25 ms with
+drifts 0, +3, -2.5 and +1.2 ms per minute come back within 0.009 ms of the mean and 0.022 ms
+per minute of the drift (asked: 1 ms and 0.5). Real rooms and phone speakers will be worse;
+item 1 is the first real test.
