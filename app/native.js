@@ -154,6 +154,63 @@ export async function lastExit() {
   }
 }
 
+// ---------- two phones in sync (SPEC 11; P18 stage A) ----------
+
+/** The native link (a UDP socket stamped natively) is there: in the app, not in a browser. */
+export const hasSocket = Boolean(Tango);
+
+/**
+ * Round trips to `tango sync peer` (or, later, the partner's phone): {samples, lost, bad, via}.
+ * The app uses its native socket; a browser has none and posts over HTTP.
+ */
+export async function clockExchange(opts) {
+  if (Tango) return { via: "socket", ...(await Tango.clockExchange(opts)) };
+  const { httpExchange } = await import("./clocklink.js");
+  return httpExchange(opts);
+}
+
+/** The native monotonic clock in microseconds, or null in a browser. */
+export async function nativeNow() {
+  if (!Tango) return null;
+  try {
+    return (await Tango.now()).us;
+  } catch {
+    return null; // a native side from before P18
+  }
+}
+
+/** Where the sound goes now: {id, kind, name}. A browser cannot tell; it is one output. */
+export async function audioOutput() {
+  if (Tango) {
+    try {
+      return await Tango.audioOutput();
+    } catch {
+      /* a native side from before P18 */
+    }
+  }
+  return { id: "default", kind: "default", name: "This device's sound" };
+}
+
+/** {addresses, sdk}: the phone's IPv4 addresses and Android version, or nothing in a browser. */
+export async function deviceNetwork() {
+  if (!Tango) return { addresses: [], sdk: null };
+  try {
+    return await Tango.addresses();
+  } catch {
+    return { addresses: [], sdk: null };
+  }
+}
+
+/** Open the app's local-only hotspot: {ssid, password}; throws with Android's reason (code). */
+export async function startHotspot() {
+  if (!Tango) throw Object.assign(new Error("Only in the Android app."), { code: "browser" });
+  return Tango.startHotspot();
+}
+
+export async function stopHotspot() {
+  if (Tango) await Tango.stopHotspot().catch(() => {});
+}
+
 /** The app's version and build date (Settings), or null in a browser. */
 export async function appVersion() {
   if (!App) return null;

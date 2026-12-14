@@ -1838,5 +1838,56 @@ def sync_check(
     typer.echo(json.dumps(result.as_dict()) if as_json else sync.report(result))
 
 
+@sync_app.command("peer")
+def sync_peer(
+    port: Annotated[int, typer.Option(help="The port, UDP and HTTP.")] = 47100,
+    key: Annotated[
+        str | None, typer.Option(help="The session key (12 characters); a new one if not given.")
+    ] = None,
+    delay_ms: Annotated[
+        float, typer.Option(help="Hold every answer this long: to see pairing refuse a slow link.")
+    ] = 0.0,
+    seconds: Annotated[
+        float | None, typer.Option(help="Stop after this long (default: Ctrl+C).")
+    ] = None,
+) -> None:
+    """The computer's end of the clock exchange, for the phone's Sync lab (SPEC 11, P18 stage
+    A): type the line it prints into Settings, Two phones, Sync lab, The link. Prints every run
+    of round trips the phone makes (least, median, 95th percentile; whether the 8 best agree)
+    and, over several runs, the clocks' rate difference and the offset's scatter.
+
+    Over the phone's own hotspot: open it in the Sync lab, join it from this computer, then
+    start this; the address to type is the one on the hotspot's network.
+    """
+    import time
+
+    from . import syncpeer
+
+    session_key = syncpeer.clean_key(key) if key else syncpeer.new_key()
+    if len(session_key) != syncpeer.KEY_LENGTH or set(session_key) - set(syncpeer.KEY_ALPHABET):
+        raise _fail(f"a key is {syncpeer.KEY_LENGTH} of: {syncpeer.KEY_ALPHABET}")
+    peer = syncpeer.Peer(session_key, delay_ms=delay_ms, log=typer.echo)
+    try:
+        running = syncpeer.Running(peer, port=port)
+    except OSError as err:
+        raise _fail(f"cannot listen on port {port}: {err}") from err
+    addresses = syncpeer.local_addresses() or ["<this computer's address>"]
+    typer.echo("Type one of these into the Sync lab (The link), address then key:")
+    for a in addresses:
+        typer.echo(f"  {a}:{running.port} {syncpeer.show_key(session_key)}")
+    typer.echo("Waiting for the phone; Ctrl+C to stop.")
+    try:
+        end = None if seconds is None else time.monotonic() + seconds
+        while end is None or time.monotonic() < end:
+            time.sleep(0.2)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        running.close()
+        peer.flush(idle_s=0)
+        if peer.bad:
+            typer.echo(f"{peer.bad} packet(s) dropped: their code did not match the key")
+
+
 if __name__ == "__main__":
     app()

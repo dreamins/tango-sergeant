@@ -44,9 +44,20 @@
 
     <!-- Permissions -->
 
-    <!-- Only the reference videos (YouTube) use the network. -->
+    <!-- The network: the reference videos (YouTube), and the local link of two phones in sync. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Two phones in sync (SPEC 11): the app opens a local-only hotspot for the partner's phone.
+         Android asks for "nearby devices" from Android 13, and for location before it; the app
+         reads no location. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission
+        android:name="android.permission.NEARBY_WIFI_DEVICES"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="32" />
 </manifest>

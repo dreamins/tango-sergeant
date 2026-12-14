@@ -5,19 +5,35 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.location.LocationManager;
 import android.media.AudioAttributes;
+import android.media.AudioDeviceInfo;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
+import android.net.wifi.SoftApConfiguration;
+import android.net.wifi.WifiConfiguration;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.WindowManager;
 import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.util.Collections;
 
 /**
  * What the WebView does not give (SPEC section 11, "The Android app"), for app/native.js:
@@ -25,13 +41,218 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * "toggle", a double press "what"), audio focus (a call or another player: "interrupt"), the
  * headset unplugged ("interrupt"), and a media-playback foreground service so the run plays on
  * with the screen off.
+ *
+ * <p>For two phones in sync (SPEC 11, P18 stage A): the clock exchange at a native socket
+ * (ClockLink), the monotonic clock for the page to tie performance.now() to, the output the
+ * sound goes to, the phone's addresses, and a local-only hotspot. The hotspot needs "nearby
+ * devices" on Android 13 and later, "location" with Location on before; it reads no location.
  */
-@CapacitorPlugin(name = "TangoNative")
+@CapacitorPlugin(
+    name = "TangoNative",
+    permissions = {
+        @Permission(alias = "nearby", strings = { "android.permission.NEARBY_WIFI_DEVICES" }),
+        @Permission(
+            alias = "location",
+            strings = { "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION" }
+        ),
+    }
+)
 public class TangoNativePlugin extends Plugin {
 
     private MediaSession session;
     private AudioFocusRequest focus;
     private BroadcastReceiver noisy;
+    private WifiManager.LocalOnlyHotspotReservation hotspot;
+
+    // ---------- two phones in sync (P18 stage A) ----------
+
+    /** {host, port, key, count?, gapMs?, timeoutMs?}: the round trips, see ClockLink.exchange. */
+    @PluginMethod
+    public void clockExchange(PluginCall call) {
+        String host = call.getString("host");
+        Integer port = call.getInt("port");
+        String key = call.getString("key");
+        if (host == null || port == null || key == null) {
+            call.reject("host, port and key are needed");
+            return;
+        }
+        int count = call.getInt("count", 40);
+        int gap = call.getInt("gapMs", 25);
+        int timeout = call.getInt("timeoutMs", 500);
+        new Thread(
+            () -> {
+                try {
+                    call.resolve(new JSObject(ClockLink.exchange(host, port, key, count, gap, timeout).toString()));
+                } catch (Exception e) {
+                    call.reject(e.getMessage() != null ? e.getMessage() : e.toString());
+                }
+            },
+            "clock-exchange"
+        )
+            .start();
+    }
+
+    /** {us}: the monotonic clock the exchange stamps with, for a bracketed call from the page. */
+    @PluginMethod
+    public void now(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("us", ClockLink.nowMicros());
+        call.resolve(r);
+    }
+
+    /** {id, kind, name}: where media sound goes now (Bluetooth, a wire or USB, or the speaker). */
+    @PluginMethod
+    public void audioOutput(PluginCall call) {
+        AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        AudioDeviceInfo best = null;
+        int bestRank = -1;
+        for (AudioDeviceInfo d : audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            int rank = outputRank(d.getType());
+            if (rank > bestRank) {
+                best = d;
+                bestRank = rank;
+            }
+        }
+        String kind = bestRank >= 3 ? "bluetooth" : bestRank == 2 ? "wired" : "speaker";
+        String name = best != null && best.getProductName() != null ? best.getProductName().toString() : "";
+        if (kind.equals("speaker")) name = "Phone speaker";
+        JSObject r = new JSObject();
+        r.put("kind", kind);
+        r.put("name", name);
+        r.put("id", kind + ":" + name);
+        call.resolve(r);
+    }
+
+    private static int outputRank(int type) {
+        if (type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) return 4;
+        if (Build.VERSION.SDK_INT >= 31 && (type == AudioDeviceInfo.TYPE_BLE_HEADSET || type == AudioDeviceInfo.TYPE_BLE_SPEAKER)) {
+            return 3;
+        }
+        if (
+            type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+            type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+            type == AudioDeviceInfo.TYPE_USB_HEADSET
+        ) {
+            return 2;
+        }
+        if (type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return 1;
+        return 0;
+    }
+
+    /** {addresses, sdk}: this phone's IPv4 addresses and Android version, for the Sync lab. */
+    @PluginMethod
+    public void addresses(PluginCall call) {
+        JSArray list = new JSArray();
+        try {
+            for (NetworkInterface nif : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!nif.isUp() || nif.isLoopback()) continue;
+                for (InetAddress a : Collections.list(nif.getInetAddresses())) {
+                    if (a instanceof Inet4Address) list.put(nif.getName() + " " + a.getHostAddress());
+                }
+            }
+        } catch (Exception e) {
+            Log.w("TangoSergeant", "addresses", e);
+        }
+        JSObject r = new JSObject();
+        r.put("addresses", list);
+        r.put("sdk", Build.VERSION.SDK_INT);
+        call.resolve(r);
+    }
+
+    private String hotspotAlias() {
+        return Build.VERSION.SDK_INT >= 33 ? "nearby" : "location";
+    }
+
+    /** Open a local-only hotspot (no internet behind it): {ssid, password}. */
+    @PluginMethod
+    public void startHotspot(PluginCall call) {
+        if (getPermissionState(hotspotAlias()) != PermissionState.GRANTED) {
+            requestPermissionForAlias(hotspotAlias(), call, "hotspotPermission");
+            return;
+        }
+        openHotspot(call);
+    }
+
+    @PermissionCallback
+    private void hotspotPermission(PluginCall call) {
+        if (getPermissionState(hotspotAlias()) == PermissionState.GRANTED) openHotspot(call);
+        else call.reject("The permission was not given.", "denied");
+    }
+
+    private void openHotspot(PluginCall call) {
+        Context context = getContext();
+        if (Build.VERSION.SDK_INT < 33 && Build.VERSION.SDK_INT >= 28) {
+            LocationManager location = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+            if (location != null && !location.isLocationEnabled()) {
+                call.reject("Location is switched off.", "location-off");
+                return;
+            }
+        }
+        if (hotspot != null) {
+            resolveHotspot(call, hotspot);
+            return;
+        }
+        WifiManager wifi = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        try {
+            wifi.startLocalOnlyHotspot(
+                new WifiManager.LocalOnlyHotspotCallback() {
+                    @Override
+                    public void onStarted(WifiManager.LocalOnlyHotspotReservation reservation) {
+                        hotspot = reservation;
+                        resolveHotspot(call, reservation);
+                    }
+
+                    @Override
+                    public void onStopped() {
+                        hotspot = null;
+                        emit("hotspot", "stopped");
+                    }
+
+                    @Override
+                    public void onFailed(int reason) {
+                        call.reject("The hotspot did not start (reason " + reason + ").", "failed-" + reason);
+                    }
+                },
+                new Handler(Looper.getMainLooper())
+            );
+        } catch (RuntimeException e) {
+            call.reject(e.toString(), "failed");
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void resolveHotspot(PluginCall call, WifiManager.LocalOnlyHotspotReservation reservation) {
+        String ssid = null;
+        String password = null;
+        if (Build.VERSION.SDK_INT >= 30) {
+            SoftApConfiguration c = reservation.getSoftApConfiguration();
+            ssid = c.getSsid();
+            password = c.getPassphrase();
+        } else {
+            WifiConfiguration c = reservation.getWifiConfiguration();
+            if (c != null) {
+                ssid = c.SSID;
+                password = c.preSharedKey;
+            }
+        }
+        JSObject r = new JSObject();
+        r.put("ssid", ssid);
+        r.put("password", password);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void stopHotspot(PluginCall call) {
+        closeHotspot();
+        call.resolve();
+    }
+
+    private void closeHotspot() {
+        if (hotspot != null) {
+            hotspot.close();
+            hotspot = null;
+        }
+    }
 
     @PluginMethod
     public void keepScreenOn(PluginCall call) {
@@ -152,6 +373,7 @@ public class TangoNativePlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         endRunQuietly();
+        closeHotspot(); // SPEC 11: the hotspot is closed when the session ends
     }
 
     private void endRunQuietly() {

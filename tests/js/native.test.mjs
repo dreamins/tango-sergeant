@@ -32,3 +32,16 @@ test("the plugins on Capacitor.Plugins are used", async () => {
   assert.deepEqual(calls.at(-1), ["keepScreenOn", { on: true }]);
   assert.equal(await native.appVersion(), "1.0 (42)");
 });
+
+test("two phones: a native side from before P18 falls back; a new one is used", async () => {
+  assert.equal((await native.audioOutput()).id, "default");
+  assert.equal(await native.nativeNow(), null);
+  assert.deepEqual(await native.deviceNetwork(), { addresses: [], sdk: null });
+  const tango = globalThis.Capacitor.Plugins.TangoNative;
+  tango.audioOutput = async () => ({ id: "bluetooth:Buds", kind: "bluetooth", name: "Buds" });
+  tango.clockExchange = async (opts) => ({ samples: [], lost: opts.count, bad: 0 });
+  tango.now = async () => ({ us: 123 });
+  assert.equal((await native.audioOutput()).name, "Buds");
+  assert.deepEqual(await native.clockExchange({ count: 2 }), { via: "socket", samples: [], lost: 2, bad: 0 });
+  assert.equal(await native.nativeNow(), 123);
+});
