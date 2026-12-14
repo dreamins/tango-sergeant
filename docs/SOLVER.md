@@ -6159,7 +6159,7 @@ cannot change that. Two items, each with the step to try through `--step`:
 
 Then I set the two steps in `figures.yaml` and refit.
 
-### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 replaced by items 8 and 9, not built, back to Fable, see the end; item 7 withdrawn]**
+### 20.10 Amplitude: what keeps the ochos and the molinetes small (Fable, 2026-12-13) **[items 3 and 4 done by ruling; item 1 withdrawn, the forward ochos done in content (2026-12-14), see the end; item 5 waits for the owner's count; item 6 replaced by items 8 and 9, to build as ruled at the end; item 7 withdrawn]**
 
 The owner, 2026-12-13: "Thats the problem they BOTH don't do enough" (DANCE_RULES, "Both
 partners move fully", has the table: ours before and now, and the lessons). Done in content
