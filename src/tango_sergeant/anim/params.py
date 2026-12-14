@@ -296,8 +296,12 @@ class Rig(_M):
 
 
 class EmbraceCheck(_M):
+    """Test 5: pelvis to pelvis within min to max, to max_open while the leader has the embrace
+    open (SOLVER 20.11: the lessons' turn reaches 56 cm); each chest faces the other."""
+
     min: float = 0.25
     max: float = 0.50
+    max_open: float = 0.56
     facing: float = 45.0
 
 

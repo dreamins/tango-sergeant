@@ -24,7 +24,7 @@ from .pose import (
     facing_errors,
     hip_release,
 )
-from .solve import Couple, flow_windows, join_windows, pivots_out, turns_in_place
+from .solve import Couple, chest_at, flow_windows, join_windows, pivots_out, turns_in_place
 
 # 5b: her weight still settling on a foot turned on its still ball (SOLVER 8, 5b).
 SETTLING = 0.005
@@ -196,6 +196,22 @@ def shoulder_reach(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
 
 def pelvis_gap(lead: DancerPoses, foll: DancerPoses) -> np.ndarray:
     return np.linalg.norm(lead.pelvis[:, :2] - foll.pelvis[:, :2], axis=1)
+
+
+def open_in_force(couple: Couple, u: np.ndarray) -> np.ndarray:
+    """Per sample, the leader's `open` in force, m (SOLVER 14, 20.11): the larger of his
+    opening at that moment and the one her weight last arrived with (her landing is placed with
+    the opening at its count, and she comes back in only with her next step with weight). 0
+    with the embrace closed."""
+    if not couple.opens:
+        return np.zeros(len(u))
+    now = np.array([chest_at(couple.opens, float(x))[0] for x in u])
+    held = np.zeros(len(u))
+    for rec in sorted(couple.follower.landings, key=lambda r: r.land):
+        if not rec.transfers or rec.arrive is None:
+            continue
+        held = np.where(u >= rec.arrive, chest_at(couple.opens, rec.land)[0], held)
+    return np.maximum(now, held)
 
 
 def chest_front_gap(lead: DancerPoses, foll: DancerPoses, lb, fb) -> np.ndarray:
@@ -616,15 +632,21 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
         for side, err in d.frame_error.items():
             metrics[f"{role}.{side}_hand_short"] = float(err.max())
 
-    # 5. Embrace.
+    # 5. Embrace: pelvis to pelvis, the wider band while an `open` is in force (SOLVER 20.11).
     lead, foll = poses.leader, poses.follower
-    gap = np.linalg.norm(lead.pelvis[:, :2] - foll.pelvis[:, :2], axis=1)
-    metrics["chest_distance_min"] = float(gap.min())
-    metrics["chest_distance_max"] = float(gap.max())
+    gap = pelvis_gap(lead, foll)
+    metrics["pelvis_distance_min"] = float(gap.min())
+    metrics["pelvis_distance_max"] = float(gap.max())
     e = c.embrace
-    if gap.min() < e.min or gap.max() > e.max:
-        k = int(np.argmin(gap)) if gap.min() < e.min else int(np.argmax(gap))
-        fail.append(f"5 embrace: chests {gap[k]:.2f} m apart at {at(poses.u[k])}")
+    top = np.where(open_in_force(couple, poses.u) > 0.0, e.max_open, e.max)
+    miss = np.maximum(e.min - gap, gap - top)
+    if miss.max() > 0.0:
+        k = int(np.argmax(miss))
+        band = "open" if top[k] > e.max else "closed"
+        fail.append(
+            f"5 embrace: pelvises {gap[k]:.2f} m apart at {at(poses.u[k])} "
+            f"({band}: {e.min:.2f} to {top[k]:.2f})"
+        )
     worst = 0.0
     for d, p in ((lead, foll), (foll, lead)):
         aim = np.arctan2(p.pelvis[:, 1] - d.pelvis[:, 1], p.pelvis[:, 0] - d.pelvis[:, 0])

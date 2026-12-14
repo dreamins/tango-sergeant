@@ -1015,7 +1015,8 @@ glTF time uses 1 second per count at 30 fps; the app converts.
 4. **Weight:** **[changed]** at `L[i] + 0.40·c[i]` the pelvis is within 3 cm of the new support point.
 5. **Embrace:** the distance between the pelvis points stays within 0.25–0.50 m; each chest faces
    the other's axis within 45°. (**[R1]** This was worded "chest to chest"; it has always measured
-   the pelvis points.)
+   the pelvis points.) **[20.11, built]** 0.25–0.56 m while an `open` is in force
+   (`checks.embrace.max_open`); it prints "pelvises".
    **5b [R1, to implement with the lean]:** in line and facing (`open` = 1, `partner_side`
    inside), the gap between the two chest fronts (upper-spine distance minus both chest depths)
    stays between −0.02 and +0.01 m: touching, neither apart nor through each other. Elsewhere the
@@ -7163,3 +7164,28 @@ landing of that step 6.0 cm further from his pelvis on each of the pivots 2 to 6
 in the library moves: every clip's `poses.json` on both sizes is byte-identical to before
 (no content had `open` on a pivot; it could not). Test:
 `test_open_on_his_pivot_is_felt_on_that_step` (`tests/test_open.py`).
+
+**Check 5, the 41.5 cm test and `OPEN_MAX` built (Opus, 2026-12-14),** as specified above,
+the owner's authorization for this round. One reading is mine, for review: "the `open` in
+force" (`checks.open_in_force`) is the larger of his opening at that sample and the one her
+weight last arrived with. Her landing is placed with the opening at its count, and she comes
+back in only with her next step with weight (SOLVER 14), so at the plain value of the moment
+the test fails today on the closing: `molinete_left` 39.44 cm at 11.60 against 35.00 + 4
+(the opening already given back), `molinete_right` 38.92 at 13.17 against 35.01 + 4 (passes
+by 0.09). With the held value both pass as the section expected: at most 1.99 cm over in
+`molinete_right` (40.99 at 8.53 against 39.00) and 1.43 in `molinete_left` (40.93 at 6.53
+against 39.50, its opening 4.5 cm), both sizes. Before and after:
+- Check 5 printed "chests" for pelvis to pelvis and held 25 to 50 cm everywhere. Now it
+  prints "pelvises", with the band it used (`closed: 0.25 to 0.50`, `open: 0.25 to 0.56`),
+  and allows `checks.embrace.max_open` (0.56, new in `motion.yaml`) where an `open` is in
+  force. `tango anim check` prints "pelvises" for "chests"; the metrics are
+  `pelvis_distance_min/max`. Every clip passes on both sizes as before; the 14.5 cm trial's
+  51 cm now passes 5 (it failed at 50), and the same distances with the embrace taken as
+  closed still fail. Test: `test_check_5_measures_the_pelvises_and_allows_56_cm_only_while_open`.
+- `test_through_the_molinetes_the_chests_stay_near` (under 41.5 cm) is now
+  `test_through_the_molinetes_her_pelvis_stays_where_the_content_puts_it`: at most 4 cm over
+  `couple.distance` and the `open` in force, never over 56. Her pelvis is up to 6.75 cm
+  *under* that (`molinete_right` 10.87, her foot turned on its ball): "within" is built as a
+  ceiling only, as the section's own arithmetic reads it.
+- `OPEN_MAX` 0.15 to 0.21, still "under": 0.20 is accepted, 0.21 refused
+  (`test_open_is_his_and_bounded`).

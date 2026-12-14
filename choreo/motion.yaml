@@ -202,7 +202,9 @@ checks:                      # SOLVER section 8
   landing: 0.001
   sliding: 0.001
   weight: 0.03
-  embrace: {min: 0.25, max: 0.50, facing: 45}
+  # Test 5, pelvis to pelvis: max while the embrace is closed, max_open while an `open` is in
+  # force (SOLVER 20.11: the lessons' turn reaches 56 cm).
+  embrace: {min: 0.25, max: 0.50, max_open: 0.56, facing: 45}
   loop: 0.01
   max_hip_drop: 0.09         # decided: either role, every C1 figure and drill (SOLVER 8.11)
   max_hip_drop_walk: 0.02    # decided: the leader in walk_in

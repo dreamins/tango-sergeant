@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 import typer
 
+from tango_sergeant.anim.checks import check, open_in_force, pelvis_gap
 from tango_sergeant.anim.params import load_motion
 from tango_sergeant.anim.pose import embrace_shut, sample
 from tango_sergeant.anim.solve import chest_at, solve_figure
@@ -61,9 +62,11 @@ def test_both_stand_upright_while_it_is_open():
 
 def test_open_is_his_and_bounded():
     assert RoleStep(action="hold", open=0.1).open == 0.1
+    # SOLVER 20.11: the ceiling is 0.21 (the lessons' 48 to 56 cm on our 35), under it.
+    assert RoleStep(action="hold", open=0.20).open == 0.20
     for bad in (
         {"foot": "LF", "action": "cross", "open": 0.05},
-        {"action": "hold", "open": 0.15},
+        {"action": "hold", "open": 0.21},
         {"action": "hold", "open": -0.01},
     ):
         with pytest.raises(ValueError):
@@ -100,6 +103,25 @@ def test_open_on_his_pivot_is_felt_on_that_step():
         assert after[i] - before[i] >= 0.04
         assert abs(after[i + 1] - before[i + 1]) < 0.02
         assert all(abs(after[j] - before[j]) < 1e-9 for j in before if j not in (i, i + 1))
+
+
+def test_check_5_measures_the_pelvises_and_allows_56_cm_only_while_open():
+    # SOLVER 20.11, check 5: 25 to 50 cm pelvis to pelvis with the embrace closed, 25 to 56
+    # while an `open` is in force (the lessons' turn reaches 56). The 14.5 cm trial of 20.11
+    # goes over 50 while open.
+    lib = _with_steps(LIB, ["molinete_right.0.leader.open=0.145"])
+    couple = solve_figure(lib.figures["molinete_right"], MOTION, strict=False, lib=lib)
+    poses = sample(couple, MOTION)
+    gap = pelvis_gap(poses.leader, poses.follower)
+    assert 0.50 < gap.max() < 0.56
+    assert open_in_force(couple, poses.u)[int(np.argmax(gap))] > 0.0
+
+    def fives(c):
+        return [f for f in check(c, poses, MOTION).failures if f.startswith("5 embrace")]
+
+    assert fives(couple) == []
+    couple.opens = []  # the same distances with the embrace closed: over 50 fails
+    assert [f for f in fives(couple) if "pelvises" in f and "closed: 0.25 to 0.50" in f]
 
 
 def test_the_embrace_closes_on_a_step_where_she_takes_weight():

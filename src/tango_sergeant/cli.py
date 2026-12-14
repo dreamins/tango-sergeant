@@ -1631,8 +1631,8 @@ def _print_report(report) -> None:
         f"{report.name}: correction {m['correction_max']:.3f} m, hip drop "
         f"{m['leader.hip_drop']:.3f}/{m['follower.hip_drop']:.3f} m, pelvis "
         f"{m['leader.pelvis_speed']:.1f}/{m['follower.pelvis_speed']:.1f} m/s, feet "
-        f"{m['leader.foot_speed']:.1f}/{m['follower.foot_speed']:.1f} m/s, chests "
-        f"{m['chest_distance_min']:.2f}-{m['chest_distance_max']:.2f} m, clearance "
+        f"{m['leader.foot_speed']:.1f}/{m['follower.foot_speed']:.1f} m/s, pelvises "
+        f"{m['pelvis_distance_min']:.2f}-{m['pelvis_distance_max']:.2f} m, clearance "
         f"{m['clearance_min']:.2f} m, "
         + (
             f"shoes {m['shoe_gap_min'] * 100:.1f} cm apart, "
@@ -1784,7 +1784,7 @@ def anim_check(
     (10) are in the test suite.
 
     Per line: largest follower correction, hip drop (leader/follower), peak pelvis and ball
-    speeds at the fastest track tempo, chest distance range, closest ball to a planted partner
+    speeds at the fastest track tempo, pelvis to pelvis range, closest ball to a planted partner
     foot, how far apart the partners' shoes are at the nearest (test 7b), and how far the clip
     is from repeating seamlessly.
     """

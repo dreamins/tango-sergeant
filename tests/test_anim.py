@@ -10,7 +10,7 @@ import pytest
 from pydantic import ValidationError
 
 from old_figures import old_library
-from tango_sergeant.anim.checks import check, weight_windows
+from tango_sergeant.anim.checks import check, open_in_force, pelvis_gap, weight_windows
 from tango_sergeant.anim.curves import erode_smooth, rotate, sub
 from tango_sergeant.anim.lead import leads, windows
 from tango_sergeant.anim.output import plan_svg, poses_json, steps_json
@@ -887,13 +887,17 @@ def test_out_of_the_molinete_his_weight_leaves_as_hers_leaves_her_ball():
 
 
 @pytest.mark.parametrize("name", ["molinete_right", "molinete_left"])
-def test_through_the_molinetes_the_chests_stay_near(name):
+def test_through_the_molinetes_her_pelvis_stays_where_the_content_puts_it(name):
     # SOLVER 20.10, items 8 and 9: 46.7 cm out of his run on both feet, and 42.5 out of his
-    # turn, before; 40.99 and 40.93 at the most when built.
+    # turn, before; 40.99 and 40.93 at the most when built. SOLVER 20.11: not one number but
+    # the content's: at most 4 cm further than couple.distance and the `open` in force, and
+    # never beyond 56 cm (43 with today's 4 cm of opening).
     couple = solve_figure(LIB.figures[name], MOTION, lib=LIB)
     poses = sample(couple, MOTION)
-    gap = np.linalg.norm(poses.leader.pelvis[:, :2] - poses.follower.pelvis[:, :2], axis=1)
-    assert gap.max() < 0.415
+    gap = pelvis_gap(poses.leader, poses.follower)
+    wanted = MOTION.couple.distance + open_in_force(couple, poses.u)
+    assert (gap - wanted).max() <= 0.04
+    assert gap.max() <= 0.56
 
 
 def test_in_a_couple_turn_her_moving_foot_never_cuts_inside_the_arc():

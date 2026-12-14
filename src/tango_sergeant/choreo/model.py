@@ -49,7 +49,7 @@ class Pivot(Strict):
 # step), and under how much, so the couple stays within test 5's distance band. fwd, back:
 # SOLVER 18.2; pivot: 20.11, item 1 (the embrace breathes through a turn he makes in place).
 OPEN_ACTIONS = ("hold", "change", "side", "close", "fwd", "back", "pivot")
-OPEN_MAX = 0.15
+OPEN_MAX = 0.21  # SOLVER 20.11: the lessons' pelvises at 48 to 56 cm, 13 to 21 over our 35
 # SOLVER 15: a step's own length, a factor on its default place, on travelling steps only.
 STRIDE_ACTIONS = ("fwd", "back", "side")
 STRIDE_RANGE = (0.5, 1.5)
