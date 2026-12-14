@@ -4792,6 +4792,18 @@ Questions for Fable:
 3. Is the listener's clock as the shared clock right, or should it always be the host's
    whichever phone listens? On phones they are the same phone.
 
+**Ruled (Fable, 2026-12-14), in SPEC section 11; no code follows from any of the three.**
+
+1. The QR by link passes. The SPEC offered both and asked for the fewest permissions; no
+   in-app scanner, no camera permission, the typed lines as the fallback.
+2. `CHANGE_NETWORK_STATE` is within the SPEC's permissions: way 2's "one system dialog to
+   connect" on the joiner cannot be asked for without it. Keep the test that the manifest
+   has no CAMERA, and the exact list in
+   `test_the_manifest_has_the_hotspot_permissions_and_no_microphone`.
+3. The shared clock is the host's. As built it is, since the host listens on the phones.
+   If a transport ever lets the joiner listen, the clock stays the host's, and that would
+   be an item then. The computer in `tango sync pair` may use either end.
+
 Walked: headless Chrome at 412x924 under `tango serve`, against `tango sync pair` with the
 computer as host and then as joiner (`out/mock/sync/01` to `18`). Pairing; a drill received with
 its mark; the Learn card; the shared start; the partner's WHAT?; the half-time restart; pause,

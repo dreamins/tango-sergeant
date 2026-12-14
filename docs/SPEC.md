@@ -1221,7 +1221,10 @@ on one network, tried in this order:
 
 Under the code the same address and key are shown as text, to type when a camera will not
 read. Scanning uses the phone's camera app through a link that opens the app, or a scanner in
-the app; Opus picks what needs fewest permissions. Google's Nearby Connections stays the
+the app; Opus picks what needs fewest permissions. **Ruled 2026-12-14: the link.** The code
+holds a `tangosergeant://pair` link that the phone's camera app opens, and the app has no
+scanner and no camera permission. The typed lines stay for a phone whose camera app does
+not open links. Google's Nearby Connections stays the
 transport of last resort if the spike shows that neither 2 nor 3 works on the owner's phones;
 the rest of this section does not depend on the transport.
 
@@ -1259,7 +1262,11 @@ same on both phones. Everything spoken is each phone's own: role, level per figu
 (steps or torso), persona, panning, tips, between-repetition lines. No audio and no progress
 crosses the link, only control messages and clock measurements.
 
-**Clock.** The joiner measures the host's clock with an NTP-style exchange: 40 round trips at
+**Clock.** The shared clock is the host's (ruled 2026-12-14). On two phones the host is the
+one that listens, so the listening phone's clock, as built, is the host's. If a later
+transport lets the joiner listen, the shared clock stays the host's. The computer that
+plays the other phone in `tango sync pair` is a test tool and may use either end.
+The joiner measures the host's clock with an NTP-style exchange: 40 round trips at
 pairing, timestamps taken natively at the socket on the monotonic clock, offset from the 8 with
 the shortest round trip. Each phone relates that monotonic clock to its own audio clock
 (`AudioContext.getOutputTimestamp()`, with `performance.now()` tied to the native clock by a
@@ -1372,7 +1379,11 @@ dies with it. The tap results and the fine tune stay on the phone that made them
 microphone is not used. The hotspot is closed when the session ends. The one permission
 Android attaches to the hotspot is named for location or nearby devices; the app says before
 the system dialog that it reads no location, and way 3 above needs no permission at all. The
-store build declares the same permissions and no others.
+store build declares the same permissions and no others. Way 2's one system dialog on the
+joiner is Android's request to join a named Wi-Fi from inside an app, and that request
+needs `CHANGE_NETWORK_STATE` in the manifest: a normal permission, granted at install
+with no dialog and no data behind it. It belongs to way 2 and is one of the SPEC's
+permissions (ruled 2026-12-14). The camera is not: the app declares none.
 
 **Not the target.** One shared loudspeaker, or two phones playing aloud in one room (the
 remaining offset would be heard as an echo). Each dancer wears their own earphones.
