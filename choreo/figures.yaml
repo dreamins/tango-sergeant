@@ -1739,36 +1739,39 @@ figures:
       The turns are the same.
       OWNER / TEACHER: (1) are the two quicks the first two ochos? (2) the check: does his
       weight go fully onto the right foot? (3) how far out to the side?
+      LONGER (2026-12-14): his steps are 5, 5, 4 and 10 cm longer (x 0.21, 0.27, 0.29, 0.55),
+      her places refitted: his feet land 37 to 57 cm apart (34 to 55), hers 45 to 58. More
+      fails when the figure is taken on quicks (SOLVER 20.10, the note of 2026-12-14).
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
       - count: S
-        leader: {foot: LF, action: fwd, chest: 14, open: 0.05, place: {x: 0.16, y: 0.18}}
-        follower: {foot: RF, action: back, pivot: {degrees: 65}, place: {x: -0.462, y: 0.172}}
+        leader: {foot: LF, action: fwd, chest: 14, open: 0.05, place: {x: 0.21, y: 0.18}}
+        follower: {foot: RF, action: back, pivot: {degrees: 65}, place: {x: -0.483, y: 0.218}}
         cue: {short: "OCHO", long: "Left foot forward and out to the left, chest turning left: she pivots and steps back"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
         note: "the rule: start QQ on the diagonal (LF); a slow here (owner, 2026-12-13: All slows). Owner: I step out, L step left"
         verified: false
       - count: S
-        leader: {foot: RF, action: fwd, chest: -14, place: {x: 0.22, y: -0.20}}
-        follower: {foot: LF, action: back, pivot: {degrees: -140}, place: {x: -0.551, y: -0.205}}
+        leader: {foot: RF, action: fwd, chest: -14, place: {x: 0.27, y: -0.20}}
+        follower: {foot: LF, action: back, pivot: {degrees: -140}, place: {x: -0.564, y: -0.253}}
         cue: {short: "OCHO", long: "Right foot forward and out to the right, chest turning right: she pivots and steps back"}
         lead: {short: "Chest turns right", long: "Turn your chest to the right over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
         note: "the rule's second quick; a slow here (owner, 2026-12-13: All slows). Owner: then right, not straight forward"
         verified: false
       - count: S
-        leader: {foot: LF, action: fwd, chest: 10, open: 0, partner_side: outside-right, place: {x: 0.25, y: 0.37}}
-        follower: {foot: RF, action: back, pivot: {degrees: 135}, partner_side: outside-right, place: {x: -0.431, y: 0.138}}
+        leader: {foot: LF, action: fwd, chest: 10, open: 0, partner_side: outside-right, place: {x: 0.29, y: 0.37}}
+        follower: {foot: RF, action: back, pivot: {degrees: 135}, partner_side: outside-right, place: {x: -0.451, y: 0.173}}
         cue: {short: "OCHO", long: "Left foot forward and well out to the left, slowly, chest turning left: you come beside her"}
         lead: {short: "Chest turns left", long: "Turn your chest to the left over your standing foot, slowly; she turns under it"}
         feel: {short: "He turns, back", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"}
         note: "further out than the first two, so that the next step goes outside partner: my choice"
         verified: false
       - count: S
-        leader: {foot: RF, action: fwd, chest: 0, open: 0, partner_side: outside-right, place: {x: 0.45, y: 0.0}}
-        follower: {foot: LF, action: back, pivot: {degrees: -60}, partner_side: outside-right, place: {x: -0.395, y: 0.028}}
+        leader: {foot: RF, action: fwd, chest: 0, open: 0, partner_side: outside-right, place: {x: 0.55, y: 0.0}}
+        follower: {foot: LF, action: back, pivot: {degrees: -60}, partner_side: outside-right, place: {x: -0.495, y: 0.028}}
         cue: {short: "OUT", long: "Right foot forward outside partner, past her right hip, and check: stop there. Chest stays on her"}
         lead: {short: "Chest on her", long: "Your feet go outside her; your chest keeps facing her"}
         feel: {short: "Face him, back", long: "He is beside you: chest to him, feet straight back"}
