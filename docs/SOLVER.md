@@ -7032,3 +7032,121 @@ before to after:
 - `turns1`: his hand on her back no longer moves over its limit (4.5 cm before); the rest as
   in `molinete_right`.
 - `cadencia_right_turn`: the same warnings.
+
+### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[measured; nothing changed; checks 5 and 16 and the 41.5 cm test specified again, for review; items 1 to 5 to build]**
+
+The owner, 2026-12-14, on the app: "Better better. Milinettes the follow still has to travel
+more". Then, on the limit of 20.10 items 6, 8 and 9 (the pelvises within 41.5 cm through the
+molinetes): "Well your rule is wrong right, chests move back and forth I think? Video is more
+authoritative then me. [...] You can't really have a fixed position of chest distance or
+brace I think?" Both are in DANCE_RULES with the reading of the two lessons, frame by frame.
+
+**What the lessons show against ours** (rig sizes; ours from the solver, her steps of the
+turn only; the lessons by eye, within about 8 cm):
+
+| | ours, `molinete_right` | ours, `molinete_left` | lessons |
+|---|---|---|---|
+| her landing foot from his pelvis (his standing foot in the lessons) | 34 to 42, mean 36 cm | 35 to 37, mean 36 | 55 to 60 |
+| her feet apart at her landings | 14 to 39, mean 30 cm | 18 to 38, mean 28 | 53 to 70 |
+| pelvis to pelvis | 32 to 41 cm | 34 to 41 | 35 to 56 |
+| chests (middles) | with the pelvises: both upright while open | the same | 21 touching, to 45 to 53 |
+| her pelvis path in the turn | 240 cm | 247 cm | about 300 to 350 (a circle of 48 to 56) |
+| her steps a turn | 7 | 8 | 5 to 6 (giro lesson), 7 to 8 (molinete timing lesson) |
+| his pelvis in the turn | 97 cm of path (he steps in and out) | 38 cm, within 6 cm of one place | within about 10 cm; one step of his in the giro lesson |
+
+Her circle is the difference: 36 cm against 55 to 60. Fewer steps a turn would lengthen each
+step on the same small circle and would not make her travel further round him, and it would
+be new footwork; the count stays.
+
+**What binds.** The only lever content has on her circle is `open` (her pelvis is wanted
+that much further out along his chest). Tried on `molinete_right`, her places refitted each
+time, nothing kept:
+
+| `open` through the turn | her feet from his pelvis | her feet apart | her pelvis path | pelvis to pelvis | fails (rig; default) |
+|---|---|---|---|---|---|
+| 0.04 (today) | 36 | 30 | 240 | 32 to 41 | none |
+| 0.06 | 38 | 32 | 249 | 34 to 43 | 16 reach 47.8 (47.7); none |
+| 0.08 | 40 | 33 | 258 | 35 to 45 | 16 reach 50.0, 11 hips 9.9 cm low (9); none |
+| 0.10 | 42 | 34 | 268 | 35 to 47 | 16 reach 52.1, 11 hips 11.0; 11 hips 9.1 |
+| 0.145 | 47 | 38 | 289 | 35 to 51 | 16 reach 57.0, 11 hips 13.6, 5 pelvises 51 (50), 6 her foot 4.32 m/s (4.0) and her pelvis 2.59 (2.5); the same but 16 |
+| breathing: 0.10, 0.14, 0.10 on his pivots 4 to 6, 0.04 on the 7th, 0.10 on the 8th (needs item 1) | 39 | 33 | 258 | 34 to 51 | 16 reach 51.6, 5 pelvises 51; 5 |
+
+So: **the embrace binds, and it binds first.** Check 16 (her left shoulder joint to his right
+one, at most the arms' mean, 47.7 cm) stops the opening at 5 cm; today's is 4. Her hips
+(check 11) come next, at 8 cm: they are 7.9 cm low already today, with her feet only 38 cm
+apart, so most of that drop is not the length of her step (a 38 cm stride on these legs
+costs about 2 cm). Check 5 and her foot's speed come last, near the lessons' size. And even
+14.5 cm of opening, failing four checks, gives 47 cm against the lessons' 55 to 60: the
+opening alone does not get there. Leaning does not help as built: the lean is off while the
+chests are turned from each other, which they are through the turn (tried: lean left on while
+open, and 12 degrees of it: check 16 unchanged to the millimetre).
+
+What the lessons do that we do not: (a) the embrace opens on her side and back steps until
+her closed-side arm is nearly straight and her hand lies on his upper arm; (b) her hips are
+further from him than her chest on those steps (29 cm chests, 48 cm pelvises at 29.67 s of the
+giro lesson): both lean in, or she turns her hips out under a chest that stays; (c) her foot
+lands outside her own pelvis, round him, not under it.
+
+**The checks, specified again** (none is changed in code or in `motion.yaml` by this
+section; each is listed for review):
+
+- **Check 5, distance.** It prints "chests" and measures pelvis to pelvis. It should say so.
+  Its band, 25 to 50 cm, is right for a closed embrace; the lessons' turn reaches 56. To be:
+  25 to 50 while no `open` is in force, 25 to 56 while one is.
+- **The 41.5 cm test** (`test_through_the_molinetes_the_chests_stay_near`, 20.10 items 8 and
+  9). The number was mine and the lessons contradict it as a ceiling. What it guards is
+  real: 46.7 cm came from his pelvis walking away from her out of his run on both feet, not
+  from any opening that was written. To be: at each sample her pelvis is within 4 cm of
+  where the content puts it (`couple.distance` + the `open` in force), and never beyond
+  56 cm. With today's content that is 39 + 4 = 43 at the most, which today's 40.99 passes;
+  when the content opens further the test follows the content.
+- **Check 16, reach.** Shoulder joint to shoulder joint at most the arms' mean supposes her
+  hand behind his shoulder. In the lessons, where the embrace is open, her hand has slid to
+  his upper arm and her arm is nearly straight (DANCE_RULES already has the owner's "from
+  shoulder blade to almost elbow and back"). To be: her left shoulder joint to the nearest
+  place her hand may lie (from behind his right shoulder down his upper arm to above the
+  elbow) at most her arm to the middle of her palm at `steps.reach` of its length; and his
+  right shoulder joint to the nearest place his hand may lie on her back (from her far
+  shoulder blade to her near side) the same way with his arm. The bake's `HAND_OFF` and
+  `FINGER_OFF` remain the judge of what the arms really reach.
+- **`open`'s own ceiling** (`OPEN_MAX`, 15 cm) and the 4 cm written in the molinetes: the
+  lessons' pelvises at 48 to 56 are an opening of 13 to 21 cm on our 35. To be 0.21.
+
+**Items, for Opus.**
+
+1. **`open` on his pivot, felt on that step.** `open` is refused on `action: pivot`
+   (`OPEN_ACTIONS`), so an embrace that breathes cannot be written through a turn he makes
+   in place. Allow it. And a value set on step i first shows in her landing of step i + 2
+   (measured: set on his pivots 4, 5 and 6 it moved her landings 6, 7 and 8 and not 4 and 5;
+   not traced). Acceptance: `open: 0.10` on one pivot of `molinete_right` and 0.04 on the
+   next moves her landing of that same step at least 4 cm further from his pelvis and the
+   one after it less than 2 cm; nothing else in the library moves.
+2. **Check 16 and the hands follow the reach**, as specified above: her left hand's target
+   slides from behind his shoulder to his upper arm as the shoulders part (and back), his
+   right hand's from her far shoulder blade toward her near side. Acceptance: `molinete_right`
+   with `open: 0.10` through the turn bakes with no `HAND_OFF`, no `FINGER_OFF` over today's
+   values, nothing in the clear table over its limit, the gate clean; check 16 as specified
+   passes there and still fails `open: 0.145` on a closed-side hand that cannot reach.
+3. **Her hips' 7.9 cm.** Trace where her pelvis is lowest in `molinete_right` today (count
+   5.77, her back step after a pivot of 60 degrees) and what lowers it; I expect her body
+   leaving the pivoting ball before the stepping foot is down, the standing leg held to
+   `reach_support`, and no heel coming off the floor, but that is a guess. Acceptance, no
+   limit changed: with `open: 0.10` through the turn check 11 passes on both sizes (11.0 and
+   9.1 cm today), and today's content is at most 6 cm low (7.9).
+4. **Her hips out, her chest in.** A leader step field beside `open` (name to choose;
+   `hips_out`, metres, held until changed, 0 gives it back): her pelvis is wanted that much
+   further out along his chest while her chest's place over his is kept, so her torso
+   inclines toward him and his toward her by the lean of 4.5 without its `embrace_open`
+   gate for that span. Acceptance: `hips_out: 0.10` with `open: 0.04` on a side step of the
+   molinete gives pelvises at least 8 cm further apart and chest middles within 2 cm of
+   before; checks 5b and 16 unchanged or better; neither head inside the other (the bake's
+   head warning).
+5. **Then the content** (mine, when 1 to 4 are in): the molinetes breathe as the lessons do,
+   about 0.04 on her forward step into him, 0.10 to 0.15 on her side steps, most on her back
+   step, hips out on the side and back steps. To hold, in a test: her landing feet at least
+   50 cm from his pelvis in the mean (36), her feet at least 42 cm apart in the mean (30),
+   her pelvis path at least 300 cm (240), every check as specified above passing on both
+   sizes, and the bake clean.
+
+Picture: `out/ref/compare/molinete_right_travel_1214.png` (not committed): from above, ours
+today, the 14.5 cm trial, and the lessons' circle as read.

@@ -5139,3 +5139,21 @@ Re-bake for `solver-1724`: the clips with a lift jump today, which item 1 lays a
   it; the owner is asked what is missing, on today's still.
 - Item 5: the smooth lift does not saw. It is closed over half a count, its direction is the
   span's, and only then, if needed, its speed comes down. Acceptance at the end of 17.24.
+
+## The molinetes: she has to travel more, and the embrace breathes (Fable, 2026-12-14)
+
+- The owner, on the app: "Better better. Milinettes the follow still has to travel more".
+  And, on the 41.5 cm limit: the chests move back and forth; the video outranks the owner's
+  memory; no fixed chest distance or embrace. Both quotes, the new rule and the frame by
+  frame reading of the giro lesson and the molinete timing lesson are in DANCE_RULES.
+- Nothing is changed in content, values, code or tests. Her feet land 36 cm from his pelvis
+  against the lessons' 55 to 60, and no opening that passes today's checks enlarges that:
+  check 16 (reach) fails from 6 cm of opening (today 4), check 11 (her hips) from 8, checks
+  5 and 6 near 14.5, and 14.5 cm still gives only 47. Table in SOLVER 20.11.
+- For review, all in SOLVER 20.11 and none changed yet: check 5 (it measures pelvises and
+  says chests; 56 cm while open), the 41.5 cm test (to follow the written opening instead of
+  one number), check 16 (to where the hand may lie, not shoulder joint to shoulder joint),
+  `OPEN_MAX` (0.21).
+- For Opus, SOLVER 20.11 items 1 to 4: `open` on his pivot and felt on that step; the hands
+  follow the reach; her hips' 7.9 cm traced; her hips out with her chest in. Item 5 is the
+  content, Fable's, after them.

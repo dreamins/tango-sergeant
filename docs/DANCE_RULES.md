@@ -190,6 +190,41 @@ date, then change the content.
   to his bicep when her arm is short, toward his far shoulder blade when it is long.
   **Held by:** `tango anim contacts` and the release gate (`release.uncleared_clips`):
   nothing goes through the partner (SOLVER 17.6).
+- "Well your rule is wrong right, chests move back and forth I think? Video is more
+  authoritative then me. May be look at video and try to estimate from there how does
+  distance and embrace change. You can't really have a fixed position of chest distance or
+  brace I think?" (2026-12-14, on the limit that kept the chests within 41 cm through the
+  molinetes)
+  **Reading:** two rules. (1) Where a lesson video and the owner's memory disagree, the
+  video holds. (2) The distance between the partners and the embrace are not one fixed
+  number in a turning figure: they change with her step, and a check that holds them to one
+  number measures the wrong thing. What the lessons show, read on 2026-12-14 from side-view
+  frames (by eye, scaled on his height taken as 1.75 m, so within about 8 cm; a distance is
+  only read where the couple stands in profile to the camera):
+
+  | lesson, time | her step | chests (middles) | pelvis to pelvis | embrace |
+  |---|---|---|---|---|
+  | giro lesson, 26.5 s | before the turn | 22 cm, touching | 31 cm | closed, both lean in |
+  | 27.17 s | first step round him, feet 53 cm apart | 31 | 36 | closed side still close |
+  | 27.5 to 27.67 s | side, on his right | 36 | not readable | his right arm long round her back, her left arm nearly straight |
+  | 28.0 to 28.17 s | her feet 55 and 70 cm apart | not readable | not readable | |
+  | 28.5 to 28.67 s | side and back, on his left | 43 to 53, daylight between them | 48 | open: her hand on his upper arm, not behind his shoulder |
+  | 29.5 s | forward, into him | together, heads touching | not readable | closed again |
+  | 29.67 s | next step out | 29 | 48 (her hips out, both lean in) | closed above, apart below |
+  | 30.0 s | her feet 62 cm apart | | | |
+  | molinete timing lesson, 164.0 s | before the turn | 21, touching | 28 | closed |
+  | 166.33 s | forward, on his right | 28 | 35 | a hand's width between the chests |
+  | 168.0 to 169.0 s | back, then side, in profile | 45 (fronts about 14 cm apart) | 50 to 56 | open, her left arm long over his shoulder |
+  | 170.67 s | forward, into him | together | not readable | closed again |
+  | 171.33 s | going out | 42 | 35 | opening |
+
+  So through a turn the chests go from touching to about 45 to 53 cm and back once or twice
+  a turn, nearest on her forward step into him and furthest on her side and back steps; the
+  pelvises go from about 35 to 48 to 56 cm; her arm on the closed side goes from bent, hand
+  behind his shoulder, to nearly straight, hand on his upper arm. The ochos were not read
+  again this time (SOLVER 20.1 has the earlier reading: the embrace opens for them).
+  **Held by:** nothing yet. Checks 5 and 16 and the test of 41.5 cm hold the opposite; they
+  are specified again in SOLVER 20.11 and wait for review and for Opus.
 - "her hand is still poking through him" (2026-12-08)
   **Reading:** no arm, hand or finger is ever inside the partner.
   **Held by:** the bake's `CLEAR_FAIL` and the release gate.
@@ -357,6 +392,14 @@ the owner by eye from the "Behind me" view.
   **Held by:** `test_the_molinete_has_one_hook_and_his_shoes_stay_apart` (one hook with
   weight after a walk, half a turn on both feet, his own shoes never meeting: check 7c).
   That it reads as a hook: by eye only.
+- "Better better. Milinettes the follow still has to travel more" (2026-12-14, on the app)
+  **Reading:** her path round him in both molinetes has to be visibly larger: a larger
+  circle, longer steps. Ours: her feet land 36 cm from his pelvis, 30 cm apart, and her
+  pelvis travels 240 cm in the turn; the lessons: 55 to 60 cm from his standing foot, 53 to
+  70 cm apart. NOT DONE on 2026-12-14: no content or value that passes today's checks makes
+  it larger (the embrace's reach, check 16, stops it at 5 cm of opening against today's 4);
+  SOLVER 20.11 has the measurements and the items.
+  **Held by:** nothing yet; SOLVER 20.11 item 5 gives the numbers to hold.
 
 ### Tango close, and with a turn
 
