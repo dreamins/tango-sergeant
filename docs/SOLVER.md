@@ -6414,6 +6414,15 @@ with `open` 0.11, the same at 1.93; `open` 0.14, check 6, her foot 4.12 m/s at 3
 `chest` 24 on the middle steps, check 5 (23 cm at 3.83) and 7b (0.2 cm in at 2.33).
 The margins of what is taken are thin and are for review: the chests come to 26 cm (check 5
 fails at 25), and on the default bodies the shoulders are 47.6 cm apart at count 2.90.
+The 26 cm comes with the step that does not collect, not with the chest: at 16 degrees
+throughout, or 12 with her first step, it is 26 to 27 (28 with the collect).
+*In the bake* (tagged, `forward_ochos` and `seq1`): the gate is clean (no jump, nothing
+uncleared). Two warnings are new against the bake before, both where the chests are
+nearest: "head or hair 2.0 to 2.4 cm inside the partner" at count 1.90 (43.90 in
+`seq1`; over 1 cm warns), and in the figure alone his right palm on her 90 % of the
+counts (the limit is 90). Not mended here. For the owner's eye in the app, and for
+review: if the heads show, his first side step gives 2 cm more ground or the head
+yields (bake, Opus).
 
 *`travelling_forward_ochos`, not opened.* The same idea (his back steps `direct`) does not
 touch it, as Opus's trace says it would not: with his steps 6 or 10 cm longer her LF still

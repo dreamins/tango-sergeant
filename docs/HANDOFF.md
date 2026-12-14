@@ -4978,7 +4978,10 @@ bodies. `test_anim_check_takes_a_step_and_says_where_the_shoes_meet` (Opus's) no
 old collecting steps with `--step` before it asks for the old overlap; it asserts the same
 thing as before.
 
-Re-bake: `forward_ochos` and `seq1`. Nothing else changes.
+Re-bake: `forward_ochos` and `seq1`. Nothing else changes. The tagged bakes pass the gate.
+New bake warnings against before, to look at in the app: head or hair 2.0 to 2.4 cm
+inside the partner at count 1.90 (43.90 in `seq1`), and his right palm on her 90 % of the
+counts in the figure.
 
 Not opened, numbers in SOLVER 20.10: the travelling forward ochos (the same idea does
 nothing there; item 7 is a proposal I still owe a lesson reading for); the molinete's second
