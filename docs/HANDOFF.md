@@ -5475,3 +5475,17 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   (`test_solver_2012.py`, `test_open.py`); the heads line on the default sizes.
 - To rebake for the app: `forward_ochos`, `seq1`, `travelling_forward_ochos`, with the 24 of
   `solver-2012`.
+
+## SOLVER 20.12: the hands on the larger ochos (Opus, 2026-12-15)
+
+- Branch `solver-2011d`, with `fable-gusto-3` merged. `forward_ochos`, `seq1` and
+  `travelling_forward_ochos` are baked (`g3a`). The gate is clean, there is no `CLEAR_FAIL`, and
+  the heads are as in `g3`.
+- Her hand warns in `forward_ochos` (4.8 cm, 1 swing) and `seq1` (4.9, 4). It is item 18's lift
+  out of his shirt at 2.90 to 3.00. The larger figure lowers her give 1 cm less than before.
+  Back to Fable with item 18.
+- `travelling_forward_ochos`, his hand: 4.6 cm in 2 swings as keyed, new with the larger
+  figure. Item 19's spans explain it to 3.9 cm and 1 swing, so it does not warn. Item 18 would
+  not have covered it.
+  - His fingertip, 8.7 cm off at 5.33, is his wrist at 17.16's bend limit as her pivot turns
+    her back away. It is a warning, for the content.

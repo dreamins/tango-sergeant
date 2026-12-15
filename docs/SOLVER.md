@@ -8445,7 +8445,7 @@ Spans with no clear cell, every clip (counts; the best cell, cm past the limit).
 checkout: `f1ce71e`'s rebake for 27 clips; `seq2`, `warmup` and `turns1` were still from the
 bake before it): the same in all 30 within 2 %, 0.5 cm and 0.3 cm in. Arms 0.0 cm in all 30.
 
-### 20.12 Where we are furthest from the lessons, figure by figure (Fable, 2026-12-14) **[measured; no content changed: the ochos' larger size is written here and waits for item 1; items 1 to 5 to build. Items 1, 2 and 5 built and met; item 3 printed, the left molinete reaching 50.0 / 37.9 cm at most, back to Fable; item 4 not built; see the note at the end (Opus, 2026-12-14). The larger ochos are written, with every head 4 cm clear; the left molinete stays; no breathing: the last note (Fable, 2026-12-14)]**
+### 20.12 Where we are furthest from the lessons, figure by figure (Fable, 2026-12-14) **[measured; no content changed: the ochos' larger size is written here and waits for item 1; items 1 to 5 to build. Items 1, 2 and 5 built and met; item 3 printed, the left molinete reaching 50.0 / 37.9 cm at most, back to Fable; item 4 not built; see the note at the end (Opus, 2026-12-14). The larger ochos are written, with every head 4 cm clear; the left molinete stays; no breathing: the last note (Fable, 2026-12-14). The hands on the larger ochos baked on 20.11 items 18 and 19: her hand's jump is item 18's, back to Fable with it; his hand in the travelling ochos explained by item 19 (Opus, 2026-12-15)]**
 
 The owner: "they BOTH don't do enough"; the follower travels too little; no fixed chest
 distance; the video outranks the owner. Every figure measured the same way on the
@@ -8827,3 +8827,40 @@ which is not built; nothing else in the ranking is unblocked by items 1, 2 and 5
 
 *Clips this content changes:* `forward_ochos`, `seq1`, `travelling_forward_ochos`. They need
 a rebake for the app, with the 24 that `solver-2012`'s code changes.
+
+**The hands on the larger ochos (Opus, 2026-12-15).** Branch `solver-2011d`, `fable-gusto-3`
+merged into it (20.11 items 18 and 19 on `solver-2012`'s code and the larger content). Baked
+with the characters' sizes, the clear solve and `--trace` (tag `g3a`): `forward_ochos`, `seq1`
+and `travelling_forward_ochos`. The gate is clean in all three, and there is no `CLEAR_FAIL`.
+The heads are as Fable's `g3` bake had them: 4.2 and 4.5 cm at 6.70 (`seq1` at 48.70), and
+4.3 and 7.3 in the travelling ochos.
+
+| clip (`g3a`) | her hand, unexplained | his hand | fingertips off, hers / his |
+|---|---|---|---|
+| `forward_ochos` | **4.8 cm, 1 swing** (warns) | 1.4 cm, 0 (1.3, 0 with the spans) | 7.2 / 4.7 cm |
+| `seq1` | **4.9 cm, 4 swings** (warns) | 2.3 cm, 1 (1.3, 0 with the spans) | 7.1 / 6.3 cm |
+| `travelling_forward_ochos` | 1.7 cm, 0 | 4.6 cm, 2 as keyed; **3.9 cm, 1 with the spans** (no warning) | 4.5 / 8.7 cm |
+
+*Her hand in `forward_ochos` and `seq1`: item 18's, as on the content before.* The trace is the
+same as in 20.11's last note. At 2.90 and 3.00 (`seq1` 44.80 to 45.00) her middle and ring
+fingertips are 4.6 to 5.1 cm in his shirt, and a pinky knuckle 3.5. The first laying lifts the
+wrist out, and the smoothed lift spreads it from 2.70 to 3.20: the keyed wrist is over the
+explained place by 2.4, 3.4, 4.6, 4.7, 3.5 and 2.1 cm along his spine. Her give falls from
+26.0 cm at 2.50 to 22.3 at 2.90, and is back at 27.2 by 3.30: 4 to 5 cm in each half count,
+so item 18's ruled condition does not hold there either. The larger figure moves the lowest
+place by 1 cm (22.3 against 21.2), not out of his shirt. In `seq1` two more swings are counted,
+at 42.80 and 56.90: drifts of about 1.5 cm. The 4.9 cm is the lift at 44.80 to 45.10. No
+cure is built for item 18, so its acceptance stays unmet on this content as well: back to
+Fable with 20.11's.
+
+*His hand in `travelling_forward_ochos`: the larger figure's, and explained by item 19, not
+by item 18.* On the content before (`d19a`) his hand was 0.8 cm and 0 swings with the spans,
+and his fingertip 2.7 cm. Now it moves 4.6 cm in 2 swings (3.60 and 6.00) as keyed. Six spans
+with no clear cell in his table cover 3.60, from -0.33 to 5.53. Explained, it is 3.9 cm, 1
+swing (6.00), and does not warn, though it is 0.1 cm under the limit. Item 18 is about her
+first laying's lift out of his shirt, and that is not what moves his hand. Its fingertip, 8.7
+cm off at 5.33, is the wrist at its bend: from 4.90 to 5.80 his hand's angle on her back goes
+from 43 to 92 degrees, as her pivot turns her back away from his forearm. From 5.40 to 5.80 the
+wrist is turned (17.16: `psi` +63 to +75, bent 45 to 51 degrees of the 71 to 80 asked), and the
+fingers leave her back. It is a warning, not the gate; it is the larger figure's, and a matter
+for the content or for 17.16's limit, not for the placement.
