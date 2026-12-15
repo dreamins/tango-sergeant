@@ -3078,6 +3078,21 @@ def clear_paths(
             tables[m] = her_table(lead, posed_his[m], foll, fp, ff, line, her_cfg, HER_BASE[ks[m]])
             again += 1
     paths["her"] = clear_path(tables, wished["her"], HER_PHIS)
+    if trace and "path" in MAP_FILE:  # her table and path, to look at outside Blender (item 16)
+        MAP_FILE["path"].with_name(
+            MAP_FILE["path"].name.replace(".maps.txt", ".her_table.json")
+        ).write_text(
+            json.dumps(
+                {
+                    "ks": ks,
+                    "spc": spc,
+                    "wish": wished["her"],
+                    "path": paths["her"],
+                    "tables": [[[[round(d, 4), u] for d, u in row] for row in t] for t in tables],
+                }
+            ),
+            encoding="utf-8",
+        )
     out_ = sum(1 for i, _ in paths["her"] if CLEAR_TS[i] > 0)
     print(
         f"NOTE her floor (20.11, item 14): the clear table's least place above her give in "
@@ -4431,10 +4446,8 @@ def is_shoe(name: str) -> bool:
 ARM_INTO = 0.02  # an embracing arm deeper than this in the partner, m (warning)
 HEAD_INTO = 0.01  # a head (or her hair) inside the partner's head or body deeper than this, m
 HEAD_EVERY = 6  # every sixth vertex of a head or hair is measured
-# SOLVER 20.11, item 13 (ruled): no head nearer the partner than HEAD_NEAR anywhere, and nearer
-# than HEAD_NEAR_STEP only within her forward step into him in a turn (poses' her_steps "into").
+# SOLVER 20.11, items 13 and 17 (ruled): no head nearer the partner than this anywhere, m
 HEAD_NEAR = 0.02
-HEAD_NEAR_STEP = 0.04
 
 
 def step_at(steps: list[dict], count: float) -> str:
@@ -4445,24 +4458,15 @@ def step_at(steps: list[dict], count: float) -> str:
     return "after her last step"
 
 
-def head_floor(near: list[tuple[float, float]], steps: list[dict]) -> tuple:
-    """SOLVER 20.11, item 13: ``near``, per measured frame (count, depth of the head in the
-    partner, m; negative: that far away). The nearest anywhere and the nearest outside her
-    forward steps into him in a turn, each (depth, count) or None; and the faults, each
-    (count, gap m, limit m): nearer than HEAD_NEAR anywhere, or than HEAD_NEAR_STEP outside."""
-    windows = [s["into"] for s in steps if "into" in s]
-
-    def inside(c: float) -> bool:
-        return any(a - 1e-6 <= c <= b + 1e-6 for a, b in windows)
-
+def head_floor(near: list[tuple[float, float]]) -> tuple:
+    """SOLVER 20.11, items 13 and 17: ``near``, per measured frame (count, depth of the head in
+    the partner, m; negative: that far away). The nearest, (depth, count) or None; and the
+    fault, (count, gap m) or None, where that is nearer than HEAD_NEAR (one tier, as ruled)."""
     nearest = max(((d, c) for c, d in near), default=None)
-    outside = max(((d, c) for c, d in near if not inside(c)), default=None)
-    faults = []
+    fault = None
     if nearest is not None and -nearest[0] < HEAD_NEAR:
-        faults.append((nearest[1], -nearest[0], HEAD_NEAR))
-    if outside is not None and -outside[0] < HEAD_NEAR_STEP and not (faults and outside == nearest):
-        faults.append((outside[1], -outside[0], HEAD_NEAR_STEP))
-    return nearest, outside, faults
+        fault = (nearest[1], -nearest[0])
+    return nearest, fault
 
 
 def _coords(obj, depsgraph):
@@ -4765,29 +4769,21 @@ def _quality_frames(dancers, poses, frames, body, rings, heads, trace=False) -> 
                 f"{role}: head or hair {depth * 100:.1f} cm inside the partner at count {c:.2f} "
                 f"(over {HEAD_INTO * 100:.0f} cm)"
             )
-        if her_steps_:  # 20.11, item 13: the heads' nearness, printed and held
-            nearest, outside, faults = head_floor(head_near[role], her_steps_)
-
-            def told(at, steps=her_steps_) -> str:
-                if at is None:
-                    return "none"
-                gap = -at[0]
-                return (
-                    f"{abs(gap) * 100:.1f} cm {'from' if gap >= 0 else 'into'} the partner at "
-                    f"count {at[1]:.2f} ({step_at(steps, at[1])})"
+        if her_steps_:  # 20.11, items 13 and 17: the heads' nearness, printed and held
+            nearest, fault = head_floor(head_near[role])
+            if nearest is not None:
+                gap = -nearest[0]
+                print(
+                    f"NOTE {role} head nearness (20.11, item 13): nearest {abs(gap) * 100:.1f} cm "
+                    f"{'from' if gap >= 0 else 'into'} the partner at count {nearest[1]:.2f} "
+                    f"({step_at(her_steps_, nearest[1])})"
                 )
-
-            print(
-                f"NOTE {role} head nearness (20.11, item 13): nearest {told(nearest)}; outside her "
-                f"forward steps into him in a turn {told(outside)}"
-            )
-            for c_, gap, limit in faults:
-                where = "anywhere" if limit == HEAD_NEAR else "outside her forward step into him"
+            if fault is not None:
+                c_, gap = fault
                 warnings.append(
                     f"{role}: head {abs(gap) * 100:.1f} cm {'from' if gap >= 0 else 'into'} the "
-                    f"partner at count {c_:.2f} "
-                    f"({step_at(her_steps_, c_)}): nearer than {limit * 100:.0f} cm {where} "
-                    "(20.11, item 13)"
+                    f"partner at count {c_:.2f} ({step_at(her_steps_, c_)}): nearer than "
+                    f"{HEAD_NEAR * 100:.0f} cm (20.11, items 13 and 17)"
                 )
         lo, hi = pitch[role]
         (a_chest, c_chest), (a_eyes, c_eyes) = chest[role], face[role]
@@ -4883,6 +4879,7 @@ class Contacts:
         self.spc, self.u0 = spc, u0
         self.keep_all = keep_all  # 17.13: every sample gets the second look, not only failing ones
         self.untrusted: list[tuple[float, str, str, float]] = []  # read inside, side in doubt
+        self.arm_doubt: dict = {}  # who -> (depth, what, count): an arm's deepest such reading
         self.gate = gate  # CLEAR_FAIL fails the bake (17.3); off, the count is only reported
         self.arm = {w[0]: [] for w in self.WHO}  # depth of the deepest arm point, per sample
         self.worst_arm = {w[0]: (0.0, "-", 0.0) for w in self.WHO}
@@ -4991,7 +4988,6 @@ class Contacts:
         self.fails = []
         for (k, who), rows in sorted(found.items()):
             count = self.u0 + k / self.spc
-            arm, hand = rows[: len(ARM_PARTS)], rows[len(ARM_PARTS) :]
 
             def said(row: tuple) -> str:
                 return f"{row[1]} in the partner's {row[2]} (posed)"
@@ -5000,8 +4996,14 @@ class Contacts:
             if doubt:
                 g, part, mesh, _, _ = min(doubt)
                 self.untrusted.append((count, who, f"{part} in the partner's {mesh}", -g))
-            # Untrusted rows count neither way: as clear, with their gap left out.
+            for r in rows[: len(ARM_PARTS)]:
+                if not r[4] and -r[0] > self.arm_doubt.get(who, (0.0,))[0]:
+                    self.arm_doubt[who] = (-r[0], f"{r[1]} in the partner's {r[2]}", count)
+            # Untrusted rows count neither way: as clear, with their gap left out, in the worst
+            # arm and hand as well (20.11, item 15: back_ochos' one frame of his forearm "8.6 cm
+            # in" her was such a reading, split off before it was left out).
             rows = [r if r[4] else (math.inf, *r[1:]) for r in rows]
+            arm, hand = rows[: len(ARM_PARTS)], rows[len(ARM_PARTS) :]
             for g, part, _, probe, _ in rows:
                 # How far the probe is off the posed mesh, where either finds the sphere in.
                 if min(g, probe) < 0 and math.isfinite(g) and math.isfinite(probe):
@@ -5028,11 +5030,19 @@ class Contacts:
             depth, where, c = self.worst_arm[who]
             long_, held = arm_into(self.arm[who], spc)
             probe = self.probe.get(f"{who} arm")
+            doubt = self.arm_doubt.get(who)
             print(
                 f"NOTE contact {name} arm: deepest {depth * 100:.1f} cm ({where}, count {c:.2f}"
                 + ("" if probe is None else f"; the probe {probe * 100:.1f} cm")
                 + f"); {long_:.2f} counts over {ARM_INTO * 100:.0f} cm, held {ARM_HELD:g} counts "
                 f"{held * 100:.1f} cm"
+                + (
+                    ""
+                    if doubt is None
+                    else f"; left out, read inside over {POSED_TRUST * 100:.0f} cm from the "
+                    f"nearest face, the side not trusted (17.13; 20.11, item 15): "
+                    f"{doubt[0] * 100:.1f} cm ({doubt[1]}, count {doubt[2]:.2f})"
+                )
             )
             if depth > ARM_INTO:
                 warn.append(
