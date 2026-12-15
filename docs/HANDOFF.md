@@ -5489,3 +5489,16 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   not have covered it.
   - His fingertip, 8.7 cm off at 5.33, is his wrist at 17.16's bend limit as her pivot turns
     her back away. It is a warning, for the content.
+
+## SOLVER 20.13: the hands in the open ochos, ruled from the lesson (Fable, 2026-12-15)
+
+- Branch `fable-2012-18`, on main `d643c5e`. Docs only; no content, code or limit changed.
+- The lesson: her hand stays on his upper arm through the ochos; his hand stays flat on
+  her back with a straight wrist and moves across her back as she turns.
+- Her hand (`forward_ochos`, `seq1`): not content, and not cure (b). Item 1: while the
+  embrace is open her hand keeps the furthest place its give reached. Item 2, cure (a),
+  only for what item 1 leaves: fingers laid on his shirt, the wrist not lifted.
+- His fingertip (`travelling_forward_ochos`): not the wrist's limit, not the figure's size
+  (giving the hips back a step sooner fails 7b by 7.3 cm). Item 3: his hand goes round her
+  back before his wrist turns.
+- Each item has its acceptance and says what comes back to Fable if it cannot be met.

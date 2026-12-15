@@ -8864,3 +8864,109 @@ from 43 to 92 degrees, as her pivot turns her back away from his forearm. From 5
 wrist is turned (17.16: `psi` +63 to +75, bent 45 to 51 degrees of the 71 to 80 asked), and the
 fingers leave her back. It is a warning, not the gate; it is the larger figure's, and a matter
 for the content or for 17.16's limit, not for the placement.
+
+### 20.13 The hands in the open ochos: ruled from the lesson (Fable, 2026-12-15) **[rulings; items 1 to 3 to build; no content changed, no limit changed]**
+
+20.11's item 18 came back to me as content, with two cures offered in the bake, and the larger
+`travelling_forward_ochos` (20.12) brought his fingertip 8.7 cm off her back. The owner's rule
+is that the video outranks everything, so I looked before ruling.
+
+**What the lesson shows.** The forward ocho lesson of the channel the teacher recommended,
+the couple dancing the ochos, twenty frames a second apart (read by eye, small frames, rough):
+
+- The embrace is open throughout, as DANCE_RULES already says.
+- **Her left hand lies on his right upper arm, between the shoulder and the elbow, and it
+  is in the same place in every frame**, through her ochos to both sides. It is not on his
+  back, and it does not go back and forth as his chest turns. Her fingers lie on his sleeve
+  round the arm; the wrist is not held off it.
+- **His right hand lies flat on her back at the height of the lower shoulder blade in every
+  frame where it can be seen**, the fingers together and on her. His forearm and hand are
+  nearly one line: the wrist is not bent sideways to keep the hand where it was. What moves
+  is where the hand lies: about a hand's width across her back between her two directions.
+
+**Ruling 1, her hand in `forward_ochos` and `seq1`: neither the content nor a faster lift;
+her hand stays where the opening took it.** Ours does what the lesson's does not: her give
+runs 4 to 7 cm along his back and returns in every half count, with each swing of his
+chest, and at the low end of each run her fingers are in his shirt and are lifted out. The
+content that causes the run (his chest 12 and 16 degrees, the embrace 14 to 16 cm open) is what
+the lesson's size and the heads need, and it stays; where her hand rests is already right
+(13.2: down his upper arm when the arm is short). What is wrong is that it comes back. Item 1.
+Cure (a), her fingers laid on his shirt rather than her wrist lifted, is what the lesson
+shows and is ruled in, after item 1 and only for what item 1 leaves. Item 2. Cure (b), the
+lift spread over fewer samples than `LIFT_HOLD`, is refused: the same 3.6 cm in less time is
+a faster jump, the hold is there because short lifts sawed, and the lesson has no lift.
+
+**Ruling 2, his fingertip in `travelling_forward_ochos`: not the wrist's limit, and not the
+figure's size; his hand moves across her back.** 17.16's limit stands: the lesson's wrist is
+straight, so a wrist allowed to bend further would be less like it, not more. The size
+stands: tried here, giving the hips back one step sooner (`hips_out: 0` on his third step)
+puts his free foot 7.3 cm into the foot she stands on (check 7b), and the figure before
+20.12 was half the lesson's size. Her last pivot turns her back away from his forearm, and
+the lesson's hand answers that by lying further round toward him. Item 3.
+
+**Items, for Opus.** On the characters' sizes, baked with the clear solve, as always.
+
+1. **While the embrace is open her resting hand keeps the furthest place its give has
+   reached.** From the first sample where `open` or `hips_out` is in force (check 5's
+   `open_in_force`) to the step that gives it back, the place of her left hand along its
+   track (13.2) only goes outward, toward his upper arm: where the reach rule asks for a
+   place nearer home than the one held, the held one stays. When the opening is given back
+   the hand goes home by the rules there are (`give_speed`, `give_return_facing`). Her arm
+   may then be more bent than `give_reach` asks while the shoulders are near; that is the
+   lesson's arm (her elbow hangs), and no failure. Hers only: his hand is item 3's.
+   Acceptance:
+   - `forward_ochos`, counts 1.50 to 5.00: her give's place moves at most 1.5 cm (4 to 7 cm
+     in each half count now).
+   - Her hand on his back, beyond what her give and the floor explain: `forward_ochos` at
+     most 2.0 cm and 0 swings (4.8 cm, 1 swing); `seq1` at most 2.5 cm and 1 swing (4.9 cm,
+     4). Neither warns.
+   - The first laying's lift of her wrist changes by at most 1.0 cm between any two samples
+     of 1.50 to 5.00 (0 to 3.6 cm over three trace lines now). A lift that is there all the
+     time is not a movement; item 2 takes it away.
+   - Her palm on him at least 99 % in both; her fingertip off no more than now (7.2 and 7.1
+     cm); the heads within 0.5 cm of 4.2 and 4.5 cm; check 16 passes on both sizes; the gate
+     is clean.
+   - The clips with an opening change (`forward_ochos`, `seq1`, `travelling_forward_ochos`,
+     `molinete_left`, `molinete_right`, `turns1`, and any other with `open`): the built note
+     gives her hand's numbers before and after for each, and none warns that does not now.
+     Every other clip's anim file is the same to the byte.
+   If holding the place takes her hand somewhere the table has no clear cell, say where
+   and how deep, and it comes back to me.
+2. **A resting hand whose fingers are in the partner's clothes is laid on them; the wrist is
+   not lifted out.** Only after item 1, and only if at her held place a finger is still more
+   than 1 cm in his shirt. The fingers open at their knuckles until each lies on the posed
+   surface (the laying there already is, with the 15 degrees it opens by); the wrist stays
+   at its target. Acceptance:
+   - `forward_ochos` and `seq1`: over the open counts no joint of her fingers more than 1.0
+     cm in him and her wrist lifted at most 1.0 cm; her fingertip off at most 3.0 cm (7.2).
+   - Every clip that has a lift today, listed in the built note with before and after: each
+     hand's movement beyond what is explained and each fingertip off no worse than now by
+     more than 0.5 cm, each palm on no lower than now by more than 1 point, no new warning.
+   If it cannot be had without making another clip worse by more than that, it is not
+   built and the numbers come back to me.
+3. **His hand goes round her back before his wrist turns.** Where his hand's place asks the
+   wrist for more than 17.16 allows, the place moves along the track his hand has (17.17:
+   toward her side as far as `HIS_T_MOST`; 13.1: toward her far shoulder blade), whichever
+   way brings what is asked within the limit, at most `hold_shift` a count; it goes back as
+   her back comes round. This comes before the wrist's turn, and after his arm's own
+   freedoms (17.17, ruling 2: the elbow's swing and its move out). No new surface: the
+   biceps hold stays closed and his track still ends short of her side (17.17, rulings 1
+   and 5), and the limit is not changed.
+   Acceptance:
+   - `travelling_forward_ochos`, counts 4.90 to 5.80: the wrist is not turned in any
+     sample (turned from 5.40 to 5.80 now); his fingertip off at most 3.0 cm (8.7); his palm
+     on at least 99 %.
+   - His hand on her back as keyed, not only with item 19's spans: at most 4.0 cm along her
+     spine and fewer than 2 swings (4.6 cm, 2). The built note says how far it goes across
+     her back; the lesson's goes about a hand's width.
+   - `forward_ochos`, `seq1`, `back_ochos`, both molinetes and `turns1`: his fingertip off
+     and his palm no worse than now by more than 0.5 cm and 1 point; the gate clean; every
+     clip where his wrist is never at its limit the same to the byte.
+   If the track has no place where the wrist fits (his table has six spans with no clear
+   cell in this clip), say at which counts and by how many degrees, and it comes back to
+   me as content: her last pivot, 110 degrees, is the thing to make smaller then.
+
+**For review.** Nothing is loosened. `LIFT_HOLD`, 17.16's limit, the 4 cm and 2 swings of
+the hand on the back, the 3 cm of a fingertip and check 16 all stand. The readings of the
+lesson are by eye from small frames and are rough: where the hands lie and whether they
+move, not centimetres.

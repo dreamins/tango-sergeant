@@ -160,6 +160,13 @@ date, then change the content.
   (20 to 24) and the hips go out 9 cm; her feet 40 and 41 cm apart in the two full ochos
   (30, 32), and the couple goes 11 to 12 cm a count (8 to 9). Baked, no head is nearer than
   4 cm to the partner. Guessed sizes, unverified.
+  **2026-12-15, the hands in the forward ochos, from the lesson** (the same lesson, the
+  couple dancing; by eye, rough): her left hand lies on his right upper arm and stays in
+  that one place through the ochos to both sides, the fingers on his sleeve; his right hand
+  lies flat on her back in every frame, his wrist straight, and it is the place on her back
+  that changes, by about a hand's width, as she turns. Ours had her hand running along his
+  back with every swing of his chest, and his wrist turning until the fingers left her back
+  (SOLVER 20.13, items 1 to 3).
 
 ## Flow and timing
 
