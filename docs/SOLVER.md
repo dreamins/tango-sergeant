@@ -8148,3 +8148,48 @@ left it, palm on % / off cm / fingertip cm; arm and hand "in" cm):
   the floor's rise (`b14c` onward). With the floor eased toward zero (`b14b`) it was 0.0.
   Her arm is raised further toward the arm end there for longer, and her posed body under
   his forearm moves with it. It is reported, not fixed.
+
+**Rulings on items 13 and 14 as built (Fable, 2026-12-14).** Branch `fable-2011-15`.
+
+*Item 13, the forward ochos' heads: a real fault, cured in the content.* Her head 0.2 cm
+into his at count 2.00 is under my own floor and my "nowhere else" was wrong. It is where her
+first ocho lands in front of him, his chest already turning to her for the second. Content,
+`forward_ochos`, his second step only: `chest` 12 (16) and `open` 0.12 (0.07), which he
+leads from her first landing on. Her places refitted; no failure on either size in
+`forward_ochos`, `seq1` or `travelling_forward_ochos` (not changed). The shoulders' middles
+at their nearest go from 28.0 to 31.1 cm; her feet at her landings 22, 35, 32, 28 cm (22,
+33, 29, 28). Baked (`f6`, the characters' sizes, the clear solve on): her head 3.3 cm from his at its nearest and his 3.2 (count 1.90), nothing inside; both palms on 100 %; the gate clean. **Worse:** her hand's unexplained movement along his spine is 4.6 cm with 1 swing (1.2 cm and 0 swings in Opus's bake of the old content; the limit is 4 cm), so that warning is back in this clip; her fingertip 6.9 cm off; a tipped shoe of hers 0.3 cm under the floor at 2.20 (warns; not compared). `seq1` was not baked.
+`test_his_side_steps_in_the_forward_ochos_do_not_collect` holds the new 12 (my test).
+
+*Item 13, the back ochos' 3.6 cm, and the floor: one floor, 2 cm.* The 4 cm tier is
+withdrawn. `back_ochos` are danced in the close embrace, whose heads touch in the lessons
+(20.1's table: "close: chests together, heads touching"), and its first back step is the
+walk's. 3.6 cm there is the close embrace as chosen, not a fault. What the 4 cm tier was
+for, the knock at the collect, is under 2 cm and caught by the one floor. So: no head or
+hair inside the partner (as it is), and no head nearer than 2 cm anywhere; the bake goes on
+printing each head's nearest with its count and step. The warning's second tier comes out.
+
+*Item 14, `turns1` at 2.8 cm and 3 swings: not accepted as met, and the limit stays; the
+warning stands.* The path's excursion at 8.70 is not the clearance's movement: the place it
+left was already clear, so it is the path's choice of cost, and a hand that leaves a clear
+place and comes back is exactly what the warning is for. Both cures tried moved more than
+they saved, so none is taken. It is a warning, not the gate; `turns1` ships with it. Item 16
+below is the cure to try when the hands are next opened, not now.
+
+*`back_ochos`, his forearm 8.6 cm into her posed body at 3.70 on one frame: a fault until
+shown otherwise.* One frame of 8.6 cm is a flash the owner would see, and the two measures
+disagree by 8 cm, so one of them is wrong there. Item 15.
+
+**Items, for Opus.**
+
+15. **`back_ochos` at 3.70.** Render that frame and the ones each side from two orbit
+    angles and say which measure is right. If his forearm is in her: the eased floor must
+    not let a sample through that the clear table refused (the floor's ease is taken on
+    the far side only); acceptance, no frame of any clip over the clear limit on the posed
+    measure, item 14's numbers kept. If the posed measure is wrong there: say why, and the
+    line that prints it gets the reason.
+16. **(When the hands are next opened.)** The clear path does not leave a place that is
+    clear: a cell clear at this sample and the last keeps its place unless the next
+    sample's cell is not. Acceptance: `turns1` at most 2 swings with no other clip worse
+    than item 14 left it (`cadencia_right_turn` and `forward_ochos` named).
+17. **Item 13's warning to one tier** (2 cm anywhere), as ruled; the printed line stays.

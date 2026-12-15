@@ -5343,3 +5343,13 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - **Reported, not fixed:** in `back_ochos` his forearm is 8.6 cm into her posed body on one
   frame at 3.70 (the probe has it 0.4).
 - `--trace` now also prints her wrist as keyed, as solved and as explained.
+
+## SOLVER 20.11: rulings on items 13 and 14; the forward ochos' heads in the content (Fable, 2026-12-14)
+
+- Branch `fable-2011-15`, on `solver-2011b`. Clips to rebake: `forward_ochos`, `seq1`.
+- `forward_ochos`: with her second ocho his chest 12 (16) and the opening 12 cm (7): her
+  head was 0.2 cm into his at count 2. Baked: her head 3.3 cm from his at its nearest and his 3.2 (count 1.90), nothing inside; both palms on 100 %; the gate clean. **Worse:** her hand's unexplained movement along his spine is 4.6 cm with 1 swing (1.2 cm and 0 swings in Opus's bake of the old content; the limit is 4 cm), so that warning is back in this clip; her fingertip 6.9 cm off; a tipped shoe of hers 0.3 cm under the floor at 2.20 (warns; not compared). `seq1` was not baked.
+- The heads' floor is one tier, 2 cm anywhere (item 17); `back_ochos` at 3.6 cm is the close
+  embrace.
+- `turns1` at 2.8 cm / 3 swings keeps its warning; limit unchanged; item 16 for later.
+- `back_ochos`, his forearm 8.6 cm on one frame at 3.70: item 15, look at the frame.

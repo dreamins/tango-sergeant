@@ -1232,6 +1232,11 @@ figures:
       her or only his chest? (4) "x4 (4.5)": four steps of hers, and what is the half?
       (5) the count. (6) in the compound exercise, should the forward ochos travel
       (travelling_forward_ochos, where he walks backward) and not stay on the spot?
+      2026-12-14, the heads (SOLVER 20.11, item 13): baked, her head touched his as her
+      first ocho landed in front of him (count 2, 0.2 cm into him). With her second ocho his
+      chest now turns 12 degrees to her (16) and the embrace is 12 cm open (7), which
+      it reaches from her first landing on: the upper bodies are 3 cm further apart there
+      and her second and third steps are 2 to 3 cm longer. Guesses, as the rest.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
@@ -1244,8 +1249,8 @@ figures:
         note: "fwd ochos x4: first. He turns 40 degrees to the right and steps 16 cm to his left. Owner, 2026-12-13: parallel, step every ocho. OWNER / TEACHER: toward his right first?"
         verified: false
       - count: S
-        leader: {foot: RF, action: side, dir: R, direct: true, pivot: {degrees: 70}, chest: 16, open: 0.07, place: {x: -0.24, y: -0.18}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -98}, place: {x: 0.296, y: -0.281}}
+        leader: {foot: RF, action: side, dir: R, direct: true, pivot: {degrees: 70}, chest: 12, open: 0.12, place: {x: -0.24, y: -0.18}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -98}, place: {x: 0.276, y: -0.336}}
         cue: {short: "OCHO", long: "Turn to the left on your left foot; the right foot steps out to your right and a little back from where it stands, and takes your weight: she pivots and steps across you to your left"}
         lead: {short: "Chest turns left", long: "Turn to the left on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
@@ -1253,7 +1258,7 @@ figures:
         verified: false
       - count: S
         leader: {foot: LF, action: side, dir: L, direct: true, pivot: {degrees: -70}, chest: -16, open: 0.1, place: {x: -0.24, y: 0.18}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 116}, place: {x: 0.267, y: 0.249}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 116}, place: {x: 0.308, y: 0.206}}
         cue: {short: "OCHO", long: "Turn to the right on your right foot; the left foot steps out to your left and a little back from where it stands, and takes your weight: she pivots and steps across to your right"}
         lead: {short: "Chest turns right", long: "Turn to the right on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
