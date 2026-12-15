@@ -103,6 +103,9 @@ class Poses:
     # stretches opened by a step of a figure in `embrace.keep_place` (keep_place); None in a
     # clip without one.
     keep_place: np.ndarray | None = None
+    # SOLVER 20.13, item 10: the same, over the stretches whose kept place is the mean of the
+    # reach rule's alone (item 4 without item 5; `embrace.keep_place_mean`); None if none.
+    keep_place_mean: np.ndarray | None = None
 
     def dancer(self, role: Role) -> DancerPoses:
         return self.leader if role == "leader" else self.follower
@@ -797,6 +800,13 @@ def keep_place(couple: Couple, u: np.ndarray, figures: tuple[str, ...]) -> np.nd
     return out if np.any(out > 0.0) else None
 
 
+def mean_kept(motion: Motion) -> tuple[str, ...]:
+    """SOLVER 20.13, item 10: the figures whose kept place is the mean of the reach rule's
+    alone: those of `embrace.keep_place_mean` that keep a place at all."""
+    e = motion.embrace
+    return tuple(f for f in e.keep_place_mean if f in e.keep_place)
+
+
 def hips_out_by(couple: Couple, u: np.ndarray, pelvis_xy: np.ndarray) -> np.ndarray:
     """SOLVER 20.11, item 4: per sample, how far her pelvis really is out by his `hips_out`,
     m. Each landing of hers with weight is placed with the value at its count; between two,
@@ -1023,6 +1033,7 @@ def sample(couple: Couple, motion: Motion) -> Poses:
         problems,
         her_steps(couple),
         keep_place(couple, u, motion.embrace.keep_place),
+        keep_place(couple, u, mean_kept(motion)),
     )
 
 

@@ -3406,6 +3406,7 @@ def clear_paths(
     her_cfg: dict,
     trace: bool = False,
     opening: list[float] | None = None,
+    mean: list[float] | None = None,
 ) -> tuple[dict[str, tuple[list[float], list[float]]], dict]:
     """SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi) per
     sample. His arm first against her body with her left arm at its home (17.8, found here on
@@ -3413,7 +3414,8 @@ def clear_paths(
     solved (17.9). ``opening`` (20.13, items 4 and 7): per sample, `open` and `hips_out` in
     force where her hand keeps one place (poses.json's ``keep_place``: the stretches opened in a
     figure of ``embrace.keep_place``); there her place on her track is one value a stretch
-    (kept_places)."""
+    (kept_places). ``mean`` (item 10): per sample, the same over the stretches kept at the
+    mean alone (``embrace.keep_place_mean``), where item 5's need is not asked."""
     dancers = {"leader": lead, "follower": foll}
     ks = list(range(0, n, CLEAR_EVERY))
     if ks[-1] != n - 1:
@@ -3498,19 +3500,25 @@ def clear_paths(
         # reach rule's over the stretch; HER_EASE joins it to the line on either side.
         # Item 5: no nearer his shoulder than her arm fits at every sample of the stretch.
         fit = give_cfg["reach"]["hi"]
+        at_mean = [bool(mean) and mean[k] > 0.0 for k in ks]  # item 10
         needs = [
-            her_wish_place(foll, fp, line, fit) if o else 0.0
-            for o, (_, _, fp, *_, line) in zip(on, cache, strict=True)
+            her_wish_place(foll, fp, line, fit) if o and not m else 0.0
+            for o, m, (_, _, fp, *_, line) in zip(on, at_mean, cache, strict=True)
         ]
         places = kept_places(places, bases, on, needs)
         print(
-            "NOTE her place kept while the embrace is open (20.13, items 4 and 5): "
+            "NOTE her place kept while the embrace is open (20.13, items 4, 5 and 10): "
             + "; ".join(
                 f"{U0[0] + ks[lo] / spc:.2f} to {U0[0] + ks[hi] / spc:.2f} at {places[lo]:.3f} "
                 f"(the reach rule's {min(bases[lo : hi + 1]):.3f} to "
                 f"{max(bases[lo : hi + 1]):.3f}, mean "
-                f"{sum(bases[lo : hi + 1]) / (hi - lo + 1):.3f}; her arm at most {fit:.2f} of "
-                f"its length from {max(needs[lo : hi + 1]):.3f})"
+                f"{sum(bases[lo : hi + 1]) / (hi - lo + 1):.3f}; "
+                + (
+                    "the mean alone, item 10)"
+                    if at_mean[lo]
+                    else f"her arm at most {fit:.2f} of its length from "
+                    f"{max(needs[lo : hi + 1]):.3f})"
+                )
                 for lo, hi in true_runs(on)
             )
         )
@@ -3775,8 +3783,9 @@ def bake(
         else:
             U0[0] = poses["u0"]
             keep = poses.get("keep_place")  # 20.13, items 4 and 7
+            mean = poses.get("keep_place_mean")  # item 10
             paths, table = clear_paths(
-                lead, foll, n, spc, gives, her_left, give_cfg, her_cfg, trace, keep
+                lead, foll, n, spc, gives, her_left, give_cfg, her_cfg, trace, keep, mean
             )
         for who in RESTING:  # 20.11, item 19: where its arm has no clear place
             spans = NO_CLEAR[who] if not wish_only else []

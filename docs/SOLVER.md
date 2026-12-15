@@ -9669,3 +9669,57 @@ than ours.
 item 3, which her place moves, not from item 6's fingers. Her hand's lines are `i3e`'s again in
 all five, as asked. `seq1` bakes in 3 h 34 min beside other bakes, 26 minutes inside the
 timeout: item 9.
+
+**Built note: item 10 (Opus, 2026-12-15).** On item 7. No limit changed, no content changed.
+Bakes in my worktree, tag `h1`, against `i3e`, `f2` and item 7's `g1`.
+
+*What is built.*
+- `embrace.keep_place` is `[forward_ochos, travelling_forward_ochos, back_ochos,
+  travelling_back_ochos]`; `embrace.keep_place_mean` (`params.Embrace.keep_place_mean`, empty
+  by default) is `[back_ochos]`. A figure there counts only if it is in `keep_place` too
+  (`pose.mean_kept`).
+- `poses.json` carries `keep_place_mean` beside `keep_place`, only in a clip that has such a
+  stretch (`back_ochos`). In `clear_paths` a stretch there is kept at the mean of the reach
+  rule's place alone: item 5's need is not asked there.
+- Of the 30 clips, `keep_place` changes in `back_ochos` and `travelling_back_ochos` only, and
+  only `back_ochos` has `keep_place_mean` (a test, and the same computed for every clip). The
+  other 28 have the same `poses.json` as item 7, and the bake reads nothing else that
+  changed.
+
+*Acceptance.*
+
+| | her palm | longest off | her fingertip | beyond the explained | his fingertip | his palm |
+|---|---|---|---|---|---|---|
+| `back_ochos` at the mean, 0.635 (`h1`) | 100 | 0.00 (furthest 2.0 cm) | 4.2 | 1.4/0 | 2.4 | 100 |
+| as asked | at least 99 | | at most 4.5 | at most 1.8/1 | at most 3.0 | 100 |
+| `travelling_back_ochos` at 0.677 (`h1`) | 100 | 0.00 | 3.3 | 1.2/0 | 2.5 | 100 |
+| `f2` | 100 | 0.00 | 3.3 | 1.2/0 | 2.5 | 100 |
+
+- Both: her side of the table clear along her whole path (100 %); the gate clean (no clear
+  failure); check 16 passes on both sizes; no warning that `i3e` does not have. `back_ochos`
+  warns where it did on `i3e`: her fingertip (4.2 cm, 7.1 on `i3e`) and the tipped shoe;
+  `i3e`'s warning for his fingertip (4.1 cm) is gone. `travelling_back_ochos` is `f2` to the
+  tenth in every line of the table.
+- In `back_ochos` her fingers close onto him nowhere now (176 samples on `g1`): her palm lies
+  on his upper arm close enough that no fingertip needs it.
+- One thing that is not a line of this item: in `back_ochos` item 3 now finds his wrist
+  turned for his forearm's steepness in 2 samples (3.63 and 3.67; D +8 and +12 degrees, m 0.90
+  and 0.91, e 74 and 75), where on `f2` and `g1` it found none. Its three places tried there
+  are no better (turned 7 and 8). It is one of the stretches item 3's note leaves open, a
+  fifth; no warning comes of it. His fingers in `back_ochos` change faster than
+  `CURL_SPEED` in 4 finger-samples (item 8's; none on `f2`).
+
+*Why her palm leaves at 3.57 to 3.97 in `back_ochos` with her place further down his arm
+(`f2`, 0.700).* Her fingers lie on his upper arm and her palm bridges the hollow between his
+arm and his back. Contacts reads her fingertips on his posed mesh (0.0 cm) there, at points
+the rest probe (which leaves his arms out) reads 1.9 to 3.0 cm off; the palm stands 2.1 to
+3.6 cm off his back behind them. The laying does not lift her hand (no lift there) and the
+laid wrist is within 1.4 to 1.9 cm of its target; the clear solve holds her forearm's end 4.8
+to 5.1 cm off his body. So the palm is not pushed away by anything: it is laid against his
+back, where the place is, and his arm comes between her fingers and his back as he turns
+into her ocho. At the mean (0.635) the place is higher, on top of his arm by his shoulder,
+and the palm lies on what the fingers lie on. **The forward ochos meet it too:**
+`forward_ochos` on `f2` at 2.73 to 2.93 has the same reading, fingertips on his arm (the probe
+2.5 to 3.1 cm off) and the palm up to 2.2 cm off, a few millimetres over `PALM_ON` where
+`back_ochos` was 3.6 cm over nothing. A cure would lay her palm on his arm where her fingers are (17.13's palm plane from the
+points under it, with his arm under it), not a different place.

@@ -154,8 +154,7 @@ def test_her_place_kept_only_in_the_figures_listed():
     from); with the list empty, no clip keeps it, as before item 4."""
     from tango_sergeant.anim.pose import hips_out_in_force, keep_place, open_in_force
 
-    listed = ("forward_ochos", "travelling_forward_ochos")
-    assert load_motion_keep_place() == listed
+    listed = ("forward_ochos", "travelling_forward_ochos")  # item 7's list
     for name in ("forward_ochos", "travelling_forward_ochos", "seq1", "turns1", "back_ochos"):
         couple, u, _ = _clip(name)
         opening = open_in_force(couple, u) + hips_out_in_force(couple, u)
@@ -173,12 +172,6 @@ def test_her_place_kept_only_in_the_figures_listed():
             assert np.array_equal(kept, opening)
         else:
             assert np.any(opening > 0.0) and kept is None
-
-
-def load_motion_keep_place() -> tuple[str, ...]:
-    from tango_sergeant.anim.params import load_motion
-
-    return tuple(load_motion().embrace.keep_place)
 
 
 def test_his_knuckle_closes_until_the_tip_lies_on_her():
@@ -218,3 +211,34 @@ def test_his_closing_kept_within_curl_speed():
     middle = [got.get(("his", k), {}).get("middle", 0.0) for k in range(11)]
     assert middle == [0.0, 0.0, 0.0, 0.5, 2.0, 3.5, 2.0, 0.5, 0.0, 0.0, 0.0]
     assert fns["closing_given"]({}, could, 11, 1.5) == {}
+
+
+def test_the_back_ochos_keep_their_place_at_the_mean():
+    """Item 10: the back ochos join the list; `back_ochos` is kept at the mean of the reach
+    rule's place alone (`embrace.keep_place_mean`), `travelling_back_ochos` at item 5's."""
+    from tango_sergeant.anim.params import load_motion
+    from tango_sergeant.anim.pose import hips_out_in_force, keep_place, mean_kept, open_in_force
+
+    motion = load_motion()
+    assert motion.embrace.keep_place == (
+        "forward_ochos",
+        "travelling_forward_ochos",
+        "back_ochos",
+        "travelling_back_ochos",
+    )
+    assert mean_kept(motion) == ("back_ochos",)
+    for name in ("back_ochos", "travelling_back_ochos"):
+        couple, u, _ = _clip(name)
+        opening = open_in_force(couple, u) + hips_out_in_force(couple, u)
+        assert np.array_equal(keep_place(couple, u, motion.embrace.keep_place), opening)
+        mean = keep_place(couple, u, mean_kept(motion))
+        if name == "back_ochos":
+            assert np.array_equal(mean, opening)
+        else:
+            assert mean is None
+
+
+def test_the_bake_compiles():
+    """Blender ends without baking, and without an error the CLI can show, on a script that
+    does not compile; `ast` alone passes a `nonlocal` with no binding, `compile` does not."""
+    compile(SOURCE, "bake.py", "exec")

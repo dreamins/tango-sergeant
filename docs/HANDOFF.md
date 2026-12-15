@@ -5609,3 +5609,19 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - Back to Fable: `turns1`'s fingertip of his is 3.7 cm against 3.3 on `f2` (0.4 cm, over the
   0.3 asked). Her place moves her posed mesh, so item 3's runs move, and his wrist still
   turns in 4 samples where it turned in 3. Nothing else is off by more than asked.
+
+## SOLVER 20.13: item 10 (Opus, 2026-12-15)
+
+- On item 7. No limit changed, no content changed. The figures are in SOLVER 20.13's built
+  note for item 10.
+- `embrace.keep_place` gains `back_ochos` and `travelling_back_ochos`. The new
+  `embrace.keep_place_mean: [back_ochos]` keeps that stretch at the mean of the reach rule's
+  place alone.
+- `back_ochos` at the mean: her palm on 100 %, her fingertip 4.2 cm, 1.4 cm beyond the
+  explained and no swing; his fingertip 2.4 cm, palm 100 %. All met.
+- `travelling_back_ochos` is `f2` to the tenth. The other 28 clips' `poses.json` are item 7's.
+- Not one of the item's lines: in `back_ochos` his wrist now turns for his forearm's
+  steepness in 2 samples (3.63, 3.67), where it did in none. It is a fifth stretch for the
+  open question of item 3's note.
+- Why her palm left at 3.57 to 3.97 further down his arm: her fingers lie on his upper arm
+  and her palm bridges the hollow to his back. The forward ochos meet the same, by less.
