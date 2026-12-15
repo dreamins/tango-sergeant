@@ -1,0 +1,106 @@
+"""SOLVER 20.13, item 3: his hand's place moves along his track before his wrist turns. The bake
+runs inside Blender, so its pure parts are taken from its source here (as test_bake_hands.py)."""
+
+import ast
+import re
+from pathlib import Path
+
+BAKE = Path(__file__).resolve().parents[1] / "src/tango_sergeant/anim/blender/bake.py"
+SOURCE = BAKE.read_text(encoding="utf-8")
+
+
+def constant(name: str) -> float:
+    found = re.search(rf"^{name} = ([-0-9.]+)", SOURCE, re.M)
+    assert found, name
+    return float(found.group(1))
+
+
+def bake_functions(*fns: str) -> dict:
+    tree = ast.parse(SOURCE)
+    names: dict = {}
+    for fn in fns:
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    return names
+
+
+def test_turned_samples_in_runs():
+    runs = bake_functions("sample_runs")["sample_runs"]
+    assert runs([3, 4, 5, 9, 20, 21], 4) == [[3, 4, 5, 9], [20, 21]]
+    assert runs([], 4) == []
+
+
+def test_the_places_tried_toward_her_side_first():
+    """Along his track, never past HIS_T_MOST (17.17) nor the back end; each way nearest first."""
+    places = bake_functions("place_candidates")["place_candidates"]
+    assert places(0.0, 0.1, -1.0, 0.2)[:5] == [0.1, 0.2, -0.1, -0.2, -0.3]
+    got = places(0.2, 0.1, -1.0, 0.2)  # at her side's end: only back
+    assert got[:3] == [0.1, 0.0, -0.1] and got[-1] == -1.0 and max(got) <= 0.2
+    assert len(places(-0.03, 0.1, -1.0, 0.2)) == 11  # 0.07, 0.17 and nine toward the back
+
+
+def test_the_fingertip_off_as_contacts_reads_it():
+    """The furthest fingertip but the thumb's, while the palm is on; on its fingers, the palm is
+    read at the knuckles."""
+    off = bake_functions("tip_off")["tip_off"]
+    rows = [(0.01, "wrist"), (0.03, "index knuckle"), (0.05, "index tip"), (0.09, "thumb tip")]
+    assert abs(off(rows, 0.01, False, 0.02) - 0.06) < 1e-9
+    assert off(rows, 0.01, True, 0.02) is None  # the knuckles 3 cm off: the palm is off
+    assert off([(0.03, "wrist"), (0.0, "middle tip")], 0.01, False, 0.02) is None
+
+
+def test_each_run_tries_the_next_place_while_its_wrist_turns_or_its_tip_is_off():
+    fns = bake_functions("runs_scored", "runs_next", "runs_best")
+    run_a = {"lo": 10, "hi": 14, "i": -1, "scores": {}, "places": [0.1, -0.1]}
+    run_b = {"lo": 40, "hi": 41, "i": -1, "scores": {}, "places": [0.1, -0.1]}
+    runs = [run_a, run_b]
+    # At the table's places: both turn; a sample near neither is told apart.
+    tips = {12: 0.02, 40: 0.08}
+    outside = fns["runs_scored"](runs, [8, 11, 12, 41, 70], tips, 3, 0.03)
+    assert outside == [70] and run_a["scores"] == {-1: (3, 0.02)} and not run_a["done"]
+    assert fns["runs_next"](runs) and run_a["i"] == 0 and run_b["i"] == 0
+    # At the next places: a no longer turns, its tip within 3 cm, and is done; b no longer turns
+    # but its fingertip is 5 cm off, and it goes on.
+    fns["runs_scored"](runs, [], {12: 0.01, 40: 0.05}, 3, 0.03)
+    assert run_a["done"] and not run_b["done"] and run_b["scores"][0] == (0, 0.05)
+    assert fns["runs_next"](runs) and run_a["i"] == 0 and run_b["i"] == 1
+    fns["runs_scored"](runs, [41], {40: 0.01}, 3, 0.03)
+    assert not fns["runs_next"](runs)  # b has no place left
+    # Each run at its best: a where it stopped; b where it did not turn, its tip 5 cm off.
+    assert fns["runs_best"](runs, 0.005) and run_a["i"] == 0 and run_b["i"] == 0
+    assert not fns["runs_best"](runs, 0.005)
+    # Tips as near as 5 mm count as equal: the first tried wins.
+    run_c = {"lo": 0, "hi": 0, "i": 0, "places": [0.1], "scores": {-1: (0, 0.051), 0: (0, 0.049)}}
+    assert fns["runs_best"]([run_c], 0.005) and run_c["i"] == -1
+
+
+def test_the_place_moves_at_hold_shift_and_comes_back():
+    """Never short of the need, at most the speed a sample each way, set off before it is needed
+    and back after."""
+    shift = bake_functions("slew_envelope", "place_shift")["place_shift"]
+    need = [0.0, 0.0, 0.0, -0.3, -0.3, 0.0, 0.0, 0.0, 0.0]
+    got = shift(need, 0.1, 0.1)
+    assert [round(v, 6) for v in got] == [0.0, -0.1, -0.2, -0.3, -0.3, -0.2, -0.1, 0.0, 0.0]
+    assert shift([0.0] * 5, 0.1, 0.1) == [0.0] * 5  # no need, no move: the clip as it was
+    up = shift([0.0, 0.0, 0.15, 0.0], 0.1, 0.1)
+    assert [round(v, 6) for v in up] == [0.0, 0.05, 0.15, 0.05]
+
+
+def test_the_counts_as_runs():
+    spans = bake_functions("spans_text")["spans_text"]
+    assert spans([0, 1, 2, 5, 7, 8], 10.0, 1.0) == "1.00 to 1.20, 1.50, 1.70 to 1.80"
+    assert spans([], 10.0, 0.0) == ""
+
+
+def test_the_bake_tries_his_place_before_the_wrist_turns():
+    """The arms and hands are laid again with his place moved where the last laying turned his
+    wrist, at most HIS_PLACE_TRIES places a run and once more at each run's best; a clip whose
+    wrist never turns is laid once. The place moves at hold_shift along his whole track."""
+    assert constant("HIS_PLACE_TRIES") == 2 and constant("HIS_PLACE_STEP") == 0.1
+    assert "for his_try in range(HIS_PLACE_TRIES + 2):" in SOURCE
+    assert "contacts = arms_and_hands()" in SOURCE
+    assert 'PLACE_RATES[:] = [hold["shift"] / spc / legs] * 2' in SOURCE
+    assert "shift = place_shift(place_need, *PLACE_RATES)" in SOURCE
+    assert "[min(max(t + s, -1.0), HIS_T_MOST) for t, s in zip(his_t0, shift, strict=True)]" in (
+        SOURCE
+    )

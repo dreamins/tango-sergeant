@@ -5502,3 +5502,26 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   (giving the hips back a step sooner fails 7b by 7.3 cm). Item 3: his hand goes round her
   back before his wrist turns.
 - Each item has its acceptance and says what comes back to Fable if it cannot be met.
+
+## SOLVER 20.13: items 1 to 3 (Opus, 2026-12-15)
+
+- Branch `solver-2013`, on `fable-2012-18` (`da16370`). Not merged.
+- Item 1 is back to Fable, and item 2 with it; neither is built.
+  - Her hand held at the furthest place has no clear cell in `forward_ochos` at 3.47 to 4.67
+    and 5.47 to 6.80, up to 2.7 cm past the limit or with her arm under his.
+  - In `seq1` there is no clear cell at 45.47 to 45.67, 46.13 to 47.40 and 48.13 to 48.73,
+    with her arm under his in every cell.
+  - Her hand then goes 18.9 cm beyond what is explained in both clips.
+  - The figures are in SOLVER 20.13's built note. The tried code is not kept; the
+    `<name>.her_hand.json` trace it was read from is.
+- Item 3 is built: his hand's place moves along his track before his wrist turns, with up to
+  four layings.
+  - `travelling_forward_ochos` 4.90 to 5.80: the wrist is no longer turned and his palm is on,
+    both met.
+  - His fingertip is 4.9 cm off against 3.0, and his hand as keyed swings 3 times against
+    fewer than 2. Neither is met, and no place of his track meets them.
+  - The other ochos, the molinetes, `turns1` and `seq1` are within 0.5 cm and 1 point, and the
+    gate is clean. The 23 clips where his wrist never turns are the same to the byte.
+- Back to Fable: items 1 and 2 as content, and item 3's fingertip and swings.
+- `blender_run`'s timeout went from one hour to four, because a clip whose wrist turns is laid
+  up to four times. Expect `seq1` to take 111 minutes beside other bakes.
