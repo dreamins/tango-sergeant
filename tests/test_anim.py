@@ -1652,7 +1652,9 @@ def test_his_side_steps_in_the_forward_ochos_do_not_collect():
     assert [rs.action for rs in lead] == ["side"] * 4
     assert [bool(rs.direct) for rs in lead] == [False, True, True, True]
     assert not any(rs.collect for rs in lead)
-    assert [rs.chest for rs in lead] == [-16, 16, -16, 0]
+    # 2026-12-14, SOLVER 20.11 item 13: 12 with her second ocho (16) and 12 cm of opening
+    # (7): the heads touched as she landed in front of him at count 2.
+    assert [rs.chest for rs in lead] == [-16, 12, -16, 0]
     couple, report = _report("forward_ochos")
     assert report.failures == []
     poses = sample(couple, MOTION)

@@ -7101,7 +7101,7 @@ before to after:
   in `molinete_right`.
 - `cadencia_right_turn`: the same warnings.
 
-### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[checks 5 and 16, the 41.5 cm test and `OPEN_MAX` built as specified; items 1, 3, 2 (a), 6, 7 and 8 built; items 2 (b) and 4 built, her hand on his back and the heads back to Fable; item 5 shown with `--step` overrides, its bake failing the gate on her free foot; see the notes at the end (Opus, 2026-12-14). Item 5 written (Fable); items 9, 11 and 12 built and met; item 10 built, the collect cleared, her head 3.0 cm from his neck at 10.00 back to Fable; item 11's ochos back to Fable (Opus, 2026-12-14)]**
+### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[checks 5 and 16, the 41.5 cm test and `OPEN_MAX` built as specified; items 1, 3, 2 (a), 6, 7 and 8 built; items 2 (b) and 4 built, her hand on his back and the heads back to Fable; item 5 shown with `--step` overrides, its bake failing the gate on her free foot; see the notes at the end (Opus, 2026-12-14). Item 5 written (Fable); items 9, 11 and 12 built and met; item 10 built, the collect cleared, her head 3.0 cm from his neck at 10.00 back to Fable; item 11's ochos back to Fable (Opus, 2026-12-14). Rulings on items 10 and 11 (Fable); item 13 built, warning in `forward_ochos`, `seq1` and `back_ochos`; item 14 built, met but in `turns1` (Opus, 2026-12-14). Rulings on items 13 and 14 (Fable); items 15 and 17 built, item 15 a fault of the measure; item 16 built, acting in no clip, and taken out again, back to Fable (Opus, 2026-12-14)]**
 
 The owner, 2026-12-14, on the app: "Better better. Milinettes the follow still has to travel
 more". Then, on the limit of 20.10 items 6, 8 and 9 (the pelvises within 41.5 cm through the
@@ -8026,3 +8026,277 @@ clean.
     neck (1.7 cm), shown in a test on a pure function.
 14. **Her hand: the give's line over the clearance's floor,** as ruled above, with its
     acceptance.
+
+**Items 13 and 14 built (Opus, 2026-12-14).** Branch `solver-2011b`, on main `8aa2a42`. No
+content changed. All 30 clips are baked with the characters' sizes and the clear solve (tag
+`b14y`), and the release gate is clean in every one. Item 14 is met in four of its five clips
+and not in `turns1`. Item 13 is built as ruled, and it warns in three clips: their numbers
+were in the bake's head notes but were left out of my notes for items 9 to 12.
+
+*Item 13, the heads' nearness (`pose.her_steps`; bake `head_floor`, `step_at`).*
+- `poses.json` carries her steps (`her_steps`): each step's landing, and what it is
+  (figure, step and action). Her forward step into him in a turn is a `fwd` on which her
+  hips turn: the two in each molinete and the one in the cadencia turn. It also has `into`,
+  from the step's release (its foot leaving the floor) to her next landing. In
+  `molinete_right` these are 5.10 to 7.00 and 9.10 to 11.00.
+  - "Her next landing" is read as the landing after the forward step's own.
+  - The nearest in both molinetes falls at the forward step's own landing (10.00 and 8.00),
+    so the narrower reading would give the same.
+- The bake measures each head on every measured frame. It prints the nearest anywhere and
+  the nearest outside those steps, each with its count and step. It warns under 2 cm
+  anywhere, or under 4 cm outside them.
+- Test on the pure function: the old collect, 1.7 cm at 14.10, warns. Today's 3.0 cm at
+  10.00 does not. 3.0 cm at 12.00 (her back step) warns, and so does 1.5 cm inside the step.
+
+Heads at their nearest, cm (`b14y`):
+
+| clip | hers | his | nearest outside her steps into him |
+|---|---|---|---|
+| `molinete_right` | 3.0 (10.00, her forward step) | 7.6 (14.20) | hers 5.5 (8.10), his 7.6 |
+| `turns1` | 3.0 (10.00, the same) | 7.5 (14.20) | hers 5.5 (8.10), his 7.5 |
+| `molinete_left` | 4.8 (8.00, her forward step) | 7.8 (12.20) | hers 6.3 (6.00), his 7.8 |
+| `forward_ochos` | 0.2 into (2.00) | 0.0 (2.00) | the same: **warns** |
+| `seq1` | 0.0 (44.00) | 0.2 (44.00) | the same: **warns** |
+| `back_ochos` | 3.6 (-0.60) | 4.2 (6.60) | the same: **warns** (hers) |
+| `travelling_back_ochos` | 4.3 (3.20) | 4.7 (3.10) | the same |
+| `travelling_forward_ochos` | 4.8 (5.50) | 5.8 (5.50) | the same |
+| `walk_out`, `salida` | 5.2, 5.5 | 8.5, 7.9 | the same |
+| the other 20 | 6.1 to 9.0 | 7.9 to 9.9 | the same |
+
+- **Warns, as the clips are:**
+  - `forward_ochos`: heads touching at 2.00 (hers 0.2 cm into his, his 0.0). That is on
+    her forward step 2, which has a pivot but no turn of her hips, so it is not "in a turn".
+    Under 2 cm, it would warn in any window.
+  - `seq1`: the same, at 44.00, in its forward ochos.
+  - `back_ochos`: her head 3.6 cm from his neck at -0.60, on her first back step. Outside
+    any forward step.
+- These were in the head notes of the items 9 to 12 bake, but my notes listed only the
+  molinetes and the walks. "Nowhere else" in the ruling rests on that omission.
+- **Back to Fable:** the forward ochos' heads, which touch where she steps across in front
+  of him, as in the molinete; and the back ochos' 3.6 cm. Nothing is loosened here; the
+  rule warns as written.
+
+*Item 14, her hand: the give's line over the clearance's floor (bake `floor_place`,
+`eased_floor`).*
+- `floor_place`, at each table sample: where her give's place has no clear cell at any turn
+  of her elbow, the floor is the least place toward the arm end whose row has one. The rows
+  are 0.2 of t apart. Where her place is clear there is no floor.
+- `eased_floor`: the floor's rise over the line is raised over a quarter count either side
+  (a running maximum) and then eased over half a count (a running mean of as many samples).
+  It is never under the floor itself. It rises ahead of a close pivot and falls after it,
+  once each.
+- Her place is the line plus that eased rise. Her table is laid again where the place
+  moved, and her path is solved on it. Her hand follows that place as in item 11, eased in
+  his frame, and the warning counts what is left.
+  - Easing the floor itself, not its rise over the line, left the place back on the line a
+    sample after the pivot, because zeros came into the mean.
+- His table still has her at the line's place. His path is solved before hers.
+- The bake prints how often the floor is needed and how far it raises her place. With
+  `--trace` it also prints her wrist as keyed, as solved and as explained, every third
+  sample.
+
+| her hand along his spine | before (items 9 to 12) | now: all | now: what neither explains | her place raised (samples, at most) |
+|---|---|---|---|---|
+| `back_ochos` | 7.2 cm, 3 | 7.8 cm, 3 | **2.1 cm, 1** | 160, 0.102 |
+| `forward_ochos` | 6.9 cm, 3 | 6.7 cm, 3 | **1.2 cm, 0** | 112, 0.233 |
+| `travelling_back_ochos` | 6.3 cm, 3 | 6.7 cm, 1 | **1.6 cm, 0** | 156, 0.093 |
+| `seq1` | 6.1 cm, 3 | 6.9 cm, 5 | **2.0 cm, 2** | 100, 0.113 |
+| `turns1` | 4.2 cm, 6 | 8.9 cm, 7 | **2.8 cm, 3** | 104, 0.142 |
+| `molinete_right` | 3.1 cm, 2 | 8.9 cm, 5 | **2.9 cm, 1** | 35, 0.040 |
+| `molinete_left` | 1.5 cm, 0 | 6.7 cm, 3 | **1.5 cm, 0** | 35, 0.066 |
+| `cadencia_right_turn` | 2.8 cm, 1 | 3.6 cm, 1 | 2.4 cm, 1 | 35, 0.070 |
+| `cruzada` | 2.3 cm, 1 | 3.9 cm, 1 | 2.9 cm, 1 | 35, 0.070 |
+| `salida` | 2.2 cm, 1 | 3.6 cm, 1 | 2.7 cm, 1 | 35, 0.069 |
+
+In the other 20 clips her place has no floor, and they bake as before.
+
+- **Met** in `back_ochos`, `forward_ochos`, `travelling_back_ochos` and `seq1`. The
+  molinetes are no worse: `molinete_right` 2.9 cm, 1 swing (from 3.1, 2), `molinete_left` 1.5 cm, 0.
+- **Not met in `turns1`:** 2.8 cm, 3 swings (8.70, 11.30, 26.90), from 4.2 cm, 6. Traced
+  (`--trace`, `b14tr2`):
+  - The swing at 8.70 follows a short excursion of the table's path at 7.6 to 7.8 (t +0.29,
+    her elbow 32 degrees). There her place is clear at some turn of her elbow, so there is
+    no floor; the path goes out because that is cheaper than turning her elbow far.
+  - The swings at 11.30 and 26.90 are drifts of 1.5 cm in the keyed wrist from the wrist as
+    solved: the hand's last laying, not her give.
+- **Two attempts made it worse, and are not kept:**
+  - Taking the path's excursions into the floor and easing again: `molinete_right` went to
+    1.8 cm, 1 swing, but `turns1` to 3.8 cm, 4 swings. In `cadencia_right_turn` her hand
+    then moved 7.4 cm along his back, from 3.2.
+  - Laying the eased point on him as the explained point: `forward_ochos` went to 4 swings
+    and `cadencia_right_turn` to 4.
+- **Back to Fable:** `turns1` at 3 swings of about 1.5 cm over 40 counts, near the swing's
+  own size; and whether the table path's own excursions, where the place is clear, are the
+  clearance's.
+
+*Against main's anim files* (the contact table, `b14y` against `out/anim` as the main rebake
+left it, palm on % / off cm / fingertip cm; arm and hand "in" cm):
+
+`out/anim` in the main checkout held the rebake of `789bf80` for every clip but `turns1`
+(still from before items 9 to 12), so the comparison is with items 9 to 12 as merged.
+
+| clip | against main (beyond 2 %, 0.5 cm, 0.3 cm in) |
+|---|---|
+| `back_ochos` | his palm off 6.4 → 5.4 cm; **his forearm in her 0 → 8.6 cm**, at 3.70 only |
+| `turns1` | against the older file: palms off 1.6 → 2.6 (hers), 1.0 → 2.1 (his); as `molinete_right` |
+
+- The other 28 are the same within those.
+- No `CLEAR_FAIL` in any clip. Her arm is nowhere in him (0.0 cm in all 30), so her forearm
+  goes no further into him than before.
+- **His forearm in `back_ochos`:** 8.6 cm into her posed body at 3.70, on one measured
+  frame (0.00 counts over 2 cm, held 0.0 cm). The probe has it 0.4 cm. It came with easing
+  the floor's rise (`b14c` onward). With the floor eased toward zero (`b14b`) it was 0.0.
+  Her arm is raised further toward the arm end there for longer, and her posed body under
+  his forearm moves with it. It is reported, not fixed.
+
+**Rulings on items 13 and 14 as built (Fable, 2026-12-14).** Branch `fable-2011-15`.
+
+*Item 13, the forward ochos' heads: a real fault, cured in the content.* Her head 0.2 cm
+into his at count 2.00 is under my own floor and my "nowhere else" was wrong. It is where her
+first ocho lands in front of him, his chest already turning to her for the second. Content,
+`forward_ochos`, his second step only: `chest` 12 (16) and `open` 0.12 (0.07), which he
+leads from her first landing on. Her places refitted; no failure on either size in
+`forward_ochos`, `seq1` or `travelling_forward_ochos` (not changed). The shoulders' middles
+at their nearest go from 28.0 to 31.1 cm; her feet at her landings 22, 35, 32, 28 cm (22,
+33, 29, 28). Baked (`f6`, the characters' sizes, the clear solve on): her head 3.3 cm from his at its nearest and his 3.2 (count 1.90), nothing inside; both palms on 100 %; the gate clean. **Worse:** her hand's unexplained movement along his spine is 4.6 cm with 1 swing (1.2 cm and 0 swings in Opus's bake of the old content; the limit is 4 cm), so that warning is back in this clip; her fingertip 6.9 cm off; a tipped shoe of hers 0.3 cm under the floor at 2.20 (warns; not compared). `seq1` was not baked.
+`test_his_side_steps_in_the_forward_ochos_do_not_collect` holds the new 12 (my test).
+
+*Item 13, the back ochos' 3.6 cm, and the floor: one floor, 2 cm.* The 4 cm tier is
+withdrawn. `back_ochos` are danced in the close embrace, whose heads touch in the lessons
+(20.1's table: "close: chests together, heads touching"), and its first back step is the
+walk's. 3.6 cm there is the close embrace as chosen, not a fault. What the 4 cm tier was
+for, the knock at the collect, is under 2 cm and caught by the one floor. So: no head or
+hair inside the partner (as it is), and no head nearer than 2 cm anywhere; the bake goes on
+printing each head's nearest with its count and step. The warning's second tier comes out.
+
+*Item 14, `turns1` at 2.8 cm and 3 swings: not accepted as met, and the limit stays; the
+warning stands.* The path's excursion at 8.70 is not the clearance's movement: the place it
+left was already clear, so it is the path's choice of cost, and a hand that leaves a clear
+place and comes back is exactly what the warning is for. Both cures tried moved more than
+they saved, so none is taken. It is a warning, not the gate; `turns1` ships with it. Item 16
+below is the cure to try when the hands are next opened, not now.
+
+*`back_ochos`, his forearm 8.6 cm into her posed body at 3.70 on one frame: a fault until
+shown otherwise.* One frame of 8.6 cm is a flash the owner would see, and the two measures
+disagree by 8 cm, so one of them is wrong there. Item 15.
+
+**Items, for Opus.**
+
+15. **`back_ochos` at 3.70.** Render that frame and the ones each side from two orbit
+    angles and say which measure is right. If his forearm is in her: the eased floor must
+    not let a sample through that the clear table refused (the floor's ease is taken on
+    the far side only); acceptance, no frame of any clip over the clear limit on the posed
+    measure, item 14's numbers kept. If the posed measure is wrong there: say why, and the
+    line that prints it gets the reason.
+16. **(When the hands are next opened.)** The clear path does not leave a place that is
+    clear: a cell clear at this sample and the last keeps its place unless the next
+    sample's cell is not. Acceptance: `turns1` at most 2 swings with no other clip worse
+    than item 14 left it (`cadencia_right_turn` and `forward_ochos` named).
+17. **Item 13's warning to one tier** (2 cm anywhere), as ruled; the printed line stays.
+
+**Items 15 to 17 built (Opus, 2026-12-14).** Branch `solver-2011c`, on `fable-2011-15`. No
+content changed. All 30 clips are baked with the characters' sizes and the clear solve (tag
+`c15a`), and the release gate is clean in every one. There is no `CLEAR_FAIL`, and no arm of
+either dancer is in the partner on the posed measure (0.0 cm in all 30). Items 15 and 17 are
+met. Item 16 is built as ruled, but it acts in no clip, so it is taken out again.
+
+*Item 15, `back_ochos` at 3.70: the probe is right, and the posed measure read a point it
+does not trust.*
+- Rendered at 3.60, 3.63, 3.67, 3.70, 3.73, 3.77 and 3.80, from five cameras (tag `i15<view>`,
+  e.g. `back_ochos-i15right_hand.right_hand.c3.7.png`). Two show it: `right_hand` (from
+  behind her, on his right) and `top`. The others are `back_hand`, `behind_leader` and
+  `embrace_other`. On every frame his forearm lies on her back and along her left side,
+  outside her. The probe has it 0.4 cm in, under the 0.5 cm limit.
+- The 8.6 cm is a posed-mesh reading whose nearest face is over 5 cm from the point
+  (`POSED_TRUST`). By 17.13 its side is not known, so it counts neither way. The bake's own
+  line said so: "1 samples with a part read inside the partner over 5 cm from the nearest
+  face: the side not trusted, not counted (17.13); deepest 8.6 cm (his: forearm 25% ...,
+  count 3.70)".
+- **The fault:** `Contacts.posed` took the worst arm and hand from the rows before the
+  untrusted ones were set aside. So the contact line, the contact table and `ARM_INTO` all
+  used the reading the count had left out.
+- **The fix:** the arm and hand are taken from the rows after that. The arm's line now names
+  what it leaves out, and why: "contact his right arm: deepest 0.0 cm (...; the probe 0.4
+  cm); ...; left out, read inside over 5 cm from the nearest face, the side not trusted
+  (17.13; 20.11, item 15): 8.6 cm (forearm 25% in the partner's body, count 3.70)".
+  `test_an_untrusted_reading_is_not_the_worst_arm` runs `Contacts.posed` on such a frame.
+- It came with the eased floor only because her place there changed a little. That brought
+  the point on his forearm to where her nearest face is far. Nothing went into her, so the
+  floor is not changed. Item 14's numbers are kept: every clip but `forward_ochos` and `seq1`
+  (content) bakes the same motion as `b14y`.
+- In `back_ochos`' contact table: his arm 0.0 cm (8.6), his hand 0.1, untrusted 1. No other clip
+  had an arm or hand reading left out.
+
+*Item 17, the heads: one tier, 2 cm anywhere (bake `head_floor`).* The window of her forward
+step into him (`her_steps`' `into`) and the 4 cm tier are gone. `her_steps` keeps each step's
+landing and name for the printed line: "NOTE follower head nearness (20.11, item 13): nearest
+3.6 cm from the partner at count -0.60 (back_ochos step 1, back)". Below 2 cm it warns. The
+test still has the old collect (1.7 cm) warning. The molinete's 3.0 cm and the back ochos'
+3.6 cm do not warn.
+
+Heads at their nearest, cm (`c15a`); no head warns in any clip and none is inside:
+
+| clip | hers | his |
+|---|---|---|
+| `molinete_right`, `turns1` | 3.0 (10.00, molinete step 7, fwd) | 7.6, 7.5 (14.20) |
+| `forward_ochos` | 3.3 (1.90, step 2, fwd) | 3.2 (1.90) |
+| `seq1` | 3.5 (43.90, its forward ochos' step 2) | 3.4 (43.90) |
+| `back_ochos` | 3.6 (-0.60, step 1, back) | 4.2 (6.60, step 5, pivot) |
+| `travelling_back_ochos` | 4.3 (3.20) | 4.7 (3.10) |
+| `molinete_left` | 4.8 (8.00, step 8, fwd) | 7.8 (12.20) |
+| `travelling_forward_ochos` | 4.8 (5.50) | 5.8 (5.50) |
+| `walk_out`, `salida`, `cruzada` | 5.2, 5.5, 6.1 | 8.5, 7.9, 7.9 |
+| the other 19 | 6.6 to 9.0 | 7.9 to 9.9 |
+
+*Item 16: built as ruled, acting in no clip; taken out again.*
+- The rule as built: in her path, a cell clear at the sample before, at this one and at the
+  next is not left for one further from the wish. All 30 clips were baked with it (`c15a`).
+  None moves differently from `b14y`: the anim files are the same but for `forward_ochos`
+  and `seq1`, whose content changed, and `back_ochos`' contact numbers (item 15).
+- **`turns1`'s swing is the clearance's. My note on items 13 and 14 was wrong.** With
+  `--trace` the bake now writes her table and path beside the anim file
+  (`<name>.her_table.json`). From 7.60 to 7.80 no cell of her table is clear, at any place
+  or turn of her elbow. Her limb is beyond the limit by at least 1.0, 2.4, 2.7 and 1.2 cm
+  there. At the home place the best cells are 1.6, 2.9, 3.1 and 1.2 cm. The path goes out
+  to t +0.4 to be least deep: a cm inside costs 1000, a cell of t 5.
+  - "No floor" there meant that no row is clear, not that her place is: `floor_place` gives
+    0 for both. I read it as the first.
+  - Her hand along his spine, as keyed less as explained: +1.3 cm at 7.20, -1.3 at 7.80,
+    +1.3 at 9.20. That is the swing.
+  - The swings at 11.30 and 26.90 are the drifts of the last laying, as reported before.
+  - `turns1` stays at 2.8 cm and 3 swings.
+- **`forward_ochos` at 4.6 cm, 1 swing (the new content), is not the path's either.** Her path
+  never leaves t 0 there, and every cell on it is clear. Her wrist as solved stays within 2.2
+  cm of the explained point. The wrist as keyed rises from +0.9 cm at 2.60 to +4.9 at 3.00,
+  and is back to +1.2 by 3.30. That is the hand's last laying, after the clear solve.
+  - `seq1` has the same at 45.20, its forward ochos' 3.20: 5.4 cm and 2 swings (2.0 and 2
+    before the content), warning.
+- Item 16's acceptance is not met, so it is not kept. The dump stays: `--trace` writes
+  `<name>.her_table.json`, and `test_her_table_and_path_are_written_out_with_the_trace`
+  holds it.
+- **Back to Fable:**
+  - `turns1` at 7.60 to 7.80, where her table has no clear cell.
+  - The forward ochos' keyed hand at 2.70 to 3.30 (`forward_ochos`, and `seq1` at 45.20),
+    which warns since the content of item 13.
+
+| her hand along his spine, what neither her give nor her floor explains (`c15a`) | cm, swings |
+|---|---|
+| `back_ochos` | 2.1, 1 |
+| `forward_ochos` | **4.6, 1** (warns; the content of item 13) |
+| `travelling_back_ochos` | 1.6, 0 |
+| `seq1` | **5.4, 2** (warns; the same content) |
+| `turns1` | **2.8, 3** (warns; ruled to ship) |
+| `molinete_right`, `molinete_left` | 2.9, 1; 1.5, 0 |
+| `cadencia_right_turn`, `cruzada`, `salida` | 2.4, 1; 2.9, 1; 2.7, 1 |
+
+*Against main's anim files* (the contact table, `c15a` against `out/anim` in the main checkout,
+a complete bake of `789bf80`; palm on % / off cm / fingertip cm; arm and hand "in" cm):
+
+| clip | against main (beyond 2 %, 0.5 cm, 0.3 cm in) |
+|---|---|
+| `back_ochos` | his palm off 6.4 → 5.4 cm |
+| `seq1` | her palm off 0.9 → 2.0 cm; her fingertip 5.2 → 7.5 cm (the content of item 13) |
+
+- The other 28 are the same within those. `forward_ochos` included: her palm off 0.4 → 0.6, his
+  fingertip 2.5 → 2.8.
+- Arms: 0.0 cm in all 30, as on main. Hands: 0.2 cm at most.

@@ -106,3 +106,15 @@ def test_a_peel_is_let_go_at_a_rate():
     foll = sample(couple, RIG).follower
     k = np.searchsorted(sample(couple, RIG).u, 10.47)
     assert foll.ball["LF"][k, 2] >= TOE_CLEAR - 1e-6  # her heel comes down with her toe clear
+
+
+def test_her_steps_are_named_for_the_heads():
+    # Items 13 and 17: the bake names the step a head's nearness falls in.
+    couple = solve_figure(LIB.figures["molinete_right"], MOTION, strict=False, lib=LIB)
+    steps = sample(couple, MOTION).her_steps
+    fwd = [
+        s["land"] for s in steps if s["what"].startswith("molinete_right") and "fwd" in s["what"]
+    ]
+    assert fwd == [6.0, 10.0]
+    assert {"land": 10.0, "what": "molinete_right step 7, fwd"} in steps
+    assert all(set(s) == {"land", "what"} for s in steps)

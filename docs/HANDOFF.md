@@ -5321,3 +5321,60 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - Her hand in the ochos: the clearance wins over the give, its floor eased over half a count,
   and the warning counts what neither explains (item 14, with acceptance for the five clips
   that still warn).
+
+## SOLVER 20.11 items 13 and 14: built; heads in the ochos and `turns1` back to Fable (Opus, 2026-12-14)
+
+- Branch `solver-2011b`, on main `8aa2a42`. No content changed. All 30 clips are baked
+  (`b14y`), the gate is clean and there is no `CLEAR_FAIL`. The numbers are in SOLVER
+  20.11's last note.
+- **Item 13:** `poses.json` carries `her_steps`, with the window of each forward step into
+  him in a turn. The bake prints each head's nearest point with its count and step, and
+  warns under 2 cm, or under 4 cm outside the window. The test shows the old collect
+  (1.7 cm) warns.
+  **Back to Fable:** it warns in `forward_ochos` and `seq1` (heads touching at her forward
+  step 2, no turn) and in `back_ochos` (her head 3.6 cm at -0.60). Those numbers were left
+  out of my items 9 to 12 notes.
+- **Item 14:** her place is the give's line plus the floor's rise, eased (`floor_place`,
+  `eased_floor`). Met in `back_ochos` 2.1/1, `forward_ochos` 1.2/0, `travelling_back_ochos`
+  1.6/0 and `seq1` 2.0/2. The molinetes are no worse (2.9/1, 1.5/0).
+  **Back to Fable:** `turns1` at 2.8 cm, 3 swings (from 4.2/6). One swing follows the
+  table path's own excursion where her place is clear; two are 1.5 cm drifts of the final
+  laying.
+- **Reported, not fixed:** in `back_ochos` his forearm is 8.6 cm into her posed body on one
+  frame at 3.70 (the probe has it 0.4).
+- `--trace` now also prints her wrist as keyed, as solved and as explained.
+
+## SOLVER 20.11: rulings on items 13 and 14; the forward ochos' heads in the content (Fable, 2026-12-14)
+
+- Branch `fable-2011-15`, on `solver-2011b`. Clips to rebake: `forward_ochos`, `seq1`.
+- `forward_ochos`: with her second ocho his chest 12 (16) and the opening 12 cm (7): her
+  head was 0.2 cm into his at count 2. Baked: her head 3.3 cm from his at its nearest and his 3.2 (count 1.90), nothing inside; both palms on 100 %; the gate clean. **Worse:** her hand's unexplained movement along his spine is 4.6 cm with 1 swing (1.2 cm and 0 swings in Opus's bake of the old content; the limit is 4 cm), so that warning is back in this clip; her fingertip 6.9 cm off; a tipped shoe of hers 0.3 cm under the floor at 2.20 (warns; not compared). `seq1` was not baked.
+- The heads' floor is one tier, 2 cm anywhere (item 17); `back_ochos` at 3.6 cm is the close
+  embrace.
+- `turns1` at 2.8 cm / 3 swings keeps its warning; limit unchanged; item 16 for later.
+- `back_ochos`, his forearm 8.6 cm on one frame at 3.70: item 15, look at the frame.
+
+## SOLVER 20.11 items 15 to 17: built; item 16 back to Fable (Opus, 2026-12-14)
+
+- Branch `solver-2011c`, on `fable-2011-15`. No content changed. All 30 clips are baked
+  (`c15a`). The gate is clean, there is no `CLEAR_FAIL`, and no arm is in the partner
+  (0.0 cm in all 30). The numbers are in SOLVER 20.11's last note.
+- **Item 15:** the renders at 3.60 to 3.80 (`right_hand`, `top` and three more) show his
+  forearm on her back, not in her. The probe is right (0.4 cm).
+  - The 8.6 cm was a posed reading that 17.13 does not trust, and the bake had said so. But
+    the worst arm was taken before such readings were set aside.
+  - Now it is taken after, and the arm's line names what it leaves out, and why.
+  - The floor is unchanged.
+- **Item 17:** the heads warn under 2 cm anywhere; the window and the 4 cm tier are gone.
+  No clip warns. The nearest is 3.0 cm (the molinete's forward step), then `forward_ochos`
+  3.3 / 3.2.
+- **Item 16:** built as ruled and baked in all 30 clips; it changed none, so it is out again.
+  - `turns1` at 7.60 to 7.80: her table has no clear cell anywhere. My earlier note was
+    wrong: "no floor" there meant that no row is clear.
+  - `forward_ochos` (4.6 cm, 1 swing) and `seq1` (5.4 cm, 2 swings) warn since the content of
+    item 13. That comes from the hand's last laying at 2.70 to 3.30, not from the path.
+  - `--trace` now writes `<name>.her_table.json` for such looks.
+  - **Back to Fable:** both.
+- Contacts against main's complete `789bf80` bake: `back_ochos` his palm off 6.4 → 5.4 cm.
+  `seq1`: her palm off 0.9 → 2.0 and her fingertip 5.2 → 7.5 (content). The other 28 are the
+  same.

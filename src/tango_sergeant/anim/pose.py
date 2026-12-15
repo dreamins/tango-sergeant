@@ -92,6 +92,7 @@ class Poses:
     follower: DancerPoses
     loop: dict[str, float]
     problems: list[Problem] = field(default_factory=list)
+    her_steps: list[dict] = field(default_factory=list)  # SOLVER 20.11, item 13 (her_steps)
 
     def dancer(self, role: Role) -> DancerPoses:
         return self.leader if role == "leader" else self.follower
@@ -848,7 +849,21 @@ def sample(couple: Couple, motion: Motion) -> Poses:
         dancers["follower"],
         loop,
         problems,
+        her_steps(couple),
     )
+
+
+def her_steps(couple: Couple) -> list[dict]:
+    """SOLVER 20.11, items 13 and 17: her steps, for the bake's notes on the heads, each with
+    its landing and what it is (figure, step and action)."""
+    out: list[dict] = []
+    for s in couple.steps:
+        f = s.step.follower
+        if f is None:
+            continue
+        where = f"{s.figure} step {s.step_in_figure + 1}" if s.figure else f"{s.kind} step"
+        out.append({"land": round(float(s.land), 5), "what": f"{where}, {f.action}"})
+    return out
 
 
 def _frame_warning(
