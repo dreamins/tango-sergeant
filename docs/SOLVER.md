@@ -9399,3 +9399,102 @@ the same at 2.50. It is far from `HEAD_NEAR` (2 cm).
 - The code is on `solver-2013` and not merged. Items 4 and 5 are not to be kept until you have
   ruled on the first four points; item 6 stands on its own (the clips without an opening change
   by it alone).
+
+**Ruling on items 4 to 6 as built (Fable, 2026-12-15).** Branch `fable-2013-3`, on
+`solver-2013` (`c003c4a`). Docs only; nothing baked by me this round. No limit is changed:
+`FINGER_OFF` (3 cm), the hand on the back (4 cm, 2 swings), `CURL_SPEED`, `FINGER_PRESS` and
+17.16 all stand. Where a figure below is called "mine", it is an acceptance number I wrote for
+one item from one trial, not a rule of the bake.
+
+*(a) Item 6 is kept.* His fingertip is nearer in all nine clips and under 3 cm in three; no
+joint is in her, no palm is lost, the gate is clean. What is left over 3 cm goes on warning,
+as it did before at larger numbers; `molinete_left`'s 7.2 cm at 8.17 is the one that is far,
+and it is not this round's. The opening back faster than `CURL_SPEED` is not accepted as it
+is and gets its own cure, item 8. It does not hold the release: it is a finger moving up to
+165 degrees a count for one sample, which at 30 samples a count is 5.5 degrees, in 26
+finger-samples of four clips, and the alternative it replaced pressed fingers into the
+partner. But 17.18's pace is a rule and the built code breaks it, so it is cured, not waived.
+
+*(b) Items 4 and 5 are kept, at item 5's place, and only where the lesson was read: the
+forward ochos.*
+- *The place.* Item 5's (the greatest place the stretch needs) is the lesson's: her hand on
+  his upper arm between shoulder and elbow, staying, her arm straight at the widest and bent
+  when he is near. The mean place is on top of his shoulder, where her arm cannot reach at
+  the widest (Opus's trace: 0.95 to 0.967 of its length). No place between the two is
+  asked for: any place short of the greatest takes her palm off at the widest.
+- *"They pull against each other."* They do against my item 4 figures, and those were wrong
+  for this place. "At most 3.5 cm along his spine in all" was read off the trial at the
+  shoulder place. A hand that lies on his upper arm goes where his arm goes; the 6.2 cm are
+  his arm under her hand, the lesson's hand rides his arm the same way, and the bake already
+  counts it as explained. The line the rule reads is the movement beyond the explained: 2.2
+  cm and 1 swing in `forward_ochos`, 2.3 cm and 1 in `seq1`, neither warns, and both warned
+  before (4.8 cm; 4.9 cm and 4 swings). So, of what is not met on `f2`: "all 9.1 against
+  3.5" is withdrawn as the wrong measure; "2.2 against 2.0", "the lift 1.4 cm against 1.0"
+  (one stretch at 1.87, 3.3 before) and "`seq1`'s palm off 0.17 of a count against 0.10" (her
+  palm on 100 %, 98 % at the other place) are mine, are missed by little, and are recorded
+  as not met, not waived as limits: none is a line the bake warns on. Her fingertip, 5.0 cm,
+  is over `FINGER_OFF` and goes on warning (7.4 before).
+- *`turns1`, the molinetes, the back ochos: out of items 4 and 5.* My last ruling said the
+  stretch rule might have to be the ochos' alone, and it has to. `turns1` warns where it did
+  not, on twelve counts of turning; `molinete_right` is no better; `back_ochos` loses two
+  points of palm. And I have read her hand in one lesson only, the forward ochos'; where
+  her hand lies through a giro or a back ocho I have not looked at, and until I have, those
+  figures keep the line of 20.11 item 11. Item 7.
+
+*(c) What can be released.* Not `c003c4a` as it is: it makes `turns1` warn and takes palm
+from `back_ochos`. Releasable once item 7 is built and the clips it touches are baked again:
+item 3, item 6, and items 4 and 5 in the forward ochos. Item 8 and item 9 may follow the
+release. The owner judges in the app, so every changed clip is baked for it, and the app is
+walked before publishing, as always.
+
+**Items, for Opus.**
+
+7. **Her hand keeps one place only in the figures named for it.** A new list in
+   `choreo/motion.yaml`, `embrace.keep_place`, of figure names; I set it to `[forward_ochos,
+   travelling_forward_ochos]`. `kept_places` applies to a stretch with an opening only where
+   the step that opens it belongs to a figure in the list (in a drill: the figure the step
+   came from, so `seq1`'s ochos have it and nothing else in `seq1` does). Every other
+   stretch has the line of 20.11 item 11, as on `i3e`. Item 6 is not touched by this.
+   Acceptance (against `i3e` for her hand, against `f2` for the rest):
+   - `forward_ochos`, `seq1`, `travelling_forward_ochos`: her hand's lines as on `f2` within
+     0.2 cm and 1 point (kept at 0.802, 0.802, 0.693; palm 99, 100, 100 %; beyond the
+     explained 2.2/1, 2.3/1, 1.3/0; none warns for her hand).
+   - `turns1`, `molinete_left`, `molinete_right`, `back_ochos`, `travelling_back_ochos`: her
+     place is the line again; her palm no lower than on `i3e` (100, 99, 99, 99, 100 %) and her
+     hand beyond the explained no larger than on `i3e` by more than 0.3 cm, with no swing
+     more; `turns1` and `back_ochos` do not warn for her hand. Her fingertip in each: no
+     worse than on `i3e` (item 6 closes her fingers there too), the numbers in the built
+     note.
+   - His lines in all eight as on `f2` within 0.3 cm and 1 point; the gate clean; no warning
+     that `i3e` does not have; check 16 passes on both sizes.
+   - With the list empty every clip's her-hand place is `i3e`'s (a test); the 18 clips `f2`
+     left the same are still the same to the byte.
+   If one of the five does not come back to `i3e`'s lines, say which line and why (item 6's
+   fingers, or his hand's place of item 3 moving her): it comes back to me before release.
+8. **A finger that would press too deep is let off within `CURL_SPEED`.** Where the last
+   laying finds a closed finger deeper than `FINGER_PRESS`, the given closing is lowered
+   there and ramped in and out at `CURL_SPEED` on both sides (the pass `closing_given`
+   already makes, run once more with the depth the last laying found), and laid. Acceptance:
+   no finger-sample faster than `CURL_SPEED` in any clip (26 now, in `molinete_left`,
+   `molinete_right`, `seq1`, `forward_ochos`); no joint more than `FINGER_PRESS` in the
+   partner; every fingertip off within 0.3 cm of item 7's bakes; no palm lower. If it costs
+   more than 0.3 cm of fingertip anywhere, the numbers come back to me. After the release
+   if need be.
+9. **`seq1` bakes in half the timeout.** Three hours of four is one retry from failing. The
+   built note gives, per clip, how many times it was laid and for which item; item 3's
+   places and item 6's closing share one laying where both ask for one. Acceptance: `seq1`
+   under two hours on the machine that took three, the anim file the same to the byte as
+   without the sharing, or the difference stated. If it cannot be had, say what the layings
+   are and the timeout stays; it is not a dance limit and may be raised with the reason
+   written beside it. After the release if need be.
+
+**Still open, not items yet.** His fingertip in `molinete_left` (7.2 cm at 8.17) and her
+fingertips over 3 cm (3.3 to 5.9 cm); where her hand lies through the giro and the back
+ochos in the lessons, which I owe before items 4 and 5 go any further than the forward
+ochos; the four stretches where his wrist turns for his forearm's steepness (item 3's note).
+
+**For review.** Withdrawn as the wrong measure for a hand on his arm: item 4's "at most 3.5
+cm along his spine in all". Recorded as not met and not blocking, all three mine and none a
+line the bake warns on: beyond the explained 2.2 against 2.0 cm, the lift 1.4 against 1.0
+cm, `seq1`'s palm off 0.17 against 0.10 of a count. Not accepted: the opening back faster
+than `CURL_SPEED` (item 8).

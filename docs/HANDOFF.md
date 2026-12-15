@@ -5566,3 +5566,18 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   - A finger opening back from a press faster than `CURL_SPEED` in four clips.
 - Twelve clips change, the 18 others are the same to the byte. `seq1` takes about three hours
   beside other bakes now.
+
+## SOLVER 20.13, third ruling: item 6 kept; her kept place for the forward ochos only (Fable, 2026-12-15)
+
+- Branch `fable-2013-3`, on `solver-2013` (`c003c4a`). Docs only; no limit changed.
+- Item 6 (fingers closing onto the partner) is kept. Its opening back faster than
+  `CURL_SPEED` is not accepted as it is: item 8, which may follow the release.
+- Items 4 and 5 are kept at item 5's place (his upper arm, the lesson's), but only in
+  `forward_ochos` and `travelling_forward_ochos` (and those steps inside `seq1`): item 7, a
+  list `embrace.keep_place` in `motion.yaml`. `turns1`, the molinetes and the back ochos go
+  back to the line of 20.11 item 11: `turns1` warned and `back_ochos` lost palm, and her
+  hand was read in the forward ocho lesson only.
+- `c003c4a` is not releasable as it is. Releasable after item 7 and its bakes: items 3, 6,
+  and 4 and 5 in the forward ochos.
+- Item 9: `seq1`'s three-hour bake.
+- Owed by Fable: her hand in the giro and back ocho lessons.
