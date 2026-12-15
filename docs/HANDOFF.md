@@ -5436,3 +5436,20 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   (tags `h6`, `h6ov`, `i3`, in this worktree's `out/`). The gate is clean in all 28.
   Contacts are within 1 cm of main's bakes, but her fingertip off in `back_ochos` (5.9 →
   7.1 cm) and his palm off at most in `walk_in_right` (0.0 → 1.5 cm). For the app, the 24 need a rebake once merged.
+
+## SOLVER 20.12: the larger forward ochos written; the left molinete stays (Fable, 2026-12-14)
+
+- Branch `fable-gusto-3`, on `solver-2012`. Content, notes and tests; no code, no limit
+  changed. Numbers in SOLVER 20.12's last note.
+- `forward_ochos` (and `seq1`): `hips_out` 0.05 from her first step to her last, `open` 0.16,
+  0.15, 0.14. Her feet 29, 46, 44, 36 cm apart (22, 35, 32, 28), her path 152 cm (116).
+  Baked (`g3`): heads 4.2 and 4.5 cm; the gate is clean.
+- `travelling_forward_ochos`: his steps back 32, 30, 30, 16 cm, `hips_out` 0.09. Her feet
+  40 and 41 cm in the full ochos (30, 32); paths 107 and 124 cm (84, 92). Baked (`g3`):
+  heads 4.3 and 7.3 cm; the gate is clean; his hand on her back warns (4.6 cm, 2 swings).
+- The left molinete is not changed: `open` 0.12 puts the pelvises at 57 cm (check 5) at the
+  real ceiling. No breathing goes in. Her side step (baldosa, salida) waits for item 4.
+- For review: two of Opus's tests changed without an assertion altered
+  (`test_solver_2012.py`, `test_open.py`); the heads line on the default sizes.
+- To rebake for the app: `forward_ochos`, `seq1`, `travelling_forward_ochos`, with the 24 of
+  `solver-2012`.

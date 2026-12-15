@@ -17,30 +17,6 @@ from tango_sergeant.cli import _with_steps
 LIB = load_library()
 MOTION = load_motion()
 
-# SOLVER 20.12, gap 1: the ochos' larger size, written for item 1's acceptance.
-LARGER = {
-    "forward_ochos": [
-        "forward_ochos.0.leader.hips_out=0.07",
-        "forward_ochos.3.leader.hips_out=0",
-        "forward_ochos.0.follower.place={x: 0.024, y: 0.410}",
-        "forward_ochos.1.follower.place={x: 0.358, y: -0.403}",
-        "forward_ochos.2.follower.place={x: 0.404, y: 0.251}",
-        "forward_ochos.3.follower.place={x: 0.162, y: 0.173}",
-    ],
-    "travelling_forward_ochos": [
-        "travelling_forward_ochos.0.leader.hips_out=0.09",
-        "travelling_forward_ochos.3.leader.hips_out=0",
-        "travelling_forward_ochos.0.leader.place={x: -0.32, y: 0.08}",
-        "travelling_forward_ochos.1.leader.place={x: -0.30, y: -0.02}",
-        "travelling_forward_ochos.2.leader.place={x: -0.30, y: 0.0}",
-        "travelling_forward_ochos.3.leader.place={x: -0.16, y: 0.0}",
-        "travelling_forward_ochos.0.follower.place={x: -0.023, y: 0.007}",
-        "travelling_forward_ochos.1.follower.place={x: 0.401, y: -0.153}",
-        "travelling_forward_ochos.2.follower.place={x: 0.404, y: 0.210}",
-        "travelling_forward_ochos.3.follower.place={x: 0.274, y: 0.070}",
-    ],
-}
-
 
 def _with(motion, section: str, **values):
     part = getattr(motion, section).model_copy(update=values)
@@ -59,12 +35,13 @@ def _solved(name: str, motion=MOTION, steps=None):
 # Item 1 -------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("larger", [False, True], ids=["today", "larger"])
 @pytest.mark.parametrize("name", ["forward_ochos", "travelling_forward_ochos"])
-def test_her_free_foot_goes_round_the_standing_shoe(name, larger):
+def test_her_free_foot_goes_round_the_standing_shoe(name):
     # Item 1: her own shoes at most 1.5 cm into each other (6 to 9 cm with the larger size
-    # before; 1.4 and 0.9 in today's content), her feet within check 6's speed.
-    couple, poses = _solved(name, steps=LARGER[name] if larger else None)
+    # before item 1), her feet within check 6's speed. The larger size was a list of step
+    # overrides here until it became the content (2026-12-14, 20.12 "written"): the figures
+    # as they are now are the larger ones, so the one case is left.
+    couple, poses = _solved(name)
     report = check(couple, poses, MOTION)
     assert report.metrics["own_shoe_overlap_follower"] <= 0.015
     assert not [f for f in report.failures if f.startswith(("6 ", "7c "))]

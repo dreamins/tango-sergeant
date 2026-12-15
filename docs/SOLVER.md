@@ -8346,7 +8346,7 @@ room in the content or the arm. Item 19. `turns1` ships with its warning as it i
     placement's, item 18's); every clip's spans listed once in the built note, so the
     content's owner can see where an arm has no place.
 
-### 20.12 Where we are furthest from the lessons, figure by figure (Fable, 2026-12-14) **[measured; no content changed: the ochos' larger size is written here and waits for item 1; items 1 to 5 to build. Items 1, 2 and 5 built and met; item 3 printed, the left molinete reaching 50.0 / 37.9 cm at most, back to Fable; item 4 not built; see the note at the end (Opus, 2026-12-14)]**
+### 20.12 Where we are furthest from the lessons, figure by figure (Fable, 2026-12-14) **[measured; no content changed: the ochos' larger size is written here and waits for item 1; items 1 to 5 to build. Items 1, 2 and 5 built and met; item 3 printed, the left molinete reaching 50.0 / 37.9 cm at most, back to Fable; item 4 not built; see the note at the end (Opus, 2026-12-14). The larger ochos are written, with every head 4 cm clear; the left molinete stays; no breathing: the last note (Fable, 2026-12-14)]**
 
 The owner: "they BOTH don't do enough"; the follower travels too little; no fixed chest
 distance; the video outranks the owner. Every figure measured the same way on the
@@ -8638,3 +8638,93 @@ contact table moves under 1 cm but in three places: her fingertip off in `back_o
 7.1 cm), his palm off at most in `walk_in_right` (0.0 → 1.5 cm, on 100 % still), and his palm
 in `back_ochos`, better (96 → 100 %, off 5.4 → 1.4 cm). Her tipped shoe under
 the floor is the same or 0.03 cm less in every clip (it warned before, 0.3 to 0.4 cm).
+
+**The larger forward ochos written; the left molinete and the breathing ruled (Fable,
+2026-12-14).** Branch `fable-gusto-3`, on `solver-2012`. Content, its notes and tests only; no
+solver code, no limit changed. `verified: false`, guessed sizes.
+
+*`forward_ochos` (and `seq1`, which contains it).* The values written above for item 1
+(`hips_out` 0.07 from her first step, the openings as they were) brought her head to 0.9 cm
+from his as her first ocho landed. What was tried, her places refitted each time, on the
+characters' sizes (her feet apart at her four landings; the heads as `tango anim check` prints
+them, item 5):
+
+| his steps 0 to 2: `open`, and `hips_out` | her feet apart | her path | pelvises | her head / his |
+|---|---|---|---|---|
+| before: 0.14, 0.12, 0.10; none | 22 35 32 28 | 116 | 31-49 | 3.4 / 3.3 |
+| 0.14, 0.12, 0.10; 0.07 from her first step | 29 45 42 34 | 147 | 32-56 | **1.1** / 4.4 |
+| the same; 0.09 from her second step | 22 42 45 36 | 144 | 57, fails 5 | **2.4 in** / 4.4 |
+| 0.18, 0.18, 0.16; none | 26 42 41 33 | 140 | 32-54 | 4.2 / 4.4, fails 16 (his hand, 58.5 of 54.5 cm) |
+| 0.16, 0.16, 0.14; 0.05 | 29 47 45 36 | 154 | 57, fails 5 | 4.2 / 4.5 |
+| 0.15, 0.14, 0.14; 0.06 | 29 46 45 37 | 154 | 32-56 | 3.0 / 4.5 |
+| **0.16, 0.15, 0.14; 0.05 (written)** | **29 46 44 36** | **152** | 32-56 | **4.2 / 4.5** |
+
+What the heads need is the opening, not the hips: `hips_out` leans the two chests toward each
+other (20.11 item 4), so of the 19 to 21 cm between the pelvises that check 5 allows, the more
+is `open` the further apart the heads are, until his hand leaves her back (check 16, at 18 cm
+of `open`). The written one is at check 5's 56 cm. His feet, his turns and his chest (12 and
+16 degrees) are untouched; a larger chest was tried before and puts the heads together (K1).
+Both sizes pass with no failure; her own shoes are not in each other at all (7c prints
+nothing for the figure; in `seq1` hers 1.3 cm at the most, in a step back of another figure).
+Baked on the characters' sizes (tag `g3`, in the worktree's `out/`): **her head 4.2 cm from
+him and his 4.5 at the nearest, both at count 6.70, the close** (the check's line says the
+same, to 0.1 cm); the gate is clean (nothing jumpy, nothing uncleared); his palm on her back
+100 % of the counts (1.8 cm off at most), hers 99 % (2.1 cm). It still warns, as before
+this change: her hand on his back moves 4.8 cm beyond what her give and the floor explain,
+in one swing (4.6 before; item 18 of 20.11, the bake's); her middle fingertip 7.2 cm off and
+his ring fingertip 4.7 cm off; her tipped shoe 0.3 cm under the floor. `seq1` is not baked
+here.
+
+*`travelling_forward_ochos`.* As P5 above: his steps back 32, 30, 30 and 16 cm (24, 20, 20,
+13), `hips_out` 0.09 from her first step to her last, the openings (8, 7, 8 cm), turns and
+chest as they were. Her feet 12, 40, 41 and 34 cm apart (13, 30, 32, 22); his pelvis goes 107
+cm and hers 124 (84, 92); pelvises 34 to 54 cm; her feet 4.3 m/s at the fastest. Tried and
+not taken: his steps 6 cm longer still (her free foot 4.9 cm into the foot he stands on,
+check 7b); openings of 13 cm with `hips_out` 0.07 (pelvises 57 cm, and her own shoes 3.4 cm
+in each other). Both sizes pass; own shoes 0.5 cm (hers) and 1.2 (his) on the default sizes,
+nothing on the characters'. Baked (`g3`): **her head 4.3 cm from him at the nearest (count
+1.80), his 7.3**; the gate is clean; her palm on 100 %, his 99 % (off for 0.10 of a count, 2.4
+cm). It warns: his hand on her back moves 4.6 cm along her spine in 2 swings (the limit is
+4), his middle fingertip 8.7 cm off at 5.33, her pinky tip 4.5 cm. **For Opus to look at**
+when the clips are rebaked: whether his hand's 4.6 cm is the larger figure's (his hand has
+further to follow her now) or was there in `h6ov`; I did not bake the figure before the
+change in this round.
+
+*On the default sizes the heads line reads "1.0 cm into the partner at count 6.70"* for both
+ochos and `seq1`, before this change and after it alike. `heads.json` is measured on the
+characters, so on other bodies the line means little; the bake and the `--rig` run are the
+ones to read. Worth a word in the line itself (Opus, small).
+
+*The tests.* `test_his_side_steps_in_the_forward_ochos_do_not_collect` holds her first three
+landings at 27, 44 and 42 cm at least (was 20, 31, 27) and her path at 145 cm;
+`test_the_travelling_forward_ochos_travel_as_far_as_a_walk` is new (her feet 39 and 40 cm, the
+paths 105 and 120 cm). **Two of Opus's tests changed, for review, no assertion altered:**
+`test_solver_2012.py::test_her_free_foot_goes_round_the_standing_shoe` applied the larger size
+as step overrides, which on the larger content doubled it (pelvises 58 cm); the overrides and
+the "larger" case are gone and the test runs on the figures as they are. `test_open.py`'s
+`opened()` now also sets the figure's `hips_out` to 0: `test_both_stand_upright_while_it_is_open`
+is about `open` alone, and `hips_out` leans the two by design.
+
+*The left molinete: it stays as it is (`open` 0.10, `hips_out` 0.09; 48.2 / 36.4 cm).* Item 3's
+row "held open 0.12, 50.0 / 37.9, passes" was printed with the ceiling at 60. At the real 56
+it does not pass here, with or without her places refitted, on either size: pelvises 57 cm
+at count 6.53, her back step (check 5); `open` 0.11 fails the same way by less than half a
+centimetre; 0.12 with `hips_out` 0.08 too (49.1 / 37.2). So today's content is already at
+the 56 cm. The 56 is the largest distance read in the lessons (20.11), and I do not move it
+for 1.8 cm of circle. The left turn is 4 cm of radius and 6 cm of step short of the right
+one; what would bring it level is her side step's shoes (item 3's 5.7 cm at 0.14) and the
+ceiling together, not content.
+
+*Breathing: none goes in.* Left, it gives 48.2 / 36.5: nothing. Right, at 0.10 it gives
+50.3 / 40.8 against the held 52.0 / 42.5 that is in the content: smaller, under item 8's 42
+cm apart, and her head at the 2.0 cm floor. Also tried here on the left: `open` 0.12 with
+0.10 on her back steps only (49.6 / 37.6, pelvises 57 cm on the other back step). The
+lessons' embrace does breathe (DANCE_RULES); ours gets no size from it while the largest
+distance is where the checks stop it, so the held opening stays until the breathing is
+wanted for its look.
+
+*Her side step in the baldosa and the salida (gap 3): not written.* It waits for item 4,
+which is not built; nothing else in the ranking is unblocked by items 1, 2 and 5.
+
+*Clips this content changes:* `forward_ochos`, `seq1`, `travelling_forward_ochos`. They need
+a rebake for the app, with the 24 that `solver-2012`'s code changes.
