@@ -5581,3 +5581,16 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   and 4 and 5 in the forward ochos.
 - Item 9: `seq1`'s three-hour bake.
 - Owed by Fable: her hand in the giro and back ocho lessons.
+
+## SOLVER 20.13: her hand in the back ocho and molinete lessons; items 10 and 11 (Fable, 2026-12-15)
+
+- Branch `fable-2013-4`, on `fable-2013-3`. Docs only; no limit changed.
+- Back ocho lesson: her hand on his upper arm just below the shoulder, one place, fingers
+  together on his sleeve. Molinete lesson: her hand flat on his back, and it travels about a
+  hand's width as the embrace breathes.
+- Ruling: the kept place goes to `back_ochos` and `travelling_back_ochos` (item 10), not to
+  the molinetes or `turns1`, which keep 20.11 item 11's line.
+- `back_ochos` keeps the mean place (a second list, `embrace.keep_place_mean`): two trial
+  bakes (`r5a`, `r5b`) show its palm leaves the further down his arm the place is, and
+  that the forward ochos need item 5's place.
+- Item 11: a trace of what holds each fingertip still over 3 cm; no cure yet.
