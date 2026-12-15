@@ -68,6 +68,7 @@ def poses_json(poses: Poses, motion: Motion | None = None) -> str:
         "loop": {k: round(v, DECIMALS) + 0.0 for k, v in poses.loop.items()},
         "leader": _dancer(poses.leader),
         "follower": _dancer(poses.follower),
+        "her_steps": poses.her_steps,  # SOLVER 20.11, item 13: the heads' notes name the step
     }
     if motion is not None:
         doc["her_left"] = motion.embrace.her_left.model_dump()

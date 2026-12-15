@@ -106,3 +106,17 @@ def test_a_peel_is_let_go_at_a_rate():
     foll = sample(couple, RIG).follower
     k = np.searchsorted(sample(couple, RIG).u, 10.47)
     assert foll.ball["LF"][k, 2] >= TOE_CLEAR - 1e-6  # her heel comes down with her toe clear
+
+
+def test_her_forward_steps_into_him_in_a_turn_are_marked_for_the_heads():
+    # Item 13: the bake names the step a head's nearness falls in, and allows under 4 cm only
+    # within her forward step into him in a turn, from its release to her next landing.
+    couple = solve_figure(LIB.figures["molinete_right"], MOTION, strict=False, lib=LIB)
+    steps = sample(couple, MOTION).her_steps
+    into = [s for s in steps if "into" in s]
+    assert [s["land"] for s in into] == [6.0, 10.0]
+    assert all(s["what"].endswith(", fwd") for s in into)
+    assert all(s["land"] - 1.0 < s["into"][0] < s["land"] < s["into"][1] for s in into)
+    assert [s["into"][1] for s in into] == [7.0, 11.0]
+    ochos = solve_figure(LIB.figures["forward_ochos"], MOTION, strict=False, lib=LIB)
+    assert not [s for s in sample(ochos, MOTION).her_steps if "into" in s]  # no turn

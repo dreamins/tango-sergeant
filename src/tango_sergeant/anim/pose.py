@@ -92,6 +92,7 @@ class Poses:
     follower: DancerPoses
     loop: dict[str, float]
     problems: list[Problem] = field(default_factory=list)
+    her_steps: list[dict] = field(default_factory=list)  # SOLVER 20.11, item 13 (her_steps)
 
     def dancer(self, role: Role) -> DancerPoses:
         return self.leader if role == "leader" else self.follower
@@ -848,7 +849,36 @@ def sample(couple: Couple, motion: Motion) -> Poses:
         dancers["follower"],
         loop,
         problems,
+        her_steps(couple, u, dancers["follower"].contact),
     )
+
+
+def her_steps(couple: Couple, u: np.ndarray, contact: dict[str, np.ndarray]) -> list[dict]:
+    """SOLVER 20.11, item 13: her steps, for the bake's notes on the heads. Each has its landing
+    and what it is; her forward step into him in a turn (a `fwd` on which her hips turn) has
+    ``into``, from that step's release (its foot leaving the floor) to her next landing, where
+    the heads may come nearer than elsewhere."""
+    steps = [s for s in couple.steps if s.step.follower is not None]
+    out: list[dict] = []
+    for i, s in enumerate(steps):
+        f = s.step.follower
+        assert f is not None
+        where = f"{s.figure} step {s.step_in_figure + 1}" if s.figure else f"{s.kind} step"
+        rec: dict = {"land": round(float(s.land), 5), "what": f"{where}, {f.action}"}
+        if f.action == "fwd" and f.turn != 0.0 and f.foot is not None:
+            before = steps[i - 1].land if i > 0 else float(u[0])
+            after = steps[i + 1].land if i + 1 < len(steps) else float(u[-1])
+            on = contact[f.foot]
+            release = before
+            for k in range(len(u) - 1, 0, -1):
+                if u[k] > s.land or u[k] <= before:
+                    continue
+                if on[k - 1] and not on[k]:
+                    release = float(u[k])
+                    break
+            rec["into"] = [round(release, 5), round(float(after), 5)]
+        out.append(rec)
+    return out
 
 
 def _frame_warning(

@@ -1002,4 +1002,75 @@ def test_her_place_is_one_line_of_how_far_her_shoulder_is_from_his():
     a, b = line([0.30, 0.301, 0.299] * 5, [0.6, 0.7, 0.5] * 5)
     assert (a, b) == (pytest.approx(0.6), 0.0)
     assert "HER_BASE[:] = eased(resample(ks, places, n), spc, HER_EASE)" in SOURCE
-    assert "unexplained.append(" in SOURCE and "what her give does not explain" in SOURCE
+    assert (
+        "unexplained.append(" in SOURCE and "what neither her give nor her floor explains" in SOURCE
+    )
+
+
+def test_her_floor_holds_her_hand_out_of_him():
+    # SOLVER 20.11, item 14 (ruled): in the ochos her hand's clearance wins over her give. Her
+    # place is the give's line held no nearer his back than the least place her clear table
+    # allows; that floor rises ahead of a close pivot and falls after it, never under itself.
+    tree = ast.parse(SOURCE)
+    wanted = ("floor_place", "running_max", "running_mean", "eased_floor")
+    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in wanted]
+    ts = tuple(i / 5 - 1 for i in range(11))
+    names = {"CLEAR_TS": ts}
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), names)
+    floor_place, eased_floor = names["floor_place"], names["eased_floor"]
+    clear, inside, under = (0.0, False), (0.02, False), (0.0, True)
+    rows = [[clear] * 3 for _ in ts]
+    assert floor_place(rows, 0.6) == 0.0  # her give's place is clear: no floor
+    rows = [[inside, under, inside] if t < 0.3 else [inside, clear, inside] for t in ts]
+    assert floor_place(rows, 0.6) == pytest.approx(0.6 + 0.4 * 0.4)  # the first clear row out
+    assert floor_place([[clear] * 3 if t < 0 else [inside] * 3 for t in ts], 0.6) == 0.0
+    raw = [0.0] * 120
+    raw[60:66] = [0.8] * 6  # one close pivot
+    eased = eased_floor(raw, 30, 0.5)
+    assert all(e >= r - 1e-9 for e, r in zip(eased, raw, strict=True))
+    assert eased[54] > 0.0 and eased[71] > 0.0 and eased[30] == 0.0 and eased[100] == 0.0
+    top = eased.index(max(eased))
+    assert all(a <= b + 1e-12 for a, b in zip(eased[:top], eased[1 : top + 1], strict=True))
+    assert all(a >= b - 1e-12 for a, b in zip(eased[top:-1], eased[top + 1 :], strict=True))
+    assert "floor_place(rows, given[ks[m]])" in SOURCE
+    assert "rise = [max(f - given[ks[m]], 0.0) for m, f in enumerate(floors)]" in SOURCE
+    assert "HER_BASE[:] = [min(b + f, 1.0) for b, f in zip(given, floor, strict=True)]" in SOURCE
+
+
+def test_the_heads_nearness_is_held():
+    # SOLVER 20.11, item 13 (ruled): no head nearer than 2 cm anywhere, and nearer than 4 cm
+    # only within her forward step into him in a turn. The collect before the neck (1.7 cm)
+    # warns; today's 3.0 cm on her forward step in the right molinete does not.
+    tree = ast.parse(SOURCE)
+    nodes = [
+        n
+        for n in tree.body
+        if isinstance(n, ast.FunctionDef) and n.name in ("step_at", "head_floor")
+    ]
+    names = {"HEAD_NEAR": constant("HEAD_NEAR"), "HEAD_NEAR_STEP": constant("HEAD_NEAR_STEP")}
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), names)
+    head_floor, step_at = names["head_floor"], names["step_at"]
+    steps = [
+        {"land": 9.0, "what": "molinete_right step 6, side"},
+        {"land": 10.0, "what": "molinete_right step 7, fwd", "into": [9.1, 11.0]},
+        {"land": 11.0, "what": "molinete_right step 8, side"},
+        {"land": 12.0, "what": "molinete_right step 9, back"},
+        {"land": 14.0, "what": "molinete_right step 10, close"},
+        {"land": 16.0, "what": "rest step, close"},
+    ]
+    far = [(c / 10, -0.08) for c in range(80, 160)]
+
+    def at(count: float, depth: float) -> list:
+        return [(c, depth if abs(c - count) < 1e-9 else d) for c, d in far]
+
+    nearest, outside, faults = head_floor(at(10.0, -0.030), steps)
+    assert nearest == (pytest.approx(-0.030), 10.0) and faults == []
+    assert outside[0] == pytest.approx(-0.08)
+    nearest, outside, faults = head_floor(at(14.1, -0.017), steps)  # the old collect
+    assert faults == [(14.1, pytest.approx(0.017), 0.02)]
+    assert step_at(steps, 14.1) == "rest step, close"
+    assert head_floor(at(12.0, -0.030), steps)[2] == [(12.0, pytest.approx(0.03), 0.04)]
+    assert head_floor(at(10.0, -0.015), steps)[2] == [(10.0, pytest.approx(0.015), 0.02)]
+    assert head_floor(at(10.0, 0.002), steps)[2] == [(10.0, pytest.approx(-0.002), 0.02)]
+    assert step_at(steps, 9.5) == "molinete_right step 7, fwd"
+    assert "head_floor(head_near[role], her_steps_)" in SOURCE
