@@ -25,6 +25,11 @@ RISE_STEP = math.radians(0.5)  # grid for the heel-rise search, refined by bisec
 # at her landings, 1 cm of it left to the smoothing (erode_smooth) of the hips' height.
 ASTRIDE_SLACK = 0.02
 LIFT_RATE = 0.50  # m a count: item 6, a free foot's rise from the floor, and its fall to it
+# SOLVER 20.12, item 2 (drawn_along): a foot shown sooner or later on its own way goes along it
+# at most this many times as fast, its shown time eased over this many samples either side.
+DRAWN_RATE = 4.0
+DRAWN_SMOOTH = 3
+REACHING = 0.05  # m: a foot that lands at least this far behind where it set off reaches back
 # SOLVER 20.11, item 9: a peeled foot that leaves the floor lets go of its peel, and turns to
 # the travelling foot's yaw, at most 20 degrees an anim sample (15 a count) each; its heel does
 # not come down while its toe (the ball) is within TOE_CLEAR of the floor.
@@ -383,6 +388,124 @@ def let_go(
     return pitch, yaw, ball
 
 
+def drawn_along(
+    body: Body,
+    hip: np.ndarray,
+    ball: np.ndarray,
+    yaw: np.ndarray,
+    pitch: np.ndarray,
+    contact: np.ndarray,
+    share: np.ndarray,
+    reach: np.ndarray,
+    height: np.ndarray,
+    leg: float,
+    max_rise: float,
+) -> np.ndarray:
+    """SOLVER 20.12, item 2: per sample, the sample of this foot's own track to show (an index
+    array, never going back), so that a foot with less than half the weight does not hold the
+    hips below ``height`` (per sample: their height less ``level``). Elsewhere each sample is
+    its own.
+
+    A foot the hips leave in front of it would hold them down once its ankle is further from
+    its hip joint along the floor than ``reach`` (how far a leg of ``leg`` reaches with the hips
+    at ``height``); a heel rising would not help, it takes the ankle further on. It is instead
+    shown further on its own way, as far as brings it within that reach: it leaves the floor
+    sooner and comes in with the hips, and waits, where it is, for its own time to catch up.
+
+    A foot reaching back, behind its hip, that the leg could reach only with the hips lower,
+    heel up as far as it goes (``max_rise``), is shown where it was on its way the last time
+    it could: it touches when the hips have come back over it far enough, not before."""
+    n = len(ball)
+    ankle = _ankles(body, ball, yaw, pitch)
+    fwd = np.column_stack([np.cos(yaw), np.sin(yaw)])
+    off = ankle[:, :2] - hip
+    far = np.hypot(off[:, 0], off[:, 1])
+    along = np.einsum("ij,ij->i", off, fwd)
+    ahead = along > 0.0
+    light = ~contact | (share < 0.5)
+    # A foot down but not yet weighted since it came down: it is still arriving.
+    arriving = ~contact.copy()
+    starts = np.zeros(n, dtype=int)  # where each sample's last span of the air began
+    start, weighted = 0, True
+    for k in range(n):
+        if not contact[k]:
+            if k == 0 or contact[k - 1]:
+                start, weighted = k, False
+        else:
+            weighted = weighted or share[k] >= 0.5
+            arriving[k] = not weighted
+        starts[k] = start
+
+    def best(j: np.ndarray, k: int) -> np.ndarray:
+        """The highest the hips at sample k could be with the foot as at samples ``j``."""
+        rises = np.maximum(-pitch[j], 0.0)
+        top = np.full(len(j), -np.inf)
+        for share_ in (0.0, 0.5, 1.0):
+            rise = rises + (np.maximum(rises, max_rise) - rises) * share_
+            at = np.repeat(hip[k : k + 1], len(j), 0)
+            top = np.maximum(top, _reach_height(body, leg, at, ball[j], yaw[j], rise))
+        return top
+
+    # The end of each sample's own way: where the foot is next down again after leaving.
+    lands = np.full(n, n - 1)
+    nxt = n - 1
+    for k in range(n - 1, -1, -1):
+        if contact[k] and k > 0 and not contact[k - 1]:
+            nxt = k
+        lands[k] = nxt
+    behind = np.zeros(n, dtype=bool)
+    for k in np.flatnonzero(~ahead & arriving):
+        s = starts[k]
+        end = lands[s]
+        if along[end] - along[s] > -REACHING:
+            # Not a step back from the hips: a trailing foot's heel rises for it (4.7), and
+            # in a turn a foot can go back in the room while coming forward under the hips.
+            continue
+        behind[k] = best(np.array([k]), k)[0] < height[k]
+    # A foot down counts as leaving only if it leaves before it takes the weight again (a rock
+    # step's front foot, light at the far end, is not on its way anywhere).
+    leaving = ~contact.copy()
+    nxt_up, nxt_weight = n, n
+    for k in range(n - 1, -1, -1):
+        if not contact[k]:
+            nxt_up = k
+        elif share[k] >= 0.5:
+            nxt_weight = k
+        leaving[k] = leaving[k] or nxt_up < nxt_weight
+    front = ahead & light & leaving & (far > reach)
+    want = np.arange(n)
+    if not front.any() and not behind.any():
+        return want
+    for k in np.flatnonzero(front):
+        j = np.arange(k, lands[k] + 1)
+        d = np.hypot(ankle[j, 0] - hip[k, 0], ankle[j, 1] - hip[k, 1])
+        near = np.flatnonzero(d <= reach[k])
+        want[k] = j[near[0]] if len(near) else k
+    out = np.maximum.accumulate(want)
+    held = np.full(n, n - 1)
+    for k in np.flatnonzero(behind):
+        j = np.arange(starts[k], k + 1)
+        ok = np.flatnonzero(best(j, k) >= height[k])
+        held[k] = j[ok[-1]] if len(ok) else starts[k]
+    out = np.minimum.accumulate(np.minimum(out, held)[::-1])[::-1].astype(float)
+    # Never more than DRAWN_RATE times as fast along its way as it was, nor faster to slow.
+    for k in range(1, n):
+        out[k] = min(out[k], out[k - 1] + DRAWN_RATE)
+    s = DRAWN_SMOOTH
+    padded = np.pad(out, s, mode="reflect", reflect_type="odd")
+    eased = np.convolve(padded, np.ones(2 * s + 1) / (2 * s + 1), "valid")
+    own = np.arange(n, dtype=float)
+    eased = np.where(np.abs(eased - own) < 1e-9, own, eased)
+    return np.clip(eased, 0.0, n - 1)
+
+
+def _shown(values: np.ndarray, at: np.ndarray) -> np.ndarray:
+    """``values`` (per sample, any trailing shape) at fractional samples ``at``."""
+    k = np.clip(np.floor(at).astype(int), 0, len(values) - 2)
+    t = (at - k).reshape((-1,) + (1,) * (values.ndim - 1))
+    return values[k] * (1.0 - t) + values[k + 1] * t
+
+
 def _from_contact(contact: np.ndarray, u: np.ndarray) -> np.ndarray:
     """Per sample, the counts to the nearest sample where the foot is in contact (0 there; a
     count past either end where it never is)."""
@@ -424,6 +547,28 @@ def _dancer(
         foot_yaw[foot] = np.array([p.yaw for p in poses])
         scripted_of[foot] = np.array([p.pitch for p in poses])
         contact[foot] = np.array([p.contact for p in poses], dtype=bool)
+    if motion.hips.level is not None and d.role == "follower":  # SOLVER 20.12, item 2
+        rise = wanted - motion.hips.level - ankle_offset(body, 0.0)[1]
+        level = np.sqrt(np.clip((motion.hips.reach * body.leg) ** 2 - rise**2, 0.0, None))
+        for foot in FEET:
+            k = drawn_along(
+                body,
+                hips_xy[foot],
+                ball[foot],
+                foot_yaw[foot],
+                scripted_of[foot],
+                contact[foot],
+                share[foot],
+                level,
+                wanted - motion.hips.level,
+                motion.hips.reach * body.leg,
+                max(0.0, math.radians(motion.pitch.max_sole) - rest_angle(body)),
+            )
+            if np.array_equal(k, np.arange(len(u))):
+                continue
+            ball[foot], foot_yaw[foot] = _shown(ball[foot], k), _shown(foot_yaw[foot], k)
+            scripted_of[foot] = _shown(scripted_of[foot], k)
+            contact[foot] = contact[foot][np.rint(k).astype(int)]
     # The feet rise for the height without the knee's give: only the knee gives (19.8, 8).
     for_feet = wanted
     if d.role == "leader":

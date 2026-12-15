@@ -1237,36 +1237,48 @@ figures:
       chest now turns 12 degrees to her (16) and the embrace is 12 cm open (7), which
       it reaches from her first landing on: the upper bodies are 3 cm further apart there
       and her second and third steps are 2 to 3 cm longer. Guesses, as the rest.
+      2026-12-14, LARGER, AND THE OPENINGS OF THE PARAGRAPHS ABOVE NO LONGER HOLD (SOLVER
+      20.12, gap 1; the owner: "they BOTH don't do enough"): with her first step both
+      give their hips out 5 cm and keep them out until her last step (`hips_out`), and
+      the embrace opens 16, 15 and 14 cm with her first three steps (were 14, 12, 10).
+      His feet and his chest are as they were. Her feet are 29, 46, 44 and 36 cm apart
+      as her steps land (22, 35, 32, 28) and her hips go 152 cm over the floor (116);
+      the lesson's steps are 55 to 60, so this is about three quarters of it. The
+      pelvises are 56 cm apart at the most, which is the limit (solver check 5), and
+      the heads stay 4 cm apart (measured on the dancers' heads). More opening passes
+      nothing: 18 cm takes his hand off her back (check 16). The hips going out with
+      her SECOND step, or 7 cm of it with 14 of opening, brought her head to 1 cm from
+      his. Guesses of mine among what passes, as the rest.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
       - count: S
-        leader: {foot: LF, action: side, dir: L, pivot: {degrees: -40}, chest: -16, open: 0.14, place: {x: -0.02, y: 0.16}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 40}, place: {x: 0.017, y: 0.340}}
+        leader: {foot: LF, action: side, dir: L, pivot: {degrees: -40}, chest: -16, open: 0.16, hips_out: 0.05, place: {x: -0.02, y: 0.16}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 40}, place: {x: 0.024, y: 0.410}}
         cue: {short: "OCHO", long: "Turn to the right on your right foot; the left foot steps out to your left and takes your weight: she pivots and steps across you to your right"}
         lead: {short: "Chest turns right", long: "Turn to the right on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
         note: "fwd ochos x4: first. He turns 40 degrees to the right and steps 16 cm to his left. Owner, 2026-12-13: parallel, step every ocho. OWNER / TEACHER: toward his right first?"
         verified: false
       - count: S
-        leader: {foot: RF, action: side, dir: R, direct: true, pivot: {degrees: 70}, chest: 12, open: 0.12, place: {x: -0.24, y: -0.18}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -98}, place: {x: 0.276, y: -0.336}}
+        leader: {foot: RF, action: side, dir: R, direct: true, pivot: {degrees: 70}, chest: 12, open: 0.15, place: {x: -0.24, y: -0.18}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -98}, place: {x: 0.360, y: -0.413}}
         cue: {short: "OCHO", long: "Turn to the left on your left foot; the right foot steps out to your right and a little back from where it stands, and takes your weight: she pivots and steps across you to your left"}
         lead: {short: "Chest turns left", long: "Turn to the left on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
         note: "fwd ochos x4: second. He turns 70 degrees to the left and steps 18 cm to his right, 24 back, the foot not coming in first. Owner, 2026-12-13: he STEPS to the side; 2026-12-07: doesn't collect"
         verified: false
       - count: S
-        leader: {foot: LF, action: side, dir: L, direct: true, pivot: {degrees: -70}, chest: -16, open: 0.1, place: {x: -0.24, y: 0.18}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 116}, place: {x: 0.308, y: 0.206}}
+        leader: {foot: LF, action: side, dir: L, direct: true, pivot: {degrees: -70}, chest: -16, open: 0.14, place: {x: -0.24, y: 0.18}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 116}, place: {x: 0.422, y: 0.267}}
         cue: {short: "OCHO", long: "Turn to the right on your right foot; the left foot steps out to your left and a little back from where it stands, and takes your weight: she pivots and steps across to your right"}
         lead: {short: "Chest turns right", long: "Turn to the right on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
         note: "fwd ochos x4: third. He turns 70 degrees to the right and steps 18 cm to his left, 24 back"
         verified: false
       - count: S
-        leader: {foot: RF, action: side, dir: R, direct: true, pivot: {degrees: 40}, chest: 0, open: 0, place: {x: -0.32, y: -0.14}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -148}, place: {x: 0.104, y: 0.134}}
+        leader: {foot: RF, action: side, dir: R, direct: true, pivot: {degrees: 40}, chest: 0, open: 0, hips_out: 0, place: {x: -0.32, y: -0.14}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -148}, place: {x: 0.178, y: 0.185}}
         cue: {short: "OCHO", long: "Turn back to the front on your left foot; the right foot steps out to your right and back from where it stands, and takes your weight: she pivots and steps in front of you; the embrace closes"}
         lead: {short: "Chest turns left", long: "Turn to the left on your standing foot, chest first, slowly; she turns under it. Then step to the side"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"}
@@ -1903,6 +1915,16 @@ figures:
       (0.8). All of it my choice among what the checks pass, not from a lesson, and
       still narrow: the partners' shoes are 1.2 cm apart at the nearest, and her foot is
       48% of its way when he leads her first and her last step (the limit is 50).
+      2026-12-14, LARGER, AND HIS STEPS OF THE PARAGRAPH ABOVE NO LONGER HOLD (SOLVER
+      20.12, gap 1): his steps back are 32, 30 and 30 cm and the last 16 (were 24, 20,
+      20 and 13), and from her first step both give their hips out 9 cm until her last
+      (`hips_out`). The turns, his chest and the opening are as they were. Her feet are
+      40, 41 and 34 cm apart as her second, third and fourth steps land (30, 32, 22);
+      his hips go 107 cm over the floor and hers 124 (84 and 92, less than in any
+      walk). His steps 6 cm longer still put her free foot into the foot he stands on
+      (check 7b); more opening with the hips out puts the pelvises past 56 cm (check
+      5). Her own shoes are at most 0.5 cm into each other, his 1.2. The heads are 4.5
+      cm apart at the nearest. Guessed sizes, not from a lesson.
       OWNER / TEACHER: (1) does the class dance forward ochos that travel, and which way
       does the leader go? (2) his feet; (3) the count; (4) is her first step a real step
       forward, and where does his right foot go to let her? (5) how far do her hips turn
@@ -1911,32 +1933,32 @@ figures:
     end: {leader: RF, follower: LF}
     steps:
       - count: S
-        leader: {foot: LF, action: back, pivot: {degrees: -15}, chest: -8, open: 0.08, place: {x: -0.24, y: 0.08}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 60}, place: {x: -0.034, y: -0.004}}
+        leader: {foot: LF, action: back, pivot: {degrees: -15}, chest: -8, open: 0.08, hips_out: 0.09, place: {x: -0.32, y: 0.08}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 60}, place: {x: -0.023, y: 0.007}}
         cue: {short: "OCHO", long: "Turn a little to the right and step back and a little out to the left on your left foot: she pivots and puts her right foot down, turned across you to your right"}
         lead: {short: "Chest turns right", long: "Turn a little to the right on your standing foot, chest first; she turns under it. Then step back"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step forward across him"}
         note: "first ocho: he steps 24 cm back and 8 cm out to his left. She turns and sets her right foot down beside her left: his right foot is still in front of her, and the embrace opens"
         verified: false
       - count: S
-        leader: {foot: RF, action: back, pivot: {degrees: 44}, chest: 14, open: 0.07, place: {x: -0.20, y: -0.02}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -100}, place: {x: 0.292, y: -0.18}}
+        leader: {foot: RF, action: back, pivot: {degrees: 44}, chest: 14, open: 0.07, place: {x: -0.30, y: -0.02}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -100}, place: {x: 0.401, y: -0.153}}
         cue: {short: "OCHO", long: "Turn to the left and step back on your right foot: she pivots and steps forward across you to your left, following you"}
         lead: {short: "Chest turns left", long: "Turn a little to the left on your standing foot, chest first; she turns under it. Then step back"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step forward across him"}
         note: "he walks back, 20 cm, 2 cm out to his right: a guess. Her step lands across her standing foot"
         verified: false
       - count: S
-        leader: {foot: LF, action: back, pivot: {degrees: -46}, chest: -10, open: 0.08, place: {x: -0.20, y: 0.0}}
-        follower: {foot: RF, action: fwd, pivot: {degrees: 95}, place: {x: 0.296, y: 0.234}}
+        leader: {foot: LF, action: back, pivot: {degrees: -46}, chest: -10, open: 0.08, place: {x: -0.30, y: 0.0}}
+        follower: {foot: RF, action: fwd, pivot: {degrees: 95}, place: {x: 0.404, y: 0.210}}
         cue: {short: "OCHO", long: "Turn to the right and step back on your left foot: she pivots and steps forward across you to your right"}
         lead: {short: "Chest turns right", long: "Turn a little to the right on your standing foot, chest first; she turns under it. Then step back"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step forward across him"}
         note: "he walks back again, 20 cm: a guess. Her step lands across her standing foot"
         verified: false
       - count: S
-        leader: {foot: RF, action: back, pivot: {degrees: 17}, chest: 0, open: 0, place: {x: -0.13, y: 0.0}}
-        follower: {foot: LF, action: fwd, pivot: {degrees: -110}, place: {x: 0.175, y: 0.002}}
+        leader: {foot: RF, action: back, pivot: {degrees: 17}, chest: 0, open: 0, hips_out: 0, place: {x: -0.16, y: 0.0}}
+        follower: {foot: LF, action: fwd, pivot: {degrees: -110}, place: {x: 0.274, y: 0.070}}
         cue: {short: "OCHO", long: "Turn back to the front and take a small step back on your right foot: she pivots and steps forward in front of you; the embrace closes"}
         lead: {short: "Chest to front", long: "Bring your chest back to the front; she comes back in front of you"}
         feel: {short: "He turns, pivot", long: "His chest turns: pivot on the foot you stand on, feet together, then step forward in front of him"}

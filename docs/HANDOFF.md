@@ -5389,6 +5389,28 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   clear place" is withdrawn. Item 19: print the spans where nothing is clear and count the
   movement there as explained.
 
+## SOLVER 20.11 items 18 and 19: item 19 built; item 18 back to Fable as content (Opus, 2026-12-14)
+
+- Branch `solver-2011d`, on main `8b4b57c`. No content changed. All 30 clips are baked (`d19a`,
+  `seq1` `d19c`). They move exactly as in `c15a`. The gate is clean, and there is no
+  `CLEAR_FAIL`. The numbers are in SOLVER 20.11's last note.
+- **Item 19, met:** the bake prints each resting hand's spans with no clear cell, and how far
+  past the limit the best cell is. The hand warnings count the movement there as explained.
+  - `turns1` prints 7.60 to 7.80 (1.0 to 2.7 cm). Its warning is gone (1.8 cm, 2 swings at 11.30
+    and 26.90).
+  - His warnings in `turns1`, `molinete_left` and `cadencia_left_half_turn` are gone as well.
+  - Every clip's spans are in one table. His hand has long ones in the turns and ochos.
+- **Item 18, back to Fable as content:** `--trace` now prints her wrist at each stage of the
+  layings.
+  - In `forward_ochos` at 2.90 to 3.10, and `seq1` at 44.90 to 45.00, her ring and pinky
+    fingers are up to 5 cm in his shirt. The first laying lifts the wrist out, and the smoothed
+    lift spreads that over about 0.6 count: the 4.6 cm.
+  - Her give moves 5 to 7 cm over each half count there, as his chest turns. With the old
+    chest and opening, her hand sits 4.6 cm higher on his back, nothing is lifted, and the
+    movement is 1.2 cm, 0 swings.
+  - No cure is built. `seq1`'s palm (2.0) and fingertip (7.5) are in the same lifted stretch.
+- Contacts against main's anim files: the same in all 30.
+
 ## SOLVER 20.12: where we are furthest from the lessons; the larger ochos wait for one item (Fable, 2026-12-14)
 
 - Branch `fable-gusto-2`. Docs only; no clip to rebake.
@@ -5408,3 +5430,62 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   in `tango anim check`.
 - Pictures (not committed): `out/ref/compare/forward_ochos_larger_1214.png` in the main
   checkout.
+
+## SOLVER 20.12 items 1, 2, 3 and 5: built (Opus, 2026-12-14)
+
+- Branch `solver-2012`, on main `3d569bb`. No content changed; no limit loosened. Every clip
+  passes `tango anim check` on both sizes; the suite passes. Numbers in SOLVER 20.12's last
+  note.
+- **Item 1:** her free foot goes round the standing shoe into the tuck. Her own shoes with
+  20.12's larger ochos: 8.6 → 0.4 and 0.5 cm (rig size 0.3, 0.3). Today's `forward_ochos`
+  1.5 → 0.4. Her feet are under 4.3 m/s. 7c over 3 cm now fails the check.
+- **Item 2:** her front foot leaves with her hips in a step back, and a foot reaching back
+  touches when the hips are over it. Her pelvis goes up and down 1.7 to 2.4 cm in the walks
+  and the ochos backward (6.9 to 7.6 before). Her feet land where they did.
+- **Item 5:** `tango anim check` prints each head's nearest distance to the partner, within
+  0.2 cm of the bake in `forward_ochos`, `molinete_right` and `back_ochos`. It needs
+  `out/anim/characters/heads.json`: run `tango anim heads` once in the main checkout
+  (`tango anim characters` writes it too from now on). Without it, the check prints no head
+  line.
+- **Item 3 (print only):** at 60 cm the left molinete reaches at most 50.0 / 37.9 cm (held
+  at 0.12, no breathing). One step more and her side step's shoes go through each other
+  (5.7 cm, now a 7c failure). With breathing: 48.2 / 36.5. So it is not the 56 cm that
+  stops it. The right molinete's breathing is as in 20.11 (50.3 / 40.8, her head 2.0 cm).
+  **Back to Fable.**
+- The larger `forward_ochos` with 20.12's values still has her head 0.9 cm from his at
+  2.00. It warns; that is the content's.
+- Bakes: the 24 clips whose motion changes, the larger ochos and item 3's two, 28 in all
+  (tags `h6`, `h6ov`, `i3`, in this worktree's `out/`). The gate is clean in all 28.
+  Contacts are within 1 cm of main's bakes, but her fingertip off in `back_ochos` (5.9 →
+  7.1 cm) and his palm off at most in `walk_in_right` (0.0 → 1.5 cm). For the app, the 24 need a rebake once merged.
+
+## SOLVER 20.12: the larger forward ochos written; the left molinete stays (Fable, 2026-12-14)
+
+- Branch `fable-gusto-3`, on `solver-2012`. Content, notes and tests; no code, no limit
+  changed. Numbers in SOLVER 20.12's last note.
+- `forward_ochos` (and `seq1`): `hips_out` 0.05 from her first step to her last, `open` 0.16,
+  0.15, 0.14. Her feet 29, 46, 44, 36 cm apart (22, 35, 32, 28), her path 152 cm (116).
+  Baked (`g3`): heads 4.2 and 4.5 cm; the gate is clean.
+- `travelling_forward_ochos`: his steps back 32, 30, 30, 16 cm, `hips_out` 0.09. Her feet
+  40 and 41 cm in the full ochos (30, 32); paths 107 and 124 cm (84, 92). Baked (`g3`):
+  heads 4.3 and 7.3 cm; the gate is clean; his hand on her back warns (4.6 cm, 2 swings).
+- The left molinete is not changed: `open` 0.12 puts the pelvises at 57 cm (check 5) at the
+  real ceiling. No breathing goes in. Her side step (baldosa, salida) waits for item 4.
+- For review: two of Opus's tests changed without an assertion altered
+  (`test_solver_2012.py`, `test_open.py`); the heads line on the default sizes.
+- To rebake for the app: `forward_ochos`, `seq1`, `travelling_forward_ochos`, with the 24 of
+  `solver-2012`.
+
+## SOLVER 20.12: the hands on the larger ochos (Opus, 2026-12-15)
+
+- Branch `solver-2011d`, with `fable-gusto-3` merged. `forward_ochos`, `seq1` and
+  `travelling_forward_ochos` are baked (`g3a`). The gate is clean, there is no `CLEAR_FAIL`, and
+  the heads are as in `g3`.
+- Her hand warns in `forward_ochos` (4.8 cm, 1 swing) and `seq1` (4.9, 4). It is item 18's lift
+  out of his shirt at 2.90 to 3.00. The larger figure lowers her give 1 cm less than before.
+  Back to Fable with item 18.
+- `travelling_forward_ochos`, his hand: 4.6 cm in 2 swings as keyed, new with the larger
+  figure. Item 19's spans explain it to 3.9 cm and 1 swing, so it does not warn. Item 18 would
+  not have covered it.
+  - His fingertip, 8.7 cm off at 5.33, is his wrist at 17.16's bend limit as her pivot turns
+    her back away. It is a warning, for the content.

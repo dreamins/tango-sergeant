@@ -99,6 +99,11 @@ class Hips(_M):
     # standing bend alone would give with the feet apart, and by give_max (m) at most.
     give: float = 0.0
     give_max: float = 0.015
+    # SOLVER 20.12, item 2, her hips: a foot the hips leave in front of it (a back step's
+    # front foot: its heel rising would not reach further) is drawn along with them, sooner
+    # on its way, and a foot reaching back touches when the hips have come over it, before
+    # they come down more than this (m) for either. None: each keeps its time (as before).
+    level: float | None = Field(0.015, ge=0.0)
     # SOLVER 18.5, A: her pelvis gives back toward him over the standing foot, degrees.
     release: float = 25.0
     release_from: float = 40.0  # degrees from her heading to him: none below
@@ -151,6 +156,13 @@ class Flow(_M):
     near_ease: float = Field(0.15, ge=0.0, le=1.0)
     near_turn: float = Field(0.45, ge=0.0, le=1.0)
     near_frame: float = Field(0.6, ge=0.0)
+    # SOLVER 20.12, item 1: on its way in to the tuck that free foot keeps outside the standing
+    # shoe's outline, the two shoes' half widths and this much more apart (m), round the heel
+    # or in front of the toes, whichever is shorter. None: as before (the heel turning swept
+    # through it in the larger ochos).
+    round_clear: float | None = Field(0.01, ge=0.0)
+    # ... from where it last comes within this much (m) of that outline before going into it.
+    round_from: float = Field(0.05, ge=0.0)
     # SOLVER 20.8, 1: a flow pivot in a quick's window (after a quick) starts where the weight
     # starts onto its standing foot (weight.before), once that foot is down, if that is before
     # ``start``. False: at ``start``, as before.
@@ -328,6 +340,9 @@ class Checks(_M):
     own_shoe_low: float = 0.02
     own_shoe_overlap: float = 0.005
     own_shoe_fails: bool = False
+    # SOLVER 20.12, item 1: deeper than this, two shoes of one dancer fail whatever
+    # own_shoe_fails says (a foot through a foot is the fault the owner named first).
+    own_shoe_fail: float = 0.03
     # SOLVER 18.9, test 17: through a run of steps solved as flow pivots neither pelvis turns
     # faster than flow_turn degrees a count; and between two travelling landings of a dancer
     # (taking weight with the balls flow_travel m or more apart) that dancer's pelvis is not

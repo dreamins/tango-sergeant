@@ -20,11 +20,13 @@ LIB = library()  # the molinetes as before SOLVER 20.11 item 5: what these tests
 
 def opened(amount: float):
     # The figure's own openings (steps 0 to 2, a different amount on each side of him since
-    # SOLVER 18.7) are all set to the one amount.
+    # SOLVER 18.7) are all set to the one amount. The figure's `hips_out` (SOLVER 20.12, its
+    # content since 2026-12-14) is taken out: these tests are about `open` alone, and
+    # `hips_out` leans the two by design.
     lib = _with_steps(
         LIB,
         [f"forward_ochos.{i}.leader.open={amount}" for i in range(3)]
-        + ["forward_ochos.4.leader.open=0"],
+        + ["forward_ochos.4.leader.open=0", "forward_ochos.0.leader.hips_out=0"],
     )
     return solve_figure(lib.figures["forward_ochos"], MOTION, strict=False, lib=lib)
 
