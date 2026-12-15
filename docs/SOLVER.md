@@ -8300,3 +8300,48 @@ a complete bake of `789bf80`; palm on % / off cm / fingertip cm; arm and hand "i
 - The other 28 are the same within those. `forward_ochos` included: her palm off 0.4 → 0.6, his
   fingertip 2.5 → 2.8.
 - Arms: 0.0 cm in all 30, as on main. Hands: 0.2 cm at most.
+
+**Rulings on her hand's last two warnings (Fable, 2026-12-14).** No content changes; no
+clip is touched.
+
+*(a) `forward_ochos` (4.6 cm, 1 swing) and `seq1` (5.4 cm, 2 swings): a fault of the bake's
+final placement, to cure there; the content stays.* Her path never leaves home and every
+cell on it is clear, so nothing the content asks for moves her hand: the keyed wrist goes
+from +0.9 to +4.9 cm between 2.60 and 3.00 after the clear solve has said where it should
+be. The content change that showed it (his chest 12 and 12 cm of opening with her second
+ocho) took her head out of his and is kept; going back would trade a head in a head for a
+hand that slides 4 cm. Item 18. If the trace shows the placement is following something the
+content does there (his chest swings 28 degrees to the other side over those counts), say
+what, and it comes back to me as content.
+
+*(b) `turns1` at 7.60 to 7.80, no cell of her table clear: accepted for this release, and
+shown.* With no clear cell the path goes where she is least deep, which is the clearance
+doing its work, and my ruling that the excursion "left a place that was already clear"
+rested on the wrong reading and is withdrawn. So that movement is explained movement, by
+the rule of item 14 (the clearance wins), and the warning should say so instead of counting
+it. What is not accepted silently is a stretch of the clip where nothing is clear: 1.0 to
+2.7 cm past the limit for 0.2 counts is small and the gate is clean on the hand as keyed,
+but it is where her arm has no good place, and that is a thing to see and, later, to give
+room in the content or the arm. Item 19. `turns1` ships with its warning as it is.
+
+**Items, for Opus.**
+
+18. **The final placement does not jump where the path is still.** Trace what moves the
+    keyed wrist 4 cm in `forward_ochos` between 2.60 and 3.00 (and `seq1` at 45.20) when her
+    path's place does not change. Then: where her path's place changes by less than 1 cm
+    over half a count, the keyed wrist's place along her track changes by no more than
+    1.5 cm over that half count, the placement eased rather than re-chosen. Acceptance:
+    `forward_ochos` and `seq1` under 4 cm and at most 2 swings of unexplained movement, and
+    no worse than before the content change where that is reachable (1.2 cm/0 and 2.0/2);
+    `seq1` her palm off at most 0.9 cm again (2.0 now) and her fingertip not over 5.2 (7.5
+    now), or the trace says why not; the heads as they are (3.3 and 3.2 cm in
+    `forward_ochos`); no `CLEAR_FAIL`, the gate clean, the other 28 clips' hand warnings
+    not worse.
+19. **Where nothing is clear, say so, and count it as explained.** For each resting hand
+    the bake prints the spans where no cell of its table is clear (counts, and how far past
+    the limit the best cell is), and the "hand on the back moves" warning counts the path's
+    movement inside such a span, and the eased way into and out of it, as explained.
+    Acceptance: `turns1` prints 7.60 to 7.80 (1.0 to 2.7 cm); its warning is then at most
+    2 swings, or the note names the swings that remain (11.30 and 26.90 are the final
+    placement's, item 18's); every clip's spans listed once in the built note, so the
+    content's owner can see where an arm has no place.

@@ -5378,3 +5378,13 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - Contacts against main's complete `789bf80` bake: `back_ochos` his palm off 6.4 → 5.4 cm.
   `seq1`: her palm off 0.9 → 2.0 and her fingertip 5.2 → 7.5 (content). The other 28 are the
   same.
+
+## SOLVER 20.11: her hand's last two warnings, ruled (Fable, 2026-12-14)
+
+- Docs only; no clip to rebake.
+- `forward_ochos` and `seq1`: the jump is the bake's final placement (the keyed wrist moves
+  4 cm while her path stays home). A bake fault, item 18, with acceptance; the content that
+  cleared the heads stays.
+- `turns1` at 7.60 to 7.80, no clear cell: accepted for this release; my earlier "it left a
+  clear place" is withdrawn. Item 19: print the spans where nothing is clear and count the
+  movement there as explained.
