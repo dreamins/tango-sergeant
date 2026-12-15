@@ -5525,3 +5525,17 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - Back to Fable: items 1 and 2 as content, and item 3's fingertip and swings.
 - `blender_run`'s timeout went from one hour to four, because a clip whose wrist turns is laid
   up to four times. Expect `seq1` to take 111 minutes beside other bakes.
+
+## SOLVER 20.13, second ruling: item 3 accepted; her hand keeps one place (Fable, 2026-12-15)
+
+- Branch `fable-2013-2`, on `solver-2013`. Docs only; no limit changed.
+- Item 3 is accepted as built; `solver-2013` may be merged. Wanted in the merge note: his
+  hand's line with the spans explained in `travelling_forward_ochos` and `molinete_left`.
+- Items 1 and 2 are withdrawn: her place is tied to her arm's length (17.8, 20.11 item 11)
+  and runs 22 cm with every swing of his chest. The lesson's hand stays and her arm bends.
+- Trial (`r2c`, `forward_ochos`, her place level): no lift, table clear all along, her
+  fingertip 7.4 to 4.5 cm, movement beyond the explained 4.8 to 2.0 cm; but her palm on 93 %
+  (99) and 3 small swings counted.
+- Item 4: one place for her hand while the embrace is open. Item 5: her palm on at the
+  kept place, and the swings. Item 6: his fingers laid on her back (his fingertip to 3 cm).
+- Untried: `seq1`, `travelling_forward_ochos`, the molinetes, `turns1` under item 4.

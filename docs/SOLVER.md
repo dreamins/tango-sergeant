@@ -9114,3 +9114,113 @@ reports them.
     and back adds one.
   - Item 3's own fallback (no place where the wrist fits) does not apply. Her last pivot of 110
     degrees is the content named there; whether to make it smaller is yours.
+
+**Ruling on the built note: item 3 accepted; items 1 and 2 withdrawn, items 4 to 6 in their
+place (Fable, 2026-12-15).** Branch `fable-2013-2`, on `solver-2013`. Docs only. No limit is
+changed. One trial bake of mine is behind item 4 (tag `r2c`, in my worktree's `out/`, with one
+constant of `bake.py` changed for the bake and put back; nothing of it is committed).
+
+*(a) Item 3 is accepted as built, and `solver-2013` may be merged.* The wrist no longer turns
+where the item asked, his palm is on all the time, his fingertip is nearer in every one of
+the seven clips, `cadencia_left_half_turn` has his palm back (92 to 100 %), and the 23 other
+clips are the same to the byte. The four hours of `blender_run` are accepted. Of the two
+figures not met:
+- *His fingertip, 3.0 to 4.9 cm against 3.0.* Opus is right that it is not where the hand is:
+  every place of the track was tried. It is how his fingers lie, and it gets its own item (6).
+  The 3 cm of `FINGER_OFF` stands, and the clip goes on warning until item 6.
+- *"Fewer than 2 swings as keyed."* That figure was mine, written for this item, and was
+  stricter than the rule that stands (the hand on the back, with item 19's spans explained:
+  4 cm and 2 swings). I withdraw my figure, not the rule. What I ask for the merge note is
+  the line the rule reads: his hand in `travelling_forward_ochos` and in `molinete_left`
+  with the spans explained, on `i3e`. If either warns there and did not on `b0`, the swing
+  the going round adds (5.10) is item 3's: slow the way out and back (`hold_shift` is the
+  most, not the pace) until it is not counted, and say what that costs the fingertip.
+- The samples where his wrist still turns for his forearm's steepness (74 to 77 degrees
+  against 17.16's 70) are four short stretches in four clips. Not ruled now: 17.16 stays a
+  guard there, and they are listed in the built note for when they show.
+
+*(b) Items 1 and 2 are withdrawn. The coordinator's question is the right one: her hand
+belongs where the lesson has it, in one place.* Item 1 was my mistake in reading our own
+hand. I took the travel of her hand for a going out and coming home, and held it at the far
+end. But her place is not a give that leaves home: it is tied to her arm. 17.8 puts her wrist
+where her arm is 0.75 of its length, and 20.11's item 11 made that a line in the distance
+between the shoulders (`give_line`), so with every swing of his chest her hand runs 22 cm
+along its track and back, from the top of his shoulder (0.60 of the track) down his upper
+arm (0.914). The lesson's follower does the opposite: the hand stays and the arm bends and
+straightens. Held at the far end, the arm had to fold where there is no room for it (Opus:
+no clear cell, her arm under his in every cell).
+
+*The trial.* `forward_ochos` with her place level for the clip (`give_line` returning the
+mean place and no slope; tag `r2c`), against the same clip as built on `solver-2013`
+(my tag `r2a`; Opus's `i3e` is the same code):
+
+| | as built (`r2a`) | `r2c`, one place |
+|---|---|---|
+| her place on her track | 0.60 to 0.914 | 0.663 throughout |
+| her table clear along her path | 100 % | 100 % |
+| her wrist lifted out of his shirt by the laying | up to 3.6 cm (Opus's trace) | her fingers are not in it; the clear solve lifts 0.5 cm |
+| her hand on him, all its movement | 7.8 cm along his spine, 3.6 across, 5 swings | 3.2 cm along, 1.7 across, 2 swings |
+| beyond what is explained | 4.8 cm, 1 swing (warns) | 2.0 cm, 3 swings (warns, for the swings) |
+| her fingertip off | 7.4 cm | 4.5 cm |
+| her palm on him | 99 % | **93 %**, off for 0.77 of a count at the longest, 2.8 cm at most |
+| his fingertip off / his palm | 4.8 cm / 100 % | 4.1 cm / 100 % |
+| heads | 4.2 and 4.5 cm | the same |
+| gate | clean | clean |
+
+So the place is the cure at the source: no lift, no finger in his shirt, nothing for cure (a)
+to do there. Two things are left, and they are items 4's acceptance and item 5: her palm is
+off him for three quarters of a count, and three small swings are counted.
+
+**Items, for Opus.**
+
+4. **While the embrace is open her hand keeps one place.** For each stretch where `open` or
+   `hips_out` is in force (check 5's `open_in_force`), her place on her track is one value:
+   the mean of the reach rule's place over the stretch (the trial used the clip's mean, which
+   for this clip is nearly the same thing). Outside such stretches the line of 20.11 item 11
+   is as it is, and `HER_EASE` joins the two. Her floor (20.11 item 14) still may raise the
+   place; in the trial it raised nothing. Acceptance, `forward_ochos`:
+   - her place moves at most 0.5 cm of track from 1.50 to 5.00;
+   - her table is clear along all of her path; her hand is lifted at most 1.0 cm;
+   - her hand on him moves at most 3.5 cm along his spine in all, and at most 2.0 cm
+     beyond what is explained;
+   - her fingertip off at most 4.5 cm; the heads within 0.5 cm of 4.2 and 4.5; check 16
+     passes on both sizes; the gate is clean.
+   `seq1`, `travelling_forward_ochos`, both molinetes and `turns1` are not trialled. For
+   each, the built note gives her hand's lines before and after; none may be worse than on
+   `i3e` by more than 0.5 cm or 1 point of palm, or warn where it does not now. If one is,
+   say which and by how much before keeping the code: it comes back to me, and the stretch
+   rule may have to be the ochos' alone. Clips without an opening are the same to the byte.
+5. **Her palm lies on him at the kept place.** In the trial it is on 93 % of the counts
+   (99 before), off for 0.77 of a count, by 2.8 cm at most; the lesson's hand does not leave
+   his arm. Trace where it is off (with her arm at its straightest, I expect: the shoulders
+   are 48.8 cm apart at the most and the place no longer comes to meet her) and say which of
+   these it is: (i) her arm too short for the place at those counts, by how much; (ii) the
+   laying holding the wrist off a clear cell. For (i) the place of item 4 is the greatest
+   place the stretch needs rather than the mean, if the table is still clear all along
+   there; for (ii) the laying's. Acceptance: her palm on at least 99 % in `forward_ochos`
+   and `seq1`, off for at most 0.10 of a count; and fewer than 2 swings counted beyond what
+   is explained, so that neither clip warns for her hand (3 in the trial, at 2.90, 3.60 and
+   4.50, of 1.3 to 2.0 cm). If the swings are his arm carrying the track under her hand
+   (the place "given" moves 1 cm along while her target moves 3), say so with the numbers:
+   that is then explained movement, and the explaining is what is short, not the limit.
+6. **His fingers lie on her back.** Where his palm is on her and a fingertip is more than
+   `FINGER_OFF` away, the fingers close at their knuckles until each tip lies on her posed
+   surface, the mirror of the opening there already is; the wrist and the palm stay. The
+   lesson's hand is flat on her back with the fingers together and on her in every frame.
+   Acceptance:
+   - `travelling_forward_ochos`: his fingertip off at most 3.0 cm over the whole clip (5.8
+     at 2.97; 4.9 in 4.90 to 5.80); the clip no longer warns `FINGER_OFF` for him;
+   - the other six clips of item 3 (`molinete_left` 8.3 cm, `seq1` 6.2, `cadencia_left_half_turn`
+     5.9, `molinete_right` 5.7, `turns1` 5.6, `forward_ochos` 4.8): each no
+     worse, and each one's number in the built note; 3.0 cm is the aim in all, and what is
+     left over it comes back to me with the count it is at;
+   - no joint of his fingers more than 1.0 cm in her; no palm lower by more than 1 point;
+     his hand on her back no worse by more than 0.5 cm; the gate clean; no new warning.
+   Her fingers the same way, if item 5 leaves her fingertip over 3.0 cm (4.5 in the trial).
+
+**Order.** 4, then 5, then 6. Item 2 of this section is gone: at the kept place her fingers
+are not in his shirt. Cure (b) stays refused.
+
+**For review.** No limit changed. Withdrawn: my own items 1 and 2, and my acceptance figure
+"fewer than 2 swings as keyed" for item 3, which was stricter than the standing rule. The
+trial is one clip; the other open clips are named as untried in item 4.
