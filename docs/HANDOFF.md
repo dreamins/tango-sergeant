@@ -5539,3 +5539,30 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - Item 4: one place for her hand while the embrace is open. Item 5: her palm on at the
   kept place, and the swings. Item 6: his fingers laid on her back (his fingertip to 3 cm).
 - Untried: `seq1`, `travelling_forward_ochos`, the molinetes, `turns1` under item 4.
+
+## SOLVER 20.13: items 4 to 6 (Opus, 2026-12-15)
+
+- Branch `solver-2013`, on `fable-2013-2` (`ed205d8`). Not merged. No limit changed, no content
+  changed. The figures are in SOLVER 20.13's built note.
+- Item 3's merge note: his hand with the spans explained warns in neither
+  `travelling_forward_ochos` (2.8 cm, 1 swing) nor `molinete_left` (0.6 cm, none). Nothing to
+  slow.
+- Item 4 is built: her place is one value while `open` or `hips_out` is in force, written to
+  `poses.json` as `opening`. Item 5 makes it the greatest place her arm needs at 0.90 of its
+  length, because her palm was off where her arm was straight (0.95 to 0.97 of its length).
+- `forward_ochos`: her palm on 99 %, one swing beyond the explained, no warning (item 5 met).
+  But his upper arm now carries her hand 9.1 cm along his spine (2.2 cm beyond the explained),
+  and the lift (1.4 cm) and her fingertip (5.0 cm) are over item 4's figures.
+- Item 6 is built for both hands: the fingers close at their knuckles onto the partner where
+  the palm is on and a tip is over 3 cm, given at `CURL_SPEED` in one more laying.
+  `travelling_forward_ochos` his fingertip 5.8 → 2.9 cm, met; the six other clips are nearer,
+  3.1 to 7.2 cm.
+- Back to Fable:
+  - `turns1` now warns for her hand (item 4's stretch over twelve counts of turning).
+  - `back_ochos` palm 99 → 97 %.
+  - `seq1` palm off for 0.17 of a count.
+  - Items 4 and 5 against each other in `forward_ochos`.
+  - The fingertips left over 3 cm.
+  - A finger opening back from a press faster than `CURL_SPEED` in four clips.
+- Twelve clips change, the 18 others are the same to the byte. `seq1` takes about three hours
+  beside other bakes now.

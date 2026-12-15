@@ -98,6 +98,9 @@ class Poses:
     loop: dict[str, float]
     problems: list[Problem] = field(default_factory=list)
     her_steps: list[dict] = field(default_factory=list)  # SOLVER 20.11, item 13 (her_steps)
+    # SOLVER 20.13, item 4: per sample, the leader's `open` and `hips_out` in force (m, check
+    # 5's open_in_force and hips_out_in_force added); None in a clip without an opening.
+    opening: np.ndarray | None = None
 
     def dancer(self, role: Role) -> DancerPoses:
         return self.leader if role == "leader" else self.follower
@@ -984,6 +987,7 @@ def sample(couple: Couple, motion: Motion) -> Poses:
             lean_out=r.get("lean_out"),
         )
     loop = _loop(dancers["leader"], dancers["follower"], motion, couple.name, problems)
+    opening = open_in_force(couple, u) + hips_out_in_force(couple, u)
     return Poses(
         couple.name,
         u,
@@ -995,6 +999,7 @@ def sample(couple: Couple, motion: Motion) -> Poses:
         loop,
         problems,
         her_steps(couple),
+        opening if np.any(opening > 0.0) else None,
     )
 
 

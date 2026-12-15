@@ -1,5 +1,6 @@
-"""SOLVER 20.13, item 3: his hand's place moves along his track before his wrist turns. The bake
-runs inside Blender, so its pure parts are taken from its source here (as test_bake_hands.py)."""
+"""SOLVER 20.13: item 3, his hand's place moves along his track before his wrist turns; item 4,
+her hand keeps one place while the embrace is open. The bake runs inside Blender, so its pure
+parts are taken from its source here (as test_bake_hands.py)."""
 
 import ast
 import re
@@ -104,3 +105,66 @@ def test_the_bake_tries_his_place_before_the_wrist_turns():
     assert "[min(max(t + s, -1.0), HIS_T_MOST) for t, s in zip(his_t0, shift, strict=True)]" in (
         SOURCE
     )
+
+
+def test_her_place_one_value_a_stretch_while_open():
+    """Item 4: each stretch where `open` or `hips_out` is in force at the mean of the reach
+    rule's place over it; her give's line elsewhere."""
+    fns = bake_functions("true_runs", "kept_places")
+    assert fns["true_runs"]([False, True, True, False, True]) == [(1, 2), (4, 4)]
+    assert fns["true_runs"]([]) == []
+    places = [0.5, 0.6, 0.9, 0.7, 0.5, 0.4]
+    bases = [0.5, 0.6, 1.0, 0.8, 0.5, 0.3]
+    on = [False, True, True, True, False, True]
+    got = fns["kept_places"](places, bases, on)
+    assert [round(v, 6) for v in got] == [0.5, 0.8, 0.8, 0.8, 0.5, 0.3]
+    assert fns["kept_places"](places, bases, [False] * 6) == places  # no opening: as it was
+    # Item 5: a stretch whose arm needs a greater place keeps the greatest it needs.
+    needs = [0.0, 0.7, 0.85, 0.6, 0.0, 0.1]
+    got = fns["kept_places"](places, bases, on, needs)
+    assert [round(v, 6) for v in got] == [0.5, 0.85, 0.85, 0.85, 0.5, 0.3]
+
+
+def test_the_bake_keeps_her_place_from_the_opening():
+    assert "places = kept_places(places, bases, on, needs)" in SOURCE
+    assert "her_wish_place(foll, fp, line, fit)" in SOURCE
+    assert 'poses.get("opening")' in SOURCE
+
+
+def test_his_knuckle_closes_until_the_tip_lies_on_her():
+    """Item 6: the knuckle closes a degree at a time until the tip touches, never pressing a
+    joint in deeper than the press allowed, at most to FINGER_MOST's first joint."""
+    closed = bake_functions("knuckle_closed")["knuckle_closed"]
+
+    def flat(curl):  # the tip comes down 1 mm a degree from 4 cm off at 8 degrees
+        tip = 0.04 - 0.001 * (curl - 8.0)
+        return tip, tip
+
+    assert closed(flat, 8.0, 35.0, 1.0, 0.0015) == 35.0  # 1.3 cm off at the most it may close
+    assert closed(lambda c: (0.02 - 0.001 * (c - 8.0),) * 2, 8.0, 35.0, 1.0, 0.0015) == 28.0
+
+    def knuckle_in(curl):  # the middle joint goes in past the press at 13 degrees
+        return 0.03 - 0.001 * (curl - 8.0), (-0.002 if curl >= 13.0 else 0.001)
+
+    assert closed(knuckle_in, 8.0, 35.0, 1.0, 0.0015) == 12.0
+    assert closed(flat, 35.0, 35.0, 1.0, 0.0015) == 35.0  # at the most already: as it was
+
+
+def test_his_closing_kept_within_curl_speed():
+    """Item 6 with 17.18: the closing a search laying found, given to the next within
+    CURL_SPEED: never more than a finger could close, and where none needs it only the way in
+    and out of where one does."""
+    fns = bake_functions("slew_envelope", "closing_given")
+    fns["FINGERS"] = ("index", "middle", "ring", "pinky")
+    could = {("his", k): {"middle": 6.0, "ring": 6.0} for k in range(11)}
+    closed = {("his", 5): {"middle": 6.0}}
+    got = fns["closing_given"](closed, could, 11, 1.5)
+    middle = [got.get(("his", k), {}).get("middle", 0.0) for k in range(11)]
+    assert middle == [0.0, 0.0, 1.5, 3.0, 4.5, 6.0, 4.5, 3.0, 1.5, 0.0, 0.0]
+    assert all("ring" not in v for v in got.values())  # no ring finger needed closing
+    # A finger that can close less beside the need holds the closing back there.
+    could["his", 6] = {"middle": 2.0}
+    got = fns["closing_given"](closed, could, 11, 1.5)
+    middle = [got.get(("his", k), {}).get("middle", 0.0) for k in range(11)]
+    assert middle == [0.0, 0.0, 0.0, 0.5, 2.0, 3.5, 2.0, 0.5, 0.0, 0.0, 0.0]
+    assert fns["closing_given"]({}, could, 11, 1.5) == {}

@@ -1413,6 +1413,67 @@ class Dancer:
             if want[j] - now[j] > 1e-9:
                 self.extra[s][name] = want[j] - now[j]
 
+    def close_onto(
+        self, side: str, posed: dict[str, Matrix], gap, given: dict[str, float] | None = None
+    ) -> tuple[dict[str, float], dict[str, float]]:
+        """SOLVER 20.13, item 6: a resting hand whose palm is on the partner; each finger whose
+        tip is further off than FINGER_OFF (``gap(point, radius)``: a sphere's signed gap, m)
+        closes at its knuckle, the mirror of 17.11's opening, until its tip lies on the surface
+        (``knuckle_closed``); the wrist, the palm and the other joints stay. Every other finger
+        whose tip is off is tried the same way and left as it was, for how far it could close.
+        With ``given`` (finger -> degrees, the closing at CURL_SPEED, 17.18; ``closing_given``)
+        each finger closes by that and opens back from it only as far as it takes to press no
+        deeper than FINGER_PRESS. Returns (finger -> degrees closed, for the fingers that closed;
+        finger -> degrees each finger could close, every one tried)."""
+        s = ARMS[side]
+        palm = self.palm(side, posed)
+        radius = FINGER_RADIUS[self.role]
+        out: dict[str, float] = {}
+        could: dict[str, float] = {}
+        for finger in FINGERS:
+            names = [f"{finger}_0{j}_{s}" for j in (1, 2, 3)]
+            if given is not None and given.get(finger, 0.0) <= 0.0:
+                continue
+            off = gap(self.tip(names[-1], posed), radius)[0] + radius
+            if given is None and off <= radius:
+                continue  # the tip already lies on her
+            hinge = self.hinge(names[0], posed, palm)
+            if hinge is None:
+                continue
+            was = {name: posed[name] for name in names}
+            curls = [self.curls[s].get(name, 0.0) for name in names]
+
+            def pose(first: float, names=names, hinge=hinge, curls=curls) -> None:
+                for j, name in enumerate(names):
+                    angle = first if j == 0 else curls[j]
+                    posed[name] = rotate_about(
+                        self.carried(name, posed), hinge, math.radians(angle)
+                    )
+
+            def trial(first: float, names=names, pose=pose) -> tuple[float, float]:
+                pose(first)
+                points = [posed[name].translation for name in names[1:]]
+                points.append(self.tip(names[-1], posed))
+                gaps = [gap(p, radius)[0] for p in points]
+                return gaps[-1], min(gaps)
+
+            if given is None:
+                got = knuckle_closed(trial, curls[0], FINGER_MOST[0], CURL_OPEN_STEP, FINGER_PRESS)
+                if got > curls[0] + 1e-9:
+                    could[finger] = got - curls[0]
+                if off <= FINGER_OFF:
+                    got = curls[0]  # not needed here: left as it was
+            else:
+                got = min(curls[0] + given[finger], FINGER_MOST[0])
+                while got > curls[0] + 1e-9 and trial(got)[1] < -FINGER_PRESS:
+                    got = max(got - CURL_OPEN_STEP, curls[0])
+            if got > curls[0] + 1e-9:
+                pose(got)  # not into curls: 17.18's measure stays the fingers' own
+                out[finger] = got - curls[0]
+            else:
+                posed.update(was)
+        return out, could
+
     def hinge(
         self, name: str, posed: dict[str, Matrix], palm: Vector, start: Matrix | None = None
     ) -> Vector | None:
@@ -1942,6 +2003,93 @@ def lay_on_fingers(
     return wrist, palm, fingers
 
 
+def knuckle_closed(trial, start: float, most: float, step: float, press: float) -> float:
+    """SOLVER 20.13, item 6: a finger's knuckle closed from ``start`` degrees, ``step`` at a
+    time and at most to ``most`` (FINGER_MOST's first joint), until its tip lies on the surface
+    (``trial(degrees)``: (the tip's gap, the least gap of its joints and tip), m; on: at most 0);
+    a step that would press any of them deeper than ``press`` is not taken. Returns the curl."""
+    curl = start
+    while curl + step <= most + 1e-9:
+        tip, least = trial(curl + step)
+        if least < -press:
+            break
+        curl += step
+        if tip <= 0.0:
+            break
+    return curl
+
+
+def closed_note(closed: dict, n: int, spc: float, u0: float) -> str:
+    """SOLVER 20.13, item 6: for each hand, in how many samples a finger closed onto the
+    partner, the most degrees and where, and the fastest change of a finger's closing from one
+    sample to the next (degrees a count; CURL_SPEED for comparison)."""
+    parts = []
+    for who in ("his", "her"):
+        ks = sorted(k for w, k in closed if w == who)
+        if not ks:
+            parts.append(f"{who} none")
+            continue
+        most = max(((d, f, k) for k in ks for f, d in closed[who, k].items()), default=None)
+        fastest = (0.0, "-", 0)
+        for f in FINGERS:
+            series = [closed.get((who, k), {}).get(f, 0.0) for k in range(n)]
+            for k in range(1, n):
+                fastest = max(fastest, (abs(series[k] - series[k - 1]) * spc, f, k))
+        over = sum(
+            1
+            for f in FINGERS
+            for k in range(1, n)
+            if abs(closed.get((who, k), {}).get(f, 0.0) - closed.get((who, k - 1), {}).get(f, 0.0))
+            * spc
+            > CURL_SPEED + 1e-6
+        )
+        parts.append(
+            f"{who} in {len(ks)} samples ({spans_text(ks, spc, u0)}), up to {most[0]:.0f} deg "
+            f"({most[1]}, count {u0 + most[2] / spc:.2f}), changing up to {fastest[0]:.0f} deg a "
+            f"count ({fastest[1]}, count {u0 + fastest[2] / spc:.2f}), faster than CURL_SPEED "
+            f"({CURL_SPEED:.0f}) in {over} finger-samples"
+        )
+    return "NOTE fingers closed onto the partner (20.13, item 6): " + "; ".join(parts)
+
+
+# 20.13, item 6: who -> the resting hands whose fingers close onto the partner (Dancer.close_onto);
+# hers too, as the ruling asks where item 5 leaves her fingertip over FINGER_OFF.
+CLOSE_ONTO = {"his": True, "her": True}
+CLOSED: dict = {}  # (who, sample) -> finger -> degrees closed, the last laying's last try
+CLOSE_COULD: dict = {}  # ... how far each finger could close there, the search laying's
+CLOSE_GIVEN: dict = {}  # ... a laying's, at CURL_SPEED (closing_given), for the next
+CLOSE_MODE = ["search"]  # "search": closed until the tip lies on her; "given": CLOSE_GIVEN
+
+
+def closing_given(closed: dict, could: dict, n: int, step: float) -> dict:
+    """SOLVER 20.13, item 6 with 17.18: the closing to give a laying, per hand, sample and
+    finger, changing at most ``step`` degrees a sample (CURL_SPEED). ``closed``: where the
+    search closed a finger (its tip over FINGER_OFF); ``could``: how far each finger could close
+    at every sample its palm was on. The closing is never more than a finger could close (the
+    greatest curve under ``could`` within the step), and where no finger needs it, it is only
+    the way in and out of where one does (the least curve over the needed samples' closing,
+    within the step). (Tried: the least curve over ``closed`` alone pressed the fingers in
+    beside the samples that needed it and opened them back in one sample; the greatest under
+    ``closed`` alone could not close a short need in time.)"""
+    out: dict = {}
+    for who in {w for w, _ in closed}:
+        for f in FINGERS:
+            need = [f in closed.get((who, k), {}) for k in range(n)]
+            if not any(need):
+                continue
+            bound = [
+                max(could.get((who, k), {}).get(f, 0.0), closed.get((who, k), {}).get(f, 0.0))
+                for k in range(n)
+            ]
+            low = [-v for v in slew_envelope([-v for v in bound], [step] * n)]
+            high = slew_envelope([v if need[k] else 0.0 for k, v in enumerate(low)], [step] * n)
+            for k in range(n):
+                v = min(low[k], high[k])
+                if v > 0.0:
+                    out.setdefault((who, k), {})[f] = v
+    return out
+
+
 def lay_hand(
     me: Dancer, side: str, gap, wrist: Vector, palm, fingers
 ) -> tuple[Vector, Vector, Vector]:
@@ -1963,6 +2111,18 @@ def lay_hand(
     wrist = wrist - out * (wrist - centre).dot(out) + out * HAND_DEPTH
     along = fingers - out * fingers.dot(out)
     return wrist, -out, along.normalized() if along.length > 1e-6 else fingers
+
+
+def palm_on(me: Dancer, side: str, posed: dict, gap) -> bool:
+    """Whether a resting hand's palm is on the partner as Contacts reads it (17.2, 17.22): the
+    wrist, palm and knuckle spheres, on its fingers the knuckles, within PALM_ON."""
+    parts = ("knuckle",) if ON_FINGERS[0] and me.role == "leader" else ("wrist", "palm", "knuckle")
+    under = [
+        gap(p, r)[0]
+        for p, r, part in me.limb(side, posed)[len(ARM_PARTS) :]
+        if any(w in part for w in parts)
+    ]
+    return bool(under) and min(under) <= PALM_ON
 
 
 POLE_HELD: set = set()  # 17.16: samples of the last laying where his forearm stood past WRIST_POLE
@@ -2757,6 +2917,7 @@ HER_SOLVED: dict = {}  # her wrist as the arms are solved, in his spine_03's fra
 # sample -> {stage: Vector}; the first laying's "laid" and "held", the last laying's others.
 HER_STAGES: dict = {}
 KEYED_HERS: dict = {}  # 20.13 (--trace): her wrist as keyed, his spine_03 frame, per measured frame
+KEYED_ARM: dict = {}  # 20.13, item 5 (--trace): her shoulder to wrist as keyed, share of her arm
 # 20.11, item 19: who -> no_clear_spans' spans, as the clear solve found them
 NO_CLEAR: dict = {"his": [], "her": []}
 
@@ -2775,6 +2936,37 @@ def give_line(dists: list[float], places: list[float]) -> tuple[float, float]:
         return mp, 0.0
     b = max(sum((d - md) * (p - mp) for d, p in zip(dists, places, strict=True)) / var, 0.0)
     return mp - b * md, b
+
+
+U0 = [0.0]  # the clip's first count, for the notes of clear_paths
+
+
+def true_runs(flags: list[bool]) -> list[tuple[int, int]]:
+    """The runs of consecutive true ``flags``: (first index, last index) each."""
+    runs: list[tuple[int, int]] = []
+    for i, f in enumerate(flags):
+        if f and runs and runs[-1][1] == i - 1:
+            runs[-1] = (runs[-1][0], i)
+        elif f:
+            runs.append((i, i))
+    return runs
+
+
+def kept_places(
+    places: list[float], bases: list[float], on: list[bool], needs: list[float] | None = None
+) -> list[float]:
+    """SOLVER 20.13, item 4: her place on her track per table sample (``places``, her give's
+    line) with each stretch where the embrace is open (``on``: `open` or `hips_out` in force)
+    at one place, the mean of the reach rule's (``bases``) over the stretch. Item 5: where the
+    stretch needs a greater place for her arm to fit (``needs``: per sample, the least place
+    where it is at most give_reach's hi of its length), the greatest of those."""
+    out = list(places)
+    for lo, hi in true_runs(on):
+        kept = sum(bases[lo : hi + 1]) / (hi - lo + 1)
+        if needs is not None:
+            kept = max(kept, *needs[lo : hi + 1])
+        out[lo : hi + 1] = [min(max(kept, 0.0), 1.0)] * (hi - lo + 1)
+    return out
 
 
 def eased(values: list[float], spc: float, counts: float) -> list[float]:
@@ -3213,11 +3405,13 @@ def clear_paths(
     give_cfg,
     her_cfg: dict,
     trace: bool = False,
+    opening: list[float] | None = None,
 ) -> tuple[dict[str, tuple[list[float], list[float]]], dict]:
     """SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi) per
     sample. His arm first against her body with her left arm at its home (17.8, found here on
     the map at the first sample), then hers about that home against his body with his arm as
-    solved (17.9)."""
+    solved (17.9). ``opening`` (20.13, item 4): per sample, `open` and `hips_out` in force;
+    while it is, her place on her track is one value a stretch (kept_places)."""
     dancers = {"leader": lead, "follower": foll}
     ks = list(range(0, n, CLEAR_EVERY))
     if ks[-1] != n - 1:
@@ -3296,6 +3490,28 @@ def clear_paths(
     bases = [her_base(foll, fp, line, her_cfg) for _, _, fp, _, _, _, line in cache]
     a, b = give_line(dists, bases)
     places = [min(max(a + b * d, 0.0), 1.0) for d in dists]
+    on = [bool(opening) and opening[k] > 0.0 for k in ks]
+    if any(on):
+        # 20.13, item 4: while the embrace is open her hand keeps one place, the mean of the
+        # reach rule's over the stretch; HER_EASE joins it to the line on either side.
+        # Item 5: no nearer his shoulder than her arm fits at every sample of the stretch.
+        fit = give_cfg["reach"]["hi"]
+        needs = [
+            her_wish_place(foll, fp, line, fit) if o else 0.0
+            for o, (_, _, fp, *_, line) in zip(on, cache, strict=True)
+        ]
+        places = kept_places(places, bases, on, needs)
+        print(
+            "NOTE her place kept while the embrace is open (20.13, items 4 and 5): "
+            + "; ".join(
+                f"{U0[0] + ks[lo] / spc:.2f} to {U0[0] + ks[hi] / spc:.2f} at {places[lo]:.3f} "
+                f"(the reach rule's {min(bases[lo : hi + 1]):.3f} to "
+                f"{max(bases[lo : hi + 1]):.3f}, mean "
+                f"{sum(bases[lo : hi + 1]) / (hi - lo + 1):.3f}; her arm at most {fit:.2f} of "
+                f"its length from {max(needs[lo : hi + 1]):.3f})"
+                for lo, hi in true_runs(on)
+            )
+        )
     HER_BASE[:] = eased(resample(ks, places, n), spc, HER_EASE)
     off = [abs(p - s) for p, s in zip(places, bases, strict=True)]
     print(
@@ -3555,8 +3771,9 @@ def bake(
             paths = {who: ([0.0] * n, [0.0] * n) for who in RESTING}
             table = {"his clear": 0.0, "her clear": 0.0}
         else:
+            U0[0] = poses["u0"]
             paths, table = clear_paths(
-                lead, foll, n, spc, gives, her_left, give_cfg, her_cfg, trace
+                lead, foll, n, spc, gives, her_left, give_cfg, her_cfg, trace, poses.get("opening")
             )
         for who in RESTING:  # 20.11, item 19: where its arm has no clear place
             spans = NO_CLEAR[who] if not wish_only else []
@@ -4092,6 +4309,8 @@ def bake(
                 HIS_WRIST.clear()  # the last laying's
                 HIS_LAST.clear()
                 HIS_TURNED.clear()
+                CLOSED.clear()  # 20.13, item 6: the last laying's
+                CLOSE_COULD.clear()
                 POLE_HELD.clear()
                 turns: dict = {who: {} for who in RESTING}  # 17.16: past WRIST_POLE, the turn kept
                 found = {who: [] for who in RESTING}
@@ -4236,6 +4455,21 @@ def bake(
                                     axis.angle(fingers.normalized(), 0.0),
                                 )
                             me.pose_hand(side, mine, palm, hand, FINGER_MOST, None, touches, keep)
+                            CLOSED.pop((who, k), None)
+                            closed_ = {}
+                            if CLOSE_ONTO[who] and held is not None and CLOSE_MODE[0] == "given":
+                                closed_, _ = me.close_onto(
+                                    side, mine, on.gap, CLOSE_GIVEN.get((who, k), {})
+                                )
+                            elif (
+                                CLOSE_ONTO[who]
+                                and held is not None
+                                and palm_on(me, side, mine, on.gap)
+                            ):
+                                closed_, could_ = me.close_onto(side, mine, on.gap)
+                                CLOSE_COULD[who, k] = could_
+                            if closed_:
+                                CLOSED[who, k] = closed_
                             if who == "his" and trace:
                                 # As keyed (the last try): the fingers as pose_hand pointed them
                                 # against the palm it was given, and the roll it chose.
@@ -4413,6 +4647,11 @@ def bake(
             # replaced.
             curl_found = hands["curls"]
             first_found = {h: [dict(c) for c in curl_found[h]] for h in HANDS}
+            # 20.13, item 6: the second laying finds how far the fingers close onto the partner
+            # with the curls held; where any did, the clip is laid once more with that closing
+            # kept within CURL_SPEED (closing_given), as 17.18 keeps the curls.
+            CLOSE_GIVEN.clear()
+            CLOSE_MODE[0] = "search"
             windows = {}
             for h in HANDS:
                 who = next((w for w in RESTING if resting_hand(w) == h), None)
@@ -4449,7 +4688,11 @@ def bake(
                 needed = curls_again and any(e for h in HANDS for e in laid["extra"][h])
                 stepping = jumpy_hands(jumps)
                 again = bool(stepping) and len(relaid) < LIFT_RELAYS
-                if not (needed or again):
+                close_next = CLOSE_MODE[0] == "search" and bool(CLOSED)
+                if close_next:  # 20.13, item 6
+                    CLOSE_GIVEN.update(closing_given(CLOSED, CLOSE_COULD, n, CURL_SPEED / spc))
+                    CLOSE_MODE[0] = "given"
+                if not (needed or again or close_next):
                     break
                 if needed:
                     for h in HANDS:
@@ -4671,6 +4914,7 @@ def bake(
         paths["his"] = (places, paths["his"][1])
     if clear_solve:
         print(his_place_note(his_moves, his_t0, paths["his"][0], spc, poses["u0"]))
+    print(closed_note(CLOSED, n, spc, poses["u0"]))
     print(
         f"NOTE embrace hands moved to stay in reach by up to {short['leader']:.3f} m (his right), "
         f"{short['follower']:.3f} m (her left)"
@@ -5125,6 +5369,8 @@ def _quality_frames(dancers, poses, frames, body, rings, heads, trace=False) -> 
             if role == "follower" and k in explained:  # 20.11, item 11
                 unexplained.append((count, back.inverted() @ hand - explained[k]))
                 KEYED_HERS[k] = back.inverted() @ hand
+                shoulder = d.rig.matrix_world @ d.rig.pose.bones[f"upperarm_{s}"].head
+                KEYED_ARM[k] = (hand - shoulder).length / sum(d.lengths[f"arm_{s}"])  # item 5
                 if trace:  # where her wrist is keyed, solved and explained, cm across, along
                     at = [back.inverted() @ hand, HER_SOLVED.get(k, Vector()), explained[k]]
                     stages = HER_STAGES.get(k, {})  # item 18: the layings' stages
@@ -5312,6 +5558,15 @@ def _quality_frames(dancers, poses, frames, body, rings, heads, trace=False) -> 
             return [round(v.x, 5), round(v.y, 5), round(v.z, 5)]
 
         rows = []
+        now = CONTACTS.get("now")  # 20.13, item 5: her palm's gap per sample, as Contacts read it
+        palm_gaps = (
+            {}
+            if now is None
+            else {
+                round((c - poses["u0"]) * spc): g
+                for c, g in zip(now.palm_at["her"], now.palm["her"], strict=True)
+            }
+        )
         for k in sorted(HER_EASED):
             row = {
                 "count": round(poses["u0"] + k / spc, 4),
@@ -5320,6 +5575,9 @@ def _quality_frames(dancers, poses, frames, body, rings, heads, trace=False) -> 
             }
             if k in KEYED_HERS:
                 row["keyed"] = xyz(KEYED_HERS[k])
+                row["arm"] = round(KEYED_ARM[k], 4)
+            if k in palm_gaps:
+                row["palm"] = round(palm_gaps[k], 5)
             for stage_, v in HER_STAGES.get(k, {}).items():
                 if isinstance(v, Vector):
                     row[stage_] = xyz(v)
@@ -5405,6 +5663,7 @@ class Contacts:
         self.worst_arm = {w[0]: (0.0, "-", 0.0) for w in self.WHO}
         self.hand = {w[0]: (0.0, "-", 0.0) for w in self.WHO}  # deepest hand sphere
         self.palm = {w[0]: [] for w in self.WHO}  # the palm's gap per sample
+        self.palm_at = {w[0]: [] for w in self.WHO}  # ... and its count (20.13, item 5)
         self.heel: list[float] = []  # 17.22: his wrist sphere's gap per sample
         self.tip_off = {w[0]: (0.0, "-", 0.0) for w in self.WHO}  # while the palm is on
         self.grip = (0.0, "-", 0.0)
@@ -5458,6 +5717,7 @@ class Contacts:
                     r[0] for r in hand if r[1] == "wrist" or "palm" in r[1] or "knuckle" in r[1]
                 )
             self.palm[who].append(palm)
+            self.palm_at[who].append(count)
             if palm <= PALM_ON:
                 finger = FINGER_RADIUS[role]
                 for g, part, _ in hand:
@@ -5601,6 +5861,15 @@ class Contacts:
                 f"longest off {longest:.2f} counts, furthest off {most * 100:.1f} cm"
                 + (" (read at the knuckles, 17.22)" if who == "his" and ON_FINGERS[0] else "")
             )
+            if any(flags):  # 20.13, item 5: where, and how far off at most in each stretch
+                at = self.palm_at[who]
+                print(
+                    f"NOTE contact {name} palm off: "
+                    + "; ".join(
+                        f"{at[lo]:.2f} to {at[hi]:.2f}, up to {max(palm[lo : hi + 1]) * 100:.1f} cm"
+                        for lo, hi in true_runs(flags)
+                    )
+                )
             if who == "his" and self.heel:
                 heel = sorted(self.heel)
                 print(
