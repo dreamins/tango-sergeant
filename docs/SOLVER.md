@@ -9498,3 +9498,69 @@ cm along his spine in all". Recorded as not met and not blocking, all three mine
 line the bake warns on: beyond the explained 2.2 against 2.0 cm, the lift 1.4 against 1.0
 cm, `seq1`'s palm off 0.17 against 0.10 of a count. Not accepted: the opening back faster
 than `CURL_SPEED` (item 8).
+
+**Built note: item 7 (Opus, 2026-12-15).** Branch `solver-2013`, on `fable-2013-3`
+(`a7a7208`). No limit changed, no content changed. Bakes in my worktree, tag `g1`, against
+`i3e` (her hand) and `f2` (the rest).
+
+*What is built.*
+- `embrace.keep_place` in `motion.yaml` (`params.Embrace.keep_place`, empty by default), set
+  to `[forward_ochos, travelling_forward_ochos]`.
+- `solve.ChestCue` carries the figure of the step an `open` or `hips_out` cue comes from (in
+  a drill, the figure the step came from).
+- `pose.keep_place`: over each stretch where `open` or `hips_out` is in force, the cue that
+  opens it is the last one with a value that starts before the stretch does. Where its
+  figure is in the list, the stretch is kept. `poses.json` carries that as `keep_place` (it
+  was `opening`, for every stretch). The bake reads it; nothing else in it changed.
+- Tests: with the list empty no clip keeps a place; `forward_ochos`,
+  `travelling_forward_ochos` and `seq1`'s ochos (40.27 to 48.73) keep theirs; `turns1` and
+  `back_ochos` open and keep none.
+- The anim file's `source` is the fingerprint of `poses.json`, so for the three clips that
+  keep their place it changes with the key's name while every bone stays the same.
+
+*Acceptance.*
+
+| clip | kept at | her palm | longest off | her fingertip | beyond the explained | warns for her hand |
+|---|---|---|---|---|---|---|
+| `forward_ochos` | 0.802 | 99 | 0.07 | 5.0 | 2.2/1 | no |
+| `seq1` (40.27 to 48.73) | 0.802 | 100 | 0.17 | 5.1 | 2.3/1 | no |
+| `travelling_forward_ochos` | 0.693 | 100 | 0.00 | 3.8 | 1.3/0 | no |
+
+- `forward_ochos` and `travelling_forward_ochos`: every bone the same as on `f2`; only
+  `source` differs. `seq1` too, bone for bone; it took 3 h 34 min beside up to four other
+  bakes, against a timeout of four hours (item 9).
+- The five that leave the list, `i3e` → `g1` (her place is 20.11 item 11's line again;
+  beyond the explained with item 19's spans where the clip has them):
+
+  | clip | her palm | longest off | beyond the explained | warns for her hand | her fingertip |
+  |---|---|---|---|---|---|
+  | `turns1` | 100 → 100 | 0.10 → 0.10 | 3.3/1, spans 1.8/0 → the same | no → no | 6.4 → 6.0 |
+  | `molinete_left` | 99 → 99 | 0.07 → 0.07 | 1.5/0 → 1.5/0 | no → no | 5.3 → 4.1 |
+  | `molinete_right` | 99 → 99 | 0.10 → 0.10 | 1.9/3 → 1.9/3 | yes → yes, as on `i3e` | 5.8 → 5.8 |
+  | `back_ochos` | 99 → 99 | 0.13 → 0.13 | 2.6/1 → 2.6/1 | no → no | 7.1 → 6.4 |
+  | `travelling_back_ochos` | 100 → 100 | 0 → 0 | 1.4/0 → 1.4/0 | no → no | 4.4 → 4.3 |
+
+  Her hand's lines are back to `i3e`'s in all five, and `turns1`'s are the same to the tenth
+  (on `f2` it warned, 2.2 cm and 3 swings in the spans). Her fingertip is no worse anywhere.
+- His lines, `f2` → `g1` (fingertip cm, palm %, his hand on her back with the spans):
+  `back_ochos` 2.6 → 2.9, 100, 0.7/0; `travelling_back_ochos` 2.5 → 2.4, 100, 0.3/0 → 0.4/0;
+  `molinete_left` 7.2 → 7.0 (8.23), 98 → 99, 0.6/0; `molinete_right` 3.3 → 3.4 (11.47),
+  100, 0.7/0 → 0.5/0; `turns1` **3.3 → 3.7 (11.33)**, 100, 2.7/0. Within 0.3 cm and 1 point
+  in all but one: `turns1`'s fingertip is 0.4 cm further off than on `f2` (5.6 on `i3e`).
+  Why: her place moves her arm, and with it her posed mesh that his arm and hand are laid
+  against (17.13), so item 3's runs move from the first try. On `g1` they are 7.33 to 7.57
+  and 11.27 to 11.47 (7.23 to 7.47 and the same on `f2`), and item 3's places tried leave
+  his wrist turned as keyed in 4 samples
+  (3 on `f2`, 4 on `i3e`): 7.53, and 11.27, 11.33 (D +15) and 11.47. The 3.7 cm is at 11.33,
+  in that stretch, where his hand's place has nothing better to give (its three places: tip
+  3.7, 3.6 and 4.5 cm, turned 3, 5 and 7). Not item 6's fingers: they close there as on `f2`
+  (309 samples against 310, up to 28 degrees against 30, none faster than `CURL_SPEED`).
+- The gate is clean in all; no warning `i3e` does not have; check 16 passes on both sizes.
+- The same to the byte: `walk_in` against `i3e`, `cadencia_right_turn` against `f2`, as the
+  18 clips `f2` left the same (their `poses.json` has no key, as before).
+
+**For Fable.** One line of the eight is not met: `turns1`'s fingertip of his, 3.7 cm against
+3.3 on `f2` (0.4 cm, over the 0.3 asked; 5.6 on `i3e`). It comes from his hand's place of
+item 3, which her place moves, not from item 6's fingers. Her hand's lines are `i3e`'s again in
+all five, as asked. `seq1` bakes in 3 h 34 min beside other bakes, 26 minutes inside the
+timeout: item 9.

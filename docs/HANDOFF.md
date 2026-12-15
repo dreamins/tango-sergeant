@@ -5581,3 +5581,18 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   and 4 and 5 in the forward ochos.
 - Item 9: `seq1`'s three-hour bake.
 - Owed by Fable: her hand in the giro and back ocho lessons.
+
+## SOLVER 20.13: item 7 (Opus, 2026-12-15)
+
+- Branch `solver-2013`, on `fable-2013-3` (`a7a7208`). No limit changed, no content changed.
+  The figures are in SOLVER 20.13's built note for item 7.
+- Item 7 is built: `embrace.keep_place` in `motion.yaml` lists the figures whose open stretch
+  keeps her place, `[forward_ochos, travelling_forward_ochos]`. In a drill a stretch counts
+  under the figure its step came from. `poses.json` carries the kept stretches as
+  `keep_place`, which was `opening`.
+- `forward_ochos`, `travelling_forward_ochos` and `seq1` are bone for bone what `f2` baked.
+- `turns1`, the molinetes and the back ochos have her hand's lines of `i3e` again, and none
+  warns for her hand where `i3e` did not.
+- Back to Fable: `turns1`'s fingertip of his is 3.7 cm against 3.3 on `f2` (0.4 cm, over the
+  0.3 asked). Her place moves her posed mesh, so item 3's runs move, and his wrist still
+  turns in 4 samples where it turned in 3. Nothing else is off by more than asked.
