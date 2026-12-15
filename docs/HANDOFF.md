@@ -5408,3 +5408,31 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   in `tango anim check`.
 - Pictures (not committed): `out/ref/compare/forward_ochos_larger_1214.png` in the main
   checkout.
+
+## SOLVER 20.12 items 1, 2, 3 and 5: built (Opus, 2026-12-14)
+
+- Branch `solver-2012`, on main `3d569bb`. No content changed; no limit loosened. Every clip
+  passes `tango anim check` on both sizes; the suite passes. Numbers in SOLVER 20.12's last
+  note.
+- **Item 1:** her free foot goes round the standing shoe into the tuck. Her own shoes with
+  20.12's larger ochos: 8.6 → 0.4 and 0.5 cm (rig size 0.3, 0.3). Today's `forward_ochos`
+  1.5 → 0.4. Her feet are under 4.3 m/s. 7c over 3 cm now fails the check.
+- **Item 2:** her front foot leaves with her hips in a step back, and a foot reaching back
+  touches when the hips are over it. Her pelvis goes up and down 1.7 to 2.4 cm in the walks
+  and the ochos backward (6.9 to 7.6 before). Her feet land where they did.
+- **Item 5:** `tango anim check` prints each head's nearest distance to the partner, within
+  0.2 cm of the bake in `forward_ochos`, `molinete_right` and `back_ochos`. It needs
+  `out/anim/characters/heads.json`: run `tango anim heads` once in the main checkout
+  (`tango anim characters` writes it too from now on). Without it, the check prints no head
+  line.
+- **Item 3 (print only):** at 60 cm the left molinete reaches at most 50.0 / 37.9 cm (held
+  at 0.12, no breathing). One step more and her side step's shoes go through each other
+  (5.7 cm, now a 7c failure). With breathing: 48.2 / 36.5. So it is not the 56 cm that
+  stops it. The right molinete's breathing is as in 20.11 (50.3 / 40.8, her head 2.0 cm).
+  **Back to Fable.**
+- The larger `forward_ochos` with 20.12's values still has her head 0.9 cm from his at
+  2.00. It warns; that is the content's.
+- Bakes: the 24 clips whose motion changes, the larger ochos and item 3's two, 28 in all
+  (tags `h6`, `h6ov`, `i3`, in this worktree's `out/`). The gate is clean in all 28.
+  Contacts are within 1 cm of main's bakes, but her fingertip off in `back_ochos` (5.9 →
+  7.1 cm) and his palm off at most in `walk_in_right` (0.0 → 1.5 cm). For the app, the 24 need a rebake once merged.
