@@ -9499,6 +9499,111 @@ line the bake warns on: beyond the explained 2.2 against 2.0 cm, the lift 1.4 ag
 cm, `seq1`'s palm off 0.17 against 0.10 of a count. Not accepted: the opening back faster
 than `CURL_SPEED` (item 8).
 
+**Her hand in the back ocho lesson and in the molinete lesson; whether the kept place goes
+further (Fable, 2026-12-15).** Branch `fable-2013-4`, on `fable-2013-3`. Docs only. No limit
+changed. Two trial bakes of mine, on `c003c4a`'s code with one `motion.yaml` value tried by
+`--set` (`embrace.give_reach.hi=0.93`; tags `r5a` `back_ochos`, `r5b` `forward_ochos`, in my
+worktree's `out/`); both gates clean.
+
+*What the lessons show.* By eye from small frames, as before: where a hand lies and whether
+it moves, not centimetres.
+
+- **The back ocho lesson** (the same couple as the forward ocho lesson). Where they dance
+  the back ochos for the camera in an open embrace, 18 frames half a second apart, through
+  ochos to both sides: **her left hand lies on his right upper arm just below the shoulder,
+  in the same place in every frame.** A close-up in the same passage shows the hand: the
+  palm on the back of his upper arm, the four fingers together and slightly curved round
+  the arm, every finger on his sleeve, the thumb beside them. His right hand is flat on her
+  back, the fingers on her. (In the closer embrace earlier in the lesson her hand is
+  behind his shoulder and cannot be seen.)
+- **The molinete timing lesson** (another couple, a close embrace, seen from above and from
+  behind him). **Her left arm goes round his back and her hand lies flat on his back at the
+  height of the shoulder blades, not on his arm.** It is on his back in every frame where
+  it can be seen (a dozen at six a second through half a turn, and about ten more in the
+  wide shot). **It does not stay in one place:** in the wide shot it lies on his far
+  shoulder blade when they are nearest and at the middle of his back a second later, about
+  a hand's width to a hand and a half across his back, as the embrace breathes (the
+  breathing DANCE_RULES already has from this lesson). Her fingers are together and flat on
+  him throughout. His right hand lies flat on her back and round her far side, the fingers
+  together and on her; I see no frame with a finger standing off her.
+
+*Ruling: the kept place goes to the back ochos, and not to the molinetes or `turns1`.*
+- **`molinete_left`, `molinete_right`, `turns1`: no kept place.** The lesson's hand is on
+  his back and it travels as the distance changes. That is what 20.11 item 11's line does
+  (her place as a function of the shoulders' distance), and a hand kept on his upper arm
+  for twelve counts is what the lesson does not show. `c003c4a` agreed from the other side:
+  `turns1` warned and `molinete_right` was no better. Ours ends further down his arm than
+  the lesson's (0.79 of the track at the widest) because ours dances the turn more open
+  than that couple does; that is the figure's size (20.11), not the hand's rule.
+- **`back_ochos` and `travelling_back_ochos`: her hand keeps one place, as in the forward
+  ochos.** The lesson shows it, and Opus's bakes were better with it in every line but
+  one: `back_ochos` lost palm (99 to 97 %) at item 5's place.
+- **Which place, in `back_ochos`.** Item 5's place (the greatest the stretch needs for her
+  arm to be at most 0.90 of its length) is right for the forward ochos and wrong here.
+  Tried, with the arm's share at 0.93 instead of 0.90:
+
+  | clip | kept at | her palm on | longest off | her fingertip | beyond the explained | his fingertip |
+  |---|---|---|---|---|---|---|
+  | `back_ochos`, the mean (`i4a`, Opus) | 0.635 | 100 % | | 4.2 cm | 1.4 cm, 0 swings | |
+  | `back_ochos`, 0.93 (`r5a`) | 0.677 | 98 % | 0.30 (3.57 to 3.83, 3.9 cm) | 4.3 | 1.7, 1 | 2.6 |
+  | `back_ochos`, 0.90 (`f2`, Opus) | 0.700 | 97 % | 0.30 (3.57 to 3.97, 3.6 cm) | 4.2 | 1.8, 1 | 2.6 |
+  | `forward_ochos`, 0.93 (`r5b`) | 0.780 | 96 % | 0.50 (2.60 to 3.07, 2.7 cm) | 4.5 | 2.3, 0 | 2.7 |
+  | `forward_ochos`, 0.90 (`f2`, Opus) | 0.802 | 99 % | 0.07 | 5.0 | 2.2, 1 | 3.2 |
+
+  In `back_ochos` the further down his arm the place, the more her palm is off, at the same
+  counts each time; it is not her arm's length (Opus: 0.90 to 0.92 there). At the mean it
+  is on all the time. In `forward_ochos` it is the other way: a place 2 cm short of item
+  5's loses the palm for half a count. So the place is chosen per figure, by the bakes:
+  the mean for `back_ochos`, item 5's for the other three. The lesson allows both: its
+  hand is "just below the shoulder" in the back ochos and "between shoulder and elbow" in
+  the forward ones, and I cannot read the difference in centimetres. `give_reach.hi` stays
+  0.90.
+
+**Items, for Opus.** After item 7, before or after the release as the coordinator decides;
+item 10 changes two clips.
+
+10. **The back ochos keep one place too.** `embrace.keep_place` (item 7) gains `back_ochos`
+    and `travelling_back_ochos`; a second list, `embrace.keep_place_mean`, names the
+    figures whose kept place is the mean of the reach rule's place alone (item 4 without
+    item 5): `[back_ochos]`. Acceptance, against `i3e` and the bakes named:
+    - `back_ochos` (the mean, 0.635): her palm on at least 99 % (100 on `i4a`; 99 on
+      `i3e`); her fingertip off at most 4.5 cm (7.1 on `i3e`); her hand beyond the
+      explained at most 1.8 cm and 1 swing (2.6 and 1 on `i3e`), no warning for her hand;
+      his fingertip at most 3.0 cm and his palm 100 % (2.6 and 100 on `f2`).
+    - `travelling_back_ochos` (item 5's place, 0.677): as on `f2` within 0.3 cm and 1
+      point: her fingertip 3.3 cm, her palm 100 %, beyond the explained 1.2 cm and no
+      swing.
+    - Both: the table clear along her path, the gate clean, check 16 on both sizes, no
+      warning `i3e` does not have. Every other clip the same to the byte as item 7's.
+    - The built note says why her palm leaves at 3.57 to 3.97 in `back_ochos` when the
+      place is further down his arm (what her hand lies on there, and what the laying
+      does): if it is a thing the forward ochos could meet too, I want to know.
+    If `back_ochos` at the mean is not what `i4a` was once item 6 is in (palm under 99 %),
+    it stays out of both lists and comes back to me.
+11. **What holds each fingertip that is still off: a trace, no cure yet.** The lessons'
+    fingers lie on the partner, his round her side as well as on her back, hers together on
+    his sleeve or his back; none stands off. Ours after item 6 (cm): his 7.2 in
+    `molinete_left` (8.17), 4.0 in `seq1` (43.03), 3.3 in `molinete_right` and `turns1`
+    (11.60), 3.2 in `forward_ochos` (2.40), 3.1 in `cadencia_left_half_turn` (3.33); hers
+    3.3 to 5.9, the largest in `molinete_right` and `turns1` (8.43), `seq1` (45.13) and
+    `forward_ochos` (3.03). For each of these, at its count, the bake's note says which of
+    these stops the finger short: (i) the closing's pace (`CURL_SPEED` not yet arrived);
+    (ii) the knuckle closed as far as `knuckle_closed` lets it; (iii) another finger or
+    `FINGER_PRESS` in the way; (iv) nothing under the tip within the knuckle's sweep, the
+    partner's surface having turned away (the tip past her side, or past the edge of his
+    arm); (v) the palm itself off or tilted, by how much. Acceptance: one line per case with
+    the number that shows it (degrees closed against degrees possible, or the tip's
+    distance to the nearest surface along its sweep). No motion changes; every anim file
+    the same to the byte. I rule on cures from that. My expectation, to be proved or not:
+    `molinete_left`'s 7.2 cm is (iv), her side turned away under a hand that 17.17 keeps on
+    her back, and the lesson's answer there is the hand going round her side, which is
+    17.17's ruling to open again and not a finger's matter.
+
+**For review.** No limit changed, `give_reach.hi` not changed. The place chosen per figure
+(the mean for `back_ochos`, item 5's elsewhere) is chosen by bakes, not by a reading of
+the lesson; said above. The molinetes' reading is one lesson, one couple, a closer embrace
+than ours.
+
 **Built note: item 7 (Opus, 2026-12-15).** Branch `solver-2013`, on `fable-2013-3`
 (`a7a7208`). No limit changed, no content changed. Bakes in my worktree, tag `g1`, against
 `i3e` (her hand) and `f2` (the rest).
