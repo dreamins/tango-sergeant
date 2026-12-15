@@ -205,6 +205,25 @@ def rig_metrics() -> Path | None:
     return path if path.exists() else None
 
 
+def heads_path() -> Path:
+    """The characters' heads and upper bodies as the solver's head check reads them
+    (SOLVER 20.12, item 5), measured by ``measure_heads``."""
+    return characters_dir() / "heads.json"
+
+
+def measure_heads(log=print) -> Path:
+    """Measure the characters' heads into ``heads_path()``: Blender, once per characters."""
+    blend = characters_dir() / "characters.blend"
+    if not blend.exists():
+        raise BlenderError("no characters yet: run `tango anim characters`")
+    out = heads_path()
+    args = ["-b", str(blend), "--python", str(scripts_dir() / "heads.py"), "--", str(out)]
+    for line in _run(find_blender(), args).splitlines():
+        if line.startswith("NOTE "):
+            log(f"  {line[5:]}")
+    return out
+
+
 @functools.cache
 def frozen_scripts() -> Path:
     """A copy of the Blender scripts taken once per process: Blender reads its script anew for

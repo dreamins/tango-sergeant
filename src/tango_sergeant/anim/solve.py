@@ -34,6 +34,7 @@ from .curves import (
     Vec,
     add,
     bezier2,
+    clamp,
     dist,
     hermite,
     lerp,
@@ -228,6 +229,13 @@ CLEAR_BEHIND = 0.30
 CLEAR_SIDE = 0.10  # m: beside it, ball to ball (two shoes' half widths and a little)
 
 OVER_LIFT = 0.022  # m: the ball's height at the middle of a step that passes over the other foot
+OVER_RISE = 0.08  # ... up by this share of its way
+ROUND_STEPS = 128  # SOLVER 20.12, item 1: samples of the way in looked at (Moving._rounded)
+ROUND_FAST = 0.9  # ... the way round below this share of test 6's fastest foot
+# ... a way round the toes, lifted, comes down from this share of its leg (0.9: its heel came
+# down across the standing toes as it came round them to the tuck)
+ROUND_DOWN = 0.97
+ROUND_TRIES = 4  # ... from 1 to this many times flow.round_from out of the outline
 
 
 def _frame(v: Vec, fwd: Vec) -> Vec:
@@ -286,12 +294,58 @@ def beside(p: Vec, fwd: Vec, s: float, tuck: float | None = None) -> Vec:
     return (fwd[0] * x + left[0] * y, fwd[1] * x + left[1] * y)
 
 
-def lifted(lift: float, tau: float, over: bool = False) -> float:
+def lifted(
+    lift: float, tau: float, over: bool = False, rise: float = OVER_RISE, down: float = 0.9
+) -> float:
     """The ball's height along a leg: an arc, or, for a leg lifted ``over`` the other foot,
-    up at once and held across (an arc is still low where it crosses)."""
+    up at once (by ``rise`` of the leg) and held across (an arc is still low where it
+    crosses), down from ``down`` of the leg."""
     if not over:
         return lift * math.sin(math.pi * tau)
-    return lift * smoothstep(0.0, 0.08, tau) * (1.0 - smoothstep(0.9, 1.0, tau))
+    return lift * smoothstep(0.0, rise, tau) * (1.0 - smoothstep(down, 1.0, tau))
+
+
+def _segments_apart(a: Vec, b: Vec, c: Vec, d: Vec) -> float:
+    """How far apart the segments a-b and c-d are (0 where they cross)."""
+
+    def side(p: Vec, q: Vec, r: Vec) -> float:
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    if side(a, b, c) * side(a, b, d) < 0.0 and side(c, d, a) * side(c, d, b) < 0.0:
+        return 0.0
+
+    def to_seg(p: Vec, q: Vec, r: Vec) -> float:
+        qr = sub(r, q)
+        ll = qr[0] * qr[0] + qr[1] * qr[1]
+        k = 0.0 if ll < 1e-12 else clamp(((p[0] - q[0]) * qr[0] + (p[1] - q[1]) * qr[1]) / ll)
+        return dist(p, add(q, scale(qr, k)))
+
+    return min(to_seg(a, c, d), to_seg(b, c, d), to_seg(c, a, b), to_seg(d, a, b))
+
+
+def over_rise(
+    way: Callable[[float], Vec], fwd: Vec, turned: float, behind: float, toe: float, half: float
+) -> float:
+    """SOLVER 20.12, item 1: by what share of a leg lifted over the standing foot it is up: by
+    OVER_RISE, or sooner if its shoe (turned ``turned`` from the standing one, heel ``behind``
+    the ball and toe ``toe`` in front, ``half`` wide) would touch the standing shoe before that
+    on the floor. ``way``: the ball along the leg relative to the standing ball (room axes).
+    A foot setting off 0.5 cm from the standing shoe went 1.9 cm into it before it was up."""
+    d = (math.cos(turned), math.sin(turned))
+
+    def apart(tau: float) -> float:
+        b = _frame(way(tau), fwd)
+        return _segments_apart(
+            sub(b, scale(d, behind)), add(b, scale(d, toe)), (-behind, 0.0), (toe, 0.0)
+        )
+
+    start = apart(0.0)  # a foot that sets off touching is not hurried for it
+    for k in range(1, 33):
+        tau = OVER_RISE * k / 32
+        here = apart(tau)
+        if here < 2.0 * half and here < start - 0.002:
+            return max(0.6 * tau, 0.01)
+    return OVER_RISE
 
 
 def goes_over(a: Vec, b: Vec, fwd: Vec) -> bool:
@@ -341,6 +395,104 @@ def near_span(path: Callable[[float], Vec], split: float, near: float) -> tuple[
                 out = g
                 break
     return at, out
+
+
+@dataclass(frozen=True)
+class Outline:
+    """SOLVER 20.12, item 1: where a free ball may not go beside a standing shoe, in that shoe's
+    frame (x forward from its ball, y to its left): within ``clear`` of the line from
+    ``behind`` the ball to ``ahead`` of it. Behind, the line is the standing heel lengthened by
+    the free shoe's toe, as the two shoes lie when parallel (the free toe reaches the standing
+    heel before its ball does); ``clear`` is the two half widths and a margin. In front it ends
+    at the ball: the toes are passed over, lifted (18.4)."""
+
+    behind: float
+    ahead: float
+    clear: float
+    heel_from: float = 0.0
+
+    def gap(self, p: Vec) -> float:
+        """How far ``p`` (shoe frame) is from the outline's middle line."""
+        x = min(max(p[0], -self.behind), self.ahead)
+        return math.hypot(p[0] - x, p[1])
+
+    def at_heel(self, p: Vec) -> bool:
+        """Inside the outline more than ``heel_from`` behind the standing ball: a way across
+        the toes passes over them, lifted (18.4); one across the heel goes round it."""
+        return p[0] < -self.heel_from and self.gap(p) < self.clear - 1e-9
+
+    def polygon(self, n: int = 16) -> list[Vec]:
+        """The outline as a convex polygon, counter-clockwise, a little outside the true one
+        (each round end in ``n`` pieces)."""
+        r = self.clear / math.cos(math.pi / (2 * n))
+        out = []
+        for k in range(n + 1):
+            a = -math.pi / 2 + math.pi * k / n
+            out.append((self.ahead + r * math.cos(a), r * math.sin(a)))
+        for k in range(n + 1):
+            a = math.pi / 2 + math.pi * k / n
+            out.append((-self.behind + r * math.cos(a), r * math.sin(a)))
+        return out
+
+
+def _hull(points: list[Vec]) -> list[Vec]:
+    """Convex hull, counter-clockwise (Andrew's monotone chain), collinear points dropped."""
+    pts = sorted(set(points))
+    if len(pts) < 3:
+        return pts
+
+    def cross(o: Vec, a: Vec, b: Vec) -> float:
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower: list[Vec] = []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 1e-15:
+            lower.pop()
+        lower.append(p)
+    upper: list[Vec] = []
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 1e-15:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+def round_outline(a: Vec, b: Vec, outline: Outline) -> list[Vec] | None:
+    """SOLVER 20.12, item 1: the shortest way from ``a`` to ``b`` (shoe frame, both outside the
+    outline) that keeps outside it, as a polyline: round the heel or in front of the toes,
+    whichever is shorter; the straight way if that keeps out. None if an end is inside."""
+    if outline.gap(a) < outline.clear - 1e-9 or outline.gap(b) < outline.clear - 1e-9:
+        return None
+    steps = 64
+    if all(outline.gap(lerp(a, b, k / steps)) >= outline.clear - 1e-9 for k in range(steps + 1)):
+        return [a, b]
+    hull = _hull([*outline.polygon(), a, b])
+    if a not in hull or b not in hull:
+        return None
+    i, j, n = hull.index(a), hull.index(b), len(hull)
+    one = [hull[(i + k) % n] for k in range((j - i) % n + 1)]
+    two = [hull[(i - k) % n] for k in range((i - j) % n + 1)]
+
+    def length(way: list[Vec]) -> float:
+        return sum(dist(p, q) for p, q in zip(way, way[1:], strict=False))
+
+    return min(one, two, key=length)
+
+
+def along(way: list[Vec], t: float) -> Vec:
+    """The point a share ``t`` (0..1) of the length along a polyline."""
+    lengths = [dist(p, q) for p, q in zip(way, way[1:], strict=False)]
+    s = clamp(t) * sum(lengths)
+    for (p, q), length in zip(zip(way, way[1:], strict=False), lengths, strict=True):
+        if s <= length and length > 0.0:
+            return lerp(p, q, s / length)
+        s -= length
+    return way[-1]
+
+
+def _from_frame(v: Vec, fwd: Vec) -> Vec:
+    """``_frame`` undone: shoe frame (x forward, y left) back to the room's axes."""
+    return (fwd[0] * v[0] - fwd[1] * v[1], fwd[1] * v[0] + fwd[0] * v[1])
 
 
 @dataclass(frozen=True)
@@ -472,6 +624,7 @@ class Moving:
     # while the body turns and sets off for p2 at the second. None: one motion through p1.
     tucked: tuple[float, float] | None = None
     over: tuple[bool, bool] = (False, False)  # SOLVER 18.4: leg lifted over the standing foot
+    rise: float = OVER_RISE  # ... up by this share of its first leg (20.12, item 1: over_rise)
     # SOLVER 18.9: in a flow pivot the turn starts as the foot leaves; the foot turns with it
     # only as far as it has come in toward the standing foot (to p1), so it does not sweep
     # round at a stride's length. False: it turns with the standing foot from the start.
@@ -495,6 +648,13 @@ class Moving:
     # however early the ball is up. None: the peel keeps its own time.
     toe_most: float | None = None
     toe_len: float = 0.05
+    # SOLVER 20.12, item 1: over the travel progress ``near_round`` the way in goes round the
+    # standing shoe's outline along ``near_route``, in that shoe's current frame (as
+    # ``near_start``), with ``near_timing`` its share of the route's length at evenly spaced
+    # shares of that progress. None: as before.
+    near_route: tuple[Vec, ...] | None = None
+    near_round: tuple[float, float] | None = None
+    near_timing: tuple[float, ...] | None = None
 
     def _yaw(self, g: float, lag: float = 0.0, w: float = 0.0) -> float:
         """The foot's heading at travel progress ``g``, before its share of the pivot's turn is
@@ -527,13 +687,39 @@ class Moving:
             self.near_start, self.p1, m0, m1, tau
         )
 
+    def _round_way(self, g: float) -> Vec | None:
+        """SOLVER 20.12, item 1: within ``near_round`` the ball on its way round the standing
+        shoe's outline (``near_route``), relative to the standing ball in that shoe's current
+        frame, as far along it as it was along its way there (``near_timing``); else None."""
+        if self.near_route is None or self.near_round is None:
+            return None
+        g0, g1 = self.near_round
+        if not g0 <= g < g1:
+            return None
+        tau = (g - g0) / (g1 - g0)
+        if self.near_timing is not None:
+            n = len(self.near_timing) - 1
+            k = min(int(tau * n), n - 1)
+            f = self.near_timing[k]
+            tau = f + (self.near_timing[k + 1] - f) * (tau * n - k)
+        return along(list(self.near_route), tau)
+
+    def _in_frame(self, g: float) -> Vec:
+        """The ball at travel progress ``g`` on the way in, relative to the standing ball in
+        the standing shoe's current frame (with what is set of the rule near it)."""
+        u = self.time_at(g)
+        phi = self._phi(u, g) if self.comes_in else self._phi(u)
+        local, phi, _ = self._near(u, g, self.path(g), phi)
+        turn = self.spin.angle(u) if self.spin is not None else 0.0
+        return rotate(phi - turn, local)
+
     def _near(self, u: float, g: float, local: Vec, phi: float) -> tuple[Vec, float, float]:
         """SOLVER 18.9, for Opus 1: the ball (``local``), the turn applied to it (``phi``) and
         its heading before that turn, for a flow pivot's foot near the standing foot."""
         turn = self.spin.angle(u) if self.spin is not None else 0.0
         w = smoothstep(self.t_r, self.near_until, u)
         before = phi
-        way = self._near_way(g)
+        way = self._round_way(g) or self._near_way(g)
         if way is not None:  # come near: in the standing shoe's current frame
             local, phi = way, turn
         elif self.near_at <= 0.0:  # set off near: it goes over to turning with it
@@ -552,14 +738,31 @@ class Moving:
                 hi = mid
         return (lo + hi) / 2
 
-    def near(self, near: float, frame: float, yaw: float, ease: float, turn: float) -> Moving:
+    def near(
+        self,
+        near: float,
+        frame: float,
+        yaw: float,
+        ease: float,
+        turn: float,
+        outline: Outline | None = None,
+        margin: float = 0.05,
+        fastest: float = math.inf,
+    ) -> Moving:
         """This flow pivot's foot with the rule for near the standing foot (SOLVER 18.9, for
         Opus 1). Within ``near`` (m) of the standing ball its heading is the standing shoe's
         (``yaw``, frame before the pivot), gone over to evenly in time from its release: by
         ``ease`` of its travel if it sets off that near, else when it comes that near or by
         ``turn`` of its travel, whichever is later. Within ``frame`` (m, at most ``near``) it
         turns with the standing shoe and comes in to the tuck in that shoe's current frame,
-        from where it is when it comes that near."""
+        from where it is when it comes that near.
+
+        SOLVER 20.12, item 1 (``outline``): where the way in would go into the standing shoe's
+        outline at the heel as that shoe stands then, it goes round the outline instead, by
+        the heel or the toes, whichever is shorter, in that shoe's current frame: from where
+        it last came within ``margin`` of the outline before it to where it is next that far
+        out after it (or the tuck), as far along the way round at each moment as it was along
+        its way there. Before and after, its way is as it was."""
         if self.mode != "path" or self.spin is None or near <= 0.0:
             return self
         heads, out = near_span(self.path, self.split, near)
@@ -574,19 +777,75 @@ class Moving:
             near_yaw=lands + wrap(yaw - lands),
             near_until=max(u, self.t_r + least * (self.arrive_at - self.t_r)),
         )
-        if at <= 0.0 or at >= self.split - EPS:
+        if 0.0 < at < self.split - EPS:
+            u = self.time_at(at)
+            # Where it is then, in the standing shoe's frame: its way so far turned back by
+            # what the standing foot has turned and it has not.
+            lag = self.spin.angle(u) * (1.0 - self._share(at))
+            start = rotate(-lag, self.path(at))
+            h = 1e-4
+            span = self.split - at
+            lo, hi = max(at - h, 0.0), at + h
+            m0 = rotate(-lag, scale(sub(self.path(hi), self.path(lo)), span / (hi - lo)))
+            m1 = scale(
+                sub(self.path(self.split - EPS), self.path(self.split - h)), span / (h - EPS)
+            )
+            moved = dataclasses.replace(moved, near_start=start, near_tangents=(m0, m1))
+        if outline is None:
             return moved
-        u = self.time_at(at)
-        # Where it is then, in the standing shoe's frame: its way so far turned back by what
-        # the standing foot has turned and it has not.
-        lag = self.spin.angle(u) * (1.0 - self._share(at))
-        start = rotate(-lag, self.path(at))
-        h = 1e-4
-        span = self.split - at
-        lo, hi = max(at - h, 0.0), at + h
-        m0 = rotate(-lag, scale(sub(self.path(hi), self.path(lo)), span / (hi - lo)))
-        m1 = scale(sub(self.path(self.split - EPS), self.path(self.split - h)), span / (h - EPS))
-        return dataclasses.replace(moved, near_start=start, near_tangents=(m0, m1))
+        # The way round begins no later than keeps the foot under `fastest` (m a count), or
+        # its own fastest: the nearer the outline it begins, the less of its way it has for it.
+        most = max(moved.fastest(), fastest)
+        tried = moved
+        for k in range(ROUND_TRIES):
+            tried = moved._rounded(outline, margin * (1.0 + k))
+            if tried.near_round is None or tried.fastest() <= most:
+                break
+        return tried
+
+    def fastest(self) -> float:
+        """The ball's highest speed along the floor from its release to its arrival (m a
+        count), sampled."""
+        n = 64
+        us = [self.t_r + (self.arrive_at - self.t_r) * k / n for k in range(n + 1)]
+        xy = [self.at(u).xy for u in us]
+        return max(
+            dist(a, b) / max(u1 - u0, 1e-9)
+            for a, b, u0, u1 in zip(xy, xy[1:], us, us[1:], strict=False)
+        )
+
+    def _rounded(self, outline: Outline, margin: float) -> Moving:
+        """SOLVER 20.12, item 1: ``near``'s way round the standing shoe's outline."""
+        steps = ROUND_STEPS
+        gs = [self.split * k / steps for k in range(steps + 1)]
+        ways = [_frame(self._in_frame(g), self.fwd) for g in gs[:-1]] + [_frame(self.p1, self.fwd)]
+        inside = [outline.at_heel(p) for p in ways]
+        if not any(inside):
+            return self
+        first = inside.index(True)
+        last = len(inside) - 1 - inside[::-1].index(True)
+        clear = outline.clear + margin
+        i0 = next((k for k in range(first, -1, -1) if outline.gap(ways[k]) >= clear), 0)
+        i1 = next((k for k in range(last, steps + 1) if outline.gap(ways[k]) >= clear), steps)
+        way = round_outline(ways[i0], ways[i1], outline)
+        if way is None:
+            return self
+        # Round the front of the outline it passes over the toes, lifted (18.4).
+        over = any(p[0] > 0.0 and abs(p[1]) < outline.clear for p in way[1:-1])
+        # It goes along the way round as it went along its way there: the same share of the
+        # length at the same time.
+        done = [0.0]
+        for k in range(i0 + 1, i1 + 1):
+            done.append(done[-1] + dist(ways[k - 1], ways[k]))
+        timing = tuple(s / done[-1] for s in done) if done[-1] > 1e-9 else None
+        return dataclasses.replace(
+            self,
+            near_route=tuple(_from_frame(p, self.fwd) for p in way),
+            near_round=(gs[i0], gs[i1] if i1 < steps else self.split),
+            near_timing=timing,
+            over=(self.over[0] or over, self.over[1]),
+            lift1=max(self.lift1, OVER_LIFT) if over else self.lift1,
+        )
 
     def _phi(self, u: float, g: float | None = None) -> float:
         """The pivot's turn applied to the foot at ``u`` (``g`` its travel progress)."""
@@ -687,7 +946,8 @@ class Moving:
                     local, phi, yaw = self._near(u, g, local, phi)
                 if g < self.split:
                     tau = g / self.split
-                    z = lifted(self.lift1, tau, self.over[0])
+                    down = ROUND_DOWN if self.near_round is not None else 0.9
+                    z = lifted(self.lift1, tau, self.over[0], self.rise, down)
                     if self.over[1]:  # up already where the way over the other foot begins
                         z = max(z, self.lift2 * smoothstep(0.5, 1.0, tau))
                 else:
@@ -697,10 +957,10 @@ class Moving:
                         z = self.lift2 * (1.0 - smoothstep(0.9, 1.0, tau))
             elif self.mode == "cross":
                 local = bezier2(self.p0, self.control, self.p2, g)
-                z = lifted(self.lift2, g, self.over[1])
+                z = lifted(self.lift2, g, self.over[1], self.rise)
             else:
                 local = detour(self.p0, self.p2, self.fwd, g) or lerp(self.p0, self.p2, g)
-                z = lifted(self.lift2, g, self.over[1])
+                z = lifted(self.lift2, g, self.over[1], self.rise)
             arrive = smoothstep(1.0 - self.flat, 1.0, q)
             rise = smoothstep(0.0, self.rise_by, q)
             pitch = -self.peel * rise * (1.0 - arrive) + self.end_pitch * arrive
@@ -1644,6 +1904,13 @@ class Dancer:
                     # foot, is in its frame. A smaller pivot keeps its foot's own heading.
                     shoe = self.body.ball_to_heel + m.checks.shoe_toe
                     near_yaw = stand.yaw + sigma(moving) * math.radians(m.steps.turnout)
+                    # SOLVER 20.12, item 1: and its way in goes round the standing shoe.
+                    half = m.checks.shoe_half_width
+                    outline = (
+                        Outline(shoe, 0.0, 2 * half + m.flow.round_clear, half)
+                        if m.flow.round_clear is not None
+                        else None
+                    )
 
                     def near(mv: Moving) -> Moving:
                         return mv.near(
@@ -1652,6 +1919,9 @@ class Dancer:
                             near_yaw,
                             m.flow.near_ease,
                             m.flow.near_turn,
+                            outline,
+                            m.flow.round_from,
+                            ROUND_FAST * m.checks.max_foot_speed * m.checks.count_seconds,
                         )
 
                     if early and motion.tucked is not None:
@@ -1843,6 +2113,30 @@ class Dancer:
                 over = (False, goes_over(p0, p2, fwd))
             lift1 = max(lift1, OVER_LIFT) if over[0] else lift1
             lift2 = max(lift2, OVER_LIFT) if over[1] else lift2
+        rise = OVER_RISE
+        first = over[0] if mode == "path" else over[1]
+        if first:  # SOLVER 20.12, item 1: up before its shoe touches the standing one
+            if mode == "path":
+
+                def way(t: float) -> Vec:
+                    return detour(p0, p1, fwd, t) or hermite(p0, p1, m0, m1a, t)
+            elif mode == "cross":
+
+                def way(t: float) -> Vec:
+                    return bezier2(p0, control, p2, t)
+            else:
+
+                def way(t: float) -> Vec:
+                    return detour(p0, p2, fwd, t) or lerp(p0, p2, t)
+
+            rise = over_rise(
+                way,
+                fwd,
+                current.yaw - stand.yaw,
+                self.body.ball_to_heel,
+                m.checks.shoe_toe,
+                m.checks.shoe_half_width,
+            )
         tucks = (
             spin is not None and mode == "path" and abs(math.degrees(delta)) >= m.pivot.tuck_from
         )
@@ -1875,6 +2169,7 @@ class Dancer:
             contact0=current.contact,
             fwd=fwd,
             over=over,
+            rise=rise,
             tucked=self.tuck_times(spin, a + release * window, step=True) if tucks else None,
             toe_most=m.pivot.toe_most if tucks else None,
             toe_len=m.checks.shoe_toe,

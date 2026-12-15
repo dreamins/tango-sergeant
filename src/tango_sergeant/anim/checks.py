@@ -849,7 +849,8 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     if gap < c.shoe_gap:
         k, text = where
         fail.append(f"7b shoes: {-gap * 100:.1f} cm overlap, {text} at {at(poses.u[k])}")
-    # 7c. A dancer's own two shoes (SOLVER 18.3): reported first, a failure once every clip passes.
+    # 7c. A dancer's own two shoes (SOLVER 18.3): a warning over own_shoe_overlap, a failure
+    # over own_shoe_fail (SOLVER 20.12, item 1), or over the first with own_shoe_fails.
     u = np.asarray(poses.u)
     for d, role in ((lead, "leader"), (foll, "follower")):
         landings = couple.dancer(role).landings  # type: ignore[arg-type]
@@ -857,9 +858,11 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
         metrics[f"own_shoe_overlap_{role}"] = runs[0][0] if runs else 0.0
         for depth, k, step in runs:
             if depth > c.own_shoe_overlap:
-                (fail if c.own_shoe_fails else warn).append(
+                deep = depth > c.own_shoe_fail
+                limit = c.own_shoe_fail if deep else c.own_shoe_overlap
+                (fail if c.own_shoe_fails or deep else warn).append(
                     f"7c own shoes: the {role}'s shoes {depth * 100:.1f} cm into each other "
-                    f"at {at(poses.u[k])}, {step} (limit {c.own_shoe_overlap * 100:.1f})"
+                    f"at {at(poses.u[k])}, {step} (limit {limit * 100:.1f})"
                 )
 
     # 15. Torso, hips, leg (SOLVER 18.5): her chest goes first in her large pivots.
