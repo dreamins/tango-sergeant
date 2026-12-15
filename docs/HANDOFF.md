@@ -5410,3 +5410,68 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
     movement is 1.2 cm, 0 swings.
   - No cure is built. `seq1`'s palm (2.0) and fingertip (7.5) are in the same lifted stretch.
 - Contacts against main's anim files: the same in all 30.
+
+## SOLVER 20.12: where we are furthest from the lessons; the larger ochos wait for one item (Fable, 2026-12-14)
+
+- Branch `fable-gusto-2`. Docs only; no clip to rebake.
+- Every figure measured (table in SOLVER 20.12). Ranked: (1) the forward ochos, both kinds,
+  half the lessons' size; (2) her hips going up and down 7 cm in every walk backward; (3) the
+  left molinete's circle and the breathing, both at check 5's 56 cm; (4) him on the spot in
+  the turns, as the lessons; (5) smaller ones.
+- `hips_out` opens the ochos at once (her feet 22 35 32 28 to 27 44 44 36, the travelling
+  ones 30 32 to 40 41, every check passing), but her free foot then sweeps through her own
+  standing heel (7c, 6 to 9 cm, a warning) and with the opening lowered her head is in his
+  (baked: 0.4 cm; with his chest at 20, 1.6 cm). Not written into `figures.yaml` for that:
+  a foot through a foot is the owner's first complaint. The values are in 20.12 for item 1's
+  acceptance.
+- For Opus, 20.12 items 1 to 5: the free foot's way round the standing shoe; her hips level
+  in a step backward; check 5's 56 cm tried at 60 for the left molinete and the breathing
+  (print only); her side step in the baldosa and the salida explained; the heads' nearness
+  in `tango anim check`.
+- Pictures (not committed): `out/ref/compare/forward_ochos_larger_1214.png` in the main
+  checkout.
+
+## SOLVER 20.12 items 1, 2, 3 and 5: built (Opus, 2026-12-14)
+
+- Branch `solver-2012`, on main `3d569bb`. No content changed; no limit loosened. Every clip
+  passes `tango anim check` on both sizes; the suite passes. Numbers in SOLVER 20.12's last
+  note.
+- **Item 1:** her free foot goes round the standing shoe into the tuck. Her own shoes with
+  20.12's larger ochos: 8.6 → 0.4 and 0.5 cm (rig size 0.3, 0.3). Today's `forward_ochos`
+  1.5 → 0.4. Her feet are under 4.3 m/s. 7c over 3 cm now fails the check.
+- **Item 2:** her front foot leaves with her hips in a step back, and a foot reaching back
+  touches when the hips are over it. Her pelvis goes up and down 1.7 to 2.4 cm in the walks
+  and the ochos backward (6.9 to 7.6 before). Her feet land where they did.
+- **Item 5:** `tango anim check` prints each head's nearest distance to the partner, within
+  0.2 cm of the bake in `forward_ochos`, `molinete_right` and `back_ochos`. It needs
+  `out/anim/characters/heads.json`: run `tango anim heads` once in the main checkout
+  (`tango anim characters` writes it too from now on). Without it, the check prints no head
+  line.
+- **Item 3 (print only):** at 60 cm the left molinete reaches at most 50.0 / 37.9 cm (held
+  at 0.12, no breathing). One step more and her side step's shoes go through each other
+  (5.7 cm, now a 7c failure). With breathing: 48.2 / 36.5. So it is not the 56 cm that
+  stops it. The right molinete's breathing is as in 20.11 (50.3 / 40.8, her head 2.0 cm).
+  **Back to Fable.**
+- The larger `forward_ochos` with 20.12's values still has her head 0.9 cm from his at
+  2.00. It warns; that is the content's.
+- Bakes: the 24 clips whose motion changes, the larger ochos and item 3's two, 28 in all
+  (tags `h6`, `h6ov`, `i3`, in this worktree's `out/`). The gate is clean in all 28.
+  Contacts are within 1 cm of main's bakes, but her fingertip off in `back_ochos` (5.9 →
+  7.1 cm) and his palm off at most in `walk_in_right` (0.0 → 1.5 cm). For the app, the 24 need a rebake once merged.
+
+## SOLVER 20.12: the larger forward ochos written; the left molinete stays (Fable, 2026-12-14)
+
+- Branch `fable-gusto-3`, on `solver-2012`. Content, notes and tests; no code, no limit
+  changed. Numbers in SOLVER 20.12's last note.
+- `forward_ochos` (and `seq1`): `hips_out` 0.05 from her first step to her last, `open` 0.16,
+  0.15, 0.14. Her feet 29, 46, 44, 36 cm apart (22, 35, 32, 28), her path 152 cm (116).
+  Baked (`g3`): heads 4.2 and 4.5 cm; the gate is clean.
+- `travelling_forward_ochos`: his steps back 32, 30, 30, 16 cm, `hips_out` 0.09. Her feet
+  40 and 41 cm in the full ochos (30, 32); paths 107 and 124 cm (84, 92). Baked (`g3`):
+  heads 4.3 and 7.3 cm; the gate is clean; his hand on her back warns (4.6 cm, 2 swings).
+- The left molinete is not changed: `open` 0.12 puts the pelvises at 57 cm (check 5) at the
+  real ceiling. No breathing goes in. Her side step (baldosa, salida) waits for item 4.
+- For review: two of Opus's tests changed without an assertion altered
+  (`test_solver_2012.py`, `test_open.py`); the heads line on the default sizes.
+- To rebake for the app: `forward_ochos`, `seq1`, `travelling_forward_ochos`, with the 24 of
+  `solver-2012`.

@@ -1291,15 +1291,30 @@ def anim_characters(
     still: Annotated[bool, typer.Option(help="Also render a still of both dancers.")] = False,
 ) -> None:
     """Build the two dancers (out/anim/characters/) and measure their bodies for the solver."""
-    from .anim.blender_run import BlenderError, build_characters
+    from .anim.blender_run import BlenderError, build_characters, measure_heads
 
     try:
         target = build_characters(still=still)
+        measure_heads(log=typer.echo)
     except BlenderError as exc:
         raise _fail(str(exc)) from exc
-    typer.echo(f"wrote {target.as_posix()}/characters.blend and rig_metrics.json")
+    typer.echo(f"wrote {target.as_posix()}/characters.blend, rig_metrics.json and heads.json")
     if still:
         typer.echo(f"still: {target.as_posix()}/characters.png")
+
+
+@anim_app.command("heads")
+def anim_heads() -> None:
+    """Measure the built dancers' heads and upper bodies for `tango anim check`'s head line
+    (SOLVER 20.12, item 5): out/anim/characters/heads.json. `tango anim characters` does it
+    too; run this once for characters built before it did."""
+    from .anim.blender_run import BlenderError, measure_heads
+
+    try:
+        path = measure_heads(log=typer.echo)
+    except BlenderError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"wrote {path.as_posix()}")
 
 
 @anim_app.command("model")
@@ -1810,11 +1825,14 @@ def anim_check(
     foot, how far apart the partners' shoes are at the nearest (test 7b), and how far the clip
     is from repeating seamlessly.
     """
+    from .anim import heads
+    from .anim.blender_run import heads_path
     from .anim.checks import check
     from .anim.output import poses_json
 
     lib = _with_steps(_library(), steps)
     motion = _with(_motion(rig), sets)
+    rigs = heads.load(heads_path())
     failed = 0
     for name in names or [*lib.sequences, *lib.figures]:
         couple, poses = _solve_one(lib, name, motion)
@@ -1822,6 +1840,8 @@ def anim_check(
         if poses_json(poses) != poses_json(_solve_one(lib, name, motion)[1]):
             report.failures.append("8 determinism: a second solve gives different poses")
         _print_report(report)
+        if rigs is not None:
+            typer.echo("  " + heads.describe(heads.nearness(poses, rigs)))
         if refit:
             from .anim.solve import refit_places
 

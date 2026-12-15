@@ -1659,9 +1659,37 @@ def test_his_side_steps_in_the_forward_ochos_do_not_collect():
     assert report.failures == []
     poses = sample(couple, MOTION)
     her = poses.dancer("follower")
-    for rec, least in zip(couple.follower.landings[:3], (0.20, 0.31, 0.27), strict=True):
+    # 2026-12-14, SOLVER 20.12, written: the hips go out 5 cm and the embrace opens 16, 15
+    # and 14 cm; her feet are 29, 46 and 44 cm apart as her first three steps land (22, 35,
+    # 32) and her pelvis goes 152 cm (116). The lesson's are 55 to 60.
+    for rec, least in zip(couple.follower.landings[:3], (0.27, 0.44, 0.42), strict=True):
         i = poses.index(rec.land)
         assert np.linalg.norm(her.ball["LF"][i, :2] - her.ball["RF"][i, :2]) >= least
+    assert _pelvis_path(couple, poses, "follower") >= 1.45
+    assert [rs.hips_out for rs in lead] == [0.05, None, None, 0]
+
+
+def _pelvis_path(couple, poses, role):
+    u = np.asarray(poses.u)
+    p = poses.dancer(role).pelvis[(u >= 0) & (u <= couple.content_counts)]
+    return float(np.linalg.norm(np.diff(p[:, :2], axis=0), axis=1).sum())
+
+
+def test_the_travelling_forward_ochos_travel_as_far_as_a_walk():
+    # SOLVER 20.12, gap 1 (2026-12-14): they were half the lessons' size and went 8 and 9 cm
+    # a count, less than any walk. His steps back are 30 to 32 cm (20 to 24) and the hips go
+    # out 9 cm: her feet are 40 and 41 cm apart at her second and third landings (30, 32),
+    # his pelvis goes 107 cm and hers 124 (84, 92). Guessed sizes: the lessons have no
+    # forward ochos that travel.
+    couple, report = _report("travelling_forward_ochos")
+    assert report.failures == []
+    poses = sample(couple, MOTION)
+    her = poses.dancer("follower")
+    for rec, least in zip(couple.follower.landings[1:3], (0.39, 0.40), strict=True):
+        i = poses.index(rec.land)
+        assert np.linalg.norm(her.ball["LF"][i, :2] - her.ball["RF"][i, :2]) >= least
+    assert _pelvis_path(couple, poses, "leader") >= 1.05
+    assert _pelvis_path(couple, poses, "follower") >= 1.20
 
 
 def test_the_zigzag_turns_her_hips_past_a_quarter_between_steps():

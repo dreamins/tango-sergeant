@@ -153,6 +153,13 @@ date, then change the content.
   the rulings at its end, with the gusto measures against the lessons: nothing short;
   her hips rise and fall 7 to 8 cm in the back ochos and the molinete, the lessons'
   followers stay level).
+  **2026-12-14, later still: both forward ochos are larger** (the owner: "they BOTH don't
+  do enough"; SOLVER 20.12, the last note). On the spot: both give their hips out 5 cm and
+  the embrace opens 14 to 16 cm; her feet land 29, 46, 44 and 36 cm apart (22, 35, 32, 28),
+  about three quarters of the lesson's 55 to 60. Travelling: his steps back are 30 to 32 cm
+  (20 to 24) and the hips go out 9 cm; her feet 40 and 41 cm apart in the two full ochos
+  (30, 32), and the couple goes 11 to 12 cm a count (8 to 9). Baked, no head is nearer than
+  4 cm to the partner. Guessed sizes, unverified.
 
 ## Flow and timing
 
