@@ -2531,6 +2531,11 @@ HER_BASE: list = []
 HER_EXPLAINED: dict = {}
 HER_EASED: dict = {}  # HER_EXPLAINED eased over HER_EASE, once every sample has been laid
 HER_SOLVED: dict = {}  # her wrist as the arms are solved, in his spine_03's frame (--trace)
+# 20.11, item 18 (--trace): her wrist at each stage of the layings, in his spine_03's frame:
+# sample -> {stage: Vector}; the first laying's "laid" and "held", the last laying's others.
+HER_STAGES: dict = {}
+# 20.11, item 19: who -> no_clear_spans' spans, as the clear solve found them
+NO_CLEAR: dict = {"his": [], "her": []}
 
 
 def give_line(dists: list[float], places: list[float]) -> tuple[float, float]:
@@ -2881,6 +2886,75 @@ def clear_path(
     return path[::-1]
 
 
+def no_clear_spans(
+    tables: list,
+    path: list[tuple[int, int]],
+    wish: list[float],
+    ks: list[int],
+    ts: tuple,
+    mid: int,
+    pad: int,
+) -> list[tuple[int, int, int, int, float, float]]:
+    """SOLVER 20.11, item 19: the stretches of a clip where no cell of a resting hand's table
+    (its first ``len(ts)`` rows) is clear, each (first and last sample of it, the samples its
+    movement is explained over, the best cell's depth past the limit at its least and most, m;
+    inf where every cell is under). The explained stretch is the path's excursion off the cell
+    nearest its wish that holds the span, widened by ``pad`` samples either side (the path's
+    resampling and easing)."""
+
+    def clear(row) -> bool:
+        return any(d <= 0.0 and not u for d, u in row)
+
+    def best(m: int) -> float:
+        return min((d for row in tables[m][: len(ts)] for d, u in row if not u), default=math.inf)
+
+    def off(m: int) -> bool:
+        i, j = path[m]
+        home = min(range(len(ts)), key=lambda r: abs(ts[r] - wish[m]))
+        return i != home or j != mid
+
+    shut = [not any(clear(row) for row in t[: len(ts)]) for t in tables]
+    spans = []
+    m = 0
+    while m < len(tables):
+        if not shut[m]:
+            m += 1
+            continue
+        m1 = m
+        while m1 + 1 < len(tables) and shut[m1 + 1]:
+            m1 += 1
+        a, b = m, m1
+        while a > 0 and off(a - 1):
+            a -= 1
+        while b + 1 < len(tables) and off(b + 1):
+            b += 1
+        depths = [best(i) for i in range(m, m1 + 1)]
+        spans.append(
+            (ks[m], ks[m1], max(ks[a] - pad, 0), min(ks[b] + pad, ks[-1]), min(depths), max(depths))
+        )
+        m = m1 + 1
+    return spans
+
+
+def explain_spans(path: list[tuple[float, Vector]], spans: list[tuple[float, float]]) -> list:
+    """SOLVER 20.11, item 19: a hand's path (count, place) with its movement inside each span
+    (counts, from and to) taken as explained: there it goes straight from the place before the
+    span to the place after it."""
+    out = list(path)
+    for a, b in spans:
+        inside = [i for i, (c, _) in enumerate(out) if a - 1e-9 <= c <= b + 1e-9]
+        before = out[inside[0] - 1] if inside[0] > 0 else None
+        after = out[inside[-1] + 1] if inside[-1] + 1 < len(out) else None
+        if before is None and after is None:
+            continue
+        (c0, p0) = before if before is not None else after
+        (c1, p1) = after if after is not None else before
+        for i in inside:  # at a clip's end, held at the place on the other side
+            c = out[i][0]
+            out[i] = (c, p0 + (p1 - p0) * ((c - c0) / (c1 - c0) if c1 > c0 else 0.0))
+    return out
+
+
 def resample(ks: list[int], values: list[float], n: int) -> list[float]:
     """Values at the samples ``ks``, to every sample, linearly."""
     out = []
@@ -3093,6 +3167,14 @@ def clear_paths(
             ),
             encoding="utf-8",
         )
+    # 20.11, item 19: where no cell of a table is clear, for the notes and the hands' warning.
+    pad = int(round(CLEAR_SMOOTH * spc / 2)) + CLEAR_EVERY
+    NO_CLEAR["his"] = no_clear_spans(
+        stats["his"], paths["his"], wished["his"], ks, HIS_TS, len(CLEAR_PHIS) // 2, pad
+    )
+    NO_CLEAR["her"] = no_clear_spans(
+        tables, paths["her"], wished["her"], ks, CLEAR_TS, len(HER_PHIS) // 2, pad
+    )
     out_ = sum(1 for i, _ in paths["her"] if CLEAR_TS[i] > 0)
     print(
         f"NOTE her floor (20.11, item 14): the clear table's least place above her give in "
@@ -3252,6 +3334,24 @@ def bake(
         else:
             paths, table = clear_paths(
                 lead, foll, n, spc, gives, her_left, give_cfg, her_cfg, trace
+            )
+        for who in RESTING:  # 20.11, item 19: where its arm has no clear place
+            spans = NO_CLEAR[who] if not wish_only else []
+            print(
+                f"NOTE no clear cell (20.11, item 19), {HAND_NAMES[resting_hand(who)]}: "
+                + (
+                    "; ".join(
+                        f"{poses['u0'] + k0 / spc:.2f} to {poses['u0'] + k1 / spc:.2f} (the best "
+                        + (
+                            f"cell {lo * 100:.1f} to {hi * 100:.1f} cm past the limit"
+                            if math.isfinite(hi)
+                            else "every cell with her arm under his"
+                        )
+                        + f"; explained {poses['u0'] + a / spc:.2f} to {poses['u0'] + b / spc:.2f})"
+                        for k0, k1, a, b, lo, hi in spans
+                    )
+                    or "none"
+                )
             )
         ON_FINGERS[0] = hand_stays(*paths["his"])
         print(
@@ -3787,10 +3887,13 @@ def bake(
                         wrist, palm, fingers = lay_hand(
                             me, side, on.gap, targets[side], palm, fingers
                         )
+                    stages = HER_STAGES.setdefault(k, {}) if who == "her" else {}
+                    into = theirs["spine_03"].inverted()
                     if target_given is None:
                         if held is None:  # 17.19, 4d: the laid palm and fingers, partner's
                             rot_ = theirs["spine_03"].to_quaternion().inverted()
                             hands["laid"][who].append((tuple(rot_ @ palm), tuple(rot_ @ fingers)))
+                            stages["laid"] = into @ wrist
                         (wrist, palm, fingers), settled[who] = steady_hold(
                             settled.get(who),
                             wrist,
@@ -3800,6 +3903,9 @@ def bake(
                             hold["shift"] / spc,
                             math.radians(hold["turn"]) / spc,
                         )
+                        if held is None:
+                            stages["held"] = into @ wrist
+                    stages["target"] = into @ wrist
                     hands["home"][who].append(settled[who][0])
                     hands["target"][who].append(settled[who])
                     if held is None:
@@ -3820,6 +3926,7 @@ def bake(
                     start = wrist
                     if given is not None:
                         wrist = wrist + frame @ given[who][k]
+                    stages["lifted"] = into @ wrist
                     smooth_at = wrist
                     own = mine["spine_03"].to_3x3()
                     me.pose_arm(side, mine, fwd, wrist, elbows[side])
@@ -3894,6 +4001,10 @@ def bake(
                         step = min((depth + 0.002) / lever, ELBOW_STEP_MOST)
                         elbows[side] = elbow + out * step
                     FINGERS_SHORT_KEPT[who, k] = list(me.short[ARMS[side]])  # as keyed
+                    stages["out"] = into @ wrist
+                    if held is None:  # the first laying's: what its last step lifted
+                        stages["out1"] = into @ wrist
+                        stages["why1"] = ", ".join(why)
                     elbow = mine[f"lowerarm_{ARMS[side]}"].translation
                     elbow_found[who].append(own.inverted() @ (elbow - elbow0))
                     if elbow_given is not None:
@@ -4658,12 +4769,21 @@ def _quality_frames(dancers, poses, frames, body, rings, heads, trace=False) -> 
                 unexplained.append((count, back.inverted() @ hand - explained[k]))
                 if trace:  # where her wrist is keyed, solved and explained, cm across, along
                     at = [back.inverted() @ hand, HER_SOLVED.get(k, Vector()), explained[k]]
+                    stages = HER_STAGES.get(k, {})  # item 18: the layings' stages
+                    names = ("laid", "held", "out1", "target", "lifted", "out")
                     print(
                         f"NOTE trace her hand {count:6.2f}: "
                         + "; ".join(
                             f"{w} {p.x * 100:+.1f},{p.y * 100:+.1f}"
                             for w, p in zip(("keyed", "solved", "explained"), at, strict=True)
                         )
+                        + "".join(
+                            f"; {w} {stages[w].x * 100:+.1f},{stages[w].y * 100:+.1f},"
+                            f"{stages[w].z * 100:+.1f}"
+                            for w in names
+                            if w in stages
+                        )
+                        + f"; the first laying lifted it out of: {stages.get('why1') or '-'}"
                     )
             theirs = posed[partner[role]]
             here = -math.inf  # 20.11, item 13: this frame's nearest
@@ -4731,12 +4851,31 @@ def _quality_frames(dancers, poses, frames, body, rings, heads, trace=False) -> 
                 f"{len(swings)} swings over {HAND_SWING * 100:.0f} cm"
                 + (f" (counts {', '.join(f'{x:.2f}' for x in swings[:8])})" if swings else "")
             )
-        if along > HAND_RANGE or len(swings) > HAND_SWINGS:
-            more = (
-                " beyond what her give and floor explain"
-                if role == "follower" and unexplained
-                else ""
+        # 20.11, item 19: where no cell of its table is clear, the path's movement and the
+        # eased way into and out of it are explained.
+        spans = [
+            (poses["u0"] + a / spc, poses["u0"] + b / spc)
+            for _, _, a, b, _, _ in NO_CLEAR["her" if role == "follower" else "his"]
+        ]
+        if spans:
+            base = unexplained if role == "follower" and unexplained else hand_path[role]
+            along, across, swings = hand_moves(explain_spans(base, spans))
+            print(
+                f"NOTE {role} hand on the back, the spans where no cell is clear explained "
+                f"(20.11, item 19; {', '.join(f'{a:.2f} to {b:.2f}' for a, b in spans[:8])}): "
+                f"{along * 100:.1f} cm along the spine, {across * 100:.1f} cm across; "
+                f"{len(swings)} swings over {HAND_SWING * 100:.0f} cm"
+                + (f" (counts {', '.join(f'{x:.2f}' for x in swings[:8])})" if swings else "")
             )
+        if along > HAND_RANGE or len(swings) > HAND_SWINGS:
+            if role == "follower" and unexplained:
+                more = (
+                    " beyond what her give and floor"
+                    + (", and the spans where no cell is clear," if spans else "")
+                    + " explain"
+                )
+            else:
+                more = " outside the spans where no cell is clear" if spans else ""
             warnings.append(
                 f"{role}: the hand on the partner's back moves {along * 100:.1f} cm along the "
                 f"spine{more} with {len(swings)} swings (limits {HAND_RANGE * 100:.0f} cm, "

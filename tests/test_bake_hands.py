@@ -406,6 +406,54 @@ def test_her_table_and_path_are_written_out_with_the_trace():
     assert '.replace(".maps.txt", ".her_table.json")' in SOURCE
 
 
+def item19_functions():
+    tree = ast.parse(SOURCE)
+    nodes = [
+        n
+        for n in tree.body
+        if isinstance(n, ast.FunctionDef) and n.name in ("no_clear_spans", "explain_spans")
+    ]
+    names = {**clear_names(), "Vector": float}  # a number is place enough for a straight line
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), names)
+    return names["no_clear_spans"], names["explain_spans"], names
+
+
+def test_the_spans_where_no_cell_is_clear_are_found_and_explained():
+    """SOLVER 20.11, item 19: a stretch where no cell of a table is clear is found with the
+    best cell's depth past the limit; its movement, over the path's excursion that holds it and
+    a pad either side, is taken as explained (the hand goes straight across it)."""
+    spans_of, explain, names = item19_functions()
+    ts, phis = names["CLEAR_TS"], names["CLEAR_PHIS"]
+    nt, nphi = len(ts), len(phis)
+    home, mid = ts.index(0.0), nphi // 2
+    clear = [[(0.0, False)] * nphi for _ in range(nt)]
+    shut = [[(0.03, False)] * nphi for _ in range(nt)]
+    shut[home + 2] = [(0.01, False)] * nphi  # the best cell, 1 cm past the limit
+    deeper = [[(0.03, False)] * nphi for _ in range(nt)]
+    deeper[home + 2] = [(0.027, False)] * nphi
+    tables = [clear] * 5 + [shut, deeper] + [clear] * 5
+    ks = [2 * m for m in range(len(tables))]
+    path = [(home, mid)] * 4 + [(home + 1, mid + 1), (home + 2, mid), (home + 2, mid)]
+    path += [(home + 1, mid)] + [(home, mid)] * 4
+    found = spans_of(tables, path, [0.0] * len(tables), ks, ts, mid, 3)
+    assert len(found) == 1
+    k0, k1, a, b, lo, hi = found[0]
+    assert (k0, k1) == (10, 12)
+    assert (a, b) == (8 - 3, 14 + 3)  # the excursion, 8 to 14, and the pad
+    assert lo == pytest.approx(0.01) and hi == pytest.approx(0.027)
+    assert spans_of([clear] * 4, [(home, mid)] * 4, [0.0] * 4, ks[:4], ts, mid, 3) == []
+    under = [[(0.0, True)] * nphi for _ in range(nt)]
+    assert math.isinf(spans_of([under], [(home, mid)], [0.0], [0], ts, mid, 3)[0][5])
+    hand = [(c / 10, 0.0) for c in range(0, 30)]
+    hand = [(c, 0.03 if 1.0 <= c <= 1.4 else y) for c, y in hand]
+    flat = explain(hand, [(0.95, 1.45)])
+    assert max(y for _, y in flat) == 0.0  # the excursion is gone
+    ramp = [(c / 10, c / 100) for c in range(0, 30)]
+    straight = [y for _, y in explain(ramp, [(1.0, 1.5)])]
+    assert straight == pytest.approx([y for _, y in ramp])  # a straight line stays
+    assert explain(ramp, [(0.0, 0.5)])[0][1] == pytest.approx(0.06)  # held at the clip's end
+
+
 def test_his_path_stays_on_her_back_whatever_is_clear_past_his_tracks_end():
     """SOLVER 17.17: his track ends at HIS_T_MOST. On a table whose only clear cells lie past
     it, his path keeps to the rows given, however deep they are; with every row given it is
