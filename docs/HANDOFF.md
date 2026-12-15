@@ -5321,3 +5321,25 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - Her hand in the ochos: the clearance wins over the give, its floor eased over half a count,
   and the warning counts what neither explains (item 14, with acceptance for the five clips
   that still warn).
+
+## SOLVER 20.11 items 13 and 14: built; heads in the ochos and `turns1` back to Fable (Opus, 2026-12-14)
+
+- Branch `solver-2011b`, on main `8aa2a42`. No content changed. All 30 clips are baked
+  (`b14y`), the gate is clean and there is no `CLEAR_FAIL`. The numbers are in SOLVER
+  20.11's last note.
+- **Item 13:** `poses.json` carries `her_steps`, with the window of each forward step into
+  him in a turn. The bake prints each head's nearest point with its count and step, and
+  warns under 2 cm, or under 4 cm outside the window. The test shows the old collect
+  (1.7 cm) warns.
+  **Back to Fable:** it warns in `forward_ochos` and `seq1` (heads touching at her forward
+  step 2, no turn) and in `back_ochos` (her head 3.6 cm at -0.60). Those numbers were left
+  out of my items 9 to 12 notes.
+- **Item 14:** her place is the give's line plus the floor's rise, eased (`floor_place`,
+  `eased_floor`). Met in `back_ochos` 2.1/1, `forward_ochos` 1.2/0, `travelling_back_ochos`
+  1.6/0 and `seq1` 2.0/2. The molinetes are no worse (2.9/1, 1.5/0).
+  **Back to Fable:** `turns1` at 2.8 cm, 3 swings (from 4.2/6). One swing follows the
+  table path's own excursion where her place is clear; two are 1.5 cm drifts of the final
+  laying.
+- **Reported, not fixed:** in `back_ochos` his forearm is 8.6 cm into her posed body on one
+  frame at 3.70 (the probe has it 0.4).
+- `--trace` now also prints her wrist as keyed, as solved and as explained.
