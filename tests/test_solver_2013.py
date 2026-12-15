@@ -6,6 +6,8 @@ import ast
 import re
 from pathlib import Path
 
+import numpy as np
+
 BAKE = Path(__file__).resolve().parents[1] / "src/tango_sergeant/anim/blender/bake.py"
 SOURCE = BAKE.read_text(encoding="utf-8")
 
@@ -128,7 +130,55 @@ def test_her_place_one_value_a_stretch_while_open():
 def test_the_bake_keeps_her_place_from_the_opening():
     assert "places = kept_places(places, bases, on, needs)" in SOURCE
     assert "her_wish_place(foll, fp, line, fit)" in SOURCE
-    assert 'poses.get("opening")' in SOURCE
+    assert 'keep = poses.get("keep_place")' in SOURCE
+
+
+def _clip(name: str):
+    from tango_sergeant.anim.params import load_motion
+    from tango_sergeant.anim.solve import solve_drill, solve_figure
+    from tango_sergeant.choreo import load_library
+
+    lib, motion = load_library(), load_motion()
+    if name in lib.sequences:
+        couple = solve_drill(lib.sequences[name], lib, motion)
+    else:
+        couple = solve_figure(lib.figures[name], motion, lib=lib)
+    spc = motion.samples_per_count
+    u = -float(couple.first_window) + np.arange(couple.total_counts * spc + 1) / spc
+    return couple, u, motion
+
+
+def test_her_place_kept_only_in_the_figures_listed():
+    """Item 7: a stretch where the embrace is open keeps her place only where the step that
+    opens it belongs to a figure in `embrace.keep_place` (in a drill, the figure the step came
+    from); with the list empty, no clip keeps it, as before item 4."""
+    from tango_sergeant.anim.pose import hips_out_in_force, keep_place, open_in_force
+
+    listed = ("forward_ochos", "travelling_forward_ochos")
+    assert load_motion_keep_place() == listed
+    for name in ("forward_ochos", "travelling_forward_ochos", "seq1", "turns1", "back_ochos"):
+        couple, u, _ = _clip(name)
+        opening = open_in_force(couple, u) + hips_out_in_force(couple, u)
+        kept = keep_place(couple, u, listed)
+        assert keep_place(couple, u, ()) is None
+        if name == "seq1":
+            # seq1 opens only in its forward ochos, 40.23 to 48.77, and keeps it there.
+            on = u[kept > 0.0]
+            assert 40.2 < on.min() < 40.3 and 48.7 < on.max() < 48.8
+            assert np.array_equal(kept, opening)
+            # A stretch opened by a step of another figure is not kept.
+            others = keep_place(couple, u, ("molinete_left",))
+            assert others is None
+        elif name in listed:
+            assert np.array_equal(kept, opening)
+        else:
+            assert np.any(opening > 0.0) and kept is None
+
+
+def load_motion_keep_place() -> tuple[str, ...]:
+    from tango_sergeant.anim.params import load_motion
+
+    return tuple(load_motion().embrace.keep_place)
 
 
 def test_his_knuckle_closes_until_the_tip_lies_on_her():

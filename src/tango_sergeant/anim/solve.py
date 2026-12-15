@@ -71,6 +71,8 @@ class ChestCue:
     # How much it is led at the end (None: 1 with an offset, 0 without). SOLVER 19.6, 4: 1 with
     # offset 0 brings the chest back onto the hips instead of handing it back to her.
     led: float | None = None
+    # SOLVER 20.13, item 7: the figure of the step the cue comes from (`open`, `hips_out`).
+    figure: str | None = None
 
 
 def chest_at(cues: list[ChestCue], u: float) -> tuple[float, float]:
@@ -2544,6 +2546,7 @@ def solve(
             s.land - wins[i] + CHEST_LEAD[0] * wins[i],
             s.land - wins[i] + CHEST_LEAD[1] * wins[i],
             s.step.leader.open,
+            figure=s.figure,
         )
         for i, s in enumerate(all_steps)
         if s.step.leader is not None and s.step.leader.open is not None
@@ -2555,6 +2558,7 @@ def solve(
             s.land - wins[i] + CHEST_LEAD[0] * wins[i],
             s.land - wins[i] + CHEST_LEAD[1] * wins[i],
             s.step.leader.hips_out,
+            figure=s.figure,
         )
         for i, s in enumerate(all_steps)
         if s.step.leader is not None and s.step.leader.hips_out is not None

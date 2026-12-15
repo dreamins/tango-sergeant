@@ -3410,8 +3410,10 @@ def clear_paths(
     """SOLVER 17.3: each resting arm's place on its track (t) and its elbow's swing (phi) per
     sample. His arm first against her body with her left arm at its home (17.8, found here on
     the map at the first sample), then hers about that home against his body with his arm as
-    solved (17.9). ``opening`` (20.13, item 4): per sample, `open` and `hips_out` in force;
-    while it is, her place on her track is one value a stretch (kept_places)."""
+    solved (17.9). ``opening`` (20.13, items 4 and 7): per sample, `open` and `hips_out` in
+    force where her hand keeps one place (poses.json's ``keep_place``: the stretches opened in a
+    figure of ``embrace.keep_place``); there her place on her track is one value a stretch
+    (kept_places)."""
     dancers = {"leader": lead, "follower": foll}
     ks = list(range(0, n, CLEAR_EVERY))
     if ks[-1] != n - 1:
@@ -3772,8 +3774,9 @@ def bake(
             table = {"his clear": 0.0, "her clear": 0.0}
         else:
             U0[0] = poses["u0"]
+            keep = poses.get("keep_place")  # 20.13, items 4 and 7
             paths, table = clear_paths(
-                lead, foll, n, spc, gives, her_left, give_cfg, her_cfg, trace, poses.get("opening")
+                lead, foll, n, spc, gives, her_left, give_cfg, her_cfg, trace, keep
             )
         for who in RESTING:  # 20.11, item 19: where its arm has no clear place
             spans = NO_CLEAR[who] if not wish_only else []
