@@ -7101,7 +7101,7 @@ before to after:
   in `molinete_right`.
 - `cadencia_right_turn`: the same warnings.
 
-### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[checks 5 and 16, the 41.5 cm test and `OPEN_MAX` built as specified; items 1, 3, 2 (a), 6, 7 and 8 built; items 2 (b) and 4 built, her hand on his back and the heads back to Fable; item 5 shown with `--step` overrides, its bake failing the gate on her free foot; see the notes at the end (Opus, 2026-12-14). Item 5 written (Fable); items 9, 11 and 12 built and met; item 10 built, the collect cleared, her head 3.0 cm from his neck at 10.00 back to Fable; item 11's ochos back to Fable (Opus, 2026-12-14). Rulings on items 10 and 11 (Fable); item 13 built, warning in `forward_ochos`, `seq1` and `back_ochos`; item 14 built, met but in `turns1` (Opus, 2026-12-14). Rulings on items 13 and 14 (Fable); items 15 and 17 built, item 15 a fault of the measure; item 16 built, acting in no clip, and taken out again, back to Fable (Opus, 2026-12-14)]**
+### 20.11 Her path round him in the molinetes, and an embrace that breathes (Fable, 2026-12-14) **[checks 5 and 16, the 41.5 cm test and `OPEN_MAX` built as specified; items 1, 3, 2 (a), 6, 7 and 8 built; items 2 (b) and 4 built, her hand on his back and the heads back to Fable; item 5 shown with `--step` overrides, its bake failing the gate on her free foot; see the notes at the end (Opus, 2026-12-14). Item 5 written (Fable); items 9, 11 and 12 built and met; item 10 built, the collect cleared, her head 3.0 cm from his neck at 10.00 back to Fable; item 11's ochos back to Fable (Opus, 2026-12-14). Rulings on items 10 and 11 (Fable); item 13 built, warning in `forward_ochos`, `seq1` and `back_ochos`; item 14 built, met but in `turns1` (Opus, 2026-12-14). Rulings on items 13 and 14 (Fable); items 15 and 17 built, item 15 a fault of the measure; item 16 built, acting in no clip, and taken out again, back to Fable (Opus, 2026-12-14). Rulings on her hand's last two warnings (Fable); item 19 built and met, every clip's spans with no clear cell listed; item 18 traced: the jump is the first laying's lift out of his shirt where the content's give lowers her hand, back to Fable as content, no cure built (Opus, 2026-12-14)]**
 
 The owner, 2026-12-14, on the app: "Better better. Milinettes the follow still has to travel
 more". Then, on the limit of 20.10 items 6, 8 and 9 (the pelvises within 41.5 cm through the
@@ -8345,3 +8345,102 @@ room in the content or the arm. Item 19. `turns1` ships with its warning as it i
     2 swings, or the note names the swings that remain (11.30 and 26.90 are the final
     placement's, item 18's); every clip's spans listed once in the built note, so the
     content's owner can see where an arm has no place.
+
+**Items 18 and 19 (Opus, 2026-12-14).** Branch `solver-2011d`, on main `8b4b57c`. No content
+changed. All 30 clips are baked with the characters' sizes and the clear solve (tag `d19a`;
+`seq1` as `d19c`, with `--trace`). The release gate is clean in every one, there is no
+`CLEAR_FAIL`, and every clip moves exactly as in `c15a` (the anim files are the same): item 19
+only reads and prints, and item 18's trace runs only under `--trace`. Item 19 is met. Item 18
+comes back as content, by ruling (a); no cure is built.
+
+*Item 18: the trace.* With `--trace`, each of her trace lines now gives her wrist at every stage
+of the layings, in his `spine_03` frame, cm across, along his spine and out from it: `laid`
+(the first laying), `held` (after `steady_hold`), `out1` (after the first laying's last step,
+which lifts the wrist out of whatever part of the hand is in his posed surface), `target` (the
+later layings' target, the first's averaged), `lifted` (the target plus the smoothed lift) and
+`out` (the last laying's last step, as keyed). Then what the first laying lifted it out of.
+- `forward_ochos` at 2.90 to 3.10: her ring fingertip is 5.1 cm in his shirt
+  (`elvs_male_shirt_tie_tucked1`), and a pinky joint and knuckle up to 4.0 cm. The first
+  laying lifts the wrist out: `out1` is 3.6 cm further along his spine than `held` there, and
+  3.5 cm further out.
+- The later layings take that lift as their envelope (`lift_envelope`, held `LIFT_HOLD`), so a
+  lift of three trace lines is spread from 2.70 to 3.30: the wrist over its target by 1.2, 2.2,
+  3.2, 3.7, 2.9, 1.7 and 0.6 cm along. That is the 4.6 cm. `laid`, `held` and `target` follow
+  the explained place throughout.
+- `seq1` at 44.90 and 45.00 is the same: ring tip 5.0 cm, pinky knuckle 3.8 cm in his shirt. The
+  keyed wrist is over the explained place by 3.4, 4.6, 5.3, 4.5, 3.5 and 2.2 cm along, at 44.80
+  to 45.30. Its fingertip off the partner, 7.5 cm at 44.50, is in the same lifted stretch (the
+  wrist 2.0 cm over the explained place there), and so is its palm off 2.0 cm.
+- **What the content does there.** Her path never leaves home, but home is not still. The
+  explained place (her give) falls from 31.8 cm along his spine at 2.00 to 21.2 at 2.90 (in `seq1`,
+  27.9 at 44.40 to 20.9 at 44.90) as his chest swings 28 degrees to the other side. That is 5 to 7
+  cm over each half count, so the ruled condition (her path's place changing by less than 1 cm over half a
+  count) does not hold anywhere in the jump.
+- The same clip with the content before item 13 (`--step forward_ochos.1.leader.chest=16`,
+  `forward_ochos.1.leader.open=0.07`, places refitted, trace `d18old`): the explained place
+  only falls from 29.8 to 25.7 cm. At 2.90 her hand is 4.6 cm higher on his back (25.8 against
+  21.2), her fingers are not in his shirt, the first laying lifts nothing from 2.30 to 3.40,
+  and what neither her give nor her floor explains is 1.2 cm, 0 swings.
+- So the placement follows the content: the new chest and opening take her give 4.6 cm lower
+  on his back while his chest turns, to where her fingers go into his shirt, and the bake lifts
+  them out. By ruling (a) this is back to Fable. The 1.5 cm rule is not built, and its
+  acceptance is not met: `forward_ochos` 4.6 cm and 1 swing, `seq1` 5.4 and 2 (warning); `seq1`
+  her palm off 2.0 cm and fingertip 7.5. The heads are as they were (`forward_ochos` 3.3 and
+  3.2 cm, `seq1` 3.5 and 3.4).
+- What the bake could do, if the content stays: lay her fingers on his shirt rather than lift
+  the wrist out of it, or spread a lift over fewer samples
+  than `LIFT_HOLD`. Either changes every clip with a lift, so neither is tried without a ruling.
+
+*Item 19: where no cell is clear.* `no_clear_spans` finds, for each resting hand, the table
+samples where no row searched has a clear cell not under the partner. For each span it gives
+how far past the limit the best cell is (least and most over the span), and the excursion of
+the path around it (off the cell nearest the wish, or turned). That excursion is widened by
+half `CLEAR_SMOOTH` and a table sample, so that the eased way in and out is included. The bake
+prints "NOTE no clear cell (20.11, item 19), <hand>: <from> to <to> (the best cell <lo> to <hi>
+cm past the limit; explained <a> to <b>); ...", or "none". `explain_spans` takes the hand's
+movement over each explained stretch as explained: a straight line from the sample before to
+the sample after. The "hand on the back moves" warning is then counted on what is left, and
+its NOTE prints those numbers with the stretches. For her, that is on top of her give and
+floor; for him, on his hand as keyed. `test_the_spans_where_no_cell_is_clear_are_found_and_explained`
+holds both functions.
+- `turns1` prints "7.60 to 7.80 (the best cell 1.0 to 2.7 cm past the limit; explained 7.33
+  to 8.00)", and also 23.53 to 23.73 (1.3 to 3.6 cm; 23.20 to 24.00). Her warning is gone: 1.8
+  cm, 2 swings, at 11.30 and 26.90 (the final placement's drift, as reported before). His
+  warning in `turns1` is gone too: 3.9 cm and 5 swings, now 2.7 and 0.
+- Also gone: his in `molinete_left` (3.3 cm, 6 swings; now 0.6, 0) and in
+  `cadencia_left_half_turn` (3.2, 3; now 3.1, 1). No warning is new, and none got worse.
+- His table has long stretches with no clear cell in the turns and ochos. Over them his hand is
+  counted as explained, which is the ruling as written, but it is generous: in
+  `molinete_right` and `turns1` it covers 3.53 to 10.93. Most of his stretches are under 1 cm
+  past the limit.
+
+Spans with no clear cell, every clip (counts; the best cell, cm past the limit). The best cell
+"0.0" is under 0.05 cm:
+
+| clip | her left hand (on his back) | his right hand (on her back) |
+|---|---|---|
+| `turns1` | 7.60-7.80 (1.0-2.7); 23.53-23.73 (1.3-3.6) | 3.80-10.73 (0.1-4.3); 11.27-13.87 (0.2-0.9); 22.13-22.73 (0.2-2.8); 23.27-24.07 (0.1-5.2) |
+| `molinete_right` | 7.60-7.80 (1.0-2.7) | 3.80-10.73 (0.1-4.3); 11.27-13.87 (0.2-0.9) |
+| `molinete_left` | 8.13 (0.3) | 1.80-3.87 (0.1-1.1); 4.00-5.47 (0.0-0.6); 6.20-9.47 (0.0-3.0); 10.20-11.93 (0.0-0.6) |
+| `cadencia_right_turn` | 7.60-7.73 (0.7-1.2) | 6.67-7.07 (0.0-1.6); 7.33-8.00 (0.1-2.8); 8.13-8.67 (0.8-2.0) |
+| `cruzada`, `salida` | 3.40-3.60 (0.0-0.4) | 3.40-4.07 (0.2-1.0) |
+| `cadencia_left_half_turn` | none | 3.87-6.13 (0.1-3.2); 6.33 (0.1) |
+| `back_ochos` | none | -1.13-0.33 (0.4-4.2); 0.80-1.40 (0.3-1.1); 2.00-2.60 (0.2-1.3); 3.00-4.73 (0.1-1.5); 5.27-7.00 (0.1-3.6) |
+| `forward_ochos` | none | 0.27-0.40 (0.1-0.4); 0.53-1.20 (0.0-0.7); 1.60-2.20 (0.2-3.2); 2.47-3.47 (0.4-1.0); 6.20-6.87 (0.2-1.1) |
+| `seq1` | none | 42.40-43.33 (0.5-4.9); 43.67-44.13 (0.8-1.6); 44.47-45.47 (0.4-1.1); 46.40-47.27 (0.1-3.8); 48.33-48.80 (0.1-0.6) |
+| `travelling_back_ochos` | none | -1.07-0.20 (0.2-2.8); 0.67-2.47 (0.1-1.0); 2.87-4.67 (0.1-3.5) |
+| `travelling_forward_ochos` | none | -0.07-0.60 (0.1-0.6); 2.47-3.60 (0.0-1.0); 4.13-4.47 (0.0-0.5) |
+| the other 19 | none | none |
+
+| her hand along his spine, what neither her give, her floor nor a span explains (`d19a`) | cm, swings |
+|---|---|
+| `forward_ochos` | **4.6, 1** (warns; item 18, back to Fable) |
+| `seq1` | **5.4, 2** (warns; the same) |
+| `turns1` | 1.8, 2 (was 2.8, 3) |
+| `molinete_right`, `molinete_left` | 1.7, 0; 1.5, 0 (were 2.9, 1; 1.5, 0) |
+| `cadencia_right_turn`, `cruzada`, `salida` | 1.1, 0; 1.4, 0; 1.3, 0 (were 2.4, 1; 2.9, 1; 2.7, 1) |
+| `back_ochos`, `travelling_back_ochos` | 2.1, 1; 1.6, 0 (no spans) |
+
+*Against main's anim files* (the contact table, `d19a`/`d19c` against `out/anim` in the main
+checkout: `f1ce71e`'s rebake for 27 clips; `seq2`, `warmup` and `turns1` were still from the
+bake before it): the same in all 30 within 2 %, 0.5 cm and 0.3 cm in. Arms 0.0 cm in all 30.

@@ -5388,3 +5388,25 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - `turns1` at 7.60 to 7.80, no clear cell: accepted for this release; my earlier "it left a
   clear place" is withdrawn. Item 19: print the spans where nothing is clear and count the
   movement there as explained.
+
+## SOLVER 20.11 items 18 and 19: item 19 built; item 18 back to Fable as content (Opus, 2026-12-14)
+
+- Branch `solver-2011d`, on main `8b4b57c`. No content changed. All 30 clips are baked (`d19a`,
+  `seq1` `d19c`). They move exactly as in `c15a`. The gate is clean, and there is no
+  `CLEAR_FAIL`. The numbers are in SOLVER 20.11's last note.
+- **Item 19, met:** the bake prints each resting hand's spans with no clear cell, and how far
+  past the limit the best cell is. The hand warnings count the movement there as explained.
+  - `turns1` prints 7.60 to 7.80 (1.0 to 2.7 cm). Its warning is gone (1.8 cm, 2 swings at 11.30
+    and 26.90).
+  - His warnings in `turns1`, `molinete_left` and `cadencia_left_half_turn` are gone as well.
+  - Every clip's spans are in one table. His hand has long ones in the turns and ochos.
+- **Item 18, back to Fable as content:** `--trace` now prints her wrist at each stage of the
+  layings.
+  - In `forward_ochos` at 2.90 to 3.10, and `seq1` at 44.90 to 45.00, her ring and pinky
+    fingers are up to 5 cm in his shirt. The first laying lifts the wrist out, and the smoothed
+    lift spreads that over about 0.6 count: the 4.6 cm.
+  - Her give moves 5 to 7 cm over each half count there, as his chest turns. With the old
+    chest and opening, her hand sits 4.6 cm higher on his back, nothing is lifted, and the
+    movement is 1.2 cm, 0 swings.
+  - No cure is built. `seq1`'s palm (2.0) and fingertip (7.5) are in the same lifted stretch.
+- Contacts against main's anim files: the same in all 30.

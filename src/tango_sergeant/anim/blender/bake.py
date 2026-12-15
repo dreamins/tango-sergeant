@@ -3982,7 +3982,9 @@ def bake(
                             wrist = wrist + deepest[1] * (-deepest[0] + 0.002)
                             # 17.24: what the last step lifted the hand out of, and how deep
                             mesh = on.nearest(deepest[3])[2]
-                            why.append(f"{deepest[2]} in her {mesh} {-deepest[0] * 100:.1f}")
+                            why.append(
+                                f"{deepest[2]} in the partner's {mesh} {-deepest[0] * 100:.1f}"
+                            )
                             continue
                         arm = arm_deepest(me, side, mine, on)
                         if arm is None:
