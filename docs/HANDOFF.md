@@ -5353,3 +5353,28 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   embrace.
 - `turns1` at 2.8 cm / 3 swings keeps its warning; limit unchanged; item 16 for later.
 - `back_ochos`, his forearm 8.6 cm on one frame at 3.70: item 15, look at the frame.
+
+## SOLVER 20.11 items 15 to 17: built; item 16 back to Fable (Opus, 2026-12-14)
+
+- Branch `solver-2011c`, on `fable-2011-15`. No content changed. All 30 clips are baked
+  (`c15a`). The gate is clean, there is no `CLEAR_FAIL`, and no arm is in the partner
+  (0.0 cm in all 30). The numbers are in SOLVER 20.11's last note.
+- **Item 15:** the renders at 3.60 to 3.80 (`right_hand`, `top` and three more) show his
+  forearm on her back, not in her. The probe is right (0.4 cm).
+  - The 8.6 cm was a posed reading that 17.13 does not trust, and the bake had said so. But
+    the worst arm was taken before such readings were set aside.
+  - Now it is taken after, and the arm's line names what it leaves out, and why.
+  - The floor is unchanged.
+- **Item 17:** the heads warn under 2 cm anywhere; the window and the 4 cm tier are gone.
+  No clip warns. The nearest is 3.0 cm (the molinete's forward step), then `forward_ochos`
+  3.3 / 3.2.
+- **Item 16:** built as ruled and baked in all 30 clips; it changed none, so it is out again.
+  - `turns1` at 7.60 to 7.80: her table has no clear cell anywhere. My earlier note was
+    wrong: "no floor" there meant that no row is clear.
+  - `forward_ochos` (4.6 cm, 1 swing) and `seq1` (5.4 cm, 2 swings) warn since the content of
+    item 13. That comes from the hand's last laying at 2.70 to 3.30, not from the path.
+  - `--trace` now writes `<name>.her_table.json` for such looks.
+  - **Back to Fable:** both.
+- Contacts against main's complete `789bf80` bake: `back_ochos` his palm off 6.4 → 5.4 cm.
+  `seq1`: her palm off 0.9 → 2.0 and her fingertip 5.2 → 7.5 (content). The other 28 are the
+  same.
