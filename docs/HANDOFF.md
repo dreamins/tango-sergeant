@@ -5388,3 +5388,23 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - `turns1` at 7.60 to 7.80, no clear cell: accepted for this release; my earlier "it left a
   clear place" is withdrawn. Item 19: print the spans where nothing is clear and count the
   movement there as explained.
+
+## SOLVER 20.12: where we are furthest from the lessons; the larger ochos wait for one item (Fable, 2026-12-14)
+
+- Branch `fable-gusto-2`. Docs only; no clip to rebake.
+- Every figure measured (table in SOLVER 20.12). Ranked: (1) the forward ochos, both kinds,
+  half the lessons' size; (2) her hips going up and down 7 cm in every walk backward; (3) the
+  left molinete's circle and the breathing, both at check 5's 56 cm; (4) him on the spot in
+  the turns, as the lessons; (5) smaller ones.
+- `hips_out` opens the ochos at once (her feet 22 35 32 28 to 27 44 44 36, the travelling
+  ones 30 32 to 40 41, every check passing), but her free foot then sweeps through her own
+  standing heel (7c, 6 to 9 cm, a warning) and with the opening lowered her head is in his
+  (baked: 0.4 cm; with his chest at 20, 1.6 cm). Not written into `figures.yaml` for that:
+  a foot through a foot is the owner's first complaint. The values are in 20.12 for item 1's
+  acceptance.
+- For Opus, 20.12 items 1 to 5: the free foot's way round the standing shoe; her hips level
+  in a step backward; check 5's 56 cm tried at 60 for the left molinete and the breathing
+  (print only); her side step in the baldosa and the salida explained; the heads' nearness
+  in `tango anim check`.
+- Pictures (not committed): `out/ref/compare/forward_ochos_larger_1214.png` in the main
+  checkout.

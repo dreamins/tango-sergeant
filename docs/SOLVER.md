@@ -8345,3 +8345,136 @@ room in the content or the arm. Item 19. `turns1` ships with its warning as it i
     2 swings, or the note names the swings that remain (11.30 and 26.90 are the final
     placement's, item 18's); every clip's spans listed once in the built note, so the
     content's owner can see where an arm has no place.
+
+### 20.12 Where we are furthest from the lessons, figure by figure (Fable, 2026-12-14) **[measured; no content changed: the ochos' larger size is written here and waits for item 1; items 1 to 5 to build]**
+
+The owner: "they BOTH don't do enough"; the follower travels too little; no fixed chest
+distance; the video outranks the owner. Every figure measured the same way on the
+characters' sizes (the solver's poses, the figure's own steps): feet apart as each step
+lands, the pelvis's path and its path a count, pelvis to pelvis, and how far each pelvis
+goes up and down.
+
+| figure | his feet apart | her feet apart | his path, cm (a count) | her path (a count) | pelvises | up and down, he / she |
+|---|---|---|---|---|---|---|
+| walk_in | 56 56 | 56 56 | 84 (21) | 84 (21) | 35 | 1.3 / 6.9 |
+| walk_out | 66 56 | 56 56 | 200 (25) | 195 (24) | 35-43 | 1.6 / 6.9 |
+| salida | 41 60 52 | 41 34 52 | 249 (25) | 223 (22) | 35-43 | 1.5 / 6.9 |
+| cruzada | 48 14 | 48 14 | 279 (20) | 256 (18) | 35-43 | 1.3 / 3.2 |
+| baldosa | 36 52 20 22 52 28 | 36 28 20 22 28 18 | 169 (17) | 119 (12) | 35-43 | 0.8 / 0.0 |
+| cadencia_in_place | 42 42 42 | 42 42 42 | 100 (25) | 100 (25) | 35 | 1.2 / 4.4 |
+| side_step | 45 | 45 | 28 (14) | 28 (14) | 35 | 0.5 / 0.0 |
+| resolution | 32 45 25 | 32 45 25 | 68 (17) | 68 (17) | 35 | 0.7 / 0.0 |
+| **forward_ochos** | 29 39 39 42 | **22 35 32 28** | 140 (14) | **116 (12)** | 31-49 | 1.0 / 2.1 |
+| **travelling_forward_ochos** | **32 25 24 18** | **13 30 32 22** | **84 (8)** | **92 (9)** | 34-45 | 0.6 / 0.1 |
+| back_ochos | 42 42 42 42 | 52 63 64 53 | 151 (15) | 226 (23) | 32-46 | 0.5 / **7.4** |
+| travelling_back_ochos | 37 42 57 56 | 49 58 45 52 | 289 (24) | 302 (25) | 33-45 | 1.6 / 6.9 |
+| cadencia_left_turn | 29 46 24 | 29 27 42 | 85 (14) | 87 (14) | 35 | 0.8 / 0.3 |
+| cadencia_left_half_turn | 29 46 24 46 | 29 20 49 20 | 233 (23) | 204 (20) | 35 | 1.5 / 6.9 |
+| cadencia_right_turn | 25 19 19 19 19 19 | 25 14 33 24 23 26 | 148 (12) | 245 (20) | 35 | 1.3 / 4.9 |
+| molinete_left | 41 29, then on the spot | 47 37 38 44 46 34 32 25 | 110 (8) | 428 (31) | 35-55 | 1.3 / 6.1 |
+| molinete_right | 29, on the spot, 32 | 47 37 38 47 57 49 23 | 202 (13) | 482 (30) | 35-56 | 1.3 / 7.7 |
+| resolution_turn_left | 32 50 | 43 37 26 | 69 (17) | 72 (18) | 35 | 0.8 / 2.8 |
+
+The lessons, as read before (20.1, 20.10, 20.11; the walks in DANCE_RULES): forward ochos her feet 55 to 60 apart and his about 65, both travelling about
+50 cm an ocho; molinetes her feet 53 to 70; every follower level through her steps.
+
+**The gaps, ranked by how much of the app they show in and how far off they are.**
+
+1. **The forward ochos, both kinds: half the lessons' size.** Hers 22 to 35 cm against 55 to
+   60; the travelling ones move 8 and 9 cm a count, the least of any figure that is meant to
+   travel. In `forward_ochos`, `seq1`, `travelling_forward_ochos`.
+2. **Her hips go up and down 7 cm in every walk backward** (walk_in, walk_out, salida, the
+   half turn, the zigzag: 6.9; back_ochos 7.4; the molinetes 6 to 8), his 1.3 on the same
+   56 cm steps. The lessons' followers stay level. It is in almost every clip, because
+   almost every clip starts with the walk.
+3. **The left molinete's circle** (48 and 36 cm against 50 and 42), and **no breathing** in
+   either molinete: both stop at check 5's 56 cm.
+4. **He hardly moves in the turns he leads on the spot** (molinete_left 8 cm a count, the
+   right cadencia turn 12): that is what those lessons' leaders do, so it is ranked last;
+   the owner's "the leader must move" is answered there by the rock and the step out, as
+   written.
+5. Smaller, not opened: in the baldosa and the salida her side step lands 28 and 34 cm
+   apart where his is 52 and 60 (she is carried, so nothing fails, but she steps half his
+   step); his waiting foot's 35 degrees (17.24 item 4); the grip's "arch" (17.24, waits for
+   the owner's word on the still).
+
+**Gap 1, tried.** With `hips_out` (20.11 item 4) the ochos open up at once, every check
+passing on both sizes:
+
+| `forward_ochos`, his steps | her feet apart | her path | pelvises | 7c, her own shoes | heads, baked |
+|---|---|---|---|---|---|
+| today (`open` 0.14, 0.12, 0.10; chest -16, 12, -16) | 22 35 32 28 | 116 | 31-49 | 1.4 cm | 3.3 / 3.2 cm clear |
+| `hips_out: 0.02` held to his fourth step | 24 38 35 30 | 125 | 32-51 | **8.8** | |
+| `hips_out: 0.06` | 28 44 41 33 | 143 | 32-55 | 8.8, 6.3 | |
+| N1: `open` 0.10, 0.10, 0.10, `hips_out: 0.09` | 27 44 44 36 | 148 | 32-55 | 6.5, 6.2 | **hers 0.4 cm into him** at 2.00 |
+| K1: N1 with chest -16, 20, -20 | 27 49 50 34 | 158 | 32-55 | 6.7, 6.4 | **hers 1.6 cm into him** at 1.90 |
+| `open` 0.14 with `hips_out: 0.09` | 31 48 45 36 | 157 | 32-58 | | fails 5 (58 cm) |
+
+| `travelling_forward_ochos` | his feet | her feet | his / her path | 7c, hers |
+|---|---|---|---|---|
+| today | 32 25 24 18 | 13 30 32 22 | 84 / 92 | 0.9 cm |
+| P5: `hips_out: 0.09` to his fourth step, his steps back 32, 30, 30, 16 cm (24, 20, 20, 13) | 38 33 32 20 | 12 40 41 34 | 107 / 124 | **8.6, 8.4** |
+| his steps back longer without `hips_out` | | | | fails 7b (8.1 cm, her foot on his) |
+
+Two things stop it, and neither is a check that fails:
+- **Her free foot goes through her standing heel.** From the smallest step outward (2 cm
+  of `hips_out`) her own shoes are 6 to 9 cm into each other for about a fifth of a count
+  in each ocho, at the middle of her pivot (3.03 and 5.03). Traced in N1, her second ocho,
+  standing on the left foot at (-27, 47) cm, its heel pointing to (-34, 60) at 3.0: her
+  right foot comes from (22, 46), swings out behind her to (-14, 76) at 2.9, passes
+  (-31, 69) at 3.0 and (-39, 50) at 3.1, 3 cm off the floor, and reaches the tuck beside
+  the standing ball at 3.2: it sweeps round the back of the standing shoe within 5 to 9 cm
+  of its heel, where today it comes in from the side. 7c is a warning, so nothing stops a
+  clip that has it; the owner's complaint of 2026-12-10 was exactly a foot through a foot,
+  so the content is not written while it does this. Item 1.
+- **The heads again.** The opening that keeps her head out of his at her first landing is
+  14 cm (3.3 cm clear today); with `hips_out` on top of it the pelvises pass check 5's
+  56 cm, and with the opening brought down to 10 her head is 0.4 cm into him (baked). So
+  the first ocho wants `open: 0.14` with `hips_out` at most 0.07, or the hips out only
+  from her second ocho. To settle by a bake once item 1 is in.
+
+**The content to write when item 1 is in** (mine; as `--step` overrides for item 1's
+acceptance): `forward_ochos.0.leader.hips_out=0.07`, `forward_ochos.3.leader.hips_out=0`,
+the rest as today, her places by `--refit`; `travelling_forward_ochos` as P5 above
+(`0.leader.hips_out=0.09`, `3.leader.hips_out=0`, his places `{x: -0.32, y: 0.08}`,
+`{x: -0.30, y: -0.02}`, `{x: -0.30, y: 0.0}`, `{x: -0.16, y: 0.0}`). To hold then, in a
+test: `forward_ochos` her feet at least 42 cm apart at her second and third landings (35,
+32) and her path at least 140 cm (116); the travelling ones her feet at least 40 at those
+landings (30, 32) and both paths over 105 cm (84, 92).
+
+**Items, for Opus.**
+
+1. **Her free foot's way into the tuck goes round the standing shoe as that shoe turns.**
+   In a flow pivot with a tuck the free foot, coming from behind the standing heel, keeps
+   outside the standing shoe's outline (its heel as it stands at that sample, plus the
+   moving shoe's half width and 1 cm) until it is beside the ball; where the short way
+   round is across the heel it goes the other way round, in front of the toes or wide of
+   the heel, whichever is shorter. Acceptance: with the overrides above (and with N1),
+   both sizes: 7c for her own shoes at most 1.5 cm in `forward_ochos` and
+   `travelling_forward_ochos` (6 to 9 now; 1.4 and 0.9 in today's content); check 6 for
+   that foot passing; today's 30 clips' 7c not worse; the gate clean on a bake of each.
+   And 7c over 3 cm becomes a failure of `tango anim check`, not a warning, once no clip
+   has it (two shoes through each other is the fault the owner named first).
+2. **Her hips stay level in a step backward.** Trace, as 20.11 items 3 and 6 were traced,
+   what lowers her pelvis 6.9 cm in `walk_in` on a 56 cm step when his stays within 1.3 on
+   the same step (a 56 cm step astride costs about 5 cm on legs of 80 cm; the lessons' followers
+   reach back from the hip with the standing knee soft and stay level, the heel of the
+   reaching foot off the floor). Acceptance, no limit changed: her pelvis goes up and down
+   at most 3 cm in `walk_in`, `walk_out`, `salida` and `travelling_back_ochos`, at most
+   4 cm in `back_ochos`; her feet as far apart as today; checks 3 and 11 passing; no knee
+   bending backward or over its limit.
+3. **Check 5's 56 cm, read again for the left molinete and the breathing.** Not a change
+   yet: print, for both molinetes, her circle with `max_open` at 0.60, 0.04 on her forward
+   steps and `hips_out` held (20.11's breathing trial), heads and hands from a bake. If
+   the left molinete then reaches 50 and 42 with the heads over 2 cm and both palms on,
+   the lessons' 56 (read to about 8 cm) is the number to read again, and it comes back to
+   me with those figures.
+4. **Her step beside his in the baldosa and the salida.** Say why her feet land 28 and
+   34 cm apart where his land 52 and 60 on the same side step (which of her feet is
+   measured against which, and where her pelvis is between them). No change asked until
+   that is known.
+5. **The head's place printed by the solver's own check,** so content can be tried
+   without a bake: `tango anim check` prints each head's nearest distance to the
+   partner's head and neck, from the poses and the characters' head sizes, and its count.
+   Acceptance: within 1 cm of the bake's line (item 13 of 20.11) on `forward_ochos`,
+   `molinete_right` and `back_ochos`.
