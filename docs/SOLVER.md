@@ -9723,3 +9723,127 @@ and the palm lies on what the fingers lie on. **The forward ochos meet it too:**
 2.5 to 3.1 cm off) and the palm up to 2.2 cm off, a few millimetres over `PALM_ON` where
 `back_ochos` was 3.6 cm over nothing. A cure would lay her palm on his arm where her fingers are (17.13's palm plane from the
 points under it, with his arm under it), not a different place.
+
+**Built note: items 8, 9 and 11 (Opus, 2026-12-15).** On item 10 (`e3ae561`). No limit
+changed, no content changed. Every clip baked again, tag `k1`, against item 7's and item 10's
+bakes (`g1`, `h1`; `f2` or `i3e` for the clips those did not bake). Two trials beside it:
+`i8a` (item 8 alone: `forward_ochos` and the molinetes) and `k2` (`molinete_left` with the
+last wording of item 11's line).
+
+*Item 8, built.* After each laying with the closing given, `let_off` compares what each
+finger was given with what `close_onto` laid. Where a finger opened back from a press, what
+the search found there and what the finger could close are both lowered to what was laid.
+`closing_given` then makes the closing again, ramped in and out at `CURL_SPEED`, and the clip
+is laid once more (`CLOSE_LETS`: at most three more layings). The closing note gives the
+finger-samples let off after each laying.
+
+| clip | let off, per laying | faster than `CURL_SPEED` (item 7 → `k1`) | fingertips her / his, cm |
+|---|---|---|---|
+| `forward_ochos` | 25, 1 | 7 → 0 | 5.0 / 3.2, unchanged |
+| `molinete_left` | 3, 3 | 3 → 0 | 4.1 → 4.3 / 7.0 |
+| `molinete_right` | 1 | 2 → 0 | 5.8 → 5.7 / 3.4 |
+| `seq1` | 38, 14, 2 | 14 → 0 | 5.1 / 4.0, unchanged |
+| `back_ochos` | 4 | 4 (item 10's) → 0 | 4.2 / 2.4, unchanged |
+| `turns1` | 4 | 0 → 0 | 6.0 / 3.7, unchanged |
+
+- No finger-sample is faster than `CURL_SPEED` in any of the 30 clips.
+- Every fingertip is within 0.3 cm of item 7's bakes; the largest change is
+  `molinete_left`'s 0.2 cm. No palm is lower, in any clip, for either hand.
+- No finger joint is deeper than `FINGER_PRESS`, as the laying reads it: a finger given more
+  than it can take opens back until none is. Contacts' deepest hand sphere is 0.2 cm, a
+  knuckle (a palm sphere), as on item 7's bakes.
+- The gate is clean in all 30; no warning that item 7's bakes do not have.
+
+*Item 9: not met.* `seq1` took 3 h 2 min (`k1`, beside up to four other bakes for its first
+2 h 48 min). `f2` took 3 h 1 min and `g1` 3 h 34 min.
+- Built: item 3's places are scored on the second laying of each try, the one that searches
+  item 6's closing. A try that moves the places ends there, and only the try that keeps them
+  is laid on. The bake notes each laying, per try, with what asked for it and its seconds.
+- `seq1`'s layings on `k1`: 10, against 12 before (3 tries of 4). Try 1: the first (1063 s)
+  and the search (999 s). Try 2: the first (1015 s) and the search (1098 s). Try 3: the
+  first (951 s), the search (974 s), then 17.18's curls again with 17.24's lift again and
+  item 6's closing given (940 s), the lift again with item 8's letting off (883 s), and item
+  8's letting off twice more (896 s, 822 s).
+- So the sharing saves four layings and item 8 adds three. Under two hours needs about six
+  layings at today's thousand seconds each. That would take item 3 scoring on the first
+  laying, before any finger closes, which changes what item 3 was accepted on, or fewer of
+  item 8's layings, which leaves fingers faster than `CURL_SPEED`. I have not tried either.
+- So the timeout is raised from four hours to six, with the reason beside it in
+  `blender_run.py`. `seq1` came 26 minutes inside four hours on `g1`.
+- The other clips that item 3 lays more than once, in minutes, item 7's bake → `k1`:
+  `turns1` 109 → 96, `molinete_left` 38 → 33, `molinete_right` 43 → 36,
+  `travelling_forward_ochos` 15 → 11, `forward_ochos` 22 → 18,
+  `cadencia_left_half_turn` 30 → 19.
+- The same to the byte as without the sharing: `travelling_forward_ochos` (against `g1`, no
+  finger let off) and `forward_ochos` (against `i8a`, item 8 alone).
+- Not the same:
+  - `molinete_right`: one bone in one frame, by one step of the file's rounding (her left
+    thumb, 6.27).
+  - `cadencia_left_half_turn`: his right fingers, up to 941 of 32767 in a quaternion term
+    (about 3 degrees). His fingertip is 3.1 → 3.2 cm.
+  - `molinete_left`: her left hand and arm, her fingers up to 4167 of 32767 (about 15
+    degrees) over the whole clip. Every line is the same to the tenth, and item 3's places
+    are the same.
+- Why they differ: the first laying of a try lays each hand on the partner's posed mesh as
+  the last laying keyed it at that frame. A try that now ends at its second laying leaves
+  that laying's keys for the next try, not its last laying's. `seq1`, `turns1` and
+  `back_ochos` change with item 8 as well, so the two cannot be told apart there. Their
+  lines are the same as on item 7's and item 10's bakes to the tenth.
+
+*Item 11, built: what holds each fingertip that is still off.*
+- In every laying, for each finger of a resting hand whose tip is off the partner,
+  `Dancer.hold_report` sweeps the knuckle from where it is to `FINGER_MOST`'s first joint,
+  `CURL_OPEN_STEP` at a time, posed as `close_onto` poses it. The pose is left as it was.
+- `hold_cause` names the cause: (v) the palm off by more than `PALM_ON`, with what the finger
+  alone would show; (i) the tip would lie on the partner further closed before any joint
+  presses, so the closing's pace holds it; (iii) a joint presses past `FINGER_PRESS` first;
+  (ii) the knuckle at `FINGER_MOST`; (iv) nothing under the tip in the sweep, with the
+  nearest.
+- Under each `FINGER_OFF` warning the bake prints the cause at that sample of the last
+  laying, the laying's own reading of the tip, and the degrees closed and given.
+- No motion changes: `molinete_left` on `k2` (item 11's last code) is `k1` to the byte, and
+  the 23 clips items 8 and 9 do not touch are item 7's and item 10's bakes to the byte.
+
+His fingertips, at the warning's count (cm; degrees):
+
+| clip | tip | cause | the laying reads | closed (given) | on her further closed, of what is left |
+|---|---|---|---|---|---|
+| `molinete_left` (8.23) | 7.0 | (v) the palm 2.01 cm off, `PALM_ON` 2 | 7.2 | 0 | 39 of 50, nothing pressing |
+| `seq1` (43.03) | 4.0 | (i) | 4.0 | 28 (28) | 20 of 22 |
+| `turns1` (11.33) | 3.7 | (i) | 4.0 | 6 (6) | 20 of 44 |
+| `molinete_right` (11.47) | 3.4 | (i) | 3.6 | 12 (12) | 18 of 38 |
+| `forward_ochos` (2.40) | 3.2 | (i) | 3.2 | 12 (12) | 16 of 38 |
+| `cadencia_left_half_turn` (3.33) | 3.2 | (i) | 3.3 | 23 (23) | 16 of 27 |
+
+- `molinete_left`'s 7.0 cm is not (iv): her side is there, 39 degrees further closed and
+  nothing pressing. The laying reads his palm 0.01 cm over `PALM_ON`, so item 6 does not
+  close the finger (it closes only where the palm is on). Contacts reads that palm as on, so
+  the fingertip warns.
+- The other five are (i). The finger is given what `closing_given` lets it close at
+  `CURL_SPEED` beside samples where it can close less, and it would lie on her 16 to 20
+  degrees further closed.
+- `turns1`, at 11.33 in place of 11.60, as asked. 11.33 is one of the four samples where his
+  wrist still turns as keyed (D +15, m 0.83, e 75). The trace finds no other cause there:
+  his wrist sets where the finger is, and the closing's pace holds it 20 degrees short (6
+  given of 26). So the turned wrist is behind it, but what the trace names is (i).
+
+Her fingertips: in every clip that warns, item 6 never closed them.
+- The laying reads her tip within `FINGER_OFF`, 1.5 to 2.9 cm, where Contacts, on the posed
+  mesh after the bake, reads 3.0 to 6.0 cm. "Not seen" in the line.
+- Swept, each would lie on him 6 to 20 degrees further closed with nothing pressing (i).
+- The largest: `turns1` 6.0 cm (5.53; the laying 2.9, 20 degrees); `molinete_right` 5.7
+  (8.37; 2.6, 17); `seq1` 5.1 (45.13; 2.4, 13); `forward_ochos` 5.0 (3.03; 2.1, 10);
+  `molinete_left` 4.3 (2.10; 2.8, 18); `back_ochos` 4.2 (6.93; 1.8, 8);
+  `cadencia_left_half_turn` 4.0 (1.83; 2.8, 18). The 18 other clips that warn have 3.0 to 3.9 cm, the
+  laying 1.5 to 2.9.
+- Why the two readings part, by 0.5 to 3.1 cm, is not traced here. They read the same
+  fingertip against his surface at the same frame, the laying before the rest of that sample
+  is laid and held. His arm's second look and `steady_hold` come after it.
+
+**For Fable.**
+- Item 8 meets its acceptance.
+- Item 9 does not: `seq1` takes 3 h 2 min, laid 10 times, and the timeout is now six hours.
+  Its sharing also changes `molinete_left`, `cadencia_left_half_turn` and, by one rounding
+  step, `molinete_right`, all within the lines.
+- Item 11's trace finds no (iv) and no (ii). His fingertips are (i), and (v) at 0.01 cm in
+  `molinete_left`. Hers are not seen by the laying at all.

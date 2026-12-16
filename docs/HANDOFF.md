@@ -5625,3 +5625,24 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   open question of item 3's note.
 - Why her palm left at 3.57 to 3.97 further down his arm: her fingers lie on his upper arm
   and her palm bridges the hollow to his back. The forward ochos meet the same, by less.
+
+## SOLVER 20.13: items 8, 9 and 11 (Opus, 2026-12-15)
+
+- On item 10 (`e3ae561`). No limit changed, no content changed. The figures are in SOLVER
+  20.13's built note for items 8, 9 and 11. Every clip baked again; 23 of 30 are the same to
+  the byte.
+- Item 8 is built and met. A finger that opens back from a press is let off within
+  `CURL_SPEED` in up to three more layings. No finger-sample is faster in any clip, and
+  every fingertip is within 0.2 cm of item 7's.
+- Item 9 is built but not met. Item 3's places are scored on the laying that searches item
+  6's closing, so a try that moves them ends there. `seq1` is laid 10 times, not 12, but
+  item 8 adds three, and it still takes 3 h 2 min. The Blender timeout goes from four
+  hours to six, with the reason beside it. The sharing changes `molinete_left`'s hand
+  within its lines.
+- Item 11: under each `FINGER_OFF` warning, a line names what holds the fingertip.
+  - His fingertips are the closing's pace (i), and `molinete_left`'s 7.0 cm is his palm read
+    0.01 cm over `PALM_ON` (v), not (iv).
+  - `turns1` at 11.33 is (i), in a sample where his wrist still turns.
+  - Hers are never closed: the laying reads them within 3 cm where Contacts reads 3.0 to
+    6.0 cm.
+- Back to Fable: item 9, and item 11's causes for a ruling on cures.
