@@ -10446,3 +10446,152 @@ changed.
   in 4, 27); `molinete_right` 6 in 2, 17 min (10 in 4, 29); `turns1` 12 in 5, 92 min (10 in 4,
   81); `travelling_forward_ochos` 5 in 2, 8 min (5 in 2, 8); `seq1` 7 in 2, 117 min (10 in 3,
   161). As ruled, a clip whose runs never clear lays more.
+
+**Item 23, the first thing to build after item 21: her left elbow comes down, and her hand's
+place gives way to it (Fable, 2026-12-16).** Branch `fable-elbow`, on main `f1edac1`. Docs
+only. Items 21 and 22 are on `fable-2013-9`, not yet in this file on main; this item goes
+before item 22. No limit changed.
+
+*The owner, on release 5:* "The follow hand is still pointing straight up", then "No sorry
+the elbow!", then "Elbow is pointing up". The coordinator, in the app (forward_ochos,
+"Behind me"): her left elbow, level with his ear.
+
+*Which elbow, measured.* From the app's own files (main's `out/anim/*.anim.json` with the
+rest joints of `couple.glb`, forward kinematics on the bones' rotations; a scratch script,
+see step 4), every sample of each clip. "From straight down": 0 is an arm that hangs, 90 a
+level one, over 90 the elbow is above the shoulder.
+
+| her left arm | upper arm from straight down | elbow against her own shoulder joint | against his right shoulder joint | forearm from level, toward the hand |
+| --- | --- | --- | --- | --- |
+| walk_in | 138 to 140 | +17 to +18 cm | +11 to +12 | -10 to -5 |
+| cadencia_in_place | 138 to 141 | +17 to +18 | +11 to +12 | -10 to +2 |
+| forward_ochos | 121 to 152 | +12 to +21 | +8 to +14 | -31 to +1 |
+| back_ochos | 118 to 151 | +11 to +21 | +6 to +15 | -13 to +9 |
+| travelling_back_ochos | 119 to 150 | +11 to +20 | +7 to +15 | -19 to +6 |
+| cruzada | 135 to 149 | +17 to +20 | +11 to +15 | -25 to -5 |
+| molinete_right | 126 to 149 | +14 to +20 | +11 to +15 | -32 to +2 |
+| molinete_left | 130 to 160 | +15 to +22 | +10 to +16 | -16 to 0 |
+| turns1 | 126 to 159 | +14 to +22 | +11 to +16 | -31 to +2 |
+| seq1 | 121 to 152 | +12 to +21 | +8 to +14 | -31 to 0 |
+
+It is her left elbow, in every clip and from the first sample: her upper arm points up at
+48 degrees over level, the elbow stands 18 cm over her own shoulder and 12 over his, and
+the forearm comes down from it onto his back. Her right arm (the grip) is as it should be:
+upper arm 45 to 77 degrees from straight down, the elbow 5 to 17 cm under her shoulder, the
+forearm rising 21 to 69 degrees to the hands. Stills of main's state, baked in my worktree
+(`walk_in-h1b.behind_leader`, `walk_in-h1e.embrace`, `cadencia_in_place-h1f.behind_follower`,
+counts 0.5, 1 and 2.5): from behind him her elbow is beside his ear and her forearm hangs
+from it to her hand on his shoulder blade.
+
+*The cause: 17.8's home takes the hand's place first.* The wish is right: at the square
+pose her elbow is wished out to his right, 35 degrees under level, 1 cm under her shoulder
+(`her wish`: elbow +18 up, her shoulder +19, in his chest frame). But the wished place of
+her wrist is the top of his shoulder (+31 up, 12 cm over her own shoulder), and there her
+arm is clear of him only with the elbow turned up over his shoulder. `map_home` weighs a
+place of `t` five times a step of `phi` (`MAP_T_COST`), so home is `t` 0.65, `phi` 90: the
+wished place kept, the elbow a quarter turn up. Everything after (17.3's table, her give,
+the kept places of items 4 to 10) runs about that home. `embrace.her_left.elbow_up`,
+`elbow_front`, `elbow_out` and `give_elbow_up` have been out of use since 17.8: a trial bake
+with the three changed (`walk_in-e1`) leaves the elbow where it is, to the degree; with the
+hand's wished place also moved 8 cm out to his right (`-e2`) the elbow is 7 degrees higher.
+17.9 said what the map says today: nothing on his back is clear at this distance for these
+two bodies; I then let the hand go over the top, and the elbow paid for it.
+
+*What the lesson shows* (a lesson on ochos of the channel the teacher recommended, the same
+video as the walking ochos; frames 640 pixels wide, so by eye, to about 5 degrees and 3 cm;
+the two dancers' shoulders are level, where ours differ by 6 cm at the joints):
+
+- open embrace, seen from behind him and from the side (five frames): her left hand on the
+  back of his right upper arm or on his shoulder cap; her elbow 9 to 15 cm under her own
+  shoulder and well under his; her upper arm 10 to 45 degrees from straight down as the
+  picture shows it; her forearm rises 10 to 25 degrees from the elbow to the hand;
+- close embrace (two frames): her arm lies round his shoulders, the hand on his far shoulder
+  blade; the elbow 5 to 9 cm under her own shoulder, at the top of his shoulder or under
+  it, resting on him; the forearm about level.
+- In no frame is her elbow above her own shoulder, or the forearm falling to the hand.
+
+*A trial, not committed* (`walk_in-e3`, `-e3e`; an environment switch in a scratch copy of
+`map_home` that weighs `phi` five times `t`, the reverse of today; taken out again): home
+becomes `t` 0.75, `phi` 30, her wrist on the front of the top of his shoulder cap (+10 fwd,
++22 right, +27 up; reach 0.64). Her upper arm 98 to 101 degrees from straight down, her
+elbow +3 to +4 cm against her shoulder and 2 to 3 under his, her forearm rising 19 to 24
+degrees to the hand. Her arm 0.0 cm in him, her hand 0.1, her palm on him 100 % of the
+counts, fingertip 3.0 cm off (2.6 today, at `FINGER_OFF`'s line), 9.0 cm over his arm at
+the least (9.6), his home the same cell, his hand's rows as today, the gate clean. In the
+stills her arm lies round his shoulder with the elbow at its height.
+
+forward_ochos on the same switch (`forward_ochos-e3`, against my bake of main's state,
+`forward_ochos-h1g`): her upper arm 89 to 110 degrees from straight down (121 to 152), her
+elbow -1 to +8 cm against her shoulder (+12 to +21) and -6 to +5 against his (+8 to +14),
+her forearm rising 5 to 27 degrees (falling to 31). Her arm 0.0 cm in him, never under his
+arm (8.1 cm over it at the least; 8.4), her palm on him 100 % of the counts, his palm 100 %
+and his fingertip 3.0 cm (3.2), the gate clean. **What step 1 alone costs there, for the
+build to cure and not for a limit to hide:** her fingertip 4.2 cm off (3.3; both over
+`FINGER_OFF`), her palm 2.1 cm off at the furthest for one sample (1.4), her hand moves 4.6
+cm along him with 3 swings beyond what her give explains (a new warning; the limits are 4
+cm and 2 swings), and his wrist stays turned in 3 samples (1). The kept place and her give
+line were made for the old home; step 3 is for that.
+
+**Build, in this order, each measured before the next:**
+
+1. **Her home: the elbow first.** In `map_home` for her map, among the clear cells whose
+   eight neighbours are clear, take the one whose elbow is turned least from the wish
+   (`phi`), and among those the place nearest the wished `t`: `phi` weighs `MAP_T_COST` of
+   `t`, the reverse of today. His home (17.10) keeps its rule. `reach` (0.75) and
+   `elbow_drop` (35) are not changed.
+2. **Through the clip, the place moves before the elbow rises.** 17.3's table for her arm
+   runs about the new home. Where the path has a choice between cells that are clear, it
+   takes the one that moves her hand along the track (`t`) before the one that turns her
+   elbow up (`phi` toward 90): the same reversal, in whatever cost the path uses. A cell in
+   which her elbow is more than `HER_ELBOW_HIGH` = 6 cm above her own shoulder joint is
+   taken only where no clear cell without that exists at the sample, and those samples are
+   printed.
+3. **The kept places follow.** Items 4, 5, 7 and 10 (her hand keeps one place while the
+   embrace is open; `embrace.keep_place`, `keep_place_mean`) and her give line (20.11 item
+   11) are made about the new home as they are about today's; nothing in them is changed.
+4. **The measure, in the pipeline.** The bake prints, per clip, for her left arm: the upper
+   arm's angle from straight down, the elbow's height against her shoulder joint and
+   against his right one, the forearm's angle from level toward the hand (least, mean, most
+   and the count of the most), with `ELBOW_HIGH` warned over 6 cm; the same into the
+   contact table of the anim file and a column of `tango anim contacts`. Not in the
+   release gate yet: I rule a gate number when all clips are seen.
+5. **The stills**, today's beside the build's: `behind_leader`, `embrace` and
+   `behind_follower`, count 1 of walk_in and cadencia_in_place, counts 1, 3 and 5 of
+   forward_ochos, 2 and 4 of back_ochos, 4.6 and 7 of molinete_right.
+
+**Accept** (walk_in, cadencia_in_place, forward_ochos, back_ochos, travelling_back_ochos,
+molinete_right, molinete_left, turns1, seq1; then all clips):
+
+- at the square pose (count -2) of every clip: her upper arm no more than 100 degrees from
+  straight down, her elbow no more than 4 cm above her own shoulder joint and not above
+  his (the trial: 99, +4, -2);
+- at every sample of every clip: her elbow no more than 6 cm above her own shoulder joint,
+  which is not above his (today +11 to +22; the trial of step 1 alone reaches +8 in
+  forward_ochos, so step 2 is needed for it); her forearm not falling more than 5 degrees
+  toward the hand (today to -32). A clip that cannot keep that comes back to me with the
+  samples, the cells that were clear there and the still: I would rather move her hand
+  down his arm there than raise the line;
+- not worse than today, clip by clip: her left arm 0.0 cm in him and never under his arm;
+  her palm on him for today's share of the counts or more; her fingertip off by no more
+  than today's or within `FINGER_OFF`; the hand on his back or shoulder within its limits
+  (4 cm, 2 swings); `CLEAR_FAIL` 0; his right arm and hand rows within 0.5 cm and 1 point
+  of today's (his home is made with her arm at her home, so it is printed before and
+  after); item 18's largest turn a sample no larger; the grip's rows untouched; the gate
+  (`BODY_JUMP_DEG`, `FINGER_JUMP_DEG`), `CURL_SPEED` and item 15's readers as today.
+
+**The aim past that, reported, not holding the commit:** the lesson's elbow, 5 to 12 cm
+UNDER her shoulder. On today's map that is `phi` 0 to 15 at `t` 0.75 to 0.85, and those
+cells are clear; it is their neighbour at `phi` 345 that is 1 to 2 cm in (her upper arm in
+his right forearm: her arm would rest on his). If step 1 lands, print that row again and
+say what `embrace.her_left.rest` (her arm may rest this deep on him) would have to be for
+home to be `phi` 0 or 15; I rule on it then. Not built now.
+
+**What this does to the hand, said plainly.** Her hand leaves the top of his shoulder blade
+for the front of the top of his shoulder cap, and in the turns it will go down the outside
+of his upper arm sooner than today. That is the owner's own rule of 2026-12-06 (to his
+bicep when her arm is short) and the lesson's open embrace. The hand on his shoulder blade
+with the elbow down, the lesson's close embrace, is not possible for these two bodies at
+this distance (17.9): her shoulder is 6 cm under his and 17 under the top of his shoulder.
+
+**The grip's arch (17.21 A3, 17.24 item 3) stays open as it was**; it was not what the
+owner meant this time, and nothing here touches the grip.
