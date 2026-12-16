@@ -2075,11 +2075,15 @@ def knuckle_closed(trial, start: float, most: float, step: float, press: float) 
     return curl
 
 
-def closed_note(closed: dict, n: int, spc: float, u0: float, lets: tuple = ()) -> str:
+def closed_note(
+    closed: dict, n: int, spc: float, u0: float, lets: tuple = (), knuckles: dict | None = None
+) -> str:
     """SOLVER 20.13, item 6: for each hand, in how many samples a finger closed onto the
-    partner, the most degrees and where, and the fastest change of a finger's closing from one
-    sample to the next (degrees a count; CURL_SPEED for comparison). Item 8: ``lets``, the
-    finger-samples let off after each laying with the closing given (``let_off``)."""
+    partner, the most degrees and where, and the fastest change of a knuckle (its held curl,
+    ``knuckles`` as ``knuckle_curls`` gives them, and the closing on it) from one sample to the
+    next (degrees a count; CURL_SPEED for comparison). Item 8: ``lets``, the finger-samples let
+    off after each laying with the closing given (``let_off``)."""
+    knuckles = knuckles or {}
     parts = []
     for who in ("his", "her"):
         ks = sorted(k for w, k in closed if w == who)
@@ -2088,22 +2092,21 @@ def closed_note(closed: dict, n: int, spc: float, u0: float, lets: tuple = ()) -
             continue
         most = max(((d, f, k) for k in ks for f, d in closed[who, k].items()), default=None)
         fastest = (0.0, "-", 0)
+        over = 0
         for f in FINGERS:
-            series = [closed.get((who, k), {}).get(f, 0.0) for k in range(n)]
+            series = [
+                closed.get((who, k), {}).get(f, 0.0) + knuckles.get((who, k), {}).get(f, 0.0)
+                for k in range(n)
+            ]
             for k in range(1, n):
-                fastest = max(fastest, (abs(series[k] - series[k - 1]) * spc, f, k))
-        over = sum(
-            1
-            for f in FINGERS
-            for k in range(1, n)
-            if abs(closed.get((who, k), {}).get(f, 0.0) - closed.get((who, k - 1), {}).get(f, 0.0))
-            * spc
-            > CURL_SPEED + 1e-6
-        )
+                speed = abs(series[k] - series[k - 1]) * spc
+                fastest = max(fastest, (speed, f, k))
+                over += speed > CURL_SPEED + 1e-6
         parts.append(
             f"{who} in {len(ks)} samples ({spans_text(ks, spc, u0)}), up to {most[0]:.0f} deg "
-            f"({most[1]}, count {u0 + most[2] / spc:.2f}), changing up to {fastest[0]:.0f} deg a "
-            f"count ({fastest[1]}, count {u0 + fastest[2] / spc:.2f}), faster than CURL_SPEED "
+            f"({most[1]}, count {u0 + most[2] / spc:.2f}), the knuckle with its curl changing up "
+            f"to {fastest[0]:.0f} deg a count ({fastest[1]}, count {u0 + fastest[2] / spc:.2f}), "
+            "faster than CURL_SPEED "
             f"({CURL_SPEED:.0f}) in {over} finger-samples"
         )
     if lets:
@@ -2125,34 +2128,56 @@ CLOSE_BOUND: dict = {}  # ... the search laying's CLOSE_COULD, lowered where let
 CLOSE_LETS = 3  # item 8: at most this many more layings to let a pressing finger off
 CLOSE_LET: list[int] = []  # ... the finger-samples let off after each, the last try's
 CLOSE_MODE = ["search"]  # "search": closed until the tip lies on her; "given": CLOSE_GIVEN
+CLOSE_KNUCKLES: dict = {}  # ... the knuckles' held curls CLOSE_GIVEN was given on (knuckle_curls)
 
 
-def closing_given(closed: dict, could: dict, n: int, step: float) -> dict:
+def closing_given(
+    closed: dict, could: dict, n: int, step: float, knuckles: dict | None = None
+) -> dict:
     """SOLVER 20.13, item 6 with 17.18: the closing to give a laying, per hand, sample and
-    finger, changing at most ``step`` degrees a sample (CURL_SPEED). ``closed``: where the
-    search closed a finger (its tip over FINGER_OFF); ``could``: how far each finger could close
-    at every sample its palm was on. The closing is never more than a finger could close (the
-    greatest curve under ``could`` within the step), and where no finger needs it, it is only
-    the way in and out of where one does (the least curve over the needed samples' closing,
-    within the step). (Tried: the least curve over ``closed`` alone pressed the fingers in
-    beside the samples that needed it and opened them back in one sample; the greatest under
-    ``closed`` alone could not close a short need in time.)"""
+    finger, such that the knuckle (its held curl, ``knuckles``: per hand and sample, finger ->
+    degrees, ``knuckle_curls``; 0 without) and the closing on it change at most ``step``
+    degrees a sample together (CURL_SPEED). ``closed``: where the search closed a finger (its
+    tip over FINGER_OFF); ``could``: how far each finger could close at every sample its palm
+    was on. The knuckle is never closed more than a finger could close (the greatest curve under
+    the curl and ``could`` within the step), and where no finger needs it, the closing is only
+    the way in and out of where one does (the least curve over the curl and the needed samples'
+    closing, within the step). (Tried: the least curve over ``closed`` alone pressed the fingers
+    in beside the samples that needed it and opened them back in one sample; the greatest under
+    ``closed`` alone could not close a short need in time. The closing at the step on top of a
+    curl changing at the step turned a knuckle twice the step in a sample, which the release's
+    finger gate stops.)"""
     out: dict = {}
+    knuckles = knuckles or {}
     for who in {w for w, _ in closed}:
         for f in FINGERS:
             need = [f in closed.get((who, k), {}) for k in range(n)]
             if not any(need):
                 continue
+            curl = [knuckles.get((who, k), {}).get(f, 0.0) for k in range(n)]
             bound = [
-                max(could.get((who, k), {}).get(f, 0.0), closed.get((who, k), {}).get(f, 0.0))
+                curl[k]
+                + max(could.get((who, k), {}).get(f, 0.0), closed.get((who, k), {}).get(f, 0.0))
                 for k in range(n)
             ]
             low = [-v for v in slew_envelope([-v for v in bound], [step] * n)]
-            high = slew_envelope([v if need[k] else 0.0 for k, v in enumerate(low)], [step] * n)
+            high = slew_envelope([v if need[k] else curl[k] for k, v in enumerate(low)], [step] * n)
             for k in range(n):
-                v = min(low[k], high[k])
-                if v > 0.0:
+                v = min(low[k], high[k]) - curl[k]
+                if v > 1e-6:
                     out.setdefault((who, k), {})[f] = v
+    return out
+
+
+def knuckle_curls(held: dict) -> dict:
+    """SOLVER 20.13, item 6 with 17.18: each resting hand's knuckles as 17.18 holds them, for
+    ``closing_given``: ``held`` (``keep_curls`` per hand, (role, side letter) -> per sample,
+    joint -> degrees) as (who, sample) -> finger -> degrees."""
+    out: dict = {}
+    for who, (role, side) in RESTING.items():
+        s = ARMS[side]
+        for k, curls in enumerate(held.get((role, s), ())):
+            out[who, k] = {f: curls.get(f"{f}_01_{s}", 0.0) for f in FINGERS}
     return out
 
 
@@ -4854,6 +4879,7 @@ def bake(
             # with the curls held; where any did, the clip is laid once more with that closing
             # kept within CURL_SPEED (closing_given), as 17.18 keeps the curls.
             CLOSE_GIVEN.clear()
+            CLOSE_KNUCKLES.clear()
             CLOSE_LET.clear()
             CLOSE_MODE[0] = "search"
             windows = {}
@@ -4905,15 +4931,12 @@ def bake(
                     CLOSE_NEED.update({key: dict(v) for key, v in CLOSED.items()})
                     CLOSE_BOUND.clear()
                     CLOSE_BOUND.update({key: dict(v) for key, v in CLOSE_COULD.items()})
-                    CLOSE_GIVEN.update(closing_given(CLOSE_NEED, CLOSE_BOUND, n, step))
                     CLOSE_MODE[0] = "given"
                 elif CLOSE_MODE[0] == "given" and len(CLOSE_LET) < CLOSE_LETS:
                     # Item 8: a finger that opened back from a press is let off within CURL_SPEED.
                     let = let_off(CLOSE_GIVEN, CLOSED, CLOSE_NEED, CLOSE_BOUND)
                     if let:
                         CLOSE_LET.append(let)
-                        CLOSE_GIVEN.clear()
-                        CLOSE_GIVEN.update(closing_given(CLOSE_NEED, CLOSE_BOUND, n, step))
                         close_next = True
                 if not (needed or again or close_next):
                     break
@@ -4927,6 +4950,15 @@ def bake(
                                 )
                     held = keep_all(curl_found)
                     curls_again = False
+                if CLOSE_MODE[0] == "given" and (close_next or needed):
+                    # Items 6 and 8: the closing on the knuckles as now held, the two together
+                    # within CURL_SPEED.
+                    CLOSE_KNUCKLES.clear()
+                    CLOSE_KNUCKLES.update(knuckle_curls(held))
+                    CLOSE_GIVEN.clear()
+                    CLOSE_GIVEN.update(
+                        closing_given(CLOSE_NEED, CLOSE_BOUND, n, step, CLOSE_KNUCKLES)
+                    )
                 if again:
                     lift_given = relift(
                         lift_given, lift_found, stepping, lift_speed / spc, lift_around, lift_hold
@@ -5149,7 +5181,7 @@ def bake(
         paths["his"] = (places, paths["his"][1])
     if clear_solve:
         print(his_place_note(his_moves, his_t0, paths["his"][0], spc, poses["u0"]))
-    print(closed_note(CLOSED, n, spc, poses["u0"], tuple(CLOSE_LET)))
+    print(closed_note(CLOSED, n, spc, poses["u0"], tuple(CLOSE_LET), CLOSE_KNUCKLES))
     print(layings_note(LAYINGS))
     print(
         f"NOTE embrace hands moved to stay in reach by up to {short['leader']:.3f} m (his right), "

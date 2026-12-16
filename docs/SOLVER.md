@@ -9847,3 +9847,24 @@ Her fingertips: in every clip that warns, item 6 never closed them.
   step, `molinete_right`, all within the lines.
 - Item 11's trace finds no (iv) and no (ii). His fingertips are (i), and (v) at 0.01 cm in
   `molinete_left`. Hers are not seen by the laying at all.
+
+**Built note: the knuckle within `CURL_SPEED` (Opus, 2026-12-16).** On `a45307b`; release 5's
+finger gate (`FINGER_JUMP_DEG`, 6 degrees an anim sample against the parent bone) failed
+`forward_ochos`: her left `pinky_01_l` turned 6.01 degrees at 4.47 (sample 97), 6.00 at 4.27
+and 5.50 at 4.33. No limit changed, no content changed.
+- Cause: item 6's closing was kept within `CURL_SPEED` on its own and 17.18's held curl on
+  its own, and `close_onto` poses the knuckle at the two together. Where both move the same
+  way in the same sample, the knuckle turns twice the step (3 + 3 an anim sample). The
+  closing note measured the closing alone, so it said none was faster. Item 7's bakes had
+  the same at 1.80 (7 degrees); item 8 only moved where it falls.
+- Built: `closing_given` is given the knuckles' held curls (`knuckle_curls`) and shapes the
+  knuckle, curl and closing together, within `CURL_SPEED`, never closed past what the
+  finger could close; the closing is that less the curl. It is made after 17.18's curls are
+  held again, not before. The closing note measures the knuckle.
+- `forward_ochos` baked again (tag `fs1`, against `k1`): the gate is clean; the largest finger
+  turn is 3.01 (her `index_01_l`, 5.13); her pinky's knuckle at most 3.00 through 4.27 to
+  4.47. Let off 25 then 1, nine layings, the fingertips 5.0 / 3.2 cm and the palms as on
+  `k1`; the anim file differs in the bones and one more probe failure (319 against 318).
+- The other 29 clips of the release pass the gate as baked. Nearest: `seq1` 5.50,
+  `molinete_right` 4.50, `molinete_left` and `turns1` 4.00, the same cause. They take the
+  fix with the next full bake.
