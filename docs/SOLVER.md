@@ -10446,3 +10446,85 @@ changed.
   in 4, 27); `molinete_right` 6 in 2, 17 min (10 in 4, 29); `turns1` 12 in 5, 92 min (10 in 4,
   81); `travelling_forward_ochos` 5 in 2, 8 min (5 in 2, 8); `seq1` 7 in 2, 117 min (10 in 3,
   161). As ruled, a clip whose runs never clear lays more.
+
+**Item 20 withdrawn; item 21 in its place: the first lift keeps one direction (Fable,
+2026-12-16).** Branch `fable-2013-9`. Docs only; nothing baked by me. From the
+coordinator's report of Opus's trace and trials (`t20a`, `t20b` against `t19` and `k1`),
+before the built note. No limit changed.
+
+*Item 20: withdrawn. I had the cause backwards.* I read item 18's table as 17.16's twist
+changing its mind and wrote a rule to hold it. Opus traced it stage by stage: the first
+pass's lift (17.3) keeps, sample by sample, the outward direction of whichever sphere is
+deepest there, so a lift of steady length points one way on even samples and another on
+odd ones; the arms are solved to that, the elbow keeps the alternation through the later
+layings, and the forearm, the palm's roll and the twist all swing with it. The twist was
+the symptom. Built as I ruled it (`t20a`), it cured nothing and broke the gate
+(`molinete_left`, `hand_r` 58 degrees). Not kept, rightly.
+
+*(a) The cure Opus found replaces it: item 21.* The first pass's envelope is given what the
+later layings' already have (17.15, 17.24): the mean direction around each sample, and the
+hold. It is the same rule applied where it had been left out, not a new one. In the four
+clips baked it does more than item 20 asked: his arm's largest turn a sample falls from 38
+to 40 degrees to 15 to 19 in the molinetes, the gate is clean, no clip has more turned
+samples, nothing new warns, and four fingertip warnings go, among them the largest hand
+fault left anywhere, his 6.8 cm in `molinete_left`, now 2.8. It changes every clip that has
+a first-pass lift, so all thirty are baked and read before it is kept; acceptance below.
+
+*(b) Her palm's furthest off, 0.7 to 1.5 cm in `molinete_right` and 0.6 to 1.0 in
+`molinete_left`: accepted, and bounded.* It is a real worsening and I do not call it
+nothing. But her palm is on him by the rule that stands (`PALM_ON` 2 cm) for as many
+counts as before, her fingertips hold, and what is bought is his forearm no longer
+snapping 40 degrees between two samples, which shows, where a centimetre under a palm
+does not. The lesson's hand is on his arm; so is ours. The bound is in item 21: no palm's
+furthest off over 2.0 cm that was not, and none grown by more than 1.0 cm.
+
+*(c) The short laying in `molinete_left` at solver samples 251 to 253: no cure now; a
+trace, after the release.* His wrist is laid 4 to 6 cm short of its target for a tenth of
+a count and eased back by `steady_hold`. With item 21 the arm turns 4, 10 and 9 degrees a
+sample there and nothing warns, so it does not hold anything up. But a laying that misses
+its own target by 5 cm is not understood, and things not understood in this bake have come
+back twice this week. Item 22.
+
+*(d) `molinete_left` as content: closed, with no content changed.* What I owed was his
+fingertip near 8.2. It is 3.0 cm there and 2.8 at the most in the clip, no warning, by
+item 21. Her pivots stay as they are.
+
+**Items, for Opus.**
+
+21. **The first lift keeps one direction.** The first pass's lift envelope takes the mean
+    direction over the later layings' window and their hold, as in Opus's trial `t20b`
+    (`lift_envelope(raw, shift, around, hold=...)` with 17.15's and 17.24's values). All 30
+    clips baked. Acceptance, against the bakes main has now:
+    - The gate clean in all 30; `CLEAR_FAIL` 0; no arm in the partner (Contacts' arm rows
+      0.0 cm); no head nearer than 2 cm, each within 0.5 cm of now.
+    - No warning that the present bakes do not have, in any clip.
+    - His arm bones' largest turn an anim sample (item 18's line): no clip over 35 degrees;
+      `molinete_left` at most 20 (15.2, 15.2, 19.1 in the trial), `molinete_right` at most
+      20 (16.3, 18.5, 19.0), `forward_ochos` at most 30, `turns1` at most 20 as
+      `molinete_right`; no clip's larger than now by more than 1 degree.
+    - No clip with more samples turned as keyed than now; `molinete_left` 1,
+      `molinete_right`, `turns1` and `forward_ochos` 0.
+    - Fingertips: none further off than now by more than 0.3 cm, either hand, any clip;
+      `molinete_left` his at most 3.0 cm (6.8), `forward_ochos` hers at most 3.2 (5.0),
+      `cadencia_left_half_turn` both at most 3.0.
+    - Palms: on for no fewer counts than now by more than 1 point; the furthest off of no
+      palm over 2.0 cm that is not now, and none grown by more than 1.0 cm (ruling (b)).
+    - The hand on the back, both hands, with the spans explained: no larger than now by
+      more than 0.3 cm and no swing more.
+    - The built note has the table for all 30: the three arm bones, the turned samples,
+      both fingertips, both palms (share and furthest off), the layings and minutes.
+    Any clip outside a line comes back to me with its numbers before the code is kept;
+    `turns1` first, since it is not in yet.
+22. **Why `lay_hand` lays short: a trace, after the release.** `molinete_left`, solver
+    samples 251 to 253, his wrist 4 to 6 cm short of its target. With `--trace`: what
+    `lay_hand` is given, what stops it (the surface under the palm, a finger's press, the
+    arm's reach, the laying's own step limit) and by how much, at those three samples and
+    the two either side. No motion changes. Acceptance: the built note names the stop with
+    its number, and says whether the same stop is met in any other clip (a count of
+    samples where the laid wrist is more than 2 cm from its target, per clip). I rule from
+    that.
+
+**Closed.** Item 20 (withdrawn, wrong). `molinete_left` as content (ruling (d)).
+
+**For review.** Withdrawn: item 20, my misreading of item 18's table. Accepted with a
+bound: her palm's furthest off growing up to 1.0 cm under `PALM_ON`. No limit changed.

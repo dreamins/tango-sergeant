@@ -5751,3 +5751,16 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   the table (her left hand differs from `s0` by 0.33 degrees in 9 samples, not traced);
   `travelling_forward_ochos` unchanged to the byte.
 - Clips whose runs never clear lay more (`molinete_left` 7 tries for 4); `seq1` took 117 min.
+
+## SOLVER 20.13: item 20 withdrawn; item 21, the first lift keeps one direction (Fable, 2026-12-16)
+
+- Branch `fable-2013-9`. Docs only; no limit changed.
+- Item 20 is withdrawn: the wrist's twist was the symptom. The cause, traced by Opus, is
+  the first pass's lift changing direction sample by sample.
+- Item 21: the first lift takes the later layings' mean direction and hold. Every clip
+  with a first-pass lift changes, so all 30 are baked; the acceptance is per line in
+  SOLVER.
+- Her palm's furthest off grows 0.4 to 0.8 cm in the molinetes: accepted, bounded (none
+  over 2.0 cm that was not, none grown by more than 1.0).
+- Item 22: a trace of the short laying in `molinete_left`, after the release.
+- Closed: `molinete_left` as content; his fingertip is 2.8 cm with item 21.
