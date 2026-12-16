@@ -4464,8 +4464,10 @@ def bake(
                     if lift.length > 0:
                         raw[who][k] = raw[who][k] + theirs["spine_03"].to_3x3().inverted() @ lift
             # h over the clip: its upper envelope at the hold filter's speed, so that a hand lifts
-            # and comes back smoothly and does not pop; the direction of the nearest lift.
-            lifts = {who: lift_envelope(raw[who], hold["shift"] / spc) for who in RESTING}
+            # and comes back smoothly and does not pop. 20.13 item 21: its direction the mean
+            # over 17.24's hold, as the later layings' (the deepest sphere's normal alone turns
+            # between samples, and the arm with it).
+            lifts = {who: first_lift(raw[who], hold["shift"] / spc, spc) for who in RESTING}
             # 20.11, item 11: from here her hand goes where her give puts it, eased over half a
             # count in his frame (his arm moves her track under it sample by sample).
             HER_EASED.update(eased_points(HER_EXPLAINED, spc, HER_EASE))
@@ -6878,6 +6880,14 @@ def lift_envelope(
     for k in reversed(range(n)):
         ways[k] = last = ways[k] or last
     return [(w or Vector()) * min(e, most) for w, e in zip(ways, env, strict=True)]
+
+
+def first_lift(raw: list[Vector], speed: float, spc: float) -> list[Vector]:
+    """SOLVER 20.13 item 21: the first pass's lift (17.3) as the later layings' (17.15, 17.24
+    item 5): held over LIFT_HOLD, its direction the mean over the same span, so that it does
+    not point one way on one sample and another on the next."""
+    hold = round(LIFT_HOLD * spc)
+    return lift_envelope(raw, speed, hold // 2, hold=hold)
 
 
 def jumpy_hands(jumps: list) -> set[str]:
