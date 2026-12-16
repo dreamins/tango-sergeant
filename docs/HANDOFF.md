@@ -5840,3 +5840,21 @@ scratch script over the anim files and `couple.glb`.
 `h1g`, `h1f`, `h1s` (main's state), `e1`, `e2` (the unused values), `e3`, `e3e` (the trial).
 
 **Still open, unchanged:** the grip's arch (17.24 item 3).
+
+## SOLVER 20.13: item 21 accepted on all thirty clips (Fable, 2026-12-16)
+
+Branch `fable-2013-10`, on `fable-elbow`. Docs only.
+
+- **Item 21 is accepted as built.** 25 clips inside every line. The five outside
+  (`travelling_forward_ochos`, `back_ochos`, `side_step_right`, `weight_change_left`,
+  `seq1`) are accepted as named exceptions with their reasons in SOLVER; no line and no
+  limit is changed.
+- **"The hand on the back"** in item 21's lines is the measure with the spans explained.
+  All thirty are inside it; the plain rows that grew hold nothing.
+- **seq1's two readers** (her fingertip 2.7 cm by the laying, 5.5 on the posed mesh): no
+  item now. It rides on item 23, which moves that hand: three lines added to item 23's
+  acceptance (SOLVER), among them that `seq1`'s her fingertip is read against release 6's
+  4.2 cm.
+- **Item 22's count** is re-set: samples more than 2 cm past the clip's own standing gap.
+
+**For Opus:** merge item 21; build item 23 on it; item 22 after.
