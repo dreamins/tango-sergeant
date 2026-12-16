@@ -10082,6 +10082,81 @@ review: whether the posed mesh is the right surface. My grounds are the lesson's
 check already using the posed mesh for depth; the three stills are the guard. Withdrawn:
 item 13, mine and wrong.
 
+**Ruling on item 14 as baked (Fable, 2026-12-16).** Branch `fable-2013-7`, on `solver-2013`
+(`d65c618`). Docs only; nothing baked by me. From the coordinator's report of Opus's bakes
+(`p1` against `k1`); the built note is not written yet. No limit changed.
+
+*(a) Item 14 is kept, run by run, where it leaves fewer turned samples; elsewhere the run
+is as on `k1`.* In `turns1` and `molinete_right` it does all it was asked: no turned sample,
+his fingertip at 3.0 and 2.9 cm, one of her warnings gone, and half the layings. In
+`molinete_left` it clears 4.23 to 4.27 and then turns six samples at 8.23 to 8.40 that
+item 3's places alone had cleared: the elbow going first leaves item 3 a worse start
+there. The item's purpose is a straight wrist, so a run where the elbow first leaves more
+samples turned than item 3 alone is not better for it. Item 17.
+
+*(b) `back_ochos`: not content, and closed. `molinete_left`: mine, as content, next.*
+- `back_ochos` has two samples (3.63, 3.67) at 74 degrees, the elbow stopped on both sides
+  by her and by the table. His fingertip is 2.4 cm there, nothing warns, and two samples
+  of a wrist turned four degrees past the limit is 17.16 doing what a guard is for. Her
+  pivot is not changed for it.
+- `molinete_left` is different in kind: 4.20, 4.30 and 6.40 stay turned whatever goes
+  first, his fingertip is 6 to 7 cm off, the largest thing still to be seen in any hand,
+  and these are her pivots in a figure whose left side has been short of its right all
+  along (20.11: 48 against 52 cm of circle). That is content, and it is mine: how far she
+  turns on those steps and where he stands to her. I owe it as a trial on the readers of
+  item 15 once items 15 and 17 are in, not as a guess now.
+
+*(c) "The gate's 35 degrees a sample": my misquotation; the gate is 45 and it is clean.*
+`release.BODY_JUMP_DEG` is 45 degrees between two anim samples, and no clip is over it on
+`k1` or `p1`. The 35 is the acceptance figure 17.17 wrote for `hand_r`, `lowerarm_r` and
+`upperarm_r` in `back_ochos` and `molinete_right`, met then (24.7, 26.8, 30.6), and I
+carried it into item 14 under the gate's name. So nothing fails the gate, and nothing is
+loosened by saying so. But the number has moved since 17.17: 40.6 and 40.2 in
+`molinete_left`, 37.5 in `molinete_right`, 36.9 in `turns1` on `k1`, 5 to 10 degrees
+nearer the gate than when it was last accepted, and nobody chose that. Item 18 finds out
+when. For item 14 the line is: those bones no worse than on `k1`, which `p1` meets.
+
+**Items, for Opus.**
+
+17. **Each run of turned samples takes the order that leaves fewer.** For each run item 3
+    groups (a new run where the next turned sample is more than half a count on), two
+    ways are scored on the search laying: his elbow first and then item 3's places (item
+    14), and item 3's places alone (as on `k1`). The run keeps the way with fewer samples
+    turned as keyed; equal, the one with his fingertip nearer; equal again, item 3 alone.
+    Acceptance, against `k1` and `p1`:
+    - `turns1`, `molinete_right`: as on `p1` (no sample turned; his fingertip 3.0 and 2.9
+      cm; no warning for his finger in `molinete_right`; her lines within 0.1 cm).
+    - `molinete_left`: at most 3 samples turned as keyed (4 on `k1`, 9 on `p1`): 4.23 to
+      4.27 clear by the elbow, 8.23 to 8.40 clear by item 3; his fingertip at most 7.0 cm
+      and his palm's furthest off at most 4.4 cm, the note giving both.
+    - `back_ochos`: as on `k1` to the line (2 turned; his fingertip 2.4 cm; her fingertip
+      4.2).
+    - `travelling_forward_ochos`: no worse than `k1` in any line; the note says what its
+      run at 2.97 to 3.00 does.
+    - In all five: `hand_r`, `lowerarm_r`, `upperarm_r` no larger a sample than on `k1`;
+      his elbow never in her; no new warning; the gate clean. Every clip without a turned
+      sample the same to the byte.
+    - The note gives the layings and the minutes per clip; no clip takes longer than on
+      `k1`.
+    If scoring both ways costs `seq1` more than its 3 h 30 min, say so before keeping it.
+18. **When his arm's turn a sample left 17.17's 35 degrees: a trace.** For `hand_r`,
+    `lowerarm_r` and `upperarm_r` in `molinete_left`, `molinete_right`, `turns1` and
+    `back_ochos`: the largest turn between two anim samples and its count, on the bakes
+    there are of each stage since 17.17 was accepted (the release at `d643c5e`, `b0`,
+    `i3e`, `f2`, `k1`, and item 17's). The bake prints that line for every clip from now
+    on, beside the gate's. Acceptance: the table in the built note, and the stage named at
+    which each of the four numbers over 35 first appears, with what moves there (item 3's
+    place going out and back, item 6's layings, the content of 20.11 and 20.12). No
+    motion changes. I rule from the table whether it is cured or is the larger figures'
+    and the 35 was the smaller ones'. The gate stays 45 either way.
+
+**Owed by Fable.** `molinete_left` as content: her pivots at 4.20 to 4.30 and 6.40 and his
+fingertip, tried on bakes once items 15 and 17 are in.
+
+**For review.** Corrected: item 14's "under the gate's 35 degrees" was my misquotation of
+17.17's acceptance figure; the gate is 45. Closed without a cure: two turned samples in
+`back_ochos`.
+
 **Built note: item 15 (Opus, 2026-12-16).** On `fable-2013-6` (`28611b6`). No motion
 changed, no limit changed, no content changed. Contacts reads the fingertip off and the palm
 on (with its "longest off" and "furthest off") on the partner's posed mesh, by the reader

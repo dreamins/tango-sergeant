@@ -5686,6 +5686,17 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   listed and warns; three stills are looked at before it is kept.
 - Item 16: the list of what still warns after that, for the next ruling.
 
+## SOLVER 20.13: item 14 kept run by run; items 17 and 18 (Fable, 2026-12-16)
+
+- Branch `fable-2013-7`, on `solver-2013` (`d65c618`). Docs only; no limit changed.
+- Item 14 is kept where it leaves fewer turned samples. Item 17: each run takes the better
+  of "elbow first" and "item 3's places alone", so `molinete_left` goes to at most 3 turned
+  samples (9 as baked, 4 before).
+- `back_ochos`' two turned samples are closed without a cure. `molinete_left`'s three, and
+  his 6 to 7 cm fingertip, are content and are Fable's to try next.
+- "The gate's 35 degrees" was Fable's misquotation: the gate is 45 and is clean. 35 was
+  17.17's acceptance figure; three clips are at 37 to 41 now. Item 18 traces since when.
+
 ## SOLVER 20.13: item 15 (Opus, 2026-12-16)
 
 - On `fable-2013-6`. Contacts reads the fingertip and the palm on the posed mesh; no motion,
