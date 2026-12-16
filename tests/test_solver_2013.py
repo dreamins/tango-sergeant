@@ -533,3 +533,32 @@ def test_his_elbow_gives_before_his_wrist_turns():
     )
     assert fns["elbow_note"]([], {}, [], 30.0, 0.0).endswith("turned as keyed in no sample")
     assert "ELBOW_NEED[k] = elbow_scan(" in SOURCE
+
+
+def test_the_first_lift_keeps_one_direction():
+    """SOLVER 20.13 item 21: the first pass's lift takes the later layings' window and hold, so
+    a lift of steady length whose deepest sphere turns between samples keeps one direction."""
+    from test_bake_hands import Vec
+
+    names: dict = {"Vector": Vec, "CLEAR_LIFT_MOST": constant("CLEAR_LIFT_MOST")}
+    names["LIFT_HOLD"] = constant("LIFT_HOLD")
+    tree = ast.parse(SOURCE)
+    for fn in ("lift_envelope", "slew_envelope", "held_sizes", "first_lift"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    spc = 30.0
+    # 5 cm out, turning 40 degrees one way and back on alternate samples, as molinete_right's.
+    flips = [Vec(0.05 * math.cos(a), 0.05 * math.sin(a)) for a in [0.35, -0.35] * 20]
+    plain = names["lift_envelope"](flips, 0.005)
+    first = names["first_lift"](flips, 0.005, spc)
+    step = [abs(a.y - b.y) for a, b in zip(first, first[1:], strict=False)]
+    flip = max(abs(a.y - b.y) for a, b in zip(plain, plain[1:], strict=False))
+    assert flip > 0.03
+    # Away from the ends, where the window is cut short: what is left is the one sample more of
+    # one side than the other in the window, a fifteenth of the flip.
+    assert max(step[8:-8]) < flip / 10
+    for got, need in zip(first, flips, strict=True):
+        assert got.length >= need.length - 1e-9  # never less than what was needed
+    assert 'lifts = {who: first_lift(raw[who], hold["shift"] / spc, spc) for who in RESTING}' in (
+        SOURCE
+    )

@@ -5871,3 +5871,14 @@ Branch `fable-2013-10`, on `fable-elbow`. Docs only.
 - **Item 22's count** is re-set: samples more than 2 cm past the clip's own standing gap.
 
 **For Opus:** merge item 21; build item 23 on it; item 22 after.
+
+## SOLVER 20.13: item 21 built (Opus, 2026-12-16)
+
+On `solver-2013` with `fable-2013-10`. `first_lift` gives the first pass's lift one
+direction over `LIFT_HOLD`, as the later layings have; the arm no longer follows a normal
+that turns between samples. `molinete_left` 40.6/40.2/35.6 to 15.2/15.2/19.1 degrees a
+sample, `molinete_right` and `turns1` under 20, `forward_ochos` 34.3 to 29.3; 25 clips
+inside every line, five named exceptions (SOLVER 20.13). The thirty-row table is in
+SOLVER's built note. No limit or content changed.
+
+**Next:** item 23 (her left elbow), then item 22 with its re-set count.
