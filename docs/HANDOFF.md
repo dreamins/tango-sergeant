@@ -5751,3 +5751,61 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   the table (her left hand differs from `s0` by 0.33 degrees in 9 samples, not traced);
   `travelling_forward_ochos` unchanged to the byte.
 - Clips whose runs never clear lay more (`molinete_left` 7 tries for 4); `seq1` took 117 min.
+
+## Travelling ochos: the lead goes forward; the travelling forward ochos hidden (Fable, 2026-12-16)
+
+Branch `fable-zigzag`, on main 6b0983a. Content, two tests of the hidden list, docs. No
+solver or bake code, no limit, no footwork changed. Nothing baked.
+
+Owner, on release 5: "So for traveling ochos the LEAD goes forward with zigzag not the
+follow. but the gusto looks better".
+
+**Two readings.** (A) of `travelling_forward_ochos`: the clip shows her travelling forward
+while he backs away, and that is not how ochos travel. (B) of `travelling_back_ochos`: his
+steps do not read as a zigzag. **Taken: (A).**
+
+- The sentence sets the lead against the follow as the one who goes forward. In the zigzag
+  he already goes forward and she backward; only `travelling_forward_ochos` has the follow
+  going forward.
+- The figure was never his: it came from reading "both ochos. forward backward, in zigzag
+  in place, left right" (2026-12-06) as four forms, its note says "ALL OF IT IS A GUESS ...
+  that he travels backward", and its first question to him was whether the class dances it
+  and which way he goes. This is his answer.
+- The video (a lesson on ochos of the channel the teacher recommended, fetched and read
+  today; the list in `local/` has it as the first of the four under the ochos): its
+  ochos that walk have him walking forward on the diagonal, round her, with more power
+  than a walk, and her going backward. None of the five ocho lessons read has forward ochos that travel
+  with him walking backward.
+- (B) does not stand on the numbers: in `travelling_back_ochos` his second and third steps
+  land 32 and 49 cm to the side of the other foot and 27 and 29 cm ahead; his hips swing
+  29 cm and 47 cm side to side, hers 50 and 38. He zigzags as wide as she does.
+
+**Done.** `travelling_forward_ochos` has `hidden: true` (as `resolution_turn_left`): out of
+`figures.json`, the cards and `tango anim render` without names; still loaded, checked,
+solved, and in `embrace.keep_place`, so every solver test that uses it runs. The owner's
+words are in the notes of `travelling_back_ochos`, `travelling_forward_ochos` and (the
+gusto) `forward_ochos`, and in DANCE_RULES. `travelling_back_ochos` is also called
+"travelling ochos" and "walking ochos" (aliases).
+
+**For Opus (release work, no solver work):**
+
+1. Export again and build the next preview and pack from it: `figures.json` must have no
+   `travelling_forward_ochos`, and the staged site and the pack no
+   `out/anim/travelling_forward_ochos.*` (29 figure clips where there were 30).
+   Acceptance: the release gate's clip list is without it and passes; the app's figure
+   list has "Back ochos (travelling, the zigzag)" and no "Forward ochos (travelling)".
+2. SOLVER 20.13 item 21's "all 30 clips": the hidden figure is still baked when named;
+   keep it in that table, so the solver work is judged on it as before.
+3. Walk the app after the export (the list is one shorter; a stored progress entry or a
+   last-opened card naming the hidden figure must not break a screen). If it does, that
+   is an app fix, not a reason to show the figure.
+
+**Found in the same lesson, not acted on (for the owner or the teacher):** its walking
+ochos are in cross system. He steps forward left, changes weight alone, then walks on the
+same foot as she does; ours are parallel. The notes' "start QQ on the diagonal (LF)" may
+be that. And she hardly turns there, where the owner asked for the turn ("she needs to
+travel and turn"); his word stands for the turn.
+
+**If (A) was the wrong reading, the one question:** "In the app, is the clip 'Forward ochos
+(travelling)', where she comes forward and you walk backward, something you dance at all,
+or should it go?"

@@ -384,6 +384,10 @@ the owner by eye from the "Behind me" view.
   **Held by:** `test_the_leader_steps_to_the_side_in_the_forward_ochos` (a side step with
   each of her four, the opposite foot to hers, feet apart at every landing, shoes apart);
   see also "The leader moves".
+- "but the gusto looks better" (2026-12-16, on release 5, the second half of the sentence
+  quoted under the zigzag below)
+  **Reading:** approval of the larger ochos of 2026-12-14 ("Both partners move fully"). The
+  sizes are still guesses, three quarters of the lesson's.
 
 ### Back ochos, and the zigzag (travelling back ochos)
 
@@ -406,6 +410,30 @@ the owner by eye from the "Behind me" view.
   **Reading:** each of the zigzag's four ochos takes a slow, eight counts.
   **Held by:** `test_the_zigzag_turns_her_hips_past_a_quarter_between_steps` (the turns and
   the counts); checks 6, 15 and 17. That it reads as an eight: by eye only.
+- "So for traveling ochos the LEAD goes forward with zigzag not the follow. but the gusto
+  looks better" (2026-12-16, on release 5)
+  **Reading:** ochos that travel are the zigzag: he walks forward, stepping out to either
+  side, and she goes backward. The clip where she travels forward and he backs away
+  (`travelling_forward_ochos`) is not a figure he knows. It was written from a reading of
+  "both ochos. forward backward, in zigzag in place, left right" as four forms, and its own
+  note called his walking backward a guess. Hidden from the app that day.
+  **The lesson agrees** (the ochos that walk, in a lesson on ochos of the channel the
+  teacher recommended; video read 2026-12-16): he walks forward along the line of dance,
+  on the diagonal and round her, with more power than a walk; she goes backward, all but
+  crossing behind herself. His feet land about a third of his height apart seen from the
+  side (about 60 cm; ours 37 to 57). The sideways part cannot be measured from that side;
+  from behind, once, his feet land plainly wider than his hips. None of the five ocho
+  lessons read has forward ochos travelling with him walking backward.
+  **His zigzag as written, measured, not changed:** his second and third steps land 32 and
+  49 cm to the side of the other foot and 27 and 29 cm ahead of it; his hips swing 29 cm
+  one way and 47 the other (hers 50 and 38).
+  **Not followed, and open:** the lesson walks these ochos in cross system (he changes
+  weight alone first, then steps on the same foot as she does); ours are parallel. The
+  notes' "start QQ on the diagonal (LF)" may be that change of weight. For the owner or
+  the teacher.
+  **Held by:** `travelling_forward_ochos` has `hidden: true`;
+  `test_a_hidden_figure_is_kept_out_of_the_app_and_of_sequences`,
+  `test_anim_render_skips_a_hidden_figure_unless_named`.
 
 ### Molinetes
 
