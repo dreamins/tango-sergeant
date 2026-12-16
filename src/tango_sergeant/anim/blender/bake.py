@@ -2515,6 +2515,37 @@ def place_candidates(t: float, step: float, least: float, most: float) -> list[f
     return [p for p in up if p <= most + 1e-9] + [p for p in down if p >= least - 1e-9]
 
 
+def hand_read(rows: list[tuple[float, str]], finger: float, on_fingers: bool) -> tuple:
+    """SOLVER 17.2 with 20.13, item 15: a resting hand's palm and fingertip in one sample from
+    its spheres' gaps (``rows``: (gap, part), the hand's alone), by whichever reader measured
+    them: (the palm's gap: the wrist, palm and knuckle spheres, on its fingers the knuckles; the
+    wrist's gap on its fingers (17.22), else None; (the furthest fingertip but the thumb's, its
+    distance off, and its part), or None)."""
+    if on_fingers:
+        palm = min(g for g, part in rows if "knuckle" in part)
+        heel = min(g for g, part in rows if part == "wrist")
+    else:
+        palm = min(g for g, part in rows if part == "wrist" or "palm" in part or "knuckle" in part)
+        heel = None
+    tips = [(g + finger, part) for g, part in rows if part.endswith(" tip") and part != "thumb tip"]
+    return palm, heel, max(tips, key=lambda t: t[0]) if tips else None
+
+
+PROBE_FURTHER = 0.003  # m: 20.13, item 15: a fingertip read further than this on the posed mesh
+
+
+def probe_text(tip: tuple) -> str:
+    """A fingertip reading (off, m; part; count) as the contact lines print it."""
+    return f"{tip[0] * 100:.1f} cm ({tip[1]}, count {tip[2]:.2f})"
+
+
+def palm_summary(palm: list[float], spc: float) -> tuple[float, float, float]:
+    """A resting palm's gaps per sample: (the share of samples on the partner, within PALM_ON;
+    the longest stretch off, counts; the furthest off, m)."""
+    flags = [g > PALM_ON for g in palm]
+    return 1 - sum(flags) / max(len(flags), 1), stretches(flags) / spc, max(palm, default=0.0)
+
+
 def tip_off(rows: list[tuple[float, str]], finger: float, on_fingers: bool, palm_on: float):
     """SOLVER 20.13, item 3: how far his furthest fingertip but the thumb's is off the partner in
     one sample, as Contacts reads it (17.2: ``rows``, each sphere's gap and part), while the palm
@@ -2797,24 +2828,36 @@ def posed_measure(dancers: dict, contacts: Contacts) -> dict:
     """SOLVER 17.12: each kept sample's spheres against the partner's meshes as rendered at
     that frame (skin and clothes, evaluated with the bake's keys): (sample, who) -> [(gap,
     part, mesh, the probe's gap, trusted)], the gap the sphere's distance from the nearest
-    surface, negative inside, less its radius and skin."""
+    surface, negative inside, less its radius and skin. 20.13, item 15: every sample's resting
+    hands too, the same way, into ``contacts.hand_posed``: (sample, who) -> [(gap, part)]."""
     scene = bpy.context.scene
     role_of = {w[0]: w[2] for w in Contacts.WHO}
     partner = {"leader": "follower", "follower": "leader"}
     out = {}
-    for k in sorted(contacts.keep):
+    hands = contacts.hand_spheres
+    for k in sorted(set(contacts.keep) | {k for k, _ in hands}):
         scene.frame_set(k)
         depsgraph = bpy.context.evaluated_depsgraph_get()
         surfaces: dict[str, PosedSurface] = {}
-        for who, spheres in contacts.keep[k].items():
+
+        def on(who: str, surfaces=surfaces, depsgraph=depsgraph) -> PosedSurface:
             other = partner[role_of[who]]
             if other not in surfaces:
                 surfaces[other] = PosedSurface(dancers[other], depsgraph)
+            return surfaces[other]
+
+        for who, spheres in contacts.keep.get(k, {}).items():
             rows = []
             for point, radius, skin, part, probe in spheres:
-                g, _, mesh, trusted = surfaces[other].nearest(point)
+                g, _, mesh, trusted = on(who).nearest(point)
                 rows.append((g - radius - skin, part, mesh, probe, trusted or g >= 0))
             out[k, who] = rows
+        for who in role_of:
+            if (k, who) in hands:  # the hand's spheres keep no skin (measured)
+                contacts.hand_posed[k, who] = [
+                    (on(who).nearest(point)[0] - radius, part)
+                    for point, radius, part in hands[k, who]
+                ]
     return out
 
 
@@ -5974,6 +6017,14 @@ class Contacts:
         self.keep: dict[int, dict[str, list]] = {}
         self.nearest_part: dict = {}  # 20.13, item 12: (sample, who) -> the probe's part per sphere
         self.posed_rows: dict = {}  # ... and posed_measure's rows, (sample, who) -> rows
+        # 20.13, item 15: the resting hands' spheres every sample, (sample, who) -> [(point,
+        # radius, part)], read on the partner's posed mesh by posed_measure into ``hand_posed``
+        # ((sample, who) -> [(gap, part)]): the palm and the fingertip are read there, as the
+        # hand's depth is; the probe's readings are kept beside them in ``hand_probe``.
+        self.hand_spheres: dict = {}
+        self.hand_posed: dict = {}
+        self.hand_probe: dict = {}
+        self.reader = "the probe"
         self.probe: dict[str, float] = {}  # the probe's worst numbers, beside the posed mesh's
         self.probe_off: dict[str, tuple[float, float, float]] = {}  # part: off, posed, count
 
@@ -6009,24 +6060,10 @@ class Contacts:
                     )
                 ]
                 self.nearest_part[k, who] = [what for _, what in gaps]  # 20.13, item 12
-            if who == "his" and ON_FINGERS[0]:  # 17.22: on its fingers, read at the knuckles
-                palm = min(r[0] for r in hand if "knuckle" in r[1])
-                self.heel.append(min(r[0] for r in hand if r[1] == "wrist"))
-            else:
-                palm = min(
-                    r[0] for r in hand if r[1] == "wrist" or "palm" in r[1] or "knuckle" in r[1]
-                )
-            self.palm[who].append(palm)
-            self.palm_at[who].append(count)
-            if palm <= PALM_ON:
-                finger = FINGER_RADIUS[role]
-                for g, part, _ in hand:
-                    if (
-                        part.endswith(" tip")
-                        and part != "thumb tip"
-                        and g + finger > self.tip_off[who][0]
-                    ):
-                        self.tip_off[who] = (g + finger, part, count)
+            self.hand_spheres[k, who] = [
+                (p.copy(), r, part) for p, r, part in spheres[len(ARM_PARTS) :]
+            ]
+            self.take_hand(who, role, count, [(g, part) for g, part, _ in hand])
         lead, foll = dancers["leader"], dancers["follower"]
         lp, fp = posed["leader"], posed["follower"]
         hers, his = foll.capsules("right", fp), lead.capsules("left", lp)
@@ -6053,6 +6090,37 @@ class Contacts:
                 self.layer = (dz, count)
             if dz < 0:
                 self.under.append(count)
+
+    def take_hand(self, who: str, role: str, count: float, rows: list[tuple[float, str]]) -> None:
+        """A resting hand's palm and fingertip in one sample (``hand_read``), into the palm's
+        gaps per sample and the furthest fingertip while the palm is on (17.2, 20.13 item 5)."""
+        palm, heel, tip = hand_read(rows, FINGER_RADIUS[role], who == "his" and ON_FINGERS[0])
+        if heel is not None:  # 17.22: on its fingers, read at the knuckles
+            self.heel.append(heel)
+        self.palm[who].append(palm)
+        self.palm_at[who].append(count)
+        if palm <= PALM_ON and tip is not None and tip[0] > self.tip_off[who][0]:
+            self.tip_off[who] = (tip[0], tip[1], count)
+
+    def posed_hands(self) -> None:
+        """SOLVER 20.13, item 15: the palm and the fingertip read again on the partner's posed
+        mesh (``hand_posed``), every sample, by the reader the hand's depth is read with; the
+        probe's readings kept beside them (``hand_probe``)."""
+        if not self.hand_posed:
+            return
+        self.hand_probe = {
+            "palm": {w: list(v) for w, v in self.palm.items()},
+            "tip_off": dict(self.tip_off),
+            "heel": list(self.heel),
+        }
+        self.palm = {w[0]: [] for w in self.WHO}
+        self.palm_at = {w[0]: [] for w in self.WHO}
+        self.heel = []
+        self.tip_off = {w[0]: (0.0, "-", 0.0) for w in self.WHO}
+        role = {w[0]: w[2] for w in self.WHO}
+        for (k, who), rows in sorted(self.hand_posed.items()):
+            self.take_hand(who, role[who], self.u0 + k / self.spc, rows)
+        self.reader = "the posed mesh"
 
     def posed(self, found: dict[tuple[int, str], list[tuple[float, str]]]) -> None:
         """17.12: the posed mesh decides. ``found``: (sample, who) -> [(gap, part, mesh, the
@@ -6100,6 +6168,7 @@ class Contacts:
             g = min(hand)
             if -g[0] > self.hand[who][0]:
                 self.hand[who] = (-g[0], said(g), count)
+        self.posed_hands()  # 20.13, item 15
 
     def parting(self, who: str, name: str, tip: str, k: int) -> str:
         """SOLVER 20.13, item 12: one warned fingertip and its palm at sample ``k``, at each stage
@@ -6132,13 +6201,28 @@ class Contacts:
             }
         return parting_line(name, tip, self.u0 + k / self.spc, TRACE12[who, k], finger, keyed)
 
+    def same_tip(self, who: str, role: str, probe: tuple) -> str:
+        """20.13, item 15: the probe's furthest fingertip and its palm, read on the posed mesh at
+        the same sample."""
+        rows = self.hand_posed.get((round((probe[2] - self.u0) * self.spc), who))
+        if not rows:
+            return ""
+        tip = next((g for g, part in rows if part == probe[1]), None)
+        palm = hand_read(rows, FINGER_RADIUS[role], who == "his" and ON_FINGERS[0])[0]
+        if tip is None:
+            return ""
+        return (
+            f"; there on the posed mesh {(tip + FINGER_RADIUS[role]) * 100:.1f} cm, the palm "
+            f"{palm * 100:.1f} cm"
+        )
+
     def report(self) -> list[str]:
         """Print the measures (NOTE lines and one `contact table` line of JSON for the
         table across clips); return the warnings."""
         spc = self.spc
         warn = []
         table: dict = {}
-        for who, name, _, _ in self.WHO:
+        for who, name, role, _ in self.WHO:
             depth, where, c = self.worst_arm[who]
             long_, held = arm_into(self.arm[who], spc)
             probe = self.probe.get(f"{who} arm")
@@ -6174,10 +6258,20 @@ class Contacts:
                     f"{hc:.2f}; over {FINGER_IN * 100:.1f} cm)"
                 )
             off, tip, tc = self.tip_off[who]
+            probe = self.hand_probe.get("tip_off", {}).get(who)  # 20.13, item 15
             print(
                 f"NOTE contact {name} hand: fingertip furthest off while the palm is on "
-                f"{off * 100:.1f} cm ({tip}, count {tc:.2f})"
+                f"{off * 100:.1f} cm ({tip}, count {tc:.2f}"
+                + ("" if probe is None else f"; the probe {probe_text(probe)}")
+                + ("" if probe is None else self.same_tip(who, role, probe))
+                + f"; read on {self.reader})"
             )
+            if probe is not None and off > probe[0] + PROBE_FURTHER:
+                print(
+                    f"NOTE contact {name} hand, read further on the posed mesh than on the probe "
+                    f"(20.13, item 15): fingertip {off * 100:.1f} cm ({tip}, count {tc:.2f}) "
+                    f"against {probe_text(probe)}"
+                )
             if off > FINGER_OFF:
                 warn.append(
                     f"FINGER_OFF {name} {tip} {off * 100:.1f} cm off the partner at count {tc:.2f} "
@@ -6189,14 +6283,26 @@ class Contacts:
                     print("NOTE " + self.parting(who, name, tip, k))
             palm = self.palm[who]
             flags = [g > PALM_ON for g in palm]
-            share = 1 - sum(flags) / max(len(flags), 1)
-            longest = stretches(flags) / spc
-            most = max(palm, default=0.0)
+            share, longest, most = palm_summary(palm, spc)
+            was = self.hand_probe.get("palm", {}).get(who)  # 20.13, item 15
+            was = None if was is None else palm_summary(was, spc)
             print(
                 f"NOTE contact {name} palm: on the partner {share * 100:.0f} % of the counts, "
                 f"longest off {longest:.2f} counts, furthest off {most * 100:.1f} cm"
                 + (" (read at the knuckles, 17.22)" if who == "his" and ON_FINGERS[0] else "")
+                + f"; read on {self.reader}"
+                + (
+                    ""
+                    if was is None
+                    else f"; the probe {was[0] * 100:.0f} %, {was[1]:.2f} counts, "
+                    f"{was[2] * 100:.1f} cm"
+                )
             )
+            if was is not None and round(share * 100) <= round(was[0] * 100) - 1:
+                print(
+                    f"NOTE contact {name} palm, read lower on the posed mesh than on the probe "
+                    f"(20.13, item 15): on {share * 100:.0f} % against {was[0] * 100:.0f} %"
+                )
             if any(flags):  # 20.13, item 5: where, and how far off at most in each stretch
                 at = self.palm_at[who]
                 print(
@@ -6208,11 +6314,18 @@ class Contacts:
                 )
             if who == "his" and self.heel:
                 heel = sorted(self.heel)
+                probe = sorted(self.hand_probe.get("heel", []))
                 print(
                     f"NOTE contact his right hand's heel (17.22): off her {heel[0] * 100:.1f} / "
                     f"{sum(heel) / len(heel) * 100:.1f} / {heel[-1] * 100:.1f} cm (least / mean "
                     f"/ most), over {HEEL_OFF_MOST * 100:.0f} cm in "
-                    f"{sum(g > HEEL_OFF_MOST for g in heel)} samples"
+                    f"{sum(g > HEEL_OFF_MOST for g in heel)} samples; read on {self.reader}"
+                    + (
+                        f"; the probe {probe[0] * 100:.1f} / {sum(probe) / len(probe) * 100:.1f} "
+                        f"/ {probe[-1] * 100:.1f} cm"
+                        if probe
+                        else ""
+                    )
                 )
             if share < HAND_ON_SHARE or longest > HAND_OFF_LONGEST or most > HAND_OFF_MOST:
                 warn.append(
@@ -6233,7 +6346,11 @@ class Contacts:
                 "palm_on": round(share * 100),
                 "off_longest": round(longest, 2),
                 "off_most": round(most * 100, 1),
+                "reader": self.reader,  # 20.13, item 15: the palm's and the fingertip's
             }
+            if was is not None:
+                table[who]["probe_tip_off"] = round(self.hand_probe["tip_off"][who][0] * 100, 1)
+                table[who]["probe_palm_on"] = round(was[0] * 100)
         depth, where, c = self.grip
         print(
             f"NOTE contact joined hands: deepest {depth * 100:.1f} cm into each other ({where}, "

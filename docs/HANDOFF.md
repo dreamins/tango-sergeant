@@ -5661,7 +5661,7 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 
 ## SOLVER 20.13: item 12 (Opus, 2026-12-15)
 
-- On `fable-2013-5`. A trace only: no motion, limit or content changed. The eight clips
+- On `fable-2013-5`. A trace only: no motion, limit or content changed. The seven clips
   baked again (`m1`) are each the same to the byte as `k1`.
 - With `--trace`, each `FINGER_OFF` warning gets a line under item 11's. It reads the tip
   and the palm at each stage of the last laying, then on the keyed pose by both readers.
@@ -5685,3 +5685,12 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   No motion changes; both readings printed side by side; anything that reads worse is
   listed and warns; three stills are looked at before it is kept.
 - Item 16: the list of what still warns after that, for the next ruling.
+
+## SOLVER 20.13: item 15 (Opus, 2026-12-16)
+
+- On `fable-2013-6`. Contacts reads the fingertip and the palm on the posed mesh; no motion,
+  limit or content changed. The 26 clips baked so far differ from `k1` in `contacts` only.
+- Her fingertip warnings go in every clip but `turns1` (pinky 3.1 cm at 7.50, cause iv). His
+  read 0.3 to 0.7 cm further on the posed mesh in 13 clips, all under 3 cm but `turns1`'s.
+- The three stills show her fingertips on his jacket. `molinete_left`, `back_ochos`,
+  `cadencia_left_half_turn` and `seq1` are still baking; their rows follow.

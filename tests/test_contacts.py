@@ -26,4 +26,14 @@ def test_a_row_per_clip_and_the_unmeasured_named(tmp_path):
     assert lines[2].startswith("| salida | 10.6 @ -1.57 | 12.0 @ 7.30 | 61 % (off 4.40 c")
     assert lines[2].endswith("| 2.0 | 9.20 c | - | - | - |")
     assert lines[3] == "not measured: walk_in, cruzada"
+    assert lines[4] == "palm on and fingertip off as the bake read them, on the probe: salida"
     assert HEAD.count("|") == HEAD_RULE.count("|") == lines[2].count("|")
+
+
+def test_the_reader_the_bake_wrote_is_named(tmp_path):
+    """SOLVER 20.13, item 15: the palm and the fingertip as the bake read them, and on what."""
+    limb = {**LIMB, "reader": "the posed mesh"}
+    doc = {"roles": {}, "contacts": {"her": limb, "his": limb, "grip": 2.0, "under": 9.2}}
+    (tmp_path / "salida.anim.json").write_text(json.dumps(doc), encoding="utf-8")
+    lines = table(tmp_path, ["salida"])
+    assert lines[-1] == "palm on and fingertip off as the bake read them, on the posed mesh: salida"

@@ -355,3 +355,29 @@ def test_where_the_readings_part_is_one_line():
     )
     assert 'TRACE12[who, k] = {"search": me.hand_reading(side, mine, on)}' in SOURCE
     assert "self.posed_rows = found" in SOURCE
+
+
+def test_the_fingertip_the_palm_and_the_depth_are_read_by_one_reader():
+    """Item 15: FINGER_OFF, palm_on and the hand's depth are read on the partner's posed mesh,
+    by the reader the laying and posed_measure use; the probe's readings stay beside them."""
+    fns = bake_functions("hand_read")
+    rows = [
+        (0.004, "wrist"),
+        (0.012, "palm (index)"),
+        (0.001, "index knuckle"),
+        (0.02, "index tip"),
+        (0.031, "ring tip"),
+        (0.05, "thumb tip"),
+    ]
+    palm, heel, tip = fns["hand_read"](rows, 0.008, False)
+    assert palm == 0.001 and heel is None and tip == (0.031 + 0.008, "ring tip")
+    palm, heel, tip = fns["hand_read"](rows, 0.009, True)  # on its fingers: the knuckles
+    assert palm == 0.001 and heel == 0.004
+    # One reader: posed_measure reads the hand's spheres every sample on PosedSurface, as it
+    # reads the depth rows, and Contacts takes the palm and the fingertip from those.
+    measure = re.search(r"def posed_measure\(.*?\n    return out\n", SOURCE, re.S).group(0)
+    assert "on(who).nearest(point)[0] - radius, part" in measure
+    assert "g, _, mesh, trusted = on(who).nearest(point)" in measure
+    assert "self.posed_hands()  # 20.13, item 15" in SOURCE
+    assert "self.take_hand(who, role[who], self.u0 + k / self.spc, rows)" in SOURCE
+    assert "contacts.posed(posed_measure(dancers, contacts))" in SOURCE

@@ -9947,7 +9947,7 @@ no motion changed, no limit changed, no content changed. With `--trace`, under e
 gives the warned fingertip and its palm at each stage of the last laying, on the partner's
 posed mesh as the laying reads it. Then it gives the keyed pose, on the posed mesh
 (`posed_measure`) and as Contacts reads it, each with the mesh or part it found nearest.
-The eight clips baked again (`m1`) are each the same to the byte as `k1`.
+The seven clips baked again (`m1`) are each the same to the byte as `k1`.
 
 *The stages.* No stage after the search moves these hands. In every sample, the closing's
 search (the hand as the laying leaves it), the second looks (before and after each) and the keyed pose on the posed mesh give
@@ -9995,7 +9995,7 @@ accounts for any of it.
   to 0.1 cm: the rigid carry against the skinning. That tenth sits across `PALM_ON`: the
   laying reads 2.01 cm, off, so item 6 does not close; Contacts reads 1.9x, on, and warns
   the tip.
-- **His other warned tips** (in the same eight clips) part by 0.0 to 0.3 cm, for the same
+- **His other warned tips** (in the same seven clips) part by 0.0 to 0.3 cm, for the same
   reason: `forward_ochos` 2.40, 3.2 / 3.2; `cadencia_left_half_turn` 3.33, 3.3 / 3.2;
   `molinete_right` 11.47, 3.6 / 3.4; `seq1` 43.03, 4.0 / 4.0; `turns1` 11.33, 4.0 / 3.7.
 
@@ -10081,3 +10081,69 @@ review: whether the posed mesh is the right surface. My grounds are the lesson's
 (fingers on the sleeve), the probe having no sleeve where the fingers are, and the same
 check already using the posed mesh for depth; the three stills are the guard. Withdrawn:
 item 13, mine and wrong.
+
+**Built note: item 15 (Opus, 2026-12-16).** On `fable-2013-6` (`28611b6`). No motion
+changed, no limit changed, no content changed. Contacts reads the fingertip off and the palm
+on (with its "longest off" and "furthest off") on the partner's posed mesh, by the reader
+`posed_measure` already uses for the hand's depth; the probe stays for everything else.
+- Built: `posed_measure` reads each resting hand's spheres on the posed mesh at every
+  sample Contacts keeps and at every sample a hand was recorded; `Contacts.posed_hands`
+  makes the palm, the fingertip and the heel from those (`hand_read`, one function for
+  both readers) and keeps the probe's beside them. The two contact lines give the posed
+  reading, then the probe's ("the probe X cm (finger, count); there on the posed mesh Y
+  cm, the palm Z cm"), and say which reader they are on. A posed reading further than the
+  probe's by more than 0.3 cm, or a palm lower by a point or more, gets a NOTE under its
+  line. The contact table names the reader; `tango anim contacts`, which has no mesh to
+  pose, takes the numbers as the bake wrote them and says which reader that was.
+- Baked again against `k1`: tag `q2` (item 15 alone) for `forward_ochos`,
+  `molinete_right`, `turns1`, `warmup` and the weight changes; `r1` (item 15 with item 14,
+  which touches only the clips with a turned wrist, none of these) for the 20 others
+  listed. Every one of the 26 anim files differs from `k1`'s in `contacts` alone.
+  `molinete_left`, `back_ochos`, `cadencia_left_half_turn` and `seq1` are baking (`q2`);
+  their rows follow.
+
+| clip | her tip, probe / posed (cm) | her palm on (%) | his tip | his palm on |
+|---|---|---|---|---|
+| `baldosa` | 3.5 / 2.9 | 100 / 100 | 2.0 / 2.4 | 74 / 74 |
+| `cadencia_in_place` | 3.7 / 2.5 | 100 / 100 | 1.5 / 1.7 | 100 / 100 |
+| `cadencia_in_place_right` | 3.2 / 2.5 | 100 / 100 | 1.4 / 1.7 | 100 / 100 |
+| `cadencia_left_turn` | 3.6 / 2.6 | 100 / 100 | 2.1 / 2.6 | 93 / 93 |
+| `cadencia_right_turn` | 3.9 / 3.0 | 100 / 100 | 2.4 / 2.7 | 100 / 100 |
+| `cruzada` | 3.5 / 2.9 | 100 / 100 | 2.1 / 2.5 | 68 / 68 |
+| `forward_ochos` | 5.0 / 3.0 | 99 / 100 | 3.2 / 3.2 | 100 / 100 |
+| `hesitation` | 3.7 / 2.5 | 100 / 100 | 1.4 / 1.7 | 100 / 100 |
+| `molinete_right` | 5.7 / 2.9 | 99 / 100 | 3.4 / 3.6 | 100 / 100 |
+| `resolution` | 3.4 / 2.7 | 100 / 100 | 1.9 / 2.2 | 96 / 96 |
+| `resolution_touch` | 3.0 / 2.7 | 100 / 100 | 1.9 / 2.3 | 96 / 96 |
+| `resolution_turn_left` | 3.2 / 2.6 | 100 / 100 | 2.0 / 2.5 | 87 / 87 |
+| `salida` | 3.5 / 2.7 | 100 / 100 | 2.2 / 2.5 | 81 / 81 |
+| `seq1b` | 3.7 / 3.0 | 100 / 100 | 2.0 / 2.4 | 87 / 87 |
+| `seq2` | 3.8 / 2.6 | 100 / 100 | 1.9 / 2.3 | 99 / 99 |
+| `side_step_left` | 3.3 / 2.6 | 100 / 100 | 1.3 / 1.6 | 100 / 100 |
+| `side_step_right` | 2.9 / 2.0 | 100 / 100 | 2.1 / 1.9 | 92 / 91 |
+| `travelling_back_ochos` | 3.3 / 2.9 | 100 / 100 | 2.5 / 2.9 | 100 / 100 |
+| `travelling_forward_ochos` | 3.8 / 2.9 | 100 / 100 | 2.9 / 3.0 | 100 / 100 |
+| `turns1` | 6.0 / 3.1 | 100 / 100 | 3.7 / 4.0 | 100 / 100 |
+| `walk_in` | 3.7 / 2.6 | 100 / 100 | 1.3 / 1.7 | 100 / 100 |
+| `walk_in_right` | 2.9 / 2.1 | 100 / 100 | 1.4 / 1.7 | 100 / 100 |
+| `walk_out` | 2.8 / 2.6 | 100 / 100 | 1.8 / 2.5 | 78 / 78 |
+| `warmup` | 3.8 / 2.6 | 100 / 100 | 1.4 / 1.7 | 100 / 100 |
+| `weight_change_left` | 2.0 / 1.0 | 100 / 100 | 1.3 / 1.6 | 100 / 100 |
+| `weight_change_right` | 2.8 / 2.0 | 100 / 100 | 1.3 / 1.6 | 100 / 100 |
+
+- Her item 12 tips, on the posed mesh at the same count: `turns1` 5.53 2.9 (the laying
+  2.9), `molinete_right` 8.37 2.6 (2.6), `forward_ochos` 3.03 2.1 (2.1). The other four
+  follow with their clips.
+- Listed, as asked: his fingertip reads further on the posed mesh by 0.3 cm or more in
+  `walk_out` (1.8 → 2.5), `cadencia_left_turn` (2.1 → 2.6), `resolution_turn_left` (2.0 →
+  2.5), `baldosa`, `cruzada`, `seq1b`, `resolution_touch`, `travelling_back_ochos`,
+  `walk_in` (0.4), `cadencia_right_turn`, `resolution`, `seq2`, `turns1` (0.3). None of
+  these goes over `FINGER_OFF` except `turns1`'s, which warned on the probe too (3.7 →
+  4.0). One palm reads a point lower: his in `side_step_right`, 92 → 91 %, inside its
+  limit. Why his read further on the posed mesh is not traced here.
+- Her fingertip warnings go in every clip but `turns1`, where the posed mesh finds her
+  pinky 3.1 cm off at 7.50 (the probe found her ring 6.0 at 5.53). Item 11's line under it
+  gives (iv), nothing under the tip within the knuckle's sweep, and no longer "not seen".
+- The stills (textured, the shoulder view): `turns1` 5.53, `molinete_right` 8.37 and
+  `forward_ochos` 3.03 each show her fingertips on his jacket, with no gap larger than
+  the posed reading. Kept.
