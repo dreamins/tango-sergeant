@@ -98,10 +98,14 @@ def test_the_counts_as_runs():
 def test_the_bake_tries_his_place_before_the_wrist_turns():
     """The arms and hands are laid again with his place moved where the last laying turned his
     wrist, at most HIS_PLACE_TRIES places a run and once more at each run's best; a clip whose
-    wrist never turns is laid once. The place moves at hold_shift along his whole track."""
+    wrist never turns is laid once. The place moves at hold_shift along his whole track. Item
+    9: the places are scored on the laying that searches item 6's closing (the second), and a
+    try that moves them ends there."""
     assert constant("HIS_PLACE_TRIES") == 2 and constant("HIS_PLACE_STEP") == 0.1
     assert "for his_try in range(HIS_PLACE_TRIES + 2):" in SOURCE
-    assert "contacts = arms_and_hands()" in SOURCE
+    assert "contacts = arms_and_hands(place_moved)" in SOURCE
+    assert "moved = DECIDED[0] if DECIDED else place_moved(contacts)" in SOURCE
+    assert "if place_moved is not None and laying == 2:" in SOURCE
     assert 'PLACE_RATES[:] = [hold["shift"] / spc / legs] * 2' in SOURCE
     assert "shift = place_shift(place_need, *PLACE_RATES)" in SOURCE
     assert "[min(max(t + s, -1.0), HIS_T_MOST) for t, s in zip(his_t0, shift, strict=True)]" in (
@@ -238,7 +242,93 @@ def test_the_back_ochos_keep_their_place_at_the_mean():
             assert mean is None
 
 
+def test_a_pressing_finger_is_let_off_within_curl_speed():
+    """Item 8: where the laying closed a finger less than it was given (it opened back from a
+    press), what it may close there is lowered to what it closed, and the closing made again
+    ramps in and out of it within CURL_SPEED; the bake lays again while any is let off."""
+    fns = bake_functions("slew_envelope", "closing_given", "let_off")
+    fns["FINGERS"] = ("index", "middle", "ring", "pinky")
+    need = {("his", 5): {"middle": 6.0}}
+    bound = {("his", k): {"middle": 6.0} for k in range(11)}
+    given = fns["closing_given"](need, bound, 11, 1.5)
+    laid = {key: dict(v) for key, v in given.items()}
+    laid["his", 5]["middle"] = 1.0  # opened back from 6.0: a press
+    assert fns["let_off"](given, laid, need, bound) == 1
+    assert need["his", 5]["middle"] == 1.0 and bound["his", 5]["middle"] == 1.0
+    again = fns["closing_given"](need, bound, 11, 1.5)
+    middle = [again.get(("his", k), {}).get("middle", 0.0) for k in range(11)]
+    assert middle == [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    assert all(abs(a - b) <= 1.5 for a, b in zip(middle, middle[1:], strict=False))
+    # Laid as given: nothing to let off.
+    assert fns["let_off"](again, {k: dict(v) for k, v in again.items()}, need, bound) == 0
+    assert "let = let_off(CLOSE_GIVEN, CLOSED, CLOSE_NEED, CLOSE_BOUND)" in SOURCE
+    assert "len(CLOSE_LET) < CLOSE_LETS" in SOURCE
+
+
+def test_what_holds_a_fingertip_off():
+    """Item 11: a fingertip over FINGER_OFF is held off by (v) the palm off, (i) the closing's
+    pace (it would lie on her further closed, no joint pressing), (iii) FINGER_PRESS (a joint
+    presses first), (ii) the knuckle at FINGER_MOST or (iv) nothing under it in its sweep."""
+    fns = bake_functions("hold_cause")
+    fns.update(PALM_ON=0.02, FINGER_PRESS=0.0015, CURL_OPEN_STEP=1.0, FINGER_MOST=(35.0,))
+    fns["math"] = __import__("math")
+    cause = fns["hold_cause"]
+    sweep = [(1.0, 0.03, 0.01), (2.0, 0.01, 0.0), (3.0, -0.001, -0.001)]
+    got = cause(0.03, sweep, 20.0)
+    assert got[0] == "v" and got[1].startswith("the palm 3.00 cm off") and "alone: (i)" in got[1]
+    assert cause(0.0, sweep, 20.0)[0] == "i"
+    pressed = [(1.0, 0.03, 0.0), (2.0, 0.02, -0.002), (3.0, -0.001, -0.004)]
+    got = cause(0.0, pressed, 20.0)
+    assert got[0] == "iii" and "2 deg further closed" in got[1]
+    assert cause(0.0, [], 0.5)[0] == "ii"
+    away = [(1.0, 0.05, 0.01), (2.0, 0.04, 0.01), (3.0, 0.045, 0.01)]
+    got = cause(0.0, away, 3.0)
+    assert got[0] == "iv" and "nearest 4.0 cm, 2 deg" in got[1]
+    assert 'print("NOTE " + hold_line(who, name, tip, off, tc, self.u0, spc))' in SOURCE
+    assert "diag = me.hold_report(side, mine, on.gap, closed_)" in SOURCE
+
+
+def test_each_laying_is_noted_with_what_asked_for_it():
+    """Item 9: the bake notes each laying, per try of item 3's places, what asked for it and
+    its seconds."""
+    fns = bake_functions("laying_why", "layings_note")
+    why = fns["laying_why"]
+    assert why(False, False, False, []) == []
+    assert why(True, True, True, []) == [
+        "17.18's curls again",
+        "17.24's lift again",
+        "item 6's closing given",
+    ]
+    assert why(False, False, True, [4]) == ["item 8's letting off"]
+    note = fns["layings_note"](
+        [(1, "the first (17.18)", 600.0), (1, "x", 700.4), (2, "the first (17.18)", 610.0)]
+    )
+    assert note == (
+        "NOTE layings (20.13, item 9): 3 in 2 tries of item 3's places, 1910 s; try 1: 1 the "
+        "first (17.18) 600 s, 2 x 700 s; try 2: 1 the first (17.18) 610 s"
+    )
+
+
 def test_the_bake_compiles():
     """Blender ends without baking, and without an error the CLI can show, on a script that
     does not compile; `ast` alone passes a `nonlocal` with no binding, `compile` does not."""
     compile(SOURCE, "bake.py", "exec")
+
+
+def test_the_fingertip_line_says_what_the_laying_saw():
+    """Item 11: the line under a FINGER_OFF warning gives the cause at that sample of the last
+    laying, and says so where the laying read the tip within FINGER_OFF (item 6 leaves it)."""
+    fns = bake_functions("hold_line")
+    fns.update(FINGER_OFF=0.03, CLOSED={("her", 30): {"ring": 5.0}}, CLOSE_GIVEN={})
+    fns["HOLD_DIAG"] = {
+        ("her", 30): {"ring": (0.05, "iv", "nothing")},
+        ("her", 60): {"ring": (0.025, "i", "on her")},
+    }
+    line = fns["hold_line"]
+    got = line("her", "her left", "ring tip", 0.06, 1.0, 0.0, 30)
+    assert got.endswith(": (iv) nothing; the laying's tip 5.0 cm off, closed 5 deg (given 0)")
+    got = line("her", "her left", "ring tip", 0.038, 2.0, 0.0, 30)
+    assert "not seen: the laying reads the tip within FINGER_OFF, so item 6 leaves it; (i)" in got
+    assert line("her", "her left", "ring tip", 0.04, 3.0, 0.0, 30).endswith(
+        "the last laying found it on the partner there"
+    )

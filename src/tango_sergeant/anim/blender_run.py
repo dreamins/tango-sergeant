@@ -178,8 +178,10 @@ def setup(log=print) -> Path:
 
 
 # A bake may lay the hands up to four times (SOLVER 20.13, item 3): seq1 took 53 minutes laid
-# once with other bakes running beside it.
-def _run(exe: Path, args: list[str], timeout: int = 4 * 3600) -> str:
+# once with other bakes running beside it. Six hours, not four (20.13, item 9, not met): seq1
+# is laid ten times (item 3's tries share item 6's search laying, item 8 adds up to three)
+# and took 3 h 2 min to 3 h 34 min beside other bakes, too near four hours. Not a dance limit.
+def _run(exe: Path, args: list[str], timeout: int = 6 * 3600) -> str:
     proc = subprocess.run(
         [str(exe), *args],
         capture_output=True,
