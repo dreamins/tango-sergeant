@@ -177,7 +177,9 @@ def setup(log=print) -> Path:
     return exe
 
 
-def _run(exe: Path, args: list[str], timeout: int = 3600) -> str:
+# A bake may lay the hands up to four times (SOLVER 20.13, item 3): seq1 took 53 minutes laid
+# once with other bakes running beside it.
+def _run(exe: Path, args: list[str], timeout: int = 4 * 3600) -> str:
     proc = subprocess.run(
         [str(exe), *args],
         capture_output=True,

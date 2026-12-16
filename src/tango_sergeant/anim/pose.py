@@ -98,6 +98,14 @@ class Poses:
     loop: dict[str, float]
     problems: list[Problem] = field(default_factory=list)
     her_steps: list[dict] = field(default_factory=list)  # SOLVER 20.11, item 13 (her_steps)
+    # SOLVER 20.13, items 4 and 7: per sample, the leader's `open` and `hips_out` in force (m,
+    # check 5's open_in_force and hips_out_in_force added) where her hand keeps one place: the
+    # stretches opened by a step of a figure in `embrace.keep_place` (keep_place); None in a
+    # clip without one.
+    keep_place: np.ndarray | None = None
+    # SOLVER 20.13, item 10: the same, over the stretches whose kept place is the mean of the
+    # reach rule's alone (item 4 without item 5; `embrace.keep_place_mean`); None if none.
+    keep_place_mean: np.ndarray | None = None
 
     def dancer(self, role: Role) -> DancerPoses:
         return self.leader if role == "leader" else self.follower
@@ -770,6 +778,35 @@ def hips_out_in_force(couple: Couple, u: np.ndarray) -> np.ndarray:
     return _in_force(couple.hips_outs, couple, u)
 
 
+def keep_place(couple: Couple, u: np.ndarray, figures: tuple[str, ...]) -> np.ndarray | None:
+    """SOLVER 20.13, items 4 and 7: per sample, `open` and `hips_out` in force (m), over each
+    stretch where they are whose opening step belongs to a figure in ``figures`` (in a drill,
+    the figure the step came from); 0 elsewhere. None where no stretch is kept."""
+    if not figures:
+        return None
+    opening = open_in_force(couple, u) + hips_out_in_force(couple, u)
+    cues = sorted(
+        (c for c in couple.opens + couple.hips_outs if c.offset > 0.0), key=lambda c: c.t0
+    )
+    out = np.zeros(len(u))
+    on = np.flatnonzero(opening > 0.0)
+    for run in np.split(on, np.flatnonzero(np.diff(on) > 1) + 1) if len(on) else []:
+        lo, hi = int(run[0]), int(run[-1])
+        before = [c for c in cues if c.t0 <= u[lo] + 1e-9]
+        within = [c for c in cues if c.t0 <= u[hi] + 1e-9]
+        opener = before[-1] if before else (within[0] if within else None)
+        if opener is not None and opener.figure in figures:
+            out[lo : hi + 1] = opening[lo : hi + 1]
+    return out if np.any(out > 0.0) else None
+
+
+def mean_kept(motion: Motion) -> tuple[str, ...]:
+    """SOLVER 20.13, item 10: the figures whose kept place is the mean of the reach rule's
+    alone: those of `embrace.keep_place_mean` that keep a place at all."""
+    e = motion.embrace
+    return tuple(f for f in e.keep_place_mean if f in e.keep_place)
+
+
 def hips_out_by(couple: Couple, u: np.ndarray, pelvis_xy: np.ndarray) -> np.ndarray:
     """SOLVER 20.11, item 4: per sample, how far her pelvis really is out by his `hips_out`,
     m. Each landing of hers with weight is placed with the value at its count; between two,
@@ -995,6 +1032,8 @@ def sample(couple: Couple, motion: Motion) -> Poses:
         loop,
         problems,
         her_steps(couple),
+        keep_place(couple, u, motion.embrace.keep_place),
+        keep_place(couple, u, mean_kept(motion)),
     )
 
 

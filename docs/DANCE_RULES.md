@@ -160,6 +160,22 @@ date, then change the content.
   (20 to 24) and the hips go out 9 cm; her feet 40 and 41 cm apart in the two full ochos
   (30, 32), and the couple goes 11 to 12 cm a count (8 to 9). Baked, no head is nearer than
   4 cm to the partner. Guessed sizes, unverified.
+  **2026-12-15, the hands in the forward ochos, from the lesson** (the same lesson, the
+  couple dancing; by eye, rough): her left hand lies on his right upper arm and stays in
+  that one place through the ochos to both sides, the fingers on his sleeve; his right hand
+  lies flat on her back in every frame, his wrist straight, and it is the place on her back
+  that changes, by about a hand's width, as she turns. Ours had her hand running along his
+  back with every swing of his chest, and his wrist turning until the fingers left her back
+  (SOLVER 20.13, items 1 to 3).
+  **The same day, the back ochos and the molinete** (by eye, rough). The back ocho lesson,
+  danced in an open embrace: her left hand on his right upper arm just below the shoulder,
+  in one place through ochos to both sides, the four fingers together and round the arm, all
+  on his sleeve. The molinete timing lesson, a close embrace: her left arm round his back,
+  her hand flat on his back at the shoulder blades, and there it does move, about a hand's
+  width across his back as the embrace breathes; his right hand flat on her back and round
+  her far side. In neither does a finger stand off the partner. So ours keeps her hand in
+  one place in the ochos, forward and back, and lets it travel in the molinetes (SOLVER
+  20.13, items 7 and 10).
 
 ## Flow and timing
 

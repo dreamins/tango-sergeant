@@ -70,6 +70,10 @@ def poses_json(poses: Poses, motion: Motion | None = None) -> str:
         "follower": _dancer(poses.follower),
         "her_steps": poses.her_steps,  # SOLVER 20.11, item 13: the heads' notes name the step
     }
+    if poses.keep_place is not None:  # SOLVER 20.13, items 4 and 7: her hand keeps one place
+        doc["keep_place"] = _r(poses.keep_place)
+    if poses.keep_place_mean is not None:  # SOLVER 20.13, item 10: kept at the mean alone
+        doc["keep_place_mean"] = _r(poses.keep_place_mean)
     if motion is not None:
         doc["her_left"] = motion.embrace.her_left.model_dump()
         e = motion.embrace

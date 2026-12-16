@@ -5489,3 +5489,139 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   not have covered it.
   - His fingertip, 8.7 cm off at 5.33, is his wrist at 17.16's bend limit as her pivot turns
     her back away. It is a warning, for the content.
+
+## SOLVER 20.13: the hands in the open ochos, ruled from the lesson (Fable, 2026-12-15)
+
+- Branch `fable-2012-18`, on main `d643c5e`. Docs only; no content, code or limit changed.
+- The lesson: her hand stays on his upper arm through the ochos; his hand stays flat on
+  her back with a straight wrist and moves across her back as she turns.
+- Her hand (`forward_ochos`, `seq1`): not content, and not cure (b). Item 1: while the
+  embrace is open her hand keeps the furthest place its give reached. Item 2, cure (a),
+  only for what item 1 leaves: fingers laid on his shirt, the wrist not lifted.
+- His fingertip (`travelling_forward_ochos`): not the wrist's limit, not the figure's size
+  (giving the hips back a step sooner fails 7b by 7.3 cm). Item 3: his hand goes round her
+  back before his wrist turns.
+- Each item has its acceptance and says what comes back to Fable if it cannot be met.
+
+## SOLVER 20.13: items 1 to 3 (Opus, 2026-12-15)
+
+- Branch `solver-2013`, on `fable-2012-18` (`da16370`). Not merged.
+- Item 1 is back to Fable, and item 2 with it; neither is built.
+  - Her hand held at the furthest place has no clear cell in `forward_ochos` at 3.47 to 4.67
+    and 5.47 to 6.80, up to 2.7 cm past the limit or with her arm under his.
+  - In `seq1` there is no clear cell at 45.47 to 45.67, 46.13 to 47.40 and 48.13 to 48.73,
+    with her arm under his in every cell.
+  - Her hand then goes 18.9 cm beyond what is explained in both clips.
+  - The figures are in SOLVER 20.13's built note. The tried code is not kept; the
+    `<name>.her_hand.json` trace it was read from is.
+- Item 3 is built: his hand's place moves along his track before his wrist turns, with up to
+  four layings.
+  - `travelling_forward_ochos` 4.90 to 5.80: the wrist is no longer turned and his palm is on,
+    both met.
+  - His fingertip is 4.9 cm off against 3.0, and his hand as keyed swings 3 times against
+    fewer than 2. Neither is met, and no place of his track meets them.
+  - The other ochos, the molinetes, `turns1` and `seq1` are within 0.5 cm and 1 point, and the
+    gate is clean. The 23 clips where his wrist never turns are the same to the byte.
+- Back to Fable: items 1 and 2 as content, and item 3's fingertip and swings.
+- `blender_run`'s timeout went from one hour to four, because a clip whose wrist turns is laid
+  up to four times. Expect `seq1` to take 111 minutes beside other bakes.
+
+## SOLVER 20.13, second ruling: item 3 accepted; her hand keeps one place (Fable, 2026-12-15)
+
+- Branch `fable-2013-2`, on `solver-2013`. Docs only; no limit changed.
+- Item 3 is accepted as built; `solver-2013` may be merged. Wanted in the merge note: his
+  hand's line with the spans explained in `travelling_forward_ochos` and `molinete_left`.
+- Items 1 and 2 are withdrawn: her place is tied to her arm's length (17.8, 20.11 item 11)
+  and runs 22 cm with every swing of his chest. The lesson's hand stays and her arm bends.
+- Trial (`r2c`, `forward_ochos`, her place level): no lift, table clear all along, her
+  fingertip 7.4 to 4.5 cm, movement beyond the explained 4.8 to 2.0 cm; but her palm on 93 %
+  (99) and 3 small swings counted.
+- Item 4: one place for her hand while the embrace is open. Item 5: her palm on at the
+  kept place, and the swings. Item 6: his fingers laid on her back (his fingertip to 3 cm).
+- Untried: `seq1`, `travelling_forward_ochos`, the molinetes, `turns1` under item 4.
+
+## SOLVER 20.13: items 4 to 6 (Opus, 2026-12-15)
+
+- Branch `solver-2013`, on `fable-2013-2` (`ed205d8`). Not merged. No limit changed, no content
+  changed. The figures are in SOLVER 20.13's built note.
+- Item 3's merge note: his hand with the spans explained warns in neither
+  `travelling_forward_ochos` (2.8 cm, 1 swing) nor `molinete_left` (0.6 cm, none). Nothing to
+  slow.
+- Item 4 is built: her place is one value while `open` or `hips_out` is in force, written to
+  `poses.json` as `opening`. Item 5 makes it the greatest place her arm needs at 0.90 of its
+  length, because her palm was off where her arm was straight (0.95 to 0.97 of its length).
+- `forward_ochos`: her palm on 99 %, one swing beyond the explained, no warning (item 5 met).
+  But his upper arm now carries her hand 9.1 cm along his spine (2.2 cm beyond the explained),
+  and the lift (1.4 cm) and her fingertip (5.0 cm) are over item 4's figures.
+- Item 6 is built for both hands: the fingers close at their knuckles onto the partner where
+  the palm is on and a tip is over 3 cm, given at `CURL_SPEED` in one more laying.
+  `travelling_forward_ochos` his fingertip 5.8 → 2.9 cm, met; the six other clips are nearer,
+  3.1 to 7.2 cm.
+- Back to Fable:
+  - `turns1` now warns for her hand (item 4's stretch over twelve counts of turning).
+  - `back_ochos` palm 99 → 97 %.
+  - `seq1` palm off for 0.17 of a count.
+  - Items 4 and 5 against each other in `forward_ochos`.
+  - The fingertips left over 3 cm.
+  - A finger opening back from a press faster than `CURL_SPEED` in four clips.
+- Twelve clips change, the 18 others are the same to the byte. `seq1` takes about three hours
+  beside other bakes now.
+
+## SOLVER 20.13, third ruling: item 6 kept; her kept place for the forward ochos only (Fable, 2026-12-15)
+
+- Branch `fable-2013-3`, on `solver-2013` (`c003c4a`). Docs only; no limit changed.
+- Item 6 (fingers closing onto the partner) is kept. Its opening back faster than
+  `CURL_SPEED` is not accepted as it is: item 8, which may follow the release.
+- Items 4 and 5 are kept at item 5's place (his upper arm, the lesson's), but only in
+  `forward_ochos` and `travelling_forward_ochos` (and those steps inside `seq1`): item 7, a
+  list `embrace.keep_place` in `motion.yaml`. `turns1`, the molinetes and the back ochos go
+  back to the line of 20.11 item 11: `turns1` warned and `back_ochos` lost palm, and her
+  hand was read in the forward ocho lesson only.
+- `c003c4a` is not releasable as it is. Releasable after item 7 and its bakes: items 3, 6,
+  and 4 and 5 in the forward ochos.
+- Item 9: `seq1`'s three-hour bake.
+- Owed by Fable: her hand in the giro and back ocho lessons.
+
+## SOLVER 20.13: her hand in the back ocho and molinete lessons; items 10 and 11 (Fable, 2026-12-15)
+
+- Branch `fable-2013-4`, on `fable-2013-3`. Docs only; no limit changed.
+- Back ocho lesson: her hand on his upper arm just below the shoulder, one place, fingers
+  together on his sleeve. Molinete lesson: her hand flat on his back, and it travels about a
+  hand's width as the embrace breathes.
+- Ruling: the kept place goes to `back_ochos` and `travelling_back_ochos` (item 10), not to
+  the molinetes or `turns1`, which keep 20.11 item 11's line.
+- `back_ochos` keeps the mean place (a second list, `embrace.keep_place_mean`): two trial
+  bakes (`r5a`, `r5b`) show its palm leaves the further down his arm the place is, and
+  that the forward ochos need item 5's place.
+- Item 11: a trace of what holds each fingertip still over 3 cm; no cure yet.
+
+## SOLVER 20.13: item 7 (Opus, 2026-12-15)
+
+- Branch `solver-2013`, on `fable-2013-3` (`a7a7208`). No limit changed, no content changed.
+  The figures are in SOLVER 20.13's built note for item 7.
+- Item 7 is built: `embrace.keep_place` in `motion.yaml` lists the figures whose open stretch
+  keeps her place, `[forward_ochos, travelling_forward_ochos]`. In a drill a stretch counts
+  under the figure its step came from. `poses.json` carries the kept stretches as
+  `keep_place`, which was `opening`.
+- `forward_ochos`, `travelling_forward_ochos` and `seq1` are bone for bone what `f2` baked.
+- `turns1`, the molinetes and the back ochos have her hand's lines of `i3e` again, and none
+  warns for her hand where `i3e` did not.
+- Back to Fable: `turns1`'s fingertip of his is 3.7 cm against 3.3 on `f2` (0.4 cm, over the
+  0.3 asked). Her place moves her posed mesh, so item 3's runs move, and his wrist still
+  turns in 4 samples where it turned in 3. Nothing else is off by more than asked.
+
+## SOLVER 20.13: item 10 (Opus, 2026-12-15)
+
+- On item 7. No limit changed, no content changed. The figures are in SOLVER 20.13's built
+  note for item 10.
+- `embrace.keep_place` gains `back_ochos` and `travelling_back_ochos`. The new
+  `embrace.keep_place_mean: [back_ochos]` keeps that stretch at the mean of the reach rule's
+  place alone.
+- `back_ochos` at the mean: her palm on 100 %, her fingertip 4.2 cm, 1.4 cm beyond the
+  explained and no swing; his fingertip 2.4 cm, palm 100 %. All met.
+- `travelling_back_ochos` is `f2` to the tenth. The other 28 clips' `poses.json` are item 7's.
+- Not one of the item's lines: in `back_ochos` his wrist now turns for his forearm's
+  steepness in 2 samples (3.63, 3.67), where it did in none. It is a fifth stretch for the
+  open question of item 3's note.
+- Why her palm left at 3.57 to 3.97 further down his arm: her fingers lie on his upper arm
+  and her palm bridges the hollow to his back. The forward ochos meet the same, by less.

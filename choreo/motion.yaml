@@ -161,6 +161,12 @@ embrace:                     # hand targets, x forward, y left, in the frame nam
     lift_max: 0.06                      # the bake lifts her hand at most this far to clear him
   max_frame_error: 0.05
   frame_error_counts: 0.25
+  # SOLVER 20.13, item 7: her hand keeps one place while the embrace is open (items 4 and 5)
+  # only in these figures, the ones whose lesson was read; elsewhere the line of 20.11 item 11.
+  keep_place: [forward_ochos, travelling_forward_ochos, back_ochos, travelling_back_ochos]
+  # 20.13, item 10: of those, the ones kept at the mean of the reach rule's place alone (item
+  # 4 without item 5); her palm leaves him further down his arm in the back ochos.
+  keep_place_mean: [back_ochos]
 
 rest_counts:                 # added after the content, so the clip can repeat (SOLVER section 6)
   drill: 8                   # one rest phrase

@@ -251,6 +251,12 @@ class Embrace(_M):
     # from its point (SOLVER "Embrace"); only beyond it is the miss a warning. HAND_SLIDE in the
     # bake is the same value.
     hand_slide: float = 0.15
+    # SOLVER 20.13, item 7: the figures in which her hand keeps one place while the embrace is
+    # open (items 4 and 5); elsewhere her place follows the line of 20.11 item 11.
+    keep_place: tuple[str, ...] = ()
+    # SOLVER 20.13, item 10: of those, the figures whose kept place is the mean of the reach
+    # rule's alone (item 4 without item 5's greatest place).
+    keep_place_mean: tuple[str, ...] = ()
 
 
 class RestCounts(_M):
