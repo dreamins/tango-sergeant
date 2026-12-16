@@ -266,6 +266,24 @@ date, then change the content.
   **Reading:** no arm, hand or finger is ever inside the partner.
   **Held by:** the bake's `CLEAR_FAIL` and the release gate.
 
+### Her left elbow
+
+- "The follow hand is still pointing straight up", "No sorry the elbow!", "Elbow is pointing
+  up" (2026-12-16, on release 5)
+  **Reading:** her left arm, the one on him. Measured on the app's files: in every clip her
+  left elbow stands 11 to 22 cm above her own shoulder and 6 to 16 above his, level with
+  his ear, and her forearm comes down from it onto his back.
+  **The lesson** (a lesson on ochos of the channel the teacher recommended; by eye): her
+  left elbow is always under her own shoulder, 9 to 15 cm in the open embrace with the hand
+  on his upper arm or shoulder cap, 5 to 9 cm in the close embrace with the arm lying round
+  his shoulders; the forearm is level or rises to the hand. Never above the shoulder.
+  **The rule:** her left elbow is down and out to the side, not above her own shoulder, and
+  her forearm does not fall toward her hand. The hand's place gives way to the elbow: it
+  goes to his shoulder cap or down his upper arm rather than the elbow going up (as the
+  owner said of the hands on 2026-12-06, under "The embrace").
+  **Held by:** nothing yet. SOLVER 20.13 item 23 (to build): the home of her arm takes the
+  elbow first, and the bake measures the elbow.
+
 ### The hands (unverified)
 
 - "Her hand should be almost resting on his, it be in the air like an arch" (2026-12-13)

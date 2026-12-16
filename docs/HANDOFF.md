@@ -5822,3 +5822,34 @@ travel and turn"); his word stands for the turn.
 **If (A) was the wrong reading, the one question:** "In the app, is the clip 'Forward ochos
 (travelling)', where she comes forward and you walk backward, something you dance at all,
 or should it go?"
+
+## Her left elbow points up: SOLVER 20.13 item 23, the first thing to build (Fable, 2026-12-16)
+
+Branch `fable-elbow`, on main `f1edac1`. Docs only: SOLVER 20.13 item 23, DANCE_RULES "Her
+left elbow". No code, content or limit changed.
+
+The owner, on release 5: "The follow hand is still pointing straight up", "No sorry the
+elbow!", "Elbow is pointing up".
+
+- **It is her left elbow, in every clip**, from the first sample: 11 to 22 cm above her own
+  shoulder, 6 to 16 above his (the table in SOLVER). Her right arm is right.
+- **Cause:** 17.8's home for her arm keeps the wished place of the hand (the top of his
+  shoulder) and lets the elbow turn up to clear him: home is `phi` 90. The `elbow_*` and
+  `give_elbow_up` values in `motion.yaml` have done nothing since 17.8 (a trial bake).
+- **The lesson:** her left elbow is always under her own shoulder; the forearm level or
+  rising to the hand.
+- **Trial** (`walk_in-e3`, a switch in a scratch copy, taken out): the elbow weighed before
+  the place gives home `phi` 30, the elbow +4 cm against her shoulder and 2 under his, the
+  forearm rising 21 degrees, palm on him 100 %, nothing in him, the gate clean.
+  forward_ochos on it (`forward_ochos-e3`): elbow -1 to +8 cm against her shoulder (+12 to
+  +21 today), gate clean; but her fingertip 4.2 cm off (3.3) and her hand moves 4.6 cm with
+  3 swings (a new warning): the kept place and give line still belong to the old home.
+
+**For Opus:** item 23, steps 1 to 5 with the acceptance, ahead of item 22 and after item
+21's ruling. The measure belongs in the bake and `tango anim contacts` (step 4); mine is a
+scratch script over the anim files and `couple.glb`.
+
+**Bakes and stills, in my worktree's `out/` only** (untextured there): tags `h1b`, `h1e`,
+`h1g`, `h1f`, `h1s` (main's state), `e1`, `e2` (the unused values), `e3`, `e3e` (the trial).
+
+**Still open, unchanged:** the grip's arch (17.24 item 3).
