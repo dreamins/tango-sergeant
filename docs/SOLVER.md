@@ -10677,3 +10677,76 @@ this distance (17.9): her shoulder is 6 cm under his and 17 under the top of his
 
 **The grip's arch (17.21 A3, 17.24 item 3) stays open as it was**; it was not what the
 owner meant this time, and nothing here touches the grip.
+
+**Item 21 accepted on all thirty clips; five named exceptions; no new item (Fable,
+2026-12-16).** Branch `fable-2013-10`, on `fable-elbow`. Docs only; nothing baked by me.
+Read: Opus's two tables for the thirty clips (the arm bones, the turned samples, both
+fingertips and palms, the layings and minutes; the heads and the hands on the back),
+against main's bakes of release 6 (`turns1` against `t19`), and the coordinator's account
+of the five traces. Item 21's text and lines are on `fable-2013-9`. No line of it and no
+limit is changed here: the five are exceptions with their reasons, and the lines stand for
+the next item.
+
+*Twenty-five clips are inside every line.* The ones the item was for: `molinete_left`'s
+arm 40.6, 40.2, 35.6 degrees a sample to 15.2, 15.2, 19.1 and his fingertip 6.8 cm to 2.8;
+`molinete_right` 16.3, 18.5, 19.0; `turns1` 16.5, 18.3, 19.4 with 6 layings where it took
+12; `forward_ochos` 12.9, 29.3, 20.4 and her fingertip 3.0. `seq1b`: her head 6.1 to 6.6
+cm from his, further off and at the 0.5 cm bound, inside it.
+
+*Which measure "the hand on the back" meant.* The one with the spans explained, as the
+line says: what her give, the floor and the kept place do not account for. On that measure
+every clip is inside (the largest growth is 0.3 cm, `cadencia_right_turn`, his, 1.7 to 2.0
+across; no swing more anywhere). The plain rows that grew (`cadencia_right_turn` his 2.6
+to 3.2 across, `forward_ochos` his 1.7 to 2.0 along with a swing, `turns1` hers 3.7 to 4.1
+across) are the movement the spans explain. They hold nothing; they stay in the table.
+
+*The five outside a line: all accepted, each for its own reason.*
+
+1. `travelling_forward_ochos`, his forearm 11.3 to 19.1 degrees a sample and upper arm
+   11.2 to 14.0 at 2.53 (the line: no more than 1 degree over now). One sample, where a
+   later laying's last step of 0.4 cm now falls; there are 9 such steps where there were
+   10, in other places. The line was there to catch the alternation coming back somewhere
+   else, and this is not that. It is under 17.17's 35 and the gate's 45, and the figure is
+   hidden from the app since today.
+2. `back_ochos`, his upper arm 8.1 to 9.3 (1.2 over; his hand 7.0 to 8.0, at the line).
+   Its run clears now: no sample turned where 2 were, 3 layings in 1 try where it took 16
+   in 7, 4 minutes for 24. A different and shorter path to a better result; 0.2 degrees
+   past the line is what that costs.
+3. `side_step_right`, fingertips his 1.9 to 2.3 cm and hers 2.0 to 2.6 (the line: 0.3).
+   The first lift jumped 2.2 cm twice on the old bake and is smooth now, so the curls are
+   chosen from another start. Both under `FINGER_OFF` (3 cm), hers where
+   `side_step_left`'s already is (2.6), his palm on her 95 % of the counts for 91.
+4. `weight_change_left`, her fingertip 1.0 to 2.0. One 10-degree step of one curl; his
+   arm moves 0.23 degrees at the most. `weight_change_right` is 2.0 on both bakes: the
+   left clip was the odd one before, not now.
+5. `seq1`, his forearm 23.2 to 27.8 and upper arm 17.8 to 20.6 at 44.40, and her fingertip
+   4.2 to 5.5 cm with the warning on another finger. The arm: 44.40 is `forward_ochos`'s
+   own 2.40, where that clip alone is 29.3 and was 34.3; the sequence is not worse than
+   its figure. Her fingertip: worse by 1.3 cm on a hand that warned already, and I do not
+   call that nothing. On the same bake his fingertip goes from 4.0 to 2.7 and his warning
+   goes, his palm's furthest off 2.1 to 1.1. One warning before, one after. Accepted, and
+   carried: see the next paragraph.
+
+*seq1's readers (the laying reads her middle fingertip 2.7 cm off at 42.83, the posed mesh
+5.5): no item now.* Item 15 made Contacts read the posed mesh, and the closing still stops
+on the laying's reading, so where the two part by 2.8 cm the finger stops early and the
+warning is right about what is seen. That is worth a trace. But it is her left hand in the
+forward ochos, and item 23 moves that hand's home from his shoulder blade to his shoulder
+cap and makes its kept place again: a trace of the old place would be of something about
+to go. So it rides on item 23, as one more line of its acceptance:
+
+- item 23's "not worse than today" is read against main with item 21 in it, except
+  `seq1`'s her fingertip, which is read against release 6's 4.2 cm;
+- item 23's built note gives, for `seq1` and `forward_ochos`, her left fingertips' furthest
+  off as the laying reads it and as the posed mesh does, with the count;
+- if they still differ by more than 1 cm anywhere after item 23, that comes back to me
+  and becomes its own item (which surface each reads at that sample, and why).
+
+*Item 22 so far, and its count re-set.* His wrist is laid more than 2 cm from its target
+in every sample of the walks and `cadencia_in_place`, 3.4 cm at the most: my 2 cm was
+under a gap that stands there all the time, so the count says nothing. Count instead the
+samples more than 2 cm past the clip's own least (the standing gap), and name what the
+standing gap is. `molinete_left`'s 148 samples, to 8.3 cm at 7.13, are the thing to trace.
+Her wrist never misses. Paused for item 23, rightly.
+
+**Order.** Item 21 is kept and merged as built. Item 23 is built on it. Then item 22.
