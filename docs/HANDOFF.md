@@ -5705,3 +5705,14 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   read 0.3 to 0.7 cm further on the posed mesh in 13 clips, all under 3 cm but `turns1`'s.
 - The three stills show her fingertips on his jacket. `molinete_left`, `back_ochos`,
   `cadencia_left_half_turn` and `seq1` are still baking; their rows follow.
+
+## Release 5: the knuckle within `CURL_SPEED` (Opus, 2026-12-16)
+
+- The finger gate failed `forward_ochos` (her pinky's knuckle 6.01 degrees in one anim
+  sample at 4.47). Item 6's closing and 17.18's curl were each within `CURL_SPEED`, but the
+  knuckle carries both, so it could turn twice that.
+- `closing_given` now shapes the curl and the closing together within `CURL_SPEED`. The
+  closing note measures the knuckle. Figures in SOLVER 20.13's built note of this date.
+- `forward_ochos` passes the gate, at most 3.01; its fingertips, palms, warnings and layings
+  are as before. The other
+  clips pass as baked and take the fix with the next full bake.

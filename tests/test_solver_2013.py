@@ -217,6 +217,38 @@ def test_his_closing_kept_within_curl_speed():
     assert fns["closing_given"]({}, could, 11, 1.5) == {}
 
 
+def test_the_knuckle_and_its_closing_change_within_curl_speed_together():
+    """Items 6 and 8 with 17.18: the closing is given on the knuckle's held curl, so the two
+    together change at most CURL_SPEED a sample (the release's finger gate: a finger joint at
+    most FINGER_JUMP_DEG against its parent in a sample). Each at the step alone turned the
+    knuckle twice the step: her pinky in forward_ochos, 6 degrees at 4.47."""
+    fns = bake_functions("slew_envelope", "closing_given", "knuckle_curls")
+    fns.update(
+        FINGERS=("index", "middle", "ring", "pinky"),
+        RESTING={"his": ("leader", "right"), "her": ("follower", "left")},
+        ARMS={"left": "l", "right": "r"},
+    )
+    curl = [0.0, 0.0, 1.5, 3.0, 4.5, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0]  # 17.18 at the step
+    held = {("follower", "l"): [{"pinky_01_l": c, "pinky_02_l": 9.0} for c in curl]}
+    knuckles = fns["knuckle_curls"](held)
+    assert knuckles["her", 3] == {"index": 0.0, "middle": 0.0, "ring": 0.0, "pinky": 3.0}
+    assert all(who == "her" for who, _ in knuckles)
+    could = {("her", k): {"pinky": 6.0} for k in range(11)}
+    closed = {("her", 5): {"pinky": 6.0}}
+    alone = fns["closing_given"](closed, could, 11, 1.5)
+    turn = [c + alone.get(("her", k), {}).get("pinky", 0.0) for k, c in enumerate(curl)]
+    assert max(abs(b - a) for a, b in zip(turn, turn[1:], strict=False)) == 3.0  # the jump
+    got = fns["closing_given"](closed, could, 11, 1.5, knuckles)
+    closing = [got.get(("her", k), {}).get("pinky", 0.0) for k in range(11)]
+    turn = [c + d for c, d in zip(curl, closing, strict=True)]
+    assert max(abs(b - a) for a, b in zip(turn, turn[1:], strict=False)) <= 1.5 + 1e-9
+    assert closing[5] == 6.0  # the need is met
+    assert all(0.0 <= d <= 6.0 for d in closing)  # never more than the finger could close
+    assert fns["closing_given"](closed, could, 11, 1.5, {}) == alone
+    assert "closing_given(CLOSE_NEED, CLOSE_BOUND, n, step, CLOSE_KNUCKLES)" in SOURCE
+    assert "CLOSE_KNUCKLES.update(knuckle_curls(held))" in SOURCE
+
+
 def test_the_back_ochos_keep_their_place_at_the_mean():
     """Item 10: the back ochos join the list; `back_ochos` is kept at the mean of the reach
     rule's place alone (`embrace.keep_place_mean`), `travelling_back_ochos` at item 5's."""
