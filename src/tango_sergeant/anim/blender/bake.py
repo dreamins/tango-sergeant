@@ -1474,6 +1474,26 @@ class Dancer:
                 posed.update(was)
         return out, could
 
+    def hand_reading(self, side: str, posed: dict[str, Matrix], surface) -> dict:
+        """SOLVER 20.13, item 12: a resting hand on ``surface`` (a PosedSurface) as the laying
+        reads it: the palm's gap as ``palm_on`` takes it, and each fingertip's distance as
+        ``close_onto`` takes it (the tip sphere's gap plus its radius: the tip's point), with
+        the mesh nearest to each. Returns {"palm": (m, mesh), finger: (m, mesh)}."""
+        s = ARMS[side]
+        on_fingers = ON_FINGERS[0] and self.role == "leader"
+        parts = ("knuckle",) if on_fingers else ("wrist", "palm", "knuckle")
+        palm = (math.inf, "-")
+        for p, r, part in self.limb(side, posed)[len(ARM_PARTS) :]:
+            if any(w in part for w in parts):
+                g, _, mesh, _ = surface.nearest(p)
+                if g - r < palm[0]:
+                    palm = (g - r, mesh)
+        out = {"palm": palm}
+        for finger in FINGERS:
+            g, _, mesh, _ = surface.nearest(self.tip(f"{finger}_03_{s}", posed))
+            out[finger] = (g, mesh)
+        return out
+
     def hold_report(
         self, side: str, posed: dict[str, Matrix], gap, closed: dict[str, float]
     ) -> dict[str, tuple]:
@@ -2182,6 +2202,8 @@ def knuckle_curls(held: dict) -> dict:
 
 
 HOLD_DIAG: dict = {}  # 20.13, item 11: (who, sample) -> finger -> (off, cause, numbers)
+# 20.13, item 12 (--trace): (who, sample) -> stage -> Dancer.hand_reading, the last laying's
+TRACE12: dict = {}
 LAYINGS: list[tuple[int, str, float]] = []  # 20.13, item 9: (item 3's try, why, seconds)
 PLACE_TRY = [1]  # ... item 3's try now laid
 DECIDED: list[bool] = []  # ... whether item 3's places moved, once scored in the try
@@ -2275,6 +2297,37 @@ def hold_line(who: str, name: str, tip: str, off: float, count: float, u0: float
     return (
         f"{head}: {seen}({cause}) {numbers}; the laying's tip {laid_off * 100:.1f} cm off, "
         f"closed {closed:.0f} deg (given {given:.0f})"
+    )
+
+
+STAGE_NAMES = {
+    "search": "the closing's search",
+    "before his look": "before his second look",
+    "after his look": "after his second look",
+    "before her look": "before her second look",
+    "after her look": "after her second look",
+}
+
+
+def parting_line(name: str, tip: str, count: float, stages: dict, finger: str, keyed: dict) -> str:
+    """SOLVER 20.13, item 12: a fingertip and its palm (cm, the nearest mesh or part) at each
+    stage of the last laying, on the partner's posed mesh as the laying reads it; then the
+    keyed pose on the posed mesh (posed_measure) and as Contacts reads it (Body.gaps: the
+    probe, the rest mesh without arms moved by the nearest bone, and the arms' capsules)."""
+
+    def cm(reading) -> str:
+        return "-" if reading is None else f"{reading[0] * 100:.1f} ({reading[1]})"
+
+    out = [
+        f"{STAGE_NAMES.get(stage, stage)} tip {cm(r[finger])}, palm {cm(r['palm'])}"
+        for stage, r in stages.items()
+    ]
+    if keyed:
+        (tip_posed, palm_posed), (tip_probe, palm_probe) = keyed["posed"], keyed["probe"]
+        out.append(f"as keyed, the posed mesh tip {cm(tip_posed)}, palm {cm(palm_posed)}")
+        out.append(f"Contacts (the probe) tip {cm(tip_probe)}, palm {cm(palm_probe)}")
+    return f"where the readings part (20.13, item 12): {name} {tip} at {count:.2f}: " + "; ".join(
+        out
     )
 
 
@@ -2487,6 +2540,37 @@ def place_candidates(t: float, step: float, least: float, most: float) -> list[f
     return [p for p in up if p <= most + 1e-9] + [p for p in down if p >= least - 1e-9]
 
 
+def hand_read(rows: list[tuple[float, str]], finger: float, on_fingers: bool) -> tuple:
+    """SOLVER 17.2 with 20.13, item 15: a resting hand's palm and fingertip in one sample from
+    its spheres' gaps (``rows``: (gap, part), the hand's alone), by whichever reader measured
+    them: (the palm's gap: the wrist, palm and knuckle spheres, on its fingers the knuckles; the
+    wrist's gap on its fingers (17.22), else None; (the furthest fingertip but the thumb's, its
+    distance off, and its part), or None)."""
+    if on_fingers:
+        palm = min(g for g, part in rows if "knuckle" in part)
+        heel = min(g for g, part in rows if part == "wrist")
+    else:
+        palm = min(g for g, part in rows if part == "wrist" or "palm" in part or "knuckle" in part)
+        heel = None
+    tips = [(g + finger, part) for g, part in rows if part.endswith(" tip") and part != "thumb tip"]
+    return palm, heel, max(tips, key=lambda t: t[0]) if tips else None
+
+
+PROBE_FURTHER = 0.003  # m: 20.13, item 15: a fingertip read further than this on the posed mesh
+
+
+def probe_text(tip: tuple) -> str:
+    """A fingertip reading (off, m; part; count) as the contact lines print it."""
+    return f"{tip[0] * 100:.1f} cm ({tip[1]}, count {tip[2]:.2f})"
+
+
+def palm_summary(palm: list[float], spc: float) -> tuple[float, float, float]:
+    """A resting palm's gaps per sample: (the share of samples on the partner, within PALM_ON;
+    the longest stretch off, counts; the furthest off, m)."""
+    flags = [g > PALM_ON for g in palm]
+    return 1 - sum(flags) / max(len(flags), 1), stretches(flags) / spc, max(palm, default=0.0)
+
+
 def tip_off(rows: list[tuple[float, str]], finger: float, on_fingers: bool, palm_on: float):
     """SOLVER 20.13, item 3: how far his furthest fingertip but the thumb's is off the partner in
     one sample, as Contacts reads it (17.2: ``rows``, each sphere's gap and part), while the palm
@@ -2500,67 +2584,99 @@ def tip_off(rows: list[tuple[float, str]], finger: float, on_fingers: bool, palm
     return max(tips, default=0.0)
 
 
+def run_states(elbow: bool, tries: int) -> list[tuple[str, int]]:
+    """SOLVER 20.13, item 17: the ways a run of turned samples is laid, in order, each (way, the
+    place along his track, -1 the table's): at the table's place, as item 3 starts; where his
+    elbow would swing for it (item 14), with his elbow first there too; then item 3's places,
+    ``tries`` of them, each alone and, where it would swing, with his elbow first. (Tried: both
+    of the elbow's places before item 3's alone, a try more in `molinete_left`.)"""
+    out = [("alone", -1)] + ([("elbow", -1)] if elbow else [])
+    for i in range(tries):
+        out += [("alone", i)] + ([("elbow", i)] if elbow else [])
+    return out
+
+
 def runs_scored(
     runs: list[dict], turned: list[int], tips: dict[int, float], gap: int, tip_most: float
 ) -> list[int]:
-    """SOLVER 20.13, item 3: for each run (``lo``, ``hi``: its samples; ``i``: the place it is
-    at, -1 the table's), within ``gap`` of it: in how many samples the wrist turned, and how far
-    the fingertip was off at most (``tips``, per sample), into its ``scores`` at that place; it is
-    ``done`` when neither turns nor is further off than ``tip_most``. Returns the turned samples
-    near no run."""
+    """SOLVER 20.13, items 3 and 17: for each run (``lo``, ``hi``: its samples; ``states``: its
+    ways, ``run_states``; ``at``: the one it is laid in), within ``gap`` of it: in how many
+    samples the wrist turned, and how far the fingertip was off at most (``tips``, per sample),
+    into its ``scores`` for that way; it is ``done`` when neither turns nor is further off than
+    ``tip_most``. Returns the turned samples near no run."""
     near: set[int] = set()
     for r in runs:
         lo, hi = r["lo"] - gap, r["hi"] + gap
         mine = [k for k in turned if lo <= k <= hi]
         off = max((v for k, v in tips.items() if lo <= k <= hi), default=0.0)
-        r["scores"][r["i"]] = (len(mine), off)
+        r["scores"][r["states"][r["at"]]] = (len(mine), off)
         r["done"] = not mine and off <= tip_most
         near.update(mine)
     return [k for k in turned if k not in near]
 
 
-def runs_next(runs: list[dict]) -> bool:
-    """SOLVER 20.13, item 3: each run not done at its place goes to the next place it has not
-    tried. Returns whether any did."""
+ELBOW_WINS_BY = 2  # 20.13, item 19: samples fewer turned for his elbow first, short of clearing
+
+
+def elbow_may(scores: dict) -> bool:
+    """SOLVER 20.13, item 19: whether a run may keep his elbow first: on the search laying, some
+    way with his elbow first left none of its samples turned, or ELBOW_WINS_BY fewer than the
+    best of item 3's places alone (``scores``: way -> (turned, off), as ``runs_scored`` keeps
+    them). A gain the last laying need not confirm is not taken."""
+    elbow = [n for (way, _), (n, _) in scores.items() if way == "elbow"]
+    alone = [n for (way, _), (n, _) in scores.items() if way == "alone"]
+    if not elbow:
+        return False
+    best = min(elbow)
+    return best == 0 or not alone or best <= min(alone) - ELBOW_WINS_BY
+
+
+def runs_next(runs: list[dict], equal: float) -> bool:
+    """SOLVER 20.13, items 3, 17 and 19: each run not done goes to its next way; once none does,
+    each run goes, once, to the way that left its wrist turned in the fewest samples, then its
+    fingertip least off (``equal`` apart as good), then item 3's places alone, then the first
+    tried; the ways with his elbow first only where ``elbow_may``. Returns whether any run
+    moved (another try is laid)."""
     moved = False
     for r in runs:
-        if not r["done"] and r["i"] + 1 < len(r["places"]):
-            r["i"] += 1
+        if not r.get("settled") and not r["done"] and r["at"] + 1 < len(r["states"]):
+            r["at"] += 1
+            moved = True
+    if moved or all(r.get("settled") for r in runs):
+        return moved
+    for r in runs:
+        r["settled"] = True
+        may = elbow_may(r["scores"])
+        order = [s for s in r["states"] if s in r["scores"] and (may or s[0] == "alone")]
+
+        def worse(s, r=r, order=order):
+            turned, off = r["scores"][s]
+            return turned, round(off / equal), s[0] != "alone", order.index(s)
+
+        best = r["states"].index(min(order, key=worse))
+        if best != r["at"]:
+            r["at"] = best
             moved = True
     return moved
 
 
-def runs_best(runs: list[dict], equal: float) -> bool:
-    """SOLVER 20.13, item 3: each run at the place where its wrist turned in the fewest samples,
-    then with its fingertip least off (``equal`` apart as good), then the first tried (the
-    table's before any). Returns whether any run moved."""
-    moved = False
-    for r in runs:
-        order = list(r["scores"])
-
-        def worse(i, r=r, order=order):
-            turned, off = r["scores"][i]
-            return turned, round(off / equal), order.index(i)
-
-        best = min(order, key=worse)
-        if best != r["i"]:
-            r["i"] = best
-            moved = True
-    return moved
+def state_text(r: dict, state: tuple[str, int]) -> str:
+    """A run's way as the notes give it: the place (t; "table" for the table's), his elbow
+    first or not."""
+    way, i = state
+    place = "table" if i < 0 else f"{r['places'][i] + 0.0:+.1f}"  # no "-0.0"
+    return place if way == "alone" else f"elbow {place}"
 
 
 def runs_text(runs: list[dict], outside: list[int], spc: float, u0: float) -> str:
-    """SOLVER 20.13, item 3: each run's counts, the places it was laid at (t; "table" for the
-    table's), and there in how many samples near it the wrist turned and how far the fingertip
-    was off at most (cm, as Contacts reads it)."""
-
-    def at(r: dict, i: int) -> str:
-        return "table" if i < 0 else f"{r['places'][i] + 0.0:+.1f}"  # no "-0.0"
-
+    """SOLVER 20.13, items 3 and 17: each run's counts, the ways it was laid (``state_text``),
+    and there in how many samples near it the wrist turned and how far the fingertip was off at
+    most (cm, as Contacts reads it)."""
     parts = [
         f"{u0 + r['lo'] / spc:.2f} to {u0 + r['hi'] / spc:.2f}: "
         + ", ".join(
-            f"{at(r, i)} turned {n} tip {off * 100:.1f}" for i, (n, off) in r["scores"].items()
+            f"{state_text(r, s)} turned {n} tip {off * 100:.1f}"
+            for s, (n, off) in r["scores"].items()
         )
         for r in runs
     ]
@@ -2573,6 +2689,136 @@ PLACE_RATES = [0.0, 0.0]  # 20.13, item 3: hold_shift a sample as t, toward the 
 # 20.13, item 3: while a try is made, [the stdout, what the try printed]; main() shows it if the
 # bake fails in the try.
 PENDING_OUT: list = []
+
+
+# 20.13, item 14: where 17.16 turns his wrist for a forearm steeper than WRIST_REST, his elbow
+# swings first (17.17, ruling 2), within ELBOW_SWING_MOST of the wished elbow either way and the
+# cells his table finds clear, ELBOW_SWING_STEP at a time; one try, before item 3's places.
+ELBOW_SWING_MOST = math.radians(60)  # CLEAR_PHIS' ends
+ELBOW_SWING_STEP = math.radians(5)
+ELBOW_NEED: dict = {}  # sample -> (swing, e before, e reached, phi, what stopped each way)
+# 20.13, item 17: ELBOW_NEED as the first try's laying found it, at the table's places: the swing
+# each run laid with his elbow first is given.
+ELBOW_FIRST: dict = {}
+
+
+def run_elbow(lo: int, hi: int, gap: int, first: dict) -> list[int]:
+    """SOLVER 20.13, item 17: the samples within ``gap`` of a run (``lo`` to ``hi``) where his
+    elbow would swing on the first try (``first``: ELBOW_FIRST)."""
+    return [k for k in range(lo - gap, hi + gap + 1) if first.get(k, (0.0,))[0]]
+
+
+def elbow_needs(runs: list[dict], gap: int, first: dict, n: int) -> list[float]:
+    """SOLVER 20.13, item 17: the swing each sample needs (0 where none, ``elbow_shift`` eases
+    it): ELBOW_FIRST's near each run laid with his elbow first, nothing near the others."""
+    need = [0.0] * n
+    for r in runs:
+        if r["states"][r["at"]][0] == "elbow":
+            for k in run_elbow(r["lo"], r["hi"], gap, first):
+                if 0 <= k < n:
+                    need[k] = first[k][0]
+    return need
+
+
+def way_best(r: dict, way: str) -> tuple[str, int, float] | None:
+    """A run's best way of one kind ("elbow" or "alone") by its scores, as ``runs_next`` ranks
+    them (fewest turned, then the fingertip, then the first tried): (its text, turned, off)."""
+    ways = [s for s in r["states"] if s[0] == way and s in r["scores"]]
+    if not ways:
+        return None
+    s = min(
+        ways, key=lambda s: (r["scores"][s][0], round(r["scores"][s][1] / TIP_EQUAL), ways.index(s))
+    )
+    return state_text(r, s), *r["scores"][s]
+
+
+def elbow_kept(runs: list[dict], gap: int, first: dict, spc: float, u0: float) -> list[str]:
+    """SOLVER 20.13, items 17 and 19's note: each run his elbow would swing for, the way it
+    keeps (``state_text``) with its score on the search laying, the other way's best, whether
+    item 19 let his elbow go first, and where it does, by how much it swings at most."""
+    out = []
+    for r in runs:
+        ks = run_elbow(r["lo"], r["hi"], gap, first)
+        if not ks:
+            continue
+        state = r["states"][r["at"]]
+        n, off = r["scores"].get(state, (0, 0.0))
+        other = way_best(r, "alone" if state[0] == "elbow" else "elbow")
+        text = (
+            f"{u0 + r['lo'] / spc:.2f} to {u0 + r['hi'] / spc:.2f} keeps {state_text(r, state)}, "
+            f"turned {n} tip {off * 100:.1f}"
+        )
+        if other:
+            text += f" (best {'alone' if state[0] == 'elbow' else 'with his elbow first'}: "
+            text += f"{other[0]} turned {other[1]} tip {other[2] * 100:.1f}"
+            if state[0] == "alone" and not elbow_may(r["scores"]):
+                text += f"; neither clear nor {ELBOW_WINS_BY} fewer, item 19"
+            text += ")"
+        if state[0] == "elbow":
+            most = max(ks, key=lambda k: abs(first[k][0]))
+            text += (
+                f" (swung in {len(ks)} samples by up to {math.degrees(first[most][0]):+.0f} deg, "
+                f"count {u0 + most / spc:.2f}, e {math.degrees(first[most][1]):.0f} to "
+                f"{math.degrees(first[most][2]):.0f})"
+            )
+        out.append(text)
+    return out
+
+
+def elbow_choice(scans: list[tuple[float, float]], most: float, e0: float) -> tuple[float, float]:
+    """SOLVER 20.13, item 14: from the swings tried (swing, the forearm's elevation e there; rad),
+    the least swing that brings e to at most ``most``; with none, the one with the least e (the
+    lesser swing of equals); none at all, or none lower than ``e0``: no swing. Returns (swing,
+    e)."""
+    reach = [(abs(d), d, e) for d, e in scans if e <= most]
+    if reach:
+        _, d, e = min(reach)
+        return d, e
+    if not scans:
+        return 0.0, e0
+    d, e = min(scans, key=lambda s: (round(s[1], 9), abs(s[0])))
+    return (d, e) if e < e0 else (0.0, e0)
+
+
+def elbow_shift(need: list[float], w: int) -> list[float]:
+    """SOLVER 20.13, item 14: his elbow's added swing per sample from the swing each sample needs
+    (0 where none), eased as his table's path is (a running mean over ``w`` samples either side),
+    on the need widened by ``w`` first so that no sample falls short of its need; each way apart."""
+
+    def one(part: list[float]) -> list[float]:
+        n = len(part)
+        wide = [max(part[max(0, i - w) : i + w + 1]) for i in range(n)]
+        return running_mean(wide, w)
+
+    up = one([max(v, 0.0) for v in need])
+    down = one([max(-v, 0.0) for v in need])
+    return [a - b for a, b in zip(up, down, strict=True)]
+
+
+def elbow_note(kept: list[str], left: dict, turned: list[int], spc: float, u0: float) -> str:
+    """SOLVER 20.13, items 14, 17 and 19's note: the way each run his elbow would swing for keeps
+    (``kept``, ``elbow_kept``), then each sample where his wrist is still turned as keyed: the
+    forearm's elevation, as keyed and the least the elbow's scan reached on the last laying
+    (``left``, ELBOW_NEED), and what stopped the elbow each way."""
+    text = "NOTE his elbow before his wrist (20.13, items 14, 17 and 19): " + (
+        "; ".join(kept) if kept else "no run of turned samples his elbow would swing for"
+    )
+    parts = []
+    for k in turned:
+        if k not in left:
+            parts.append(f"{u0 + k / spc:.2f} (not for steepness)")
+            continue
+        d, e0, e, phi, stops = left[k]
+        parts.append(
+            f"{u0 + k / spc:.2f} (e {math.degrees(e0):.0f}, the elbow's scan down to "
+            f"{math.degrees(e):.0f} at {math.degrees(d):+.0f} deg more from phi "
+            f"{math.degrees(phi):+.0f}; stopped by {stops[0]} one way, {stops[1]} the other)"
+        )
+    return text + (
+        "; his wrist still turned as keyed in " + f"{len(turned)} samples: " + ", ".join(parts)
+        if turned
+        else "; his wrist turned as keyed in no sample"
+    )
 
 
 def his_place_note(moves: list[str], t0: list[float], t: list[float], spc: float, u0: float) -> str:
@@ -2769,24 +3015,36 @@ def posed_measure(dancers: dict, contacts: Contacts) -> dict:
     """SOLVER 17.12: each kept sample's spheres against the partner's meshes as rendered at
     that frame (skin and clothes, evaluated with the bake's keys): (sample, who) -> [(gap,
     part, mesh, the probe's gap, trusted)], the gap the sphere's distance from the nearest
-    surface, negative inside, less its radius and skin."""
+    surface, negative inside, less its radius and skin. 20.13, item 15: every sample's resting
+    hands too, the same way, into ``contacts.hand_posed``: (sample, who) -> [(gap, part)]."""
     scene = bpy.context.scene
     role_of = {w[0]: w[2] for w in Contacts.WHO}
     partner = {"leader": "follower", "follower": "leader"}
     out = {}
-    for k in sorted(contacts.keep):
+    hands = contacts.hand_spheres
+    for k in sorted(set(contacts.keep) | {k for k, _ in hands}):
         scene.frame_set(k)
         depsgraph = bpy.context.evaluated_depsgraph_get()
         surfaces: dict[str, PosedSurface] = {}
-        for who, spheres in contacts.keep[k].items():
+
+        def on(who: str, surfaces=surfaces, depsgraph=depsgraph) -> PosedSurface:
             other = partner[role_of[who]]
             if other not in surfaces:
                 surfaces[other] = PosedSurface(dancers[other], depsgraph)
+            return surfaces[other]
+
+        for who, spheres in contacts.keep.get(k, {}).items():
             rows = []
             for point, radius, skin, part, probe in spheres:
-                g, _, mesh, trusted = surfaces[other].nearest(point)
+                g, _, mesh, trusted = on(who).nearest(point)
                 rows.append((g - radius - skin, part, mesh, probe, trusted or g >= 0))
             out[k, who] = rows
+        for who in role_of:
+            if (k, who) in hands:  # the hand's spheres keep no skin (measured)
+                contacts.hand_posed[k, who] = [
+                    (on(who).nearest(point)[0] - radius, part)
+                    for point, radius, part in hands[k, who]
+                ]
     return out
 
 
@@ -4452,6 +4710,9 @@ def bake(
                 theirs = PosedSurface(other, bpy.context.evaluated_depsgraph_get())
                 side = RESTING[who][1]
                 moved = False
+                read = TRACE12.get((who, k))  # 20.13, item 12: before and after this look
+                if read is not None:
+                    read.setdefault(f"before {who} look", me.hand_reading(side, mine, theirs))
                 for _ in range(ELBOW_TRIES):
                     arm = arm_deepest(me, side, mine, theirs)
                     if arm is None or arm[2] < ELBOW_LEVER_LEAST:
@@ -4503,7 +4764,56 @@ def bake(
                     me.reroll(side, mine)
                     moved = True
                 RECHECKED[who] += moved
+                if read is not None:
+                    read[f"after {who} look"] = me.hand_reading(side, mine, theirs)
                 return moved
+
+            def elbow_scan(
+                k: int, me, side: str, mine: dict, fwd, wrist, elbow, palm, fingers, share, on
+            ):
+                """20.13, item 14: his elbow swung about the line from his shoulder to his wrist as
+                laid, ELBOW_SWING_STEP at a time each way from where it is, while his table's
+                cell there is no deeper than his path's and his arm stays out of her mesh, until
+                the forearm is no steeper than WRIST_REST or the swing reaches ELBOW_SWING_MOST:
+                (the swing chosen, e as laid, e there, the path's phi, what stopped each way)."""
+                shoulder = me.shoulder(side, mine)
+                phi0 = paths["his"][1][k]
+                e0 = HIS_TURNED[k][3]
+                rows = table["his"][min(round(k / CLEAR_EVERY), len(table["his"]) - 1)]
+                i = min(range(len(HIS_TS)), key=lambda r: abs(HIS_TS[r] - paths["his"][0][k]))
+
+                def cell(phi: float) -> tuple:
+                    return rows[i][
+                        min(range(len(CLEAR_PHIS)), key=lambda j: abs(CLEAR_PHIS[j] - phi))
+                    ]
+
+                here = cell(phi0)
+                scans, stops = [], []
+                for way in (1, -1):
+                    stop = "the 60 degrees"
+                    for step in range(1, round(2 * ELBOW_SWING_MOST / ELBOW_SWING_STEP) + 1):
+                        d = way * step * ELBOW_SWING_STEP
+                        at = f"phi {math.degrees(phi0 + d):+.0f}"
+                        if abs(phi0 + d) > ELBOW_SWING_MOST + 1e-9:
+                            stop = f"the 60 degrees ({at})"
+                            break
+                        depth, under = cell(phi0 + d)
+                        if depth > max(here[0], 0.0) or (under and not here[1]):
+                            stop = f"the table ({at})"
+                            break
+                        posed = dict(mine)
+                        me.pose_arm(side, posed, fwd, wrist, swing(elbow, shoulder, wrist, d))
+                        if arm_deepest(me, side, posed, on) is not None:
+                            stop = f"her mesh ({at})"
+                            break
+                        e = arm_hand(me, side, posed, palm, fingers, share)[2]
+                        scans.append((d, e))
+                        if e <= WRIST_REST:
+                            stop = f"nothing: reached ({at})"
+                            break
+                    stops.append(stop)
+                d, e = elbow_choice(scans, WRIST_REST, e0)
+                return d, e0, e, phi0, stops
 
             def lay(
                 given: dict | None,
@@ -4529,9 +4839,11 @@ def bake(
                 HIS_WRIST.clear()  # the last laying's
                 HIS_LAST.clear()
                 HIS_TURNED.clear()
+                ELBOW_NEED.clear()  # 20.13, item 14: the last laying's
                 CLOSED.clear()  # 20.13, item 6: the last laying's
                 CLOSE_COULD.clear()
                 HOLD_DIAG.clear()
+                TRACE12.clear()
                 POLE_HELD.clear()
                 turns: dict = {who: {} for who in RESTING}  # 17.16: past WRIST_POLE, the turn kept
                 found = {who: [] for who in RESTING}
@@ -4737,7 +5049,28 @@ def bake(
                             step = min((depth + 0.002) / lever, ELBOW_STEP_MOST)
                             elbows[side] = elbow + out * step
                         FINGERS_SHORT_KEPT[who, k] = list(me.short[ARMS[side]])  # as keyed
+                        if (
+                            who == "his"
+                            and "his" in table
+                            and HIS_TURNED.get(k, (False,))[0]
+                            and HIS_TURNED[k][3] > WRIST_REST
+                        ):  # 20.13, item 14: how far his elbow would swing here
+                            ELBOW_NEED[k] = elbow_scan(
+                                k,
+                                me,
+                                side,
+                                mine,
+                                fwd,
+                                wrist,
+                                elbows[side],
+                                palm,
+                                fingers,
+                                share,
+                                on,
+                            )
                         stages["out"] = into @ wrist
+                        if trace and held is not None:  # 20.13, item 12: as the search read it
+                            TRACE12[who, k] = {"search": me.hand_reading(side, mine, on)}
                         if held is None:  # the first laying's: what its last step lifted
                             stages["out1"] = into @ wrist
                             stages["why1"] = ", ".join(why)
@@ -5114,8 +5447,10 @@ def bake(
     line = ""  # arms_and_hands' nonlocal
 
     def place_moved(contacts: Contacts) -> bool:
-        """20.13, item 3: scores this try's places from ``contacts`` and moves each run to its
-        next place or its best; whether any moved (another try is laid)."""
+        """20.13, items 3 and 17: scores this try's ways from ``contacts`` and moves each run to
+        its next way or its best; whether any moved (another try is laid). A run his elbow would
+        swing for on the first try is laid with his elbow first and item 3's places, then with
+        item 3's places alone, and keeps the way that leaves fewer samples turned."""
         turned = sorted(k for k, v in HIS_TURNED.items() if v[0]) if clear_solve else []
         tips = {  # 20.13, item 3: his fingertip off her per sample, as Contacts reads it
             k: tip_off(
@@ -5129,11 +5464,17 @@ def bake(
         }
         tips = {k: v for k, v in tips.items() if v is not None}
         if his_try == 0:
+            ELBOW_FIRST.clear()
+            if clear_solve:
+                ELBOW_FIRST.update(ELBOW_NEED)  # item 17: at the table's places
             runs[:] = [
                 {
                     "lo": run[0],
                     "hi": run[-1],
-                    "i": -1,
+                    "at": 0,
+                    "states": run_states(
+                        bool(run_elbow(run[0], run[-1], gap, ELBOW_FIRST)), HIS_PLACE_TRIES
+                    ),
                     "scores": {},
                     "places": place_candidates(
                         sum(his_t0[k] for k in run) / len(run), HIS_PLACE_STEP, -1.0, HIS_T_MOST
@@ -5142,23 +5483,19 @@ def bake(
                 for run in sample_runs(turned, gap)
             ]
         outside = runs_scored(runs, turned, tips, gap, FINGER_OFF)
-        moved = False
-        if runs and his_try < HIS_PLACE_TRIES:
-            moved = runs_next(runs)
-            if moved:
-                his_moves.append(
-                    f"try {his_try + 1}: " + runs_text(runs, outside, spc, poses["u0"])
-                )
-        if runs and not moved and his_try <= HIS_PLACE_TRIES:
-            scored = runs_text(runs, outside, spc, poses["u0"])
-            moved = runs_best(runs, TIP_EQUAL)
-            if moved:
-                his_moves.append(f"try {his_try + 1}: {scored}; each run at its best place")
-        if not moved and runs:
-            his_moves.append(f"try {his_try + 1}: " + runs_text(runs, outside, spc, poses["u0"]))
+        scored = runs_text(runs, outside, spc, poses["u0"])
+        settled = all(r.get("settled") for r in runs)
+        moved = runs_next(runs, TIP_EQUAL)
+        if moved and not settled and all(r.get("settled") for r in runs):
+            his_moves.append(f"try {his_try + 1}: {scored}; each run at its best place")
+        elif runs:
+            his_moves.append(f"try {his_try + 1}: {scored}")
         return moved
 
-    for his_try in range(HIS_PLACE_TRIES + 2):
+    his_phi0 = list(paths["his"][1]) if clear_solve else []
+    # item 17: the table's place, then each way twice with his elbow first, then item 3's places
+    # alone twice, then the best
+    for his_try in range(2 * HIS_PLACE_TRIES + 3):
         PLACE_TRY[0] = his_try + 1
         PENDING_OUT[:] = [sys.stdout, io.StringIO()]
         sys.stdout = PENDING_OUT[1]
@@ -5174,13 +5511,28 @@ def bake(
             break
         put_back_counts(counts_before, lead, foll, short)
         for r in runs:
+            i = r["states"][r["at"]][1]
             for k in range(r["lo"], r["hi"] + 1):
-                place_need[k] = r["places"][r["i"]] - his_t0[k] if r["i"] >= 0 else 0.0
+                place_need[k] = r["places"][i] - his_t0[k] if i >= 0 else 0.0
         shift = place_shift(place_need, *PLACE_RATES)
         places = [min(max(t + s, -1.0), HIS_T_MOST) for t, s in zip(his_t0, shift, strict=True)]
-        paths["his"] = (places, paths["his"][1])
+        need = elbow_needs(runs, gap, ELBOW_FIRST, n)  # item 17: his elbow first, where kept
+        if any(need):
+            add = elbow_shift(need, max(int(round(CLEAR_SMOOTH * spc / 2)), 0))
+            paths["his"] = (places, [p + a for p, a in zip(his_phi0, add, strict=True)])
+        else:
+            paths["his"] = (places, list(his_phi0))
     if clear_solve:
         print(his_place_note(his_moves, his_t0, paths["his"][0], spc, poses["u0"]))
+        print(
+            elbow_note(
+                elbow_kept(runs, gap, ELBOW_FIRST, spc, poses["u0"]),
+                ELBOW_NEED,
+                sorted(k for k, v in HIS_TURNED.items() if v[0]),
+                spc,
+                poses["u0"],
+            )
+        )
     print(closed_note(CLOSED, n, spc, poses["u0"], tuple(CLOSE_LET), CLOSE_KNUCKLES))
     print(layings_note(LAYINGS))
     print(
@@ -5943,6 +6295,16 @@ class Contacts:
         # again on the partner's posed mesh after the bake (posed_measure); sample -> who ->
         # [(point, radius, skin, part, the probe's gap)].
         self.keep: dict[int, dict[str, list]] = {}
+        self.nearest_part: dict = {}  # 20.13, item 12: (sample, who) -> the probe's part per sphere
+        self.posed_rows: dict = {}  # ... and posed_measure's rows, (sample, who) -> rows
+        # 20.13, item 15: the resting hands' spheres every sample, (sample, who) -> [(point,
+        # radius, part)], read on the partner's posed mesh by posed_measure into ``hand_posed``
+        # ((sample, who) -> [(gap, part)]): the palm and the fingertip are read there, as the
+        # hand's depth is; the probe's readings are kept beside them in ``hand_probe``.
+        self.hand_spheres: dict = {}
+        self.hand_posed: dict = {}
+        self.hand_probe: dict = {}
+        self.reader = "the probe"
         self.probe: dict[str, float] = {}  # the probe's worst numbers, beside the posed mesh's
         self.probe_off: dict[str, tuple[float, float, float]] = {}  # part: off, posed, count
 
@@ -5977,24 +6339,11 @@ class Contacts:
                         weighed, spheres, gaps, strict=True
                     )
                 ]
-            if who == "his" and ON_FINGERS[0]:  # 17.22: on its fingers, read at the knuckles
-                palm = min(r[0] for r in hand if "knuckle" in r[1])
-                self.heel.append(min(r[0] for r in hand if r[1] == "wrist"))
-            else:
-                palm = min(
-                    r[0] for r in hand if r[1] == "wrist" or "palm" in r[1] or "knuckle" in r[1]
-                )
-            self.palm[who].append(palm)
-            self.palm_at[who].append(count)
-            if palm <= PALM_ON:
-                finger = FINGER_RADIUS[role]
-                for g, part, _ in hand:
-                    if (
-                        part.endswith(" tip")
-                        and part != "thumb tip"
-                        and g + finger > self.tip_off[who][0]
-                    ):
-                        self.tip_off[who] = (g + finger, part, count)
+                self.nearest_part[k, who] = [what for _, what in gaps]  # 20.13, item 12
+            self.hand_spheres[k, who] = [
+                (p.copy(), r, part) for p, r, part in spheres[len(ARM_PARTS) :]
+            ]
+            self.take_hand(who, role, count, [(g, part) for g, part, _ in hand])
         lead, foll = dancers["leader"], dancers["follower"]
         lp, fp = posed["leader"], posed["follower"]
         hers, his = foll.capsules("right", fp), lead.capsules("left", lp)
@@ -6022,6 +6371,37 @@ class Contacts:
             if dz < 0:
                 self.under.append(count)
 
+    def take_hand(self, who: str, role: str, count: float, rows: list[tuple[float, str]]) -> None:
+        """A resting hand's palm and fingertip in one sample (``hand_read``), into the palm's
+        gaps per sample and the furthest fingertip while the palm is on (17.2, 20.13 item 5)."""
+        palm, heel, tip = hand_read(rows, FINGER_RADIUS[role], who == "his" and ON_FINGERS[0])
+        if heel is not None:  # 17.22: on its fingers, read at the knuckles
+            self.heel.append(heel)
+        self.palm[who].append(palm)
+        self.palm_at[who].append(count)
+        if palm <= PALM_ON and tip is not None and tip[0] > self.tip_off[who][0]:
+            self.tip_off[who] = (tip[0], tip[1], count)
+
+    def posed_hands(self) -> None:
+        """SOLVER 20.13, item 15: the palm and the fingertip read again on the partner's posed
+        mesh (``hand_posed``), every sample, by the reader the hand's depth is read with; the
+        probe's readings kept beside them (``hand_probe``)."""
+        if not self.hand_posed:
+            return
+        self.hand_probe = {
+            "palm": {w: list(v) for w, v in self.palm.items()},
+            "tip_off": dict(self.tip_off),
+            "heel": list(self.heel),
+        }
+        self.palm = {w[0]: [] for w in self.WHO}
+        self.palm_at = {w[0]: [] for w in self.WHO}
+        self.heel = []
+        self.tip_off = {w[0]: (0.0, "-", 0.0) for w in self.WHO}
+        role = {w[0]: w[2] for w in self.WHO}
+        for (k, who), rows in sorted(self.hand_posed.items()):
+            self.take_hand(who, role[who], self.u0 + k / self.spc, rows)
+        self.reader = "the posed mesh"
+
     def posed(self, found: dict[tuple[int, str], list[tuple[float, str]]]) -> None:
         """17.12: the posed mesh decides. ``found``: (sample, who) -> [(gap, part, mesh, the
         probe's gap)] for every
@@ -6033,6 +6413,7 @@ class Contacts:
             self.worst_arm[who] = (0.0, "-", 0.0)
             self.hand[who] = (0.0, "-", 0.0)
         self.probe["fails"] = len(self.fails)
+        self.posed_rows = found  # 20.13, item 12
         self.fails = []
         for (k, who), rows in sorted(found.items()):
             count = self.u0 + k / self.spc
@@ -6067,6 +6448,53 @@ class Contacts:
             g = min(hand)
             if -g[0] > self.hand[who][0]:
                 self.hand[who] = (-g[0], said(g), count)
+        self.posed_hands()  # 20.13, item 15
+
+    def parting(self, who: str, name: str, tip: str, k: int) -> str:
+        """SOLVER 20.13, item 12: one warned fingertip and its palm at sample ``k``, at each stage
+        of the last laying (TRACE12), as keyed on the partner's posed mesh, and as Contacts
+        reads it (the probe and the arm capsules, Body.gaps)."""
+        role = next(w[2] for w in self.WHO if w[0] == who)
+        finger = tip.split(" ")[0]
+        parts = [p for _, _, _, p, _ in self.keep.get(k, {}).get(who, [])]
+        probe_rows = self.keep.get(k, {}).get(who, [])
+        posed = self.posed_rows.get((k, who), [])
+        near = self.nearest_part.get((k, who), [])
+        on_fingers = who == "his" and ON_FINGERS[0]
+        palm_parts = ("knuckle",) if on_fingers else ("wrist", "palm", "knuckle")
+        keyed = {}
+        if parts:
+            i = parts.index(tip)
+            palm_i = [j for j, p in enumerate(parts) if any(w in p for w in palm_parts)]
+            radius = FINGER_RADIUS[role]
+            pi = min(palm_i, key=lambda j: posed[j][0]) if posed else None
+            qi = min(palm_i, key=lambda j: probe_rows[j][4])
+            keyed = {
+                "posed": (
+                    (posed[i][0] + radius, posed[i][2]) if posed else None,
+                    (posed[pi][0], posed[pi][2]) if posed else None,
+                ),
+                "probe": (
+                    (probe_rows[i][4] + radius, near[i] if near else "-"),
+                    (probe_rows[qi][4], near[qi] if near else "-"),
+                ),
+            }
+        return parting_line(name, tip, self.u0 + k / self.spc, TRACE12[who, k], finger, keyed)
+
+    def same_tip(self, who: str, role: str, probe: tuple) -> str:
+        """20.13, item 15: the probe's furthest fingertip and its palm, read on the posed mesh at
+        the same sample."""
+        rows = self.hand_posed.get((round((probe[2] - self.u0) * self.spc), who))
+        if not rows:
+            return ""
+        tip = next((g for g, part in rows if part == probe[1]), None)
+        palm = hand_read(rows, FINGER_RADIUS[role], who == "his" and ON_FINGERS[0])[0]
+        if tip is None:
+            return ""
+        return (
+            f"; there on the posed mesh {(tip + FINGER_RADIUS[role]) * 100:.1f} cm, the palm "
+            f"{palm * 100:.1f} cm"
+        )
 
     def report(self) -> list[str]:
         """Print the measures (NOTE lines and one `contact table` line of JSON for the
@@ -6074,7 +6502,7 @@ class Contacts:
         spc = self.spc
         warn = []
         table: dict = {}
-        for who, name, _, _ in self.WHO:
+        for who, name, role, _ in self.WHO:
             depth, where, c = self.worst_arm[who]
             long_, held = arm_into(self.arm[who], spc)
             probe = self.probe.get(f"{who} arm")
@@ -6110,26 +6538,51 @@ class Contacts:
                     f"{hc:.2f}; over {FINGER_IN * 100:.1f} cm)"
                 )
             off, tip, tc = self.tip_off[who]
+            probe = self.hand_probe.get("tip_off", {}).get(who)  # 20.13, item 15
             print(
                 f"NOTE contact {name} hand: fingertip furthest off while the palm is on "
-                f"{off * 100:.1f} cm ({tip}, count {tc:.2f})"
+                f"{off * 100:.1f} cm ({tip}, count {tc:.2f}"
+                + ("" if probe is None else f"; the probe {probe_text(probe)}")
+                + ("" if probe is None else self.same_tip(who, role, probe))
+                + f"; read on {self.reader})"
             )
+            if probe is not None and off > probe[0] + PROBE_FURTHER:
+                print(
+                    f"NOTE contact {name} hand, read further on the posed mesh than on the probe "
+                    f"(20.13, item 15): fingertip {off * 100:.1f} cm ({tip}, count {tc:.2f}) "
+                    f"against {probe_text(probe)}"
+                )
             if off > FINGER_OFF:
                 warn.append(
                     f"FINGER_OFF {name} {tip} {off * 100:.1f} cm off the partner at count {tc:.2f} "
                     f"(over {FINGER_OFF * 100:.0f} cm)"
                 )
                 print("NOTE " + hold_line(who, name, tip, off, tc, self.u0, spc))
+                k = round((tc - self.u0) * spc)
+                if (who, k) in TRACE12:  # 20.13, item 12, with --trace
+                    print("NOTE " + self.parting(who, name, tip, k))
             palm = self.palm[who]
             flags = [g > PALM_ON for g in palm]
-            share = 1 - sum(flags) / max(len(flags), 1)
-            longest = stretches(flags) / spc
-            most = max(palm, default=0.0)
+            share, longest, most = palm_summary(palm, spc)
+            was = self.hand_probe.get("palm", {}).get(who)  # 20.13, item 15
+            was = None if was is None else palm_summary(was, spc)
             print(
                 f"NOTE contact {name} palm: on the partner {share * 100:.0f} % of the counts, "
                 f"longest off {longest:.2f} counts, furthest off {most * 100:.1f} cm"
                 + (" (read at the knuckles, 17.22)" if who == "his" and ON_FINGERS[0] else "")
+                + f"; read on {self.reader}"
+                + (
+                    ""
+                    if was is None
+                    else f"; the probe {was[0] * 100:.0f} %, {was[1]:.2f} counts, "
+                    f"{was[2] * 100:.1f} cm"
+                )
             )
+            if was is not None and round(share * 100) <= round(was[0] * 100) - 1:
+                print(
+                    f"NOTE contact {name} palm, read lower on the posed mesh than on the probe "
+                    f"(20.13, item 15): on {share * 100:.0f} % against {was[0] * 100:.0f} %"
+                )
             if any(flags):  # 20.13, item 5: where, and how far off at most in each stretch
                 at = self.palm_at[who]
                 print(
@@ -6141,11 +6594,18 @@ class Contacts:
                 )
             if who == "his" and self.heel:
                 heel = sorted(self.heel)
+                probe = sorted(self.hand_probe.get("heel", []))
                 print(
                     f"NOTE contact his right hand's heel (17.22): off her {heel[0] * 100:.1f} / "
                     f"{sum(heel) / len(heel) * 100:.1f} / {heel[-1] * 100:.1f} cm (least / mean "
                     f"/ most), over {HEEL_OFF_MOST * 100:.0f} cm in "
-                    f"{sum(g > HEEL_OFF_MOST for g in heel)} samples"
+                    f"{sum(g > HEEL_OFF_MOST for g in heel)} samples; read on {self.reader}"
+                    + (
+                        f"; the probe {probe[0] * 100:.1f} / {sum(probe) / len(probe) * 100:.1f} "
+                        f"/ {probe[-1] * 100:.1f} cm"
+                        if probe
+                        else ""
+                    )
                 )
             if share < HAND_ON_SHARE or longest > HAND_OFF_LONGEST or most > HAND_OFF_MOST:
                 warn.append(
@@ -6166,7 +6626,11 @@ class Contacts:
                 "palm_on": round(share * 100),
                 "off_longest": round(longest, 2),
                 "off_most": round(most * 100, 1),
+                "reader": self.reader,  # 20.13, item 15: the palm's and the fingertip's
             }
+            if was is not None:
+                table[who]["probe_tip_off"] = round(self.hand_probe["tip_off"][who][0] * 100, 1)
+                table[who]["probe_palm_on"] = round(was[0] * 100)
         depth, where, c = self.grip
         print(
             f"NOTE contact joined hands: deepest {depth * 100:.1f} cm into each other ({where}, "

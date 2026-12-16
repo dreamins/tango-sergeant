@@ -9848,6 +9848,381 @@ Her fingertips: in every clip that warns, item 6 never closed them.
 - Item 11's trace finds no (iv) and no (ii). His fingertips are (i), and (v) at 0.01 cm in
   `molinete_left`. Hers are not seen by the laying at all.
 
+**Ruling on items 8, 9 and 11 as built; items 12 to 14 (Fable, 2026-12-15).** Branch
+`fable-2013-5`, on `solver-2013` (`69851b9`). Docs only; nothing baked by me. No limit is
+changed: `FINGER_OFF`, `PALM_ON`, `CURL_SPEED`, `FINGER_PRESS` and 17.16's 70 degrees stand.
+
+*Item 8: accepted.* *Item 11: accepted; it did what a trace is for, and my expectation for
+`molinete_left` (her side turned away, 17.17 to open again) was wrong: her side is there.
+17.17 stays closed.*
+
+*1. The closing's pace: no cure, and `CURL_SPEED` stays.* Five of his fingertips are 0.2 to
+1.0 cm over the 3 cm because the closing may not arrive faster than 45 degrees a count and
+may not press at the samples beside. Both bounds are there for reasons the lessons bear
+out: nothing in them shows a finger flicking shut or pressing into the partner, and I
+have no frame that would let me say a finger closes faster than that. What they do show is
+a finger that is simply on the partner all the time, which is a matter of the hand's pose
+changing less under it, not of the finger chasing it faster. So the five warnings stand at
+3.2 to 4.0 cm (5.6 to 6.2 before item 6), they are not the gate, and no item is written
+for the pace. `turns1`'s is item 14's.
+
+*2 and 3. `PALM_ON` in `molinete_left`, and her fingertips the laying does not see: one
+fault, and the limit is not it.* In both, item 6 decides on a reading that the finished
+pose does not have: his palm 2.01 cm off where Contacts finds it on, her fingertips 1.5 to
+2.9 cm off where Contacts finds 3.0 to 6.0. `PALM_ON` is not moved by a hundredth to catch
+one clip; the closing is made to read what Contacts will read. A trace first, because why
+they part is not known and the cure depends on the stage: item 12, then item 13.
+
+*4. Item 9: closed, not met.* The six hours stand, with the reason beside them. Scoring
+item 3 before any finger closes would change what item 3 was accepted on, and dropping item
+8's layings would bring back fingers faster than `CURL_SPEED`; neither is worth an hour of
+a bake nobody waits for. The sharing's three clips that are not the same to the byte are
+within every line and are accepted. Item 13 may add a laying; see its bound.
+
+*5. The stretches where his wrist turns for his forearm's steepness: item 14.* Five now,
+one to seven samples each, 74 to 77 degrees against 70, and `turns1`'s 3.7 cm fingertip
+sits in one. The lessons' leader has a straight wrist and a flat hand in every frame, so
+the limit is right and the turn is the thing to remove. 17.17's ruling 2 says what gives
+before the wrist: his elbow.
+
+**Items, for Opus.** In this order.
+
+12. **Where the laying's reading and Contacts' part: a trace.** For her hand at the seven
+    samples of item 11's list (`turns1` 5.53, `molinete_right` 8.37, `seq1` 45.13,
+    `forward_ochos` 3.03, `molinete_left` 2.10, `back_ochos` 6.93,
+    `cadencia_left_half_turn` 1.83) and for his palm in `molinete_left` at 8.23, with
+    `--trace`: the fingertip's (the palm's) distance from the partner at each stage, as the
+    closing's search reads it, after his arm's second look, after `steady_hold`, as keyed,
+    and as Contacts reads the keyed pose; and for the keyed pose both readers' numbers side
+    by side, with what each measures from and to (which point of the tip, which mesh, the
+    shape's offset). Acceptance: one line per sample; the built note names the stage, or
+    the difference between the two readers, that accounts for each gap to within 0.3 cm. No
+    motion changes; every anim file the same to the byte.
+13. **Item 6 closes on what Contacts will read.** By item 12's finding: if the pose moves
+    after the search (his arm's second look, `steady_hold`), the search of the closing is
+    made, or made once more, on the pose after that stage; if the two readers measure
+    differently, the laying reads as Contacts does (the same point of the tip, the same
+    surface). The palm's test for closing is read the same way. Nothing else of item 6 or
+    item 8 changes: `CURL_SPEED`, `FINGER_PRESS`, the letting off. Acceptance:
+    - at every `FINGER_OFF` warning of every clip, the laying's reading of that tip and
+      Contacts' within 0.3 cm (0.5 to 3.1 cm apart now for hers);
+    - her fingertip off, each clip: no larger than on `k1`, and at most 4.0 cm in `turns1`
+      (6.0), `molinete_right` (5.7), `seq1` (5.1), `forward_ochos` (5.0); 3.0 cm is the
+      aim, and what the pace then holds short is named by item 11's line as (i) and stands,
+      as his do;
+    - `molinete_left`, his fingertip: at most 4.0 cm (7.0), cause no longer (v);
+    - his other fingertips no worse than on `k1` by more than 0.2 cm; no palm lower by more
+      than 1 point; her hand and his hand on the back no worse by more than 0.3 cm and no
+      swing more; no joint deeper than `FINGER_PRESS`; no finger-sample faster than
+      `CURL_SPEED`; the gate clean; no warning `k1` does not have;
+    - at most one laying more per try than on `k1`; `seq1` baked alone within 3 h 30 min.
+    If her fingers closing takes her palm off or brings a warning, the numbers come back to
+    me before it is kept.
+14. **His elbow gives before his wrist turns for a steep forearm.** In a sample where
+    17.16 would turn the wrist because the forearm stands over 70 degrees, his elbow first
+    swings, within the 60 degrees either way it has and the clearance the table gives it
+    (17.17, ruling 2), toward where the forearm is at most 70; item 3's place for the hand
+    is tried after that, and the wrist turns only for what is left. Eased as the elbow's
+    swing is everywhere else. Acceptance:
+    - no sample with the wrist turned as keyed in the five stretches (`travelling_forward_ochos`
+      2.97 to 3.00; `molinete_left` 4.20 to 4.27 and 6.40; `molinete_right` 7.47 to 7.50
+      and 11.27 to 11.47; `turns1` 7.53 and 11.27 to 11.47), or for each that is left
+      the built note gives the forearm's angle reached and what stopped the elbow;
+    - `turns1`: his fingertip at most 3.4 cm (3.7 at 11.33);
+    - in those four clips his fingertip, palm and hand on her back no worse than on item
+      13's bakes by more than 0.3 cm and 1 point, his elbow never in her (the arm rows of
+      Contacts 0.0 cm, as now), `hand_r`, `lowerarm_r` and `upperarm_r` under the gate's 35
+      degrees a sample; her lines within 0.3 cm; no new warning;
+    - every clip without such a sample the same to the byte.
+    If the elbow cannot give in a stretch, it comes back to me with the count: those are
+    her pivots, and how far she turns there is content.
+
+**For review.** Nothing loosened. Not cured, by ruling: the pace's five fingertips (3.2 to
+4.0 cm, warnings). Closed unmet: item 9. Wrong, and said so: my guess at `molinete_left`'s
+cause in item 11.
+
+**Built note: item 12 (Opus, 2026-12-15).** On `fable-2013-5` (`6859bd8`). A trace only:
+no motion changed, no limit changed, no content changed. With `--trace`, under each
+`FINGER_OFF` warning's item 11 line, a line `where the readings part (20.13, item 12)`
+gives the warned fingertip and its palm at each stage of the last laying, on the partner's
+posed mesh as the laying reads it. Then it gives the keyed pose, on the posed mesh
+(`posed_measure`) and as Contacts reads it, each with the mesh or part it found nearest.
+The seven clips baked again (`m1`) are each the same to the byte as `k1`.
+
+*The stages.* No stage after the search moves these hands. In every sample, the closing's
+search (the hand as the laying leaves it), the second looks (before and after each) and the keyed pose on the posed mesh give
+the same reading to the tenth. `steady_hold` comes before the search, not after it. It
+sets the wrist that the hand is posed and closed from. In the layings that close (those
+given the held target, 17.19 4d), it is not called at all. Her hand is laid on his mesh
+as it was just keyed for the sample, and nothing of his moves after it at these samples.
+
+*The readers.* Both read the same point of the tip: `Dancer.tip` of the finger's third
+bone. The laying reads `gap(tip, r) + r`; Contacts reads the tip sphere's gap plus
+`FINGER_RADIUS`. Neither keeps a skin off for a hand sphere. They differ in the surface:
+
+- **The laying** (`PosedSurface`, and `posed_measure` after the bake) reads the partner's
+  skin and clothes as Blender evaluates them at that frame. That is the skinned mesh as
+  rendered, arms and sleeves included.
+- **Contacts' fingertip and palm** (`Contacts.add`, `Body.gaps`; the `FINGER_OFF`
+  warning and `palm_on`) read the probe. The probe is the rest mesh with every face of an
+  arm vertex cut away, carried rigidly by the nearest of eight torso bones. A capsule per
+  quarter of each arm bone stands in for the arms.
+- **Contacts' hand depth** is read on the posed mesh, by `posed_measure`.
+
+So `FINGER_OFF` and `palm_on` read a different surface from the laying's.
+
+| sample | the laying, every stage (tip; palm) | Contacts (tip; palm) | Contacts less the laying |
+|---|---|---|---|
+| `turns1` 5.53, hers | 2.9 shirt; 1.4 shirt | 6.0 body; 1.3 right upper arm | 3.1; -0.1 |
+| `molinete_right` 8.37, hers | 2.6 shirt; 0.7 shirt | 5.7 body; 2.0 right upper arm | 3.1; 1.3 |
+| `seq1` 45.13, hers | 2.4 shirt; 0.7 shirt | 5.1 body; 1.5 right upper arm | 2.7; 0.8 |
+| `forward_ochos` 3.03, hers | 2.1 shirt; 0.6 shirt | 5.0 body; 1.9 right upper arm | 2.9; 1.3 |
+| `molinete_left` 2.10, hers | 2.8 shirt; 0.6 shirt | 4.3 body; -0.2 right upper arm | 1.5; -0.8 |
+| `back_ochos` 6.93, hers | 1.8 shirt; 0.1 shirt | 4.2 right upper arm; 0.3 right upper arm | 2.4; 0.2 |
+| `cadencia_left_half_turn` 1.83, hers | 2.8 shirt; 0.2 shirt | 4.0 body; 0.0 right upper arm | 1.2; -0.2 |
+| `molinete_left` 8.23, his | 7.2 body; 2.0 body | 7.0 body; 1.9 body | -0.2; -0.1 |
+
+(cm; "shirt" is his shirt mesh, "body" her skin mesh in the laying's column and the probe
+in Contacts'.) Every gap is the difference between the two readers, to the tenth; no stage
+accounts for any of it.
+
+- **Hers.** Her fingertips are at his shoulder. There the posed mesh is his shirt over the
+  shoulder and upper arm. The probe reads either its torso (`body`), with the shoulder's
+  arm faces cut away, which reads 1.2 to 3.1 cm further off, or his upper arm's capsule.
+  Under her palm the probe reads his upper arm's capsule, from 0.8 cm nearer than the
+  sleeve to 1.3 cm further.
+- **His palm in `molinete_left` at 8.23.** On her back the probe and the posed mesh agree
+  to 0.1 cm: the rigid carry against the skinning. That tenth sits across `PALM_ON`: the
+  laying reads 2.01 cm, off, so item 6 does not close; Contacts reads 1.9x, on, and warns
+  the tip.
+- **His other warned tips** (in the same seven clips) part by 0.0 to 0.3 cm, for the same
+  reason: `forward_ochos` 2.40, 3.2 / 3.2; `cadencia_left_half_turn` 3.33, 3.3 / 3.2;
+  `molinete_right` 11.47, 3.6 / 3.4; `seq1` 43.03, 4.0 / 4.0; `turns1` 11.33, 4.0 / 3.7.
+
+For item 13, then: no stage moves the hand after the search, so the cure is the reader.
+
+**Ruling on items 12 and 13: the fingertip and the palm are read on what is drawn (Fable,
+2026-12-15) [a check's measure changes: for review].** Branch `fable-2013-6`, on
+`solver-2013` (`d65c618`). Docs only; nothing baked by me. The limits stand: `FINGER_OFF` 3
+cm, `PALM_ON` 2 cm, and the lines of SOLVER 17.6. What changes is the surface two of
+Contacts' lines are measured to.
+
+*Item 12: accepted.* It answers the question exactly: nothing moves after the search, and
+the whole gap is between two readers of two different surfaces.
+
+*Item 13: withdrawn; I had it the wrong way round.* I wrote "item 6 closes on what Contacts
+will read" taking Contacts' reading for the true one. Item 12 shows it is the other one
+that is true at his shoulder, and Opus's trial shows what following the wrong one does: a
+finger sent after a surface that is not there (`forward_ochos`, nothing under the tip
+within 3.5 cm) or through his real shirt toward it (`molinete_left`). The code is rightly
+not kept.
+
+*The ruling: yes. Contacts reads `FINGER_OFF` and `palm_on` on the partner's posed mesh, as
+it already reads the hand's depth.* Two reasons, either enough.
+- *The lesson.* In the back ocho lesson's close-up her four fingers lie on his sleeve, and
+  through both ocho lessons her hand is on his upper arm at the shoulder. The sleeve is the
+  posed mesh. The question the check asks is the one a viewer asks, "is the fingertip on
+  him", and what the viewer sees him as is his skin and clothes as posed.
+- *The geometry.* The probe is his rest mesh with the arm's faces cut away, carried rigidly
+  by the nearest torso bone, with a capsule for each quarter of an arm bone. It was made to
+  be fast and to say where an arm may go; at his shoulder and upper arm, which is where
+  every one of her warned fingertips is, it has no sleeve at all. A distance to a capsule
+  inside a sleeve that has been cut away is not a distance to him, and it is 1.2 to 3.1 cm
+  too large there. The same check already trusts the posed mesh for how deep a hand is in
+  him; reading "how far off" and "how deep in" from two different bodies is the fault.
+
+This is not a limit loosened to make numbers pass, and it is made so that it cannot hide
+anything: the motion does not change by one bit, both readings are printed side by side for
+this round, and wherever the posed mesh reads further off than the probe did, that larger
+number is the one that warns. Item 15.
+
+**Items, for Opus.** After item 14, or beside it: it touches no motion.
+
+15. **Contacts reads the fingertip's distance and the palm's on the posed mesh.**
+    `FINGER_OFF` and `palm_on` (and the "longest off" and "furthest off" that go with the
+    palm) are measured to the partner's posed mesh, by the reader the laying and
+    `posed_measure` use. The probe stays what it is for everything else: the clear solve,
+    the arm rows, the tables. Where Contacts cannot pose a mesh (`tango anim contacts` from
+    the anim files alone), it takes these numbers as the bake wrote them, and says so.
+    Acceptance:
+    - Every anim file the same to the byte as on `k1` (all 30): only readings change.
+    - The built note has, for every clip and both hands, the fingertip off and the palm on
+      by the probe (`k1`'s) and by the posed mesh, side by side. Her seven of item 12 read
+      within 0.3 cm of what the laying read (2.9, 2.6, 2.4, 2.1, 2.8, 1.8, 2.8 cm).
+    - Nothing is hidden: every reading that is larger on the posed mesh than on the probe
+      by more than 0.3 cm, and every palm that reads lower by a point or more, is listed
+      with its count, and warns if it is over its limit. The bake prints the probe's
+      reading beside the posed one in the two contact lines for this round.
+    - `molinete_left` at 8.23: one reading for his palm, the same in item 6's test and in
+      Contacts; the note says which side of `PALM_ON` it falls and what his fingertip line
+      then is. Whichever side, it is not moved: if the palm reads on and the finger is
+      still 7 cm off, it warns as now and comes back to me with item 11's cause.
+    - Item 11's cause line still prints under every `FINGER_OFF` warning that is left, and
+      for her fingers it no longer says "not seen".
+    - Three stills looked at before it is called done, close on her hand: `turns1` 5.53,
+      `molinete_right` 8.37, `forward_ochos` 3.03 (the three the probe read 5 to 6 cm
+      off). In each her fingertips are on his shirt as drawn, with no gap a viewer would
+      see larger than the posed reading (2.9, 2.6, 2.1 cm). If a still shows a fingertip
+      plainly in the air, the posed reader is wrong there too, the change is not kept, and
+      the still comes back to me.
+    - A test holds that `FINGER_OFF`, `palm_on` and the hand's depth are read by one
+      reader.
+16. **After item 15, what is left.** No code: the list of every `FINGER_OFF` and palm
+    warning that remains on the posed reading, per clip and hand, with item 11's cause. I
+    rule cures from that list. Expected, to be proved or not: hers fall under 3 cm in most
+    clips; his five held by the pace stay as ruled; `molinete_left`'s is the one to look
+    at.
+
+**For review (a check changed).** Contacts' two lines move from the probe to the posed
+mesh. The limits are the same. About 25 clips warn today for her fingertip on the probe's
+reading (3.0 to 6.0 cm) where the laying's reading on the posed mesh is 1.5 to 2.9, so
+most of those warnings will go, with no change in what is seen. That is the point to
+review: whether the posed mesh is the right surface. My grounds are the lesson's close-up
+(fingers on the sleeve), the probe having no sleeve where the fingers are, and the same
+check already using the posed mesh for depth; the three stills are the guard. Withdrawn:
+item 13, mine and wrong.
+
+**Ruling on item 14 as baked (Fable, 2026-12-16).** Branch `fable-2013-7`, on `solver-2013`
+(`d65c618`). Docs only; nothing baked by me. From the coordinator's report of Opus's bakes
+(`p1` against `k1`); the built note is not written yet. No limit changed.
+
+*(a) Item 14 is kept, run by run, where it leaves fewer turned samples; elsewhere the run
+is as on `k1`.* In `turns1` and `molinete_right` it does all it was asked: no turned sample,
+his fingertip at 3.0 and 2.9 cm, one of her warnings gone, and half the layings. In
+`molinete_left` it clears 4.23 to 4.27 and then turns six samples at 8.23 to 8.40 that
+item 3's places alone had cleared: the elbow going first leaves item 3 a worse start
+there. The item's purpose is a straight wrist, so a run where the elbow first leaves more
+samples turned than item 3 alone is not better for it. Item 17.
+
+*(b) `back_ochos`: not content, and closed. `molinete_left`: mine, as content, next.*
+- `back_ochos` has two samples (3.63, 3.67) at 74 degrees, the elbow stopped on both sides
+  by her and by the table. His fingertip is 2.4 cm there, nothing warns, and two samples
+  of a wrist turned four degrees past the limit is 17.16 doing what a guard is for. Her
+  pivot is not changed for it.
+- `molinete_left` is different in kind: 4.20, 4.30 and 6.40 stay turned whatever goes
+  first, his fingertip is 6 to 7 cm off, the largest thing still to be seen in any hand,
+  and these are her pivots in a figure whose left side has been short of its right all
+  along (20.11: 48 against 52 cm of circle). That is content, and it is mine: how far she
+  turns on those steps and where he stands to her. I owe it as a trial on the readers of
+  item 15 once items 15 and 17 are in, not as a guess now.
+
+*(c) "The gate's 35 degrees a sample": my misquotation; the gate is 45 and it is clean.*
+`release.BODY_JUMP_DEG` is 45 degrees between two anim samples, and no clip is over it on
+`k1` or `p1`. The 35 is the acceptance figure 17.17 wrote for `hand_r`, `lowerarm_r` and
+`upperarm_r` in `back_ochos` and `molinete_right`, met then (24.7, 26.8, 30.6), and I
+carried it into item 14 under the gate's name. So nothing fails the gate, and nothing is
+loosened by saying so. But the number has moved since 17.17: 40.6 and 40.2 in
+`molinete_left`, 37.5 in `molinete_right`, 36.9 in `turns1` on `k1`, 5 to 10 degrees
+nearer the gate than when it was last accepted, and nobody chose that. Item 18 finds out
+when. For item 14 the line is: those bones no worse than on `k1`, which `p1` meets.
+
+**Items, for Opus.**
+
+17. **Each run of turned samples takes the order that leaves fewer.** For each run item 3
+    groups (a new run where the next turned sample is more than half a count on), two
+    ways are scored on the search laying: his elbow first and then item 3's places (item
+    14), and item 3's places alone (as on `k1`). The run keeps the way with fewer samples
+    turned as keyed; equal, the one with his fingertip nearer; equal again, item 3 alone.
+    Acceptance, against `k1` and `p1`:
+    - `turns1`, `molinete_right`: as on `p1` (no sample turned; his fingertip 3.0 and 2.9
+      cm; no warning for his finger in `molinete_right`; her lines within 0.1 cm).
+    - `molinete_left`: at most 3 samples turned as keyed (4 on `k1`, 9 on `p1`): 4.23 to
+      4.27 clear by the elbow, 8.23 to 8.40 clear by item 3; his fingertip at most 7.0 cm
+      and his palm's furthest off at most 4.4 cm, the note giving both.
+    - `back_ochos`: as on `k1` to the line (2 turned; his fingertip 2.4 cm; her fingertip
+      4.2).
+    - `travelling_forward_ochos`: no worse than `k1` in any line; the note says what its
+      run at 2.97 to 3.00 does.
+    - In all five: `hand_r`, `lowerarm_r`, `upperarm_r` no larger a sample than on `k1`;
+      his elbow never in her; no new warning; the gate clean. Every clip without a turned
+      sample the same to the byte.
+    - The note gives the layings and the minutes per clip; no clip takes longer than on
+      `k1`.
+    If scoring both ways costs `seq1` more than its 3 h 30 min, say so before keeping it.
+18. **When his arm's turn a sample left 17.17's 35 degrees: a trace.** For `hand_r`,
+    `lowerarm_r` and `upperarm_r` in `molinete_left`, `molinete_right`, `turns1` and
+    `back_ochos`: the largest turn between two anim samples and its count, on the bakes
+    there are of each stage since 17.17 was accepted (the release at `d643c5e`, `b0`,
+    `i3e`, `f2`, `k1`, and item 17's). The bake prints that line for every clip from now
+    on, beside the gate's. Acceptance: the table in the built note, and the stage named at
+    which each of the four numbers over 35 first appears, with what moves there (item 3's
+    place going out and back, item 6's layings, the content of 20.11 and 20.12). No
+    motion changes. I rule from the table whether it is cured or is the larger figures'
+    and the 35 was the smaller ones'. The gate stays 45 either way.
+
+**Owed by Fable.** `molinete_left` as content: her pivots at 4.20 to 4.30 and 6.40 and his
+fingertip, tried on bakes once items 15 and 17 are in.
+
+**For review.** Corrected: item 14's "under the gate's 35 degrees" was my misquotation of
+17.17's acceptance figure; the gate is 45. Closed without a cure: two turned samples in
+`back_ochos`.
+
+**Built note: item 15 (Opus, 2026-12-16).** On `fable-2013-6` (`28611b6`). No motion
+changed, no limit changed, no content changed. Contacts reads the fingertip off and the palm
+on (with its "longest off" and "furthest off") on the partner's posed mesh, by the reader
+`posed_measure` already uses for the hand's depth; the probe stays for everything else.
+- Built: `posed_measure` reads each resting hand's spheres on the posed mesh at every
+  sample Contacts keeps and at every sample a hand was recorded; `Contacts.posed_hands`
+  makes the palm, the fingertip and the heel from those (`hand_read`, one function for
+  both readers) and keeps the probe's beside them. The two contact lines give the posed
+  reading, then the probe's ("the probe X cm (finger, count); there on the posed mesh Y
+  cm, the palm Z cm"), and say which reader they are on. A posed reading further than the
+  probe's by more than 0.3 cm, or a palm lower by a point or more, gets a NOTE under its
+  line. The contact table names the reader; `tango anim contacts`, which has no mesh to
+  pose, takes the numbers as the bake wrote them and says which reader that was.
+- Baked again against `k1`: tag `q2` (item 15 alone) for `forward_ochos`,
+  `molinete_right`, `turns1`, `warmup` and the weight changes; `r1` (item 15 with item 14,
+  which touches only the clips with a turned wrist, none of these) for the 20 others
+  listed. Every one of the 26 anim files differs from `k1`'s in `contacts` alone.
+  `molinete_left`, `back_ochos`, `cadencia_left_half_turn` and `seq1` are baking (`q2`);
+  their rows follow.
+
+| clip | her tip, probe / posed (cm) | her palm on (%) | his tip | his palm on |
+|---|---|---|---|---|
+| `baldosa` | 3.5 / 2.9 | 100 / 100 | 2.0 / 2.4 | 74 / 74 |
+| `cadencia_in_place` | 3.7 / 2.5 | 100 / 100 | 1.5 / 1.7 | 100 / 100 |
+| `cadencia_in_place_right` | 3.2 / 2.5 | 100 / 100 | 1.4 / 1.7 | 100 / 100 |
+| `cadencia_left_turn` | 3.6 / 2.6 | 100 / 100 | 2.1 / 2.6 | 93 / 93 |
+| `cadencia_right_turn` | 3.9 / 3.0 | 100 / 100 | 2.4 / 2.7 | 100 / 100 |
+| `cruzada` | 3.5 / 2.9 | 100 / 100 | 2.1 / 2.5 | 68 / 68 |
+| `forward_ochos` | 5.0 / 3.0 | 99 / 100 | 3.2 / 3.2 | 100 / 100 |
+| `hesitation` | 3.7 / 2.5 | 100 / 100 | 1.4 / 1.7 | 100 / 100 |
+| `molinete_right` | 5.7 / 2.9 | 99 / 100 | 3.4 / 3.6 | 100 / 100 |
+| `resolution` | 3.4 / 2.7 | 100 / 100 | 1.9 / 2.2 | 96 / 96 |
+| `resolution_touch` | 3.0 / 2.7 | 100 / 100 | 1.9 / 2.3 | 96 / 96 |
+| `resolution_turn_left` | 3.2 / 2.6 | 100 / 100 | 2.0 / 2.5 | 87 / 87 |
+| `salida` | 3.5 / 2.7 | 100 / 100 | 2.2 / 2.5 | 81 / 81 |
+| `seq1b` | 3.7 / 3.0 | 100 / 100 | 2.0 / 2.4 | 87 / 87 |
+| `seq2` | 3.8 / 2.6 | 100 / 100 | 1.9 / 2.3 | 99 / 99 |
+| `side_step_left` | 3.3 / 2.6 | 100 / 100 | 1.3 / 1.6 | 100 / 100 |
+| `side_step_right` | 2.9 / 2.0 | 100 / 100 | 2.1 / 1.9 | 92 / 91 |
+| `travelling_back_ochos` | 3.3 / 2.9 | 100 / 100 | 2.5 / 2.9 | 100 / 100 |
+| `travelling_forward_ochos` | 3.8 / 2.9 | 100 / 100 | 2.9 / 3.0 | 100 / 100 |
+| `turns1` | 6.0 / 3.1 | 100 / 100 | 3.7 / 4.0 | 100 / 100 |
+| `walk_in` | 3.7 / 2.6 | 100 / 100 | 1.3 / 1.7 | 100 / 100 |
+| `walk_in_right` | 2.9 / 2.1 | 100 / 100 | 1.4 / 1.7 | 100 / 100 |
+| `walk_out` | 2.8 / 2.6 | 100 / 100 | 1.8 / 2.5 | 78 / 78 |
+| `warmup` | 3.8 / 2.6 | 100 / 100 | 1.4 / 1.7 | 100 / 100 |
+| `weight_change_left` | 2.0 / 1.0 | 100 / 100 | 1.3 / 1.6 | 100 / 100 |
+| `weight_change_right` | 2.8 / 2.0 | 100 / 100 | 1.3 / 1.6 | 100 / 100 |
+
+- Her item 12 tips, on the posed mesh at the same count: `turns1` 5.53 2.9 (the laying
+  2.9), `molinete_right` 8.37 2.6 (2.6), `forward_ochos` 3.03 2.1 (2.1). The other four
+  follow with their clips.
+- Listed, as asked: his fingertip reads further on the posed mesh by 0.3 cm or more in
+  `walk_out` (1.8 → 2.5), `cadencia_left_turn` (2.1 → 2.6), `resolution_turn_left` (2.0 →
+  2.5), `baldosa`, `cruzada`, `seq1b`, `resolution_touch`, `travelling_back_ochos`,
+  `walk_in` (0.4), `cadencia_right_turn`, `resolution`, `seq2`, `turns1` (0.3). None of
+  these goes over `FINGER_OFF` except `turns1`'s, which warned on the probe too (3.7 →
+  4.0). One palm reads a point lower: his in `side_step_right`, 92 → 91 %, inside its
+  limit. Why his read further on the posed mesh is not traced here.
+- Her fingertip warnings go in every clip but `turns1`, where the posed mesh finds her
+  pinky 3.1 cm off at 7.50 (the probe found her ring 6.0 at 5.53). Item 11's line under it
+  gives (iv), nothing under the tip within the knuckle's sweep, and no longer "not seen".
+- The stills (textured, the shoulder view): `turns1` 5.53, `molinete_right` 8.37 and
+  `forward_ochos` 3.03 each show her fingertips on his jacket, with no gap larger than
+  the posed reading. Kept.
+
 **Built note: the knuckle within `CURL_SPEED` (Opus, 2026-12-16).** On `a45307b`; release 5's
 finger gate (`FINGER_JUMP_DEG`, 6 degrees an anim sample against the parent bone) failed
 `forward_ochos`: her left `pinky_01_l` turned 6.01 degrees at 4.47 (sample 97), 6.00 at 4.27
@@ -9868,3 +10243,206 @@ and 5.50 at 4.33. No limit changed, no content changed.
 - The other 29 clips of the release pass the gate as baked. Nearest: `seq1` 5.50,
   `molinete_right` 4.50, `molinete_left` and `turns1` 4.00, the same cause. They take the
   fix with the next full bake.
+
+**Ruling on items 14 and 17 as baked, and on item 18's table (Fable, 2026-12-16).** Branch
+`fable-2013-8`. Docs only; nothing baked by me. From the coordinator's report of Opus's
+bakes (`t17` against `k1`) and of item 18's trace, before either built note is pushed. No
+limit changed.
+
+*Items 14 and 17: accepted, with one change (item 19).* Every line about the motion is met:
+`molinete_left` has one turned sample where it had four, `turns1` and `molinete_right`
+none, two warnings gone in `turns1`, nothing new, the gate clean.
+
+*1. "No clip takes longer than on `k1`": that line gives way.* It was mine, it is about
+minutes of a bake and not about the dance, and Opus shows it cannot hold beside the rest:
+a run that never clears has to be scored both ways to know that. `molinete_left` at 48
+minutes, `back_ochos` at 31 and `turns1` at 95 are accepted. The six hours of the timeout
+stand. What I still want from the built note is `seq1`'s time on this code, alone.
+
+*2. `back_ochos`: it keeps the table's way; a gain that the last laying does not confirm
+is not a gain.* The 0.1 cm of her fingertip (4.3 against 4.2 on the probe, 1.9 against 1.8
+on the posed mesh) I would have passed. What I do not pass is the reason for it: the
+elbow-first way was kept for one sample fewer on the search laying, the last laying turned
+both samples anyway, and his wrist's twist there is now +16 and +19 where it was +8 and
++12, with a swing of 10 degrees in one sample. That is a worse wrist for nothing. A second
+laying to check every choice would cost what line 1 has just given away, so the rule is
+made at the choice instead: item 19.
+
+*Item 18's table: two faults of the bake, one cost of item 3.*
+- *`molinete_left`, `hand_r` 40.6 and `lowerarm_r` 40.2 at 6.33 to 6.40; `molinete_right`
+  (and `turns1`) `lowerarm_r` 37.5 at 9.67.* Both are 17.16's twist D changing side inside
+  a tenth of a count: +15, -41, +17 in the one, -23 to +15 in the other, with the solver's
+  own samples alternating between -23 and -1 from 9.40 on where the anim file's 15 a count
+  hides it. A wrist that flips from one side to the other and back in two samples is not a
+  thing the larger figures need; it is a rule answering sample by sample with no memory.
+  The lessons' wrist is straight and still. It appeared with her new motion (20.11 items 9
+  to 12, 20.12 items 1, 2 and 5) because her back now passes the place where the rule
+  changes its mind. It is cured in the rule: item 20. `molinete_left`'s one remaining
+  turned sample, 6.40, is this same place, so it is the bake's and not content.
+- *`molinete_left`, `upperarm_r` 35.6 at 8.27.* Item 3's place going out and back; 32.9
+  before it. Half a degree over a figure 17.17 wrote for two other clips, as the price of a
+  hand that stays on her back: accepted, and item 20's bakes will show whether it is still
+  there.
+- The gate stays 45. 17.17's 35 stands as what his arm should stay under, and item 20
+  takes the two flips back under it.
+
+**Items, for Opus.**
+
+19. **The elbow goes first only where that clears the run, or wins by two.** In item 17's
+    choice, the elbow-first way is kept for a run only if on the search laying it leaves
+    no sample of the run turned, or at least two fewer than item 3's places alone. Otherwise
+    the run is item 3's alone, as on `k1`. Acceptance:
+    - `back_ochos`: the table's way; the same to the byte as `k1`'s successor without item
+      14 (`s0`), or the difference stated; 2 turned, his fingertip 2.4 cm, her fingertip as
+      there.
+    - `molinete_left`, `molinete_right`, `turns1`, `travelling_forward_ochos`: as on `t17`
+      to the line (1, 0 and 0 turned; his fingertip 6.8, 2.9, 3.0 cm), and the built note
+      says for each run which way it took and by what score.
+    - No new warning; the gate clean; the layings and minutes per clip in the note.
+20. **17.16's twist does not change side and back inside a run.** Where 17.16 turns his
+    laid fingers, D keeps the side it took when the run began until the wrist has been
+    unturned for half a count, and between two solver samples it changes by no more than
+    the turn `hold_turn` allows a resting hand (300 degrees a count: 10 a solver sample).
+    Where holding the side would ask the wrist for more than its limit, the hand's place
+    gives first (item 3), as it does now. Acceptance, against item 19's bakes:
+    - `molinete_left`: `hand_r` and `lowerarm_r` at most 35 degrees an anim sample (40.6
+      and 40.2 at 6.33 to 6.40); D on one side from 6.30 to 6.40.
+    - `molinete_right` and `turns1`: `lowerarm_r` at most 35 (37.5 and 36.9 at 9.67); the
+      solver's samples from 9.40 to 9.67 no longer alternate (D between neighbours within
+      10 degrees).
+    - In all clips: no arm bone of his larger an anim sample than on item 19's bakes; the
+      samples turned as keyed no more; his fingertip and palm no worse by more than 0.3 cm
+      and 1 point; her lines within 0.2 cm; no new warning; the gate clean. Every clip
+      whose wrist is never turned the same to the byte.
+    - The bake's line of item 18 (the largest arm turn a sample, per clip) shows no clip
+      over 35 but `molinete_left`'s `upperarm_r`, and gives that one's number.
+    If a held side leaves more samples turned, or takes a fingertip further off than that,
+    the numbers come back to me before it is kept.
+
+**Owed by Fable, narrowed.** `molinete_left` as content is now his fingertip alone (6.8 cm
+near 8.2); its turned sample at 6.40 is item 20's.
+
+**For review.** Given way: my line "no clip takes longer than on `k1`". Not a limit, and
+said why. Accepted without cure: `upperarm_r` 35.6 in `molinete_left`.
+
+**Built note: item 15, the last four clips (Opus, 2026-12-16).** Baked `q2` (item 15 alone, on
+`k1`'s code) like the 26 above; each anim file differs from `k1`'s in `contacts` alone.
+
+| clip | her tip, probe / posed (cm) | her palm on (%) | his tip | his palm on |
+|---|---|---|---|---|
+| `back_ochos` | 4.2 / 2.9 | 100 / 100 | 2.4 / 2.8 | 100 / 100 |
+| `cadencia_left_half_turn` | 4.0 / 2.9 | 100 / 100 | 3.2 / 3.3 | 100 / 100 |
+| `molinete_left` | 4.3 / 3.0 | 99 / 100 | 7.0 / 6.8 | 99 / 98 |
+| `seq1` | 5.1 / 4.1 | 100 / 100 | 4.0 / 4.0 | 100 / 100 |
+
+- Her item 12 tips on the posed mesh at the same count: `molinete_left` 2.10 2.8 (the
+  laying 2.8), `back_ochos` 6.93 1.8, `cadencia_left_half_turn` 1.83 2.8, `seq1` 45.13 2.4.
+- Her fingertip still warns in `seq1`: the posed mesh finds her pinky 4.1 cm off at 42.10
+  (the probe her middle 5.1 at 45.13). His warn as on the probe in `seq1` (4.0 at 43.03),
+  `molinete_left` (6.8 at 8.20; the probe 7.0 at 8.23) and `cadencia_left_half_turn` (3.3 at
+  3.33).
+- `molinete_left` at 8.23, where the probe read his middle tip 7.0: the posed mesh reads the
+  tip 7.2 and the palm 2.0 cm, just past `PALM_ON`, so the palm is off there and the tip is
+  not counted; the laying's own reading there is the same (2.01).
+- Added to the lists: his tip reads further on the posed mesh in `back_ochos` (2.4 → 2.8);
+  his palm a point lower in `molinete_left` (99 → 98 %, longest off 0.13 → 0.27 counts).
+
+**Built note: item 18 (Opus, 2026-12-16).** No motion, limit or content changed.
+- Built: `fingers.his_arm_turns` takes `hand_r`, `lowerarm_r` and `upperarm_r` against their
+  parents from an anim file, as 17.19's arm rows do, and `tango anim render` prints, after the
+  file is written, the gate's line ("gate: clean", or what `jumpy_clips` and the uncleared
+  check find) and under it "his right arm's largest turn a sample, against the parent", each
+  bone with its count, marked where over 35 (`ARM_SAMPLE_MOST`, 17.17's figure). `tango anim
+  arm <clips> --tags a,b,...` gives the table below from any bakes, with the first over 35.
+- The stages: `h3235688` is 17.17's commit baked today at its own source and content;
+  `b0` has the release's (`d643c5e`) source and content; then `i3e`, `f2`, `k1` and item 17's
+  `t17`.
+
+| clip | bone | 17.17 | `b0` | `i3e` | `f2` | `k1` | `t17` |
+|---|---|---|---|---|---|---|---|
+| `molinete_left` | `hand_r` | 24.9 (5.93) | 40.6 (6.33) | 40.5 (6.33) | 40.3 (6.33) | 40.6 (6.33) | 40.6 (6.33) |
+| `molinete_left` | `lowerarm_r` | 13.9 (5.93) | 40.2 (6.40) | 40.2 (6.40) | 39.9 (6.40) | 40.2 (6.40) | 40.2 (6.40) |
+| `molinete_left` | `upperarm_r` | 12.7 (1.13) | 32.9 (6.33) | 35.6 (8.27) | 40.5 (8.27) | 35.6 (8.27) | 35.6 (8.27) |
+| `molinete_right` | `hand_r` | 27.9 (5.13) | 25.8 (9.67) | 25.8 (9.67) | 18.8 (6.07) | 25.8 (9.67) | 25.8 (9.67) |
+| `molinete_right` | `lowerarm_r` | 28.5 (5.13) | 37.5 (9.67) | 37.5 (9.67) | 31.0 (11.40) | 37.5 (9.67) | 37.5 (9.67) |
+| `molinete_right` | `upperarm_r` | 39.1 (5.13) | 29.3 (9.67) | 29.3 (9.67) | 24.2 (11.40) | 29.3 (9.67) | 29.3 (9.67) |
+| `turns1` | `hand_r` | | 25.8 (9.67) | 28.9 (7.53) | 18.8 (6.07) | 28.7 (7.53) | 25.8 (9.67) |
+| `turns1` | `lowerarm_r` | | 36.9 (9.67) | 36.9 (9.67) | 31.0 (11.40) | 36.9 (9.67) | 36.9 (9.67) |
+| `turns1` | `upperarm_r` | | 29.4 (9.67) | 29.4 (9.67) | 24.2 (11.40) | 29.4 (9.67) | 29.4 (9.67) |
+| `back_ochos` | `hand_r` | | 12.5 (3.47) | 12.5 (3.47) | 12.0 (3.60) | 7.0 (5.47) | 7.0 (5.47) |
+| `back_ochos` | `lowerarm_r` | | 16.9 (3.87) | 16.9 (3.87) | 17.5 (3.87) | 10.4 (0.60) | 10.4 (0.60) |
+| `back_ochos` | `upperarm_r` | | 25.2 (3.60) | 25.2 (3.60) | 25.3 (3.60) | 8.1 (4.00) | 8.1 (4.00) |
+
+- Where each first passes 35, bisected over the commits from 17.17 to the release, each baked
+  at its own source and content on today's bodies:
+  - `molinete_left` `hand_r` 40.6 and `lowerarm_r` 40.2 (6.33, 6.40): at `05a49b7`, 20.12
+    items 1, 2 and 5 (her way round the standing shoe, her hips level); 13.9 and 16.7 the
+    commit before. What moves: 17.16's twist D, +15 at 6.30, -41 at 6.33, +17 at 6.40, where
+    his forearm is steepest (bend asked 76, e 72 to 74).
+  - `molinete_right` `lowerarm_r` 37.5 and `turns1`'s 36.9 (9.67): at `7bbb742`, 20.11
+    items 9 to 12 (the peel let go, the neck, her give, the fingers as keyed); 27.6 and
+    27.6 the commit before. What moves: D from -23 at 9.60 to +15 at 9.67 as the
+    bend asked rises from 65 to 71; the solver's samples between alternate D between -23
+    and -1 from 9.40 on, which the anim file, at 15 a count, does not show. On `f2` his hand
+    lay at phi +27 to +29 there and D stayed between -7 and +11.
+  - `molinete_left` `upperarm_r` 35.6 (8.27): at `i3e`, item 3's place going out and back
+    over 8.07 to 8.47 (32.9 on `b0`).
+- 17.17's own figures (24.7, 26.8, 30.6) do not come back on 17.17's commit baked today:
+  `molinete_right` reads 27.9, 28.5 and 39.1 there (`upperarm_r` at 5.13), on today's bodies.
+  That one is under 35 on every later stage.
+
+**Built note: items 14, 17 and 19 (Opus, 2026-12-16).** On `solver-2013` with release 5's
+knuckle fix (`4236c37`) and the rulings of `fable-2013-8`. No limit changed, no content
+changed.
+- Built, item 14: where 17.16 turns his wrist for a forearm steeper than `WRIST_REST`, his
+  elbow's scan (`elbow_scan`) swings it about the line from his shoulder to his wrist, 5
+  degrees a step either way, while his table's cell there is no deeper than his path's and his
+  arm stays out of her mesh, up to 60 degrees; `elbow_choice` takes the least swing that brings
+  the forearm to `WRIST_REST`, else the one that brings it lowest. The swings are eased as the
+  table's path is (`elbow_shift`) and added to his path's phi.
+- Built, item 17: each run of turned samples (as item 3 groups them) is laid in its ways in
+  turn (`run_states`): the table's place alone; with his elbow first, where the first try found
+  it would swing (`ELBOW_FIRST`); then item 3's places, each alone and with his elbow first.
+  A run that leaves nothing turned and his fingertip within `FINGER_OFF` is done. When no run
+  moves on, each goes once to its best way: fewest turned, then the fingertip (5 mm apart as
+  good), then item 3 alone, then the first tried. (Tried: his elbow's places first, then item
+  3's alone: the same to the line in every clip, the same tries.)
+- Built, item 19: a run keeps a way with his elbow first only if on the search laying some such
+  way left none of its samples turned, or `ELBOW_WINS_BY` (2) fewer than item 3's places alone
+  at their best (`elbow_may`). The note gives each run's way, its score and the other way's
+  best (`elbow_kept`).
+- Each run, as baked (tag `t19`; `seq1` on item 17's code, `t17i`, where item 19 takes the
+  same way):
+
+| clip | run | way kept, turned / his tip (cm) | the other way's best |
+|---|---|---|---|
+| `back_ochos` | 3.63 to 3.67 | table alone, 2 / 3.0 | elbow at the table, 1 / 2.8: neither clear nor 2 fewer |
+| `molinete_left` | 4.13 to 4.40 | elbow at +0.2, 0 / 2.8 | alone at +0.2, 7 / 8.3 |
+| `molinete_left` | 6.40 | table alone, 1 / 3.0 | his elbow would not swing |
+| `molinete_left` | 8.07 to 8.47 | alone at -0.0, 0 / 7.0 | elbow at -0.0, 2 / 3.0 |
+| `molinete_right` | 7.30 to 7.57 | elbow at the table, 0 / 2.9 | table alone, 9 / 3.0 |
+| `molinete_right` | 11.27 to 11.47 | elbow at the table, 0 / 3.0 | table alone, 3 / 2.9 |
+| `turns1` | 7.33 to 7.57 | elbow at the table, 0 / 2.9 | table alone, 8 / 2.9 |
+| `turns1` | 11.27 to 11.47 | elbow at the table, 0 / 3.0 | table alone, 3 / 3.0 |
+| `travelling_forward_ochos` | 5.40 to 5.83 | alone at +0.1, 0 / 2.9 | his elbow would not swing |
+| `seq1` | 45.43 | elbow at the table, 0 / 3.0 | table alone, 1 / 3.0 |
+
+- Against the acceptance: `molinete_left` 1 sample turned (6.40; 4 on `k1`), his fingertip 6.8
+  cm (the probe 7.0), his palm's furthest off 3.6 cm (4.4); `molinete_right` and `turns1` none
+  turned, his fingertip 2.9 and 3.0 cm, no warning for his finger, her lines as on `p1`; two
+  warnings gone in `turns1`. `molinete_left`, `molinete_right`, `turns1` and
+  `travelling_forward_ochos` are the same to the byte as item 17's bakes. `travelling_forward_ochos`
+  is the same to the byte as `k1`'s code (`s0`): its old run at 2.97 to 3.00 is no run on either
+  (his forearm at e 73 with D +15, as laid, his fingertip 1.8 cm), and his elbow would swing for
+  none. In all five `hand_r`, `lowerarm_r` and `upperarm_r` are no larger than on `k1`
+  (`turns1`'s `hand_r` 28.7 → 25.8), his arm 0.0 cm in her, no new warning, the gate clean.
+- `back_ochos` keeps the table's way: 2 turned, his fingertip 2.4 cm on the probe (2.8 on the
+  posed mesh), her lines as on `s0`. Not the same to the byte as `s0`: every bone of his is,
+  but her left hand differs by at most 0.33 degrees in 9 samples near 0.07 to 0.40, carried
+  from the tries laid before the last. Not traced: what `kept_counts` lists is put back before
+  each try, and her give's tables are made again; what carries it is not found.
+- Layings and minutes (under the load of three to five bakes at once; `k1` in brackets):
+  `back_ochos` 16 in 7 tries, 26 min (10 in 4, 20 on `s0`); `molinete_left` 17 in 7, 40 min (11
+  in 4, 27); `molinete_right` 6 in 2, 17 min (10 in 4, 29); `turns1` 12 in 5, 92 min (10 in 4,
+  81); `travelling_forward_ochos` 5 in 2, 8 min (5 in 2, 8); `seq1` 7 in 2, 117 min (10 in 3,
+  161). As ruled, a clip whose runs never clear lays more.

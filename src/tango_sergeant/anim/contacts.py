@@ -41,14 +41,22 @@ def table(anim: Path, names: list[str], tag: str | None = None) -> list[str]:
     """Markdown lines: one row per clip (cm deepest @ count; counts c)."""
     lines = [HEAD, HEAD_RULE]
     missing = []
+    readers: dict[str, list[str]] = {}
     for name in names:
         t = read(anim, name, tag)
         if t is None:
             missing.append(name)
             continue
         lines.append(row(name, t))
+        readers.setdefault(t.get("her", {}).get("reader", "the probe"), []).append(name)
     if missing:
         lines.append(f"not measured: {', '.join(missing)}")
+    # SOLVER 20.13, item 15: the palm and the fingertip are read on the partner's posed mesh by
+    # the bake; read from the anim files alone, they are taken as the bake wrote them.
+    for reader, clips in readers.items():
+        lines.append(
+            f"palm on and fingertip off as the bake read them, on {reader}: {', '.join(clips)}"
+        )
     return lines
 
 

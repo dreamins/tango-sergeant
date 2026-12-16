@@ -1354,6 +1354,17 @@ def _render_names(lib: choreo.Library, names: list[str] | None) -> list[str]:
     return [name for name, figure in lib.figures.items() if not figure.hidden]
 
 
+def _print_gate(out: Path, stem: str) -> None:
+    """After a bake: the publish gate on the clip (its motion jumps and limbs left in the
+    partner), and beside it his resting arm's largest turn a sample (SOLVER 20.13, item 18)."""
+    from . import release
+    from .anim.fingers import his_arm_line, his_arm_turns
+
+    problems = release.jumpy_clips(out, [stem]) + release.uncleared_clips(out, [stem])
+    typer.echo("gate: " + ("; ".join(problems) if problems else "clean"))
+    typer.echo(his_arm_line(his_arm_turns(out / f"{stem}.anim.json")))
+
+
 @anim_app.command("render")
 def anim_render(
     names: Annotated[
@@ -1497,6 +1508,7 @@ def anim_render(
             os.replace(f, out / f.name)
         shutil.rmtree(staging, ignore_errors=True)
         typer.echo(f"wrote {', '.join((out / f.name).as_posix() for f in made)}")
+        _print_gate(out, stem)
     if failed:
         done = "rendered anyway" if despite_checks else "not rendered"
         typer.secho(f"{failed} {done}: the motion checks failed", fg=typer.colors.RED)
@@ -1763,6 +1775,42 @@ def anim_fingers(
                 typer.echo("  " + describe(m))
             for arm, rows in arm_moves(f):
                 typer.echo("  " + describe_arm(arm, rows))
+
+
+@anim_app.command("arm")
+def anim_arm(
+    names: Annotated[list[str], typer.Argument(help="Clips.")],
+    tags: Annotated[
+        str,
+        typer.Option(
+            help="The bakes to read, oldest first, comma-separated: <name>-<tag>.anim.json; "
+            '"app" for <name>.anim.json.'
+        ),
+    ] = "app",
+) -> None:
+    """His resting arm's largest turn a sample against the parent, hand_r, lowerarm_r and
+    upperarm_r, per clip across bakes (SOLVER 20.13, item 18): a table, with the first bake in
+    which each bone is over 35 degrees a sample (17.17's acceptance)."""
+    from .anim.blender_run import anim_out
+    from .anim.fingers import ARM_SAMPLE_MOST, HIS_ARM, his_arm_turns
+
+    out = anim_out()
+    order = [t.strip() for t in tags.split(",") if t.strip()]
+    typer.echo("| clip | bone | " + " | ".join(order) + " | first over 35 |")
+    typer.echo("|---|---|" + "---|" * len(order) + "---|")
+    for name in names:
+        found = {}
+        for t in order:
+            f = out / (f"{name}.anim.json" if t == "app" else f"{name}-{t}.anim.json")
+            found[t] = his_arm_turns(f) if f.exists() else None
+        for bone in HIS_ARM:
+            cells, first = [], "-"
+            for t in order:
+                v = (found[t] or {}).get(bone)
+                cells.append("not baked" if v is None else f"{v[0]:.1f} ({v[1]:.2f})")
+                if v is not None and v[0] > ARM_SAMPLE_MOST and first == "-":
+                    first = t
+            typer.echo(f"| `{name}` | `{bone}` | " + " | ".join(cells) + f" | {first} |")
 
 
 @anim_app.command("sheet")

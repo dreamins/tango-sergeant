@@ -3,6 +3,7 @@ her hand keeps one place while the embrace is open. The bake runs inside Blender
 parts are taken from its source here (as test_bake_hands.py)."""
 
 import ast
+import math
 import re
 from pathlib import Path
 
@@ -53,28 +54,114 @@ def test_the_fingertip_off_as_contacts_reads_it():
 
 
 def test_each_run_tries_the_next_place_while_its_wrist_turns_or_its_tip_is_off():
-    fns = bake_functions("runs_scored", "runs_next", "runs_best")
-    run_a = {"lo": 10, "hi": 14, "i": -1, "scores": {}, "places": [0.1, -0.1]}
-    run_b = {"lo": 40, "hi": 41, "i": -1, "scores": {}, "places": [0.1, -0.1]}
+    fns = bake_functions("run_states", "runs_scored", "runs_next", "elbow_may")
+    fns["ELBOW_WINS_BY"] = int(constant("ELBOW_WINS_BY"))
+    alone = fns["run_states"](False, 2)
+    assert alone == [("alone", -1), ("alone", 0), ("alone", 1)]  # item 3 alone, as before
+    run_a = {"lo": 10, "hi": 14, "at": 0, "states": alone, "scores": {}, "places": [0.1, -0.1]}
+    run_b = {"lo": 40, "hi": 41, "at": 0, "states": alone, "scores": {}, "places": [0.1, -0.1]}
     runs = [run_a, run_b]
     # At the table's places: both turn; a sample near neither is told apart.
     tips = {12: 0.02, 40: 0.08}
     outside = fns["runs_scored"](runs, [8, 11, 12, 41, 70], tips, 3, 0.03)
-    assert outside == [70] and run_a["scores"] == {-1: (3, 0.02)} and not run_a["done"]
-    assert fns["runs_next"](runs) and run_a["i"] == 0 and run_b["i"] == 0
+    assert outside == [70] and run_a["scores"] == {("alone", -1): (3, 0.02)}
+    assert not run_a["done"]
+    assert fns["runs_next"](runs, 0.005) and run_a["at"] == 1 and run_b["at"] == 1
     # At the next places: a no longer turns, its tip within 3 cm, and is done; b no longer turns
     # but its fingertip is 5 cm off, and it goes on.
     fns["runs_scored"](runs, [], {12: 0.01, 40: 0.05}, 3, 0.03)
-    assert run_a["done"] and not run_b["done"] and run_b["scores"][0] == (0, 0.05)
-    assert fns["runs_next"](runs) and run_a["i"] == 0 and run_b["i"] == 1
+    assert run_a["done"] and not run_b["done"] and run_b["scores"]["alone", 0] == (0, 0.05)
+    assert fns["runs_next"](runs, 0.005) and run_a["at"] == 1 and run_b["at"] == 2
+    # b has no place left: each run at its best, once: a where it stopped; b where it did not
+    # turn, its tip 5 cm off.
     fns["runs_scored"](runs, [41], {40: 0.01}, 3, 0.03)
-    assert not fns["runs_next"](runs)  # b has no place left
-    # Each run at its best: a where it stopped; b where it did not turn, its tip 5 cm off.
-    assert fns["runs_best"](runs, 0.005) and run_a["i"] == 0 and run_b["i"] == 0
-    assert not fns["runs_best"](runs, 0.005)
+    assert fns["runs_next"](runs, 0.005) and run_a["at"] == 1 and run_b["at"] == 1
+    assert not fns["runs_next"](runs, 0.005)
     # Tips as near as 5 mm count as equal: the first tried wins.
-    run_c = {"lo": 0, "hi": 0, "i": 0, "places": [0.1], "scores": {-1: (0, 0.051), 0: (0, 0.049)}}
-    assert fns["runs_best"]([run_c], 0.005) and run_c["i"] == -1
+    scores = {("alone", -1): (0, 0.051), ("alone", 0): (0, 0.049)}
+    run_c = {"lo": 0, "hi": 0, "at": 1, "states": alone[:2], "places": [0.1], "scores": scores}
+    run_c["done"] = True
+    assert fns["runs_next"]([run_c], 0.005) and run_c["at"] == 0
+
+
+def test_each_run_keeps_the_way_that_leaves_fewer_samples_turned():
+    """Item 17: a run his elbow would swing for is laid with his elbow first (at the table's
+    place, then item 3's), then with item 3's places alone; it keeps the way with fewer samples
+    turned, then the fingertip nearer, then item 3 alone. The elbow is given near the runs that
+    are laid with it, and nowhere else."""
+    fns = bake_functions(
+        "run_states",
+        "runs_scored",
+        "runs_next",
+        "run_elbow",
+        "elbow_needs",
+        "state_text",
+        "elbow_may",
+        "way_best",
+        "elbow_kept",
+    )
+    fns["ELBOW_WINS_BY"] = int(constant("ELBOW_WINS_BY"))
+    fns["TIP_EQUAL"] = constant("TIP_EQUAL")
+    fns["math"] = math
+    states = fns["run_states"](True, 2)
+    assert states == [
+        ("alone", -1),
+        ("elbow", -1),
+        ("alone", 0),
+        ("elbow", 0),
+        ("alone", 1),
+        ("elbow", 1),
+    ]
+    first = {
+        11: (0.2, 1.3, 1.2, 0.5, []),
+        12: (0.0, 1.3, 1.3, 0.5, []),
+        40: (-0.1, 1.3, 1.2, 0, []),
+    }
+    assert fns["run_elbow"](10, 14, 2, first) == [11]
+    assert fns["run_elbow"](30, 33, 2, first) == []
+    run = {"lo": 10, "hi": 14, "at": 0, "states": states, "scores": {}, "places": [0.1, -0.1]}
+    other = {"lo": 40, "hi": 40, "at": 0, "states": states[:1], "scores": {}, "places": [0.1]}
+    turned_per_try = [[11, 12, 13], [11], [11, 12], [11], []]  # alone -0.1 clears it
+    for k, turned in enumerate(turned_per_try):
+        fns["runs_scored"]([run], turned, {12: 0.02}, 2, 0.03)
+        need = fns["elbow_needs"]([run, other], 2, first, 50)
+        laid_with_elbow = run["states"][run["at"]][0] == "elbow"
+        assert need[11] == (0.2 if laid_with_elbow else 0.0) and need[12] == need[40] == 0.0
+        moved = fns["runs_next"]([run], 0.005)
+        if k < 4:
+            assert moved and run["at"] == k + 1  # each way in turn: the elbow way never done
+        if k == 4:
+            assert run["done"] and not moved and run["at"] == 4  # done at alone -0.1: kept
+    assert not fns["runs_next"]([run], 0.005)
+    assert fns["state_text"](run, ("elbow", 1)) == "elbow -0.1"
+    assert fns["state_text"](run, ("alone", -1)) == "table"
+    # Equal samples turned and fingertips: item 3 alone.
+    tie = {"lo": 0, "hi": 0, "at": 1, "states": states[:2], "places": [], "done": True}
+    tie["scores"] = {("alone", -1): (1, 0.02), ("elbow", -1): (1, 0.021)}
+    assert fns["runs_next"]([tie], 0.005) and tie["at"] == 0
+    tie = {"lo": 0, "hi": 0, "at": 0, "states": states[:2], "places": [], "done": False}
+    tie["scores"] = {("alone", -1): (2, 0.02)}
+    assert fns["runs_next"]([tie], 0.005) and tie["at"] == 1
+    tie["scores"]["elbow", -1] = (1, 0.04)
+    assert fns["runs_next"]([tie], 0.005) and tie["at"] == 0  # item 19: one fewer is not enough
+    kept = fns["elbow_kept"]([tie], 1, {0: (0.1, 1.3, 1.2, 0.0, [])}, 30.0, 0.0)
+    assert kept == [
+        "0.00 to 0.00 keeps table, turned 2 tip 2.0 (best with his elbow first: elbow table "
+        "turned 1 tip 4.0; neither clear nor 2 fewer, item 19)"
+    ]
+    for elbow, alone in (((0, 0.04), (1, 0.02)), ((1, 0.04), (3, 0.02))):  # clear, or two fewer
+        tie = {"lo": 0, "hi": 0, "at": 0, "states": states[:2], "places": [], "done": False}
+        tie["scores"] = {("alone", -1): alone, ("elbow", -1): elbow}
+        tie["at"] = 1
+        assert not fns["runs_next"]([tie], 0.005) and tie["at"] == 1
+    kept = fns["elbow_kept"]([tie], 1, {0: (math.radians(10), 1.3, 1.2, 0.0, [])}, 30.0, 0.0)
+    assert kept[0].startswith(
+        "0.00 to 0.00 keeps elbow table, turned 1 tip 4.0 (best alone: table turned 3 tip 2.0) "
+        "(swung in 1 samples by up to +10 deg"
+    )
+    assert "ELBOW_FIRST.update(ELBOW_NEED)" in SOURCE
+    assert "need = elbow_needs(runs, gap, ELBOW_FIRST, n)" in SOURCE
+    assert "for his_try in range(2 * HIS_PLACE_TRIES + 3):" in SOURCE
 
 
 def test_the_place_moves_at_hold_shift_and_comes_back():
@@ -102,7 +189,7 @@ def test_the_bake_tries_his_place_before_the_wrist_turns():
     9: the places are scored on the laying that searches item 6's closing (the second), and a
     try that moves them ends there."""
     assert constant("HIS_PLACE_TRIES") == 2 and constant("HIS_PLACE_STEP") == 0.1
-    assert "for his_try in range(HIS_PLACE_TRIES + 2):" in SOURCE
+    assert "for his_try in range(2 * HIS_PLACE_TRIES + 3):" in SOURCE
     assert "contacts = arms_and_hands(place_moved)" in SOURCE
     assert "moved = DECIDED[0] if DECIDED else place_moved(contacts)" in SOURCE
     assert "if place_moved is not None and laying == 2:" in SOURCE
@@ -364,3 +451,85 @@ def test_the_fingertip_line_says_what_the_laying_saw():
     assert line("her", "her left", "ring tip", 0.04, 3.0, 0.0, 30).endswith(
         "the last laying found it on the partner there"
     )
+
+
+def test_where_the_readings_part_is_one_line():
+    """Item 12: a warned fingertip and its palm at each stage of the last laying, on the posed
+    mesh as keyed, and as Contacts reads it, in one line."""
+    fns = bake_functions("parting_line")
+    fns["STAGE_NAMES"] = {"search": "the closing's search", "after his look": "after his look"}
+    reading = {"palm": (0.01, "shirt"), "ring": (0.025, "shirt")}
+    keyed = {
+        "posed": ((0.026, "shirt"), (0.012, "shirt")),
+        "probe": ((0.06, "right upper arm"), (0.015, "body")),
+    }
+    line = fns["parting_line"](
+        "her left", "ring tip", 5.53, {"search": reading, "after his look": reading}, "ring", keyed
+    )
+    assert line == (
+        "where the readings part (20.13, item 12): her left ring tip at 5.53: the closing's "
+        "search tip 2.5 (shirt), palm 1.0 (shirt); after his look tip 2.5 (shirt), palm 1.0 "
+        "(shirt); as keyed, the posed mesh tip 2.6 (shirt), palm 1.2 (shirt); Contacts (the "
+        "probe) tip 6.0 (right upper arm), palm 1.5 (body)"
+    )
+    assert 'TRACE12[who, k] = {"search": me.hand_reading(side, mine, on)}' in SOURCE
+    assert "self.posed_rows = found" in SOURCE
+
+
+def test_the_fingertip_the_palm_and_the_depth_are_read_by_one_reader():
+    """Item 15: FINGER_OFF, palm_on and the hand's depth are read on the partner's posed mesh,
+    by the reader the laying and posed_measure use; the probe's readings stay beside them."""
+    fns = bake_functions("hand_read")
+    rows = [
+        (0.004, "wrist"),
+        (0.012, "palm (index)"),
+        (0.001, "index knuckle"),
+        (0.02, "index tip"),
+        (0.031, "ring tip"),
+        (0.05, "thumb tip"),
+    ]
+    palm, heel, tip = fns["hand_read"](rows, 0.008, False)
+    assert palm == 0.001 and heel is None and tip == (0.031 + 0.008, "ring tip")
+    palm, heel, tip = fns["hand_read"](rows, 0.009, True)  # on its fingers: the knuckles
+    assert palm == 0.001 and heel == 0.004
+    # One reader: posed_measure reads the hand's spheres every sample on PosedSurface, as it
+    # reads the depth rows, and Contacts takes the palm and the fingertip from those.
+    measure = re.search(r"def posed_measure\(.*?\n    return out\n", SOURCE, re.S).group(0)
+    assert "on(who).nearest(point)[0] - radius, part" in measure
+    assert "g, _, mesh, trusted = on(who).nearest(point)" in measure
+    assert "self.posed_hands()  # 20.13, item 15" in SOURCE
+    assert "self.take_hand(who, role[who], self.u0 + k / self.spc, rows)" in SOURCE
+    assert "contacts.posed(posed_measure(dancers, contacts))" in SOURCE
+
+
+def test_his_elbow_gives_before_his_wrist_turns():
+    """Item 14: where his wrist turns for a forearm steeper than WRIST_REST, his elbow swings
+    first: the least swing that brings the forearm to WRIST_REST, else the one that brings it
+    lowest; eased as the table's path, never short of the need; one try before item 3's."""
+    fns = bake_functions("running_mean", "elbow_choice", "elbow_shift", "elbow_note", "spans_text")
+    fns["math"] = math
+    rad = math.radians
+    choice = fns["elbow_choice"]
+    scans = [(rad(5), rad(74)), (rad(10), rad(71)), (rad(15), rad(69)), (rad(-5), rad(69.5))]
+    assert choice(scans, rad(70), rad(76)) == (rad(-5), rad(69.5))  # the least swing that does
+    assert choice(scans[:2], rad(70), rad(76)) == (rad(10), rad(71))  # else the lowest
+    assert choice(scans[:2], rad(70), rad(70.5)) == (0.0, rad(70.5))  # none lower: no swing
+    assert choice([], rad(70), rad(76)) == (0.0, rad(76))
+    need = [0.0] * 11
+    need[5] = 0.3
+    got = fns["elbow_shift"](need, 2)
+    assert got[5] == 0.3 and got[0] == 0.0 and got[10] == 0.0
+    assert all(abs(a - b) < 0.3 for a, b in zip(got, got[1:], strict=False))  # eased in and out
+    assert all(g >= 0.0 for g in got)
+    need[5] = -0.3
+    assert fns["elbow_shift"](need, 2)[5] == -0.3
+    left = {7: (rad(10), rad(76), rad(72), rad(55), ["the 60 degrees (phi +65)", "the table"])}
+    note = fns["elbow_note"](["0.10 to 0.20 keeps elbow table"], left, [7], 30.0, 0.0)
+    assert note == (
+        "NOTE his elbow before his wrist (20.13, items 14, 17 and 19): 0.10 to 0.20 keeps elbow "
+        "table; his wrist still turned as keyed in 1 samples: 0.23 (e 76, the elbow's scan down "
+        "to 72 at +10 deg more from phi +55; stopped by the 60 degrees (phi +65) one way, the "
+        "table the other)"
+    )
+    assert fns["elbow_note"]([], {}, [], 30.0, 0.0).endswith("turned as keyed in no sample")
+    assert "ELBOW_NEED[k] = elbow_scan(" in SOURCE

@@ -88,7 +88,9 @@ def test_his_hand_is_laid_on_eight_points_in_both_layings_and_read_at_the_knuckl
     assert "LAY_FINGERS_TRIES = 2" in SOURCE
     assert SOURCE.count("wrist, palm, fingers = lay_on_fingers(") == 2
     assert SOURCE.count('who == "his" and ON_FINGERS[0]:  # 17.22: laid on its fingers') == 2
-    assert 'palm = min(r[0] for r in hand if "knuckle" in r[1])' in SOURCE
+    # 20.13, item 15: read by hand_read, for the probe and the posed mesh alike
+    assert 'palm = min(g for g, part in rows if "knuckle" in part)' in SOURCE
+    assert 'hand_read(rows, FINGER_RADIUS[role], who == "his" and ON_FINGERS[0])' in SOURCE
     assert "HEEL_OFF_MOST = 0.03" in SOURCE
 
 

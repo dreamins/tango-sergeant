@@ -224,6 +224,29 @@ def describe_arm(arm: str, rows: list[BoneMoves]) -> str:
     return f"{arm}, against the parent: " + "; ".join(parts)
 
 
+HIS_ARM = ("hand_r", "lowerarm_r", "upperarm_r")  # SOLVER 20.13, item 18, as 17.17 named them
+ARM_SAMPLE_MOST = 35.0  # 17.17's acceptance for them, degrees an anim sample (the gate is 45)
+
+
+def his_arm_turns(path: Path) -> dict[str, tuple[float, float]]:
+    """SOLVER 20.13, item 18: his resting arm's bones (HIS_ARM), each one's largest turn against
+    its parent between two anim samples (degrees) and its count, as ``arm_moves`` reads them."""
+    rows = dict(arm_moves(path)).get(ARMS[0][2], [])
+    return {r.bone: (r.largest, r.largest_count) for r in rows if r.bone in HIS_ARM}
+
+
+def his_arm_line(turns: dict[str, tuple[float, float]]) -> str:
+    """SOLVER 20.13, item 18's line, printed for every clip baked: ``his_arm_turns``."""
+    parts = [
+        f"{bone} {turns[bone][0]:.1f} (count {turns[bone][1]:.2f})"
+        for bone in HIS_ARM
+        if bone in turns
+    ]
+    return "his right arm's largest turn a sample, against the parent (20.13, item 18): " + (
+        ", ".join(parts) if parts else "no arm"
+    )
+
+
 def describe(m: HandMoves) -> str:
     """One line for a hand."""
     twitch = ""

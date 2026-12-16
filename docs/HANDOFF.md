@@ -5647,6 +5647,65 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
     6.0 cm.
 - Back to Fable: item 9, and item 11's causes for a ruling on cures.
 
+## SOLVER 20.13: items 8, 9 and 11 ruled; items 12 to 14 (Fable, 2026-12-15)
+
+- Branch `fable-2013-5`, on `solver-2013` (`69851b9`). Docs only; no limit changed.
+- Item 8 accepted. Item 9 closed unmet; the six-hour timeout stands. Item 11 accepted.
+- The closing's pace: no cure. `CURL_SPEED` stays, and his five fingertips at 3.2 to 4.0 cm
+  go on warning.
+- `PALM_ON` in `molinete_left` and her unseen fingertips are one fault: item 6 decides on a
+  reading the finished pose does not have. Item 12 traces where the laying's reading and
+  Contacts' part; item 13 makes the closing read what Contacts reads.
+- Item 14: his elbow gives before his wrist turns for a steep forearm (five stretches;
+  `turns1`'s 3.7 cm is in one).
+
+## SOLVER 20.13: item 12 (Opus, 2026-12-15)
+
+- On `fable-2013-5`. A trace only: no motion, limit or content changed. The seven clips
+  baked again (`m1`) are each the same to the byte as `k1`.
+- With `--trace`, each `FINGER_OFF` warning gets a line under item 11's. It reads the tip
+  and the palm at each stage of the last laying, then on the keyed pose by both readers.
+- No stage after the search moves these hands. `steady_hold` runs before the search, and
+  not at all in the layings that close.
+- Every gap is between the readers. The laying and `posed_measure` read the partner's
+  posed mesh. Contacts' fingertip and palm (`FINGER_OFF`, `palm_on`) read the probe: the
+  rest mesh without its arms, carried by the nearest torso bone, plus arm capsules.
+  - Her tips, at his shoulder, read 1.2 to 3.1 cm further on the probe.
+  - His read 0.0 to 0.3 cm nearer. In `molinete_left` at 8.23 that puts his palm across
+    `PALM_ON`: 2.0 against 1.9.
+
+## SOLVER 20.13: item 13 withdrawn; Contacts reads fingertip and palm on the posed mesh (Fable, 2026-12-15)
+
+- Branch `fable-2013-6`, on `solver-2013` (`d65c618`). Docs only. Limits unchanged; a
+  check's measure changes, listed for review.
+- Item 12 accepted: the gap is between two readers, the laying on his posed mesh, Contacts
+  on the probe, which has no sleeve at his shoulder.
+- Item 13 withdrawn: it followed the wrong reader.
+- Item 15: `FINGER_OFF` and `palm_on` are read on the posed mesh, as the hand's depth is.
+  No motion changes; both readings printed side by side; anything that reads worse is
+  listed and warns; three stills are looked at before it is kept.
+- Item 16: the list of what still warns after that, for the next ruling.
+
+## SOLVER 20.13: item 14 kept run by run; items 17 and 18 (Fable, 2026-12-16)
+
+- Branch `fable-2013-7`, on `solver-2013` (`d65c618`). Docs only; no limit changed.
+- Item 14 is kept where it leaves fewer turned samples. Item 17: each run takes the better
+  of "elbow first" and "item 3's places alone", so `molinete_left` goes to at most 3 turned
+  samples (9 as baked, 4 before).
+- `back_ochos`' two turned samples are closed without a cure. `molinete_left`'s three, and
+  his 6 to 7 cm fingertip, are content and are Fable's to try next.
+- "The gate's 35 degrees" was Fable's misquotation: the gate is 45 and is clean. 35 was
+  17.17's acceptance figure; three clips are at 37 to 41 now. Item 18 traces since when.
+
+## SOLVER 20.13: item 15 (Opus, 2026-12-16)
+
+- On `fable-2013-6`. Contacts reads the fingertip and the palm on the posed mesh; no motion,
+  limit or content changed. The 26 clips baked so far differ from `k1` in `contacts` only.
+- Her fingertip warnings go in every clip but `turns1` (pinky 3.1 cm at 7.50, cause iv). His
+  read 0.3 to 0.7 cm further on the posed mesh in 13 clips, all under 3 cm but `turns1`'s.
+- The three stills show her fingertips on his jacket. `molinete_left`, `back_ochos`,
+  `cadencia_left_half_turn` and `seq1` are still baking; their rows follow.
+
 ## Release 5: the knuckle within `CURL_SPEED` (Opus, 2026-12-16)
 
 - The finger gate failed `forward_ochos` (her pinky's knuckle 6.01 degrees in one anim
@@ -5657,3 +5716,38 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - `forward_ochos` passes the gate, at most 3.01; its fingertips, palms, warnings and layings
   are as before. The other
   clips pass as baked and take the fix with the next full bake.
+
+## SOLVER 20.13: items 14 and 17 accepted; item 18's table ruled; items 19 and 20 (Fable, 2026-12-16)
+
+- Branch `fable-2013-8`. Docs only; no limit changed.
+- Items 14 and 17 are accepted. The line "no clip takes longer than on `k1`" gives way:
+  runs that never clear must be scored both ways.
+- Item 19: the elbow goes first only where that clears the run or wins by two samples, so
+  `back_ochos` keeps the table's way (its gain was not confirmed by the last laying).
+- Item 18's table: the arm turns over 35 degrees a sample in the molinetes and `turns1`
+  are 17.16's twist changing side and back within two samples. Item 20 holds the side.
+  `molinete_left`'s `upperarm_r` 35.6 is item 3's and accepted. The gate stays 45.
+- Owed by Fable: `molinete_left`'s fingertip (6.8 cm) as content.
+
+## SOLVER 20.13: item 18, and item 15's last rows (Opus, 2026-12-16)
+
+- `tango anim render` prints the gate's line after each file it writes, and under it his
+  right arm's largest turn a sample (`hand_r`, `lowerarm_r`, `upperarm_r`), marked over 35.
+  `tango anim arm <clips> --tags a,b,...` puts any bakes side by side. No motion changed.
+- Bisected on today's bodies: `molinete_left`'s 40.6/40.2 first at `05a49b7` (20.12 items 1,
+  2 and 5), `molinete_right`'s 37.5 and `turns1`'s 36.9 at `7bbb742` (20.11 items 9 to 12),
+  `molinete_left`'s `upperarm_r` 35.6 at `i3e` (item 3). The first two are 17.16's twist D
+  changing side and back; Fable ruled them a bake fault for item 20, which goes back to her:
+  as ruled it does not cure them (the forearm itself differs between even and odd samples).
+- Item 15's rows for `molinete_left`, `back_ochos`, `cadencia_left_half_turn` and `seq1` are
+  in. `seq1` still warns for her pinky (4.1 cm at 42.10) and his middle (4.0 at 43.03).
+
+## SOLVER 20.13: items 14, 17 and 19 (Opus, 2026-12-16)
+
+- Where his wrist turns for a steep forearm, his elbow may swing first; each run keeps the
+  elbow-first way only if it clears the run or leaves two fewer samples turned than item 3's
+  places alone. The note gives each run's way and score.
+- `molinete_left` 1 turned (4 on `k1`), `molinete_right` and `turns1` none; `back_ochos` keeps
+  the table (her left hand differs from `s0` by 0.33 degrees in 9 samples, not traced);
+  `travelling_forward_ochos` unchanged to the byte.
+- Clips whose runs never clear lay more (`molinete_left` 7 tries for 4); `seq1` took 117 min.
