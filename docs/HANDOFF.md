@@ -5858,3 +5858,24 @@ Branch `fable-2013-10`, on `fable-elbow`. Docs only.
 - **Item 22's count** is re-set: samples more than 2 cm past the clip's own standing gap.
 
 **For Opus:** merge item 21; build item 23 on it; item 22 after.
+
+## SOLVER 20.13 item 23: the trade at the pivots ruled (Fable, 2026-12-16)
+
+Branch `fable-2013-11`, on `fable-2013-10`. Docs only.
+
+- **Neither option (a) nor (b): option (c), as the lesson has it.** In the lesson's forward
+  ochos her hand is in one place on his upper arm through both pivots and her elbow stays
+  down. So the kept place of an open stretch (items 4 to 10) becomes the place the pivots
+  need for a clear, low elbow; her hand goes there once as the embrace opens and comes
+  back once as it closes. Item 23 step 6 in SOLVER, with its acceptance.
+- **"Not above his shoulder"** is the square pose's line only; at every sample the line is
+  6 cm over her own shoulder.
+- **back_ochos:** its kept place is never nearer his back than home; the path keeps 1 cm
+  of room under the line; his arm's 16.9 degrees a sample is to be traced if it is still
+  there after step 6 (a single sample is acceptable, a run is not).
+- **Last resort, by count and seen by me first:** the elbow up to 10 cm over her shoulder
+  at the samples no single place can clear. The hand sliding down and back at each pivot
+  is not accepted in any case.
+
+**For Opus:** step 6; then the rows of the five clips still baking, against item 23's
+lines as written (the molinetes and turns1 are not kept-place figures).
