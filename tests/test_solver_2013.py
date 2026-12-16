@@ -332,3 +332,26 @@ def test_the_fingertip_line_says_what_the_laying_saw():
     assert line("her", "her left", "ring tip", 0.04, 3.0, 0.0, 30).endswith(
         "the last laying found it on the partner there"
     )
+
+
+def test_where_the_readings_part_is_one_line():
+    """Item 12: a warned fingertip and its palm at each stage of the last laying, on the posed
+    mesh as keyed, and as Contacts reads it, in one line."""
+    fns = bake_functions("parting_line")
+    fns["STAGE_NAMES"] = {"search": "the closing's search", "after his look": "after his look"}
+    reading = {"palm": (0.01, "shirt"), "ring": (0.025, "shirt")}
+    keyed = {
+        "posed": ((0.026, "shirt"), (0.012, "shirt")),
+        "probe": ((0.06, "right upper arm"), (0.015, "body")),
+    }
+    line = fns["parting_line"](
+        "her left", "ring tip", 5.53, {"search": reading, "after his look": reading}, "ring", keyed
+    )
+    assert line == (
+        "where the readings part (20.13, item 12): her left ring tip at 5.53: the closing's "
+        "search tip 2.5 (shirt), palm 1.0 (shirt); after his look tip 2.5 (shirt), palm 1.0 "
+        "(shirt); as keyed, the posed mesh tip 2.6 (shirt), palm 1.2 (shirt); Contacts (the "
+        "probe) tip 6.0 (right upper arm), palm 1.5 (body)"
+    )
+    assert 'TRACE12[who, k] = {"search": me.hand_reading(side, mine, on)}' in SOURCE
+    assert "self.posed_rows = found" in SOURCE

@@ -9940,3 +9940,63 @@ before the wrist: his elbow.
 **For review.** Nothing loosened. Not cured, by ruling: the pace's five fingertips (3.2 to
 4.0 cm, warnings). Closed unmet: item 9. Wrong, and said so: my guess at `molinete_left`'s
 cause in item 11.
+
+**Built note: item 12 (Opus, 2026-12-15).** On `fable-2013-5` (`6859bd8`). A trace only:
+no motion changed, no limit changed, no content changed. With `--trace`, under each
+`FINGER_OFF` warning's item 11 line, a line `where the readings part (20.13, item 12)`
+gives the warned fingertip and its palm at each stage of the last laying, on the partner's
+posed mesh as the laying reads it. Then it gives the keyed pose, on the posed mesh
+(`posed_measure`) and as Contacts reads it, each with the mesh or part it found nearest.
+The eight clips baked again (`m1`) are each the same to the byte as `k1`.
+
+*The stages.* No stage after the search moves these hands. In every sample, the closing's
+search (the hand as the laying leaves it), the second looks (before and after each) and the keyed pose on the posed mesh give
+the same reading to the tenth. `steady_hold` comes before the search, not after it. It
+sets the wrist that the hand is posed and closed from. In the layings that close (those
+given the held target, 17.19 4d), it is not called at all. Her hand is laid on his mesh
+as it was just keyed for the sample, and nothing of his moves after it at these samples.
+
+*The readers.* Both read the same point of the tip: `Dancer.tip` of the finger's third
+bone. The laying reads `gap(tip, r) + r`; Contacts reads the tip sphere's gap plus
+`FINGER_RADIUS`. Neither keeps a skin off for a hand sphere. They differ in the surface:
+
+- **The laying** (`PosedSurface`, and `posed_measure` after the bake) reads the partner's
+  skin and clothes as Blender evaluates them at that frame. That is the skinned mesh as
+  rendered, arms and sleeves included.
+- **Contacts' fingertip and palm** (`Contacts.add`, `Body.gaps`; the `FINGER_OFF`
+  warning and `palm_on`) read the probe. The probe is the rest mesh with every face of an
+  arm vertex cut away, carried rigidly by the nearest of eight torso bones. A capsule per
+  quarter of each arm bone stands in for the arms.
+- **Contacts' hand depth** is read on the posed mesh, by `posed_measure`.
+
+So `FINGER_OFF` and `palm_on` read a different surface from the laying's.
+
+| sample | the laying, every stage (tip; palm) | Contacts (tip; palm) | Contacts less the laying |
+|---|---|---|---|
+| `turns1` 5.53, hers | 2.9 shirt; 1.4 shirt | 6.0 body; 1.3 right upper arm | 3.1; -0.1 |
+| `molinete_right` 8.37, hers | 2.6 shirt; 0.7 shirt | 5.7 body; 2.0 right upper arm | 3.1; 1.3 |
+| `seq1` 45.13, hers | 2.4 shirt; 0.7 shirt | 5.1 body; 1.5 right upper arm | 2.7; 0.8 |
+| `forward_ochos` 3.03, hers | 2.1 shirt; 0.6 shirt | 5.0 body; 1.9 right upper arm | 2.9; 1.3 |
+| `molinete_left` 2.10, hers | 2.8 shirt; 0.6 shirt | 4.3 body; -0.2 right upper arm | 1.5; -0.8 |
+| `back_ochos` 6.93, hers | 1.8 shirt; 0.1 shirt | 4.2 right upper arm; 0.3 right upper arm | 2.4; 0.2 |
+| `cadencia_left_half_turn` 1.83, hers | 2.8 shirt; 0.2 shirt | 4.0 body; 0.0 right upper arm | 1.2; -0.2 |
+| `molinete_left` 8.23, his | 7.2 body; 2.0 body | 7.0 body; 1.9 body | -0.2; -0.1 |
+
+(cm; "shirt" is his shirt mesh, "body" her skin mesh in the laying's column and the probe
+in Contacts'.) Every gap is the difference between the two readers, to the tenth; no stage
+accounts for any of it.
+
+- **Hers.** Her fingertips are at his shoulder. There the posed mesh is his shirt over the
+  shoulder and upper arm. The probe reads either its torso (`body`), with the shoulder's
+  arm faces cut away, which reads 1.2 to 3.1 cm further off, or his upper arm's capsule.
+  Under her palm the probe reads his upper arm's capsule, from 0.8 cm nearer than the
+  sleeve to 1.3 cm further.
+- **His palm in `molinete_left` at 8.23.** On her back the probe and the posed mesh agree
+  to 0.1 cm: the rigid carry against the skinning. That tenth sits across `PALM_ON`: the
+  laying reads 2.01 cm, off, so item 6 does not close; Contacts reads 1.9x, on, and warns
+  the tip.
+- **His other warned tips** (in the same eight clips) part by 0.0 to 0.3 cm, for the same
+  reason: `forward_ochos` 2.40, 3.2 / 3.2; `cadencia_left_half_turn` 3.33, 3.3 / 3.2;
+  `molinete_right` 11.47, 3.6 / 3.4; `seq1` 43.03, 4.0 / 4.0; `turns1` 11.33, 4.0 / 3.7.
+
+For item 13, then: no stage moves the hand after the search, so the cure is the reader.

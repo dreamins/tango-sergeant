@@ -5658,3 +5658,18 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   Contacts' part; item 13 makes the closing read what Contacts reads.
 - Item 14: his elbow gives before his wrist turns for a steep forearm (five stretches;
   `turns1`'s 3.7 cm is in one).
+
+## SOLVER 20.13: item 12 (Opus, 2026-12-15)
+
+- On `fable-2013-5`. A trace only: no motion, limit or content changed. The eight clips
+  baked again (`m1`) are each the same to the byte as `k1`.
+- With `--trace`, each `FINGER_OFF` warning gets a line under item 11's. It reads the tip
+  and the palm at each stage of the last laying, then on the keyed pose by both readers.
+- No stage after the search moves these hands. `steady_hold` runs before the search, and
+  not at all in the layings that close.
+- Every gap is between the readers. The laying and `posed_measure` read the partner's
+  posed mesh. Contacts' fingertip and palm (`FINGER_OFF`, `palm_on`) read the probe: the
+  rest mesh without its arms, carried by the nearest torso bone, plus arm capsules.
+  - Her tips, at his shoulder, read 1.2 to 3.1 cm further on the probe.
+  - His read 0.0 to 0.3 cm nearer. In `molinete_left` at 8.23 that puts his palm across
+    `PALM_ON`: 2.0 against 1.9.

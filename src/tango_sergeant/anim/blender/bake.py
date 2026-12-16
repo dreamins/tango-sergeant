@@ -1474,6 +1474,26 @@ class Dancer:
                 posed.update(was)
         return out, could
 
+    def hand_reading(self, side: str, posed: dict[str, Matrix], surface) -> dict:
+        """SOLVER 20.13, item 12: a resting hand on ``surface`` (a PosedSurface) as the laying
+        reads it: the palm's gap as ``palm_on`` takes it, and each fingertip's distance as
+        ``close_onto`` takes it (the tip sphere's gap plus its radius: the tip's point), with
+        the mesh nearest to each. Returns {"palm": (m, mesh), finger: (m, mesh)}."""
+        s = ARMS[side]
+        on_fingers = ON_FINGERS[0] and self.role == "leader"
+        parts = ("knuckle",) if on_fingers else ("wrist", "palm", "knuckle")
+        palm = (math.inf, "-")
+        for p, r, part in self.limb(side, posed)[len(ARM_PARTS) :]:
+            if any(w in part for w in parts):
+                g, _, mesh, _ = surface.nearest(p)
+                if g - r < palm[0]:
+                    palm = (g - r, mesh)
+        out = {"palm": palm}
+        for finger in FINGERS:
+            g, _, mesh, _ = surface.nearest(self.tip(f"{finger}_03_{s}", posed))
+            out[finger] = (g, mesh)
+        return out
+
     def hold_report(
         self, side: str, posed: dict[str, Matrix], gap, closed: dict[str, float]
     ) -> dict[str, tuple]:
@@ -2157,6 +2177,8 @@ def closing_given(closed: dict, could: dict, n: int, step: float) -> dict:
 
 
 HOLD_DIAG: dict = {}  # 20.13, item 11: (who, sample) -> finger -> (off, cause, numbers)
+# 20.13, item 12 (--trace): (who, sample) -> stage -> Dancer.hand_reading, the last laying's
+TRACE12: dict = {}
 LAYINGS: list[tuple[int, str, float]] = []  # 20.13, item 9: (item 3's try, why, seconds)
 PLACE_TRY = [1]  # ... item 3's try now laid
 DECIDED: list[bool] = []  # ... whether item 3's places moved, once scored in the try
@@ -2250,6 +2272,37 @@ def hold_line(who: str, name: str, tip: str, off: float, count: float, u0: float
     return (
         f"{head}: {seen}({cause}) {numbers}; the laying's tip {laid_off * 100:.1f} cm off, "
         f"closed {closed:.0f} deg (given {given:.0f})"
+    )
+
+
+STAGE_NAMES = {
+    "search": "the closing's search",
+    "before his look": "before his second look",
+    "after his look": "after his second look",
+    "before her look": "before her second look",
+    "after her look": "after her second look",
+}
+
+
+def parting_line(name: str, tip: str, count: float, stages: dict, finger: str, keyed: dict) -> str:
+    """SOLVER 20.13, item 12: a fingertip and its palm (cm, the nearest mesh or part) at each
+    stage of the last laying, on the partner's posed mesh as the laying reads it; then the
+    keyed pose on the posed mesh (posed_measure) and as Contacts reads it (Body.gaps: the
+    probe, the rest mesh without arms moved by the nearest bone, and the arms' capsules)."""
+
+    def cm(reading) -> str:
+        return "-" if reading is None else f"{reading[0] * 100:.1f} ({reading[1]})"
+
+    out = [
+        f"{STAGE_NAMES.get(stage, stage)} tip {cm(r[finger])}, palm {cm(r['palm'])}"
+        for stage, r in stages.items()
+    ]
+    if keyed:
+        (tip_posed, palm_posed), (tip_probe, palm_probe) = keyed["posed"], keyed["probe"]
+        out.append(f"as keyed, the posed mesh tip {cm(tip_posed)}, palm {cm(palm_posed)}")
+        out.append(f"Contacts (the probe) tip {cm(tip_probe)}, palm {cm(palm_probe)}")
+    return f"where the readings part (20.13, item 12): {name} {tip} at {count:.2f}: " + "; ".join(
+        out
     )
 
 
@@ -4427,6 +4480,9 @@ def bake(
                 theirs = PosedSurface(other, bpy.context.evaluated_depsgraph_get())
                 side = RESTING[who][1]
                 moved = False
+                read = TRACE12.get((who, k))  # 20.13, item 12: before and after this look
+                if read is not None:
+                    read.setdefault(f"before {who} look", me.hand_reading(side, mine, theirs))
                 for _ in range(ELBOW_TRIES):
                     arm = arm_deepest(me, side, mine, theirs)
                     if arm is None or arm[2] < ELBOW_LEVER_LEAST:
@@ -4478,6 +4534,8 @@ def bake(
                     me.reroll(side, mine)
                     moved = True
                 RECHECKED[who] += moved
+                if read is not None:
+                    read[f"after {who} look"] = me.hand_reading(side, mine, theirs)
                 return moved
 
             def lay(
@@ -4507,6 +4565,7 @@ def bake(
                 CLOSED.clear()  # 20.13, item 6: the last laying's
                 CLOSE_COULD.clear()
                 HOLD_DIAG.clear()
+                TRACE12.clear()
                 POLE_HELD.clear()
                 turns: dict = {who: {} for who in RESTING}  # 17.16: past WRIST_POLE, the turn kept
                 found = {who: [] for who in RESTING}
@@ -4713,6 +4772,8 @@ def bake(
                             elbows[side] = elbow + out * step
                         FINGERS_SHORT_KEPT[who, k] = list(me.short[ARMS[side]])  # as keyed
                         stages["out"] = into @ wrist
+                        if trace and held is not None:  # 20.13, item 12: as the search read it
+                            TRACE12[who, k] = {"search": me.hand_reading(side, mine, on)}
                         if held is None:  # the first laying's: what its last step lifted
                             stages["out1"] = into @ wrist
                             stages["why1"] = ", ".join(why)
@@ -5911,6 +5972,8 @@ class Contacts:
         # again on the partner's posed mesh after the bake (posed_measure); sample -> who ->
         # [(point, radius, skin, part, the probe's gap)].
         self.keep: dict[int, dict[str, list]] = {}
+        self.nearest_part: dict = {}  # 20.13, item 12: (sample, who) -> the probe's part per sphere
+        self.posed_rows: dict = {}  # ... and posed_measure's rows, (sample, who) -> rows
         self.probe: dict[str, float] = {}  # the probe's worst numbers, beside the posed mesh's
         self.probe_off: dict[str, tuple[float, float, float]] = {}  # part: off, posed, count
 
@@ -5945,6 +6008,7 @@ class Contacts:
                         weighed, spheres, gaps, strict=True
                     )
                 ]
+                self.nearest_part[k, who] = [what for _, what in gaps]  # 20.13, item 12
             if who == "his" and ON_FINGERS[0]:  # 17.22: on its fingers, read at the knuckles
                 palm = min(r[0] for r in hand if "knuckle" in r[1])
                 self.heel.append(min(r[0] for r in hand if r[1] == "wrist"))
@@ -6001,6 +6065,7 @@ class Contacts:
             self.worst_arm[who] = (0.0, "-", 0.0)
             self.hand[who] = (0.0, "-", 0.0)
         self.probe["fails"] = len(self.fails)
+        self.posed_rows = found  # 20.13, item 12
         self.fails = []
         for (k, who), rows in sorted(found.items()):
             count = self.u0 + k / self.spc
@@ -6035,6 +6100,37 @@ class Contacts:
             g = min(hand)
             if -g[0] > self.hand[who][0]:
                 self.hand[who] = (-g[0], said(g), count)
+
+    def parting(self, who: str, name: str, tip: str, k: int) -> str:
+        """SOLVER 20.13, item 12: one warned fingertip and its palm at sample ``k``, at each stage
+        of the last laying (TRACE12), as keyed on the partner's posed mesh, and as Contacts
+        reads it (the probe and the arm capsules, Body.gaps)."""
+        role = next(w[2] for w in self.WHO if w[0] == who)
+        finger = tip.split(" ")[0]
+        parts = [p for _, _, _, p, _ in self.keep.get(k, {}).get(who, [])]
+        probe_rows = self.keep.get(k, {}).get(who, [])
+        posed = self.posed_rows.get((k, who), [])
+        near = self.nearest_part.get((k, who), [])
+        on_fingers = who == "his" and ON_FINGERS[0]
+        palm_parts = ("knuckle",) if on_fingers else ("wrist", "palm", "knuckle")
+        keyed = {}
+        if parts:
+            i = parts.index(tip)
+            palm_i = [j for j, p in enumerate(parts) if any(w in p for w in palm_parts)]
+            radius = FINGER_RADIUS[role]
+            pi = min(palm_i, key=lambda j: posed[j][0]) if posed else None
+            qi = min(palm_i, key=lambda j: probe_rows[j][4])
+            keyed = {
+                "posed": (
+                    (posed[i][0] + radius, posed[i][2]) if posed else None,
+                    (posed[pi][0], posed[pi][2]) if posed else None,
+                ),
+                "probe": (
+                    (probe_rows[i][4] + radius, near[i] if near else "-"),
+                    (probe_rows[qi][4], near[qi] if near else "-"),
+                ),
+            }
+        return parting_line(name, tip, self.u0 + k / self.spc, TRACE12[who, k], finger, keyed)
 
     def report(self) -> list[str]:
         """Print the measures (NOTE lines and one `contact table` line of JSON for the
@@ -6088,6 +6184,9 @@ class Contacts:
                     f"(over {FINGER_OFF * 100:.0f} cm)"
                 )
                 print("NOTE " + hold_line(who, name, tip, off, tc, self.u0, spc))
+                k = round((tc - self.u0) * spc)
+                if (who, k) in TRACE12:  # 20.13, item 12, with --trace
+                    print("NOTE " + self.parting(who, name, tip, k))
             palm = self.palm[who]
             flags = [g > PALM_ON for g in palm]
             share = 1 - sum(flags) / max(len(flags), 1)
