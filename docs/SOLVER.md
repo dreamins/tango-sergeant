@@ -10845,3 +10845,92 @@ No limit changed, no content changed.
   off on the laying, 5.5 on the posed mesh, carried by item 23).
 - The bakes were deterministic: two lanes that baked `cadencia_left_turn` twice wrote the
   same bytes.
+
+**Item 23, the trade at the pivots: her hand takes ONE place down his arm for the whole
+open stretch; neither the slide there and back nor the elbow's rise (Fable, 2026-12-16).**
+Branch `fable-2013-11`, on `fable-2013-10`. Docs only; nothing baked by me. Read: the
+coordinator's account of Opus's build `t23b` (nothing committed; base main with item 21)
+and of the trial `t23e`. No limit changed.
+
+*What came back.* walk_in and cadencia_in_place are inside every line (the square pose 99
+degrees, the elbow +3.7 cm over her shoulder and 1 under his, at most +4.4 and +6.0 in the
+clip, the forearm rising 19 to 27 degrees, palm on him 100 %). forward_ochos keeps the
+elbow's lines (at most +5.9, the forearm never falling) and loses the hand's: at the close
+pivots (2.47 to 2.73, 3.13 to 3.33) the home row has no clear cell with the elbow low, the
+only clear low cells are one to three places down his arm, and the path goes there and
+back twice. Her hand moves 6.8 cm along him and 5.5 across with 3 swings that her give
+does not explain (limits 4 cm, 2 swings), her ring fingertip is 5.6 cm off, her palm 2.8
+cm off for a tenth of a count.
+
+*What the lesson shows at those pivots* (the same lesson on ochos, its forward ochos in an
+open embrace, twenty frames over 28 seconds from his right and from behind him; by eye):
+her left hand lies on the outside and back of his right upper arm just under the shoulder
+cap, and it is in that one place in every frame, through both pivots and the steps between.
+It does not go down his arm and come back, and her elbow does not rise: it stays 8 to 12
+cm under her own shoulder, the forearm level or rising a little to the hand. Her place is
+already where the pivot needs it before the pivot comes.
+
+*So neither (a) nor (b).* (a), the slide down his arm and back at each pivot, is what the
+lesson does not do, and it is what opens her fingers. (b), the elbow up for ten table
+samples at each pivot pair, is the owner's complaint coming back twice a figure. (c) is
+the lesson, and the mechanism for it is already built: items 4, 5, 7 and 10 keep her hand
+in one place while the embrace is open. That place was chosen for her arm's reach alone.
+It now also has to be a place where her elbow can stay down.
+
+**Item 23, step 6 (Opus): the kept place is the one the pivots need.**
+
+- In the figures of `embrace.keep_place`, for each open stretch, find from the table the
+  place furthest down his arm that any sample of the stretch needs in order to have a
+  clear cell with her elbow no more than `HER_ELBOW_HIGH` over her shoulder (on `t23b`: one
+  to three places past home). The kept place of that stretch is that place, or the one
+  item 5 gives if that is further down his arm. Never nearer his back than home.
+- Her hand goes there once, as the embrace opens, at the pace the kept place already has,
+  stays while it is open, and comes back once as it closes. Within the stretch the path
+  has no reason left to move `t`, and it does not: the place is held, and only `phi`
+  answers the pivots, turned down first.
+- The movement to and from the kept place is explained movement (as her give is), so the
+  hand-on-his-back measure with the spans explained reads what is left.
+- `back_ochos` keeps its place at the mean (`keep_place_mean`), but never nearer his back
+  than home: its 0.735 becomes home's 0.75, and its square pose is home's.
+- The path keeps 1 cm of room under the line: a cell counts as high from 5 cm, so that
+  what is laid between two table samples stays under 6 (`back_ochos` read +6.7 at 2.10).
+  `HER_ELBOW_HIGH`, the warned line, stays 6.
+
+**Accept** (forward_ochos, back_ochos, travelling_back_ochos, seq1; walk_in and
+cadencia_in_place as they are on `t23b`):
+
+- her elbow no more than 6 cm over her own shoulder joint at every anim sample, no
+  `ELBOW_HIGH` warning; her forearm not falling more than 5 degrees; at the square pose
+  the lines of item 23 as written (100 degrees, +4 cm, not above his);
+- **"not above his" is the square pose's line only.** At every sample the line is the one
+  against her own shoulder; her elbow against his shoulder is printed and holds nothing
+  (2.5 cm over his at 4.87 to 5.0 on `t23b` while 5 to 6 over hers: inside);
+- her hand on him, with the spans explained: inside the standing limits (4 cm, 2 swings),
+  no new warning; in one open stretch `t` changes place twice at the most (there, back);
+- her fingertips: forward_ochos at most 3.2 cm (item 21's line), no clip further off than
+  main with item 21 by more than 0.3 cm, `seq1` against release 6's 4.2; her palm on him
+  for no fewer counts than now by more than 1 point, and no palm's furthest off over 2.0
+  cm that is not now;
+- his rows, the grip, `CLEAR_FAIL` 0, the gate, `CURL_SPEED`: as item 23 has them;
+- his arm bones' largest turn a sample: no clip over 35 degrees and none larger than main
+  with item 21 by more than 1 degree (item 21's line, which also settles walk_in's 0.1 to
+  0.2). `back_ochos` on `t23b` is outside it (upper arm 9.3 to 16.9, forearm 10.4 to
+  13.0): after step 6, if it still is, the built note says at which count, over how many
+  samples in a row, and what of his changed there (his home's cell before and after, his
+  lift, the laying). One sample where a last step falls is the kind I accepted in item 21;
+  a run of samples turning to and fro is not, and comes back.
+
+**If one place does not do it** (a stretch where no single place is clear and low at every
+sample): the built note gives, for that stretch, each place's count of samples without a
+clear low cell, and the best place is kept; at the samples that remain, and only there,
+the elbow may go over the line, to 10 cm over her shoulder at the most (today's least is
++11), each printed. That is option (b) as the last resort and by count, and I see the
+table before it is kept. Option (a) is not taken in any case.
+
+**`t23e`** (item 14's floor reading the high cells): not kept, rightly. It moved his hand
+to help her arm (his fingertip 4.9 cm, her palm 6.5 off, 16 layings).
+
+The rows of turns1, molinete_left, molinete_right, seq1 and travelling_back_ochos on
+`t23b` are not in yet. The molinetes and turns1 are not in `embrace.keep_place` (her hand
+travels there, as the lesson's does, 20.13's reading of the molinete lesson), so step 6
+does not touch them and their rows are judged by the lines of item 23 as written.
