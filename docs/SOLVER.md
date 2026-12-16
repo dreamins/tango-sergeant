@@ -10324,3 +10324,69 @@ near 8.2); its turned sample at 6.40 is item 20's.
 
 **For review.** Given way: my line "no clip takes longer than on `k1`". Not a limit, and
 said why. Accepted without cure: `upperarm_r` 35.6 in `molinete_left`.
+
+**Built note: item 15, the last four clips (Opus, 2026-12-16).** Baked `q2` (item 15 alone, on
+`k1`'s code) like the 26 above; each anim file differs from `k1`'s in `contacts` alone.
+
+| clip | her tip, probe / posed (cm) | her palm on (%) | his tip | his palm on |
+|---|---|---|---|---|
+| `back_ochos` | 4.2 / 2.9 | 100 / 100 | 2.4 / 2.8 | 100 / 100 |
+| `cadencia_left_half_turn` | 4.0 / 2.9 | 100 / 100 | 3.2 / 3.3 | 100 / 100 |
+| `molinete_left` | 4.3 / 3.0 | 99 / 100 | 7.0 / 6.8 | 99 / 98 |
+| `seq1` | 5.1 / 4.1 | 100 / 100 | 4.0 / 4.0 | 100 / 100 |
+
+- Her item 12 tips on the posed mesh at the same count: `molinete_left` 2.10 2.8 (the
+  laying 2.8), `back_ochos` 6.93 1.8, `cadencia_left_half_turn` 1.83 2.8, `seq1` 45.13 2.4.
+- Her fingertip still warns in `seq1`: the posed mesh finds her pinky 4.1 cm off at 42.10
+  (the probe her middle 5.1 at 45.13). His warn as on the probe in `seq1` (4.0 at 43.03),
+  `molinete_left` (6.8 at 8.20; the probe 7.0 at 8.23) and `cadencia_left_half_turn` (3.3 at
+  3.33).
+- `molinete_left` at 8.23, where the probe read his middle tip 7.0: the posed mesh reads the
+  tip 7.2 and the palm 2.0 cm, just past `PALM_ON`, so the palm is off there and the tip is
+  not counted; the laying's own reading there is the same (2.01).
+- Added to the lists: his tip reads further on the posed mesh in `back_ochos` (2.4 → 2.8);
+  his palm a point lower in `molinete_left` (99 → 98 %, longest off 0.13 → 0.27 counts).
+
+**Built note: item 18 (Opus, 2026-12-16).** No motion, limit or content changed.
+- Built: `fingers.his_arm_turns` takes `hand_r`, `lowerarm_r` and `upperarm_r` against their
+  parents from an anim file, as 17.19's arm rows do, and `tango anim render` prints, after the
+  file is written, the gate's line ("gate: clean", or what `jumpy_clips` and the uncleared
+  check find) and under it "his right arm's largest turn a sample, against the parent", each
+  bone with its count, marked where over 35 (`ARM_SAMPLE_MOST`, 17.17's figure). `tango anim
+  arm <clips> --tags a,b,...` gives the table below from any bakes, with the first over 35.
+- The stages: `h3235688` is 17.17's commit baked today at its own source and content;
+  `b0` has the release's (`d643c5e`) source and content; then `i3e`, `f2`, `k1` and item 17's
+  `t17`.
+
+| clip | bone | 17.17 | `b0` | `i3e` | `f2` | `k1` | `t17` |
+|---|---|---|---|---|---|---|---|
+| `molinete_left` | `hand_r` | 24.9 (5.93) | 40.6 (6.33) | 40.5 (6.33) | 40.3 (6.33) | 40.6 (6.33) | 40.6 (6.33) |
+| `molinete_left` | `lowerarm_r` | 13.9 (5.93) | 40.2 (6.40) | 40.2 (6.40) | 39.9 (6.40) | 40.2 (6.40) | 40.2 (6.40) |
+| `molinete_left` | `upperarm_r` | 12.7 (1.13) | 32.9 (6.33) | 35.6 (8.27) | 40.5 (8.27) | 35.6 (8.27) | 35.6 (8.27) |
+| `molinete_right` | `hand_r` | 27.9 (5.13) | 25.8 (9.67) | 25.8 (9.67) | 18.8 (6.07) | 25.8 (9.67) | 25.8 (9.67) |
+| `molinete_right` | `lowerarm_r` | 28.5 (5.13) | 37.5 (9.67) | 37.5 (9.67) | 31.0 (11.40) | 37.5 (9.67) | 37.5 (9.67) |
+| `molinete_right` | `upperarm_r` | 39.1 (5.13) | 29.3 (9.67) | 29.3 (9.67) | 24.2 (11.40) | 29.3 (9.67) | 29.3 (9.67) |
+| `turns1` | `hand_r` | | 25.8 (9.67) | 28.9 (7.53) | 18.8 (6.07) | 28.7 (7.53) | 25.8 (9.67) |
+| `turns1` | `lowerarm_r` | | 36.9 (9.67) | 36.9 (9.67) | 31.0 (11.40) | 36.9 (9.67) | 36.9 (9.67) |
+| `turns1` | `upperarm_r` | | 29.4 (9.67) | 29.4 (9.67) | 24.2 (11.40) | 29.4 (9.67) | 29.4 (9.67) |
+| `back_ochos` | `hand_r` | | 12.5 (3.47) | 12.5 (3.47) | 12.0 (3.60) | 7.0 (5.47) | 7.0 (5.47) |
+| `back_ochos` | `lowerarm_r` | | 16.9 (3.87) | 16.9 (3.87) | 17.5 (3.87) | 10.4 (0.60) | 10.4 (0.60) |
+| `back_ochos` | `upperarm_r` | | 25.2 (3.60) | 25.2 (3.60) | 25.3 (3.60) | 8.1 (4.00) | 8.1 (4.00) |
+
+- Where each first passes 35, bisected over the commits from 17.17 to the release, each baked
+  at its own source and content on today's bodies:
+  - `molinete_left` `hand_r` 40.6 and `lowerarm_r` 40.2 (6.33, 6.40): at `05a49b7`, 20.12
+    items 1, 2 and 5 (her way round the standing shoe, her hips level); 13.9 and 16.7 the
+    commit before. What moves: 17.16's twist D, +15 at 6.30, -41 at 6.33, +17 at 6.40, where
+    his forearm is steepest (bend asked 76, e 72 to 74).
+  - `molinete_right` `lowerarm_r` 37.5 and `turns1`'s 36.9 (9.67): at `7bbb742`, 20.11
+    items 9 to 12 (the peel let go, the neck, her give, the fingers as keyed); 27.6 and
+    27.6 the commit before. What moves: D from -23 at 9.60 to +15 at 9.67 as the
+    bend asked rises from 65 to 71; the solver's samples between alternate D between -23
+    and -1 from 9.40 on, which the anim file, at 15 a count, does not show. On `f2` his hand
+    lay at phi +27 to +29 there and D stayed between -7 and +11.
+  - `molinete_left` `upperarm_r` 35.6 (8.27): at `i3e`, item 3's place going out and back
+    over 8.07 to 8.47 (32.9 on `b0`).
+- 17.17's own figures (24.7, 26.8, 30.6) do not come back on 17.17's commit baked today:
+  `molinete_right` reads 27.9, 28.5 and 39.1 there (`upperarm_r` at 5.13), on today's bodies.
+  That one is under 35 on every later stage.

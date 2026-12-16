@@ -98,6 +98,28 @@ def test_an_arms_bones_read_against_their_parents(tmp_path):
     assert by["hand_r"].over == 1.0 and len(by["hand_r"].backs) == 5
 
 
+def test_his_arm_line_is_printed_beside_the_gate(tmp_path):
+    """SOLVER 20.13, item 18: hand_r, lowerarm_r and upperarm_r, each one's largest turn a
+    sample against its parent and its count, in one line every bake prints after the gate's."""
+    from pathlib import Path
+
+    from tango_sergeant.anim.fingers import his_arm_line, his_arm_turns
+
+    frames = []
+    for k in range(5):
+        body = about_z(10 * k)
+        frames.append({"clavicle_r": body, "lowerarm_r": qmul(body, about_x(7 * (k >= 3)))})
+    turns = his_arm_turns(arm_file(tmp_path, frames))
+    assert set(turns) == {"hand_r", "lowerarm_r", "upperarm_r"}
+    assert turns["lowerarm_r"][0] == pytest.approx(7.0, abs=0.05)
+    assert turns["lowerarm_r"][1] == pytest.approx(3 / 15)
+    line = his_arm_line(turns)
+    assert line.startswith("his right arm's largest turn a sample, against the parent (20.13")
+    assert "hand_r " in line and "lowerarm_r 7.0 (count 0.20)" in line
+    cli = (Path(__file__).resolve().parents[1] / "src/tango_sergeant/cli.py").read_text("utf-8")
+    assert "        _print_gate(out, stem)\n" in cli
+
+
 def test_a_finger_carried_by_a_turning_hand_does_not_move(tmp_path):
     frames = [{"hand_r": about_z(30 * k)} for k in range(6)]
     (his,) = clip_moves(anim_file(tmp_path, frames))

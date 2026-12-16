@@ -5728,3 +5728,15 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   are 17.16's twist changing side and back within two samples. Item 20 holds the side.
   `molinete_left`'s `upperarm_r` 35.6 is item 3's and accepted. The gate stays 45.
 - Owed by Fable: `molinete_left`'s fingertip (6.8 cm) as content.
+
+## SOLVER 20.13: item 18, and item 15's last rows (Opus, 2026-12-16)
+
+- `tango anim render` prints the gate's line after each file it writes, and under it his
+  right arm's largest turn a sample (`hand_r`, `lowerarm_r`, `upperarm_r`), marked over 35.
+  `tango anim arm <clips> --tags a,b,...` puts any bakes side by side. No motion changed.
+- Bisected on today's bodies: `molinete_left`'s 40.6/40.2 first at `05a49b7` (20.12 items 1,
+  2 and 5), `molinete_right`'s 37.5 and `turns1`'s 36.9 at `7bbb742` (20.11 items 9 to 12),
+  `molinete_left`'s `upperarm_r` 35.6 at `i3e` (item 3). The first two are 17.16's twist D
+  changing side and back; Fable ruled them a bake fault, cured by item 20.
+- Item 15's rows for `molinete_left`, `back_ochos`, `cadencia_left_half_turn` and `seq1` are
+  in. `seq1` still warns for her pinky (4.1 cm at 42.10) and his middle (4.0 at 43.03).
