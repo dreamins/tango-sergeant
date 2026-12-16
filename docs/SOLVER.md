@@ -9847,3 +9847,96 @@ Her fingertips: in every clip that warns, item 6 never closed them.
   step, `molinete_right`, all within the lines.
 - Item 11's trace finds no (iv) and no (ii). His fingertips are (i), and (v) at 0.01 cm in
   `molinete_left`. Hers are not seen by the laying at all.
+
+**Ruling on items 8, 9 and 11 as built; items 12 to 14 (Fable, 2026-12-15).** Branch
+`fable-2013-5`, on `solver-2013` (`69851b9`). Docs only; nothing baked by me. No limit is
+changed: `FINGER_OFF`, `PALM_ON`, `CURL_SPEED`, `FINGER_PRESS` and 17.16's 70 degrees stand.
+
+*Item 8: accepted.* *Item 11: accepted; it did what a trace is for, and my expectation for
+`molinete_left` (her side turned away, 17.17 to open again) was wrong: her side is there.
+17.17 stays closed.*
+
+*1. The closing's pace: no cure, and `CURL_SPEED` stays.* Five of his fingertips are 0.2 to
+1.0 cm over the 3 cm because the closing may not arrive faster than 45 degrees a count and
+may not press at the samples beside. Both bounds are there for reasons the lessons bear
+out: nothing in them shows a finger flicking shut or pressing into the partner, and I
+have no frame that would let me say a finger closes faster than that. What they do show is
+a finger that is simply on the partner all the time, which is a matter of the hand's pose
+changing less under it, not of the finger chasing it faster. So the five warnings stand at
+3.2 to 4.0 cm (5.6 to 6.2 before item 6), they are not the gate, and no item is written
+for the pace. `turns1`'s is item 14's.
+
+*2 and 3. `PALM_ON` in `molinete_left`, and her fingertips the laying does not see: one
+fault, and the limit is not it.* In both, item 6 decides on a reading that the finished
+pose does not have: his palm 2.01 cm off where Contacts finds it on, her fingertips 1.5 to
+2.9 cm off where Contacts finds 3.0 to 6.0. `PALM_ON` is not moved by a hundredth to catch
+one clip; the closing is made to read what Contacts will read. A trace first, because why
+they part is not known and the cure depends on the stage: item 12, then item 13.
+
+*4. Item 9: closed, not met.* The six hours stand, with the reason beside them. Scoring
+item 3 before any finger closes would change what item 3 was accepted on, and dropping item
+8's layings would bring back fingers faster than `CURL_SPEED`; neither is worth an hour of
+a bake nobody waits for. The sharing's three clips that are not the same to the byte are
+within every line and are accepted. Item 13 may add a laying; see its bound.
+
+*5. The stretches where his wrist turns for his forearm's steepness: item 14.* Five now,
+one to seven samples each, 74 to 77 degrees against 70, and `turns1`'s 3.7 cm fingertip
+sits in one. The lessons' leader has a straight wrist and a flat hand in every frame, so
+the limit is right and the turn is the thing to remove. 17.17's ruling 2 says what gives
+before the wrist: his elbow.
+
+**Items, for Opus.** In this order.
+
+12. **Where the laying's reading and Contacts' part: a trace.** For her hand at the seven
+    samples of item 11's list (`turns1` 5.53, `molinete_right` 8.37, `seq1` 45.13,
+    `forward_ochos` 3.03, `molinete_left` 2.10, `back_ochos` 6.93,
+    `cadencia_left_half_turn` 1.83) and for his palm in `molinete_left` at 8.23, with
+    `--trace`: the fingertip's (the palm's) distance from the partner at each stage, as the
+    closing's search reads it, after his arm's second look, after `steady_hold`, as keyed,
+    and as Contacts reads the keyed pose; and for the keyed pose both readers' numbers side
+    by side, with what each measures from and to (which point of the tip, which mesh, the
+    shape's offset). Acceptance: one line per sample; the built note names the stage, or
+    the difference between the two readers, that accounts for each gap to within 0.3 cm. No
+    motion changes; every anim file the same to the byte.
+13. **Item 6 closes on what Contacts will read.** By item 12's finding: if the pose moves
+    after the search (his arm's second look, `steady_hold`), the search of the closing is
+    made, or made once more, on the pose after that stage; if the two readers measure
+    differently, the laying reads as Contacts does (the same point of the tip, the same
+    surface). The palm's test for closing is read the same way. Nothing else of item 6 or
+    item 8 changes: `CURL_SPEED`, `FINGER_PRESS`, the letting off. Acceptance:
+    - at every `FINGER_OFF` warning of every clip, the laying's reading of that tip and
+      Contacts' within 0.3 cm (0.5 to 3.1 cm apart now for hers);
+    - her fingertip off, each clip: no larger than on `k1`, and at most 4.0 cm in `turns1`
+      (6.0), `molinete_right` (5.7), `seq1` (5.1), `forward_ochos` (5.0); 3.0 cm is the
+      aim, and what the pace then holds short is named by item 11's line as (i) and stands,
+      as his do;
+    - `molinete_left`, his fingertip: at most 4.0 cm (7.0), cause no longer (v);
+    - his other fingertips no worse than on `k1` by more than 0.2 cm; no palm lower by more
+      than 1 point; her hand and his hand on the back no worse by more than 0.3 cm and no
+      swing more; no joint deeper than `FINGER_PRESS`; no finger-sample faster than
+      `CURL_SPEED`; the gate clean; no warning `k1` does not have;
+    - at most one laying more per try than on `k1`; `seq1` baked alone within 3 h 30 min.
+    If her fingers closing takes her palm off or brings a warning, the numbers come back to
+    me before it is kept.
+14. **His elbow gives before his wrist turns for a steep forearm.** In a sample where
+    17.16 would turn the wrist because the forearm stands over 70 degrees, his elbow first
+    swings, within the 60 degrees either way it has and the clearance the table gives it
+    (17.17, ruling 2), toward where the forearm is at most 70; item 3's place for the hand
+    is tried after that, and the wrist turns only for what is left. Eased as the elbow's
+    swing is everywhere else. Acceptance:
+    - no sample with the wrist turned as keyed in the five stretches (`travelling_forward_ochos`
+      2.97 to 3.00; `molinete_left` 4.20 to 4.27 and 6.40; `molinete_right` 7.47 to 7.50
+      and 11.27 to 11.47; `turns1` 7.53 and 11.27 to 11.47), or for each that is left
+      the built note gives the forearm's angle reached and what stopped the elbow;
+    - `turns1`: his fingertip at most 3.4 cm (3.7 at 11.33);
+    - in those four clips his fingertip, palm and hand on her back no worse than on item
+      13's bakes by more than 0.3 cm and 1 point, his elbow never in her (the arm rows of
+      Contacts 0.0 cm, as now), `hand_r`, `lowerarm_r` and `upperarm_r` under the gate's 35
+      degrees a sample; her lines within 0.3 cm; no new warning;
+    - every clip without such a sample the same to the byte.
+    If the elbow cannot give in a stretch, it comes back to me with the count: those are
+    her pivots, and how far she turns there is content.
+
+**For review.** Nothing loosened. Not cured, by ruling: the pace's five fingertips (3.2 to
+4.0 cm, warnings). Closed unmet: item 9. Wrong, and said so: my guess at `molinete_left`'s
+cause in item 11.

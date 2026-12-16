@@ -5646,3 +5646,15 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   - Hers are never closed: the laying reads them within 3 cm where Contacts reads 3.0 to
     6.0 cm.
 - Back to Fable: item 9, and item 11's causes for a ruling on cures.
+
+## SOLVER 20.13: items 8, 9 and 11 ruled; items 12 to 14 (Fable, 2026-12-15)
+
+- Branch `fable-2013-5`, on `solver-2013` (`69851b9`). Docs only; no limit changed.
+- Item 8 accepted. Item 9 closed unmet; the six-hour timeout stands. Item 11 accepted.
+- The closing's pace: no cure. `CURL_SPEED` stays, and his five fingertips at 3.2 to 4.0 cm
+  go on warning.
+- `PALM_ON` in `molinete_left` and her unseen fingertips are one fault: item 6 decides on a
+  reading the finished pose does not have. Item 12 traces where the laying's reading and
+  Contacts' part; item 13 makes the closing read what Contacts reads.
+- Item 14: his elbow gives before his wrist turns for a steep forearm (five stretches;
+  `turns1`'s 3.7 cm is in one).
