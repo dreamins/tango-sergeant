@@ -1249,6 +1249,9 @@ figures:
       nothing: 18 cm takes his hand off her back (check 16). The hips going out with
       her SECOND step, or 7 cm of it with 14 of opening, brought her head to 1 cm from
       his. Guesses of mine among what passes, as the rest.
+      Owner, 2026-12-16, on the app with these larger ochos (release 5): "but the gusto
+      looks better". Read as approval of the larger ochos. The sizes stay what they
+      were: guesses among what passes, three quarters of the lesson's.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
@@ -1716,7 +1719,7 @@ figures:
   travelling_back_ochos:
     name: Back ochos (travelling, the zigzag)
     verified: false
-    aliases: [zigzag, zig zag, travelling back ochos, back ochos]
+    aliases: [zigzag, zig zag, travelling ochos, walking ochos, travelling back ochos, back ochos]
     note: >-
       The notes: "Side, rotate frame (R) → travelling bk ochos ×4 → c/w RF → cruzada" (seq3),
       "Travelling bk ochos (corner)" (seq4), and the starred rule for back ochos: "start QQ on
@@ -1778,6 +1781,34 @@ figures:
       LONGER (2026-12-14): his steps are 5, 5, 4 and 10 cm longer (x 0.21, 0.27, 0.29, 0.55),
       her places refitted: his feet land 37 to 57 cm apart (34 to 55), hers 45 to 58. More
       fails when the figure is taken on quicks (SOLVER 20.10, the note of 2026-12-14).
+      Owner, 2026-12-16, on the app (release 5): "So for traveling ochos the LEAD goes
+      forward with zigzag not the follow. but the gusto looks better". Read as: ochos
+      that travel are THIS figure, him walking forward in a zigzag and her going
+      backward in front of him; the other travelling clip, where she comes forward and
+      he backs away (travelling_forward_ochos), is not something he knows, and it is
+      hidden from that day. "The gusto looks better" is read as approval of the larger
+      steps of 2026-12-14 (LONGER, above, and the larger forward ochos).
+      THE LESSON AGREES, its video read that day (before, only its captions): in the
+      ochos that walk, in a lesson on ochos of the channel the teacher recommended, he
+      walks forward along the line of dance (the teacher says, in short: on the
+      diagonal, round her, forward, and with more power than a walk), and she goes
+      backward, all but crossing behind herself. Seen from the side his feet land
+      about a third of his height apart, about 60 cm (here 37 to 57); how far out to the
+      side he steps cannot be measured from the side, and in the one passage seen from
+      behind his feet land plainly wider apart than his hips. None of the five lessons on
+      ochos read so far has forward ochos that travel with him walking backward.
+      NOTHING IS CHANGED IN HIS FEET. Measured on this figure: his second and third
+      steps land 32 and 49 cm to the side of the other foot and 27 and 29 cm ahead of
+      it, and his hips swing 29 cm to the right, then 47 to the left (hers 50 and 38).
+      His path is a zigzag already, wider than it is long.
+      TWO THINGS THE LESSON DOES DIFFERENTLY, NOT FOLLOWED HERE: (a) cross system. He
+      steps forward on his left, changes weight alone (he says so: his weight, not
+      hers) and then walks the ochos on the same foot as hers. Here he
+      steps on the opposite foot (parallel). The notes' "start QQ on the diagonal (LF)"
+      may be that left step and change of weight: a guess. (b) She hardly turns there;
+      the owner asked for the turn ("she needs to travel and turn"), and that stands.
+      OWNER / TEACHER, added: (4) in class, does he change weight alone before the
+      zigzag, so that both step on the same foot (cross system)?
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:
@@ -1855,8 +1886,10 @@ figures:
   travelling_forward_ochos:
     name: Forward ochos (travelling)
     verified: false
+    hidden: true
     aliases: [travelling forward ochos, forward ochos travelling, walking forward ochos]
     note: >-
+      HIDDEN FROM THE APP SINCE 2026-12-16 (see the end of this note).
       Not in the class notes. Owner, 2026-12-10: four ocho exercises, forward and back, each
       in place and travelling; this is the fourth, written that day. It is forward_ochos
       with the leader going backward: where he steps to the side there, here each of his
@@ -1929,6 +1962,21 @@ figures:
       does the leader go? (2) his feet; (3) the count; (4) is her first step a real step
       forward, and where does his right foot go to let her? (5) how far do her hips turn
       away from him: a quarter turn, or less?
+      HIDDEN, 2026-12-16. Owner, on the app (release 5): "So for traveling ochos the LEAD
+      goes forward with zigzag not the follow. but the gusto looks better". Read as his
+      answer to question (1): this clip, where the follower travels forward and he
+      backs away, is not how ochos travel; travelling ochos are travelling_back_ochos
+      (the zigzag), where he goes forward. The figure came from a reading of his "both
+      ochos. forward backward, in zigzag in place, left right" (2026-12-06) as four
+      forms, and that he walks backward was always the guess written above. The lessons
+      agree with him: the only ochos that travel in the five ocho lessons read of the
+      channel the teacher recommended are the ochos that walk, he forward and she
+      backward; none has this figure. "The gusto looks better" is read as approval of
+      the larger ochos of 2026-12-14, this clip's included, so the sizes are left as
+      they are. Still loaded, checked and solved (the solver's tests use it); in no
+      sequence. To be shown again only if the owner or the teacher says the class
+      dances it. If the owner meant something else by his sentence, see HANDOFF, the
+      section of 2026-12-16, for the one question to ask him.
     start: {leader: RF, follower: LF}
     end: {leader: RF, follower: LF}
     steps:

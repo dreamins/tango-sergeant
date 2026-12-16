@@ -212,14 +212,17 @@ def test_how_to_follow_is_not_expected_before_any_figure_has_it(lib_dir: Path):
 def test_a_hidden_figure_is_kept_out_of_the_app_and_of_sequences():
     # The owner, 2026-12-13, of the tango close with a turn: "eh idk". Hidden until the
     # teacher has shown it: loaded and checked, not exported, and no sequence may use it.
+    # The owner, 2026-12-16: "So for traveling ochos the LEAD goes forward with zigzag not
+    # the follow." The forward ochos that travel, he walking backward, are hidden with it.
     from tango_sergeant import export
     from tango_sergeant.choreo.validate import check_systems
 
     lib = choreo.load_library()
     hidden = [name for name, fig in lib.figures.items() if fig.hidden]
-    assert hidden == ["resolution_turn_left"]
+    assert hidden == ["travelling_forward_ochos", "resolution_turn_left"]
     shown = export.figure_data(lib)["figures"]
     assert not set(hidden) & set(shown) and "resolution" in shown
+    assert "travelling_back_ochos" in shown and "forward_ochos" in shown
     assert not [p for p in choreo.validate(lib) if "hidden" in p.message]
     seq = lib.sequences["seq2"]
     ref = type(seq.items[0])(figure="resolution_turn_left")
@@ -235,6 +238,8 @@ def test_anim_render_skips_a_hidden_figure_unless_named():
 
     lib = choreo.load_library()
     names = _render_names(lib, None)
-    assert "resolution_turn_left" not in names and "resolution" in names
-    assert names == [n for n in lib.figures if n != "resolution_turn_left"]
+    hidden = ("resolution_turn_left", "travelling_forward_ochos")
+    assert not set(hidden) & set(names) and "resolution" in names
+    assert names == [n for n in lib.figures if n not in hidden]
+    assert _render_names(lib, ["travelling_forward_ochos"]) == ["travelling_forward_ochos"]
     assert _render_names(lib, ["resolution_turn_left"]) == ["resolution_turn_left"]
