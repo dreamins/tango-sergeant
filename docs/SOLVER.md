@@ -10390,3 +10390,59 @@ said why. Accepted without cure: `upperarm_r` 35.6 in `molinete_left`.
 - 17.17's own figures (24.7, 26.8, 30.6) do not come back on 17.17's commit baked today:
   `molinete_right` reads 27.9, 28.5 and 39.1 there (`upperarm_r` at 5.13), on today's bodies.
   That one is under 35 on every later stage.
+
+**Built note: items 14, 17 and 19 (Opus, 2026-12-16).** On `solver-2013` with release 5's
+knuckle fix (`4236c37`) and the rulings of `fable-2013-8`. No limit changed, no content
+changed.
+- Built, item 14: where 17.16 turns his wrist for a forearm steeper than `WRIST_REST`, his
+  elbow's scan (`elbow_scan`) swings it about the line from his shoulder to his wrist, 5
+  degrees a step either way, while his table's cell there is no deeper than his path's and his
+  arm stays out of her mesh, up to 60 degrees; `elbow_choice` takes the least swing that brings
+  the forearm to `WRIST_REST`, else the one that brings it lowest. The swings are eased as the
+  table's path is (`elbow_shift`) and added to his path's phi.
+- Built, item 17: each run of turned samples (as item 3 groups them) is laid in its ways in
+  turn (`run_states`): the table's place alone; with his elbow first, where the first try found
+  it would swing (`ELBOW_FIRST`); then item 3's places, each alone and with his elbow first.
+  A run that leaves nothing turned and his fingertip within `FINGER_OFF` is done. When no run
+  moves on, each goes once to its best way: fewest turned, then the fingertip (5 mm apart as
+  good), then item 3 alone, then the first tried. (Tried: his elbow's places first, then item
+  3's alone: the same to the line in every clip, the same tries.)
+- Built, item 19: a run keeps a way with his elbow first only if on the search laying some such
+  way left none of its samples turned, or `ELBOW_WINS_BY` (2) fewer than item 3's places alone
+  at their best (`elbow_may`). The note gives each run's way, its score and the other way's
+  best (`elbow_kept`).
+- Each run, as baked (tag `t19`; `seq1` on item 17's code, `t17i`, where item 19 takes the
+  same way):
+
+| clip | run | way kept, turned / his tip (cm) | the other way's best |
+|---|---|---|---|
+| `back_ochos` | 3.63 to 3.67 | table alone, 2 / 3.0 | elbow at the table, 1 / 2.8: neither clear nor 2 fewer |
+| `molinete_left` | 4.13 to 4.40 | elbow at +0.2, 0 / 2.8 | alone at +0.2, 7 / 8.3 |
+| `molinete_left` | 6.40 | table alone, 1 / 3.0 | his elbow would not swing |
+| `molinete_left` | 8.07 to 8.47 | alone at -0.0, 0 / 7.0 | elbow at -0.0, 2 / 3.0 |
+| `molinete_right` | 7.30 to 7.57 | elbow at the table, 0 / 2.9 | table alone, 9 / 3.0 |
+| `molinete_right` | 11.27 to 11.47 | elbow at the table, 0 / 3.0 | table alone, 3 / 2.9 |
+| `turns1` | 7.33 to 7.57 | elbow at the table, 0 / 2.9 | table alone, 8 / 2.9 |
+| `turns1` | 11.27 to 11.47 | elbow at the table, 0 / 3.0 | table alone, 3 / 3.0 |
+| `travelling_forward_ochos` | 5.40 to 5.83 | alone at +0.1, 0 / 2.9 | his elbow would not swing |
+| `seq1` | 45.43 | elbow at the table, 0 / 3.0 | table alone, 1 / 3.0 |
+
+- Against the acceptance: `molinete_left` 1 sample turned (6.40; 4 on `k1`), his fingertip 6.8
+  cm (the probe 7.0), his palm's furthest off 3.6 cm (4.4); `molinete_right` and `turns1` none
+  turned, his fingertip 2.9 and 3.0 cm, no warning for his finger, her lines as on `p1`; two
+  warnings gone in `turns1`. `molinete_left`, `molinete_right`, `turns1` and
+  `travelling_forward_ochos` are the same to the byte as item 17's bakes. `travelling_forward_ochos`
+  is the same to the byte as `k1`'s code (`s0`): its old run at 2.97 to 3.00 is no run on either
+  (his forearm at e 73 with D +15, as laid, his fingertip 1.8 cm), and his elbow would swing for
+  none. In all five `hand_r`, `lowerarm_r` and `upperarm_r` are no larger than on `k1`
+  (`turns1`'s `hand_r` 28.7 → 25.8), his arm 0.0 cm in her, no new warning, the gate clean.
+- `back_ochos` keeps the table's way: 2 turned, his fingertip 2.4 cm on the probe (2.8 on the
+  posed mesh), her lines as on `s0`. Not the same to the byte as `s0`: every bone of his is,
+  but her left hand differs by at most 0.33 degrees in 9 samples near 0.07 to 0.40, carried
+  from the tries laid before the last. Not traced: what `kept_counts` lists is put back before
+  each try, and her give's tables are made again; what carries it is not found.
+- Layings and minutes (under the load of three to five bakes at once; `k1` in brackets):
+  `back_ochos` 16 in 7 tries, 26 min (10 in 4, 20 on `s0`); `molinete_left` 17 in 7, 40 min (11
+  in 4, 27); `molinete_right` 6 in 2, 17 min (10 in 4, 29); `turns1` 12 in 5, 92 min (10 in 4,
+  81); `travelling_forward_ochos` 5 in 2, 8 min (5 in 2, 8); `seq1` 7 in 2, 117 min (10 in 3,
+  161). As ruled, a clip whose runs never clear lays more.

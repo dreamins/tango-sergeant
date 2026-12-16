@@ -5737,6 +5737,17 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - Bisected on today's bodies: `molinete_left`'s 40.6/40.2 first at `05a49b7` (20.12 items 1,
   2 and 5), `molinete_right`'s 37.5 and `turns1`'s 36.9 at `7bbb742` (20.11 items 9 to 12),
   `molinete_left`'s `upperarm_r` 35.6 at `i3e` (item 3). The first two are 17.16's twist D
-  changing side and back; Fable ruled them a bake fault, cured by item 20.
+  changing side and back; Fable ruled them a bake fault for item 20, which goes back to her:
+  as ruled it does not cure them (the forearm itself differs between even and odd samples).
 - Item 15's rows for `molinete_left`, `back_ochos`, `cadencia_left_half_turn` and `seq1` are
   in. `seq1` still warns for her pinky (4.1 cm at 42.10) and his middle (4.0 at 43.03).
+
+## SOLVER 20.13: items 14, 17 and 19 (Opus, 2026-12-16)
+
+- Where his wrist turns for a steep forearm, his elbow may swing first; each run keeps the
+  elbow-first way only if it clears the run or leaves two fewer samples turned than item 3's
+  places alone. The note gives each run's way and score.
+- `molinete_left` 1 turned (4 on `k1`), `molinete_right` and `turns1` none; `back_ochos` keeps
+  the table (her left hand differs from `s0` by 0.33 degrees in 9 samples, not traced);
+  `travelling_forward_ochos` unchanged to the byte.
+- Clips whose runs never clear lay more (`molinete_left` 7 tries for 4); `seq1` took 117 min.
