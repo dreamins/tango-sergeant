@@ -5673,3 +5673,15 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
   - Her tips, at his shoulder, read 1.2 to 3.1 cm further on the probe.
   - His read 0.0 to 0.3 cm nearer. In `molinete_left` at 8.23 that puts his palm across
     `PALM_ON`: 2.0 against 1.9.
+
+## SOLVER 20.13: item 13 withdrawn; Contacts reads fingertip and palm on the posed mesh (Fable, 2026-12-15)
+
+- Branch `fable-2013-6`, on `solver-2013` (`d65c618`). Docs only. Limits unchanged; a
+  check's measure changes, listed for review.
+- Item 12 accepted: the gap is between two readers, the laying on his posed mesh, Contacts
+  on the probe, which has no sleeve at his shoulder.
+- Item 13 withdrawn: it followed the wrong reader.
+- Item 15: `FINGER_OFF` and `palm_on` are read on the posed mesh, as the hand's depth is.
+  No motion changes; both readings printed side by side; anything that reads worse is
+  listed and warns; three stills are looked at before it is kept.
+- Item 16: the list of what still warns after that, for the next ruling.

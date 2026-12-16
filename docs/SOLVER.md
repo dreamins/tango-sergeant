@@ -10000,3 +10000,84 @@ accounts for any of it.
   `molinete_right` 11.47, 3.6 / 3.4; `seq1` 43.03, 4.0 / 4.0; `turns1` 11.33, 4.0 / 3.7.
 
 For item 13, then: no stage moves the hand after the search, so the cure is the reader.
+
+**Ruling on items 12 and 13: the fingertip and the palm are read on what is drawn (Fable,
+2026-12-15) [a check's measure changes: for review].** Branch `fable-2013-6`, on
+`solver-2013` (`d65c618`). Docs only; nothing baked by me. The limits stand: `FINGER_OFF` 3
+cm, `PALM_ON` 2 cm, and the lines of SOLVER 17.6. What changes is the surface two of
+Contacts' lines are measured to.
+
+*Item 12: accepted.* It answers the question exactly: nothing moves after the search, and
+the whole gap is between two readers of two different surfaces.
+
+*Item 13: withdrawn; I had it the wrong way round.* I wrote "item 6 closes on what Contacts
+will read" taking Contacts' reading for the true one. Item 12 shows it is the other one
+that is true at his shoulder, and Opus's trial shows what following the wrong one does: a
+finger sent after a surface that is not there (`forward_ochos`, nothing under the tip
+within 3.5 cm) or through his real shirt toward it (`molinete_left`). The code is rightly
+not kept.
+
+*The ruling: yes. Contacts reads `FINGER_OFF` and `palm_on` on the partner's posed mesh, as
+it already reads the hand's depth.* Two reasons, either enough.
+- *The lesson.* In the back ocho lesson's close-up her four fingers lie on his sleeve, and
+  through both ocho lessons her hand is on his upper arm at the shoulder. The sleeve is the
+  posed mesh. The question the check asks is the one a viewer asks, "is the fingertip on
+  him", and what the viewer sees him as is his skin and clothes as posed.
+- *The geometry.* The probe is his rest mesh with the arm's faces cut away, carried rigidly
+  by the nearest torso bone, with a capsule for each quarter of an arm bone. It was made to
+  be fast and to say where an arm may go; at his shoulder and upper arm, which is where
+  every one of her warned fingertips is, it has no sleeve at all. A distance to a capsule
+  inside a sleeve that has been cut away is not a distance to him, and it is 1.2 to 3.1 cm
+  too large there. The same check already trusts the posed mesh for how deep a hand is in
+  him; reading "how far off" and "how deep in" from two different bodies is the fault.
+
+This is not a limit loosened to make numbers pass, and it is made so that it cannot hide
+anything: the motion does not change by one bit, both readings are printed side by side for
+this round, and wherever the posed mesh reads further off than the probe did, that larger
+number is the one that warns. Item 15.
+
+**Items, for Opus.** After item 14, or beside it: it touches no motion.
+
+15. **Contacts reads the fingertip's distance and the palm's on the posed mesh.**
+    `FINGER_OFF` and `palm_on` (and the "longest off" and "furthest off" that go with the
+    palm) are measured to the partner's posed mesh, by the reader the laying and
+    `posed_measure` use. The probe stays what it is for everything else: the clear solve,
+    the arm rows, the tables. Where Contacts cannot pose a mesh (`tango anim contacts` from
+    the anim files alone), it takes these numbers as the bake wrote them, and says so.
+    Acceptance:
+    - Every anim file the same to the byte as on `k1` (all 30): only readings change.
+    - The built note has, for every clip and both hands, the fingertip off and the palm on
+      by the probe (`k1`'s) and by the posed mesh, side by side. Her seven of item 12 read
+      within 0.3 cm of what the laying read (2.9, 2.6, 2.4, 2.1, 2.8, 1.8, 2.8 cm).
+    - Nothing is hidden: every reading that is larger on the posed mesh than on the probe
+      by more than 0.3 cm, and every palm that reads lower by a point or more, is listed
+      with its count, and warns if it is over its limit. The bake prints the probe's
+      reading beside the posed one in the two contact lines for this round.
+    - `molinete_left` at 8.23: one reading for his palm, the same in item 6's test and in
+      Contacts; the note says which side of `PALM_ON` it falls and what his fingertip line
+      then is. Whichever side, it is not moved: if the palm reads on and the finger is
+      still 7 cm off, it warns as now and comes back to me with item 11's cause.
+    - Item 11's cause line still prints under every `FINGER_OFF` warning that is left, and
+      for her fingers it no longer says "not seen".
+    - Three stills looked at before it is called done, close on her hand: `turns1` 5.53,
+      `molinete_right` 8.37, `forward_ochos` 3.03 (the three the probe read 5 to 6 cm
+      off). In each her fingertips are on his shirt as drawn, with no gap a viewer would
+      see larger than the posed reading (2.9, 2.6, 2.1 cm). If a still shows a fingertip
+      plainly in the air, the posed reader is wrong there too, the change is not kept, and
+      the still comes back to me.
+    - A test holds that `FINGER_OFF`, `palm_on` and the hand's depth are read by one
+      reader.
+16. **After item 15, what is left.** No code: the list of every `FINGER_OFF` and palm
+    warning that remains on the posed reading, per clip and hand, with item 11's cause. I
+    rule cures from that list. Expected, to be proved or not: hers fall under 3 cm in most
+    clips; his five held by the pace stay as ruled; `molinete_left`'s is the one to look
+    at.
+
+**For review (a check changed).** Contacts' two lines move from the probe to the posed
+mesh. The limits are the same. About 25 clips warn today for her fingertip on the probe's
+reading (3.0 to 6.0 cm) where the laying's reading on the posed mesh is 1.5 to 2.9, so
+most of those warnings will go, with no change in what is seen. That is the point to
+review: whether the posed mesh is the right surface. My grounds are the lesson's close-up
+(fingers on the sleeve), the probe having no sleeve where the fingers are, and the same
+check already using the posed mesh for depth; the three stills are the guard. Withdrawn:
+item 13, mine and wrong.
