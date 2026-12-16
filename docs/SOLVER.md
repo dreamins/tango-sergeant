@@ -10243,3 +10243,84 @@ and 5.50 at 4.33. No limit changed, no content changed.
 - The other 29 clips of the release pass the gate as baked. Nearest: `seq1` 5.50,
   `molinete_right` 4.50, `molinete_left` and `turns1` 4.00, the same cause. They take the
   fix with the next full bake.
+
+**Ruling on items 14 and 17 as baked, and on item 18's table (Fable, 2026-12-16).** Branch
+`fable-2013-8`. Docs only; nothing baked by me. From the coordinator's report of Opus's
+bakes (`t17` against `k1`) and of item 18's trace, before either built note is pushed. No
+limit changed.
+
+*Items 14 and 17: accepted, with one change (item 19).* Every line about the motion is met:
+`molinete_left` has one turned sample where it had four, `turns1` and `molinete_right`
+none, two warnings gone in `turns1`, nothing new, the gate clean.
+
+*1. "No clip takes longer than on `k1`": that line gives way.* It was mine, it is about
+minutes of a bake and not about the dance, and Opus shows it cannot hold beside the rest:
+a run that never clears has to be scored both ways to know that. `molinete_left` at 48
+minutes, `back_ochos` at 31 and `turns1` at 95 are accepted. The six hours of the timeout
+stand. What I still want from the built note is `seq1`'s time on this code, alone.
+
+*2. `back_ochos`: it keeps the table's way; a gain that the last laying does not confirm
+is not a gain.* The 0.1 cm of her fingertip (4.3 against 4.2 on the probe, 1.9 against 1.8
+on the posed mesh) I would have passed. What I do not pass is the reason for it: the
+elbow-first way was kept for one sample fewer on the search laying, the last laying turned
+both samples anyway, and his wrist's twist there is now +16 and +19 where it was +8 and
++12, with a swing of 10 degrees in one sample. That is a worse wrist for nothing. A second
+laying to check every choice would cost what line 1 has just given away, so the rule is
+made at the choice instead: item 19.
+
+*Item 18's table: two faults of the bake, one cost of item 3.*
+- *`molinete_left`, `hand_r` 40.6 and `lowerarm_r` 40.2 at 6.33 to 6.40; `molinete_right`
+  (and `turns1`) `lowerarm_r` 37.5 at 9.67.* Both are 17.16's twist D changing side inside
+  a tenth of a count: +15, -41, +17 in the one, -23 to +15 in the other, with the solver's
+  own samples alternating between -23 and -1 from 9.40 on where the anim file's 15 a count
+  hides it. A wrist that flips from one side to the other and back in two samples is not a
+  thing the larger figures need; it is a rule answering sample by sample with no memory.
+  The lessons' wrist is straight and still. It appeared with her new motion (20.11 items 9
+  to 12, 20.12 items 1, 2 and 5) because her back now passes the place where the rule
+  changes its mind. It is cured in the rule: item 20. `molinete_left`'s one remaining
+  turned sample, 6.40, is this same place, so it is the bake's and not content.
+- *`molinete_left`, `upperarm_r` 35.6 at 8.27.* Item 3's place going out and back; 32.9
+  before it. Half a degree over a figure 17.17 wrote for two other clips, as the price of a
+  hand that stays on her back: accepted, and item 20's bakes will show whether it is still
+  there.
+- The gate stays 45. 17.17's 35 stands as what his arm should stay under, and item 20
+  takes the two flips back under it.
+
+**Items, for Opus.**
+
+19. **The elbow goes first only where that clears the run, or wins by two.** In item 17's
+    choice, the elbow-first way is kept for a run only if on the search laying it leaves
+    no sample of the run turned, or at least two fewer than item 3's places alone. Otherwise
+    the run is item 3's alone, as on `k1`. Acceptance:
+    - `back_ochos`: the table's way; the same to the byte as `k1`'s successor without item
+      14 (`s0`), or the difference stated; 2 turned, his fingertip 2.4 cm, her fingertip as
+      there.
+    - `molinete_left`, `molinete_right`, `turns1`, `travelling_forward_ochos`: as on `t17`
+      to the line (1, 0 and 0 turned; his fingertip 6.8, 2.9, 3.0 cm), and the built note
+      says for each run which way it took and by what score.
+    - No new warning; the gate clean; the layings and minutes per clip in the note.
+20. **17.16's twist does not change side and back inside a run.** Where 17.16 turns his
+    laid fingers, D keeps the side it took when the run began until the wrist has been
+    unturned for half a count, and between two solver samples it changes by no more than
+    the turn `hold_turn` allows a resting hand (300 degrees a count: 10 a solver sample).
+    Where holding the side would ask the wrist for more than its limit, the hand's place
+    gives first (item 3), as it does now. Acceptance, against item 19's bakes:
+    - `molinete_left`: `hand_r` and `lowerarm_r` at most 35 degrees an anim sample (40.6
+      and 40.2 at 6.33 to 6.40); D on one side from 6.30 to 6.40.
+    - `molinete_right` and `turns1`: `lowerarm_r` at most 35 (37.5 and 36.9 at 9.67); the
+      solver's samples from 9.40 to 9.67 no longer alternate (D between neighbours within
+      10 degrees).
+    - In all clips: no arm bone of his larger an anim sample than on item 19's bakes; the
+      samples turned as keyed no more; his fingertip and palm no worse by more than 0.3 cm
+      and 1 point; her lines within 0.2 cm; no new warning; the gate clean. Every clip
+      whose wrist is never turned the same to the byte.
+    - The bake's line of item 18 (the largest arm turn a sample, per clip) shows no clip
+      over 35 but `molinete_left`'s `upperarm_r`, and gives that one's number.
+    If a held side leaves more samples turned, or takes a fingertip further off than that,
+    the numbers come back to me before it is kept.
+
+**Owed by Fable, narrowed.** `molinete_left` as content is now his fingertip alone (6.8 cm
+near 8.2); its turned sample at 6.40 is item 20's.
+
+**For review.** Given way: my line "no clip takes longer than on `k1`". Not a limit, and
+said why. Accepted without cure: `upperarm_r` 35.6 in `molinete_left`.

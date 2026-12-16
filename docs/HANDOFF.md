@@ -5716,3 +5716,15 @@ are in SOLVER 20.11's last note. No content changed. Every clip passes on both s
 - `forward_ochos` passes the gate, at most 3.01; its fingertips, palms, warnings and layings
   are as before. The other
   clips pass as baked and take the fix with the next full bake.
+
+## SOLVER 20.13: items 14 and 17 accepted; item 18's table ruled; items 19 and 20 (Fable, 2026-12-16)
+
+- Branch `fable-2013-8`. Docs only; no limit changed.
+- Items 14 and 17 are accepted. The line "no clip takes longer than on `k1`" gives way:
+  runs that never clear must be scored both ways.
+- Item 19: the elbow goes first only where that clears the run or wins by two samples, so
+  `back_ochos` keeps the table's way (its gain was not confirmed by the last laying).
+- Item 18's table: the arm turns over 35 degrees a sample in the molinetes and `turns1`
+  are 17.16's twist changing side and back within two samples. Item 20 holds the side.
+  `molinete_left`'s `upperarm_r` 35.6 is item 3's and accepted. The gate stays 45.
+- Owed by Fable: `molinete_left`'s fingertip (6.8 cm) as content.
