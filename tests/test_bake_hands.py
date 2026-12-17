@@ -67,8 +67,15 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
         and "clear_paths(\n                lead, foll, n, spc, gives" in SOURCE
     )
     # 17.9: her table runs about the home of 17.8's map, with its own turns of the elbow.
-    assert "her_table(lead, theirs, foll, fp, ff, line, her_cfg, HER_BASE[ks[m]])" in SOURCE
-    assert 'clear_path(tables, wished["her"], HER_PHIS)' in SOURCE
+    # 20.13 item 23: her table marks where her elbow is high, her path moves t before phi up.
+    assert "her_table(lead, theirs, foll, fp, ff, line, her_cfg, HER_BASE[ks[m]], highs[-1])" in (
+        SOURCE
+    )
+    assert (
+        'clear_path(\n        tables,\n        wished["her"],\n        HER_PHIS,\n'
+        "        up_cost=HER_UP_COST,\n        high=marks,\n        hold=hold,\n"
+        "        rises=highs,\n        shut=shut,\n    )" in SOURCE
+    )
     assert "lay_hand(" in SOURCE and "clear=True" in SOURCE
     # Until 17.3 meets 17.6 the passes before it stay the default, the solve on trial only.
     assert 'clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") in ("1", "2")' in SOURCE
@@ -132,7 +139,7 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     assert 'why.append(f"arm (lever {lever:.2f}) {depth * 100:.1f}")' in SOURCE
     # The arm too, on the posed mesh as the gate measures it: his elbow opens out of her side
     # (the wrist moves where the point is near it), smoothed over the clip and laid again.
-    assert "arm = arm_deepest(me, side, mine, on)" in SOURCE
+    assert "arm = arm_deepest(me, side, mine, on, keep_)" in SOURCE
     assert "elbow_envelope(elbow_found[who], lift_speed / spc, round(spc / 4))" in SOURCE
     # 17.15: at the smoothed lift the last step still lifts while anything of the hand is in
     # (one pass at the smooth lift left his pinky 0.6 cm in her dress), and says how far.
@@ -158,6 +165,19 @@ def test_the_worst_still_is_asked_of_blender_and_named(monkeypatch, tmp_path):
     assert "--worst-still" in args and args[args.index("--view") + 1] == "embrace"
     assert "--stills" not in args
     assert [f.name for f in files] == ["x.embrace.worst.png"]
+    # Several views in one bake (20.13 item 23's stills): each view's stills, named as alone.
+    seen.clear()
+    files = blender_run.bake(
+        tmp_path / "x.poses.json", tmp_path / "x", mp4=False, stills=[1, 2.5], view="embrace,side"
+    )
+    assert seen["args"][seen["args"].index("--view") + 1] == "embrace,side"
+    assert [f.name for f in files] == [
+        "x.embrace.c1.png",
+        "x.embrace.c2.5.png",
+        "x.c1.png",
+        "x.c2.5.png",
+    ]
+    assert 'for one in ["side"] if auto else view.split(","):' in SOURCE
 
 
 def _blender() -> bool:
@@ -357,6 +377,13 @@ def clear_names() -> dict:
         "CLEAR_STEEP_COST",
         "HIS_T_MOST",
         "HIS_TS",
+        "HER_UP_COST",
+        "HER_MARK_COST",
+        "HER_HOLD_COST",
+        "HER_PATH_HIGH",
+        "HER_LAST_HIGH",
+        "HER_OUT_COST",
+        "HER_HIGH_COST",
     ):
         line = re.search(rf"^{name} = (.+?)(  #.*)?$", SOURCE, re.M)
         assert line, name
@@ -397,6 +424,289 @@ def test_the_path_swings_the_elbow_round_what_is_in_the_way_before_moving_the_ha
     walled = [[(0.05, False)] * nphi for _ in range(nt)]
     walled[home + 1][mid] = (0.0, False)
     assert path([walled], [0.0]) == [(home + 1, mid)]
+
+
+def test_her_path_moves_her_hand_before_her_elbow_turns_up_and_keeps_her_elbow_down():
+    """SOLVER 20.13, item 23: on her path a cell of phi above the wish (her elbow turned up)
+    costs HER_UP_COST, five cells of t; turned down, as before. A cell with her elbow high is
+    taken only where no clear cell without it is at hand."""
+    path, names = path_function()
+    nt, nphi = len(names["CLEAR_TS"]), len(names["CLEAR_PHIS"])
+    home, mid = names["CLEAR_TS"].index(0.0), nphi // 2
+    assert names["HER_UP_COST"] == 5 * names["CLEAR_T_COST"]
+    her = {"up_cost": names["HER_UP_COST"]}
+    up = [[(0.0, False)] * nphi for _ in range(nt)]
+    up[home] = [(0.03, False)] * nphi
+    up[home][mid + 2] = (0.0, False)  # clear with the elbow turned up two cells
+    assert path([up], [0.0]) == [(home, mid + 2)]  # his weighing: the elbow turns
+    ((i, j),) = path([up], [0.0], **her)
+    assert abs(i - home) == 1 and j == mid  # hers: the hand moves on, a place either way
+    down = [[(0.0, False)] * nphi for _ in range(nt)]
+    down[home] = [(0.03, False)] * nphi
+    down[home][mid - 2] = (0.0, False)  # clear with the elbow turned down two cells
+    assert path([down], [0.0], **her) == [(home, mid - 2)]  # down: the elbow turns, as before
+    clear = [[(0.0, False)] * nphi for _ in range(nt)]
+    high = [[False] * nphi for _ in range(nt)]
+    for i in range(nt):
+        high[i][mid] = True  # her elbow high wherever it is not turned
+    assert path([clear], [0.0], high=[high], **her) == [(home, mid - 1)]
+    everywhere = [[True] * nphi for _ in range(nt)]
+    assert path([clear], [0.0], high=[everywhere], **her) == [(home, mid)]  # nothing else
+    # A cell inside still costs more than a high one.
+    inside = [[(0.01, False)] * nphi for _ in range(nt)]
+    inside[home][mid] = (0.0, False)
+    assert path([inside], [0.0], high=[high], **her) == [(home, mid)]
+    assert names["HER_MARK_COST"] < names["CLEAR_INSIDE_COST"] * 1.0
+
+
+def test_her_path_holds_the_kept_place_in_an_open_stretch():
+    """SOLVER 20.13, item 23, step 6: in an open stretch the path keeps the row of t 0 (the kept
+    place), and only phi answers, down first."""
+    path, names = path_function()
+    nt, nphi = len(names["CLEAR_TS"]), len(names["CLEAR_PHIS"])
+    home, mid = names["CLEAR_TS"].index(0.0), nphi // 2
+    her = {"up_cost": names["HER_UP_COST"]}
+    table = [[(0.0, False)] * nphi for _ in range(nt)]
+    table[home] = [(0.03, False)] * nphi
+    table[home][mid + 2] = (0.0, False)  # clear at the kept place only with the elbow up
+    ((i, _),) = path([table], [0.0], **her)
+    assert i != home  # free, the hand moves on
+    assert path([table], [0.0], hold=[True], **her) == [(home, mid + 2)]  # held: phi answers
+    table[home][mid - 3] = (0.0, False)
+    assert path([table], [0.0], hold=[True], **her) == [(home, mid - 3)]  # down first
+
+
+def step6_functions() -> dict:
+    tree = ast.parse(SOURCE)
+    wanted = ("high_marks", "clear_low", "pivot_need", "place_failures", "held_changes")
+    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in wanted]
+    names = {"CLEAR_TS": (-0.2, 0.0, 0.2, 0.4)}
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), names)
+    return names
+
+
+def test_step_6_finds_the_place_the_pivots_need():
+    """SOLVER 20.13, item 23, step 6: per sample, the nearest place no nearer his back than the
+    table's own with a clear cell whose elbow is under the line; per place, the samples
+    without one; the path's changes of row."""
+    f = step6_functions()
+    clear, inside, under = (0.0, False), (0.02, False), (0.0, True)
+    rises = [
+        [[0.0, 0.0], [0.07, 0.03], [0.02, 0.02], [0.0, 0.0]],  # the low cell at t 0 is inside
+        [[0.0, 0.0], [0.07, 0.07], [0.07, 0.02], [0.0, 0.0]],
+    ]
+    marks = f["high_marks"](rises, [0.05, 0.05])
+    assert marks[0][1] == [True, False] and marks[1][2] == [True, False]
+    tables = [
+        [[clear, clear], [clear, inside], [clear, clear], [clear, clear]],
+        [[clear, clear], [clear, clear], [under, clear], [clear, clear]],
+    ]
+    need = f["pivot_need"](tables, marks, [0.8, 0.8])
+    assert need == [pytest.approx(0.84), pytest.approx(0.84)]
+    assert f["place_failures"](tables, marks, 0, 1) == [(0.0, 2), (0.2, 0), (0.4, 0)]
+    none = [[[inside, inside]] * 4] * 2
+    assert f["pivot_need"](none, marks, [0.8, 0.8]) == [None, None]
+    assert f["high_marks"](rises, [0.10, 0.05])[0][1] == [False, False]  # the last resort's line
+    assert f["held_changes"]([(5, 6), (5, 7), (6, 7), (5, 6), (5, 6)], 0, 4) == 2
+
+
+def test_step_6_in_the_clear_solve():
+    """Step 6 runs inside clear_paths: never nearer his back than home, at most two passes,
+    the floor out of the held stretches, the last resort's line printed sample by sample."""
+    assert 'places[lo : hi + 1] = [max(x, HER_HOME["t"]) for x in places[lo : hi + 1]]' in SOURCE
+    assert "for pass_ in range(2):" in SOURCE
+    assert "rise = [0.0 if m in held else max(f - given[ks[m]], 0.0)" in SOURCE
+    assert "lifted_spans = raised_lines(last_, ks, spc, HER_PATH_HIGH, HER_LAST_HIGH)" in SOURCE
+    assert re.search(r"^HER_PATH_HIGH = 0\.05", SOURCE, re.M)
+    assert re.search(r"^HER_LAST_HIGH = 0\.10", SOURCE, re.M)
+
+
+def test_step_7_her_elbow_never_over_10_cm_and_shut_spans_weigh_height():
+    """Step 7 (rulings 2 and 3): a cell with her elbow over HER_LAST_HIGH is out, whatever else
+    is; where no cell is clear, a cm of depth weighs as two of elbow over HER_PATH_HIGH."""
+    path, names = path_function()
+    nt, nphi = len(names["CLEAR_TS"]), len(names["CLEAR_PHIS"])
+    home, mid = names["CLEAR_TS"].index(0.0), nphi // 2
+    her = {"up_cost": names["HER_UP_COST"]}
+    assert names["HER_LAST_HIGH"] == 0.10 and names["HER_HIGH_COST"] == 0.5
+    table = [[(0.02, False)] * nphi for _ in range(nt)]
+    table[home][mid + 4] = (0.0, False)  # the only clear cell, its elbow 12 cm up
+    rises = [[0.03] * nphi for _ in range(nt)]
+    rises[home][mid + 4] = 0.12
+    ((i, j),) = path([table], [0.0], rises=[rises], **her)
+    assert rises[i][j] <= 0.10  # out: a cell 2 cm in is taken instead
+    # The molinete's span: phi +45 at 1 cm in (elbow 8 cm) before phi 0 at 5 cm in (3 cm), and
+    # never phi +90 (12 cm), however shallow.
+    shut = [[(0.08, False)] * nphi for _ in range(nt)]
+    tall = [[0.03] * nphi for _ in range(nt)]
+    shut[home][mid] = (0.05, False)
+    shut[home][mid + 3], tall[home][mid + 3] = (0.01, False), 0.08
+    shut[home][mid + 6], tall[home][mid + 6] = (0.0, False), 0.12
+    assert path([shut], [0.0], rises=[tall], shut=[True], **her) == [(home, mid + 3)]
+    shut[home][mid + 3] = (0.04, False)  # 4 cm + 1.5 > 5: now the low one at 5 cm
+    assert path([shut], [0.0], rises=[tall], shut=[True], **her) == [(home, mid)]
+
+
+def step7_functions() -> dict:
+    tree = ast.parse(SOURCE)
+    wanted = (
+        "index_runs",
+        "raised_lines",
+        "held_over",
+        "held_samples",
+        "early_kept",
+        "rested_least",
+        "off_arm",
+        "mix_values",
+    )
+    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in wanted]
+    names = {
+        "math": math,
+        "ARM_PARTS": tuple(range(8)),
+        "HER_REST_ON": frozenset(("right upper arm", "right forearm")),
+        "HER_RAISE_EASE": 0.5,
+        "HER_RAISE_JOIN": 1.0,
+        "HER_ARM_NEAR": 0.03,
+    }
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), names)
+    return names
+
+
+def test_step_7a_the_raised_line_is_an_envelope():
+    f = step7_functions()
+    ks = list(range(0, 100, 2))
+    flags = [k in (40, 42, 44) or k == 60 for k in ks]
+    lines, spans = f["raised_lines"](flags, ks, 20.0, 0.05, 0.10)
+    assert spans == [(40, 60)]  # 16 samples apart, under a count of 20: one span
+    at = dict(zip(ks, lines, strict=True))
+    assert at[40] == at[50] == at[60] == pytest.approx(0.10)
+    assert at[36] == pytest.approx(0.08) and at[64] == pytest.approx(0.08)  # on the way up
+    assert at[30] == at[70] == pytest.approx(0.05)
+    lines, spans = f["raised_lines"](flags, ks, 10.0, 0.05, 0.10)
+    assert spans == [(40, 44), (60, 60)]  # 16 samples are over a count of 10
+
+
+def test_step_7_his_laying_is_held_over_the_span():
+    f = step7_functions()
+    values = [float(k) for k in range(20)]
+    spans = [(8, 10, 9, 2, "7a")]
+    out = f["held_over"](values, spans, lambda a, b, w: a + (b - a) * w)
+    assert out[8:11] == [9.0, 9.0, 9.0]
+    assert out[6] == 6.0 and out[7] == pytest.approx(7.0 + (9.0 - 7.0) * 0.5)
+    assert out[12] == 12.0 and out[11] == pytest.approx(11.0 + (9.0 - 11.0) * 0.5)
+    assert f["held_samples"](spans, 20) == set(range(6, 13))
+    assert 'raw["his"] = held_over(raw["his"], HIS_HELD' in SOURCE
+    assert 'out["his"] = tuple(held_over(v, HIS_HELD, mix_values) for v in out["his"])' in SOURCE
+    assert f["mix_values"](1.0, 3.0, 0.25) == 1.5
+    # ... and his laying there reads her body, not her arm (ruling 3).
+    assert SOURCE.count("keep_ = not_her_arm(other, ") == 2
+    assert "arm = arm_deepest(me, side, mine, on, keep_)" in SOURCE
+    assert "arm = arm_deepest(me, side, mine, theirs, keep_)" in SOURCE
+    # His path held there too (clear_paths' answer); item 3's place and item 17's swing not.
+    assert SOURCE.count('paths["his"] = tuple(held_over(v, HIS_HELD, mix_values)') == 0
+    # His table reads her arm at home as main (17.10); his holds built and off (back to Fable).
+    assert re.search(r"^HIS_TABLE_READS_HER_ARM = True$", SOURCE, re.M)
+    assert re.search(r"^HIS_HOLDS = False$", SOURCE, re.M)
+    # Fable's rows: what in his table stopped his elbow's scan (his own depth, her arm at home).
+    assert 'said += f", her arm at home {max(hers_in, 0.0) * 100:.1f} in him"' in SOURCE
+    assert 'stop = f"the table ({at}{why_(phi0 + d)}; here {why_(phi0)[2:]})"' in SOURCE
+    assert "HIS_HELD[:] = spans_ if HIS_HOLDS else []" in SOURCE
+    assert 'arm_table("his", dancers, lp, lf, theirs, per_t, hers_, steep, HIS_TABLE_WHY)' in SOURCE
+
+
+class V:
+    def __init__(self, *xs):
+        self.xs = xs
+
+    def __add__(self, o):
+        return V(*(a + b for a, b in zip(self.xs, o.xs, strict=True)))
+
+    def __sub__(self, o):
+        return V(*(a - b for a, b in zip(self.xs, o.xs, strict=True)))
+
+    def __mul__(self, w):
+        return V(*(a * w for a in self.xs))
+
+    def dot(self, o):
+        return sum(a * b for a, b in zip(self.xs, o.xs, strict=True))
+
+    @property
+    def length(self):
+        return math.sqrt(self.dot(self))
+
+    def angle(self, o, default):
+        return math.acos(max(-1.0, min(1.0, self.dot(o) / (self.length * o.length))))
+
+
+def test_step_7d_the_seat_round_the_largest_opening_is_traced():
+    """Step 7d: per sample and laying, the lift given and found, its step and turn, the joint's
+    held curl and how far it opened, and what the last step lifted the wrist out of."""
+    tree = ast.parse(SOURCE)
+    (node,) = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "seat_rows"]
+    names = {"math": math}
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    n, h = 10, ("follower", "l")
+    given = {"her": [V(0.0, 0.01 * k, 0.0) for k in range(n)]}
+    found = {"her": [V(0.0, 0.01 * k, 0.0) for k in range(n)]}
+    found["her"][5] = V(0.02, 0.05, 0.0)
+    held = {h: [{"pinky_02_l": -2.0} for _ in range(n)]}
+    extra = {h: [{} for _ in range(n)]}
+    extra[h][5] = {"pinky_02_l": 7.0}
+    why = {("her", 5): ["index tip in the partner's tie 5.0"]}
+    seats = [
+        (2, given, given, {}, held, {h: [{} for _ in range(n)]}),
+        (3, given, found, why, held, extra),
+    ]
+    joint, most, at, rows = names["seat_rows"](seats, "her", h, 0.0, 30.0, n)
+    assert (joint, most, at) == ("pinky_02_l", 7.0, pytest.approx(5 / 30))
+    assert [k for k, _, _ in rows] == [3, 4, 5, 6, 7]
+    five = rows[2][2]
+    assert five[0].startswith("laying 2 given 5.00 found 5.00 step 1.00 turn 0")
+    assert "laying 3 given 5.00 found 5.39 step 2.24" in five[1]
+    assert five[1].endswith("held -2 opened 7 [index tip in the partner's tie 5.0]")
+    seats[-1] = (3, given, found, why, held, {h: [{} for _ in range(n)]})
+    assert names["seat_rows"](seats, "her", h, 0.0, 30.0, n) is None
+    assert "seat = seat_rows(seats, who, resting_hand(who)" in SOURCE
+
+
+def test_step_7_her_elbow_is_capped_in_the_laying_and_shut_spans_keep_her_place():
+    """Ruling 2: her elbow never over 10 cm above her shoulder joint, whatever the laying's
+    elbow moves; 7b: where no cell is clear her path keeps its row of t."""
+    tree = ast.parse(SOURCE)
+    (node,) = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "elbow_excess"]
+    names = {"ARMS": {"left": "l", "right": "r"}}
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+
+    class Bone:
+        def __init__(self, z):
+            self.translation = (0.0, 0.0, z)
+
+    posed = {"upperarm_l": Bone(1.40), "lowerarm_l": Bone(1.52)}
+    assert names["elbow_excess"](posed, "left", 0.10) == pytest.approx(0.02)
+    assert names["elbow_excess"](posed, "left", 0.15) == 0.0
+    assert SOURCE.count("me.pose_arm(side, mine, fwd, wrist, elbows[side])") == 0
+    assert SOURCE.count("me.pose_arm(side, mine, fwd, targets[side], elbows[side])") == 0
+    assert SOURCE.count("pose_arm_capped(me, who, side, mine, fwd, ") == 5
+    assert "hold = [h or s for h, s in zip(hold, shut, strict=True)]" in SOURCE
+
+
+def test_step_7_his_points_at_her_arm_are_left_out():
+    off = step7_functions()["off_arm"]
+    arm = [(V(0.0, 0.0, 0.0), 0.05), (V(0.3, 0.0, 0.0), 0.04)]
+    assert not off(V(0.15, 0.08, 0.0), 0.01, arm)  # 8 cm from the axis: 2.5 cm off her skin
+    assert off(V(0.15, 0.12, 0.0), 0.01, arm)  # 6.5 cm off it
+    assert off(V(-0.10, 0.0, 0.0), 0.01, arm)  # past her shoulder's end: 4 cm off
+
+
+def test_step_7e_and_ruling_2_helpers():
+    f = step7_functions()
+    ks = list(range(0, 40, 2))
+    places = [0.6] * 10 + [0.8] * 10
+    out = f["early_kept"](places, ks, [(10, 19)], 10.0, 0.5)
+    assert out[8:10] == [0.8, 0.8] and out[7] == 0.6  # 5 samples, half a count, earlier
+    gaps = [(-0.007, "right upper arm")] + [(0.01, "body")] * 7 + [(-0.004, "right upper arm")]
+    assert f["rested_least"](gaps, 0.005) == pytest.approx(-0.004)  # the hand is not rested
+    assert f["rested_least"](gaps, 0.0) == pytest.approx(-0.007)
 
 
 def test_her_table_and_path_are_written_out_with_the_trace():
@@ -704,18 +1014,23 @@ def home_function():
 
 
 def test_home_is_the_clear_cell_with_clear_neighbours_nearest_the_wish():
-    """SOLVER 17.8: a clear cell with an inside neighbour is no home; t weighs five of phi;
-    phi wraps round the circle; no home at all stops the bake (None)."""
+    """SOLVER 17.8: a clear cell with an inside neighbour is no home; phi wraps round the
+    circle; no home at all stops the bake (None). 20.13 item 23: her elbow first, a step of phi
+    weighing five places of t (17.8 had the reverse)."""
     home = home_function()
     clear, inside, under = (0.0, "", False, 0.7), (0.05, "", False, 0.7), (0.0, "", True, 0.7)
     rows = [[clear] * 24 for _ in range(21)]
     assert home(rows, 0.5) == (10, 0)
     rows[10][1] = inside  # the wished cell's neighbour inside: the wish is not home
-    assert home(rows, 0.5) == (10, 23)  # the other way round the circle, phi -15 deg
+    assert home(rows, 0.5) == (8, 0)  # two places of t (2) before phi -15 deg (10, 23: 5)
     rows = [[clear] * 24 for _ in range(21)]
     for j in (23, 0, 1):
         rows[9][j] = under  # under his arm is not clear either
-    assert home(rows, 0.5) == (10, 3)  # phi 45 deg (3) before one place of t on (11, 0: 5)
+    assert home(rows, 0.5) == (11, 0)  # one place of t on (1) before phi 45 deg (10, 3: 15)
+    rows = [[clear] * 24 for _ in range(21)]
+    for i in range(21):
+        rows[i][1] = inside  # every place: her elbow must turn, the least way round
+    assert home(rows, 0.5) == (10, 23)  # phi -15 deg (5), at the wished place
     assert home([[inside] * 24 for _ in range(21)], 0.5) is None
 
 
@@ -1056,7 +1371,7 @@ def test_her_place_is_one_line_of_how_far_her_shoulder_is_from_his():
     assert b == 0.0 and a == pytest.approx(0.9 - 0.095)
     a, b = line([0.30, 0.301, 0.299] * 5, [0.6, 0.7, 0.5] * 5)
     assert (a, b) == (pytest.approx(0.6), 0.0)
-    assert "HER_BASE[:] = eased(resample(ks, places, n), spc, HER_EASE)" in SOURCE
+    assert "eased(resample(ks, early, n), spc, HER_EASE if not runs else HER_KEPT_EASE)" in SOURCE
     assert (
         "unexplained.append(" in SOURCE and "what neither her give nor her floor explains" in SOURCE
     )
@@ -1088,7 +1403,7 @@ def test_her_floor_holds_her_hand_out_of_him():
     assert all(a <= b + 1e-12 for a, b in zip(eased[:top], eased[1 : top + 1], strict=True))
     assert all(a >= b - 1e-12 for a, b in zip(eased[top:-1], eased[top + 1 :], strict=True))
     assert "floor_place(rows, given[ks[m]])" in SOURCE
-    assert "rise = [max(f - given[ks[m]], 0.0) for m, f in enumerate(floors)]" in SOURCE
+    assert "rise = [0.0 if m in held else max(f - given[ks[m]], 0.0) for m, f in" in SOURCE
     assert "HER_BASE[:] = [min(b + f, 1.0) for b, f in zip(given, floor, strict=True)]" in SOURCE
 
 
@@ -1152,3 +1467,90 @@ def test_the_heads_nearness_is_held():
     assert step_at(steps, 14.1) == "rest step, close"
     assert step_at(steps, 9.5) == "molinete_right step 7, fwd"
     assert "head_floor(head_near[role])" in SOURCE and "HEAD_NEAR_STEP" not in SOURCE
+
+
+def step8_functions() -> dict:
+    tree = ast.parse(SOURCE)
+    wanted = ("sample_runs", "room_spans", "blend_in", "path_out", "resample", "running_mean")
+    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in wanted]
+    names = {"math": math, "CLEAR_TS": tuple(i / 5 - 1 for i in range(11))}
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), names)
+    return names
+
+
+def test_step_8_his_room_is_the_runs_widened_and_his_path_eased_into_it():
+    f = step8_functions()
+    # Runs a count (here 10 samples) or less apart are one; widened by 5 each side.
+    runs, rooms = f["room_spans"]([20, 21, 22, 30, 31, 60], 10, 5, 70)
+    assert runs == [(20, 31), (60, 60)]
+    assert rooms == [(15, 36), (55, 65)]
+    _, rooms = f["room_spans"]([2, 66], 10, 5, 70)
+    assert rooms == [(0, 7), (61, 69)]
+    runs, rooms = f["room_spans"]([10, 21], 10, 5, 70)  # widened, they meet: one room
+    assert runs == [(10, 10), (21, 21)] and rooms == [(5, 26)]
+    base, other = [0.0] * 20, [1.0] * 20
+    out = f["blend_in"](base, other, [(8, 10)], 3)
+    assert out[8:11] == [1.0, 1.0, 1.0]
+    assert out[7] == 0.75 and out[6] == 0.5 and out[5] == 0.25 and out[4] == 0.0
+    assert out[11] == 0.75 and out[14] == 0.0
+    assert f["blend_in"](base, other, [], 3) == base
+    # path_out is clear_paths' own conversion of a path's cells to every sample.
+    phis = tuple(math.radians(10 * j - 60) for j in range(13))
+    t, phi = f["path_out"]([(5, 6), (5, 8)], [0.0, 0.0], [0, 2], 3, 0, phis)
+    assert t == [0.0, 0.0, 0.0]
+    assert phi == pytest.approx([0.0, math.radians(10), math.radians(20)])
+
+
+def test_step_8_her_arm_blocks_his_scan_and_a_run_is_his_room_by_its_most():
+    tree = ast.parse(SOURCE)
+    wanted = ("her_arm_blocks", "room_runs", "sample_runs")
+    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in wanted]
+    f: dict = {"HER_BLOCKS": 0.001}
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), f)
+    blocks = f["her_arm_blocks"]
+
+    def row(*cm):
+        return [(x / 100, False) for x in cm]
+
+    # A cell anywhere below his own, 0.1 cm or more deeper with her arm, no deeper than his
+    # own without it.
+    assert blocks(row(0.4, 0.4, 0.4), row(0.4, 0.4, 0.4), 2) is False  # 0.4/0.4: not her arm
+    assert blocks(row(0.9, 0.4, 0.4), row(0.4, 0.4, 0.4), 2) is True  # two columns down
+    assert blocks(row(0.45, 0.4), row(0.4, 0.4), 1) is False  # under 0.1 cm deeper
+    assert blocks(row(0.9, 0.4), row(0.6, 0.4), 1) is False  # deeper than his own without
+    assert blocks([(0.0, True), (0.0, False)], row(0.0, 0.0), 1) is True  # her arm under his
+    assert blocks(row(0.9), row(0.4), 0) is False  # nothing below
+    # Past a cell deeper than his own without her arm the scan does not reach.
+    assert blocks(row(0.9, 0.6, 0.4), row(0.4, 0.6, 0.4), 2) is False
+    # Hundredths of a millimetre over his own do not stop the scan.
+    assert blocks(row(0.9, 0.4, 0.4), row(0.4, 0.405, 0.4), 2) is True
+    # A run is his room when more than half its samples qualify.
+    turned = [1, 2, 3, 4, 20, 21, 22]
+    assert f["room_runs"](turned, {1, 2, 3, 20}, 5) == [[1, 2, 3, 4]]
+    assert f["room_runs"](turned, {1, 2}, 5) == []
+    # (i) A run his own swing lays at every sample is not his room.
+    assert f["room_runs"](turned, {1, 2, 3, 20}, 5, {1, 2, 3, 4}) == []
+    assert f["room_runs"](turned, {1, 2, 3, 20}, 5, {1, 2, 3}) == [[1, 2, 3, 4]]
+
+
+def test_step_8_is_wired_through_his_scan():
+    assert "out[who] = path_out(path, wished[who], ks, n, w, HER_PHIS if who" in SOURCE
+    assert "room = his_room(turned, his_t0, his_phi0, cured)" in SOURCE
+    assert "cured = {k for k, v in ELBOW_NEED.items() if v[2] <= WRIST_REST}" in SOURCE
+    assert "HIS_ROOM_SCAN.update(inside)" in SOURCE
+    assert "moved = runs_next(runs, TIP_EQUAL) or (his_try < 2 and room_now[0])" in SOURCE
+    # In his room his scan reads the table without her arm and leaves her arm out of her mesh.
+    assert 'rows = CLEAR_STATE["bare"][0][m_]' in SOURCE
+    assert "not_her_arm(other, theirs) if k in HIS_ROOM_SCAN else None," in SOURCE
+    assert "if arm_deepest(me, side, posed, on, keep) is not None:" in SOURCE
+    assert 'paths["her"] = her_room(room["rooms"], room["runs"], his_t0, his_phi0, before)' in (
+        SOURCE
+    )
+    # His table without her arm leaves her left arm's capsules out.
+    assert 'shape = (shape[0], [c for c in shape[1] if not c[3].startswith(f"{rest_side} ")])' in (
+        SOURCE
+    )
+    # In his room her elbow at most HER_ELBOW_HIGH, else the least deep cell at HER_LAST_HIGH.
+    assert "d <= 0.0 and not u and h <= HER_ELBOW_HIGH + 1e-9" in SOURCE
+    assert "if h <= HER_LAST_HIGH + 1e-9" in SOURCE
+    assert "lines[m] = HER_PATH_HIGH" in SOURCE

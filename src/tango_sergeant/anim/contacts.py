@@ -10,7 +10,7 @@ from pathlib import Path
 LIMITS = {"arm": 0.5, "hand": 0.5, "grip": 0.3, "tip_off": 3.0}
 HEAD = (
     "| clip | her arm | her hand | her palm on | his arm | his hand | his palm on | grip | "
-    "her arm under | fails | lift jumps | untrusted |"
+    "her arm under | fails | lift jumps | untrusted | her elbow |"
 )
 
 
@@ -34,7 +34,20 @@ def row(name: str, t: dict) -> str:
 
     cells = [name, *limb("her"), *limb("his"), f"{t['grip']:.1f}", f"{t['under']:.2f} c"]
     cells += [str(t.get(key, "-")) for key in ("clear_fail", "lift_jumps", "untrusted")]
+    cells.append(elbow_cell(t.get("her_elbow")))
     return "| " + " | ".join(cells) + " |"
+
+
+def elbow_cell(e: dict | None) -> str:
+    """SOLVER 20.13, item 23: her left elbow above her own shoulder joint at the most (cm, and
+    the count), her upper arm from straight down at the most and her forearm from level at the
+    least (degrees, rising positive); "-" where the clip was baked before it."""
+    if not e:
+        return "-"
+    return (
+        f"{e['above_hers']['most']:+.1f} cm @ {e['above_hers']['most_at']:.2f} "
+        f"(upper {e['upper']['most']:.0f} deg, forearm {e['forearm']['least']:+.0f} deg)"
+    )
 
 
 def table(anim: Path, names: list[str], tag: str | None = None) -> list[str]:

@@ -1391,7 +1391,8 @@ def anim_render(
             help="Camera for the stills: side, other, embrace, embrace_other, top, "
             "behind_leader, behind_follower, feet, feet_other, faces, faces_other, hand, grip, "
             "shoulder, back_hand or right_hand (his resting hand from behind her and from his "
-            "right, following the couple) (default: side; the worst still, its own)."
+            "right, following the couple) (default: side; the worst still, its own). Several, "
+            "comma-separated: the stills from each, in one bake (the worst still from the first)."
         ),
     ] = None,
     despite_checks: Annotated[
@@ -1441,8 +1442,9 @@ def anim_render(
         "back_hand",
         "right_hand",
     )
-    if view is not None and view not in views:
-        raise _fail(f"unknown view {view!r}: one of {', '.join(views)}")
+    for one in view.split(",") if view else []:
+        if one not in views:
+            raise _fail(f"unknown view {one!r}: one of {', '.join(views)}")
     metrics = rig_metrics()
     if metrics is None:
         raise _fail("no characters yet: run `tango anim characters`")
