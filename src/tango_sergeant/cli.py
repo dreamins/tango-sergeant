@@ -1356,13 +1356,15 @@ def _render_names(lib: choreo.Library, names: list[str] | None) -> list[str]:
 
 def _print_gate(out: Path, stem: str) -> None:
     """After a bake: the publish gate on the clip (its motion jumps and limbs left in the
-    partner), and beside it his resting arm's largest turn a sample (SOLVER 20.13, item 18)."""
+    partner), and beside it his resting arm's largest turn a sample (SOLVER 20.13, item 18)
+    and the clavicles' (item 24)."""
     from . import release
-    from .anim.fingers import his_arm_line, his_arm_turns
+    from .anim.fingers import clavicle_line, clavicle_moves, his_arm_line, his_arm_turns
 
     problems = release.jumpy_clips(out, [stem]) + release.uncleared_clips(out, [stem])
     typer.echo("gate: " + ("; ".join(problems) if problems else "clean"))
     typer.echo(his_arm_line(his_arm_turns(out / f"{stem}.anim.json")))
+    typer.echo(clavicle_line(clavicle_moves(out / f"{stem}.anim.json")))
 
 
 @anim_app.command("render")
@@ -1411,6 +1413,13 @@ def anim_render(
             "track, how far each arm is from the partner, and what the bake moved."
         ),
     ] = False,
+    reach: Annotated[
+        str | None,
+        typer.Option(
+            help="FROM:TO counts: print his reach to places along his track at each sample "
+            "there, with the clavicle at rest and at PROTRACT (SOLVER 20.13, item 24).",
+        ),
+    ] = None,
     tag: Annotated[
         str | None,
         typer.Option(
@@ -1491,6 +1500,7 @@ def anim_render(
                 log=typer.echo,
                 trace=trace,
                 worst_still=worst_still,
+                reach=reach,
             )
         except BlenderError as exc:
             # The maps of SOLVER 17.8 and 17.10 are kept: a bake that stops for want of a home
@@ -1792,9 +1802,17 @@ def anim_arm(
 ) -> None:
     """His resting arm's largest turn a sample against the parent, hand_r, lowerarm_r and
     upperarm_r, per clip across bakes (SOLVER 20.13, item 18): a table, with the first bake in
-    which each bone is over 35 degrees a sample (17.17's acceptance)."""
+    which each bone is over 35 degrees a sample (17.17's acceptance). Below them each
+    clavicle against spine_03 (item 24): its largest turn a sample and the samples over
+    twice the mean of their neighbours, with the first bake over 5 degrees or with any."""
     from .anim.blender_run import anim_out
-    from .anim.fingers import ARM_SAMPLE_MOST, HIS_ARM, his_arm_turns
+    from .anim.fingers import (
+        ARM_SAMPLE_MOST,
+        CLAVICLE_MOST,
+        HIS_ARM,
+        clavicle_moves,
+        his_arm_turns,
+    )
 
     out = anim_out()
     order = [t.strip() for t in tags.split(",") if t.strip()]
@@ -1813,6 +1831,22 @@ def anim_arm(
                 if v is not None and v[0] > ARM_SAMPLE_MOST and first == "-":
                     first = t
             typer.echo(f"| `{name}` | `{bone}` | " + " | ".join(cells) + f" | {first} |")
+        clav = {}
+        for t in order:
+            f = out / (f"{name}.anim.json" if t == "app" else f"{name}-{t}.anim.json")
+            clav[t] = {r.name: r for r in clavicle_moves(f)} if f.exists() else None
+        for bone in sorted({b for v in clav.values() if v for b in v}):
+            cells, first = [], "-"
+            for t in order:
+                r = (clav[t] or {}).get(bone)
+                cells.append(
+                    "not baked"
+                    if r is None
+                    else f"{r.largest:.1f} ({r.largest_count:.2f}), {len(r.spikes)} spikes"
+                )
+                if r is not None and (r.largest > CLAVICLE_MOST or r.spikes) and first == "-":
+                    first = t
+            typer.echo(f"| `{name}` | {bone} clavicle | " + " | ".join(cells) + f" | {first} |")
 
 
 @anim_app.command("sheet")

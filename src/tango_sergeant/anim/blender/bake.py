@@ -119,6 +119,25 @@ HOLD = {"shift": 0.45, "turn": 300.0}
 HAND_SLIDE = 0.15
 ON_BACK = 0.02  # a hand counts as on her back within this of the surface
 PROTRACT = 0.06  # how far a shoulder can come forward with its shoulder blade, m
+# SOLVER 20.13, item 24: the clavicle's turn that just reaches, bisected this many times,
+# and its envelope over the clip, rising and falling over this many counts either side.
+PROTRACT_STEPS = 12
+PROTRACT_AROUND = 0.25
+# SOLVER 20.13, item 24, point 4: his hand's place follows his reach. The least place at or
+# ahead of his wished one where his share of reach with the clavicle at PROTRACT is at most
+# HIS_REACH_SHARE; eased over HIS_REACH_EASE counts at least, at most HIS_REACH_RATE m a
+# count; at most HIS_REACH_MOVE of his track ahead (more is printed for Fable); item 3 tries
+# no place whose share is over HIS_REACH_MOST.
+HIS_REACH_SHARE = 0.98
+HIS_REACH_MOST = 1.00
+HIS_REACH_MOVE = 0.20
+HIS_REACH_EASE = 0.5
+HIS_REACH_RATE = 0.06
+HIS_REACH_STEP = 0.005  # his track's t between the places read
+HIS_REACH: dict = {}  # 20.13, item 24: per sample, his place's floor (t) at the two shares
+PROTRACT_RATE = 60.0  # degrees a count at most, where a large turn would fall faster than that
+CLAVICLE_NEEDS: dict = {}  # (role, side) -> (radians, axes) per sample: the most laid so far
+CLAVICLE_PAST: list = [0, 0.0]  # the last laying's samples past its floor, and the most (rad)
 # Arms keep clear of the partner's body by these radii, bone axis to skin (m), plus SKIN_GAP.
 # The forearm tapers to the wrist, whose bone sits HAND_DEPTH off the back it lies on.
 ARM_RADIUS = {"upper": 0.045, "fore": (0.035, 0.031, 0.026, 0.016)}
@@ -949,6 +968,9 @@ class Dancer:
         # SOLVER 17.24, item 12 of 20.11: the joints the last curl_fingers left inside, a side
         self.short: dict[str, list[str]] = {"l": [], "r": []}
         self.inv = rig.matrix_world.inverted()
+        # SOLVER 20.13, item 24: per side ("l", "r"), each sample's least clavicle turn, as
+        # (radians, axis in spine_03's frame), set by clavicle_floors; pose_body poses it.
+        self.floor: dict[str, list[tuple[float, Vector | None]]] = {}
         # rest matrices in world space
         self.rest = {b.name: rig.matrix_world @ b.matrix_local for b in rig.data.bones}
         self.parent = {b.name: (b.parent.name if b.parent else None) for b in rig.data.bones}
@@ -1141,8 +1163,7 @@ class Dancer:
             # the lean's axis after the head's turn leaves a tilt of up to 7 degrees where the
             # head is turned from the chest; the out-share of it is taken out.
             posed[NECK[1]] = stood_up(posed[NECK[1]], self.rest[NECK[1]], min(out / lean, 1.0))
-        for side in "lr":
-            posed[f"clavicle_{side}"] = self.carried(f"clavicle_{side}", posed)
+        self.floor_clavicles(posed, k)
 
         for foot, s in LEGS.items():
             f = d["feet"][foot]
@@ -1730,7 +1751,9 @@ class Dancer:
 
     def protract(self, s: str, posed: dict[str, Matrix], target: Vector) -> None:
         """Bring the shoulder toward a wrist target out of the arm's reach, turning the clavicle
-        (the shoulder blade comes forward in an embrace), by at most PROTRACT."""
+        (the shoulder blade comes forward in an embrace), by at most PROTRACT in all. SOLVER
+        20.13, item 24: the least turn that reaches, bisected (least_turn), not the least of
+        eight steps; on top of the clip's envelope that pose_body has already put in."""
         name = f"clavicle_{s}"
         reach = self.reach(ARMS_BY_SIDE[s])
         clav = posed[name] if name in posed else self.carried(name, posed)
@@ -1742,15 +1765,45 @@ class Dancer:
         axis = arm.cross(target - head)
         if axis.length < 1e-9 or arm.length < 1e-6:
             return
-        best = clav
-        for i in range(1, 9):
-            angle = 2 * math.asin(min(1.0, PROTRACT * i / 8 / (2 * arm.length)))
-            turned = rotate_about(clav, axis, angle)
-            best = turned
-            moved = self.carried(f"upperarm_{s}", {**posed, name: turned}).translation
-            if (target - moved).length <= reach:
-                break
-        posed[name] = best
+        most = 2 * math.asin(min(1.0, PROTRACT / (2 * arm.length)))
+        most -= self.protraction(s, {**posed, name: clav})[0]
+        if most <= 0.0:
+            return
+
+        def reaches(angle: float) -> bool:
+            moved = self.carried(f"upperarm_{s}", {**posed, name: rotate_about(clav, axis, angle)})
+            return (target - moved.translation).length <= reach
+
+        posed[name] = rotate_about(clav, axis, least_turn(reaches, most))
+
+    def floor_clavicles(self, posed: dict[str, Matrix], k: int) -> None:
+        """Both clavicles where spine_03 carries them, then (SOLVER 20.13, item 24) turned as
+        far forward as the clip's envelope has them at sample ``k`` (``floor``, set from the
+        layings by clavicle_floors); protract adds only what a pose needs past it."""
+        for side in "lr":
+            name = f"clavicle_{side}"
+            posed[name] = self.carried(name, posed)
+            floor = self.floor.get(side)
+            if floor and floor[k][0] > 0.0 and floor[k][1] is not None:
+                angle, axis = floor[k]
+                spine = posed[self.parent[name]].to_3x3().normalized()
+                posed[name] = rotate_about(posed[name], spine @ axis, angle)
+
+    def protraction(self, s: str, posed: dict[str, Matrix]) -> tuple[float, Vector | None]:
+        """SOLVER 20.13, item 24: how far the clavicle on side ``s`` is turned from where its
+        parent carries it: (radians, axis in spine_03's frame, None when not turned)."""
+        name = f"clavicle_{s}"
+        if name not in posed:
+            return 0.0, None
+        base = self.carried(name, posed)
+        turn = posed[name].to_3x3().normalized() @ base.to_3x3().normalized().inverted()
+        q = turn.to_quaternion()
+        angle = q.angle if q.angle <= math.pi else 2 * math.pi - q.angle
+        if angle < 1e-7:
+            return 0.0, None
+        axis = q.axis if q.angle <= math.pi else -q.axis
+        spine = posed[self.parent[name]].to_3x3().normalized()
+        return angle, (spine.inverted() @ axis).normalized()
 
     def pose_arms(
         self,
@@ -4201,6 +4254,88 @@ def his_t(gives: list, k: int) -> float:
     return min(max(gives[k]["his"] - gives[0]["his"] + HIS_HOME["t"], -1.0), HIS_T_MOST)
 
 
+def his_reach_read(lead: Dancer, lp: dict, tracks: dict, t0: float) -> tuple:
+    """SOLVER 20.13, item 24, point 4, at one table sample: the least place at or ahead of his
+    wished place ``t0`` where his share at PROTRACT is at most HIS_REACH_SHARE, and at most
+    HIS_REACH_MOST (None where none is within HIS_REACH_MOVE), the share at ``t0``, and his
+    track's length ahead (m)."""
+    back, ahead = tracks["his"]
+    behind, forth = track_length(back), track_length(ahead)
+
+    def shares(t: float) -> float:
+        at = t * forth if t >= 0 else t * behind
+        point = track_point(ahead, at) if at >= 0 else track_point(back, -at)
+        return his_share(lead, lp, point)[1]
+
+    top = min(t0 + HIS_REACH_MOVE, 1.0)
+    at0 = shares(t0)
+    if at0 <= HIS_REACH_MOST:  # the least place toward the back end he still reaches
+        low = t0
+        while (
+            low - 4 * HIS_REACH_STEP >= -1.0 and shares(low - 4 * HIS_REACH_STEP) <= HIS_REACH_MOST
+        ):
+            low -= 4 * HIS_REACH_STEP
+    else:
+        low = reach_floor(shares, t0, top, HIS_REACH_MOST, HIS_REACH_STEP)
+    return (
+        t0
+        if at0 <= HIS_REACH_SHARE
+        else reach_floor(shares, t0, top, HIS_REACH_SHARE, HIS_REACH_STEP),
+        low,
+        at0,
+        forth,
+    )
+
+
+def his_reach_wish(wish: list[float], read: list, ks: list[int], n: int, spc: float) -> list:
+    """SOLVER 20.13, item 24, point 4: his wished place raised to where he reaches (the floor
+    at HIS_REACH_SHARE), as an envelope in metres along his track (reach_place_floor: half a
+    count at the least, HIS_REACH_RATE, needs within a count one move, HIS_REACH_MOVE at the
+    most). HIS_REACH keeps, per sample, the raise ("rise") and the floor at HIS_REACH_MOST
+    ("most", for item 3 and the path). Printed, with the samples that need more."""
+    step = ks[1] - ks[0] if len(ks) > 1 else 1
+    forth = [max(r[3], 1e-6) for r in read]
+    short = [m for m, r in enumerate(read) if r[0] is None]
+    need = [
+        ((r[0] if r[0] is not None else w + HIS_REACH_MOVE) - w) * f
+        for w, r, f in zip(wish, read, forth, strict=True)
+    ]
+    around = max(1, round(HIS_REACH_EASE * spc / step))
+    rate = HIS_REACH_RATE * step / spc
+    rise_m = reach_place_floor(need, around, rate, HIS_REACH_MOVE * min(forth), round(spc / step))
+    rise = [min(r / f, HIS_REACH_MOVE) for r, f in zip(rise_m, forth, strict=True)]
+    most = [
+        (r[1] if r[1] is not None else w + HIS_REACH_MOVE) for w, r in zip(wish, read, strict=True)
+    ]
+    HIS_REACH.update(
+        rise=resample(ks, rise, n),
+        most=resample(ks, [min(m_, w + r_) for m_, w, r_ in zip(most, wish, rise, strict=True)], n),
+        shares=[r[2] for r in read],
+    )
+    moves = true_runs([r > 1e-4 for r in rise])
+    print(
+        "NOTE his place follows his reach (20.13, item 24): "
+        + (
+            "; ".join(
+                f"{U0[0] + ks[lo] / spc:.2f} to {U0[0] + ks[hi] / spc:.2f}, up to "
+                f"{max(rise[lo : hi + 1]):.3f} of his track "
+                f"({max(rise_m[lo : hi + 1]) * 100:.1f} cm)"
+                for lo, hi in moves
+            )
+            or "no move"
+        )
+        + f"; his share at PROTRACT at his wished place up to {max(r[2] for r in read):.2f}"
+        + (
+            "; past HIS_REACH_MOVE at "
+            + ", ".join(f"{U0[0] + ks[m] / spc:.2f} ({read[m][2]:.2f})" for m in short)
+            + ", that comes back to Fable"
+            if short
+            else ""
+        )
+    )
+    return [w + r for w, r in zip(wish, rise, strict=True)]
+
+
 def clear_paths(
     lead: Dancer,
     foll: Dancer,
@@ -4228,6 +4363,7 @@ def clear_paths(
         ks.append(n - 1)
     dummy = {"leader": 0.0, "follower": 0.0}
     cache = []
+    reach_read: list = []  # 20.13, item 24: per table sample (floor at 0.98, at 1.00, ahead m)
     for k in ks:
         lp, lf = lead.pose_body(k)
         fp, ff = foll.pose_body(k)
@@ -4290,7 +4426,9 @@ def clear_paths(
         wish = at_home(wish_at({"his": his_t(gives, k), "her": 0.0}, tracks))
         line = her_line(tracks)
         cache.append((lp, lf, fp, ff, wish, per_t, line))
+        reach_read.append(his_reach_read(lead, lp, tracks, his_t(gives, k)))
     wished = {"his": [his_t(gives, k) for k in ks], "her": [0.0] * len(ks)}
+    wished["his"] = his_reach_wish(wished["his"], reach_read, ks, n, spc)  # 20.13, item 24
     # 20.11, item 11: her give. Her home's place on her track as one smooth function of how far
     # her shoulder joint is from his: the reach rule's place (her_base) over the clip, fitted on
     # that distance (give_line), eased over HER_EASE; the same in his table, hers and her hand.
@@ -4640,7 +4778,9 @@ def clear_paths(
     out = {}
     w = max(int(round(CLEAR_SMOOTH * spc / 2)), 0)
     for who, path in paths.items():
-        out[who] = path_out(path, wished[who], ks, n, w, HER_PHIS if who == "her" else CLEAR_PHIS)
+        floor = HIS_REACH["most"] if who == "his" and HIS_REACH else None  # 20.13, item 24
+        phis = HER_PHIS if who == "her" else CLEAR_PHIS
+        out[who] = path_out(path, wished[who], ks, n, w, phis, floor)
         clear = sum(1 for m, (i, j) in enumerate(path) if stats[who][m][i][j] == (0.0, False))
         stats[f"{who} clear"] = clear / len(path)
         best = [min(d for row in rows for d, _ in row) for rows in stats[who]]
@@ -4680,16 +4820,25 @@ def clear_paths(
 
 
 def path_out(
-    path: list[tuple[int, int]], wish: list[float], ks: list[int], n: int, w: int, phis: tuple
+    path: list[tuple[int, int]],
+    wish: list[float],
+    ks: list[int],
+    n: int,
+    w: int,
+    phis: tuple,
+    floor: list[float] | None = None,
 ) -> tuple[list[float], list[float]]:
     """A table path's cells as (t, phi) at every sample, eased over ``w`` samples each side.
     Where the path keeps to the cell nearest the wish, the wish itself: the table's grid is no
-    reason to move a hand."""
+    reason to move a hand. No place below ``floor`` (per sample; SOLVER 20.13, item 24: his
+    hand at no place he cannot reach)."""
     mid = len(phis) // 2
     t = [
         wish[m] if abs(CLEAR_TS[i] - wish[m]) <= 0.1 else CLEAR_TS[i]
         for m, (i, _) in enumerate(path)
     ]
+    if floor is not None:
+        t = [max(v, floor[ks[m]]) for m, v in enumerate(t)]
     phi = [0.0 if j == mid else phis[j] for _, j in path]
     return running_mean(resample(ks, t, n), w), running_mean(resample(ks, phi, n), w)
 
@@ -5074,6 +5223,10 @@ def bake(
     else:
         gives = [{"his": 0.0, "her": 0.0}] * n
         give_peak = {"his": (0.0, 0, 0.0, 0), "her": (0.0, 0, 0.0, 0)}
+    for d in (lead, foll):  # 20.13, item 24: the clavicles' envelope, from the layings
+        d.floor = {}
+    CLAVICLE_NEEDS.clear()
+    HIS_REACH.clear()
 
     # SOLVER 17.3 (in trial: TANGO_CLEAR_SOLVE=1) or the passes before it.
     clear_solve = os.environ.get("TANGO_CLEAR_SOLVE") in ("1", "2")
@@ -5461,6 +5614,29 @@ def bake(
             posed = arms_at(k, steady, lifts) if clear_solve else old_arms_at(k, steady)
             lp, lf, fp, ff, lt, le, ft, fe = posed
             count = poses["u0"] + k / spc
+            if clear_solve and REACH_SPAN and REACH_SPAN[0] - 1e-6 <= count <= REACH_SPAN[1] + 1e-6:
+                lp_, _ = lead.pose_body(k)
+                fp_, _ = foll.pose_body(k)
+                tracks_: dict = {}
+                embrace(
+                    lead,
+                    lp_,
+                    foll,
+                    fp_,
+                    short,
+                    Vector(lead.data["hands"]["left"][k]),
+                    None,
+                    her_left,
+                    {"his": paths["his"][0][k], "her": 0.0},
+                    tracks_,
+                    give_cfg,
+                    clear=True,
+                    hand_up=HIS_HOME.get("up"),
+                )
+                print(
+                    f"NOTE reach (20.13, item 24) count {count:.2f}: "
+                    + reach_rows(lead, lp, foll, fp, tracks_, paths["his"][0][k])
+                )
             if trace and clear_solve and k % max(1, round(spc / 4)) == 0:
                 her = clearance(foll.arm_points("l", fp), lead.probe, lp)
                 his = clearance(lead.arm_points("r", lp), foll.probe, fp)
@@ -5727,6 +5903,8 @@ def bake(
                 for k, posed in enumerate(stored):
                     CAP_K[:] = [k]
                     lp, lf, fp, ff, lt, le, ft, fe = posed
+                    lead.floor_clavicles(lp, k)  # 20.13, item 24: every arm is posed again below
+                    foll.floor_clavicles(fp, k)
                     for target, original in zip((lt, ft, le, fe), originals[k], strict=True):
                         target.update(
                             {
@@ -6028,6 +6206,7 @@ def bake(
             GRIP_EXCESS[0] = most
             laid_at = time.monotonic()
             found, out_most, jumps, elbow_found, hands = lay(None)
+            CLAVICLE_PAST[:] = clavicle_floors((lead, foll), stored, spc)  # 20.13, item 24
             LAYINGS.append((PLACE_TRY[0], "the first (17.18)", time.monotonic() - laid_at))
             for who in RESTING:  # 17.19 C and D, from the first laying
                 print("NOTE " + nine_report(HAND_NAMES[resting_hand(who)], hands["nine"][who]))
@@ -6133,6 +6312,7 @@ def bake(
                 RECHECKED.update(his=0, her=0)  # the last laying's
                 given_now = lift_given
                 laid_now = lay(lift_given, elbow_given, held, target_mean)
+                CLAVICLE_PAST[:] = clavicle_floors((lead, foll), stored, spc)  # 20.13, item 24
                 lift_found, out_most, jumps, _, laid = laid_now
                 LAYINGS.append((PLACE_TRY[0], " and ".join(why), time.monotonic() - laid_at))
                 if trace:
@@ -6381,21 +6561,27 @@ def bake(
                     inside = {k for a, b in room["rooms"] for k in range(a, b + 1)}
                     HIS_ROOM_SCAN.update(inside)
                     turned = [k for k in turned if k not in inside]
-            runs[:] = [
-                {
-                    "lo": run[0],
-                    "hi": run[-1],
-                    "at": 0,
-                    "states": run_states(
-                        bool(run_elbow(run[0], run[-1], gap, ELBOW_FIRST)), HIS_PLACE_TRIES
-                    ),
-                    "scores": {},
-                    "places": place_candidates(
-                        sum(his_t0[k] for k in run) / len(run), HIS_PLACE_STEP, -1.0, HIS_T_MOST
-                    ),
-                }
-                for run in sample_runs(turned, gap)
-            ]
+            runs[:] = []
+            for run in sample_runs(turned, gap):
+                places = place_candidates(
+                    sum(his_t0[k] for k in run) / len(run), HIS_PLACE_STEP, -1.0, HIS_T_MOST
+                )
+                if HIS_REACH:  # 20.13, item 24: no place he cannot reach
+                    least = max(HIS_REACH["most"][k] for k in run) - 1e-9
+                    places = [p for p in places if p >= least]
+                runs.append(
+                    {
+                        "lo": run[0],
+                        "hi": run[-1],
+                        "at": 0,
+                        "states": run_states(
+                            bool(run_elbow(run[0], run[-1], gap, ELBOW_FIRST)),
+                            min(HIS_PLACE_TRIES, len(places)),
+                        ),
+                        "scores": {},
+                        "places": places,
+                    }
+                )
         elif his_try == 1 and room_now[0]:
             # Step 8: the swing his scan found in his room, eased as item 17's, and her path
             # read again against his arm with it.
@@ -6462,6 +6648,8 @@ def bake(
                 place_need[k] = r["places"][i] - his_t0[k] if i >= 0 else 0.0
         shift = place_shift(place_need, *PLACE_RATES)
         places = [min(max(t + s, -1.0), HIS_T_MOST) for t, s in zip(his_t0, shift, strict=True)]
+        if HIS_REACH:  # 20.13, item 24: no place he cannot reach
+            places = [max(t, HIS_REACH["most"][k]) for k, t in enumerate(places)]
         need = elbow_needs(runs, gap, ELBOW_FIRST, n)  # item 17: his elbow first, where kept
         if any(need):
             add = elbow_shift(need, max(int(round(CLEAR_SMOOTH * spc / 2)), 0))
@@ -6481,6 +6669,12 @@ def bake(
         )
     print(closed_note(CLOSED, n, spc, poses["u0"], tuple(CLOSE_LET), CLOSE_KNUCKLES))
     print(layings_note(LAYINGS))
+    print(
+        "NOTE clavicles (20.13, item 24): enveloped over "
+        f"{max(1, round(PROTRACT_AROUND * spc))} samples either side from the layings; the "
+        f"last laying needed more than its envelope at {CLAVICLE_PAST[0]} samples, by up to "
+        f"{math.degrees(CLAVICLE_PAST[1]):.1f} deg"
+    )
     print(
         f"NOTE embrace hands moved to stay in reach by up to {short['leader']:.3f} m (his right), "
         f"{short['follower']:.3f} m (her left)"
@@ -7883,6 +8077,79 @@ def reach_place(
     return best, (forth if best >= 0 else behind)
 
 
+REACH_SPAN: list = []  # 20.13, item 24: (from, to) counts for the reach trace (--reach)
+REACH_TS = [i / 10 for i in range(-10, 11)]  # his track's places read, t
+
+
+def his_share(lead: Dancer, lp: dict, point: Vector) -> tuple[float, float]:
+    """SOLVER 20.13, item 24: his reach to ``point`` (a place on her back) as the share of his
+    reach (Dancer.reach) from his right shoulder, with his clavicle where spine_03 carries it
+    and turned toward the point by PROTRACT."""
+    base = dict(lp)
+    base["clavicle_r"] = lead.carried("clavicle_r", base)
+    head = base["clavicle_r"].translation.copy()
+    shoulder = lead.carried("upperarm_r", base).translation.copy()
+    arm = shoulder - head
+    most = 2 * math.asin(min(1.0, PROTRACT / (2 * max(arm.length, 1e-6))))
+    reach = lead.reach("right")
+    axis = arm.cross(point - head)
+    far = shoulder
+    if axis.length > 1e-9:
+        turned = rotate_about(base["clavicle_r"], axis, most)
+        far = lead.carried("upperarm_r", {**base, "clavicle_r": turned}).translation
+    return (point - shoulder).length / reach, (point - far).length / reach
+
+
+def reach_floor(shares, t0: float, most: float, share: float, step: float) -> float | None:
+    """SOLVER 20.13, item 24, point 4: the least place from ``t0`` up to ``most`` (his track's
+    t, ``step`` apart) where ``shares(t)`` (his share at PROTRACT) is at most ``share``; None
+    where none is."""
+    i = 0
+    while t0 + i * step <= most + 1e-9:
+        t = t0 + i * step
+        if shares(t) <= share + 1e-9:
+            return t
+        i += 1
+    return None
+
+
+def reach_place_floor(
+    need: list[float], around: int, rate: float, most: float, span: int
+) -> list[float]:
+    """SOLVER 20.13, item 24, point 4: his place's rise over the clip (metres along his track,
+    per table sample): never less than a sample needs, rising and falling over ``around``
+    samples at the least and at most ``rate`` a sample (protract_envelope), at most ``most``;
+    two needs less than ``span`` samples apart one move (held_sizes)."""
+    return [min(v, most) for v in held_sizes(protract_envelope(need, around, most, rate), span)]
+
+
+def reach_rows(lead: Dancer, lp: dict, foll: Dancer, fp: dict, tracks: dict, t_now: float) -> str:
+    """SOLVER 20.13, item 24's trace: at one sample, his reach to places along his track, as
+    the share of his reach (Dancer.reach) from his shoulder with the clavicle where spine_03
+    carries it and turned by PROTRACT toward the place; the chests' distance and facing."""
+    back, ahead = tracks["his"]
+    behind, forth = track_length(back), track_length(ahead)
+    arm = lead.head_rest("upperarm_r") - lead.head_rest("clavicle_r")
+    most = 2 * math.asin(min(1.0, PROTRACT / (2 * max(arm.length, 1e-6))))
+    cells = []
+    for t in sorted(set(REACH_TS) | {round(t_now, 2)}):
+        at = t * forth if t >= 0 else t * behind
+        point = track_point(ahead, at) if at >= 0 else track_point(back, -at)
+        zero, far = his_share(lead, lp, point)
+        mark = "*" if abs(t - t_now) < 1e-6 else ""
+        cells.append(f"{mark}{t:+.2f} {zero:.2f}/{far:.2f}")
+    c_l, f_l, _ = lead.chest(lp)
+    c_f, f_f, _ = foll.chest(fp)
+    flat = Vector((c_f.x - c_l.x, c_f.y - c_l.y, 0.0))
+    facing = math.degrees(math.acos(min(1.0, max(-1.0, f_l.dot(-f_f)))))
+    return (
+        f"his t {t_now:+.2f}, track {behind * 100:.0f} cm back / {forth * 100:.0f} cm ahead; "
+        f"chests {flat.length * 100:.1f} cm apart, facing {facing:.0f} deg, PROTRACT "
+        f"{math.degrees(most):.1f} deg; share of his reach at t (clavicle 0 / at PROTRACT): "
+        + ", ".join(cells)
+    )
+
+
 def held_sizes(sizes: list[float], span: int) -> list[float]:
     """SOLVER 17.24 item 5: a lift's size closed over ``span`` samples (LIFT_HOLD) before its
     speed is limited: the largest within half the span either side, then the smallest of that
@@ -7895,6 +8162,102 @@ def held_sizes(sizes: list[float], span: int) -> list[float]:
     n = len(sizes)
     top = [max(sizes[max(0, k - half) : k + half + 1]) for k in range(n)]
     return [min(top[max(0, k - half) : k + half + 1]) for k in range(n)]
+
+
+def least_turn(reaches, most: float, steps: int = PROTRACT_STEPS) -> float:
+    """SOLVER 20.13, item 24: the least angle in [0, ``most``] at which ``reaches(angle)``
+    holds, bisected ``steps`` times and taken on the side that reaches, so never short of
+    reach; ``most`` when even that does not reach."""
+    if reaches(0.0):
+        return 0.0
+    if not reaches(most):
+        return most
+    lo, hi = 0.0, most
+    for _ in range(steps):
+        mid = (lo + hi) / 2
+        if reaches(mid):
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+def protract_envelope(
+    needs: list[float], around: int, most: float, rate: float | None = None
+) -> list[float]:
+    """SOLVER 20.13, item 24: a clavicle's turn over the clip, as lift_envelope is a wrist's
+    lift: at each sample at least what that sample needs, rising and falling smoothly (a
+    raised cosine) over ``around`` samples either side of each need, or over as many more as
+    keep its steepest slope to ``rate`` (radians a sample) where the need is large; at most
+    ``most``."""
+    n = len(needs)
+    out = [min(max(v, 0.0), most) for v in needs]
+    for j, v in enumerate(needs):
+        v = min(v, most)
+        if v <= 0.0:
+            continue
+        w = around if rate is None else max(around, math.ceil(v * math.pi / (2 * rate)))
+        for d in range(1, w):
+            fall = v * 0.5 * (1 + math.cos(math.pi * d / w))
+            for k in (j - d, j + d):
+                if 0 <= k < n and fall > out[k]:
+                    out[k] = fall
+    return out
+
+
+def protract_ways(needs: list[float], ways: list, around: int) -> list:
+    """SOLVER 20.13, item 24: the clavicle's axis at each sample for ``protract_envelope``:
+    the mean of the needed axes (``ways``, unit, None where none is needed) within ``around``
+    samples, each weighed by its need; None where none is near."""
+    n = len(needs)
+    out: list = []
+    for k in range(n):
+        acc = None
+        for j in range(max(0, k - around + 1), min(n, k + around)):
+            if ways[j] is None or needs[j] <= 0.0:
+                continue
+            part = ways[j] * needs[j]
+            acc = part if acc is None else acc + part
+        out.append(acc.normalized() if acc is not None and acc.length > 1e-9 else None)
+    return out
+
+
+def clavicle_floors(dancers: tuple, stored: list, spc: float) -> tuple[int, float]:
+    """SOLVER 20.13, item 24: after a laying, each clavicle's turn as laid, read from the
+    poses (``stored``): where it is past the dancer's floor, protract needed that much, and it
+    is kept in CLAVICLE_NEEDS (the most any laying needed). The floor for the next laying is
+    their envelope (protract_envelope, axes by protract_ways): at least what each sample
+    needs, rising and falling over PROTRACT_AROUND counts either side, at most PROTRACT's
+    turn. Returns the samples where this laying needed more than its floor, and the most."""
+    around = max(1, round(PROTRACT_AROUND * spc))
+    past, most_past = 0, 0.0
+    for d, at in zip(dancers, (0, 2), strict=True):
+        for s in "lr":
+            n = len(stored)
+            need, ways = CLAVICLE_NEEDS.setdefault((d.role, s), ([0.0] * n, [None] * n))
+            floor = d.floor.get(s)
+            for k, posed in enumerate(stored):
+                angle, axis = d.protraction(s, posed[at])
+                was = floor[k][0] if floor else 0.0
+                if angle > was + 1e-4:
+                    past += 1
+                    most_past = max(most_past, angle - was)
+                    if angle > need[k]:
+                        need[k], ways[k] = angle, axis
+            arm = (d.head_rest(f"upperarm_{s}") - d.head_rest(f"clavicle_{s}")).length
+            most = 2 * math.asin(min(1.0, PROTRACT / (2 * max(arm, 1e-6))))
+            env = protract_envelope(need, around, most, math.radians(PROTRACT_RATE) / spc)
+            # It does not dip and come forward again within a count (a V between two needs is
+            # a shoulder blade going back and forth): held as a lift's size is (held_sizes).
+            env = held_sizes(env, 4 * around)
+            wide = max(
+                around,
+                math.ceil(
+                    max(env, default=0.0) * math.pi / 2 / (math.radians(PROTRACT_RATE) / spc)
+                ),
+            )
+            d.floor[s] = list(zip(env, protract_ways(need, ways, wide), strict=True))
+    return past, most_past
 
 
 def lift_envelope(
@@ -9351,6 +9714,8 @@ def main() -> None:
     metrics = json.loads((Path(bpy.data.filepath).parent / "rig_metrics.json").read_text())
     recorder = Recorder()
     try:
+        if "--reach" in argv:  # 20.13, item 24
+            REACH_SPAN[:] = [float(v) for v in argv[argv.index("--reach") + 1].split(":")]
         n, dancers = bake(poses, metrics, recorder, trace="--trace" in argv)
     except BaseException:
         if PENDING_OUT:  # 20.13, item 3: what the try printed before it failed
