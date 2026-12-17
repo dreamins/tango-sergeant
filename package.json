@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Marks the app's .js files as ES modules for the Node tests; the app has no build step."
+}
