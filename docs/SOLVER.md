@@ -11081,3 +11081,81 @@ follows what is inside its lines:
 
 **Not asked, said for the record.** The readers agree now, so no reader item. Item 22
 keeps its place after item 23.
+
+#### Item 23, step 8: his elbow keeps its room and her arm gives way; the holds withdrawn (Fable, 2026-12-17)
+
+**Withdrawn, both mine and both wrong in the bake.** Ruling 3's "his arm does not answer
+her arm in these spans" and step 7a's "his laying computed once and held through the
+envelope". Built as `HIS_HOLDS`, they made his side worse: back_ochos his upper arm 15.3
+and 18.7 degrees a sample against 11.2 without; molinete_left his hand 171 degrees in one
+sample, his forearm 2.4 cm in her, `CLEAR_FAIL` 7, the gate failing; turns1 her hand 105
+degrees at 7.80. I ruled them without a bake. `HIS_HOLDS` stays off and may be removed.
+`pose_arm_capped` (the laying never lifts her elbow past 10 cm) is ruling 2 kept at the
+last step, and stays.
+
+**What `s7i` shows in molinete_right, 12.57 to 13.73** (rows of main with item 21 and of
+`s7i`, the same 36 samples). On main his elbow's turn is `phi` +19 to +20 there, his wrist
+is laid at every sample, his fingertip 0.9 to 2.8 cm, and her elbow is 17 to 18 cm up, out
+of his way. On `s7i` his hand's place is the same (`t` +0.20) but his elbow's turn is +37
+to +40: 17 to 20 degrees further, his forearm 74 to 76 degrees, so 17.16's rule turns his
+wrist in 33 samples (fingertip 4.9 to 7.1). His elbow's scan is stopped by the table 5 to
+15 degrees below him at every sample and never comes down to +20; item 3 uses all 7 tries
+and the 33 remain. Her arm is at her new home there with her elbow 0.9 to 1.9 cm over her
+shoulder: 4 to 5 cm of room under her own line that she is not using.
+
+*The reading:* his table reads her arm at her home (17.10). Her old home had her elbow
+above his arm; her new one lies where his elbow goes at +20, so his table pushes him up
+and his wrist pays. That the stopping cell below him is her home arm and not his own
+depth is the likely reading (his own depth let him be at +20 on main, at the same place);
+`s7j` names it, and **if it names his own depth, step 8 is not built and comes back.**
+
+*What the lesson has* (the molinete lesson, as read above): her arm lies on his, and his
+arm stays round her and does not move for hers. So it is her arm that gives way, and she
+has the room.
+
+**Step 8.**
+
+1. *His table twice.* Beside the table of 17.10 (her arm at her home), his table is read
+   once more without her left arm. His path, his elbow's scan and item 3 run on 17.10's
+   table as now.
+2. *His room.* A run of samples where, at the end of that, his wrist is still turned as
+   keyed, and where on the table without her arm his path is laid with no turned wrist,
+   is a run where her arm is what turns his wrist. There his path is the one from the
+   table without her arm. The run widened by half a count each side is "his room";
+   two runs less than a count apart are one. Elsewhere nothing changes, and a clip with
+   no such run bakes as on `s7i`, sample for sample.
+3. *She gives way.* In his room her table is read with his right arm as his path of
+   point 2 has it, and her path takes a cell clear of it by her usual cost (the turn
+   nearest home first, then the place), with her elbow at the most 6 cm over her
+   shoulder: this is not a last-resort span, and the 5 cm of the path's own room (step
+   6) holds. Her cell changes into and out of his room over the half counts of the
+   widening, by her path's usual ease. Her arm resting on his up to the standing 0.5 cm
+   is clear, as in ruling 2.
+4. *Once, not a loop.* His path is not read again after hers. If her path finds no cell
+   at 6 cm or under clear of his arm at some sample of his room, the bake prints the
+   samples, her row there and his turn, takes the cell least deep in him at 10 cm or
+   under, and that comes back to me.
+
+**Accept** (molinete_right first, then turns1, molinete_left, and every clip with a run):
+
+- molinete_right 12.57 to 13.73: his wrist turned as keyed in no sample (main 0, `s7i`
+  33); his elbow's turn within 5 degrees of main's at each sample (+19 to +20, falling
+  to +6 at 13.73); his fingertip at the most 3.1 cm (main 2.8, item 21's 0.3); layings no
+  more than main's (5 in 2 tries), item 3 not at its last try;
+- her elbow there at the most 6 cm over her shoulder, her forearm not falling more than
+  5 degrees, her arm in him at the most 0.5 cm, never under his arm; her elbow at the
+  most 10 cm at every sample of the clip, over 6 only in the no-clear spans of step 7b;
+- his arm bones' largest turn a sample within item 21's line of main (16.3, 18.5, 19.0
+  and 1 degree); `CLEAR_FAIL` 0; the gate clean; `CURL_SPEED` and the grip as main;
+- the runs of 5.90 to 6.13 and 6.90 to 7.00, which his elbow's swing already cures on
+  `s7i`, stay cured, and are printed as his room or not;
+- the clips without a run (walk_in, cadencia_in_place, travelling_back_ochos at least)
+  are the same files as on `s7i`.
+
+**Still open, not ruled here.** Her hand along his spine in molinete_right (11.6 cm, 5
+swings; main 3.4, 1): read again after step 8, since his arm's place moves her track
+under her hand. back_ochos his upper arm 11.2 against the line's 10.3: the line stands;
+with the hold gone, the built note says at which samples and whether the envelope alone
+(7a without the hold) is what is left. molinete_left's `HAND_OFF` (palm 88 %, 6.9 cm at
+2.37 to 3.90) and forward_ochos' fingertip 4.2 against 3.2 after 7e's first try: with
+the package.

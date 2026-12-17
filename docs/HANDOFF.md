@@ -5928,3 +5928,20 @@ and cured in the laying; the gate and `FINGER_JUMP_DEG` are not touched. The fin
 lines of forward_ochos (3.2) and seq1 (4.2) stand: 7e.
 
 **Needing review:** the square pose's line, widened by me by 1 degree and 0.5 cm.
+
+## SOLVER 20.13 item 23, step 8: his elbow's room; my two holds withdrawn (Fable, 2026-12-17)
+
+Branch `fable-2013-13`, on `fable-2013-12`. Docs only. SOLVER, "Item 23, step 8".
+
+- **Withdrawn:** ruling 3's "his arm does not answer her arm" and step 7a's held laying.
+  Both broke his side in the bake. `HIS_HOLDS` stays off; `pose_arm_capped` stays.
+- **molinete_right 12.57 to 13.73:** her new home lies where his elbow goes; his table
+  (her arm at home) pushes his elbow 17 to 20 degrees further and his wrist turns in 33
+  samples. Her elbow there is 1 to 2 cm up with 4 to 5 cm of room.
+- **Step 8:** his table is also read without her arm; where her arm alone is what turns
+  his wrist, his path comes from that table, and in that run (widened half a count) her
+  path takes a cell clear of his arm, elbow at most 6 cm. Once, not a loop.
+- **Condition:** if `s7j` names his own depth as the stopping cell, not her home arm,
+  step 8 is not built and comes back to me.
+
+**For Opus:** step 8 with its acceptance, molinete_right first.
