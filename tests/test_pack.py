@@ -182,3 +182,21 @@ def test_the_app_reads_a_file_pack_stored_or_compressed(tmp_path):
         )
         read = json.loads(run.stdout)
         assert read == {n: hashlib.sha256(d).hexdigest() for n, d in contents.items()}
+
+
+def test_the_site_is_the_full_app_with_the_browser_files(tree, monkeypatch):  # noqa: F811
+    out, app = tree
+    monkeypatch.setattr(pack.apk, "approved_tracks", lambda: [TRACK])
+    monkeypatch.setenv("TANGO_OUT", str(out))
+    for name in ("sw.js", "manifest.webmanifest"):
+        if not (app / name).is_file():
+            (app / name).write_text("// browser only\n", encoding="utf-8")
+    files = pack.site(out, app).files
+    assert "sw.js" in files and "manifest.webmanifest" in files
+    assert any("/drills/" in a for a in files) and any(a.endswith(".opus") for a in files)
+    dest, build = pack.write_site()
+    assert dest == (out / "site").resolve() and (dest / "stamp").is_file() and build
+    library = json.loads((dest / "out" / "library.json").read_text(encoding="utf-8"))
+    assert library["builds"] and not library.get("preview")
+    with pytest.raises(ValueError, match="under"):
+        pack.write_site(out.parent / "elsewhere")

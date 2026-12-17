@@ -157,6 +157,32 @@ def write_file(m: dict, blobs: dict[str, Path], dest: Path) -> Path:
     return dest
 
 
+SITE = "site"  # out/site: the full app as static files, for a private address
+
+
+def site(out: Path | None = None, app: Path | None = None) -> apk.Pack:
+    """The full app as a static site: the owner's app (``apk.collect``, every approved track's
+    drills with their music) plus the browser's own files (service worker, web manifest), for
+    the owner to put behind an unlisted HTTPS address of their own, for their teacher or partner.
+    It holds recordings: never ``tango pages`` (which refuses its drills)."""
+    out = (out or out_dir()).resolve()
+    app = (app or app_dir()).resolve()
+    full = apk.collect(out, app)
+    for name in sorted(apk.NOT_PACKED):
+        if (app / name).is_file():
+            full.files[name] = app / name
+    return full
+
+
+def write_site(dest: Path | None = None) -> tuple[Path, str]:
+    """Stage ``site()`` into ``out/site`` (only ever under ``out/``); returns it and its build."""
+    out = out_dir().resolve()
+    dest = (dest or out / SITE).resolve()
+    if not dest.is_relative_to(out):
+        raise ValueError(f"a site is written under {out} only")
+    return dest, pages.stage(site(out), dest)
+
+
 def report(m: dict, blobs: dict[str, Path]) -> str:
     total = sum(p.stat().st_size for p in blobs.values())
     lines = [

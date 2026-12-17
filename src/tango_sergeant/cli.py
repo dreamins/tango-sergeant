@@ -919,14 +919,35 @@ def pack_show(
         list[str] | None, typer.Option(help="Only builds on this track (repeatable).")
     ] = None,
     name: Annotated[str, typer.Option(help="The file's name, without .tangopack.")] = "drills",
+    site: Annotated[
+        bool,
+        typer.Option(
+            "--site",
+            help="Write the full app with every drill and its music as static files, out/site, "
+            "for an unlisted HTTPS address of your own (never `tango pages`).",
+        ),
+    ] = False,
 ) -> None:
     """Show the drill pack `tango serve --pack` offers: the owner's drills with their music, for
     the app to download onto the owner's own devices (never published). With --file, write it
     as one file to carry to a device that cannot reach the computer."""
     from .apk import ApkError
-    from .pack import EXTENSION, allowed_origins, choose, manifest, report, write_file
+    from .pack import EXTENSION, allowed_origins, choose, manifest, report, write_file, write_site
     from .paths import out_dir
 
+    if site:
+        try:
+            dest, build = write_site()
+        except ApkError as err:
+            typer.echo(f"error: {err}", err=True)
+            raise typer.Exit(1) from err
+        count = sum(1 for p in dest.rglob("*") if p.is_file())
+        typer.echo(f"wrote {dest}: build {build}, {count} files")
+        typer.echo(
+            "it holds your recordings: an unlisted HTTPS address with directory listing off, "
+            "for your own devices, your partner or your teacher; never a public one"
+        )
+        return
     try:
         m, blobs = manifest()
     except ApkError as err:
