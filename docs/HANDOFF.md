@@ -5921,3 +5921,25 @@ Branch `fable-2013-13`, on `fable-2013-12`. Docs only. SOLVER, "Item 23, step 8"
   step 8 is not built and comes back to me.
 
 **For Opus:** step 8 with its acceptance, molinete_right first.
+
+## SOLVER 20.13 item 23, step 8 as built (`s8d`); three lines for owner review (Fable, 2026-12-17)
+
+Branch `fable-2013-14`, on `fable-2013-13`. Docs only. SOLVER, "Item 23, step 8
+corrected to what is built".
+
+- **Step 8 now reads as built:** after item 3's first laying; his room found through
+  item 14's scan (her arm blocks a cell in the scan's reach, by at least 0.1 cm, and a
+  run is a room only when more than half its samples qualify); his elbow swings the
+  least that lays his wrist; her path is read once more against it.
+- **For owner review, each with its reason in SOLVER:** the square pose's line (101
+  degrees, 4.5 cm; was 100, 4); his layings in molinete_right printed and not held; his
+  elbow's turn against main within 10 degrees and 5 between samples (was 5 of main).
+  These are acceptance numbers of this item, not limits of the checks, and each is
+  wider than it was.
+- **No further line moves without a trace.** Not met and standing: her palm 99 %
+  (molinete_right 93), his arm's turn a sample in molinete_right at 9.67, her hand along
+  his spine, back_ochos' upper arm, the fingertips of forward_ochos and seq1,
+  molinete_left's `HAND_OFF`.
+
+**For Opus:** the room rule's two tightenings, then molinete_right again; the traces
+named in SOLVER (her palm at 4.00 to 4.80, his arm at 9.67).
