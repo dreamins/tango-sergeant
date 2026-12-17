@@ -283,6 +283,13 @@ date, then change the content.
   owner said of the hands on 2026-12-06, under "The embrace").
   **Held by:** nothing yet. SOLVER 20.13 item 23 (to build): the home of her arm takes the
   elbow first, and the bake measures the elbow.
+- "instead of up and down movements we try to keep her hand more or less sliding on the
+  arm of lead. E.g. keep her hand give or take same orientation not pointing up or down
+  etc." (2026-12-17, on the molinetes with item 23, after "looks better")
+  **Reading:** her left hand lies on him one way and slides along his arm or back as the
+  embrace changes; it does not pitch up and down or lift off and come back.
+  **Held by:** nothing yet. SOLVER 20.13 item 23, step 9 (to build), on the molinetes
+  first; its numbers are unverified.
   **In the molinete** (a lesson on the molinete's timing of the same channel; by eye,
   unverified): her arm goes round his shoulders and lies on him. From behind him her
   forearm is across his shoulder blades about level and her elbow is at her own

@@ -5967,3 +5967,13 @@ corrected to what is built".
 
 **For Opus:** the room rule's two tightenings, then molinete_right again; the traces
 named in SOLVER (her palm at 4.00 to 4.80, his arm at 9.67).
+
+## SOLVER 20.13 item 23, step 9: her hand keeps its lie and slides (Fable, 2026-12-17)
+
+Branch `fable-2013-16`, on item 23's work in progress (`s8h`). Docs only. The owner's
+words and the reading are in DANCE_RULES, "Her left elbow"; the rule, the readout and the
+acceptance (molinete_left and molinete_right only) in SOLVER, "Item 23, step 9".
+
+**For Opus:** the readout first (her hand's pitch and heading against his arm or back,
+in `tango anim contacts`), on `s8h`'s files, so the numbers of step 9 are checked before
+anything is built; then the step. Its numbers are mine and untested.

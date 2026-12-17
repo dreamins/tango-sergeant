@@ -11263,3 +11263,65 @@ not met yet:
 **seq1's 74 samples over 6 cm** are step 6's 44 counted at every sample in place of
 every second one: 70 inside the three raised spans, 4 in 7a's envelope. Inside the last
 resort as ruled; the peak 9.8.
+
+#### Item 23, step 9: her hand keeps its lie on him and slides (Fable, 2026-12-17)
+
+**The owner, on the two molinetes with item 23 alone** (step 8 at `s8h`, without item 24):
+"looks better", and then: "instead of up and down movements we try to keep her hand more
+or less sliding on the arm of lead. E.g. keep her hand give or take same orientation not
+pointing up or down etc."
+
+**The rule.** Her left hand lies on him one way and slides along him as the embrace
+changes. It does not pitch up and down and it is not lifted off and put back. The numbers
+below are mine, set from the rows of `s8h` and not from a bake or a measure of the
+lesson: the first bake's readout may show a number wrong, and then it comes back with
+the readout, it is not moved in the build.
+
+1. *The frame.* The lie is held against the part of him her hand is on: his right upper
+   arm where her place is on the arm part of her track, his upper back (the bone his
+   shoulder blades ride on) where it is on the back part, and across his shoulder cap
+   the two blended by her place. Not the room, and not her own forearm.
+2. *What is held.* Two angles of her hand in that frame, read at the square pose and
+   kept: the pitch (her fingers' line, wrist to middle knuckle, against the surface
+   under her palm: fingers up off him or down into him) and the heading (that line's
+   direction on the surface: fingers pointing up his body or down it). Her palm stays
+   flat on the surface under it; that turn follows the surface and is not held.
+3. *The tolerance.* Pitch within 10 degrees of the square pose's, heading within 15, at
+   every sample; neither changes more than 3 degrees between neighbouring samples.
+4. *The slide.* Her wrist stays on her track's surface and moves along it: at the most
+   10 cm from home either way, at the most 10 cm a count, and it turns round at the most
+   twice in a figure (the standing 2 swings). It stops at the arm end no further down
+   than the middle of his upper arm, and at the back end at his near shoulder blade, not
+   past his spine. The lift off the surface is at the most 1 cm, and only as point 5
+   allows.
+5. *What gives way when it cannot hold, in this order, each printed with its samples:*
+   first the slide (her place moves, within point 4); then her elbow's height, to the
+   standing 10 cm over her shoulder; then the tolerance, to 20 degrees of pitch and 25
+   of heading; then the lift, to 1 cm. Never her palm off him, never her arm or hand in
+   him past the standing 0.5 cm, never his arm answering hers except step 8's room. A
+   sample that needs more comes back to me.
+6. *This replaces* the laying's tipping lift for her left hand (the 3 to 5 cm at 4.00 to
+   4.80 in molinete_right) and with it the palm cure of three points written on the
+   later branch: a hand that keeps its lie and may lift 1 cm cannot tip at the heel.
+
+**The readout** (in `tango anim contacts`, from the anim files, for her left hand):
+pitch and heading against the frame of point 1 per sample, their furthest from the
+square pose, their largest change a sample, the slide's length and turns, the lift.
+
+**Accept, on molinete_left and molinete_right only** (against item 23 alone at `s8h`):
+
+- pitch within 10 degrees and heading within 15 of the square pose at 95 % of the
+  samples or more, within 20 and 25 at every sample; no change over 3 degrees a sample;
+- her wrist no more than 1 cm off the surface at any sample; her palm on him 99 % of the
+  counts or more, furthest off 2.0 cm (`s8h`: 92 %, 4.3 in molinete_right; 88 %, 6.9
+  `HAND_OFF` in molinete_left);
+- the slide at the most 10 cm from home and 2 turns (`s8h`: 11.7 cm along his spine, 6
+  swings in molinete_right);
+- her elbow at the most 10 cm over her shoulder (9.8 and 9.1 now), not higher than now
+  by more than 0.5 cm at its highest;
+- the gate clean, `CLEAR_FAIL` 0, her arm and hand within 0.5 cm, his wrist turned in no
+  sample, his rows and his arm's largest turn a sample no worse than at `s8h` (30.1
+  degrees in molinete_right stands open as it is and is not this step's to cure).
+
+**Not in this step.** The other clips (they take the rule once the molinetes pass), item
+24, and his arm at 6.87.
