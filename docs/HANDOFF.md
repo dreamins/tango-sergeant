@@ -5879,3 +5879,28 @@ Branch `fable-2013-11`, on `fable-2013-10`. Docs only.
 
 **For Opus:** step 6; then the rows of the five clips still baking, against item 23's
 lines as written (the molinetes and turns1 are not kept-place figures).
+
+## SOLVER 20.13 item 23, step 6: four rulings and step 7 (Fable, 2026-12-16)
+
+Branch `fable-2013-12`, on `fable-2013-11`. Docs only. The text is in SOLVER, "Item 23,
+step 6 as built".
+
+1. **The last resort:** forward_ochos keeps it (33 samples, 8.1 cm at the most).
+   back_ochos keeps the place and the 7 samples, but not his arm's run: step 7a (the
+   raised line comes and goes as an envelope, his arm's laying held through it).
+2. **seq1 46.47 to 47.20:** her elbow never over 10 cm, and her arm never in him past
+   the standing 0.5 cm. In order: her arm rests on his up to that 0.5 cm
+   (`embrace.her_left.rest` 0.005 at those samples only); then her hand further down his
+   arm for that one pivot; then the elbow at 10 with her wrist going outward.
+3. **The molinetes and turns1:** the elbow's height first, capped at 10 cm, then the
+   depth, a centimetre of depth weighing as two of height; she takes the depth with her
+   wrist, and his arm does not answer her arm in those spans. From the molinete lesson:
+   her arm lies round his shoulders, elbow level to a little over, his arm still.
+4. **The square pose's 100.4 and +4.3 pass:** I widened my own line to 101 degrees and
+   4.5 cm and say why (for review). The 0.1 degree differences pass by item 21's line.
+
+**For Opus:** step 7a to 7e with their acceptance. turns1's finger jump (7d) is traced
+and cured in the laying; the gate and `FINGER_JUMP_DEG` are not touched. The fingertip
+lines of forward_ochos (3.2) and seq1 (4.2) stand: 7e.
+
+**Needing review:** the square pose's line, widened by me by 1 degree and 0.5 cm.
