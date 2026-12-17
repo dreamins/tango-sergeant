@@ -5990,3 +5990,11 @@ item 24".
   24); the lift's tries at 4.20.
 - **Standing and not met:** her palm 99 % (molinete_right 92), his arm's turn a sample,
   her hand along his spine, and the lines listed under step 8 as built.
+
+## SOLVER 20.13: item 24 built (Opus, 2026-12-17)
+
+Branch `item24-clavicle`, merged into `solver-2013` with item 23 at `s8h`. Points 1 to 4
+of item 24 built as SOLVER "Item 24 as built" says; `--reach` added to `tango anim
+render`; the clavicle rows in `tango anim arm` and the gate's echo. No acceptance bakes
+(owner's quota): the single rebake of all thirty clips is the first read of point 4, so
+read its "his place follows his reach" line per clip, and every clavicle row, there.

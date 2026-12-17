@@ -248,6 +248,7 @@ def bake(
     log=print,
     trace: bool = False,
     worst_still: bool = False,
+    reach: str | None = None,
 ) -> list[Path]:
     """Bake ``poses`` onto the characters; returns the files written. ``stills``: counts at
     which to render a still picture (``<stem>.c<count>.png``)."""
@@ -259,6 +260,8 @@ def bake(
         flags += ["--stills", ",".join(f"{c:g}" for c in stills)]
     if worst_still:
         flags += ["--worst-still"]
+    if reach:  # SOLVER 20.13, item 24's reach trace, FROM:TO counts
+        flags += ["--reach", reach]
     if stills or worst_still:
         flags += ["--view", view]
     script = str(frozen_scripts() / "bake.py")

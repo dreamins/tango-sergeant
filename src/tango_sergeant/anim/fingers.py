@@ -247,6 +247,73 @@ def his_arm_line(turns: dict[str, tuple[float, float]]) -> str:
     )
 
 
+# SOLVER 20.13, item 24: the clavicles against spine_03, the shoulder blades coming forward.
+CLAVICLES = (
+    ("leader", "l", "his left"),
+    ("leader", "r", "his right"),
+    ("follower", "l", "her left"),
+    ("follower", "r", "her right"),
+)
+CLAVICLE_MOST = 5.0  # item 24's acceptance: degrees in one anim sample, at most
+CLAVICLE_SPIKE = 2.0  # and no sample more than this times the mean of its two neighbours
+CLAVICLE_SPIKE_FROM = 1.0  # counted where the sample turns at least this (degrees)
+
+
+@dataclass
+class ClavicleMoves:
+    """One clavicle of one clip against spine_03 (SOLVER 20.13, item 24)."""
+
+    name: str
+    largest: float  # degrees between two anim samples
+    largest_count: float
+    spikes: list[tuple[float, float, float]]  # count, degrees, mean of the two neighbours
+
+
+def clavicle_moves(path: Path) -> list[ClavicleMoves]:
+    """SOLVER 20.13, item 24: each clavicle's turn against spine_03 between anim samples, its
+    largest, and the samples that turn more than CLAVICLE_SPIKE times the mean of their two
+    neighbours (from CLAVICLE_SPIKE_FROM degrees)."""
+    doc = json.loads(path.read_text(encoding="utf-8-sig"))
+    spc, u0 = float(doc["samples_per_count"]), float(doc["u0"])
+    roles = read_bones(path)
+    out = []
+    for role, s, name in CLAVICLES:
+        bones = roles.get(role)
+        bone = f"clavicle_{s}"
+        if bones is None or bone not in bones.names or "spine_03" not in bones.names:
+            continue
+        q_p = bones.rot[:, bones.names.index("spine_03")]
+        rot = _mul(_conj(q_p), bones.rot[:, bones.names.index(bone)])
+        if rot.shape[0] < 2:
+            continue
+        turn = _angle(rot[1:], rot[:-1])
+        k = int(turn.argmax())
+        spikes = []
+        for i in range(1, len(turn) - 1):
+            mean = (float(turn[i - 1]) + float(turn[i + 1])) / 2
+            if turn[i] >= CLAVICLE_SPIKE_FROM and turn[i] > CLAVICLE_SPIKE * mean:
+                spikes.append((u0 + (i + 1) / spc, float(turn[i]), mean))
+        out.append(ClavicleMoves(name, float(turn[k]), u0 + (k + 1) / spc, spikes))
+    return out
+
+
+def clavicle_line(rows: list[ClavicleMoves]) -> str:
+    """SOLVER 20.13, item 24's line, printed for every clip baked: ``clavicle_moves``."""
+    parts = [
+        f"{r.name} {r.largest:.1f} (count {r.largest_count:.2f}), over {CLAVICLE_SPIKE:g} times "
+        f"its neighbours {len(r.spikes)}"
+        + (
+            " (" + ", ".join(f"{c:.2f} {d:.1f} against {m:.1f}" for c, d, m in r.spikes[:3]) + ")"
+            if r.spikes
+            else ""
+        )
+        for r in rows
+    ]
+    return "clavicles' largest turn a sample, against spine_03 (20.13, item 24): " + (
+        "; ".join(parts) if parts else "none"
+    )
+
+
 def describe(m: HandMoves) -> str:
     """One line for a hand."""
     twitch = ""

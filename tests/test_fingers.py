@@ -150,3 +150,44 @@ def test_a_joint_that_goes_there_and_back_is_a_twitch(tmp_path):
     (his,) = clip_moves(anim_file(tmp_path, frames))
     twitched = {(j, round(c * 15)) for j, c, _ in his.twitches}
     assert ("thumb_01_r", 1) in twitched and ("thumb_01_r", 4) in twitched
+
+
+def test_item_24_a_clavicle_is_read_against_spine_03(tmp_path):
+    """SOLVER 20.13, item 24: a clavicle turning with spine_03 reads 0; one that turns 3 degrees
+    a sample against it reads 3 with no spike; one 12 degree step among 1 degree ones is a
+    spike (over twice the mean of its neighbours), and the line says so."""
+    from tango_sergeant.anim.fingers import clavicle_line, clavicle_moves
+
+    names = ["spine_03", "clavicle_l", "clavicle_r"]
+    steps = [0, 1, 2, 3, 15, 16, 17]  # clavicle_r: one 12 degree step
+    rot = []
+    for k in range(7):
+        body = about_z(10 * k)
+        frame = {
+            "spine_03": body,
+            "clavicle_l": qmul(body, about_x(3 * k)),
+            "clavicle_r": qmul(body, about_x(steps[k])),
+        }
+        for name in names:
+            rot += [round(v * QUANT) for v in frame[name]]
+    doc = {
+        "samples_per_count": 15,
+        "u0": 0.0,
+        "roles": {
+            "leader": {
+                "bones": names,
+                "rot": base64.b64encode(np.array(rot, dtype="<i2").tobytes()).decode(),
+                "pelvis": base64.b64encode(np.zeros(3 * 7, dtype="<f4")).decode(),
+            }
+        },
+    }
+    path = tmp_path / "clav.anim.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    by = {r.name: r for r in clavicle_moves(path)}
+    assert set(by) == {"his left", "his right"}
+    assert by["his left"].largest == pytest.approx(3.0, abs=0.05) and by["his left"].spikes == []
+    assert by["his right"].largest == pytest.approx(12.0, abs=0.05)
+    assert [round(c, 2) for c, _, _ in by["his right"].spikes] == [round(4 / 15, 2)]
+    line = clavicle_line(list(by.values()))
+    assert line.startswith("clavicles' largest turn a sample, against spine_03 (20.13, item 24)")
+    assert "his right 12.0 (count 0.27), over 2 times its neighbours 1" in line

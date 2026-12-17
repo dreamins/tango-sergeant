@@ -1152,3 +1152,73 @@ def test_the_heads_nearness_is_held():
     assert step_at(steps, 14.1) == "rest step, close"
     assert step_at(steps, 9.5) == "molinete_right step 7, fwd"
     assert "head_floor(head_near[role])" in SOURCE and "HEAD_NEAR_STEP" not in SOURCE
+
+
+def test_item_24_the_clavicle_turns_the_least_that_reaches_and_is_enveloped():
+    """SOLVER 20.13, item 24: protract bisects the least turn that reaches (never short of
+    it), not the least of eight steps; over the clip the turn is an envelope: at least what
+    each sample needs, rising and falling smoothly over a quarter count either side, at most
+    PROTRACT's turn."""
+    names = {"PROTRACT_STEPS": int(constant("PROTRACT_STEPS")), "math": math}
+    tree = ast.parse(SOURCE)
+    for fn in ("least_turn", "protract_envelope"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    least, envelope = names["least_turn"], names["protract_envelope"]
+    assert least(lambda a: a >= 0.123, 0.4) == pytest.approx(0.123, abs=0.4 / 2**12)
+    assert least(lambda a: a >= 0.123, 0.4) >= 0.123  # never short of reach
+    assert least(lambda a: True, 0.4) == 0.0
+    assert least(lambda a: False, 0.4) == 0.4
+    assert constant("PROTRACT_AROUND") == 0.25
+    need = [0.0] * 5 + [0.3] + [0.0] * 5
+    env = envelope(need, 4, 0.25)
+    assert env[5] == 0.25 and all(
+        e >= n_ - 1e-12 for e, n_ in zip(env, [0.25 if v else 0.0 for v in need], strict=True)
+    )
+    assert env[4] == env[6] and 0.0 < env[3] < env[4] < env[5]
+    assert env[1] == 0.0 and env[9] == 0.0
+    steps = [abs(b - a) for a, b in zip(env, env[1:], strict=False)]
+    assert max(steps) < 0.25 * 0.6  # no jump: the most a sample moves is under the cosine's
+    assert envelope([0.1, 0.2, 0.3], 1, 1.0) == [0.1, 0.2, 0.3]  # with no reach, the needs
+    # A large turn falls no faster than the rate: over more samples than `around`.
+    wide = envelope(need, 4, 0.25, 0.25 / 10)
+    assert max(abs(b - a) for a, b in zip(wide, wide[1:], strict=False)) <= 0.25 / 10 + 1e-9
+    assert wide[5] == 0.25 and wide[0] > 0.0
+    src = SOURCE
+    assert "posed[name] = rotate_about(clav, axis, least_turn(reaches, most))" in src
+    assert src.count("CLAVICLE_PAST[:] = clavicle_floors((lead, foll), stored, spc)") == 2
+    assert "lead.floor_clavicles(lp, k)  # 20.13, item 24" in src
+    assert "if floor and floor[k][0] > 0.0 and floor[k][1] is not None:" in src
+    assert "        self.floor_clavicles(posed, k)" in src
+    assert "            env = held_sizes(env, 4 * around)" in src
+
+
+def test_item_24_his_place_follows_his_reach():
+    """SOLVER 20.13, item 24, point 4: the least place at or ahead of his wished one where his
+    share at PROTRACT is at most 0.98; its rise an envelope over half a count at the least, at
+    most 6 cm a count, two needs within a count one move, at most 0.20 of his track; item 3
+    tries no place he cannot reach."""
+    names = {"PROTRACT_STEPS": 12, "math": math}
+    tree = ast.parse(SOURCE)
+    for fn in ("reach_floor", "reach_place_floor", "protract_envelope", "held_sizes"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    floor, place = names["reach_floor"], names["reach_place_floor"]
+    assert floor(lambda t: 1.04 - 0.6 * t, 0.0, 0.2, 0.98, 0.005) == pytest.approx(0.1, abs=0.005)
+    assert floor(lambda t: 0.9, 0.0, 0.2, 0.98, 0.005) == 0.0
+    assert floor(lambda t: 1.2, 0.0, 0.2, 0.98, 0.005) is None
+    assert constant("HIS_REACH_SHARE") == 0.98 and constant("HIS_REACH_MOST") == 1.0
+    assert constant("HIS_REACH_MOVE") == 0.2 and constant("HIS_REACH_RATE") == 0.06
+    assert constant("HIS_REACH_EASE") == 0.5
+    need = [0.0] * 20 + [0.03] * 3 + [0.0] * 6 + [0.02] * 3 + [0.0] * 20
+    rise = place(need, 4, 0.004, 0.064, 15)
+    assert all(r >= n_ - 1e-12 for r, n_ in zip(rise, need, strict=True))
+    assert max(abs(b - a) for a, b in zip(rise, rise[1:], strict=False)) <= 0.004 + 1e-9
+    assert min(rise[21:31]) >= 0.02 - 1e-9  # two needs 6 samples apart: one move
+    assert rise[0] == 0.0 and rise[-1] == 0.0
+    assert place([0.0] * 10, 4, 0.004, 0.064, 15) == [0.0] * 10  # no need: no move
+    assert place([0.2] * 3, 1, 1.0, 0.064, 2) == [0.064] * 3  # at most HIS_REACH_MOVE
+    assert 'wished["his"] = his_reach_wish(wished["his"], reach_read, ks, n, spc)' in SOURCE
+    assert 'least = max(HIS_REACH["most"][k] for k in run) - 1e-9' in SOURCE
+    assert "min(HIS_PLACE_TRIES, len(places))," in SOURCE
+    assert 'places = [max(t, HIS_REACH["most"][k]) for k, t in enumerate(places)]' in SOURCE

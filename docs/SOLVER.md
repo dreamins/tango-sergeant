@@ -11406,3 +11406,34 @@ comes 10 cm forward and snaps back.
 *After item 24:* molinete_right's 9.67 is read again on the step 8 build (the 4 to 8
 degrees over main there did not pass); 6.60 to 6.87 on main (19 degrees, the arm
 itself, not the clavicle) is noted in the built note as the clip's largest.
+
+**Item 24 as built (Opus, 2026-12-17).** Branch `item24-clavicle`. Points 1 to 4 built;
+the acceptance bakes were stopped on the owner's quota, so the rows come from the one
+rebake of all thirty clips with item 23.
+
+- *Points 1 to 3.* `least_turn` bisects the turn that just reaches (`PROTRACT_STEPS` 12)
+  and the clavicle's turn from where spine_03 carries it (`Dancer.protraction`) is capped
+  at `PROTRACT` over all calls of a sample. After each laying `clavicle_floors` reads what
+  every final pose needed (`CLAVICLE_NEEDS`) and makes each clavicle's floor an envelope
+  (`protract_envelope`: raised cosine, a quarter count at the least, `PROTRACT_RATE` 60
+  degrees a count) with dips inside a count closed (`held_sizes`); `pose_body` and every
+  laid sample start from the floor (`floor_clavicles`). The bake prints how many samples
+  the last laying needed past its envelope.
+- *Point 4.* `clear_paths` reads, at every table sample, his share at `PROTRACT` along his
+  track (`his_share`, `his_reach_read`, 0.5 % of the track a step): the least place at or
+  ahead of his wished one at the most `HIS_REACH_SHARE` (0.98), and the least he still
+  reaches at 1.00 (`HIS_REACH_MOST`). `his_reach_wish` raises his wish by an envelope in
+  metres along his track (`reach_place_floor`: half a count at the least, 6 cm a count,
+  needs within a count one move, at the most `HIS_REACH_MOVE` 0.20) and prints the moves
+  ("his place follows his reach": from, to, how far) and any sample past 0.20. His path's
+  place and item 3's tries keep at or above the 1.00 floor (`HIS_REACH["most"]`); a run
+  with fewer places left than `HIS_PLACE_TRIES` tries those it has. Where the wish already
+  reaches, nothing moves.
+- `tango anim render --reach FROM:TO` prints the shares (clavicle at rest / at
+  `PROTRACT`) along his track per sample. Main's spans past `PROTRACT`, from its anim
+  files: molinete_right and turns1 5.40-5.80, 6.33-6.67, 8.20-8.47, 9.33-9.53,
+  10.27-10.33 (32.5 degrees at the most); forward_ochos 2.53-3.27 and seq1 44.53-45.27
+  (34.8); no other clip.
+- Trials before point 4 (`i24e`, cap in effect): molinete_left clean, her right clavicle
+  3.9, his 3.7 (main 12.8, 11.6), palms 100 %; molinete_right short (upper arm 154.5 in a
+  sample, palms 97 and 95 %), which point 4 is for.
