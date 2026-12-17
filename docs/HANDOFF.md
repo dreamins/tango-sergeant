@@ -5977,3 +5977,15 @@ acceptance (molinete_left and molinete_right only) in SOLVER, "Item 23, step 9".
 **For Opus:** the readout first (her hand's pitch and heading against his arm or back,
 in `tango anim contacts`), on `s8h`'s files, so the numbers of step 9 are checked before
 anything is built; then the step. Its numbers are mine and untested.
+
+## SOLVER 20.13 item 23, step 9 as baked (Fable, 2026-12-17)
+
+Branch `fable-2013-17`, on `fable-2013-16`. Docs only.
+
+- The lift's cap stays 1 cm; print what it wanted to clear at 5.73.
+- The pitch is held by the heel, palm and fingertips on him, measured on the mesh in
+  the bake (heel at most 3 cm off, new in the print); the heading is measured in the
+  bake against her track's direction; the contacts columns are withdrawn. The slide is
+  read from her place in the bake, a turn from 1.5 cm.
+- Her elbow at 9.8 in molinete_left passes, for owner review (0.2 cm past step 9's own
+  guard, inside the standing 10).
