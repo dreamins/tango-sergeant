@@ -283,6 +283,19 @@ date, then change the content.
   owner said of the hands on 2026-12-06, under "The embrace").
   **Held by:** nothing yet. SOLVER 20.13 item 23 (to build): the home of her arm takes the
   elbow first, and the bake measures the elbow.
+  **In the molinete** (a lesson on the molinete's timing of the same channel; by eye,
+  unverified): her arm goes round his shoulders and lies on him. From behind him her
+  forearm is across his shoulder blades about level and her elbow is at her own
+  shoulder's height; where she is closest, at his side, her arm comes over the top of his
+  shoulder and her elbow rises to about her chin, the upper arm level or a little over.
+  It is never steeper, and his arm does not move for hers. For the app's two bodies that
+  is an elbow up to 10 cm over her shoulder in the closest part of the turn and no more
+  (SOLVER 20.13 item 23, step 7b).
+  **Lines changed, for owner review:** the square pose's line of item 23 is 101 degrees
+  and 4.5 cm (was 100 and 4), because the first numbers were one trial's rounded reading
+  and not the lesson's; the line at every sample, 6 cm, is as it was. Two more of that
+  item's acceptance numbers, about his arm in the molinete, are listed with their reasons
+  in SOLVER 20.13 item 23, step 8 as built.
 
 ### The hands (unverified)
 

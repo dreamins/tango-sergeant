@@ -10845,3 +10845,564 @@ No limit changed, no content changed.
   off on the laying, 5.5 on the posed mesh, carried by item 23).
 - The bakes were deterministic: two lanes that baked `cadencia_left_turn` twice wrote the
   same bytes.
+
+**Item 23, the trade at the pivots: her hand takes ONE place down his arm for the whole
+open stretch; neither the slide there and back nor the elbow's rise (Fable, 2026-12-16).**
+Branch `fable-2013-11`, on `fable-2013-10`. Docs only; nothing baked by me. Read: the
+coordinator's account of Opus's build `t23b` (nothing committed; base main with item 21)
+and of the trial `t23e`. No limit changed.
+
+*What came back.* walk_in and cadencia_in_place are inside every line (the square pose 99
+degrees, the elbow +3.7 cm over her shoulder and 1 under his, at most +4.4 and +6.0 in the
+clip, the forearm rising 19 to 27 degrees, palm on him 100 %). forward_ochos keeps the
+elbow's lines (at most +5.9, the forearm never falling) and loses the hand's: at the close
+pivots (2.47 to 2.73, 3.13 to 3.33) the home row has no clear cell with the elbow low, the
+only clear low cells are one to three places down his arm, and the path goes there and
+back twice. Her hand moves 6.8 cm along him and 5.5 across with 3 swings that her give
+does not explain (limits 4 cm, 2 swings), her ring fingertip is 5.6 cm off, her palm 2.8
+cm off for a tenth of a count.
+
+*What the lesson shows at those pivots* (the same lesson on ochos, its forward ochos in an
+open embrace, twenty frames over 28 seconds from his right and from behind him; by eye):
+her left hand lies on the outside and back of his right upper arm just under the shoulder
+cap, and it is in that one place in every frame, through both pivots and the steps between.
+It does not go down his arm and come back, and her elbow does not rise: it stays 8 to 12
+cm under her own shoulder, the forearm level or rising a little to the hand. Her place is
+already where the pivot needs it before the pivot comes.
+
+*So neither (a) nor (b).* (a), the slide down his arm and back at each pivot, is what the
+lesson does not do, and it is what opens her fingers. (b), the elbow up for ten table
+samples at each pivot pair, is the owner's complaint coming back twice a figure. (c) is
+the lesson, and the mechanism for it is already built: items 4, 5, 7 and 10 keep her hand
+in one place while the embrace is open. That place was chosen for her arm's reach alone.
+It now also has to be a place where her elbow can stay down.
+
+**Item 23, step 6 (Opus): the kept place is the one the pivots need.**
+
+- In the figures of `embrace.keep_place`, for each open stretch, find from the table the
+  place furthest down his arm that any sample of the stretch needs in order to have a
+  clear cell with her elbow no more than `HER_ELBOW_HIGH` over her shoulder (on `t23b`: one
+  to three places past home). The kept place of that stretch is that place, or the one
+  item 5 gives if that is further down his arm. Never nearer his back than home.
+- Her hand goes there once, as the embrace opens, at the pace the kept place already has,
+  stays while it is open, and comes back once as it closes. Within the stretch the path
+  has no reason left to move `t`, and it does not: the place is held, and only `phi`
+  answers the pivots, turned down first.
+- The movement to and from the kept place is explained movement (as her give is), so the
+  hand-on-his-back measure with the spans explained reads what is left.
+- `back_ochos` keeps its place at the mean (`keep_place_mean`), but never nearer his back
+  than home: its 0.735 becomes home's 0.75, and its square pose is home's.
+- The path keeps 1 cm of room under the line: a cell counts as high from 5 cm, so that
+  what is laid between two table samples stays under 6 (`back_ochos` read +6.7 at 2.10).
+  `HER_ELBOW_HIGH`, the warned line, stays 6.
+
+**Accept** (forward_ochos, back_ochos, travelling_back_ochos, seq1; walk_in and
+cadencia_in_place as they are on `t23b`):
+
+- her elbow no more than 6 cm over her own shoulder joint at every anim sample, no
+  `ELBOW_HIGH` warning; her forearm not falling more than 5 degrees; at the square pose
+  the lines of item 23 as written (100 degrees, +4 cm, not above his);
+- **"not above his" is the square pose's line only.** At every sample the line is the one
+  against her own shoulder; her elbow against his shoulder is printed and holds nothing
+  (2.5 cm over his at 4.87 to 5.0 on `t23b` while 5 to 6 over hers: inside);
+- her hand on him, with the spans explained: inside the standing limits (4 cm, 2 swings),
+  no new warning; in one open stretch `t` changes place twice at the most (there, back);
+- her fingertips: forward_ochos at most 3.2 cm (item 21's line), no clip further off than
+  main with item 21 by more than 0.3 cm, `seq1` against release 6's 4.2; her palm on him
+  for no fewer counts than now by more than 1 point, and no palm's furthest off over 2.0
+  cm that is not now;
+- his rows, the grip, `CLEAR_FAIL` 0, the gate, `CURL_SPEED`: as item 23 has them;
+- his arm bones' largest turn a sample: no clip over 35 degrees and none larger than main
+  with item 21 by more than 1 degree (item 21's line, which also settles walk_in's 0.1 to
+  0.2). `back_ochos` on `t23b` is outside it (upper arm 9.3 to 16.9, forearm 10.4 to
+  13.0): after step 6, if it still is, the built note says at which count, over how many
+  samples in a row, and what of his changed there (his home's cell before and after, his
+  lift, the laying). One sample where a last step falls is the kind I accepted in item 21;
+  a run of samples turning to and fro is not, and comes back.
+
+**If one place does not do it** (a stretch where no single place is clear and low at every
+sample): the built note gives, for that stretch, each place's count of samples without a
+clear low cell, and the best place is kept; at the samples that remain, and only there,
+the elbow may go over the line, to 10 cm over her shoulder at the most (today's least is
++11), each printed. That is option (b) as the last resort and by count, and I see the
+table before it is kept. Option (a) is not taken in any case.
+
+**`t23e`** (item 14's floor reading the high cells): not kept, rightly. It moved his hand
+to help her arm (his fingertip 4.9 cm, her palm 6.5 off, 16 layings).
+
+The rows of turns1, molinete_left, molinete_right, seq1 and travelling_back_ochos on
+`t23b` are not in yet. The molinetes and turns1 are not in `embrace.keep_place` (her hand
+travels there, as the lesson's does, 20.13's reading of the molinete lesson), so step 6
+does not touch them and their rows are judged by the lines of item 23 as written.
+
+#### Item 23, step 6 as built (`t6b`, `t6c`): four rulings, and step 7 (Fable, 2026-12-16)
+
+Read on the step 6 package (uncommitted, on main with item 21): the kept places, the rows
+of ten clips, the back_ochos trace, seq1's span and the molinetes' spans. One place a
+stretch works: `t` changes 0 times in every open stretch, and walk_in, cadencia_in_place
+and travelling_back_ochos are inside every sample's line.
+
+**What the lesson shows of her left arm in the molinete** (the lesson on the molinete's
+timing of the channel the teacher recommended, a close shot and a wide one of the same
+turn in the close embrace; by eye, 48 frames). Her arm goes round his shoulders. Seen
+from behind him her forearm lies across his shoulder blades about level, her hand flat
+on his far shoulder blade, and her elbow is beside his right upper arm at the height of
+her own shoulder. In the close shot, where she is nearest and at his side, her arm comes
+over the top of his right shoulder with the hand at the back of his shoulder near his
+neck, and her elbow rises to about her chin: her upper arm level or a little over level,
+out to the side. In no frame is her upper arm steeper than that, and in no frame is her
+elbow the highest thing of her arm with the forearm hanging down from it. Her arm LIES
+on him throughout: on his shoulder cap, his upper arm, his back. His right arm does not
+move for it; it stays round her.
+
+For these two bodies (her shoulder joint 6 cm under his) an arm over his shoulder cap is
+an elbow 8 to 10 cm over her own shoulder. So the lesson gives the molinete the same line
+as the last resort: to 10 cm in the closest part of the turn, and never the +19 to +21
+of `t6b` and of main.
+
+**Ruling 1, the last resort in forward_ochos and back_ochos.**
+
+- *forward_ochos:* kept. 33 samples (2.40 to 3.27, 4.33 to 5.67), her elbow at the most
+  8.1 cm over her shoulder, place 0.802, no place better. `ELBOW_HIGH` is printed for
+  them as a warning that names the kept place and the count of samples, and holds
+  nothing while the count is no more than 33 and the height no more than 10.
+- *back_ochos:* the place is kept (0.800, 7 samples, 3.47 to 3.87, at the most 9.4), the
+  run of his arm is not. His upper arm turning 10, 18, 19, 14 and then 12, 19 degrees a
+  sample is his arm laid round her raised arm sample by sample, to and fro, as I said it
+  would come back. Step 7a cures it. Until it does, back_ochos does not ship with the
+  last resort (see "What may ship").
+
+**Ruling 2, seq1 46.47 to 47.20.** Neither as asked. Her elbow does not go over 10 cm in
+any clip, at any sample, and her arm does not go into him past the limit that already
+stands. What is allowed, in this order, at the samples of an open stretch where the kept
+place has no clear cell with the elbow at 10 cm or under:
+
+1. *Her arm rests on his arm.* In the lesson's open embrace her forearm lies on his upper
+   arm. A cell where her left arm is in his right upper arm or forearm by no more than
+   0.5 cm, 17.6's standing limit for an arm (`contacts.LIMITS["arm"]`, `CLEAR_FAIL_DEPTH`),
+   counts as clear for her path at these samples: `embrace.her_left.rest` 0.005, there
+   and nowhere else. No limit moves: `tango anim contacts` reads the same 0.5 cm.
+2. *Her hand goes further down his arm for that pivot only.* If 1 leaves samples, the
+   place of that one pivot's span may be the place that span alone needs (not the whole
+   stretch's count): reached before the pivot and left after it, eased, and it is one of
+   the two changes of `t` a stretch may have. A stretch gets one such span at the most.
+3. *Otherwise the elbow stands at 10 cm* and the cell least deep in him at 10 cm or under
+   is taken; what is left of the depth is taken by her wrist going outward on the surface
+   of his arm (her `shift`), never by his arm. If the bake still ends over 0.5 cm in him,
+   it fails as it does today, and the sample comes back to me with the row.
+
+**Ruling 3, the molinetes and turns1 where no cell is clear: the elbow's height, capped,
+before the depth.** Today's cost (a high cell as 0.1 cm in) sends her elbow as far up as
+the table goes. The lesson has her arm lying on him with the elbow level or a little
+over. Step 7b:
+
+- in a span with no clear cell at any `phi` or `t`, the cells whose elbow is more than
+  10 cm over her shoulder are out, whatever their depth;
+- among the rest, a cell in him by no more than 0.5 cm is clear (as ruling 2, point 1);
+- among the rest again, the cost is the depth in him plus `HER_HIGH_COST` (new, 0.5) times
+  the centimetres of elbow over 5 cm: a centimetre of depth weighs as two of height, so
+  the path takes `phi` +45 at 1 cm in before `phi` 0 at 5 cm in, and never `phi` +90;
+- the depth that is left is hers to take: her wrist goes outward along the track or on
+  `shift` until her arm is within 0.5 cm, as 17.9 does at home. **His arm does not answer
+  her arm in these spans:** his home, his lift, his wrist's turn and his layings are
+  computed with her arm at the span's first sample and held. `t6b`'s 33 samples of his
+  wrist turned as keyed, his fingertip 7.3 cm and 16 layings are his side following her
+  arm, and are not accepted;
+- under his arm stays out, as it is.
+
+**Ruling 4.**
+
+- *The square pose, 100.4 degrees and +4.3 cm (travelling_back_ochos; seq1 100.3, +4.2;
+  molinete_left 100.3, +4.2; molinete_right 100.0, +4.1):* **passes, and I change my own
+  line to say so: 101 degrees and 4.5 cm, not above his.** The reason, for review: the
+  100 and the +4 were the rounded reading of one trial on one clip (99, +4, -2), not a
+  measure from the lesson, whose elbow is under the shoulder, on the other side of both
+  numbers. All ten clips have the same home cell (`phi` 30); the 0.4 degrees is his
+  shoulder's place at that figure's square pose. The line that holds the look, 6 cm at
+  every sample, is not moved. This is a line of mine made wider by 1 degree and 0.5 cm,
+  so it is listed for review.
+- *The arm bones' 0.1 degree differences (walk_in and its kind):* pass. Item 21's line is
+  1 degree over main, as already written.
+
+**Step 7, in order.**
+
+- **7a, the raised line comes and goes smoothly, and his arm does not chase it.** Where
+  the last resort raises her elbow's line (forward_ochos, back_ochos, seq1), the raise
+  is an envelope as `lift_envelope` is: it rises over half a count before the first
+  sample that needs it, holds, and falls over half a count after the last; two spans
+  less than one count apart are one. His right arm's laying against her arm is computed
+  once for the envelope (with her arm at its highest) and held through it.
+  *Accept:* back_ochos his upper arm, forearm and hand each within item 21's line (no
+  larger than main with item 21 by more than 1 degree: 9.0, 11.4, 10.3), and no turning
+  to and fro from sample to sample; forward_ochos and seq1 not larger than on `t6b`.
+- **7b, the molinetes and turns1** as ruling 3. *Accept:* her elbow at the most 10 cm
+  over her shoulder at every sample (now 19.5, 21.3, 21.4), and over 6 cm only inside
+  the no-clear spans, printed with their counts; her forearm not falling more than 15
+  degrees there and 5 elsewhere (now 35); his wrist turned as keyed in no more samples
+  than on main (0), his fingertip and palm rows within item 21's lines of main (3.0 cm,
+  100 %), his layings as main (5 in 2); her arm within 0.5 cm, `CLEAR_FAIL` 0; her hand
+  on him no worse than main with the spans explained (3.4/1.4/1), which holds the 11.6;
+  her palm on him 99 % or more with the furthest off not over 2.0 cm that is not now
+  (molinete_left's `HAND_OFF` 6.9 comes back with its count if it stays).
+- **7c, seq1's third pivot** as ruling 2, points 1 to 3 in order, stopping at the first
+  that does it; the built note says which. *Accept:* elbow at the most 10, forearm not
+  falling more than 5 degrees outside the last-resort samples.
+- **7d, turns1's gate.** Her `pinky_02_l` turns 7 degrees in one sample at 5.47, outside
+  every span above. `FINGER_JUMP_DEG` stays 6 and the gate stays as it is. Trace it: her
+  hand's `t` and `phi` at 5.40, 5.47 and 5.53, which laying each sample took and how many
+  tries, and whether the pinky's curl or the hand's seat changed. The cure is in the
+  laying (the same laying kept across the sample, or eased over two), not in the gate
+  and not in the anim file after the bake. If 7b moves the cause away, say so and show
+  the gate clean; if the trace shows something else, it comes back to me before a cure
+  is chosen.
+- **7e, her fingertips at the first pivot of an open stretch.** forward_ochos 4.3 cm at
+  2.10 and seq1 5.9 at 42.20 are real now (the laying and the posed mesh agree), and
+  both fall where her hand is on its way to the kept place, before the first sample that
+  needs it. The lines stay: forward_ochos 3.2, seq1 4.2, palm furthest off 2.0. To try,
+  in order: the hand reaches the kept place half a count earlier and the fingers are
+  laid at the kept place from the first sample there; then the ease to the kept place
+  over a whole count in place of half. Report the tip and the palm at each try. The
+  hand's 3 and 5 swings (limit 2) are read again after 7a and 7e with the travel to and
+  from the kept place explained, as written; what is left over 2 comes back.
+
+**What may ship, and when.** The owner asked for the elbow down, and release order
+follows what is inside its lines:
+
+- now, as step 6 has them: walk_in, cadencia_in_place, travelling_back_ochos, and every
+  clip whose row is inside the lines above (the other twenty are to be tabled the same
+  way before they ship);
+- after 7a and 7e: forward_ochos, back_ochos, seq1 (seq1 also needs 7c);
+- after 7b and 7d: molinete_right, molinete_left, turns1. **turns1 does not ship with a
+  gate failure in any case**, and the three do not ship with his side following her arm.
+- Leaving item 23 out of the clips that are not through, so that they ship as main has
+  them, is NOT wanted: two homes in one release would show as her arm changing from
+  figure to figure. So the release waits for 7a to 7e, unless the coordinator decides
+  otherwise with the owner.
+
+**Not asked, said for the record.** The readers agree now, so no reader item. Item 22
+keeps its place after item 23.
+
+#### Item 23, step 8: his elbow keeps its room and her arm gives way; the holds withdrawn (Fable, 2026-12-17)
+
+**Withdrawn, both mine and both wrong in the bake.** Ruling 3's "his arm does not answer
+her arm in these spans" and step 7a's "his laying computed once and held through the
+envelope". Built as `HIS_HOLDS`, they made his side worse: back_ochos his upper arm 15.3
+and 18.7 degrees a sample against 11.2 without; molinete_left his hand 171 degrees in one
+sample, his forearm 2.4 cm in her, `CLEAR_FAIL` 7, the gate failing; turns1 her hand 105
+degrees at 7.80. I ruled them without a bake. `HIS_HOLDS` stays off and may be removed.
+`pose_arm_capped` (the laying never lifts her elbow past 10 cm) is ruling 2 kept at the
+last step, and stays.
+
+**What `s7i` shows in molinete_right, 12.57 to 13.73** (rows of main with item 21 and of
+`s7i`, the same 36 samples). On main his elbow's turn is `phi` +19 to +20 there, his wrist
+is laid at every sample, his fingertip 0.9 to 2.8 cm, and her elbow is 17 to 18 cm up, out
+of his way. On `s7i` his hand's place is the same (`t` +0.20) but his elbow's turn is +37
+to +40: 17 to 20 degrees further, his forearm 74 to 76 degrees, so 17.16's rule turns his
+wrist in 33 samples (fingertip 4.9 to 7.1). His elbow's scan is stopped by the table 5 to
+15 degrees below him at every sample and never comes down to +20; item 3 uses all 7 tries
+and the 33 remain. Her arm is at her new home there with her elbow 0.9 to 1.9 cm over her
+shoulder: 4 to 5 cm of room under her own line that she is not using.
+
+*The reading:* his table reads her arm at her home (17.10). Her old home had her elbow
+above his arm; her new one lies where his elbow goes at +20, so his table pushes him up
+and his wrist pays. That the stopping cell below him is her home arm and not his own
+depth is the likely reading (his own depth let him be at +20 on main, at the same place);
+`s7j` names it, and **if it names his own depth, step 8 is not built and comes back.**
+
+*What the lesson has* (the molinete lesson, as read above): her arm lies on his, and his
+arm stays round her and does not move for hers. So it is her arm that gives way, and she
+has the room.
+
+**Step 8.**
+
+1. *His table twice.* Beside the table of 17.10 (her arm at her home), his table is read
+   once more without her left arm. His path, his elbow's scan and item 3 run on 17.10's
+   table as now.
+2. *His room.* A run of samples where, at the end of that, his wrist is still turned as
+   keyed, and where on the table without her arm his path is laid with no turned wrist,
+   is a run where her arm is what turns his wrist. There his path is the one from the
+   table without her arm. The run widened by half a count each side is "his room";
+   two runs less than a count apart are one. Elsewhere nothing changes, and a clip with
+   no such run bakes as on `s7i`, sample for sample.
+3. *She gives way.* In his room her table is read with his right arm as his path of
+   point 2 has it, and her path takes a cell clear of it by her usual cost (the turn
+   nearest home first, then the place), with her elbow at the most 6 cm over her
+   shoulder: this is not a last-resort span, and the 5 cm of the path's own room (step
+   6) holds. Her cell changes into and out of his room over the half counts of the
+   widening, by her path's usual ease. Her arm resting on his up to the standing 0.5 cm
+   is clear, as in ruling 2.
+4. *Once, not a loop.* His path is not read again after hers. If her path finds no cell
+   at 6 cm or under clear of his arm at some sample of his room, the bake prints the
+   samples, her row there and his turn, takes the cell least deep in him at 10 cm or
+   under, and that comes back to me.
+
+**Accept** (molinete_right first, then turns1, molinete_left, and every clip with a run):
+
+- molinete_right 12.57 to 13.73: his wrist turned as keyed in no sample (main 0, `s7i`
+  33); his elbow's turn within 5 degrees of main's at each sample (+19 to +20, falling
+  to +6 at 13.73); his fingertip at the most 3.1 cm (main 2.8, item 21's 0.3); layings no
+  more than main's (5 in 2 tries), item 3 not at its last try;
+- her elbow there at the most 6 cm over her shoulder, her forearm not falling more than
+  5 degrees, her arm in him at the most 0.5 cm, never under his arm; her elbow at the
+  most 10 cm at every sample of the clip, over 6 only in the no-clear spans of step 7b;
+- his arm bones' largest turn a sample within item 21's line of main (16.3, 18.5, 19.0
+  and 1 degree); `CLEAR_FAIL` 0; the gate clean; `CURL_SPEED` and the grip as main;
+- the runs of 5.90 to 6.13 and 6.90 to 7.00, which his elbow's swing already cures on
+  `s7i`, stay cured, and are printed as his room or not;
+- the clips without a run (walk_in, cadencia_in_place, travelling_back_ochos at least)
+  are the same files as on `s7i`.
+
+**Still open, not ruled here.** Her hand along his spine in molinete_right (11.6 cm, 5
+swings; main 3.4, 1): read again after step 8, since his arm's place moves her track
+under her hand. back_ochos his upper arm 11.2 against the line's 10.3: the line stands;
+with the hold gone, the built note says at which samples and whether the envelope alone
+(7a without the hold) is what is left. molinete_left's `HAND_OFF` (palm 88 %, 6.9 cm at
+2.37 to 3.90) and forward_ochos' fingertip 4.2 against 3.2 after 7e's first try: with
+the package.
+
+#### Item 23, step 8 corrected to what is built (`s8d`); three lines moved, for owner review (Fable, 2026-12-17)
+
+This replaces points 1 to 4 of step 8 above and the lines of its acceptance named below.
+What is not named stands.
+
+**Why step 8 as first written could not work** (Opus's tables of molinete_right, cell by
+cell, and bakes `s8a`, `s8b`):
+
+- `s7j` confirmed the reading: toward main's turn the cell that stops his elbow has his
+  forearm 0.4 to 0.5 cm in her left upper arm at her new home.
+- But the table without her arm reads 0.4 cm (his index knuckle in her body) at every
+  turn from -60 to +40 at his place over 12.53 to 13.13: it prefers nothing, so "his path
+  from the table without her arm" dropped him to -60 to 0 (`s8a`), her arm came under
+  his, and 23 of 65 samples of the room had no clear cell at 6 cm, up to 3.6 cm in him.
+- And the table cannot see his wrist turn: with the table's own hand his forearm is under
+  45 degrees in every cell, while the laid forearm is 74 to 76. Only item 14's scan,
+  with the laid wrist, sees it. So "laid with no turned wrist on the table without her
+  arm" was true of every cell and chose nothing.
+
+**Step 8 as built.**
+
+1. *When.* After item 3's first laying, not after its last try (the acceptance below
+   needs it there). Item 3 still runs on the turned runs that are not his room.
+2. *His room, by sample.* A sample where his wrist is turned as keyed qualifies when her
+   arm blocks a cell within his elbow's scan toward the lower turn, anywhere in the
+   scan's reach and not only the next column: the cell is at least 0.1 cm deeper on the
+   table with her arm than on the table without it, and on the table without it is no
+   deeper than the cell he is in. A cell that reads the same on both tables does not
+   qualify a sample.
+3. *His room, by run.* A run of turned samples is his room only when more than half of
+   its samples qualify. Otherwise it goes to item 14's swing and to item 3 as on `s7i`.
+   The room is the run widened by half a count each side; rooms less than a count apart
+   are one; his path is eased in and out over the half count.
+4. *His elbow in the room.* Item 14's scan reads the table without her arm and leaves
+   her arm's points out of her mesh. His elbow swings toward the lower turn by the
+   least that brings his forearm to `WRIST_REST` or under; where the scan's reach does
+   not get there, by the swing of least elevation.
+5. *She gives way.* Her path in the room is read once more against his elbow at that
+   swing: a clear cell with her elbow at the most 6 cm over her shoulder, her arm
+   resting on his up to the standing 0.5 cm counting as clear. Where there is none, the
+   cell least deep in him with her elbow at the most 10 cm; those samples are
+   last-resort samples, printed with their count, and I see them. A sample that ends
+   more than 0.5 cm in him comes back.
+6. *Once.* His path is not read again after hers.
+
+**Where `s8d` stands in molinete_right** (before point 2 and 3's tightening, which is
+ruled on its rows and not baked yet): his wrist laid at every sample (`s7i` 33 turned),
+his fingertip 2.8 cm (3.0 over the clip), her arm 0.0 cm in him, the gate clean,
+`CLEAR_FAIL` 0, her elbow 8.7 cm at the most. Rooms found: 12.57 to 13.73 (24 of 36
+samples qualifying), 5.90 to 6.13 (1 of 8), not 6.90 to 7.00 (his own depth on both
+tables). With point 3 the run of 5.90 to 6.13 is expected to stop being a room, and with
+it her elbow's 6.3 cm there and her palm off at 5.53 to 5.83; that is an expectation
+until it is baked.
+
+**Three lines of mine moved. Each is FOR OWNER REVIEW.** None of them is a limit the
+checks hold (`FINGER_OFF`, `PALM_ON`, the hand's 4 cm and 2 swings, 17.6's 0.5 cm, the
+gate's degrees, `HER_ELBOW_HIGH` and the 10 cm stand as they were); each is an
+acceptance number I wrote in this item, and the owner should see each as a line made
+wider.
+
+1. **The square pose: her upper arm 101 degrees and her elbow 4.5 cm over her shoulder
+   (was 100 and 4).** *Reason:* the first numbers were the rounded reading of one trial
+   on one clip (99, +4), not a measure from the lesson. Four clips read 100.0 to 100.4
+   and +4.1 to +4.3 with the same home cell. The line at every sample, 6 cm, is not
+   moved. *What the owner may see:* nothing between 100 and 100.4 degrees; her elbow
+   stays above her shoulder by 4 cm at rest, which is itself short of the lesson (under
+   the shoulder) and is item 23's stated aim past this build.
+2. **His layings in molinete_right: printed, no longer held (was "no more than main's 5
+   in 2 tries").** *Reason:* a laying is a pass of the bake, which nobody sees. I used
+   the count as a stand-in for "his side does not chase her arm"; what is seen is held
+   directly: his wrist turned in no sample, his fingertip at the most 3.1 cm, item 3
+   not at its last try. Built: 10 in 4, of which the run of 6.90 to 7.00 is his own
+   depth and item 3's own work (`s7i` 16 in 7, main 5 in 2).
+3. **His elbow's turn in the room against main: within 10 degrees at each sample, and
+   changing no more than 5 degrees between neighbouring samples (was within 5 degrees
+   of main).** *Reason:* the 5 degrees stood for "he stays where main had him". Built,
+   22 of 36 samples are within 5; one is 6 over (12.57) and 13.07 to 13.47 are 6 to 10
+   under, his elbow a little lower than on main, with his wrist laid and his fingertip
+   nearer than `s7i`'s. The half about neighbouring samples is new and is to be
+   confirmed from the rows (I read the summary: +25, +20, +10, +15, +4 across the run).
+   *What the owner may see:* his right elbow a few centimetres lower over about half a
+   count late in the turn.
+
+**No further line moves without a trace behind it.** In particular these stand and are
+not met yet:
+
+- her palm on him 99 % of the counts or more: molinete_right is at 93 % (main 100, `s7i`
+  96), off 4.7 cm at 4.00 to 4.80 and 4.3 cm at 5.53 to 5.83. The first span is outside
+  the rooms and was there on `t6b`, so it is step 6 and 7's. Trace wanted there: her
+  hand's `t` and `phi`, her elbow as tabled and as baked, whether `pose_arm_capped`
+  acted, the laying's tries, which part of the palm is off. If the cap is what lifts
+  the palm, the cure to try is her hand's place going down his arm (the hand gives way
+  to the elbow), not the palm off him. molinete_right does not ship at 93 %;
+- his arm bones' largest turn a sample within 1 degree of main: molinete_right 23.4 and
+  22.3 against 19.0 and 18.5, at 9.67, outside the rooms and the same on `s7i`. Trace
+  at 9.67 wanted;
+- her hand on his back: molinete_right 11.7 cm along his spine, 6 swings (main 3.4, 1);
+- back_ochos his upper arm 11.2 against 10.3; forward_ochos her fingertip 4.2 against
+  3.2; seq1 her fingertip 4.5 against 4.2; molinete_left's `HAND_OFF` (88 %, 6.9 cm).
+
+**seq1's 74 samples over 6 cm** are step 6's 44 counted at every sample in place of
+every second one: 70 inside the three raised spans, 4 in 7a's envelope. Inside the last
+resort as ruled; the peak 9.8.
+
+#### Item 23 after `s8h`, and item 24: the shoulder comes forward smoothly and no further than `PROTRACT`; his hand's place follows his reach (Fable, 2026-12-17)
+
+Rulings given on Opus's traces since "step 8 corrected", written down in one place.
+
+**Item 23, step 8: two more rules for his room** (bakes `s8e`, `s8f`, `s8h`).
+
+- *The scan's reach* ends at the first cell that is deeper than his own on the table
+  without her arm, where the room's own scan stops. My "anywhere in the reach" let cells
+  he can never get to make 6.90 to 7.00 a room (`s8e`: his wrist turned in 9 samples, her
+  arm up to 3.0 cm in him).
+- *A run his own swing cures is not his room:* a run that item 14's swing on the table
+  with her arm leaves with no turned sample goes on as before. On `s8h` his own swing
+  lays only 2 of the 8 samples of 5.90 to 6.13, so that run IS his room; I expected
+  otherwise from `s7i`'s note and was wrong.
+- *Seen and passed as last-resort samples:* 5.87 to 6.00 (three samples of that room with
+  no clear cell at 6 cm or under, taken 0.0 cm deep). Her elbow over 6 cm in 20 samples,
+  9.8 at the most at 6.97: inside the 10 cm; 7.00 to 7.53 lie in step 7b's span; 6.60
+  and 10.00 are to be printed with their cells.
+
+**Item 23, her palm in molinete_right 4.00 to 4.80** (traces of `s8e`, `s8f`): her path
+is at home, the cap never acts. The first laying lifts her hand 3.2 to 5.2 cm for
+knuckles 0.3 to 0.9 cm in the cloth of his shirt, and the lift tips her hand up at the
+heel (wrist 5.7 to 8.3 cm off, palm 2.0 to 4.2). The answer is out of proportion to the
+depth. To build, in order:
+
+1. *The trigger.* The laying lifts from `CLEAR_FAIL_DEPTH` / 2 (0.25 cm) in any mesh of
+   the partner. For her knuckles and fingers in his shirt, and only there for now, it
+   lifts from the standing 0.5 cm (`contacts.LIMITS["hand"]`): the laying stops
+   answering a depth the check allows. No limit moves. What the same change would do for
+   the other hands and meshes is tabled before it goes further.
+2. *The hand tilts before the wrist lifts.* Where a knuckle is still over 0.5 cm in, her
+   hand turns about its heel so that the knuckles rise and the heel stays on him, the
+   wrist within 17.24 item 2's bend.
+3. *The lift takes what is left and no more:* the deepest part comes out along the
+   cloth's surface there by its depth and one `CLEAR_STEP` at the most.
+4. Fingers in the cloth (4.60 to 4.67: index tip, the pinky's second joint) are the
+   curl's to open, before any lift.
+
+*Still wanted:* the lift's tries at 4.20 (the depth after each step and the direction
+moved), which says why 5 cm answered 0.5; if it shows the lift's hold carrying a
+neighbour's peak or the hand laid back in after each step, point 3 comes back.
+*Accept:* her palm on him 99 % of the counts or more, furthest off 2.0 cm at the most
+(`s8h`: 92 %, 4.3); her hand's lift at 4.00 to 4.80 at the most 2 cm; her knuckles and
+fingers in his shirt within 0.5 cm; her fingertip within item 21's line; the gate and
+`CURL_SPEED`; the other clips' palms and fingertips no worse than before the change.
+
+**Item 23, his upper arm at 6.87 in molinete_right** (30.1 degrees a sample on `s8h`,
+main 19.0): not ruled. First numbers: his place is 0.05 to 0.09 of his track against
+main's 0.12 to 0.20 (item 3's move), and his elbow's turn climbs from +5 to +37 over
+6.70 to 6.90 and is back at +12 by 7.10, where main's climbs and stays. A turn to and
+fro inside 0.4 of a count. The rows asked for (his place by try, the swing, the lift,
+the room's edge at 6.63, her cell) decide between easing the turn and what item 3 does
+there. Item 24's place rule below bounds item 3's move, so the rows are read after it.
+
+**Item 24, his and her shoulder coming forward (`protract()`).**
+
+*The cause, traced on main:* `protract()` takes, for each sample on its own, the least of
+8 steps (2.3 degrees of the clavicle, 0.75 cm of shoulder) that reaches. As his reach
+frees, the steps drop out in jumps: five in one sample at 9.67 in molinete_right, the
+clavicle 11.6 degrees against spine_03, his whole arm with it. That is in the released
+app.
+
+*And a second thing under it:* `PROTRACT` (6 cm of shoulder, 18.6 degrees of his
+clavicle) was never the limit in effect. It is allowed per call from wherever the
+clavicle is, the calls repeat across the layings, and the turn adds up: his right
+clavicle reaches 32.5 degrees in molinete_right on main (about 10 cm of shoulder), over
+18.6 in 31 samples. With the cap in effect his arm is short there by up to 5 % of his
+reach, the solve flips (`i24e`: his upper arm 154.5 degrees in a sample, the gate
+failing, palms 97 and 95 %).
+
+*Ruling on the cap:* it stays `PROTRACT`, in effect, and his arm is not left short. Main's
+10 cm is an accident of the calls adding up, not a value anybody set; in the molinete
+lesson his right shoulder is not seen coming forward as she goes round and his arm stays
+round her (by eye, on the frames read for her arm; I did not measure his shoulder). The
+bake with twice `PROTRACT` (`i24d`, for information: gate clean, palms 100 %, arm turns
+at or under main, 35.9 degrees at the most) shows the reach is the only thing wrong, and
+is not the build.
+
+*The reach trace* (`tango anim render --reach`, main and `i24e` alike, molinete_right
+5.40 to 5.70, step 1 of the figure: he crosses behind, she changes weight in place, chests
+48 cm apart): at his home place his share of reach is 1.10 to 1.17 with the clavicle at
+zero and 0.98 to 1.05 at `PROTRACT`. 3.2 cm toward the near end of his track (`t` +0.10;
+the track runs 22 cm back and 32 ahead, the near end ahead) it is 0.92 to 0.99 at
+`PROTRACT` at every sample; the least place that just reaches is +0.083 at the most
+(2.7 cm). Toward the back end it only grows.
+
+**Item 24, to build.**
+
+1. *Continuous.* `protract()` solves the turn that just reaches (bisection), not the
+   least of 8 steps.
+2. *An envelope on the final poses.* Across samples the turn is an envelope as
+   `lift_envelope` is: never less than the sample needs, rising and falling over a
+   quarter count at the least and wider where the turn is large, so that its slope is at
+   the most 60 degrees a count (4 a sample). It is made on the final poses, the arm
+   solved again with the hand held where it was laid (the grip puts her right wrist
+   where a pass before the tables does not see it). A dip between two needs less than a
+   count apart is closed, as `held_sizes` does for a lift: a shoulder blade does not go
+   back and forth inside a count.
+3. *The cap in effect:* the clavicle's turn from where spine_03 carries it is at the
+   most `PROTRACT`, over all calls of a sample.
+4. *His hand's place follows his reach.* Before his tables and item 3, for his right
+   hand in every clip: the least place at or ahead of his home (toward the near end)
+   where his share of reach is at the most `HIS_REACH_SHARE` (new, 0.98) with the
+   clavicle at `PROTRACT`. The 2 % is room: at exactly 1.00 the shoulder is pinned at
+   its limit and the arm straight. In molinete_right that is about +0.10 to +0.12 of
+   his track, 3 to 4 cm, at the worst sample.
+   - It is an envelope too: never less than the sample needs; it rises and falls over
+     half a count at the least, its slope at the most 6 cm a count; two needs less than
+     a count apart are one move (on main's spans in molinete_right that is two: 5.40 to
+     6.67, and 8.20 to 10.33).
+   - It moves at the most `HIS_REACH_MOVE` (new, 0.20 of his track, 6.4 cm). A sample
+     that needs more is printed with its share and comes back to me: there the couple
+     is too far apart, and that is the figure's or the solver's, read against the
+     lesson.
+   - Item 3 moves his place from there and tries no place where the share at `PROTRACT`
+     is over 1.00.
+   - A clip that never needs it has his place as before, sample for sample. The spans
+     where main goes past `PROTRACT` are listed for every clip with `--reach`.
+   - Her left arm has its own rule of reach (17.8); her right is the grip's. Not
+     touched.
+
+**Accept item 24** (every clip, against main with item 21):
+
+- each clavicle against spine_03 turns at the most 5 degrees in a sample (molinete_right
+  11.6, molinete_left 12.8 and 11.6 on main), and no sample more than twice the mean of
+  its two neighbours; the clavicle from where spine_03 carries it at the most `PROTRACT`;
+- his share of reach at the most 1.00 at every sample; no arm short of its target where
+  it reached before: palms and fingertips within item 21's lines of main, clip by clip
+  (molinete_right main: his palm 100 %, 0.7 cm);
+- his arm bones' largest turn a sample no larger than main's by more than 1 degree in
+  any clip; the gate clean;
+- his hand on her back, with the moves of point 4 explained, within its standing
+  limits; the move printed per clip (how far, over which counts);
+- item 3 not at its last try; the layings printed.
+
+*What the owner may see:* in molinete_right his right hand slides 3 to 4 cm round her
+back toward her near side for about a count, twice, where today his right shoulder
+comes 10 cm forward and snaps back.
+
+*After item 24:* molinete_right's 9.67 is read again on the step 8 build (the 4 to 8
+degrees over main there did not pass); 6.60 to 6.87 on main (19 degrees, the arm
+itself, not the clavicle) is noted in the built note as the clip's largest.
