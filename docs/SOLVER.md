@@ -11086,3 +11086,146 @@ not met yet:
 **seq1's 74 samples over 6 cm** are step 6's 44 counted at every sample in place of
 every second one: 70 inside the three raised spans, 4 in 7a's envelope. Inside the last
 resort as ruled; the peak 9.8.
+
+#### Item 23 after `s8h`, and item 24: the shoulder comes forward smoothly and no further than `PROTRACT`; his hand's place follows his reach (Fable, 2026-12-17)
+
+Rulings given on Opus's traces since "step 8 corrected", written down in one place.
+
+**Item 23, step 8: two more rules for his room** (bakes `s8e`, `s8f`, `s8h`).
+
+- *The scan's reach* ends at the first cell that is deeper than his own on the table
+  without her arm, where the room's own scan stops. My "anywhere in the reach" let cells
+  he can never get to make 6.90 to 7.00 a room (`s8e`: his wrist turned in 9 samples, her
+  arm up to 3.0 cm in him).
+- *A run his own swing cures is not his room:* a run that item 14's swing on the table
+  with her arm leaves with no turned sample goes on as before. On `s8h` his own swing
+  lays only 2 of the 8 samples of 5.90 to 6.13, so that run IS his room; I expected
+  otherwise from `s7i`'s note and was wrong.
+- *Seen and passed as last-resort samples:* 5.87 to 6.00 (three samples of that room with
+  no clear cell at 6 cm or under, taken 0.0 cm deep). Her elbow over 6 cm in 20 samples,
+  9.8 at the most at 6.97: inside the 10 cm; 7.00 to 7.53 lie in step 7b's span; 6.60
+  and 10.00 are to be printed with their cells.
+
+**Item 23, her palm in molinete_right 4.00 to 4.80** (traces of `s8e`, `s8f`): her path
+is at home, the cap never acts. The first laying lifts her hand 3.2 to 5.2 cm for
+knuckles 0.3 to 0.9 cm in the cloth of his shirt, and the lift tips her hand up at the
+heel (wrist 5.7 to 8.3 cm off, palm 2.0 to 4.2). The answer is out of proportion to the
+depth. To build, in order:
+
+1. *The trigger.* The laying lifts from `CLEAR_FAIL_DEPTH` / 2 (0.25 cm) in any mesh of
+   the partner. For her knuckles and fingers in his shirt, and only there for now, it
+   lifts from the standing 0.5 cm (`contacts.LIMITS["hand"]`): the laying stops
+   answering a depth the check allows. No limit moves. What the same change would do for
+   the other hands and meshes is tabled before it goes further.
+2. *The hand tilts before the wrist lifts.* Where a knuckle is still over 0.5 cm in, her
+   hand turns about its heel so that the knuckles rise and the heel stays on him, the
+   wrist within 17.24 item 2's bend.
+3. *The lift takes what is left and no more:* the deepest part comes out along the
+   cloth's surface there by its depth and one `CLEAR_STEP` at the most.
+4. Fingers in the cloth (4.60 to 4.67: index tip, the pinky's second joint) are the
+   curl's to open, before any lift.
+
+*Still wanted:* the lift's tries at 4.20 (the depth after each step and the direction
+moved), which says why 5 cm answered 0.5; if it shows the lift's hold carrying a
+neighbour's peak or the hand laid back in after each step, point 3 comes back.
+*Accept:* her palm on him 99 % of the counts or more, furthest off 2.0 cm at the most
+(`s8h`: 92 %, 4.3); her hand's lift at 4.00 to 4.80 at the most 2 cm; her knuckles and
+fingers in his shirt within 0.5 cm; her fingertip within item 21's line; the gate and
+`CURL_SPEED`; the other clips' palms and fingertips no worse than before the change.
+
+**Item 23, his upper arm at 6.87 in molinete_right** (30.1 degrees a sample on `s8h`,
+main 19.0): not ruled. First numbers: his place is 0.05 to 0.09 of his track against
+main's 0.12 to 0.20 (item 3's move), and his elbow's turn climbs from +5 to +37 over
+6.70 to 6.90 and is back at +12 by 7.10, where main's climbs and stays. A turn to and
+fro inside 0.4 of a count. The rows asked for (his place by try, the swing, the lift,
+the room's edge at 6.63, her cell) decide between easing the turn and what item 3 does
+there. Item 24's place rule below bounds item 3's move, so the rows are read after it.
+
+**Item 24, his and her shoulder coming forward (`protract()`).**
+
+*The cause, traced on main:* `protract()` takes, for each sample on its own, the least of
+8 steps (2.3 degrees of the clavicle, 0.75 cm of shoulder) that reaches. As his reach
+frees, the steps drop out in jumps: five in one sample at 9.67 in molinete_right, the
+clavicle 11.6 degrees against spine_03, his whole arm with it. That is in the released
+app.
+
+*And a second thing under it:* `PROTRACT` (6 cm of shoulder, 18.6 degrees of his
+clavicle) was never the limit in effect. It is allowed per call from wherever the
+clavicle is, the calls repeat across the layings, and the turn adds up: his right
+clavicle reaches 32.5 degrees in molinete_right on main (about 10 cm of shoulder), over
+18.6 in 31 samples. With the cap in effect his arm is short there by up to 5 % of his
+reach, the solve flips (`i24e`: his upper arm 154.5 degrees in a sample, the gate
+failing, palms 97 and 95 %).
+
+*Ruling on the cap:* it stays `PROTRACT`, in effect, and his arm is not left short. Main's
+10 cm is an accident of the calls adding up, not a value anybody set; in the molinete
+lesson his right shoulder is not seen coming forward as she goes round and his arm stays
+round her (by eye, on the frames read for her arm; I did not measure his shoulder). The
+bake with twice `PROTRACT` (`i24d`, for information: gate clean, palms 100 %, arm turns
+at or under main, 35.9 degrees at the most) shows the reach is the only thing wrong, and
+is not the build.
+
+*The reach trace* (`tango anim render --reach`, main and `i24e` alike, molinete_right
+5.40 to 5.70, step 1 of the figure: he crosses behind, she changes weight in place, chests
+48 cm apart): at his home place his share of reach is 1.10 to 1.17 with the clavicle at
+zero and 0.98 to 1.05 at `PROTRACT`. 3.2 cm toward the near end of his track (`t` +0.10;
+the track runs 22 cm back and 32 ahead, the near end ahead) it is 0.92 to 0.99 at
+`PROTRACT` at every sample; the least place that just reaches is +0.083 at the most
+(2.7 cm). Toward the back end it only grows.
+
+**Item 24, to build.**
+
+1. *Continuous.* `protract()` solves the turn that just reaches (bisection), not the
+   least of 8 steps.
+2. *An envelope on the final poses.* Across samples the turn is an envelope as
+   `lift_envelope` is: never less than the sample needs, rising and falling over a
+   quarter count at the least and wider where the turn is large, so that its slope is at
+   the most 60 degrees a count (4 a sample). It is made on the final poses, the arm
+   solved again with the hand held where it was laid (the grip puts her right wrist
+   where a pass before the tables does not see it). A dip between two needs less than a
+   count apart is closed, as `held_sizes` does for a lift: a shoulder blade does not go
+   back and forth inside a count.
+3. *The cap in effect:* the clavicle's turn from where spine_03 carries it is at the
+   most `PROTRACT`, over all calls of a sample.
+4. *His hand's place follows his reach.* Before his tables and item 3, for his right
+   hand in every clip: the least place at or ahead of his home (toward the near end)
+   where his share of reach is at the most `HIS_REACH_SHARE` (new, 0.98) with the
+   clavicle at `PROTRACT`. The 2 % is room: at exactly 1.00 the shoulder is pinned at
+   its limit and the arm straight. In molinete_right that is about +0.10 to +0.12 of
+   his track, 3 to 4 cm, at the worst sample.
+   - It is an envelope too: never less than the sample needs; it rises and falls over
+     half a count at the least, its slope at the most 6 cm a count; two needs less than
+     a count apart are one move (on main's spans in molinete_right that is two: 5.40 to
+     6.67, and 8.20 to 10.33).
+   - It moves at the most `HIS_REACH_MOVE` (new, 0.20 of his track, 6.4 cm). A sample
+     that needs more is printed with its share and comes back to me: there the couple
+     is too far apart, and that is the figure's or the solver's, read against the
+     lesson.
+   - Item 3 moves his place from there and tries no place where the share at `PROTRACT`
+     is over 1.00.
+   - A clip that never needs it has his place as before, sample for sample. The spans
+     where main goes past `PROTRACT` are listed for every clip with `--reach`.
+   - Her left arm has its own rule of reach (17.8); her right is the grip's. Not
+     touched.
+
+**Accept item 24** (every clip, against main with item 21):
+
+- each clavicle against spine_03 turns at the most 5 degrees in a sample (molinete_right
+  11.6, molinete_left 12.8 and 11.6 on main), and no sample more than twice the mean of
+  its two neighbours; the clavicle from where spine_03 carries it at the most `PROTRACT`;
+- his share of reach at the most 1.00 at every sample; no arm short of its target where
+  it reached before: palms and fingertips within item 21's lines of main, clip by clip
+  (molinete_right main: his palm 100 %, 0.7 cm);
+- his arm bones' largest turn a sample no larger than main's by more than 1 degree in
+  any clip; the gate clean;
+- his hand on her back, with the moves of point 4 explained, within its standing
+  limits; the move printed per clip (how far, over which counts);
+- item 3 not at its last try; the layings printed.
+
+*What the owner may see:* in molinete_right his right hand slides 3 to 4 cm round her
+back toward her near side for about a count, twice, where today his right shoulder
+comes 10 cm forward and snaps back.
+
+*After item 24:* molinete_right's 9.67 is read again on the step 8 build (the 4 to 8
+degrees over main there did not pass); 6.60 to 6.87 on main (19 degrees, the arm
+itself, not the clavicle) is noted in the built note as the clip's largest.

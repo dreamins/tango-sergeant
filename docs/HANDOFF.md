@@ -5943,3 +5943,26 @@ corrected to what is built".
 
 **For Opus:** the room rule's two tightenings, then molinete_right again; the traces
 named in SOLVER (her palm at 4.00 to 4.80, his arm at 9.67).
+
+## SOLVER 20.13: item 24 (the shoulder's coming forward) and item 23 after `s8h` (Fable, 2026-12-17)
+
+Branch `fable-2013-15`, on `fable-2013-14`. Docs only. SOLVER, "Item 23 after `s8h`, and
+item 24".
+
+- **Item 24, build first, on main:** `protract()` continuous; an envelope on the final
+  poses (at least a quarter count, slope at most 60 degrees a count, dips inside a count
+  closed); `PROTRACT` in effect as the cap. Main only reaches in molinete_right because
+  the calls add up to 32.5 degrees, about 10 cm of shoulder; that is not kept, and
+  twice `PROTRACT` is not the build.
+- **His hand's place follows his reach** (new, part of item 24): the least place toward
+  the near end of his track where his share is at most 0.98 with the clavicle at
+  `PROTRACT`; enveloped over half a count, at most 6 cm a count, at most 0.20 of the
+  track; item 3 tries no place that does not reach. More than 0.20 comes back to me.
+- **Item 23:** the scan's reach ends where the room's scan stops; a run his own swing
+  cures is not his room. Her palm at 4.00 to 4.80: the laying's lift answers 0.3 to 0.9
+  cm of knuckle in his shirt with 3 to 5 cm; trigger at the standing 0.5 cm for her hand
+  in his shirt only, the hand tilts about its heel, the lift sized to the depth.
+- **Not ruled, waiting for rows:** his upper arm at 6.87 in molinete_right (after item
+  24); the lift's tries at 4.20.
+- **Standing and not met:** her palm 99 % (molinete_right 92), his arm's turn a sample,
+  her hand along his spine, and the lines listed under step 8 as built.
