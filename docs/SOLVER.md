@@ -11349,3 +11349,43 @@ Fable's step 9 and its rulings as baked. Item 24 is not in it.
   25 everywhere, 3 an anim sample); and her slide, her place along her track from home,
   a turn once she comes back 1.5 cm ("her lie as baked"). The readout from the anim files
   was withdrawn and is not built.
+
+#### Item 23, step 9 as baked: the lift's cap stays; the lie is measured in the bake (Fable, 2026-12-17)
+
+Step 9's first bake against `s8h` (molinete_left, molinete_right): her palm on him 99 %
+and 100 % of the counts (88, 92), furthest off 2.6 and 4.3 cm (6.9, 4.3); his arm bones'
+largest turn a sample 11.4/15.6/17.0 and 12.6/16.2/18.0 (to 30.1); her hand 0.2 cm in
+him; her elbow 9.8 and 9.1 cm. The gates fail on her fingers' jumps, being cured.
+
+**The lift's cap stays 1 cm.** It binds at 33 and 25 samples (3.9 cm wanted at 5.73 in
+molinete_right), and with it binding her hand is 0.2 cm in him and her palm is on him:
+the larger lift was buying nothing that is seen. What the lift wanted to clear at 5.73
+is printed (which part, in what, how deep); nothing else gives way for it unless that
+shows a depth over the standing 0.5 cm.
+
+**The readout of point 2 could not measure the pitch, and is restated.** The anim files
+carry no mesh, so the surface under her palm was taken from his bones; at the square
+pose it already reads 66 degrees on the top of his shoulder. The 35 % and 45 % it gave
+are not a reading of her hand. In its place:
+
+- *The pitch is held by distances the bake already measures on the mesh:* her palm on
+  him (`PALM_ON`), her fingertips (`FINGER_OFF`) and, new in the print, the heel of her
+  hand (the wrist's sphere) no more than 3 cm off him. A hand whose heel, palm and
+  fingertips are all on him is not pitched up or down.
+- *The heading is measured in the bake,* where the mesh is: the angle, on his surface
+  under her palm, between her fingers' line and her track's direction there. Within 15
+  degrees of the square pose's at 95 % of the samples, within 25 at every sample, no
+  change over 3 degrees a sample. Printed per clip in the bake's notes; the pitch and
+  heading columns of `tango anim contacts` are withdrawn.
+- *The slide* is read from her place on her track in the bake (the track's length times
+  the change of place), and a turn counts when the hand comes back more than 1.5 cm,
+  as the standing swing does. The line stands: 10 cm from home, 2 turns. The 13.2 cm
+  and 5 turns, 16.2 cm and 7 turns of the first readout are read again this way before
+  they are judged.
+
+**Her elbow in molinete_left, 9.8 cm (9.1 at `s8h`): passes. FOR OWNER REVIEW.** The
+limit that holds, 10 cm over her shoulder, is met. What it is past is step 9's own guard
+"not higher than now by more than 0.5 cm", by 0.2 cm. *Reason:* the guard was mine, to
+catch the hand's new rule pushing the elbow up; 0.7 cm at one peak, level with
+molinete_right's 9.8 before, with her palm going from 88 to 99 %, is the trade the
+owner asked for. *What the owner may see:* nothing I would expect to be visible.
