@@ -2399,6 +2399,154 @@ def let_off(given: dict, laid: dict, need: dict, bound: dict) -> int:
     return count
 
 
+# SOLVER 20.13 item 23, step 9: her left hand keeps its lie on him and slides. Its fingers'
+# pitch and heading in his frame (his right upper arm, his upper back, blended across his
+# shoulder cap) are the square pose's at every sample; they turn at most HER_LIE_TURN, her wrist
+# slides at most HER_LIE_SHIFT, and the laying lifts her hand at most HER_LIFT_MOST.
+HER_LIE = True
+HER_LIE_CAP = 0.15  # of his upper arm's length either side of his shoulder: the frames blended
+HER_LIE_TURN = 45.0  # degrees a count at most (3 an anim sample)
+HER_LIE_SHIFT = 0.10  # m a count at most
+HER_LIFT_MOST = 0.01  # m: her hand's lift off him, at most
+HER_LIE_DEPTH = 0.005  # m: what of her hand in him the laying lifts it out of (contacts' line)
+HER_LIE_REF: list = []  # (pitch, heading) at the square pose, radians
+HER_LIFT_CUT: dict = {}  # sample -> the lift asked of her hand past HER_LIFT_MOST (m)
+HER_TRACK_AT: dict = {}  # sample -> (her place along her track (m), its direction in his frame)
+HER_HEADING: dict = {}  # sample -> her fingers' heading against her track on his surface (rad)
+HER_HEADING_LINES = (15.0, 25.0, 3.0)  # degrees: at 95 %, at every sample, a sample's change
+HER_HEEL_MOST = 0.03  # m: the heel of her hand off him, at most (Fable, step 9 as baked)
+HER_SWING = 0.015  # m: a turn of her slide counts once she comes back this far
+
+
+HER_FINGER_STEP = 2.5  # degrees a solver sample at most, each joint of her left hand's fingers
+HER_FINGER_PREV: dict = {}  # bone -> its turn against its parent as keyed at the last sample
+HER_FINGERS_L = tuple(
+    f"{f}_{i:02d}_l" for f in ("thumb", "index", "middle", "ring", "pinky") for i in (1, 2, 3)
+)
+
+
+def finger_slew(posed: dict, parent: dict, prev: dict, most: float, bones=HER_FINGERS_L) -> int:
+    """Step 9: each joint in ``bones`` (parents first) turns against its parent at most ``most``
+    (radians) from ``prev`` (its turn at the last sample, updated), its children carried; how
+    many joints were held. A finger that a laying opens or closes in one sample does so over
+    the next ones."""
+    local = {b: posed[parent[b]].inverted() @ posed[b] for b in bones if b in posed}
+    held = 0
+    for b in bones:
+        if b not in local:
+            continue
+        m = local[b]
+        q = m.to_quaternion()
+        if b in prev:
+            angle = prev[b].rotation_difference(q).angle
+            if angle > most:
+                q = prev[b].slerp(q, most / angle)
+                m = Matrix.LocRotScale(m.translation, q, m.to_scale())
+                held += 1
+        prev[b] = q
+        posed[b] = posed[parent[b]] @ m
+    return held
+
+
+def arc_on(points: list, p) -> tuple:
+    """Step 9: where ``p`` lies along a polyline (``points``): (the distance along it to the
+    nearest point, the line's direction there)."""
+    best = (float("inf"), 0.0, points[1] - points[0])
+    run = 0.0
+    for a, b in zip(points, points[1:], strict=False):
+        d = b - a
+        length = d.length
+        if length < 1e-9:
+            continue
+        t = min(1.0, max(0.0, (p - a).dot(d) / (length * length)))
+        gap = (a + d * t - p).length
+        if gap < best[0]:
+            best = (gap, run + t * length, d * (1.0 / length))
+        run += length
+    return best[1], best[2]
+
+
+def lie_summary(heading: list[float], place: list[float], every: int, swing: float) -> dict:
+    """Step 9 as baked: her heading against the square pose's (``heading[0]``, radians) and her
+    slide along her track (``place``, m) over the clip: the share of samples within the first
+    line, the furthest, the largest change between anim samples (``every`` apart), the slide's
+    furthest from home and its turns (a turn once she comes back ``swing``)."""
+    h0 = heading[0]
+    dev = [abs(math.degrees((h - h0 + math.pi) % (2 * math.pi) - math.pi)) for h in heading]
+    steps = [
+        abs(math.degrees((heading[k] - heading[k - every] + math.pi) % (2 * math.pi) - math.pi))
+        for k in range(every, len(heading), every)
+    ]
+    within = sum(1 for d in dev if d <= HER_HEADING_LINES[0]) / max(len(dev), 1)
+    off = [x - place[0] for x in place]
+    turns, way, last = 0, 0, off[0]
+    for x in off[1:]:
+        if way >= 0 and x < last - swing:
+            turns += way > 0
+            way, last = -1, x
+        elif way <= 0 and x > last + swing:
+            turns += way < 0
+            way, last = 1, x
+        elif (way > 0 and x > last) or (way < 0 and x < last):
+            last = x
+    return {
+        "within": within,
+        "most": max(dev, default=0.0),
+        "most_at": max(range(len(dev)), key=lambda k: dev[k]) if dev else 0,
+        "step": max(steps, default=0.0),
+        "slide": max((abs(x) for x in off), default=0.0),
+        "turns": turns,
+    }
+
+
+def lie_frame(shoulder, elbow, palm, back, up, cap: float = HER_LIE_CAP) -> tuple:
+    """Step 9: her hand's frame on him at ``palm`` (vectors): (normal, up, weight on his arm).
+    On his upper arm (``shoulder`` to ``elbow``) the normal points from its line to her palm and
+    "up" toward his shoulder; on his upper back they are ``back`` and ``up``; between, blended
+    by where her palm is along his upper arm, ``cap`` of its length either side of his shoulder.
+    As `tango anim contacts` reads it."""
+    axis = elbow - shoulder
+    length = axis.length
+    a = axis.normalized()
+    rel = palm - shoulder
+    s = rel.dot(a) / length
+    w = min(1.0, max(0.0, (s + cap) / (2 * cap)))
+    radial = (rel - a * rel.dot(a)).normalized()
+    normal = (radial * w + back.normalized() * (1 - w)).normalized()
+    ref = a * -w + up.normalized() * (1 - w)
+    return normal, ref, w
+
+
+def lie_read(line, normal, ref) -> tuple[float, float]:
+    """Step 9: (pitch, heading) of a fingers' ``line`` in the frame ``normal``, ``ref``: pitch
+    up off him positive, heading from ``ref`` about the normal (radians)."""
+    f = line.normalized()
+    pitch = math.asin(max(-1.0, min(1.0, f.dot(normal))))
+    x = (f - normal * f.dot(normal)).normalized()
+    y = (ref - normal * ref.dot(normal)).normalized()
+    return pitch, math.atan2(normal.dot(y.cross(x)), x.dot(y))
+
+
+def lie_line(normal, ref, pitch: float, heading: float):
+    """Step 9: the fingers' line with this ``pitch`` and ``heading`` in the frame (lie_read's
+    inverse)."""
+    y = (ref - normal * ref.dot(normal)).normalized()
+    x = y * math.cos(heading) + normal.cross(y) * math.sin(heading)
+    return (x * math.cos(pitch) + normal * math.sin(pitch)).normalized()
+
+
+def her_lie_frame(lead, lp: dict, palm_at) -> tuple:
+    """Step 9: lie_frame from his posed bones (``lp``) at her palm's point."""
+    turn = lp["spine_03"].to_3x3() @ lead.rest["spine_03"].to_3x3().inverted()
+    return lie_frame(
+        lp["upperarm_r"].translation,
+        lp["lowerarm_r"].translation,
+        palm_at,
+        -(turn @ lead.forward),
+        turn @ UP,
+    )
+
+
 def lay_hand(
     me: Dancer, side: str, gap, wrist: Vector, palm, fingers
 ) -> tuple[Vector, Vector, Vector]:
@@ -5090,6 +5238,10 @@ def bake(
     HIS_HOME.clear()
     LIFT_EXTRA.update(his=0.0, her=0.0)
     LIFT_WHY.clear()
+    HER_LIE_REF.clear()  # 20.13 item 23, step 9
+    HER_LIFT_CUT.clear()
+    HER_TRACK_AT.clear()
+    HER_HEADING.clear()
     ELBOW_EXTRA.update(his=0.0, her=0.0)
     RECHECKED.update(his=0, her=0)
     GRIP_APART_SHORT[0] = GRIP_PLANE_LEFT[0] = GRIP_EXCESS[0] = 0.0
@@ -5220,6 +5372,13 @@ def bake(
                         HER_EXPLAINED[k] = lp["spine_03"].inverted() @ at
                         if k in HER_EASED:  # eased over half a count in his frame, as ruled
                             wrist = wrist + (lp["spine_03"] @ HER_EASED[k] - at)
+                    if HER_LIE:  # 20.13 item 23, step 9: the square pose's lie, held
+                        at_, dir_ = arc_on(line, wrist)
+                        HER_TRACK_AT[k] = (at_, lp["spine_03"].to_3x3().inverted() @ dir_)
+                        normal, ref, _ = her_lie_frame(lead, lp, wrist)
+                        if k == 0 or not HER_LIE_REF:
+                            HER_LIE_REF[:] = lie_read(fingers, normal, ref)
+                        fingers = lie_line(normal, ref, *HER_LIE_REF)
                     targets[side] = wrist
                     targets["hold"][side] = (palm, fingers, targets["hold"][side][2])
                 palm, fingers, curl = targets["hold"][side]
@@ -5238,17 +5397,21 @@ def bake(
                     )
                 else:
                     wrist, palm, fingers = lay_hand(me, side, probe, targets[side], palm, fingers)
+                lie_ = HER_LIE and who == "her"  # step 9: her slide and turn, at most
                 (wrist, palm, fingers), steady[who] = steady_hold(
                     steady.get(who),
                     wrist,
                     palm,
                     fingers,
                     theirs["spine_03"],
-                    hold["shift"] / spc,
-                    math.radians(hold["turn"]) / spc,
+                    (HER_LIE_SHIFT if lie_ else hold["shift"]) / spc,
+                    math.radians(HER_LIE_TURN if lie_ else hold["turn"]) / spc,
                 )
                 if lifts is not None:
-                    wrist = wrist + theirs["spine_03"].to_3x3() @ lifts[who][k]
+                    lift_ = lifts[who][k]
+                    if lie_ and lift_.length > HER_LIFT_MOST:  # step 9: 1 cm at most
+                        lift_ = lift_ * (HER_LIFT_MOST / lift_.length)
+                    wrist = wrist + theirs["spine_03"].to_3x3() @ lift_
                 if who == "her" and lifts is not None:  # for --trace: her wrist as solved
                     HER_SOLVED[k] = theirs["spine_03"].inverted() @ wrist
                 targets[side] = wrist
@@ -5785,14 +5948,15 @@ def bake(
                                     (tuple(rot_ @ palm), tuple(rot_ @ fingers))
                                 )
                                 stages["laid"] = into @ wrist
+                            lie_ = HER_LIE and who == "her"  # step 9
                             (wrist, palm, fingers), settled[who] = steady_hold(
                                 settled.get(who),
                                 wrist,
                                 palm,
                                 fingers,
                                 theirs["spine_03"],
-                                hold["shift"] / spc,
-                                math.radians(hold["turn"]) / spc,
+                                (HER_LIE_SHIFT if lie_ else hold["shift"]) / spc,
+                                math.radians(HER_LIE_TURN if lie_ else hold["turn"]) / spc,
                             )
                             if held is None:
                                 stages["held"] = into @ wrist
@@ -5816,7 +5980,11 @@ def bake(
 
                         start = wrist
                         if given is not None:
-                            wrist = wrist + frame @ given[who][k]
+                            lift_ = given[who][k]
+                            if HER_LIE and who == "her" and lift_.length > HER_LIFT_MOST:
+                                HER_LIFT_CUT[k] = lift_.length  # step 9: 1 cm at most
+                                lift_ = lift_ * (HER_LIFT_MOST / lift_.length)
+                            wrist = wrist + frame @ lift_
                         stages["lifted"] = into @ wrist
                         smooth_at = wrist
                         own = mine["spine_03"].to_3x3()
@@ -5906,6 +6074,19 @@ def bake(
                                 key=lambda gap: gap[0],
                                 default=(math.inf, Vector(), "-", Vector()),
                             )
+                            lie_ = HER_LIE and who == "her"  # step 9: her lift, 1 cm at most
+                            if lie_ and deepest[0] < -HER_LIE_DEPTH:
+                                room_ = HER_LIFT_MOST - (wrist - start).length
+                                if room_ <= 1e-4:
+                                    HER_LIFT_CUT[k] = max(HER_LIFT_CUT.get(k, 0.0), -deepest[0])
+                                    deepest = (math.inf, *deepest[1:])
+                                else:
+                                    step_ = min(-deepest[0] + 0.002, room_)
+                                    wrist = wrist + deepest[1] * step_
+                                    why.append(f"{deepest[2]} {-deepest[0] * 100:.1f} (step 9)")
+                                    continue
+                            elif lie_:
+                                deepest = (math.inf, *deepest[1:])
                             if deepest[0] < -CLEAR_FAIL_DEPTH / 2:
                                 wrist = wrist + deepest[1] * (-deepest[0] + 0.002)
                                 # 17.24: what the last step lifted the hand out of, and how deep
@@ -5931,6 +6112,12 @@ def bake(
                             step = min((depth + 0.002) / lever, ELBOW_STEP_MOST)
                             elbows[side] = elbow + out * step
                         FINGERS_SHORT_KEPT[who, k] = list(me.short[ARMS[side]])  # as keyed
+                        if HER_LIE and who == "her" and k in HER_TRACK_AT:  # step 9 as baked
+                            a_ = mine["hand_l"].translation
+                            b_ = mine["middle_01_l"].translation
+                            normal_ = on.gap((a_ + b_) / 2)[1]
+                            dir_ = theirs["spine_03"].to_3x3() @ HER_TRACK_AT[k][1]
+                            HER_HEADING[k] = signed_angle(dir_, b_ - a_, normal_)
                         if (
                             who == "his"
                             and "his" in table
@@ -6009,6 +6196,10 @@ def bake(
                     for role, s in HANDS:  # 17.18: the curls as keyed, and what a given one needed
                         hands["curls"][(role, s)].append(dict(dancers[role].curls[s]))
                         hands["extra"][(role, s)].append(dict(dancers[role].extra[s]))
+                    if HER_LIE:  # 20.13 item 23, step 9: her fingers turn at most so fast
+                        if k == 0:
+                            HER_FINGER_PREV.clear()
+                        finger_slew(fp, foll.parent, HER_FINGER_PREV, math.radians(HER_FINGER_STEP))
                     contacts.add(k, dancers, {"leader": lp, "follower": fp})
                     lead.key(lp, k)
                     foll.key(fp, k)
@@ -6121,6 +6312,9 @@ def bake(
             relaid: list[tuple[int, list[str], int]] = []  # (laying, the hands, jumps before)
             seats: list = []  # 20.13 item 23, step 7d (seat_rows), with --trace
             curls_again = True
+            # 20.13 item 23, step 9: with her lift held to 1 cm her fingers may press in again after
+            # 17.18's curls are held; they are held once more from what that laying opened.
+            curls_left = 2 if HER_LIE else 1
             laying = 2
             why = ["17.18's curls held", "item 6's closing searched"]  # 20.13, item 9
             while True:
@@ -6171,7 +6365,8 @@ def bake(
                                     curl_found[h][k][joint], held[h][k][joint] - d
                                 )
                     held = keep_all(curl_found)
-                    curls_again = False
+                    curls_left -= 1
+                    curls_again = curls_left > 0
                 if CLOSE_MODE[0] == "given" and (close_next or needed):
                     # Items 6 and 8: the closing on the knuckles as now held, the two together
                     # within CURL_SPEED.
@@ -6481,6 +6676,46 @@ def bake(
         )
     print(closed_note(CLOSED, n, spc, poses["u0"], tuple(CLOSE_LET), CLOSE_KNUCKLES))
     print(layings_note(LAYINGS))
+    if HER_LIE and HER_HEADING and HER_TRACK_AT:  # 20.13 item 23, step 9 as baked
+        ks_ = sorted(set(HER_HEADING) & set(HER_TRACK_AT))
+        r_ = lie_summary(
+            [HER_HEADING[k] for k in ks_], [HER_TRACK_AT[k][0] for k in ks_], ANIM_STEP, HER_SWING
+        )
+        print(
+            f"NOTE her lie as baked (20.13, item 23, step 9): her fingers' heading against her "
+            f"track on his surface within {HER_HEADING_LINES[0]:.0f} deg of the square pose's "
+            f"in {r_['within'] * 100:.0f} % of the samples, at most {r_['most']:.1f} deg (count "
+            f"{poses['u0'] + ks_[r_['most_at']] / spc:.2f}), changing at most {r_['step']:.1f} "
+            f"deg an anim sample; her slide along her track at most {r_['slide'] * 100:.1f} cm "
+            f"from home, {r_['turns']} turns (a turn from {HER_SWING * 100:.1f} cm)"
+        )
+    if HER_LIE:  # 20.13 item 23, step 9
+        cut = sorted(HER_LIFT_CUT)
+        print(
+            f"NOTE her lie (20.13, item 23, step 9): held at pitch "
+            f"{math.degrees(HER_LIE_REF[0]) if HER_LIE_REF else 0.0:+.0f}, heading "
+            f"{math.degrees(HER_LIE_REF[1]) if HER_LIE_REF else 0.0:+.0f} deg; her lift held "
+            f"to {HER_LIFT_MOST * 100:.0f} cm at {len(cut)} samples"
+            + (
+                "; the most wanted at "
+                + "; ".join(
+                    f"{poses['u0'] + k / spc:.2f} {HER_LIFT_CUT[k] * 100:.1f} cm: the first "
+                    f"laying lifted it out of {HER_STAGES.get(k, {}).get('why1') or '-'}"
+                    for k in sorted(cut, key=lambda k: -HER_LIFT_CUT[k])[:3]
+                )
+                if cut
+                else ""
+            )
+            + (
+                " ("
+                + ", ".join(
+                    f"{poses['u0'] + k / spc:.2f} {HER_LIFT_CUT[k] * 100:.1f}" for k in cut[:12]
+                )
+                + "); that comes back to Fable"
+                if cut
+                else ""
+            )
+        )
     print(
         f"NOTE embrace hands moved to stay in reach by up to {short['leader']:.3f} m (his right), "
         f"{short['follower']:.3f} m (her left)"
@@ -7292,6 +7527,7 @@ class Contacts:
         self.palm_parts: dict = {w[0]: [] for w in self.WHO}  # each part's nearest, per sample
         self.palm_at = {w[0]: [] for w in self.WHO}  # ... and its count (20.13, item 5)
         self.heel: list[float] = []  # 17.22: his wrist sphere's gap per sample
+        self.heel_her: list[float] = []  # step 9: her wrist sphere's gap per sample
         self.tip_off = {w[0]: (0.0, "-", 0.0) for w in self.WHO}  # while the palm is on
         self.grip = (0.0, "-", 0.0)
         self.crossed = 0.0  # 17.23: her fingers and his forefinger, into each other
@@ -7386,6 +7622,10 @@ class Contacts:
         palm, heel, tip = hand_read(rows, FINGER_RADIUS[role], who == "his" and ON_FINGERS[0])
         if heel is not None:  # 17.22: on its fingers, read at the knuckles
             self.heel.append(heel)
+        if who == "her":  # 20.13 item 23, step 9: the heel of her hand
+            wrists = [g for g, part in rows if part == "wrist"]
+            if wrists:
+                self.heel_her.append(min(wrists))
         self.palm[who].append(palm)
         self.palm_at[who].append(count)
         groups = {}  # 20.13 item 23 (Fable's trace): the nearest of each part of the palm
@@ -7412,6 +7652,7 @@ class Contacts:
         self.palm_at = {w[0]: [] for w in self.WHO}
         self.palm_parts = {w[0]: [] for w in self.WHO}
         self.heel = []
+        self.heel_her = []
         self.tip_off = {w[0]: (0.0, "-", 0.0) for w in self.WHO}
         role = {w[0]: w[2] for w in self.WHO}
         for (k, who), rows in sorted(self.hand_posed.items()):
@@ -7607,6 +7848,13 @@ class Contacts:
                         f"{at[lo]:.2f} to {at[hi]:.2f}, up to {max(palm[lo : hi + 1]) * 100:.1f} cm"
                         for lo, hi in true_runs(flags)
                     )
+                )
+            if who == "her" and self.heel_her:  # 20.13 item 23, step 9
+                heel = self.heel_her
+                print(
+                    f"NOTE contact her left hand's heel (step 9): off him at most "
+                    f"{max(heel) * 100:.1f} cm, over {HER_HEEL_MOST * 100:.0f} cm in "
+                    f"{sum(g > HER_HEEL_MOST for g in heel)} of {len(heel)} samples"
                 )
             if who == "his" and self.heel:
                 heel = sorted(self.heel)

@@ -129,7 +129,7 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     # 17.18: the curls found are kept over a window and the clip is laid again, the fingers
     # given; a third time, once, where a finger had to open further.
     assert "held = keep_all(curl_found)" in SOURCE
-    assert "needed = curls_again and any(" in SOURCE and "curls_again = False" in SOURCE
+    assert "needed = curls_again and any(" in SOURCE and "curls_again = curls_left > 0" in SOURCE
     # 17.24: a lift that still steps is smoothed again from what that laying found, and the
     # clip laid once more, at most twice.
     assert "again = bool(stepping) and len(relaid) < LIFT_RELAYS" in SOURCE
@@ -1554,3 +1554,86 @@ def test_step_8_is_wired_through_his_scan():
     assert "d <= 0.0 and not u and h <= HER_ELBOW_HIGH + 1e-9" in SOURCE
     assert "if h <= HER_LAST_HIGH + 1e-9" in SOURCE
     assert "lines[m] = HER_PATH_HIGH" in SOURCE
+
+
+class V3:
+    """Enough of mathutils.Vector for step 9's frame."""
+
+    def __init__(self, x, y, z):
+        self.v = (float(x), float(y), float(z))
+
+    def __add__(self, o):
+        return V3(*(a + b for a, b in zip(self.v, o.v, strict=True)))
+
+    def __sub__(self, o):
+        return V3(*(a - b for a, b in zip(self.v, o.v, strict=True)))
+
+    def __mul__(self, k):
+        return V3(*(a * k for a in self.v))
+
+    def __neg__(self):
+        return self * -1.0
+
+    def dot(self, o):
+        return sum(a * b for a, b in zip(self.v, o.v, strict=True))
+
+    def cross(self, o):
+        a, b = self.v, o.v
+        return V3(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    @property
+    def length(self):
+        return self.dot(self) ** 0.5
+
+    def normalized(self):
+        return self * (1.0 / self.length)
+
+
+def test_step_9_her_hand_keeps_its_lie_in_his_frame():
+    """SOLVER 20.13 item 23, step 9: her fingers' pitch and heading are read in a frame blended
+    from his upper arm and his upper back, and lie_line puts them back exactly."""
+    names: dict = {"math": math, "HER_LIE_CAP": constant("HER_LIE_CAP")}
+    tree = ast.parse(SOURCE)
+    for fn in ("lie_frame", "lie_read", "lie_line"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    frame, read, line = names["lie_frame"], names["lie_read"], names["lie_line"]
+    shoulder, elbow = V3(0, 0, 1.4), V3(-0.25, 0, 1.2)
+    back, up = V3(0, 1, 0), V3(0, 0, 1)
+    on_back = frame(shoulder, elbow, V3(0.1, 0.1, 1.4), back, up)
+    on_arm = frame(shoulder, elbow, V3(-0.15, 0.05, 1.3), back, up)
+    assert on_back[2] == 0.0 and on_arm[2] == 1.0
+    for normal, ref, _ in (on_back, on_arm):
+        for pitch, heading in ((0.1, 0.5), (-0.2, -2.0), (0.0, 3.0)):
+            p, h = read(line(normal, ref, pitch, heading), normal, ref)
+            assert p == pytest.approx(pitch) and h == pytest.approx(heading)
+    assert constant("HER_LIFT_MOST") == 0.01 and constant("HER_LIE_TURN") == 45.0
+    assert constant("HER_LIE_SHIFT") == 0.10
+    assert "fingers = lie_line(normal, ref, *HER_LIE_REF)" in SOURCE
+    assert "if lie_ and deepest[0] < -HER_LIE_DEPTH:" in SOURCE
+    assert "curls_left = 2 if HER_LIE else 1" in SOURCE  # her presses held once more
+    # Her fingers turn at most HER_FINGER_STEP a solver sample as keyed (the release gate: 6 an
+    # anim sample, two solver samples).
+    assert constant("HER_FINGER_STEP") * 2 < 6.0
+    assert "finger_slew(fp, foll.parent, HER_FINGER_PREV, math.radians(HER_FINGER_STEP))" in SOURCE
+
+
+def test_step_9_as_baked_her_heading_and_slide_are_read_along_her_track():
+    """SOLVER 20.13 item 23, step 9 as baked (Fable): her place along her track and its
+    direction (arc_on); the heading's share within 15 degrees, its furthest and its change an
+    anim sample; the slide from home and its turns, a turn once she comes back 1.5 cm."""
+    names: dict = {"math": math, "HER_HEADING_LINES": (15.0, 25.0, 3.0)}
+    tree = ast.parse(SOURCE)
+    for fn in ("arc_on", "lie_summary"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    at, direction = names["arc_on"]([V3(0, 0, 0), V3(1, 0, 0), V3(1, 1, 0)], V3(1.1, 0.4, 0))
+    assert at == pytest.approx(1.4) and direction.v == pytest.approx((0, 1, 0))
+    r = 0.1
+    heading = [0.0, 0.0, math.radians(10), math.radians(10), math.radians(30), 0.0]
+    place = [0.0, 0.05, 0.03, 0.05, 0.02, 0.0]  # out 5 cm, back 2, out 2, back 5
+    got = names["lie_summary"](heading, place, 2, 0.015)
+    assert got["within"] == pytest.approx(5 / 6) and got["most"] == pytest.approx(30.0)
+    assert got["step"] == pytest.approx(20.0) and got["slide"] == pytest.approx(0.05)
+    assert got["turns"] == 3
+    assert r and constant("HER_HEEL_MOST") == 0.03 and constant("HER_SWING") == 0.015

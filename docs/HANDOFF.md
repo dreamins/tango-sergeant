@@ -5977,3 +5977,7 @@ acceptance (molinete_left and molinete_right only) in SOLVER, "Item 23, step 9".
 **For Opus:** the readout first (her hand's pitch and heading against his arm or back,
 in `tango anim contacts`), on `s8h`'s files, so the numbers of step 9 are checked before
 anything is built; then the step. Its numbers are mine and untested.
+
+## SOLVER 20.13: item 23, step 9 built (Opus, 2026-12-17)
+
+Branch `item23-s9`. Her hand's lie is held in a frame from his bones, her lift is held to 1 cm, her slide is held to 10 cm a count, and her curls are held once more. The heel, heading and slide are measured in the bake; see SOLVER "Item 23, step 9 as built".

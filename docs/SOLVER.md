@@ -11325,3 +11325,27 @@ square pose, their largest change a sample, the slide's length and turns, the li
 
 **Not in this step.** The other clips (they take the rule once the molinetes pass), item
 24, and his arm at 6.87.
+
+**Item 23, step 9 as built (Opus, 2026-12-17).** Branch `item23-s9`, on `4fbcbce` with
+Fable's step 9 and its rulings as baked. Item 24 is not in it.
+
+- *The hold:* her fingers are held at the square pose's pitch and heading in a frame from
+  his bones (his right upper arm, his upper back, blended across his shoulder cap:
+  `lie_frame`, `lie_read`, `lie_line`) before her hand is laid on his mesh. Her target
+  turns at the most `HER_LIE_TURN` (45 degrees a count) and slides at the most
+  `HER_LIE_SHIFT` (10 cm a count). Her lift is at the most `HER_LIFT_MOST` (1 cm), given or
+  last step, and is triggered at 0.5 cm. The samples it binds at are printed, with what
+  the first laying lifted the hand out of at the three that wanted most ("her lie").
+- *Her fingers:* with her hand not lifted, they press into his shirt again after 17.18's
+  curls are held, and 17.11 opened them in one sample (13 and 20 degrees, the gate).
+  For her, the curls are held once more from that laying (`curls_left`). That alone did
+  not cure it: the one-sample dips were left as keyed (s9b's first bake, the same 13 and 20).
+  As keyed, each joint of her left fingers turns at the most `HER_FINGER_STEP` (2.5 degrees
+  a solver sample, 5 an anim sample, under the gate's 6) from the last sample's
+  (`finger_slew`). The gate's limit is not changed.
+- *Measured in the bake, as ruled:* the heel of her hand (her wrist's sphere) off him on
+  the mesh ("her left hand's heel", 3 cm); her fingers' heading against her track's
+  direction on his surface under her palm, against the square pose's (15 degrees at 95 %,
+  25 everywhere, 3 an anim sample); and her slide, her place along her track from home,
+  a turn once she comes back 1.5 cm ("her lie as baked"). The readout from the anim files
+  was withdrawn and is not built.
