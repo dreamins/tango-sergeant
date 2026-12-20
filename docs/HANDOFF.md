@@ -6063,3 +6063,19 @@ Branch `item23-s10`. Step 10 not built.
   characters), the contact cured, no lean standing, about 3 degrees walking (the contact
   stops it). The chests stand nearer at their nearest height (3.6 cm) than first reported.
 - **Readouts in the bake:** `grip readout`, `step 10 map`, `chest trace`, `chests`.
+
+## SOLVER 20.13 item 25, the cup's shape; step 10 after the second readout (Fable, 2026-12-20)
+
+Branch `fable-2013-23`. Docs only.
+
+- **The grip's place is right, its shape is not:** fingers stand up and lace. The shape
+  is written again (his fingers together round the outside edge of her hand, hers
+  folded over the edge of his between thumb and forefinger) with seven checks the bake
+  prints: together, not laced (count 0), bent, nothing standing up, tips on the other
+  hand, small, the standing rows.
+- **For owner review:** the thumbs' line 9.5 cm (was 7); "her elbow under her own
+  shoulder" withdrawn (the hands are 24 cm behind her shoulder).
+- **Step 10:** a rest of 2 to 2.5 cm would not be enough (knuckles 3.5 to 5 cm in his
+  back from a stiff hand). Advised: keep item 23's home on the top of his shoulder with
+  the fingers over its back edge; a readout of her hand laid by the laying on his back
+  before anything more.
