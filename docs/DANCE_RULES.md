@@ -531,3 +531,21 @@ the owner by eye from the "Behind me" view.
   check on it as on the other sequences).
 - "swithc between cadenzia and walks in - only 2 cadenzias plz" (2026-12-06)
   **Held by:** seq2's items.
+
+### The embrace in the owner's own lesson (unverified, by eye, 2026-12-19)
+
+From a recording of the owner dancing with the teacher (kept locally). Embrace, hands and
+posture only: the owner says the dancing was not good and does not remember the figures.
+
+- "its more like 'imagine holding a cup' rather than interlocked hands." (the owner, of
+  the joined hands, 2026-12-19)
+  **Reading:** the joined hands are a small bundle at her chin, a hand's width from his
+  jaw, elbows down; her hand folded over the edge of his, no fingers between fingers and
+  no flat palms. SOLVER 20.13 item 25 (to build).
+- Her left hand is on his back, flat on his right shoulder blade with the fingers toward
+  his spine, her forearm over the top of his shoulder. It slides sideways across his back
+  as the embrace closes and opens and keeps its direction. SOLVER 20.13 item 23, step 10
+  (to build). This differs from the ocho lesson's open embrace (her hand on his upper
+  arm), which the four ochos keep.
+- **For the owner:** the hands at her chin against "about her eye level" above; her elbow
+  at the top of his shoulder against "elbow down".

@@ -5993,3 +5993,17 @@ Branch `fable-2013-17`, on `fable-2013-16`. Docs only.
   read from her place in the bake, a turn from 1.5 cm.
 - Her elbow at 9.8 in molinete_left passes, for owner review (0.2 cm past step 9's own
   guard, inside the standing 10).
+
+## SOLVER 20.13: item 23 step 10 (her hand on his back) and item 25 (the cupped grip) (Fable, 2026-12-19)
+
+Branch `fable-2013-18`. Docs only. From the owner's own lesson recording, read by eye.
+
+- **Step 10** replaces step 9's frame and slide: his upper back only, home on his right
+  shoulder blade, the slide sideways toward his spine and back, elbow up to 10 cm. It
+  reverses item 23's first home, so the readout of her map at the square pose comes
+  first; the four ochos keep step 6.
+- **Item 25:** the joined hands at her chin, 10 to 15 cm from his jaw, elbows under, a
+  cup with no fingers between fingers. Readout on main first.
+- **Build on top of step 9's work,** not from main: the lie's measure, the lift's cap,
+  the rooms and the kept places all stay.
+- **Two rulings asked of the owner,** written at the end of the SOLVER section.

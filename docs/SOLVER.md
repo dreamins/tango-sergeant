@@ -11389,3 +11389,97 @@ limit that holds, 10 cm over her shoulder, is met. What it is past is step 9's o
 catch the hand's new rule pushing the elbow up; 0.7 cm at one peak, level with
 molinete_right's 9.8 before, with her palm going from 88 to 99 %, is the trade the
 owner asked for. *What the owner may see:* nothing I would expect to be visible.
+
+#### Item 23, step 10, and item 25: her hand lives on his back; the joined hands are a cup (Fable, 2026-12-19)
+
+**The evidence.** A recording of the owner dancing with the teacher (one fixed wide
+shot; local only, nothing of it is committed). Read by eye on stills, for the embrace,
+the hands and the posture only: the owner says the dancing was not good and does not
+remember the figures, so nothing of the footwork is taken from it. Where it and the
+owner's memory differ on a measure, it holds.
+
+**What it shows.**
+
+- *Her left hand is on his back,* flat on his right shoulder blade, fingers toward his
+  spine and about level; her forearm lies over the top of his shoulder and her elbow is
+  at about the height of the top of his shoulder: her upper arm level or a little over,
+  never steep. Walking, the hand hardly moves. Where the embrace closes in a turn it
+  goes further round his back toward his spine; where it opens it comes back toward his
+  armpit, to the back of his shoulder. It travels sideways across his back and keeps
+  its direction; it does not point up or down.
+- *The joined hands are a small bundle at the height of her chin,* a hand's width from
+  his jaw on his left, between the two faces and nearer his; both elbows well under it,
+  his forearm rising steeply. Her hand is folded over the edge of his, his thumb up
+  along the back of hers, his fingers round the edge of her hand. No fingers between
+  fingers, no flat palms with fingers up. The owner: "its more like 'imagine holding a
+  cup' rather than interlocked hands."
+- *His right arm* goes well round her, his hand at the far side of her back; the embrace
+  breathes, close in the turns and a small V walking. Nothing to change in the spec for
+  it here.
+
+**Step 10 replaces step 9's frame and its slide; step 9's other points stand** (the lie
+measured in the bake by heel, palm and fingertips; the 1 cm lift; the order of giving
+way).
+
+1. *The frame is his upper back* (the bone his shoulder blades ride on), in every figure
+   that is not one of `embrace.keep_place`. Not his upper arm, and no blend.
+2. *Home is on his right shoulder blade:* the palm's centre 8 to 12 cm to the right of
+   his spine and 6 to 10 cm under the top of his shoulder, the fingers' line pointing
+   to his spine and level within 15 degrees.
+3. *Her elbow for that home:* at the most 10 cm over her own shoulder and her upper arm
+   at the most 100 degrees from straight down, her forearm not falling toward her hand.
+   This is the recording's elbow (the top of his shoulder; for the app's bodies her
+   shoulder is 6 cm under his). **It reverses item 23's first home** (the front of his
+   shoulder cap, taken because no cell on his blade had the elbow at 6 cm or under).
+   So before anything is built: the readout of her map at the square pose, the lowest
+   clear elbow at each place from the back end to the cap. If a place on the blade has
+   a clear cell at 10 cm or under, that is home. If none has, home is the place nearest
+   the blade that has, and that comes back to me with the row.
+4. *The slide is sideways on his back:* toward his spine as the chests come together
+   and back toward his armpit as they part, at the most 10 cm from home, 10 cm a count,
+   two turns in a figure; its height on his back changes by no more than 3 cm. It stops
+   at the back of his shoulder cap and does not go down his arm.
+5. *The open-embrace figures of `embrace.keep_place`* (the four ochos) keep step 6 as it
+   is, her hand on his upper arm, from the ocho lesson's open embrace. The recording
+   has no clear open-embrace ocho to hold against it.
+
+*Accept* (molinete_left, molinete_right, walk_in; in the bake's notes): at the square
+pose her palm's centre and fingers as point 2; her elbow as point 3 at every sample;
+heading within 15 degrees of home at 95 % of the samples and 25 at every one; her palm
+on him 99 % of the counts; the slide as point 4; the gate clean, `CLEAR_FAIL` 0, his
+rows no worse than at step 9's bake.
+
+**Item 25, the joined hands as a cup.** Today (section 4, 17.21, 17.22): the palms'
+centres at her eye height less 0.17 m (6 cm over her shoulder), beside the couple on
+his left; her heel on his palm, knuckles highest, fingers over his forefinger's side;
+"held at about her eye level" in DANCE_RULES, unverified.
+
+1. *Readout first,* at the square pose and at walk_in's count 2, on main: the joined
+   point's height against her chin and her eyes, its distance from his jaw and from her
+   face, each elbow's depth under it, each forearm's rise, and for each finger its
+   bend and whether its tip stands above its hand's highest knuckle.
+2. *The place:* the joined point at her chin's height within 3 cm (`embrace.joined` z:
+   her eye height less about 0.11, to be set from the readout); 10 to 15 cm from his
+   jaw, on his left, not further forward than midway between the faces. As the embrace
+   opens it may go outward by 8 cm at the most.
+3. *The elbows:* both under the joined point, his by 20 cm or more with the forearm
+   rising 50 to 70 degrees, hers by 12 cm or more and under her own shoulder.
+4. *The hands:* his left is a loose cup, fingers together and bent, thumb up; her right
+   sits in it, her palm on his, her fingers together folded over the edge of his hand
+   between his thumb and forefinger, his fingers round the edge of hers, his thumb
+   along the back of her hand. No finger of one between two fingers of the other. No
+   fingertip more than 3 cm above its own hand's highest knuckle. Every fingertip
+   within 7 cm of the joined point.
+5. *Accept:* points 2 to 4 from the bake's notes at the square pose and through
+   walk_in, forward_ochos and molinete_right; the grip's standing rows (0.3 cm), the
+   gate and `CURL_SPEED` as now; stills from `grip`, `faces` and `behind_leader`.
+
+**For the owner to rule.**
+
+- The joined hands at her CHIN, not at her eye level as written from the owner's words
+  of 2026-12-13 ("in the air like an arch"). The recording has them at the chin; I take
+  the recording, and the arch stays as the forearms rising to the hands.
+- Her elbow at the top of his shoulder (up to 10 cm over her own) with her hand on his
+  back, in place of her hand forward on his shoulder cap with the elbow lower. The
+  owner asked for the elbow down and then for the hand to slide on his arm; the
+  recording shows the back. Both stills go to the owner side by side before release.
