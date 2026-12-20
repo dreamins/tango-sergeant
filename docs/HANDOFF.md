@@ -6066,3 +6066,17 @@ Branch `fable-2013-23`. Docs only.
   back from a stiff hand). Advised: keep item 23's home on the top of his shoulder with
   the fingers over its back edge; a readout of her hand laid by the laying on his back
   before anything more.
+
+## SOLVER 20.13 item 25 (thumb, width, the cup through a walk) and step 10b (Fable, 2026-12-20)
+
+Branch `fable-2013-24`. Docs only.
+
+- **His thumb** closes over the backs of her fingers, outside her fold; never in her
+  palm, never standing.
+- **The bundle 12.5 cm wide** (was 11), for owner review: it is his hand's own breadth.
+- **Through a walk** the cup is rigid (the second trial's pose) and turns as a whole to
+  the roll and tilt that suit both wrists, at most 3 degrees a sample; then the joined
+  point may move 2 cm in height or 3 cm inward; what is left comes back.
+- **Step 10b** has its acceptance: her hand on the top of his shoulder at place 0.65,
+  fingers over the back edge, sliding toward his neck, elbow at most 6 cm at the square
+  pose and 10 at any sample. Her hand on his back is not for this release.

@@ -11773,3 +11773,84 @@ is seen on the back of his shoulder as in the recording; it slides along the top
 shoulder toward his neck as the embrace closes. Point 1 is then a readout, not a build:
 her hand laid by the laying at the places 0.45 to 0.55, and what is left in him. If
 that leaves 2.5 cm or less of forearm and nothing else, the owner's answer decides.
+
+#### Item 25: his thumb, the bundle's width, the cup kept through a walk; step 10b, her hand on the top of his shoulder (Fable, 2026-12-20)
+
+**The trials** (stills of three builds at the square pose): the second (`q21`) reads as a
+cup: his fingers round the outside of her hand, hers folded over, nothing standing up.
+The one kept inside the wrists' reach through walk_in (`q24`) laces again. At the square
+pose every check of the cup passes but the width (11.3 to 12.2 cm against 11).
+
+**(a) His thumb lies over the BACK of her fingers.** Her fingers fold through his web,
+between his thumb and forefinger, onto the back of his hand. His thumb closes down on
+the outside of that fold: across the backs of her fingers' first segments, its tip
+toward her forefinger's knuckle. It is never in her palm (`GRIP_IN` 0.3 cm stands; the
+1.6 cm came from closing it on the palm's side) and it does not stand up. Where it
+would run into her forefinger, her fingers sit up to 1 cm further toward his
+forefinger in the web; if that is not enough it lies along the outer side of her
+forefinger. Her thumb lies beside his, on the back of his thumb's base.
+*Checks:* his thumb's pad within 1.5 cm of the backs of her fingers; no part of it
+inside her palm past 0.3 cm; its tip no higher than her highest knuckle by more than
+1 cm.
+
+**(b) The bundle's width: 12.5 cm (was 11). FOR OWNER REVIEW.** *Reason:* built, the
+bundle is 11.3 to 12.2 cm wide with every other check passing, and that width is his
+own hand's breadth from thumb to little finger; the two hands cannot be narrower than
+one of them. My 11 was by eye from the recording, of two other people's hands. The
+height (12 cm) and the fingertips' 7 cm stand. *What the owner may see:* nothing; the
+cup of the second trial is this width.
+
+**(c) The cup is one rigid thing, and it turns as a whole to suit both wrists.**
+
+1. The two hands' pose against each other is the second trial's, fixed for the clip:
+   fingers, thumbs and palms do not change with the walk.
+2. The bundle's own turn about the joined point (its roll and its tilt) is chosen at
+   every sample as the one that leaves both wrists furthest inside 17.21's limits, and
+   eased: no more than 3 degrees a sample.
+3. If no turn has both wrists inside their limits, the joined point may move, in this
+   order: up or down by 2 cm at the most, then toward the middle between the two
+   shoulders by 3 cm at the most. It stays within 3 cm of her chin's height (the owner's
+   ruling) and 9 to 16 cm from his face.
+4. If a sample still has a wrist past its limit, it is printed with both wrists' angles
+   and comes back to me. The wrists' limits are not moved and the hands are not
+   unlaced-and-relaced per sample.
+
+*Accept* (square pose, walk_in, forward_ochos, molinete_right): the seven checks of the
+cup and (a)'s at every sample, with the width at 12.5; both wrists inside 17.21 at
+every sample; the bundle's turn changing at the most 3 degrees a sample; the joined
+point as point 3; the gate, `CURL_SPEED`, the grip's 0.3 cm.
+
+**Step 10: her hand on his back is not for this release.** The readout with her hand
+laid by the laying: at the places 0.45 to 0.55 her forearm or upper arm is 1.8 to 2.9
+cm in him and her hand 1.1 to 1.4, her wrist at its limit everywhere, her elbow 9 to 14
+cm up; with her shoulder raised, 1.6 to 2.6 and 1.2 to 1.5. The hand alone is past the
+standing 0.5 cm. Nothing is widened for it. It stays written as what the recording
+shows and what the app does not yet do.
+
+**Step 10b, built in its place: her hand on the top of his shoulder, fingers over its
+back edge.**
+
+1. *Home:* her map's place 0.65 (item 23's home): her palm on the top of his right
+   shoulder, its centre within 3 cm of the top of his shoulder over the joint.
+2. *The fingers go back over the edge:* her fingertips are behind her palm's centre
+   (toward his back) by 4 cm or more and nearer his spine than it by 2 cm or more, and
+   behind his shoulder joint by 3 cm or more, so that from behind him they are seen on
+   the back of his shoulder. They lie on him: within `FINGER_OFF`.
+3. *Her elbow:* at the square pose at the most 6 cm over her own shoulder and her upper
+   arm at the most 101 degrees from straight down; at every sample at the most 10 cm;
+   the forearm not falling toward the hand by more than 5 degrees. Her elbow is hers:
+   his arm does not steer it (step 8's room stays the one exception, where she gives
+   way).
+4. *The slide:* along the top of his shoulder toward his neck as the chests close and
+   back as they part; at the most 6 cm from home and 6 cm a count, two turns in a
+   figure; her palm's centre never nearer the side of his neck than 6 cm. Where the
+   embrace opens further than the slide takes, outward onto his shoulder cap, as item
+   23 has it; the four ochos keep step 6.
+5. *The lie* as step 9 has it, measured in the bake: heel at the most 3 cm off him,
+   palm on him 99 % of the counts or more and never more than 2.0 cm off, the heading
+   within 15 degrees of home's at 95 % of the samples and 25 at every one, no more than
+   3 degrees a sample, the lift at the most 1 cm.
+6. *Accept* (walk_in, molinete_left, molinete_right; printed by the bake): points 1 to
+   5; her arm and hand in him within 0.5 cm, never under his arm; `CLEAR_FAIL` 0; the
+   gate clean; his wrist turned in no sample and his rows no worse than at step 9's
+   bake; stills of the square pose from `behind_leader` and `side`.
