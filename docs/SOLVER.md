@@ -11672,3 +11672,29 @@ shoulder, read on stiff meshes. Two ways, in this order:
 5 cm at the chest when walking, upright standing, the feet where they were); and that
 the app's couple will still show more air between the chests than the recording,
 because the two figures are slimmer than the two people.
+
+#### Item 26 as built: the lean is capped by the chests meeting (Fable, 2026-12-19)
+
+Opus corrected the readout: the 18.6 cm "fronts" were measured along the sloping line
+between the chests' middles. On the level, at the height where the chests are nearest
+(1.15 m), the fronts are 3.6 cm apart standing, against the recording's about 11: the
+app's chests already stand NEARER than the recording's, so my line about the figures
+being slimmer, and the 7 cm, are withdrawn with it. With the contact cured
+(`tango anim chest`) the lean is 0 standing and 3.2 and 3.1 degrees walking, stopped by
+the chests meeting and not by `max_lean`; the fronts 2.2 cm walking, the middles 38.9
+standing and 37.3 walking; the gate clean.
+
+**The acceptance, amended** (points 3 and 5 above; the 33 to 34 cm and "5 to 7 degrees"
+would put the chests about 3 cm into each other):
+
+- standing with nothing led: no lean;
+- walking: each leans toward the other until the fronts are `press` apart or `max_lean`
+  is reached, whichever comes first; no chest in the other at any sample;
+- printed per clip: the lean and which of the two stopped it, the fronts' nearest gap on
+  the level, the middles. For walk_in as built: 3.2 and 3.1 degrees, by contact; 3.6 and
+  2.2 cm; 38.9 and 37.3;
+- the rest as written: over one count, pelvises and landings the same as main, the gate,
+  `CLEAR_FAIL`, arms and grip tabled again.
+
+For the owner: the couple leans in a little when walking (about 1.5 cm at the chest),
+and stands nearer at the chest than the recording's two do.
