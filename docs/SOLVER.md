@@ -11599,3 +11599,76 @@ step 10's home again. Step 10 is not built before that readout.
 the recording's still (local): the couple about 7 cm nearer at the chest standing and
 nearer still walking, the feet where they were. Every figure changes with it, so the
 whole app is walked, not two clips.
+
+#### Item 26 corrected: the couple already stands as in the recording; only the lean was missing (Fable, 2026-12-19)
+
+**The trace** (Opus): the lean is 0 degrees for both through walk_in. 4.5 adds
+`chest_depth` (measured from the upper spine's joint) to the pelvis as if that joint
+stood over it, so the contact comes out at 0.355, more than the 0.35 between the
+pelvises, and the lean never starts. On the meshes the two chest fronts reach 15 cm
+ahead of their pelvises together; his chest's middle is 4 cm behind his pelvis, hers 1.
+The bug is to be cured (the front measured from each pelvis); 7 degrees then moves each
+chest about 2.7 cm.
+
+**The recording measured again, with the hips in the picture** (the same still, standing
+side-on; ruler his head, 23 cm; by eye, within 3 to 4 cm):
+
+| | recording | app (walk_in) |
+|---|---|---|
+| pelvis to pelvis | about 34 cm | 35 |
+| middles of the chests | about 37 cm | 38.9 |
+| fronts of the chests | about 11 cm | 18.6 |
+| his chest's middle against his pelvis | 0 to 3 cm behind, upright | 4 behind |
+| her chest's middle against her pelvis | 1 to 2 cm ahead, upright | 1 behind |
+| her shoulder under his | about 5 to 6 cm | 4.7 |
+
+**I read the middles as 34 before, from a still cut off at the waist; with the hips in
+view it is 37. That was my error, and item 26's reading of it is withdrawn.** Standing,
+both are upright, neither chest forward of its pelvis: the posture is not the
+difference, and the skeletons stand where the recording's do. The 7 cm at the fronts is
+the depth of the bodies: the two people's chests are together about 26 cm deep ahead of
+their middles, the app's two about 20.
+
+**So, of the three ways asked: none.**
+
+- *Posture:* not changed. The recording stands upright; pushing the chests forward over
+  the feet is not what it shows.
+- *`max_lean`:* stays 7 degrees. With the bug cured, 7 degrees closes about 5 cm
+  walking, and from 11 the recording's walk comes to about that (tops near, a small V).
+- *`couple.distance`:* stays 0.35. The recording's pelvises are as far apart; nearer,
+  the feet would meet.
+
+**Item 26 as it now stands** (it replaces the three gaps of the first text, which were
+set on the fronts and cannot be met by bodies this slim):
+
+1. Cure 4.5's contact (the fronts measured from each pelvis, on the meshes).
+2. Standing with nothing led: no lean; the middles of the chests as now (37 to 39 cm).
+3. Walking: each leans up to `max_lean` toward the other, the middles 5 cm nearer than
+   standing within 1.5 (about 33 to 34), reached over one count from the first step and
+   given back over one count at a pause.
+4. A closing turn: the same lean, held. Where a figure opens, as now.
+5. *Accept* (walk_in, forward_ochos, molinete_right): the lean per sample printed, 0
+   standing and 5 to 7 degrees walking; the middles as points 2 and 3; no chest in the
+   other; pelvises and landings the same numbers as main; the gate, `CLEAR_FAIL`; arms
+   and grip tabled again for every clip.
+
+**What this means for step 10: the distance was never the block, and my guess that it
+was is withdrawn.** At rest the recording's shoulders stand as the app's do, her arm is
+as long (0.95 at the readout's place 21 cm from his spine), and in the recording her
+forearm lies ON the top of his shoulder, pressed into it. The readout's 2.1 to 2.4 cm
+of her arm "in him" at that place is that contact, between a soft sleeve and a soft
+shoulder, read on stiff meshes. Two ways, in this order:
+
+1. *Her left shoulder rises a little as she reaches over his,* up to 2.5 cm at the
+   joint (new `embrace.her_left.shoulder_lift`, 0.025 at the most; by eye the recording
+   has it, unverified). Readout of step 10's home again with it, with her palm laid
+   fingers to his spine. If the home is clear within the standing 0.5 cm, build.
+2. *If it is not:* her forearm may rest deeper on the top of his right shoulder, and
+   only there. That WOULD be a limit made wider (0.5 cm to what the readout needs, 2 to
+   2.5), so it is not taken here: the two stills (the app's, the recording's) go to the
+   owner first, and the rule is written only on his word.
+
+**The owner sees:** walk_in from `side` before and after (the couple leaning in by about
+5 cm at the chest when walking, upright standing, the feet where they were); and that
+the app's couple will still show more air between the chests than the recording,
+because the two figures are slimmer than the two people.

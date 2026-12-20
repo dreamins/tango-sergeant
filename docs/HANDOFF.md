@@ -6037,3 +6037,16 @@ Branch `fable-2013-20`. Docs only.
 - **Step 10** waits for item 26, then her palm's lie in the map, then its readout
   again. Likely to come clear, not shown.
 - **The owner sees** walk_in from the side before and after; every figure changes.
+
+## SOLVER 20.13 item 26 corrected (Fable, 2026-12-19)
+
+Branch `fable-2013-21`. Docs only.
+
+- **My 34 cm was wrong** (a still cut at the waist). With the hips in view the recording
+  stands pelvises 34, chest middles 37, fronts 11, both upright; the app 35, 38.9, 18.6.
+  The skeletons agree; the 7 cm at the fronts is the bodies' depth.
+- **No change to posture, `max_lean` or `couple.distance`.** Cure 4.5's contact so the
+  lean works: 0 standing, up to 7 degrees walking, the middles 5 cm nearer.
+- **Step 10 was not blocked by distance.** Her forearm lies on his shoulder in the
+  recording; first her shoulder may rise up to 2.5 cm and the readout is made again;
+  a deeper rest on his shoulder would widen a limit and goes to the owner with stills.
