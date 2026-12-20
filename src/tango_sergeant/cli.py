@@ -363,12 +363,19 @@ def ref_sheet(
     feet: Annotated[bool, typer.Option(help="The lower half of the frame, unscaled.")] = False,
     columns: Annotated[int, typer.Option(help="Frames across a sheet.")] = 4,
     rows: Annotated[int, typer.Option(help="Frames down a sheet.")] = 3,
+    crop: Annotated[
+        str | None,
+        typer.Option(help="x:y:w:h in the video's pixels: that region, 640 px wide (hands, grip)."),
+    ] = None,
+    name: Annotated[str | None, typer.Option(help="Sheet file stem.")] = None,
 ) -> None:
     """Write timestamped contact sheets to out/ref/<id>/sheets/."""
     from .reference import contact_sheet
 
     try:
-        sheets = contact_sheet(video_id, start, duration, fps, feet, columns, rows)
+        sheets = contact_sheet(
+            video_id, start, duration, fps, feet, columns, rows, name=name, crop=crop
+        )
     except (ValueError, RuntimeError) as exc:
         raise _fail(str(exc)) from exc
     except subprocess.CalledProcessError as exc:

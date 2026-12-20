@@ -44,3 +44,9 @@ def test_any_video_makes_sheets(tmp_path):
     # From later in the video only what was asked for: no copies padding back to zero.
     sheets = video_sheet(clip, tmp_path / "sheets", "y", 1.0, 2.0, 2.0, columns=2, rows=2)
     assert [s.name for s in sheets] == ["y_01.png"]
+
+    # A region of the frame at full resolution, for hands and the grip; a malformed one is refused.
+    sheets = video_sheet(clip, tmp_path / "sheets", "z", 0.0, 1.0, 2.0, 2, 1, crop="40:30:200:150")
+    assert [s.name for s in sheets] == ["z_01.png"]
+    with pytest.raises(ValueError):
+        video_sheet(clip, tmp_path / "sheets", "w", 0.0, 1.0, 2.0, crop="40:30:200")

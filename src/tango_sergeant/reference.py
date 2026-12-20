@@ -35,16 +35,20 @@ def contact_sheet(
     columns: int = 4,
     rows: int = 3,
     name: str | None = None,
+    crop: str | None = None,
 ) -> list[Path]:
     """Frames from ``start`` for ``duration`` seconds at ``fps``, each stamped with its time in
     the video, tiled ``columns`` x ``rows`` a sheet. ``feet`` keeps the lower half of the frame
-    at full resolution; otherwise the frame is scaled to 480 px wide."""
+    at full resolution; ``crop`` ("x:y:w:h" in the video's pixels) keeps that region, scaled to
+    640 px wide; otherwise the frame is scaled to 480 px wide."""
     folder = ref_dir(video_id)
     video = folder / VIDEO
     if not video.exists():
         raise RuntimeError(f"no video for {video_id}: run `tango ref fetch {video_id}` first")
-    stem = name or f"{'feet' if feet else 'full'}_{start:g}s"
-    return video_sheet(video, folder / "sheets", stem, start, duration, fps, feet, columns, rows)
+    stem = name or f"{'crop' if crop else 'feet' if feet else 'full'}_{start:g}s"
+    return video_sheet(
+        video, folder / "sheets", stem, start, duration, fps, feet, columns, rows, crop
+    )
 
 
 def video_sheet(
@@ -57,13 +61,21 @@ def video_sheet(
     feet: bool = False,
     columns: int = 4,
     rows: int = 3,
+    crop: str | None = None,
 ) -> list[Path]:
     """Contact sheets of any video into ``sheets``/<stem>_NN.png (see ``contact_sheet``)."""
     _require("ffmpeg")
     sheets.mkdir(parents=True, exist_ok=True)
     for old in sheets.glob(f"{stem}_*.png"):
         old.unlink()
-    view = "crop=iw*0.6:ih*0.5:iw*0.15:ih*0.5" if feet else "scale=480:-1"
+    if crop is not None:
+        parts = crop.split(":")
+        if len(parts) != 4 or not all(p.isdigit() and int(p) >= 0 for p in parts):
+            raise ValueError(f"crop must be x:y:w:h in whole pixels, not {crop!r}")
+        x, y, w, h = parts
+        view = f"crop={w}:{h}:{x}:{y},scale=640:-2"
+    else:
+        view = "crop=iw*0.6:ih*0.5:iw*0.15:ih*0.5" if feet else "scale=480:-1"
     stamp = f"drawtext={_font()}text='%{{pts\\:hms}}':x=5:y=5:fontcolor=yellow:fontsize=16"
     subprocess.run(
         [
