@@ -45,3 +45,14 @@ test("two phones: a native side from before P18 falls back; a new one is used", 
   assert.deepEqual(await native.clockExchange({ count: 2 }), { via: "socket", samples: [], lost: 2, bad: 0 });
   assert.equal(await native.nativeNow(), 123);
 });
+test("pairing: openSettings and openCamera fall back on an older native side, and are used on a new one", async () => {
+  assert.equal(await native.openSettings("hotspot"), null);
+  assert.equal(await native.openCamera(), false);
+  const tango = globalThis.Capacitor.Plugins.TangoNative;
+  tango.openSettings = async ({ which }) => (calls.push(["openSettings", which]), { opened: which === "hotspot" ? "network" : which });
+  tango.openCamera = async () => calls.push(["openCamera"]);
+  for (const which of ["wifi", "location", "app"]) assert.equal(await native.openSettings(which), which);
+  assert.equal(await native.openSettings("hotspot"), "network", "a phone without a hotspot page");
+  assert.equal(await native.openCamera(), true);
+  assert.deepEqual(calls.at(-1), ["openCamera"]);
+});

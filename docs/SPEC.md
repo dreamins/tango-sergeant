@@ -1440,6 +1440,118 @@ a second Android phone:
   https://www.cmu.edu/dietrich/psychology/shinn/publications/pdfs/2001/2001jasa_litovsky.pdf :
   clicks fuse at 1 to 5 ms; the echo threshold for clicks is 2 to 10 ms.
 
+### Pairing guides the user **[new: the owner, 2026-12-19]**
+
+The owner, on a phone on mobile data with no Wi-Fi, tapped "Show a code" and got an empty
+code screen with one status line. In their words: "this user friendly shit should 'just
+work' it should guide".
+
+**The rule.** Every pairing screen that is not a short wait says ONE thing in one or two
+lines and has ONE primary button that does the next step. A status line alone is never
+the whole screen. The app takes the step itself where it can (it does not show a code it
+cannot make, it retries by itself when the user comes back from Android's settings), and
+a wait that does not end turns into a screen with a button. This replaces what the user
+sees in "Pairing: a QR code, then Wi-Fi" above; the networks, the code and the clock are
+as written there.
+
+**How it is built.** One DOM-free function, `pairGuide(situation)` in a module Node can
+test, returns `{say, primary, secondary, wait}` for each state below; `pairui.js` draws
+that and nothing else on the pairing screens. `primary` is a label and an action;
+`secondary` is at most one quiet text link; `wait` is a progress line with its time
+limit and the state it becomes. "Back" on every screen returns to the two first buttons
+and closes the listener and the hotspot.
+
+**The host** ("Show a code"):
+
+| State | When | Says | Primary | Then |
+|---|---|---|---|---|
+| H1 code, shared Wi-Fi | the phone has a Wi-Fi address | "Your partner points their camera at this code." | "It doesn't connect" | H2 |
+| H2 hotspot offer | no Wi-Fi address (straight from "Show a code", no code screen), or from H1 | "No Wi-Fi you both reach here. This phone can open its own, just for the two of you." and the one sentence about Android's permission | "Open hotspot" | H3 |
+| H3 opening | after "Open hotspot" | wait: "Opening the hotspot…" (15 s) | none | H4, or H5, H6, H7 |
+| H4 code, hotspot | the hotspot is up | "Your partner points their camera at this code. Their phone joins by itself." | "It doesn't connect" | H7 |
+| H5 permission refused | Android refused the permission | "Android asks this permission for any hotspot. The app locates nothing." | "Allow" (asks again; if Android no longer asks, opens the app's settings page) | H3 on return |
+| H6 location off | Android requires Location on | "Turn Location on for a moment. Android needs it to open a hotspot." | "Open Location settings" | H3 on return |
+| H7 by hand | the hotspot cannot start on this phone, timed out, or H4 did not connect | "Open this phone's own hotspot, then come back." | "Open hotspot settings" | H1 by itself when an address appears |
+| H8 cannot listen | the phone could not open its port | "Could not start. Close other copies of the app." | "Try again" | H1 or H2 |
+
+- On H2 and H7 the app looks at `deviceNetwork()` every 2 seconds, and on every return to
+  the app; when an address appears it shows the code without being asked.
+- H7's code carries no network name (the app cannot read the phone's own hotspot name),
+  so under the code it says: "Your partner joins this phone's hotspot in their Wi-Fi
+  settings first." The three steps of today's `HOTSPOT_BY_HAND` stay as the secondary
+  link "Show me how".
+- The QR box and the typed lines exist only on H1, H4 and H7 with an address.
+
+**The joiner** ("Join your partner"):
+
+| State | When | Says | Primary | Then |
+|---|---|---|---|---|
+| J1 scan | first screen | "Point this phone's camera at your partner's code." | "Open the camera" | the code's link opens the app at J3 or J4 |
+| J2 typed | secondary "Type it instead" | "Type the line under your partner's code." | "Join" | J3 or J4, or J7 |
+| J3 joining the hotspot | the code names a network | wait: "Joining your partner's hotspot…" (20 s) | none | J4, or J5 |
+| J4 reaching | on the network | wait: "Finding your partner…" (4 s an address) | none | connected, or J6, J8 |
+| J5 hotspot not joined | Android did not join it | "Join the Wi-Fi NAME yourself. Password: PASSWORD." | "Open Wi-Fi settings" | J4 by itself on return |
+| J6 no answer | no address answered | "Your partner's phone didn't answer: you are on different networks. Ask them to tap It doesn't connect, then scan again." | "Scan again" | J1 |
+| J7 not a code | the text does not parse | "That is not a code from this app." | "Try again" | J1 or J2 |
+| J8 apps differ | the link was refused for its version | "Your two apps are different versions. Update both, then pair again." | "Update the app" | the store page or the site |
+
+**Both phones, once the link is up:**
+
+| State | When | Says | Primary |
+|---|---|---|---|
+| C1 connected | the clock exchange is done | "Connected. You lead, your partner follows." (or the other way) | "Ready" (the lobby as it is) |
+| C2 the partner lacks the drill | a drill is chosen that the other phone does not have, on the phone that has it | "Your partner doesn't have DRILL." | "Send it (SIZE)" |
+| C3 receiving | on the other phone meanwhile | wait: "Getting DRILL from your partner…" with its progress | "Cancel" |
+| C4 cannot be sent | the drill may not be sent, or the sending failed twice | "Pick a drill you both have." | "Show the drills we both have" |
+| C5 link lost | no packet for the time "When something goes wrong in a run" sets | "Lost your partner." | "Reconnect" (dials the same code again; the host shows its code again) |
+
+**Who leads, from the first screen** (the owner, 2026-12-19: it is unclear who leads and
+who follows; today the roles show only in the lobby).
+
+- The first pairing screen, above its two buttons, says this phone's role from its role
+  setting: "You lead." or "You follow.", with the quiet link "Swap" beside it. "Swap"
+  changes the role setting there and then, before any code is shown.
+- The two buttons carry it: "Show a code" keeps this phone's role; under "Join your
+  partner" one line says "You take the other role than your partner's phone."
+- Every code screen (H1, H4, H7) says under the code: "You lead, your partner follows."
+  (or the other way), with "Swap" beside it. Swapping there does not change the code.
+- The joiner's waits (J3, J4) say nothing of roles, since the joiner's role is the
+  host's to give; C1 says it on both phones in the same words, each from its own side,
+  and "Swap roles" stays in the lobby as it is, working from either phone.
+- One rule holds it together, as "Roles" above has it: the host keeps its setting, the
+  joiner gets the other. If both phones are set to the same role, the joiner's screen
+  at C1 says so once: "Your partner's phone leads, so this one follows for now."
+- Acceptance, added: the role sentence is on the first pairing screen and on every code
+  screen; "Swap" before the code changes what C1 says on both phones; `pairGuide`
+  returns the role sentence for those states and the Node tests check both roles.
+
+**What the wrapper must add** (`native.js` and the Android side): `openSettings(which)`
+for `wifi`, `hotspot`, `location` and `app`, and `openCamera()`. Where a phone has no
+page for the hotspot, `hotspot` opens the network settings and H7 says so in its "Show
+me how". **Unverified:** that the hotspot's settings page can be opened directly on the
+owner's and the partner's phones; item 1 of the acceptance finds out.
+
+**In a browser** nothing changes: it pairs with the computer only, and its one screen
+says so with "Join" as its button.
+
+**Copy.** Sentences as in the tables, no technical words (no "address", "port", "SSID",
+"LAN"); "hotspot" and "Wi-Fi" are the only network words. Errors from Android are not
+shown raw: they pick a state.
+
+**Acceptance.**
+
+1. Node tests of `pairGuide`: every state above has a sentence and exactly one primary
+   action (C3 and the waits have their limit and next state); no state returns only a
+   status.
+2. On the owner's phone on mobile data with Wi-Fi off: "Show a code" shows H2, never an
+   empty code; "Open hotspot" then shows a code. Two taps from "Dance together" to a
+   code, and the partner's phone connects from one scan.
+3. With the permission refused once, and with Location off: H5 and H6 appear, their
+   buttons open the right page, and coming back carries on without another tap.
+4. Both phones on one Wi-Fi that isolates its clients: the joiner sees J6, the host's
+   "It doesn't connect" leads to a hotspot code, and the second scan connects.
+5. A drill only one phone has: C2 on that phone, C3 on the other, then the lobby.
+
 ### The public preview and the sequence card **[new: owner decision, 2026-12-07]**
 
 The owner made the repository public and wants a page on GitHub Pages where he can look at the

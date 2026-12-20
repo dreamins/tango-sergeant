@@ -307,21 +307,16 @@
            types the line under it. P18 stage B. -->
       <h2>Dance together</h2>
       <p id="pair-disclaimer" class="hint"></p>
-      <div id="pair-choose" class="stack">
-        <button id="pair-host" class="primary">Show a code</button>
-        <p id="pair-host-note" class="hint">Your partner's phone scans it with its camera.</p>
-        <button id="pair-join">Join your partner</button>
-      </div>
-      <div id="pair-show" class="stack" hidden>
+      <!-- SPEC 11, "Pairing guides the user": pairui.js draws what pairguide.js says for the
+           state, one sentence and one primary button. -->
+      <p id="pair-say"></p>
+      <div id="pair-code-box" class="stack" hidden>
         <div id="pair-qr" class="qr"></div>
-        <p class="hint">Scan this with your partner's phone camera, or type a line on it:</p>
         <pre id="pair-lines" class="diag"></pre>
-        <button id="pair-hotspot">No Wi-Fi here? Open a hotspot</button>
-        <p id="pair-hotspot-text" class="hint" hidden></p>
-        <div id="pair-hotspot-ask" class="row" hidden><button id="pair-hotspot-go" class="primary">Continue</button><button id="pair-hotspot-cancel">Cancel</button></div>
+        <p id="pair-under" class="hint" hidden></p>
       </div>
+      <div id="pair-role" class="row roles" hidden><p id="pair-role-text"></p><button id="pair-swap" class="link">Swap</button></div>
       <div id="pair-enter" class="stack" hidden>
-        <p id="pair-enter-how" class="hint"></p>
         <label>Code or line
           <input id="pair-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.20:47100 abcd-efgh-jkmn" />
         </label>
@@ -331,9 +326,13 @@
             <option value="host">hosts: tango sync pair --role joiner</option>
           </select>
         </label>
-        <button id="pair-connect" class="primary">Join</button>
       </div>
-      <p id="pair-status"></p>
+      <p id="pair-wait" class="hint" hidden></p>
+      <button id="pair-primary" class="primary" hidden></button>
+      <button id="pair-other" hidden></button>
+      <p id="pair-other-note" class="hint" hidden></p>
+      <button id="pair-secondary" class="link" hidden></button>
+      <p id="pair-how" class="hint" hidden></p>
       <button id="pair-back">Back</button>
     </main>
 
@@ -345,6 +344,7 @@
       <h3>Drill</h3>
       <div id="lobby-drills"></div>
       <p id="lobby-notice" class="notice"></p>
+      <button id="lobby-act" hidden></button>
       <div id="lobby-send-ask" class="stack" hidden>
         <p id="lobby-send-text"></p>
         <div class="row"><button id="lobby-send-yes" class="primary">Send</button><button id="lobby-send-no">Cancel</button></div>

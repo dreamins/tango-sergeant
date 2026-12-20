@@ -1,6 +1,8 @@
 package app.tangosergeant;
 
+import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -17,6 +19,7 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
+import android.net.Uri;
 import android.net.wifi.SoftApConfiguration;
 import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiManager;
@@ -24,6 +27,8 @@ import android.net.wifi.WifiNetworkSpecifier;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.WindowManager;
 import androidx.core.content.ContextCompat;
@@ -401,8 +406,14 @@ public class TangoNativePlugin extends Plugin {
 
     @PermissionCallback
     private void hotspotPermission(PluginCall call) {
-        if (getPermissionState(hotspotAlias()) == PermissionState.GRANTED) openHotspot(call);
-        else call.reject("The permission was not given.", "denied");
+        if (getPermissionState(hotspotAlias()) == PermissionState.GRANTED) {
+            openHotspot(call);
+            return;
+        }
+        // Android shows its dialog no more once refused for good: then only the app's settings page.
+        String permission = Build.VERSION.SDK_INT >= 33 ? "android.permission.NEARBY_WIFI_DEVICES" : "android.permission.ACCESS_FINE_LOCATION";
+        boolean asks = getActivity() != null && getActivity().shouldShowRequestPermissionRationale(permission);
+        call.reject("The permission was not given.", asks ? "denied" : "denied-always");
     }
 
     private void openHotspot(PluginCall call) {
@@ -465,6 +476,71 @@ public class TangoNativePlugin extends Plugin {
         r.put("ssid", ssid);
         r.put("password", password);
         call.resolve(r);
+    }
+
+    // ---------- pairing guides the user (SPEC 11) ----------
+
+    /** Start `intent` from the app; false when the phone has no page for it. */
+    private boolean launch(Intent intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getContext().startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.w("TangoSergeant", "no page for " + intent, e);
+            return false;
+        }
+    }
+
+    /**
+     * {which: "wifi" | "hotspot" | "location" | "app"}: opens Android's page, resolves {opened}.
+     * The hotspot has no public page: Android's tether settings by action, then by component, then
+     * the network settings ("network"), which every phone has.
+     */
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        String which = call.getString("which", "");
+        String opened = which;
+        boolean ok;
+        switch (which) {
+            case "wifi":
+                ok = launch(new Intent(Settings.ACTION_WIFI_SETTINGS));
+                break;
+            case "location":
+                ok = launch(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                break;
+            case "app":
+                ok = launch(
+                    new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getContext().getPackageName(), null))
+                );
+                break;
+            case "hotspot":
+                ok =
+                    launch(new Intent("android.settings.TETHER_SETTINGS")) ||
+                    launch(new Intent().setComponent(new ComponentName("com.android.settings", "com.android.settings.TetherSettings")));
+                if (!ok) {
+                    opened = "network";
+                    ok = launch(new Intent(Settings.ACTION_WIRELESS_SETTINGS)) || launch(new Intent(Settings.ACTION_SETTINGS));
+                }
+                break;
+            default:
+                call.reject("which is one of wifi, hotspot, location, app");
+                return;
+        }
+        if (!ok) {
+            call.reject("The phone has no such page.", "none");
+            return;
+        }
+        JSObject r = new JSObject();
+        r.put("opened", opened);
+        call.resolve(r);
+    }
+
+    /** Opens the phone's camera app; its QR reader opens the partner's tangosergeant: link here. */
+    @PluginMethod
+    public void openCamera(PluginCall call) {
+        if (launch(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))) call.resolve();
+        else call.reject("The phone has no camera app.", "none");
     }
 
     @PluginMethod
