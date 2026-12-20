@@ -1728,6 +1728,25 @@ class Dancer:
                 out.append((m.translation.copy(), tip, FINGER_RADIUS[self.role]))
         return out
 
+    def lift_shoulder(self, s: str, posed: dict[str, Matrix], lift: float) -> None:
+        """Raise the shoulder joint by ``lift`` (m), turning the clavicle up about the level line
+        across it (20.13 item 23, step 10: her shoulder rises as she reaches over his)."""
+        name = f"clavicle_{s}"
+        clav = posed[name] if name in posed else self.carried(name, posed)
+        head = clav.translation.copy()
+        shoulder = self.carried(f"upperarm_{s}", {**posed, name: clav}).translation
+        arm = shoulder - head
+        axis = arm.cross(UP)
+        if axis.length < 1e-9 or arm.length < 1e-6 or lift <= 0.0:
+            return
+        angle = math.asin(min(1.0, lift / arm.length))
+        for sign in (1.0, -1.0):
+            turned = rotate_about(clav, axis.normalized(), sign * angle)
+            up = self.carried(f"upperarm_{s}", {**posed, name: turned}).translation.z
+            if up > shoulder.z:
+                posed[name] = turned
+                return
+
     def protract(self, s: str, posed: dict[str, Matrix], target: Vector) -> None:
         """Bring the shoulder toward a wrist target out of the arm's reach, turning the clavicle
         (the shoulder blade comes forward in an embrace), by at most PROTRACT."""
@@ -2630,6 +2649,7 @@ MAP_PALM: list = []
 PALM_FROM_WRIST = 0.045
 STEP10_ELBOW = 0.10  # step 10, point 3: her elbow at the most this over her own shoulder
 STEP10_REACH = 0.97  # step 10 corrected, point 2: her arm at the most this share of its length
+HER_SHOULDER_LIFT = 0.025  # step 10 corrected, way 1: her left shoulder up this much at the most
 
 
 def find_her_home(
@@ -2666,6 +2686,16 @@ def find_her_home(
             "the bake stops here (the map goes to the designer: a question of couple.distance)"
         )
     step10_map(rows, lp, foll, fp, o, f, r)
+    # 20.13 item 23, step 10 corrected (readout): her left shoulder lifted HER_SHOULDER_LIFT and
+    # her palm laid fingers to his spine; home above is the map's as before.
+    lifted = dict(fp)
+    foll.lift_shoulder("l", lifted, HER_SHOULDER_LIFT)
+    print(
+        f"NOTE step 10 map, her shoulder lifted {HER_SHOULDER_LIFT * 100:.1f} cm (got "
+        f"{(foll.shoulder('left', lifted).z - foll.shoulder('left', fp).z) * 100:.1f}), "
+        "fingers to his spine:"
+    )
+    step10_map(her_map(lead, lp, foll, lifted, ff, line, cfg, True), lp, foll, lifted, o, f, r)
     i, j = home
     HER_HOME.update(
         t=i / (MAP_TS - 1), phi=math.radians(j * MAP_PHI_STEP), shift=i / (MAP_TS - 1) - s_wish
@@ -3645,13 +3675,17 @@ def her_elbow(
 
 
 def her_hand_at(
-    lead: Dancer, lp: dict, foll: Dancer, line: list[Vector], s: float, shape
+    lead: Dancer, lp: dict, foll: Dancer, line: list[Vector], s: float, shape, to_spine=False
 ) -> tuple[Vector, Vector, Vector]:
-    """Her hand laid on him at the fraction ``s`` of her track: wrist, palm, fingers."""
+    """Her hand laid on him at the fraction ``s`` of her track: wrist, palm, fingers; with
+    ``to_spine`` (20.13 item 23, step 10) the fingers level toward his spine."""
     wrist = track_point(line, s * track_length(line))
     palm = lp["upperarm_r"].translation - wrist
     palm = palm.normalized() if palm.length > 1e-6 else -lead.chest(lp)[1]
     fingers = -lead.chest(lp)[1]
+    if to_spine:
+        fingers = lead.chest(lp)[0] - wrist
+        fingers.z = 0.0
     fingers = fingers - palm * fingers.dot(palm)
     fingers = fingers.normalized() if fingers.length > 1e-6 else UP
     return lay_hand(foll, "left", lambda p: lead.body.gap(lp, p, 0.0, shape), wrist, palm, fingers)
@@ -3919,7 +3953,14 @@ def her_table(
 
 
 def her_map(
-    lead: Dancer, lp: dict, foll: Dancer, fp: dict, ff, line: list[Vector], cfg: dict
+    lead: Dancer,
+    lp: dict,
+    foll: Dancer,
+    fp: dict,
+    ff,
+    line: list[Vector],
+    cfg: dict,
+    to_spine: bool = False,
 ) -> list[list[tuple[float, str, bool, float]]]:
     """17.8's map at one pose, his arm as solved: for each place of her track and each turn of
     her elbow, (depth of her limb in him, m; what of it and in what; her arm under his; her
@@ -3934,7 +3975,7 @@ def her_map(
     MAP_ELBOW.clear()
     MAP_PALM.clear()
     for i in range(MAP_TS):
-        wrist, palm, fingers = her_hand_at(lead, lp, foll, line, i / (MAP_TS - 1), shape)
+        wrist, palm, fingers = her_hand_at(lead, lp, foll, line, i / (MAP_TS - 1), shape, to_spine)
         MAP_PALM.append(wrist + fingers * PALM_FROM_WRIST)
         MAP_ELBOW.append([])
         row = []
