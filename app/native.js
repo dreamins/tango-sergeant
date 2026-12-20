@@ -273,6 +273,41 @@ export async function leaveWifi() {
 }
 
 /**
+ * Open one of Android's settings pages (SPEC 11, "Pairing guides the user"): `which` is "wifi",
+ * "hotspot", "location" or "app" (this app's page, for a permission Android no longer asks).
+ * Resolves the page opened ("network" where a phone has no hotspot page), or null where there is
+ * none: a browser, or a native side from before this.
+ */
+export async function openSettings(which) {
+  if (!Tango?.openSettings) return null;
+  try {
+    return (await Tango.openSettings({ which })).opened || which;
+  } catch {
+    return null;
+  }
+}
+
+/** Open the phone's camera app, which reads the partner's code and opens its link here. */
+export async function openCamera() {
+  if (!Tango?.openCamera) return false;
+  try {
+    await Tango.openCamera();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Run `fn` each time the app comes back to the front (after Android's settings, the camera). */
+export function onResume(fn) {
+  if (App) {
+    App.addListener("resume", () => fn());
+    return;
+  }
+  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && fn());
+}
+
+/**
  * A pairing link opened the app (the camera app scanned the partner's code): `fn(url)` now
  * for the link that started the app, and for every one after.
  */

@@ -398,6 +398,9 @@ input[type="text"] { font: inherit; font-size: 1.05rem; background: transparent;
 .qr { align-self: center; background: #fff; padding: 12px; border-radius: 4px; line-height: 0; }
 .qr svg { width: min(68vw, 280px); height: auto; display: block; }
 #pair-lines { margin: 0; user-select: text; }
+#pair-say { margin: 0; line-height: 1.5; }
+button.link { width: auto; background: none; border: none; padding: 4px 0; color: var(--dim);
+  text-decoration: underline; align-self: center; }
 .notice { margin: 0; line-height: 1.5; color: var(--fg); min-height: 1.5em; }
 #pair-note { text-align: center; }
 .roles { grid-template-columns: 1fr auto; align-items: center; }

@@ -23,6 +23,9 @@ import {
   nativeWire,
   onOutputChange,
   onPairLink,
+  onResume,
+  openCamera,
+  openSettings,
   startHotspot,
   stopHotspot,
 } from "./native.js";
@@ -40,14 +43,15 @@ import {
 } from "./pairclock.js";
 import { DEFAULT_PORT, codeAddresses, newKey, pairLink, parsePair, textLines } from "./paircode.js";
 import { FROM_PARTNER, SEND_NOTICE, drillRows, inventory, sendLabel } from "./pairdrills.js";
-import { PairLink } from "./pairlink.js";
+import { HOTSPOT_MS, JOIN_WIFI_MS, POLL_MS, REACH_MS, byHand, hostStart, hotspotFailed, pairGuide } from "./pairguide.js";
+import { PairLink, UPDATE_APP } from "./pairlink.js";
 import { forPhone, newSession, receive } from "./pairsession.js";
 import { HttpWire } from "./pairwire.js";
 import { qrSvg } from "./qr.js";
 import { chooseBuild, repStart } from "./session.js";
 import { screenAt } from "./plan.js";
 import { CLICK, INTERVAL_MS, TapStore, clickSamples, median } from "./tapalong.js";
-import { DISCLAIMER, HOTSPOT_BEFORE, HOTSPOT_BY_HAND, HOTSPOT_LOCATION_OFF, HOTSPOT_REFUSED, linkRefusal } from "./syncwords.js";
+import { DISCLAIMER, linkRefusal } from "./syncwords.js";
 import { Receiver, Sender, sha256Hex } from "./transfer.js";
 
 const $ = (id) => document.getElementById(id);
@@ -123,20 +127,155 @@ function contextTime(at) {
 
 // ---------- pairing ----------
 
-function setStatus(text) {
-  $("pair-status").textContent = text;
+// The pairing screens draw what pairGuide says for `at`, the situation; nothing else.
+let at = { state: "first" };
+let sdk = null; // Android's version, for H2's permission sentence
+let poll = 0; // H2 and H7 look for an address every POLL_MS
+let onReturn = null; // what to do when the app comes back from Android's settings
+let denial = ""; // the hotspot permission's last refusal: "denied" | "denied-always"
+let noHotspotPage = false; // the hotspot settings opened the network settings instead
+let joinCode = null; // the code the joiner dials (J5 and Reconnect dial it again)
+let wanted = null; // the joiner's role setting before the host gave it the other (C1)
+
+function draw(state, extra = {}) {
+  at = { state, ...extra };
+  const g = pairGuide({ ...at, role: api.role(), sdk, noHotspotPage });
+  const show = (id, on) => ($(id).hidden = !on);
+  $("pair-say").textContent = g.wait || g.say === g.roles ? "" : g.say;
+  show("pair-say", !g.wait && g.say !== g.roles);
+  $("pair-wait").textContent = g.wait ? g.wait.say : "";
+  show("pair-wait", Boolean(g.wait));
+  show("pair-code-box", g.code && Boolean(code?.addresses.length));
+  if (g.code && code?.addresses.length) {
+    $("pair-qr").innerHTML = qrSvg(pairLink(code), { scale: 6 });
+    $("pair-lines").textContent = textLines(code).join("\n");
+  } else {
+    $("pair-qr").replaceChildren();
+    $("pair-lines").textContent = "";
+  }
+  $("pair-under").textContent = g.under;
+  show("pair-under", Boolean(g.under));
+  $("pair-role-text").textContent = g.roles || "";
+  show("pair-role", Boolean(g.roles));
+  show("pair-enter", state === "J2" || state === "browser");
+  $("pair-as-box").hidden = isApp;
+  for (const [id, a] of [
+    ["pair-primary", g.primary],
+    ["pair-other", g.other],
+    ["pair-secondary", g.secondary],
+  ]) {
+    $(id).textContent = a?.label || "";
+    $(id).dataset.action = a?.action || "";
+    show(id, Boolean(a));
+  }
+  $("pair-primary").disabled = false;
+  $("pair-other-note").textContent = g.other?.note || "";
+  show("pair-other-note", Boolean(g.other?.note));
+  $("pair-how").textContent = extra.detail || "";
+  show("pair-how", Boolean(extra.detail));
+  clearInterval(poll);
+  poll = 0;
+  if ((state === "H2" || state === "H7") && !at.address && !at.seen) {
+    // Only an address the phone did not have here counts: not the Wi-Fi that did not connect.
+    const here = at;
+    deviceNetwork().then((n) => (here.seen = codeAddresses(n.addresses)));
+  }
+  if (state === "H2" || state === "H7") poll = setInterval(lookForAddress, POLL_MS);
 }
 
 export async function openPair() {
   api.show("pair");
   $("pair-disclaimer").textContent = DISCLAIMER;
-  $("pair-choose").hidden = false;
-  $("pair-show").hidden = $("pair-enter").hidden = true;
-  $("pair-host").hidden = !isApp;
-  $("pair-host-note").hidden = !isApp;
-  $("pair-join").textContent = isApp ? "Join your partner" : "Pair with the computer";
-  setStatus("");
+  onReturn = null;
+  draw(isApp ? "first" : "browser");
+  if (!isApp) $("pair-code").value = localStorage.getItem("pairCode") || "";
   output = await audioOutput();
+}
+
+/** What each primary, secondary and second button does. */
+async function act(action) {
+  switch (action) {
+    case "host":
+      return host();
+    case "join":
+      wanted = api.role();
+      return draw("J1");
+    case "camera":
+      if (!(await openCamera())) draw("J2");
+      return;
+    case "typed":
+      $("pair-code").value = localStorage.getItem("pairCode") || "";
+      return draw("J2");
+    case "join-typed":
+      return join($("pair-code").value);
+    case "scan":
+      return draw(isApp ? "J1" : "browser");
+    case "hotspot-offer":
+      return draw("H2");
+    case "hotspot":
+      return hotspotGo();
+    case "by-hand":
+      await stopHotspot(); // the phone's own hotspot takes the place of the app's
+      return draw("H7", { address: false });
+    case "allow":
+      if (denial === "denied-always") {
+        onReturn = hotspotGo;
+        if (!(await openSettings("app"))) onReturn = null;
+        return;
+      }
+      return hotspotGo();
+    case "settings-location":
+      onReturn = hotspotGo;
+      await openSettings("location");
+      return;
+    case "settings-hotspot": {
+      onReturn = lookForAddress;
+      const opened = await openSettings("hotspot");
+      if (opened === "network") noHotspotPage = true;
+      return;
+    }
+    case "how":
+      $("pair-how").textContent = byHand(noHotspotPage);
+      $("pair-how").hidden = !$("pair-how").hidden;
+      return;
+    case "settings-wifi":
+      onReturn = () => joinCode && reach(joinCode);
+      await openSettings("wifi");
+      return;
+    case "update":
+      location.href = isApp ? STORE : "./";
+      return;
+  }
+}
+
+const STORE = "https://play.google.com/store/apps/details?id=app.tangosergeant";
+
+/** "Swap" on the first screen and the code screens: the role setting, there and then. */
+function swapRole() {
+  api.settings.role = api.role() === "leader" ? "follower" : "leader";
+  api.save();
+  $("role").value = api.settings.role;
+  draw(at.state, at);
+}
+
+/** Back from Android's settings or the camera: carry on without another tap. */
+function returned() {
+  if ($("pair").hidden || !onReturn) return;
+  const go = onReturn;
+  onReturn = null;
+  go();
+}
+
+/** H2 and H7: when the phone gets an address, the code shows without being asked. */
+async function lookForAddress() {
+  if ($("pair").hidden || !code || (at.state !== "H2" && at.state !== "H7")) return;
+  if (!at.seen || (at.state === "H7" && at.address)) return;
+  const seen = at.seen;
+  const addresses = codeAddresses((await deviceNetwork()).addresses).filter((a) => !seen.includes(a));
+  if (!addresses.length) return;
+  code = { ...code, addresses, ssid: null, password: null };
+  // On H7 the address is the phone's own hotspot, whose name the app cannot read.
+  draw(at.state === "H7" ? "H7" : "H1", { address: true });
 }
 
 async function contentId() {
@@ -190,92 +329,89 @@ function closeLink() {
   wire = null;
 }
 
-/** The host (the app only): listen, and show the code. */
+/** The host (the app only): listen, then the code on shared Wi-Fi or the hotspot offer. */
 async function host() {
+  $("pair-primary").disabled = true;
+  closeLink();
+  wanted = null;
   tieMs = await measureTie();
   const key = newKey();
   wire = nativeWire({ onPacket: (p) => link?.receive(p) });
+  let port;
   try {
-    const port = await wire.listen({ port: DEFAULT_PORT, key });
+    port = await wire.listen({ port: DEFAULT_PORT, key });
     await newLink("host", true, (p) => wire.send(p));
-    code = { addresses: codeAddresses((await deviceNetwork()).addresses), port, key };
   } catch (err) {
-    setStatus(`The phone could not listen: ${err?.message || err}`);
+    console.warn("pair listen:", err);
+    draw("H8");
     return;
   }
-  showCode();
-}
-
-function showCode() {
-  $("pair-choose").hidden = true;
-  $("pair-show").hidden = false;
-  const none = !code.addresses.length;
-  $("pair-qr").hidden = $("pair-lines").hidden = none; // no empty boxes without a code
-  if (none) {
-    $("pair-qr").replaceChildren();
-    $("pair-lines").textContent = "";
-    setStatus("This phone is on no Wi-Fi. Join one both phones can reach, or open a hotspot.");
-    return;
-  }
-  $("pair-qr").innerHTML = qrSvg(pairLink(code), { scale: 6 });
-  $("pair-lines").textContent = textLines(code).join("\n");
-  setStatus("Waiting for your partner…");
-}
-
-async function hotspotAsk() {
   const net = await deviceNetwork();
-  $("pair-hotspot-text").textContent = net.sdk && net.sdk >= 33 ? HOTSPOT_BEFORE.nearby : HOTSPOT_BEFORE.location;
-  $("pair-hotspot-text").hidden = $("pair-hotspot-ask").hidden = false;
+  sdk = net.sdk;
+  code = { addresses: codeAddresses(net.addresses), port, key };
+  draw(hostStart(code.addresses));
 }
 
+/** H3: open the app's hotspot; Android's answer picks the next state. */
 async function hotspotGo() {
-  $("pair-hotspot-ask").hidden = true;
-  setStatus("Opening a hotspot…");
+  draw("H3");
+  const asked = performance.now();
+  const late = setTimeout(() => at.state === "H3" && draw("H7", { address: false }), HOTSPOT_MS);
   try {
     const h = await startHotspot();
-    await new Promise((r) => setTimeout(r, 800)); // its address comes up
-    code = { ...code, addresses: codeAddresses((await deviceNetwork()).addresses), ssid: h.ssid, password: h.password };
-    $("pair-hotspot-text").textContent = `Hotspot ${h.ssid}, password ${h.password}. Your partner's phone joins it from the code.`;
-    showCode();
+    const end = performance.now() + 3000; // its address comes up
+    let addresses = [];
+    while (!addresses.length && performance.now() < end) {
+      await new Promise((r) => setTimeout(r, 400));
+      addresses = codeAddresses((await deviceNetwork()).addresses);
+    }
+    clearTimeout(late);
+    if (at.state !== "H3" && !(at.state === "H7" && !at.address)) return; // moved on meanwhile
+    code = { ...code, addresses, ssid: h.ssid, password: h.password };
+    draw(addresses.length ? "H4" : "H7", { address: false });
   } catch (err) {
-    const why = err?.code === "location-off" ? HOTSPOT_LOCATION_OFF : err?.code === "denied" ? HOTSPOT_REFUSED : `${err?.message || err}`;
-    $("pair-hotspot-text").textContent = [why, "By hand:", ...HOTSPOT_BY_HAND.map((s, i) => `${i + 1}. ${s}`)].join(" ");
-    setStatus("");
+    clearTimeout(late);
+    denial = err?.code || "";
+    console.warn("hotspot:", err?.code, err?.message, Math.round(performance.now() - asked), "ms");
+    if (at.state === "H3" || at.state === "H7") draw(hotspotFailed(err));
   }
 }
 
-function enterCode() {
-  $("pair-choose").hidden = true;
-  $("pair-enter").hidden = false;
-  $("pair-as-box").hidden = isApp;
-  $("pair-enter-how").textContent = isApp
-    ? "Scan your partner's code with this phone's camera app: it opens here. Or type the line under the code."
-    : "In a browser the app pairs only with your computer. Run tango sync pair there and type the line it shows.";
-  $("pair-code").value = localStorage.getItem("pairCode") || "";
-}
-
-/** The joiner (or a browser): dial the code's addresses in turn, measure the clock, go. */
-async function join(text = $("pair-code").value) {
+/** The joiner (or a browser): join the code's hotspot if it names one, then reach the partner. */
+async function join(text) {
   let c;
   try {
     c = parsePair(text);
-  } catch (err) {
-    setStatus(err.message);
+  } catch {
+    draw("J7");
     return;
   }
   localStorage.setItem("pairCode", text.trim());
-  $("pair-connect").disabled = true;
-  try {
-    if (c.ssid && isApp) {
-      setStatus(`Joining the Wi-Fi ${c.ssid}…`);
-      await joinWifi({ ssid: c.ssid, password: c.password }).catch((err) => {
-        throw new Error(`The phone did not join ${c.ssid} (${err?.message || err}). Join it in Android's Wi-Fi settings, password ${c.password}, then Join again.`);
-      });
+  joinCode = c;
+  if (c.ssid && isApp) {
+    draw("J3");
+    try {
+      await Promise.race([
+        joinWifi({ ssid: c.ssid, password: c.password }),
+        new Promise((_, no) => setTimeout(() => no(new Error("timed out")), JOIN_WIFI_MS)),
+      ]);
+    } catch (err) {
+      console.warn("join Wi-Fi:", err?.code, err?.message);
+      onReturn = () => reach(c);
+      draw("J5", { ssid: c.ssid, password: c.password });
+      return;
     }
+  }
+  await reach(c);
+}
+
+/** J4: dial the code's addresses in turn, measure the clock, go. */
+async function reach(c) {
+  draw("J4");
+  try {
     tieMs = await measureTie();
     const role = isApp ? "joiner" : $("pair-as").value;
     for (const host of c.addresses) {
-      setStatus(`Reaching ${host}…`);
       closeLink();
       const target = { host, port: c.port, key: c.key };
       if (isApp) {
@@ -287,21 +423,19 @@ async function join(text = $("pair-code").value) {
       await newLink(role, false, (p) => wire.send(p));
       wire.start();
       link.start();
-      const up = await waitFor(() => link.state !== "connecting", 4000);
+      const up = await waitFor(() => link.state !== "connecting", REACH_MS);
       if (up && link.state === "up") {
         peer = target;
         await exchange(40);
         return;
       }
-      if (link?.state === "refused") return;
+      if (link?.state === "refused") return; // onEvent drew it
     }
-    setStatus("Your partner's phone did not answer. Both phones on the same Wi-Fi? Try the code again.");
-    closeLink();
   } catch (err) {
-    setStatus(err.message);
-  } finally {
-    $("pair-connect").disabled = false;
+    console.warn("pair reach:", err);
   }
+  closeLink();
+  draw("J6");
 }
 
 const waitFor = (cond, ms) =>
@@ -318,9 +452,9 @@ async function exchange(count) {
   const stats = exchangeStats(r.samples);
   const why = verdict(stats);
   if (count >= 40 && why) {
-    setStatus(linkRefusal(stats));
     closeLink();
     api.show("pair");
+    draw("J6", { detail: linkRefusal(stats) });
     return false;
   }
   if (!why) link?.setClock(stats);
@@ -334,15 +468,16 @@ function onEvent(e) {
       else waitFor(() => link?.clock, 8000).then((ok) => ok && startSession());
       break;
     case "refused":
-      setStatus(e.why);
-      api.show("pair");
       closeLink();
+      api.show("pair");
+      draw(e.why === UPDATE_APP ? "J8" : "J6");
       break;
     case "lost":
       linkLost();
       break;
     case "back":
       setNotice("");
+      if (!$("pair").hidden && self === "host") openLobby(); // after the host's Reconnect
       if (!$("lobby").hidden) drawLobby();
       break;
     case "closed":
@@ -477,14 +612,16 @@ async function openLobby() {
 function drawLobby() {
   if (!link) return;
   const s = shared.state;
-  const partner = s.roles[self] ? (s.roles[self] === "leader" ? "follows" : "leads") : "";
   $("lobby-link").textContent =
     link.state === "up"
       ? `Paired${link.clock ? ` · clocks within ${(link.clock.agree ?? 0).toFixed(1)} ms` : ""}${self === "host" ? " · you host" : ""}`
       : link.state === "lost"
         ? "Link lost: waiting for your partner's phone…"
         : link.why || link.state;
-  $("lobby-roles").textContent = s.roles[self] ? `You ${s.roles[self] === "leader" ? "lead" : "follow"}, your partner ${partner}.` : "Roles: waiting…";
+  // C1: the same words on both phones, each from its own side.
+  $("lobby-roles").textContent = s.roles[self]
+    ? pairGuide({ state: "C1", role: s.roles[self], wanted: self === "joiner" ? wanted : null }).say
+    : "Roles: waiting…";
   $("lobby-swap").disabled = s.phase !== "setup" || !s.roles.host;
   drawDrills();
   drawCalls();
@@ -497,13 +634,65 @@ function drawLobby() {
   const both = s.ready.host && s.ready.joiner && !s.learning.host && !s.learning.joiner;
   $("lobby-start").hidden = !both || s.phase !== "setup";
   $("lobby-notice").textContent = notice;
+  const c = lobbyGuide();
+  $("lobby-act").hidden = !c;
+  if (c) {
+    $("lobby-notice").textContent = c.say;
+    $("lobby-act").textContent = c.primary.label;
+    $("lobby-act").dataset.action = c.primary.action;
+  }
+}
+
+let sendFailed = false; // the drill could not be sent (C4) until another is picked
+let bothOnly = false; // the drill list shows only the drills both phones have
+
+/** The lobby's guided states: C5 link lost, C3 receiving, C4 cannot be sent; else null. */
+function lobbyGuide() {
+  if (link?.state === "lost") return pairGuide({ state: "C5" });
+  const job = receiver?.job;
+  if (job) {
+    const progress = job.total ? `${packs.mb(job.done)} of ${packs.mb(job.total)}` : "";
+    return pairGuide({ state: "C3", drill: job.title, progress });
+  }
+  if (sendFailed) return pairGuide({ state: "C4" });
+  return null;
+}
+
+async function lobbyAct(action) {
+  if (action === "reconnect") return reconnect();
+  if (action === "cancel") {
+    receiver?.fail("Cancelled on your partner's phone.");
+  } else if (action === "both") {
+    bothOnly = true;
+    sendFailed = false;
+  }
+  drawLobby();
+}
+
+/**
+ * C5 "Reconnect": the joiner dials the same code again on the same link (and its hotspot, if the
+ * code names one); the host shows its code again, and goes back to the lobby when the link is.
+ */
+async function reconnect() {
+  if (self === "joiner" && peer && wire) {
+    if (isApp && joinCode?.ssid) await joinWifi({ ssid: joinCode.ssid, password: joinCode.password }).catch(() => {});
+    try {
+      if (isApp) await wire.dial(peer);
+    } catch (err) {
+      console.warn("pair redial:", err);
+    }
+    link?.start();
+  } else if (self === "host" && code) {
+    api.show("pair");
+    draw(code.ssid ? "H4" : code.addresses.length ? "H1" : "H7", { address: Boolean(code.addresses.length) });
+  }
 }
 
 function drawDrills() {
   const s = shared.state;
   const box = $("lobby-drills");
   box.replaceChildren();
-  const rows = drillRows(api.groups(), partnerBuilds, local, { host: self === "host" });
+  const rows = drillRows(api.groups(), partnerBuilds, local, { host: self === "host" }).filter((r) => !bothOnly || r.both);
   const fd = api.figureData();
   for (const r of rows) {
     const g = r.group;
@@ -535,6 +724,7 @@ function stageOf(g) {
 }
 
 function chooseDrill(g) {
+  sendFailed = bothOnly = false;
   post("drill", { drill: g.id, track: g.track, reps: null });
   post("speed", { stage: stageOf(g) });
 }
@@ -625,12 +815,16 @@ async function send(row) {
 function onTransfer(e) {
   if (e.type === "progress") kept = `Receiving ${e.title}: ${packs.mb(e.done)} of ${packs.mb(e.total)}`;
   else if (e.type === "refused") kept = "A file arrived damaged: asking for it again…";
-  else if (e.type === "failed") kept = e.why;
+  else if (e.type === "failed") {
+    kept = e.why;
+    sendFailed = true;
+  }
   else if (e.type === "done") {
     kept = `${e.title} arrived: ${FROM_PARTNER.toLowerCase()}.`;
     arrived();
   }
   setNotice(kept);
+  if (!$("lobby").hidden) drawLobby();
 }
 
 async function arrived() {
@@ -644,7 +838,9 @@ function control(c) {
   if (c.kind === "offer") receiver?.onOffer(c);
   else if (c.kind === "done") {
     kept = c.ok ? "Your partner has the drill now." : `The drill did not arrive: ${c.why || "try again"}`;
+    sendFailed = !c.ok;
     setNotice(kept);
+    if (!$("lobby").hidden) drawLobby();
   } else if (c.kind === "clicks" && Number.isFinite(c.at)) playClicks(c.at);
   else if (c.kind === "drift" && run) {
     run.partnerMoved = c.moved;
@@ -854,14 +1050,17 @@ function checkDrift() {
 export function initPair(appApi) {
   api = appApi;
   $("sync-pair").addEventListener("click", () => openPair());
-  $("pair-host").addEventListener("click", () => host());
-  $("pair-join").addEventListener("click", () => enterCode());
-  $("pair-connect").addEventListener("click", () => join());
-  $("pair-hotspot").addEventListener("click", () => hotspotAsk());
-  $("pair-hotspot-go").addEventListener("click", () => hotspotGo());
-  $("pair-hotspot-cancel").addEventListener("click", () => ($("pair-hotspot-ask").hidden = $("pair-hotspot-text").hidden = true));
+  for (const id of ["pair-primary", "pair-other", "pair-secondary"]) {
+    $(id).addEventListener("click", (ev) => act(ev.currentTarget.dataset.action));
+  }
+  $("pair-swap").addEventListener("click", () => swapRole());
+  $("lobby-act").addEventListener("click", (ev) => lobbyAct(ev.currentTarget.dataset.action));
+  onResume(() => returned());
   $("pair-back").addEventListener("click", () => leave());
-  $("lobby-swap").addEventListener("click", () => post("swap"));
+  $("lobby-swap").addEventListener("click", () => {
+    wanted = null; // C1's "for now" is said once
+    post("swap");
+  });
   $("lobby-ready").addEventListener("click", () => ready());
   $("lobby-start").addEventListener("click", () => start());
   $("lobby-leave").addEventListener("click", () => leave());
@@ -902,7 +1101,7 @@ export function initPair(appApi) {
   });
   onPairLink((url) => {
     openPair();
-    enterCode();
+    wanted = api.role();
     $("pair-code").value = url;
     join(url);
   });
@@ -917,6 +1116,10 @@ export function pairState() {
 }
 
 function leave() {
+  clearInterval(poll);
+  poll = 0;
+  onReturn = null;
+  sendFailed = bothOnly = false;
   keys(null);
   note("");
   closeLink();
