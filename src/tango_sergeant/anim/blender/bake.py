@@ -2623,6 +2623,13 @@ THUMB_SEEN: collections.Counter = collections.Counter()  # diagnosis: how far th
 MAP_TS = 21  # places along her whole track
 MAP_PHI_STEP = 15  # degrees: the elbow round the whole circle
 MAP_T_COST = 5.0  # his home: a place of t weighs five of phi; hers the reverse (20.13, item 23)
+# 20.13 item 23, step 10 (readout): per place of her map, her elbow over her shoulder joint per
+# cell (m), and her palm's centre, taken PALM_FROM_WRIST along her fingers from the wrist.
+MAP_ELBOW: list = []
+MAP_PALM: list = []
+PALM_FROM_WRIST = 0.045
+STEP10_ELBOW = 0.10  # step 10, point 3: her elbow at the most this over her own shoulder
+STEP10_REACH = 0.97  # step 10 corrected, point 2: her arm at the most this share of its length
 
 
 def find_her_home(
@@ -2658,6 +2665,7 @@ def find_her_home(
             "SOLVER 17.8: her map at the square pose has no clear cell with clear neighbours; "
             "the bake stops here (the map goes to the designer: a question of couple.distance)"
         )
+    step10_map(rows, lp, foll, fp, o, f, r)
     i, j = home
     HER_HOME.update(
         t=i / (MAP_TS - 1), phi=math.radians(j * MAP_PHI_STEP), shift=i / (MAP_TS - 1) - s_wish
@@ -2668,6 +2676,40 @@ def find_her_home(
         f"{j * MAP_PHI_STEP} deg, reach {rows[i][j][3]:.2f}; {clear} of "
         f"{len(rows) * len(rows[0])} cells clear"
     )
+
+
+def step10_map(rows: list, lp: dict, foll, fp: dict, o: Vector, f: Vector, r: Vector) -> None:
+    """20.13 item 23, step 10 (readout): per place of her map at the square pose, her palm's
+    centre (right of his spine, under his right shoulder joint, forward of his chest) and the
+    lowest clear elbow over her shoulder, with its turn; a place on his blade with one at
+    STEP10_ELBOW or under is home."""
+    top = lp["upperarm_r"].translation.z
+    print(
+        f"NOTE step 10 map (20.13 item 23): her shoulder {foll.shoulder('left', fp).z - top:+.3f}"
+        " m against his right shoulder joint; per place t: palm centre cm (right of his spine, "
+        "under his shoulder joint, fwd of his chest), lowest clear elbow over her shoulder"
+    )
+    for i, row in enumerate(rows):
+        d = MAP_PALM[i] - o
+        clear = [
+            (MAP_ELBOW[i][j], j * MAP_PHI_STEP)
+            for j, (depth, _, under, _) in enumerate(row)
+            if depth <= CLEAR_FAIL_DEPTH and not under
+        ]
+        low = min(clear, default=None)
+        least = min(row, key=lambda c: c[0])  # the cell least in him, whatever its elbow
+        print(
+            f"NOTE step 10 map t {i / (len(rows) - 1):.2f}: palm {d.dot(r) * 100:+.0f} right "
+            f"{(top - MAP_PALM[i].z) * 100:+.0f} under {d.dot(f) * 100:+.0f} fwd; reach "
+            f"{row[0][3]:.2f}{' (over 0.97)' if row[0][3] > STEP10_REACH else ''}; least in "
+            f"{least[0] * 100:.1f} cm ({least[1]}); "
+            + (
+                f"lowest clear elbow {low[0] * 100:+.1f} cm (phi {low[1]}), {len(clear)} clear"
+                + (" <= 10" if low[0] <= STEP10_ELBOW else "")
+                if low
+                else "no clear cell"
+            )
+        )
 
 
 # SOLVER 17.10: his home, on a map made with her arm at her home: his track's t, his elbow's
@@ -3889,12 +3931,17 @@ def her_map(
     shape = lead.body.shape(lp)
     names = ARM_PARTS + ("wrist",) + tuple(f"{f} knuckle" for f in FINGERS)
     rows = []
+    MAP_ELBOW.clear()
+    MAP_PALM.clear()
     for i in range(MAP_TS):
         wrist, palm, fingers = her_hand_at(lead, lp, foll, line, i / (MAP_TS - 1), shape)
+        MAP_PALM.append(wrist + fingers * PALM_FROM_WRIST)
+        MAP_ELBOW.append([])
         row = []
         for j in range(360 // MAP_PHI_STEP):
             posed = dict(fp)
             elbow = her_elbow(foll, fp, wrist, right, drop, math.radians(j * MAP_PHI_STEP))
+            MAP_ELBOW[-1].append(elbow.z - shoulder.z)
             foll.pose_arm("left", posed, ff, wrist, elbow)
             gaps = lead.body.gaps(lp, limb_spheres(foll, "left", posed, palm, fingers), shape)
             m = min(range(len(gaps)), key=lambda i, gaps=gaps: gaps[i][0])
@@ -6982,6 +7029,201 @@ def head_floor(near: list[tuple[float, float]]) -> tuple:
     return nearest, fault
 
 
+GRIP_READ_COUNTS = (2.0,)  # 20.13 item 25 (readout): the square pose (sample 0) and these counts
+GRIP_HAND = {"leader": "l", "follower": "r"}
+
+
+def palm_centre(posed: dict, s: str) -> Vector:
+    """The palm's centre: the mean of the wrist and the four knuckles (the fingers' 01 heads)."""
+    pts = [posed[f"hand_{s}"].translation] + [posed[f"{f}_01_{s}"].translation for f in FINGERS]
+    return sum(pts, Vector()) / len(pts)
+
+
+def finger_tips(d, posed: dict, s: str) -> list[Vector]:
+    """The thumb's and the four fingers' tips as posed (the last bone's tail)."""
+    tips = []
+    for f in ("thumb",) + FINGERS:
+        last = f"{f}_03_{s}"
+        length = (d.tail[last] - d.head_rest(last)).length
+        tips.append(posed[last].translation + posed[last].to_3x3().col[1].normalized() * length)
+    return tips
+
+
+def finger_rows(d, posed: dict, s: str, joined: Vector) -> str:
+    """Each finger's bend (its joints' angles summed from the hand, the thumb's from its first
+    bone, degrees), its tip over the hand's highest knuckle and from ``joined`` (cm), as
+    'index 45/+1.2/6.0'."""
+    knuckle = max(posed[f"{f}_01_{s}"].translation.z for f in FINGERS)
+    cells = []
+    for f in ("thumb",) + FINGERS:
+        names = [f"hand_{s}"] + [f"{f}_0{j}_{s}" for j in (1, 2, 3)]
+        axes = [posed[n].to_3x3().col[1].normalized() for n in names]
+        joints = list(zip(axes[:-1], axes[1:], strict=True))[1 if f == "thumb" else 0 :]
+        bend = sum(math.degrees(a.angle(b, 0.0)) for a, b in joints)
+        last = names[-1]
+        length = (d.tail[last] - d.head_rest(last)).length
+        tip = posed[last].translation + axes[-1] * length
+        cells.append(
+            f"{f} {bend:.0f}/{(tip.z - knuckle) * 100:+.1f}/{(tip - joined).length * 100:.1f}"
+        )
+    return ", ".join(cells)
+
+
+def chin_of(d, posed: dict, co) -> Vector:
+    """Her or his chin: of the skin points on the face's middle line between 8.5 and 15 cm under
+    the eyes at rest, the one furthest forward, carried by the head as posed."""
+    delta = posed["head"] @ d.rest["head"].inverted()
+    back = delta.inverted()
+    e = d.eyes_rest
+    best, chin = -math.inf, None
+    for q in co:
+        p = back @ Vector(q)
+        if abs(p.x - e.x) < 0.015 and e.z - 0.15 < p.z < e.z - 0.085 and -p.y > best:
+            best, chin = -p.y, p
+    return delta @ chin if chin is not None else delta @ (e - Vector((0.0, 0.0, 0.11)))
+
+
+def chest_middle(d, posed: dict) -> Vector:
+    """The middle of the chest: halfway along spine_03 as posed."""
+    m = posed["spine_03"]
+    length = (d.tail["spine_03"] - d.head_rest("spine_03")).length
+    return m.translation + m.to_3x3().col[1].normalized() * (length / 2)
+
+
+def chest_gaps(dancers: dict, posed: dict, step: float = 0.002) -> tuple[float, float]:
+    """20.13 item 23, step 10 corrected (readout): the middles of the two chests apart, and the
+    fronts apart along the line between them (where it leaves his surface to where it enters
+    hers, by each probe), m."""
+    lead, foll = dancers["leader"], dancers["follower"]
+    a, b = chest_middle(lead, posed["leader"]), chest_middle(foll, posed["follower"])
+    span = (b - a).length
+    n = max(int(span / step), 1)
+    pts = [a + (b - a) * (i / n) for i in range(n + 1)]
+    out_his = next((i for i, p in enumerate(pts) if lead.probe.signed(posed["leader"], p) > 0), n)
+    in_hers = next(
+        (i for i in range(n, -1, -1) if foll.probe.signed(posed["follower"], pts[i]) > 0), 0
+    )
+    return span, max(in_hers - out_his, 0) * span / n
+
+
+def chest_nearest(dancers: dict, posed: dict, step: float = 0.002) -> tuple[float, float, dict]:
+    """20.13 item 26 (readout): the fronts of the chests apart on the floor at the height where
+    they are nearest (every 2 cm from her chest's middle less 12 cm to his plus 12), along the
+    line between the pelvises; returns (gap m, that height over the floor m, each front ahead of
+    its own pelvis m)."""
+    lead, foll = dancers["leader"], dancers["follower"]
+    a = posed["leader"]["pelvis"].translation.xy
+    b = posed["follower"]["pelvis"].translation.xy
+    u = (b - a).normalized()
+    span = (b - a).length
+    lo = chest_middle(foll, posed["follower"]).z - 0.12
+    hi = chest_middle(lead, posed["leader"]).z + 0.12
+    best = (math.inf, 0.0, {})
+    z = lo
+    while z <= hi:
+        n = max(int(span / step), 1)
+        pts = [Vector((*(a + u * (span * i / n)), z)) for i in range(n + 1)]
+        his = [lead.probe.signed(posed["leader"], p) <= 0 for p in pts]
+        hers = [foll.probe.signed(posed["follower"], p) <= 0 for p in pts]
+        if any(his) and any(hers):
+            front_his = max(i for i, x in enumerate(his) if x)
+            front_hers = min(i for i, x in enumerate(hers) if x)
+            gap = (front_hers - front_his) * span / n
+            if gap < best[0]:
+                ahead = {"leader": front_his * span / n, "follower": (n - front_hers) * span / n}
+                best = (gap, z, ahead)
+        z += 0.02
+    return best
+
+
+def chest_trace(
+    dancers: dict, posed: dict, poses: dict, k: int, count: float, mids: float, fronts: float
+) -> str:
+    """SOLVER 20.13 item 26 (trace), at sample ``k``: the pelvises apart on the floor, each
+    dancer's lean as posed (degrees, from the poses file), each chest's middle ahead of its own
+    pelvis toward the partner (cm, on the floor), and the chests' middles and fronts apart."""
+    pel = {r: posed[r]["pelvis"].translation.xy for r in dancers}
+    line = pel["follower"] - pel["leader"]
+    apart = line.length
+    u = line / apart if apart > 1e-9 else line
+    ahead = {
+        "leader": (chest_middle(dancers["leader"], posed["leader"]).xy - pel["leader"]).dot(u),
+        "follower": (chest_middle(dancers["follower"], posed["follower"]).xy - pel["follower"]).dot(
+            -u
+        ),
+    }
+    lean = {r: math.degrees(poses[r]["lean"][k]) if "lean" in poses[r] else 0.0 for r in dancers}
+    return (
+        f"{count:6.2f}: pelvises {apart * 100:.1f}; lean his {lean['leader']:.1f} hers "
+        f"{lean['follower']:.1f} deg; chest middle ahead of its pelvis his "
+        f"{ahead['leader'] * 100:+.1f} hers {ahead['follower'] * 100:+.1f}; middles "
+        f"{mids * 100:.1f}, fronts {fronts * 100:.1f} (meshes)"
+    )
+
+
+def grip_readout(dancers: dict, posed: dict, skin: dict, count: float) -> None:
+    """20.13 item 25 (readout): the joined point (the two palms' centres' mean) against her chin
+    and eyes, its distance from each face's skin and from each chin, his left and her right
+    elbow under it and each forearm's rise, her elbow off her shoulder, and every finger."""
+    import numpy as np
+
+    lead, foll = dancers["leader"], dancers["follower"]
+    lp, fp = posed["leader"], posed["follower"]
+    joined = (palm_centre(lp, "l") + palm_centre(fp, "r")) / 2
+    eyes = {role: dancers[role].gaze(posed[role])[0] for role in dancers}
+    chins = {role: chin_of(dancers[role], posed[role], skin[role]) for role in dancers}
+    face = {
+        role: float(np.linalg.norm(skin[role] - np.array(joined), axis=1).min()) for role in dancers
+    }
+    o, f, r = lead.chest(lp)
+    span = eyes["follower"] - eyes["leader"]
+    mid = (joined - eyes["leader"]).dot(span) / span.length_squared
+    parts = []
+    for role, s in GRIP_HAND.items():
+        p = posed[role]
+        elbow, hand = p[f"lowerarm_{s}"].translation, p[f"hand_{s}"].translation
+        fore = hand - elbow
+        rise = math.degrees(math.atan2(fore.z, fore.xy.length))
+        parts.append(
+            f"{role} elbow {(joined.z - elbow.z) * 100:.1f} cm under, forearm {rise:.0f} deg"
+        )
+    shoulder = foll.shoulder("right", fp)
+    off = (fp["lowerarm_r"].translation - shoulder).xy.length
+    d = joined - o
+    print(
+        f"NOTE grip readout (20.13 item 25) count {count:.2f}: joined point "
+        f"{(joined.z - chins['follower'].z) * 100:+.1f} cm on her chin, "
+        f"{(joined.z - eyes['follower'].z) * 100:+.1f} on her eyes; from his face "
+        f"{face['leader'] * 100:.1f} cm (chin {(joined - chins['leader']).length * 100:.1f}), "
+        f"from hers {face['follower'] * 100:.1f} "
+        f"(chin {(joined - chins['follower']).length * 100:.1f}); "
+        f"{d.dot(r) * 100:+.0f} right {d.dot(f) * 100:+.0f} fwd of his chest, {mid:.2f} of the "
+        f"way from his eyes to hers; {'; '.join(parts)}; her elbow {off * 100:.1f} cm off her "
+        f"shoulder across, {(shoulder.z - fp['lowerarm_r'].translation.z) * 100:.1f} under it"
+    )
+
+    def c(v: Vector) -> str:
+        w = v - o
+        return f"({w.dot(f) * 100:+.0f} fwd {-w.dot(r) * 100:+.0f} left {w.z * 100:+.0f} up)"
+
+    tips = {
+        role: max((t - joined).length for t in finger_tips(dancers[role], posed[role], s))
+        for role, s in GRIP_HAND.items()
+    }
+    print(
+        f"NOTE grip readout where, his chest's frame: joined {c(joined)}, his eyes "
+        f"{c(eyes['leader'])}, his chin {c(chins['leader'])}, her eyes {c(eyes['follower'])}, "
+        f"her chin {c(chins['follower'])}, her right shoulder {c(shoulder)}; fingertips from "
+        f"the joined point at the most: his {tips['leader'] * 100:.1f} cm, hers "
+        f"{tips['follower'] * 100:.1f}"
+    )
+    for role, s in GRIP_HAND.items():
+        print(
+            f"NOTE grip readout fingers {role} ({s}), bend deg/tip over knuckle/from joined cm: "
+            + finger_rows(dancers[role], posed[role], s, joined)
+        )
+
+
 def _coords(obj, depsgraph):
     import numpy as np
 
@@ -7139,6 +7381,8 @@ def _quality_frames(dancers, poses, frames, body, rings, heads, trace=False) -> 
     # SOLVER 18.4, 1: per role, the lowest shoe vertex (m, count) under a flat foot and under a
     # tipped one (heel up more than SHOE_TIPPED), each vertex given to the nearer ball.
     floor = {role: {"flat": (math.inf, 0.0), "tipped": (math.inf, 0.0)} for role in dancers}
+    prev_count = -math.inf
+    chests: list = []  # 20.13 item 23, step 10 (readout): (count, middles apart, fronts apart)
     for k in frames:
         scene.frame_set(k)
         count = poses["u0"] + k / spc
@@ -7218,6 +7462,39 @@ def _quality_frames(dancers, poses, frames, body, rings, heads, trace=False) -> 
                 chest[role] = (a_chest, count)
             if a_face < face[role][0]:
                 face[role] = (a_face, count)
+        if k == frames[0] or any(prev_count < c <= count for c in GRIP_READ_COUNTS):
+            skin = {  # the head's skin points (_heads), not its hair
+                role: np.concatenate(
+                    [
+                        _coords(obj, depsgraph)[idx]
+                        for obj, idx in heads[role]
+                        if obj.get("MhObjectType") == "Basemesh"
+                    ]
+                )
+                for role in dancers
+            }
+            grip_readout(dancers, posed, skin, count)
+        prev_count = count
+        mids, fronts = chest_gaps(dancers, posed)
+        chests.append((count, mids, fronts))
+        if trace or k % (3 * QUALITY_EVERY) == 0:  # item 26 (trace): where the lean puts the chests
+            print("NOTE chest trace " + chest_trace(dancers, posed, poses, k, count, mids, fronts))
+        if k == frames[0] or k % (15 * QUALITY_EVERY) == 0:
+            gap, z, ahead = chest_nearest(dancers, posed)
+            print(
+                f"NOTE chests (20.13 item 26) at count {count:.2f}: middles {mids * 100:.1f} cm "
+                f"apart, fronts {fronts * 100:.1f} on their line; nearest on the floor "
+                f"{gap * 100:.1f} at {z:.2f} m, his front {ahead.get('leader', 0) * 100:.1f} "
+                f"and hers {ahead.get('follower', 0) * 100:.1f} ahead of their pelvises"
+            )
+    if chests:
+        lo = min(chests, key=lambda c: c[2])
+        hi = max(chests, key=lambda c: c[2])
+        print(
+            f"NOTE chests through the clip: fronts {lo[2] * 100:.1f} cm (count {lo[0]:.2f}) to "
+            f"{hi[2] * 100:.1f} (count {hi[0]:.2f}); middles "
+            f"{min(c[1] for c in chests) * 100:.1f} to {max(c[1] for c in chests) * 100:.1f}"
+        )
 
     warnings = []
     for role in dancers:

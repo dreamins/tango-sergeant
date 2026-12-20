@@ -136,7 +136,9 @@ embrace:                     # hand targets, x forward, y left, in the frame nam
   follower_left: [-0.04, -0.22, -0.10]  # leader's frame; z from his shoulder height
   # R1: z was -0.10, which put the fingertips at her forehead. -0.17: the palms 6 cm above her
   # shoulder, the fingertips at her mouth.
-  joined: [0.25, 0.45, -0.17]           # leader's frame; z from her eye height
+  # SOLVER 20.13 item 25: the joined hands a small cup at her chin (+0.8 cm), 11 cm from his
+  # face on his left, his forearm rising 68 deg, hers 66 (the owner's lesson recording).
+  joined: [0.18, 0.18, -0.13]           # leader's frame; z from her eye height
   elbow_pole: [-0.10, 0.35, -0.25]      # from each shoulder: back, outward, down
   give_on: true                         # SOLVER 13.6: on (the owner judges; false: fixed hands)
   give_from: 0.03                       # SOLVER 13: a hand stays home until it would move this far

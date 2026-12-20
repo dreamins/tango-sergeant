@@ -318,8 +318,9 @@ The readings below are SOLVER 17.21's, not the teacher's: unverified.
 - **Open side, her hand:** her hand rests; it does not grip or press. The heel of her hand
   is on his palm, her knuckles are highest with air under her palm, and her fingers curve
   over his forefinger's side. His fingers fold lightly round the edge of her hand.
-- **The arch:** the joined hands are held at about her eye level with both elbows below
-  them, so the forearms rise like an arch. Seen from behind the leader, the joined hands are
+- **The arch:** the joined hands are held at her chin (the owner, 2026-12-19, from the lesson
+  recording; earlier "about her eye level"), a hand's width from his face, with both elbows
+  well below them, so the forearms rise like an arch. Seen from behind the leader, the joined hands are
   a closed hand: the back of his hand, his fingers and thumb folded round hers, nothing
   standing up out of it. Her hand is inside it, on the side facing her, and need not be
   visible from there (SOLVER 17.22).
