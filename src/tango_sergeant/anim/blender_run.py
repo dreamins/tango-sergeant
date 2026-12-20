@@ -215,6 +215,20 @@ def heads_path() -> Path:
     return characters_dir() / "heads.json"
 
 
+def measure_chest(log=print) -> Path:
+    """Measure the built dancers' chests into ``rig_metrics.json`` (SOLVER 4.5, 20.13 item 26:
+    ``chest_ahead``): Blender, for characters built before it was measured."""
+    blend = characters_dir() / "characters.blend"
+    target = characters_dir() / "rig_metrics.json"
+    if not blend.exists() or not target.exists():
+        raise BlenderError("no characters yet: run `tango anim characters`")
+    args = ["-b", str(blend), "--python", str(scripts_dir() / "chest.py"), "--", str(target)]
+    for line in _run(find_blender(), args).splitlines():
+        if line.startswith("NOTE "):
+            log(f"  {line[5:]}")
+    return target
+
+
 def measure_heads(log=print) -> Path:
     """Measure the characters' heads into ``heads_path()``: Blender, once per characters."""
     blend = characters_dir() / "characters.blend"

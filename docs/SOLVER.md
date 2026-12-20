@@ -11698,3 +11698,40 @@ would put the chests about 3 cm into each other):
 
 For the owner: the couple leans in a little when walking (about 1.5 cm at the chest),
 and stands nearer at the chest than the recording's two do.
+
+#### Item 25 as built, and item 26's contact (Opus, 2026-12-19)
+
+**Item 25.** `embrace.joined` is now `[0.18, 0.18, -0.13]` (was `[0.25, 0.45, -0.17]`); the
+hand shapes are unchanged. The bake prints `grip readout` at the square pose and at count 2:
+the joined point (the mean of the two palms' centres) against her chin and eyes, its distance
+from each face's skin, both elbows and forearms, and each finger's bend, its tip over its
+hand's highest knuckle and from the joined point.
+
+| | before (main's value) | walk_in | molinete_right |
+|---|---|---|---|
+| joined point on her chin | -5.2 cm | +0.8 | +1.4 |
+| from his face / hers | 45.6 / 47.2 cm | 11.5 / 21.2 | 11.6 / 17.8 |
+| his elbow under, forearm | 22.6 cm, 42 deg | 31.1, 68 | 31.6, 68 |
+| her elbow under, forearm | 20.6 cm, 46 deg | 22.4, 66 | 24.0, 63 |
+| tip furthest from the joined point | his thumb 8.3, her thumb 8.9 | his 8.3, hers 8.9 (her ring 7.5) | his 8.0, hers 9.2 (her ring 7.6) |
+| tip highest over its knuckles | +2.6 | +2.7 | +3.2 (her ring) |
+
+The gate is clean on walk_in, molinete_right and forward_ochos. **Open for the designer:**
+(1) her elbow cannot be under her own shoulder with the hand near his jaw: the joined point is
+24 cm behind her shoulder and 15 above it, more than her forearm, so it stands 22 cm out
+from her shoulder (and 7 to 9 cm under it); (2) the thumbs (both) and her ring finger end
+7.2 to 9.2 cm from the joined point, against 7, and her ring tip 3.2 cm over her knuckles in
+the molinete, against 3; closing them further is a change to the hand shapes, not made.
+
+**Item 26, the contact.** `chest_depth` is measured from the upper spine's joint, which on
+the rig stands behind the hips: `chest_ahead` (new in `rig_metrics.json`, `tango anim chest`
+for characters already built) is his -2.2 cm, hers -0.7. 4.5's fronts are the pelvis plus
+both (`pose.chest_front`); with them the contact is 0.326 and the lean starts. The fronts'
+gap of 18.6 cm first reported was read along the line between the chests' middles, which
+slopes; on the floor at the height where the chests are nearest (1.15 m) it is 3.6 cm
+standing. **The lean** is there walking and in a closing turn only (`pose.walk_factor`: a
+pelvis faster than 5 cm a count or a chest turning faster than 20 degrees a count; a stillness
+under a count is no pause; in and out over one count, eased). walk_in: 0 standing, 3.2 and
+3.1 degrees walking, capped by the contact, not by `max_lean`; the nearest fronts 3.6 cm
+standing and 2.2 walking; the middles 38.9 standing and 37.3 walking. Test 5b holds the
+fronts' upper bound only where the lean is full and under `max_lean`.

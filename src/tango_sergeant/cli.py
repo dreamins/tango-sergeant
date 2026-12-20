@@ -1303,6 +1303,20 @@ def anim_characters(
         typer.echo(f"still: {target.as_posix()}/characters.png")
 
 
+@anim_app.command("chest")
+def anim_chest() -> None:
+    """Measure the built dancers' chests into out/anim/characters/rig_metrics.json: the front
+    of the chest against the pelvis, for the lean (SOLVER 4.5, 20.13 item 26). `tango anim
+    characters` does it too; run this once for characters built before it did."""
+    from .anim.blender_run import BlenderError, measure_chest
+
+    try:
+        target = measure_chest(log=typer.echo)
+    except BlenderError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"wrote {target.as_posix()}")
+
+
 @anim_app.command("heads")
 def anim_heads() -> None:
     """Measure the built dancers' heads and upper bodies for `tango anim check`'s head line
@@ -1670,6 +1684,14 @@ def _print_report(report) -> None:
         )
         + f"loop {m['loop_error']:.3f} m, lean "
         f"{m['leader.lean_deg']:.1f}/{m['follower.lean_deg']:.1f} deg"
+        + (
+            " (by "
+            + "/".join(
+                "max_lean" if m.get(f"{r}.lean_by_max") else "contact"
+                for r in ("leader", "follower")
+            )
+            + ")"
+        )
         + (
             f", chest fronts {m['chest_gap_min'] * 100:.1f} to {m['chest_gap_max'] * 100:.1f} cm"
             if "chest_gap_min" in m

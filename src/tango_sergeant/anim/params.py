@@ -279,6 +279,10 @@ class Body(_M):
     # height above the hip joints. Measured on the rig; these until it is.
     chest_depth: float = 0.14
     torso: float = 0.45
+    # 20.13 item 26: the upper-spine joint ahead of the hip joints' middle (negative: behind),
+    # so the front of the chest is the pelvis plus chest_ahead plus chest_depth. Measured on
+    # the rig (`tango anim chest`); 0 until it is, the joint over the pelvis.
+    chest_ahead: float = 0.0
 
 
 LEADER_BODY = Body(

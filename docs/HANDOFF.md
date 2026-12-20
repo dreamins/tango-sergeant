@@ -6050,3 +6050,16 @@ Branch `fable-2013-21`. Docs only.
 - **Step 10 was not blocked by distance.** Her forearm lies on his shoulder in the
   recording; first her shoulder may rise up to 2.5 cm and the readout is made again;
   a deeper rest on his shoulder would widen a limit and goes to the owner with stills.
+
+## SOLVER 20.13 item 25 built, item 26's contact and lean built (Opus, 2026-12-19)
+
+Branch `item23-s10`. Step 10 not built.
+
+- **Item 25:** `embrace.joined` `[0.18, 0.18, -0.13]`: the joined hands at her chin (+0.8 to
+  +1.4 cm), 11.5 cm from his face, his forearm rising 68 degrees, hers 63 to 66. Open: her
+  elbow under her own shoulder (out of reach of her forearm) and three fingertips 7.2 to 9.2
+  cm from the joined point (SOLVER, "Item 25 as built").
+- **Item 26:** `chest_ahead` measured (`tango anim chest`; rebuild or run it once per
+  characters), the contact cured, no lean standing, about 3 degrees walking (the contact
+  stops it). The chests stand nearer at their nearest height (3.6 cm) than first reported.
+- **Readouts in the bake:** `grip readout`, `step 10 map`, `chest trace`, `chests`.
