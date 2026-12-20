@@ -11698,3 +11698,78 @@ would put the chests about 3 cm into each other):
 
 For the owner: the couple leans in a little when walking (about 1.5 cm at the chest),
 and stands nearer at the chest than the recording's two do.
+
+#### Item 25, the hands' shape: a cup, with checks that catch laced fingers (Fable, 2026-12-20)
+
+**Item 25 as built:** the joined point on her chin within 1.4 cm, 11.5 cm from his face,
+his forearm rising 68 degrees and hers 63 to 66, the gate clean: the place is right.
+**The shape is not.** On the stills (square pose and molinete, before and after) the
+fingers of both hands stand up straight and pass between each other: laced hands, the
+look the owner refused ("imagine holding a cup rather than interlocked hands"). The
+build met my point 4 as I worded it and still looks wrong, so the wording was too weak.
+It is replaced by this.
+
+**The shape.**
+
+- *His left hand is the cup.* Palm toward her. His four fingers lie together, side by
+  side, and are bent round the OUTSIDE edge of her hand (her little finger's side), so
+  that their tips rest on the back of her hand. His thumb lies on the other side, along
+  the back of her hand at her thumb's base.
+- *Her right hand sits in it.* Her palm on his palm. Her four fingers lie together and
+  are folded over the edge of his hand between his thumb and forefinger, their tips on
+  the back of his hand near his knuckles. Her thumb lies beside his.
+- Nothing stands up out of the bundle, and nothing of one hand is between two fingers of
+  the other.
+
+**The checks** (printed by the bake at the square pose and at every sample of walk_in,
+forward_ochos and molinete_right; on the posed meshes):
+
+1. *Together:* in each hand, neighbouring fingers' middle segments are no more than 0.6
+   cm apart (surface to surface). A gap a finger could pass through fails.
+2. *Not laced:* no segment of a finger of one hand lies between two neighbouring fingers
+   of the other (the segment's axis crossing the strip between their axes). Count of
+   such segments: 0.
+3. *Bent:* each of the eight fingers is bent 90 degrees or more in all from knuckle to
+   tip (his) and 80 or more (hers); none is within 20 degrees of straight at its middle
+   joint.
+4. *Nothing stands up:* no fingertip is higher than the highest knuckle of the OTHER
+   hand by more than 1 cm, and none higher than its own hand's highest knuckle by more
+   than 3 cm.
+5. *On the other hand:* his four fingertips within 1 cm of the back of her hand; her
+   four within 1 cm of the back of his; each thumb's pad within 1.5 cm of the other
+   hand.
+6. *Small:* the eight fingertips within 7 cm of the joined point; the bundle no taller
+   than 12 cm and no wider than 11 from `behind_leader`.
+7. The grip's standing rows (0.3 cm), the gate and `CURL_SPEED` as now.
+
+**Two of my lines changed, with the readout behind them. FOR OWNER REVIEW.**
+
+- *The thumbs within 9.5 cm of the joined point (was 7 for every fingertip).* Built, the
+  thumbs end 7.2 to 9.2 cm away. A thumb lying along the back of the other hand ends
+  further from the middle than a finger folded over an edge; 7 was one number for both.
+  Her ring finger at over 7 is not excused: check 3 brings it in.
+- *"Her elbow under her own shoulder" is withdrawn.* The joined hands are 24 cm behind
+  her shoulder's line, so no arm can do it; the recording's elbow is between her
+  shoulder and the hands, below both. What holds is: her elbow 12 cm or more under the
+  joined point and not above her shoulder's height.
+
+**Step 10 after the second readout** (her shoulder lifted 2.5 cm, the palm laid fingers
+to his spine): her arm is 1.5 to 5.0 cm in him at every place, her forearm 2.2 cm in his
+right upper arm, her knuckles 3.5 to 5 cm in his back. **A rest of 2 to 2.5 cm for her
+forearm on his shoulder would not be enough:** the knuckles are deeper than that, and
+they are not a resting contact but the hand laid stiff, pointing into his back. Two
+things would both be needed, and I do not ask for either blind:
+
+1. her hand laid ON his back by the laying (the wrist bent so the palm and fingers lie
+   along the surface), not a stiff hand in the map; and
+2. after that, whatever of the forearm is left in the top of his shoulder, which is the
+   question the owner has.
+
+**What I advise meanwhile:** the hand does not go onto his back in this release. Item
+23's home stays (on the top of his shoulder, the readout's place 0.65, her elbow 6 cm
+over her shoulder, clear), which the owner called better; her fingers there lie over
+the BACK edge of his shoulder, pointing toward his spine, so that from behind her hand
+is seen on the back of his shoulder as in the recording; it slides along the top of his
+shoulder toward his neck as the embrace closes. Point 1 is then a readout, not a build:
+her hand laid by the laying at the places 0.45 to 0.55, and what is left in him. If
+that leaves 2.5 cm or less of forearm and nothing else, the owner's answer decides.
