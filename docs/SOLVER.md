@@ -11540,3 +11540,62 @@ comes back to me, with the app's chest distance beside it.
 **The owner sees, before release:** a still of the square pose from `behind_leader` and
 `side` beside the recording's still (kept local): her arm long and level over his
 shoulder, her hand behind his shoulder.
+
+#### Item 26: the chests stand as near as in the recording, and close when walking (Fable, 2026-12-19)
+
+**The readout** (walk_in, on the step 10 branch): the middles of the chests 38.9 cm apart
+through the whole clip (38.8 to 39.0), their fronts 18.6 (18.4 to 18.7). **The
+recording:** about 34 and 10 to 12 standing just after the embrace is taken (by eye,
+within 4 cm), closer walking, the heads nearly touching and a small V below. So the app
+stands about 5 cm further at the middles and 7 at the fronts, and does not breathe at
+all in a walk.
+
+**What is odd in the app's numbers, to be traced first.** Section 4.5 leans each torso
+toward the partner until the chests meet (`max_lean` 7 degrees, `press` 0.01), with the
+pelvises `couple.distance` (0.35) apart. With that in force the fronts would be near
+touching and the chests nearer than the pelvises; they are 3.9 cm FURTHER than 0.35.
+Print through walk_in, per sample: the pelvises' distance, each dancer's lean and what
+capped it, `open`, each `chest_depth`, and the fronts' gap as 4.5 computes it beside the
+gap measured on the meshes. Either the lean is not in force in this clip, or its
+contact is reckoned at a place where the chests are not. Until that is known, no number
+below is tuned.
+
+**The rule** (the feet and `couple.distance` are not touched: the feet need them).
+
+1. *The gap between the fronts of the chests, measured on the meshes at the height where
+   they are nearest,* is what the lean aims at, not a touch in every case:
+   - standing with the embrace taken and nothing led (the square pose, a pause): 10 cm
+     (`chest.gap_rest`, new, 0.10; the recording's 10 to 12);
+   - walking: 3 cm (`chest.gap_walk`, new, 0.03): the tops near, a V below;
+   - in a turn that closes (the molinetes' pivots, the giros): 1 cm (`chest.gap_turn`,
+     new, 0.01);
+   - where a figure opens the embrace (`open`, `hips_out`), as it does now.
+2. *It breathes:* the gap goes from one value to the next over one count, eased, never
+   faster than 8 cm a count, and never under 0 (no chest in the other).
+3. *The lean does it,* as 4.5 has it, each on their own axis from the hips, within
+   `max_lean` (7 degrees). If 7 degrees does not reach a gap at the pelvises' distance,
+   the bake prints how far it got; `max_lean` is not raised without the recording
+   measured for it (it shows a small lean, not a hang).
+4. *Her sideways offset* stays as it is: the recording has no view to measure it.
+
+*Accept* (walk_in, forward_ochos, molinete_right; printed per clip): the fronts' gap on
+the meshes within 2 cm of point 1's value for each state, its change at the most 8 cm a
+count; the middles of the chests at the square pose 34 cm within 3; the pelvises and
+the feet's landings unchanged against main (the same numbers); the shoes' gap, the
+gate, `CLEAR_FAIL` as now; the arms and the grip tabled again for every clip, since
+both sit in the chests' frames.
+
+**Step 10 at that distance: likely, not shown.** At the recording's standing gap her
+shoulder is about 7 cm nearer his, so each place on the back of his shoulder needs about
+a tenth less of her arm (the readout's 0.90 to 0.95 becomes about 0.80 to 0.85), and her
+arm no longer has to run straight through the top of his shoulder: it can fold a little
+and come over it. Whether that clears the 2.1 to 2.4 cm of her forearm in him I cannot
+say from the table: her shoulder is still 4.7 cm under his, and the map lays her palm
+toward his shoulder joint, not with the fingers to his spine. So, in order: item 26;
+then her map's palm laid as step 10 has it (fingers to his spine); then the readout of
+step 10's home again. Step 10 is not built before that readout.
+
+**The owner sees, before release:** walk_in from `side`, today's beside item 26's, with
+the recording's still (local): the couple about 7 cm nearer at the chest standing and
+nearer still walking, the feet where they were. Every figure changes with it, so the
+whole app is walked, not two clips.

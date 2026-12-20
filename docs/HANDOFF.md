@@ -6022,3 +6022,18 @@ Branch `fable-2013-19`. Docs only.
   the top of his shoulder within the standing 0.5 cm, the slide goes toward his spine.
 - **Readout first,** with the reach free from 0.80 to 0.97.
 - The owner's two rulings are recorded; her elbow is hers, his arm never steers it.
+
+## SOLVER 20.13 item 26: the chests' distance and its breathing (Fable, 2026-12-19)
+
+Branch `fable-2013-20`. Docs only.
+
+- The app's chests are 38.9 cm apart (fronts 18.6) and do not move in a walk; the
+  recording has about 34 (fronts 10 to 12) standing and closer walking.
+- **Trace first:** with 4.5's lean in force the chests would be nearer than the
+  pelvises' 0.35, and they are further. Print the lean and what caps it.
+- **The rule:** the fronts' gap on the meshes is 10 cm standing, 3 walking, 1 in a
+  closing turn, changing over a count; by the lean, within `max_lean`; the feet and
+  `couple.distance` untouched.
+- **Step 10** waits for item 26, then her palm's lie in the map, then its readout
+  again. Likely to come clear, not shown.
+- **The owner sees** walk_in from the side before and after; every figure changes.
