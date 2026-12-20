@@ -215,6 +215,20 @@ def heads_path() -> Path:
     return characters_dir() / "heads.json"
 
 
+def measure_chest(log=print) -> Path:
+    """Measure the built dancers' chests into ``rig_metrics.json`` (SOLVER 4.5, 20.13 item 26:
+    ``chest_ahead``): Blender, for characters built before it was measured."""
+    blend = characters_dir() / "characters.blend"
+    target = characters_dir() / "rig_metrics.json"
+    if not blend.exists() or not target.exists():
+        raise BlenderError("no characters yet: run `tango anim characters`")
+    args = ["-b", str(blend), "--python", str(scripts_dir() / "chest.py"), "--", str(target)]
+    for line in _run(find_blender(), args).splitlines():
+        if line.startswith("NOTE "):
+            log(f"  {line[5:]}")
+    return target
+
+
 def measure_heads(log=print) -> Path:
     """Measure the characters' heads into ``heads_path()``: Blender, once per characters."""
     blend = characters_dir() / "characters.blend"
@@ -268,9 +282,18 @@ def bake(
         if line.startswith("NOTE "):
             log(f"  {line[5:]}")
     files = [stem.with_suffix(s) for s, on in ((".mp4", mp4), (".glb", glb)) if on]
+
     # "auto": the stills from the side, the worst still from the view the bake picks for it.
-    tag = "" if view in ("side", "auto") else f".{view}"
-    files += [stem.with_name(f"{stem.name}{tag}.c{c:g}.png") for c in stills or []]
+    # Several views, comma-separated: the stills from each, the worst still from the first.
+    def tag_of(one: str) -> str:
+        return "" if one in ("side", "auto") else f".{one}"
+
+    files += [
+        stem.with_name(f"{stem.name}{tag_of(one)}.c{c:g}.png")
+        for one in view.split(",")
+        for c in stills or []
+    ]
+    tag = tag_of(view.split(",")[0])
     if worst_still and view == "auto":
         files += [
             Path(line[4:].strip())

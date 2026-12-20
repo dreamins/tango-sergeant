@@ -269,3 +269,61 @@ def test_today_her_hips_no_lower():
         couple = solve_figure(LIB.figures["molinete_right"], motion, strict=False, lib=LIB)
         report = check(couple, sample(couple, motion), motion)
         assert report.metrics["follower.hip_drop"] <= before
+
+
+def test_the_lean_reckons_each_chest_front_from_its_own_pelvis():
+    # SOLVER 20.13 item 26: chest_depth is measured from the upper spine's joint, which on the
+    # rig stands behind the hips (chest_ahead). Added to the pelvis as if the joint were over it,
+    # the measured chests (0.2151 + 0.15) seemed to meet at 0.35 and nothing leaned in walk_in.
+    from tango_sergeant.anim.checks import chest_front_gap, pelvis_gap
+    from tango_sergeant.anim.pose import chest_front
+
+    ahead = {"leader": -0.0224, "follower": -0.0069}  # `tango anim chest` on the characters
+    fixed = MOTION.model_copy(
+        update={
+            "rig": Rig.model_validate(
+                {r: {**CHARACTERS[r], "chest_ahead": ahead[r]} for r in CHARACTERS}
+            )
+        }
+    )
+    leans = {}
+    for name, motion in (("old", RIG), ("fixed", fixed)):
+        couple, poses = _poses("walk_in", motion)
+        lead, foll = poses.leader, poses.follower
+        lb, fb = motion.rig.body("leader"), motion.rig.body("follower")
+        assert chest_front(lb) == pytest.approx(lb.chest_ahead + lb.chest_depth)
+        forward = lb.torso * np.sin(lead.lean) + fb.torso * np.sin(foll.lean)
+        np.testing.assert_allclose(
+            chest_front_gap(lead, foll, lb, fb),
+            pelvis_gap(lead, foll) - forward - chest_front(lb) - chest_front(fb),
+        )
+        leans[name] = (lead.lean, foll.lean)
+    assert max(leans["old"][0].max(), leans["old"][1].max()) == 0.0
+    for lean in leans["fixed"]:
+        assert lean.max() > math.radians(2.0)
+        assert lean.max() <= math.radians(MOTION.chest.max_lean) + 1e-9
+        assert lean[0] == 0.0  # standing at the square pose, nothing led: no lean
+
+
+def test_the_lean_comes_in_over_one_count_from_the_first_step():
+    # SOLVER 20.13 item 26: standing, no lean; from the first move to the full lean over one
+    # count, eased, and back over one count at a pause; a stillness under a count is no pause.
+    from tango_sergeant.anim.pose import walk_factor
+
+    spc = 10
+    x = np.zeros(61)
+    x[20:40] = np.linspace(0.0, 1.0, 20)  # moving from sample 20 to 40
+    x[40:] = 1.0
+    xy = np.column_stack([x, np.zeros_like(x)])
+    still = np.column_stack([np.zeros_like(x), np.zeros_like(x)])
+    f = walk_factor([xy, still], [np.zeros_like(x)] * 2, spc)
+    assert f[:19].max() == 0.0
+    assert f[30] == pytest.approx(1.0)
+    assert 0.0 < f[24] < 1.0
+    assert f[52] == pytest.approx(0.0)
+    paused = x.copy()
+    paused[28:33] = paused[28]  # half a count still in the middle of the walk
+    f2 = walk_factor(
+        [np.column_stack([paused, np.zeros_like(x)]), still], [np.zeros_like(x)] * 2, spc
+    )
+    assert f2[32] == pytest.approx(1.0)

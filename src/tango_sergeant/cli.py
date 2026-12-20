@@ -1331,6 +1331,20 @@ def anim_characters(
         typer.echo(f"still: {target.as_posix()}/characters.png")
 
 
+@anim_app.command("chest")
+def anim_chest() -> None:
+    """Measure the built dancers' chests into out/anim/characters/rig_metrics.json: the front
+    of the chest against the pelvis, for the lean (SOLVER 4.5, 20.13 item 26). `tango anim
+    characters` does it too; run this once for characters built before it did."""
+    from .anim.blender_run import BlenderError, measure_chest
+
+    try:
+        target = measure_chest(log=typer.echo)
+    except BlenderError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"wrote {target.as_posix()}")
+
+
 @anim_app.command("heads")
 def anim_heads() -> None:
     """Measure the built dancers' heads and upper bodies for `tango anim check`'s head line
@@ -1419,7 +1433,8 @@ def anim_render(
             help="Camera for the stills: side, other, embrace, embrace_other, top, "
             "behind_leader, behind_follower, feet, feet_other, faces, faces_other, hand, grip, "
             "shoulder, back_hand or right_hand (his resting hand from behind her and from his "
-            "right, following the couple) (default: side; the worst still, its own)."
+            "right, following the couple) (default: side; the worst still, its own). Several, "
+            "comma-separated: the stills from each, in one bake (the worst still from the first)."
         ),
     ] = None,
     despite_checks: Annotated[
@@ -1469,8 +1484,9 @@ def anim_render(
         "back_hand",
         "right_hand",
     )
-    if view is not None and view not in views:
-        raise _fail(f"unknown view {view!r}: one of {', '.join(views)}")
+    for one in view.split(",") if view else []:
+        if one not in views:
+            raise _fail(f"unknown view {one!r}: one of {', '.join(views)}")
     metrics = rig_metrics()
     if metrics is None:
         raise _fail("no characters yet: run `tango anim characters`")
@@ -1696,6 +1712,14 @@ def _print_report(report) -> None:
         )
         + f"loop {m['loop_error']:.3f} m, lean "
         f"{m['leader.lean_deg']:.1f}/{m['follower.lean_deg']:.1f} deg"
+        + (
+            " (by "
+            + "/".join(
+                "max_lean" if m.get(f"{r}.lean_by_max") else "contact"
+                for r in ("leader", "follower")
+            )
+            + ")"
+        )
         + (
             f", chest fronts {m['chest_gap_min'] * 100:.1f} to {m['chest_gap_max'] * 100:.1f} cm"
             if "chest_gap_min" in m

@@ -24,7 +24,8 @@ def test_a_row_per_clip_and_the_unmeasured_named(tmp_path):
     lines = table(tmp_path, ["salida", "walk_in", "cruzada"], "p27")
     assert lines[:2] == [HEAD, HEAD_RULE]
     assert lines[2].startswith("| salida | 10.6 @ -1.57 | 12.0 @ 7.30 | 61 % (off 4.40 c")
-    assert lines[2].endswith("| 2.0 | 9.20 c | - | - | - |")
+    # The last "-": her elbow (SOLVER 20.13, item 23), not measured by a bake before it.
+    assert lines[2].endswith("| 2.0 | 9.20 c | - | - | - | - |")
     assert lines[3] == "not measured: walk_in, cruzada"
     assert lines[4] == "palm on and fingertip off as the bake read them, on the probe: salida"
     assert HEAD.count("|") == HEAD_RULE.count("|") == lines[2].count("|")

@@ -843,6 +843,46 @@ def embrace_open(errors: np.ndarray) -> np.ndarray:
     return 1.0 - _ease(math.radians(15.0), math.radians(45.0), errors)
 
 
+# SOLVER 20.13 item 26: the lean is there walking and in a closing turn, not standing. A dancer
+# walks whose pelvis moves faster than WALK_SPEED (m a count) or whose chest turns faster than
+# WALK_TURN (degrees a count); a stillness shorter than WALK_PAUSE counts between two moves is
+# not a pause. The lean comes in over one count from the first step and goes over one at a pause.
+WALK_SPEED = 0.05
+WALK_TURN = 20.0
+WALK_PAUSE = 1.0
+
+
+def walk_factor(pelvises: list[np.ndarray], yaws: list[np.ndarray], spc: int) -> np.ndarray:
+    """1 while either dancer walks or turns, 0 standing with nothing led; from one to the other
+    over one count, eased (SOLVER 20.13 item 26)."""
+    n = len(pelvises[0])
+    moving = np.zeros(n, dtype=bool)
+    for xy in pelvises:
+        v = np.linalg.norm(np.diff(xy[:, :2], axis=0), axis=1) * spc
+        moving[1:] |= v > WALK_SPEED
+        moving[:-1] |= v > WALK_SPEED
+    for yaw in yaws:
+        d = np.abs(np.angle(np.exp(1j * np.diff(yaw)))) * spc
+        moving[1:] |= d > math.radians(WALK_TURN)
+        moving[:-1] |= d > math.radians(WALK_TURN)
+    on = np.flatnonzero(moving)
+    for a, b in zip(on[:-1], on[1:], strict=True):  # a short stillness is not a pause
+        if 1 < b - a <= WALK_PAUSE * spc:
+            moving[a:b] = True
+    m = np.zeros(n)
+    for k in range(n):
+        last = m[k - 1] if k else float(moving[0])
+        m[k] = min(1.0, last + 1.0 / spc) if moving[k] else max(0.0, last - 1.0 / spc)
+    return m * m * (3.0 - 2.0 * m)
+
+
+def chest_front(body) -> float:
+    """How far the front of the chest lies ahead of the pelvis, standing upright (SOLVER 4.5;
+    20.13 item 26: chest_depth is measured from the upper-spine joint, which lies chest_ahead
+    ahead of the pelvis, behind it on the rig)."""
+    return body.chest_ahead + body.chest_depth
+
+
 def _lean(
     lead: dict,
     foll: dict,
@@ -851,13 +891,14 @@ def _lean(
     out: np.ndarray | None = None,
 ) -> None:
     """Each torso inclines toward its chest yaw, above the hip joints, until the chests touch
-    (SOLVER 4.5, R1): reach = (D - contact) / 2, lean = min(asin(reach / torso), max_lean).
+    (SOLVER 4.5, R1): reach = (D - contact) / 2, lean = min(asin(reach / torso), max_lean);
+    walking and in a closing turn only, not standing (20.13 item 26, ``walk_factor``).
     Over her hips out (``out``, m, SOLVER 20.11 item 4) each leans further by half of it, so
     that the chests stay where they would be, up to chest.max_lean_out."""
     lb, fb = lead["dancer"].body, foll["dancer"].body
     gap = lead["pelvis_xy"] - foll["pelvis_xy"]
     distance = np.hypot(gap[:, 0], gap[:, 1])
-    contact = lb.chest_depth + fb.chest_depth - motion.chest.press
+    contact = chest_front(lb) + chest_front(fb) - motion.chest.press
     if out is not None:  # 20.11, item 4: the closed lean as if her hips were not out
         distance = distance - out
     reach = np.clip((distance - contact) / 2.0, 0.0, None)
@@ -865,9 +906,14 @@ def _lean(
     if shut is not None:  # while the embrace is opened (SOLVER 14) both stand upright
         opened = opened * shut
     top = math.radians(motion.chest.max_lean)
+    walk = walk_factor(
+        [lead["pelvis_xy"], foll["pelvis_xy"]],
+        [lead["chest_yaw"], foll["chest_yaw"]],
+        motion.samples_per_count,
+    )
     for r, body in ((lead, lb), (foll, fb)):
         angle = np.arcsin(np.clip(reach / body.torso, 0.0, 1.0))
-        r["lean"] = np.minimum(angle, top) * opened
+        r["lean"] = np.minimum(angle, top) * opened * walk
         r["lean_out"] = None
         if out is not None and np.any(out > 0.0):
             carry = np.sin(r["lean"]) + out / 2.0 / body.torso

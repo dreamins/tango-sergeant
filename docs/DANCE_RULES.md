@@ -283,6 +283,26 @@ date, then change the content.
   owner said of the hands on 2026-12-06, under "The embrace").
   **Held by:** nothing yet. SOLVER 20.13 item 23 (to build): the home of her arm takes the
   elbow first, and the bake measures the elbow.
+- "instead of up and down movements we try to keep her hand more or less sliding on the
+  arm of lead. E.g. keep her hand give or take same orientation not pointing up or down
+  etc." (2026-12-17, on the molinetes with item 23, after "looks better")
+  **Reading:** her left hand lies on him one way and slides along his arm or back as the
+  embrace changes; it does not pitch up and down or lift off and come back.
+  **Held by:** nothing yet. SOLVER 20.13 item 23, step 9 (to build), on the molinetes
+  first; its numbers are unverified.
+  **In the molinete** (a lesson on the molinete's timing of the same channel; by eye,
+  unverified): her arm goes round his shoulders and lies on him. From behind him her
+  forearm is across his shoulder blades about level and her elbow is at her own
+  shoulder's height; where she is closest, at his side, her arm comes over the top of his
+  shoulder and her elbow rises to about her chin, the upper arm level or a little over.
+  It is never steeper, and his arm does not move for hers. For the app's two bodies that
+  is an elbow up to 10 cm over her shoulder in the closest part of the turn and no more
+  (SOLVER 20.13 item 23, step 7b).
+  **Lines changed, for owner review:** the square pose's line of item 23 is 101 degrees
+  and 4.5 cm (was 100 and 4), because the first numbers were one trial's rounded reading
+  and not the lesson's; the line at every sample, 6 cm, is as it was. Two more of that
+  item's acceptance numbers, about his arm in the molinete, are listed with their reasons
+  in SOLVER 20.13 item 23, step 8 as built.
 
 ### The hands (unverified)
 
@@ -298,8 +318,9 @@ The readings below are SOLVER 17.21's, not the teacher's: unverified.
 - **Open side, her hand:** her hand rests; it does not grip or press. The heel of her hand
   is on his palm, her knuckles are highest with air under her palm, and her fingers curve
   over his forefinger's side. His fingers fold lightly round the edge of her hand.
-- **The arch:** the joined hands are held at about her eye level with both elbows below
-  them, so the forearms rise like an arch. Seen from behind the leader, the joined hands are
+- **The arch:** the joined hands are held at her chin (the owner, 2026-12-19, from the lesson
+  recording; earlier "about her eye level"), a hand's width from his face, with both elbows
+  well below them, so the forearms rise like an arch. Seen from behind the leader, the joined hands are
   a closed hand: the back of his hand, his fingers and thumb folded round hers, nothing
   standing up out of it. Her hand is inside it, on the side facing her, and need not be
   visible from there (SOLVER 17.22).
@@ -511,3 +532,21 @@ the owner by eye from the "Behind me" view.
   check on it as on the other sequences).
 - "swithc between cadenzia and walks in - only 2 cadenzias plz" (2026-12-06)
   **Held by:** seq2's items.
+
+### The embrace in the owner's own lesson (unverified, by eye, 2026-12-19)
+
+From a recording of the owner dancing with the teacher (kept locally). Embrace, hands and
+posture only: the owner says the dancing was not good and does not remember the figures.
+
+- "its more like 'imagine holding a cup' rather than interlocked hands." (the owner, of
+  the joined hands, 2026-12-19)
+  **Reading:** the joined hands are a small bundle at her chin, a hand's width from his
+  jaw, elbows down; her hand folded over the edge of his, no fingers between fingers and
+  no flat palms. SOLVER 20.13 item 25 (to build).
+- Her left hand is on his back, flat on his right shoulder blade with the fingers toward
+  his spine, her forearm over the top of his shoulder. It slides sideways across his back
+  as the embrace closes and opens and keeps its direction. SOLVER 20.13 item 23, step 10
+  (to build). This differs from the ocho lesson's open embrace (her hand on his upper
+  arm), which the four ochos keep.
+- **For the owner:** the hands at her chin against "about her eye level" above; her elbow
+  at the top of his shoulder against "elbow down".
