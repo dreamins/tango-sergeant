@@ -198,5 +198,9 @@ def test_the_site_is_the_full_app_with_the_browser_files(tree, monkeypatch):  # 
     assert dest == (out / "site").resolve() and (dest / "stamp").is_file() and build
     library = json.loads((dest / "out" / "library.json").read_text(encoding="utf-8"))
     assert library["builds"] and not library.get("preview")
+    m = json.loads((dest / "pack" / "manifest.json").read_text(encoding="utf-8"))
+    for f in m["builds"][0]["files"]:
+        body = (dest / "pack" / f["sha256"]).read_bytes()
+        assert hashlib.sha256(body).hexdigest() == f["sha256"]
     with pytest.raises(ValueError, match="under"):
         pack.write_site(out.parent / "elsewhere")

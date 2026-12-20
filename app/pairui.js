@@ -209,7 +209,9 @@ async function host() {
 function showCode() {
   $("pair-choose").hidden = true;
   $("pair-show").hidden = false;
-  if (!code.addresses.length) {
+  const none = !code.addresses.length;
+  $("pair-qr").hidden = $("pair-lines").hidden = none; // no empty boxes without a code
+  if (none) {
     $("pair-qr").replaceChildren();
     $("pair-lines").textContent = "";
     setStatus("This phone is on no Wi-Fi. Join one both phones can reach, or open a hotspot.");

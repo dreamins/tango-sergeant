@@ -175,12 +175,22 @@ def site(out: Path | None = None, app: Path | None = None) -> apk.Pack:
 
 
 def write_site(dest: Path | None = None) -> tuple[Path, str]:
-    """Stage ``site()`` into ``out/site`` (only ever under ``out/``); returns it and its build."""
+    """Stage ``site()`` into ``out/site`` (only ever under ``out/``); returns it and its build.
+    The site also offers the drill pack as static files, ``pack/manifest.json`` and
+    ``pack/<sha256>``, so an installed app can add its drills from the site's address (the
+    server must send CORS headers for ``APP_ORIGINS``)."""
     out = out_dir().resolve()
     dest = (dest or out / SITE).resolve()
     if not dest.is_relative_to(out):
         raise ValueError(f"a site is written under {out} only")
-    return dest, pages.stage(site(out), dest)
+    build = pages.stage(site(out), dest)
+    m, blobs = manifest(out)
+    target = dest / PREFIX.strip("/")
+    target.mkdir(parents=True, exist_ok=True)
+    (target / MANIFEST).write_text(json.dumps(m, indent=1), encoding="utf-8")
+    for digest, source in blobs.items():
+        (target / digest).write_bytes(source.read_bytes())
+    return dest, build
 
 
 def report(m: dict, blobs: dict[str, Path]) -> str:
