@@ -6007,3 +6007,18 @@ Branch `fable-2013-18`. Docs only. From the owner's own lesson recording, read b
 - **Build on top of step 9's work,** not from main: the lie's measure, the lift's cap,
   the rooms and the kept places all stay.
 - **Two rulings asked of the owner,** written at the end of the SOLVER section.
+
+## SOLVER 20.13 item 23, step 10 corrected (Fable, 2026-12-19)
+
+Branch `fable-2013-19`. Docs only.
+
+- **The distance is not changed.** The recording at rest reads about 34 cm between the
+  middles of the chests (by eye, within 4), close to `couple.distance`; walking is
+  closer by the lean. Opus prints the app's numbers to compare; the sideways offset
+  could not be measured.
+- **The block is her reach:** her arm is nearly straight in the recording and her hand
+  rests on the back of his shoulder at the blade's outer edge. Home moves there (15 to
+  20 cm from his spine), the reach wish to 0.94 (0.90 to 0.97), her forearm rests on
+  the top of his shoulder within the standing 0.5 cm, the slide goes toward his spine.
+- **Readout first,** with the reach free from 0.80 to 0.97.
+- The owner's two rulings are recorded; her elbow is hers, his arm never steers it.

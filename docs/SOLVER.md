@@ -11483,3 +11483,60 @@ his left; her heel on his palm, knuckles highest, fingers over his forefinger's 
   back, in place of her hand forward on his shoulder cap with the elbow lower. The
   owner asked for the elbow down and then for the hand to slide on his arm; the
   recording shows the back. Both stills go to the owner side by side before release.
+
+#### Item 23, step 10 corrected: her arm reaches nearly straight; the distance is not the block (Fable, 2026-12-19)
+
+**The readout** (her map at the square pose): no clear cell on his back at any elbow; the
+blade at 8 to 12 cm from his spine needs 1.01 to 1.02 of her arm; the first clear cell is
+on top of his shoulder. **The owner ruled for the recording:** the joined hands at her
+chin, and her hand on his back with her elbow up; and "I also don't push her elbow she
+keeps telling me": her elbow is hers, his arm never steers it (step 8's room, where his
+elbow keeps its place and she gives way, is the only meeting of the two, and stays).
+
+**The couple's distance in the recording** (one still side-on at rest, just after the
+embrace is taken; by eye, the ruler his head, top to chin, taken as 23 cm, so within
+about 4 cm): the fronts of the two chests 10 to 12 cm apart, the faces 11 cm, the
+middles of the two chests about 34 cm. Walking, in the stills after it, they are closer
+at the top, the heads nearly touching, a small V below. **Her sideways offset I could not
+measure:** there is no view from in front or behind with the couple square to the camera.
+
+- That is about `couple.distance` (0.35, pelvis to pelvis) standing, and closer by the
+  lean when walking, as SOLVER 4.5 has it. **I do not change the distance.** Opus prints
+  the app's own number for comparison: the middles of the chests and the fronts of the
+  chests at the square pose and through walk_in. If the app stands more than 4 cm
+  further than 34 at rest or does not close walking, that comes back as its own item,
+  shown to the owner, since it would change every figure.
+
+**What the block is: her arm's reach.** In the same still her left arm is nearly
+straight: it runs level from her shoulder over the top of his, and her hand is on the
+BACK OF HIS SHOULDER, at the outer edge of his shoulder blade, not near his spine. The
+bake wishes her wrist where the reach is 0.75 of her arm (`HER_LEFT["reach"]`, 17.8); a
+quarter of her arm has to fold somewhere, and it folds into an elbow that stands up or
+runs into him. And my step 10 put home 8 to 12 cm from his spine, which is where the
+hand goes when the embrace CLOSES, not where it rests. Corrected:
+
+1. *Home* (replaces step 10, point 2): her palm on the back of his right shoulder, at
+   the outer edge of the blade: 15 to 20 cm to the right of his spine, behind the plane
+   of his chest's back, from his shoulder joint's height to 6 cm under it; fingers
+   toward his spine, level within 15 degrees.
+2. *Reach:* at home her arm is at 0.90 to 0.97 of its length (new wish 0.94; the 0.75
+   stays for the four ochos of `embrace.keep_place`). Never over 0.97.
+3. *Her elbow* follows from it and is hers: with the arm that long it cannot stand up.
+   The lines of step 10, point 3 hold (10 cm, 100 degrees), and at the square pose I
+   expect it at 6 cm or under.
+4. *Her forearm lies on the top of his shoulder,* as in the recording: resting on him up
+   to the standing 0.5 cm counts as clear, as ruled before; no limit moves.
+5. *The slide* (step 10, point 4) runs from this home toward his spine as the chests
+   close, to 8 cm from his spine at the nearest, the reach never under 0.80 and never
+   over 0.97: where the chests part so far that 0.97 does not reach home, the hand comes
+   outward over the back of his shoulder cap, and that is the only way it goes.
+
+**Before building, the readout again** with the reach free from 0.80 to 0.97: at the
+square pose, for each place from his blade's outer edge to the top of his shoulder, the
+least reach that gets there, the lowest clear elbow and how deep her forearm is in the
+top of his shoulder. If a place of point 1 is clear, build on it. If none is, the row
+comes back to me, with the app's chest distance beside it.
+
+**The owner sees, before release:** a still of the square pose from `behind_leader` and
+`side` beside the recording's still (kept local): her arm long and level over his
+shoulder, her hand behind his shoulder.
