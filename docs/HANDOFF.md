@@ -6081,3 +6081,18 @@ Design only, branch `fable-2013-25`; nothing baked by Fable. For Opus, in SOLVER
   baldosa worse; the values are null, each clip's own reading). The five clips do not pass
   yet: turns1 2 fails, 4 jumps, the gate; seq1 7 jumps; molinete_left 2; molinete_right 1
   fail (bone jumps gone); cadencia_left_half_turn clean. See SOLVER, "Item 27 as built".
+
+## SOLVER 20.13 item 28: corrections after the smooth lift, with memory (Fable, 2026-12-22)
+
+Design only, branch `fable-2013-26` on `item27`; nothing baked by Fable. For Opus:
+
+- **Step 0:** stages of wrist and elbow for both arms through the last step and the second
+  look (`step_stage`); turns1 and molinete_right.
+- **Step 1:** the second look's moves counted in the lift and the elbow found, capped as
+  the last step is; `ELBOW_JUMP` 3 cm; 17.24's relay for the elbow too.
+- **Step 2:** a settled laying only where a jump is left (`SETTLE_WRIST` 0.3 cm,
+  `SETTLE_ELBOW` 2 cm, `settle_cap`, `despiked`).
+- **Step 3:** her place 0.2 toward the arm end, one try a run, where her arm's part
+  stays over 0.5 cm.
+- **Item 27:** steps 2, 4, 5 stay; step 3 with an unknown reach not cutting; step 1 null.
+- **Accept:** as item 27 plus 0 elbow jumps. Four lines for owner review, in SOLVER.

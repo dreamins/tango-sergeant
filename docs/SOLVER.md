@@ -11962,3 +11962,137 @@ because the first acceptance line is not met]**
   what her table read there, so the table read against his arm as keyed is not their cause.
 - cadencia_left_half_turn has no room and no relay for her in either bake, yet its relays
   differ from `c280d07`'s: the bake is sensitive beyond these steps.
+
+#### Item 28: what is corrected after the smooth lift is corrected with memory (Fable, 2026-12-22)
+
+**[design, to build; read by me from Opus's built note, the rows files of molinete_right
+and turns1 at `i27`, and `bake.py` at `02f6325`; no bake run by me. The stage named below
+is a reading; step 0 names it for certain before step 1's caps are judged]**
+
+**My readings of item 27, points 2 and 3, were wrong for 11.00**, as step 0 shows: his
+swing is smooth and her cell still while his elbow and her wrist jump. The rows of `i27`
+say where to look. turns1, her wrist in his chest's frame, one solver sample each: -28.6,
+-35.1, -33.7, -51.4, -33.1, -40.4, -27.7 cm across 5.43 to 5.63, with her path still, her
+lift given 1.0 and found 1.0 at every one of them, and no reason from the last step. So
+the wrist as keyed leaves the wrist the laying ended on, and nothing the bake counts sees
+it: `LIFT_JUMPS` reads the lift before the second look.
+
+**The reading.** Everything up to the given lift and the given elbow is smooth by now
+(the path, the laid target's mean, `lift_envelope`, `elbow_envelope`). Two stages after
+them are not, and both start every sample from nothing:
+
+- *The last step* moves the elbow by `(depth + 0.2 cm) / lever`, the smaller the lever
+  the further, where a sample is 0.25 cm in and its neighbour is not; the elbow's smooth
+  part is made once, from the first laying, and never again.
+- *The second look* (`recheck_arm`), after both arms are laid, moves an elbow the same
+  way and lifts wrist and hand together, up to five times, the last three "straight away
+  from the spine", under no cap (not his 8 cm, not her 1 cm), recorded nowhere, smoothed
+  by nothing. Hers moved an elbow at 459 samples of seq1 at `c280d07`.
+
+A correction that comes on at a threshold and has no memory of the sample before is the
+same fault as item 27's, one stage further down.
+
+**Step 0, the instrument (turns1 and molinete_right, tag `i28s0`).** `HER_STAGES` for
+both arms and for the elbow as well as the wrist, in the partner's chest frame: `target`,
+`lifted`, `out` (after the last step), `look` (after the second look's rounds), `keyed`
+(the bones). With them the second look's reasons (which part, how deep, which try, elbow
+or wrist) and the palm's roll. `step_stage(before, now, order, wrist_most, elbow_most)`,
+top-level and pure: the first stage at which the wrist (over 1 cm) or the elbow (over 3
+cm) differs from the sample before by more than the stage ahead of it did. Printed per
+clip: the count of steps by stage and arm, and the worst of each with its rows. If the
+steps are at `keyed` and not at `look` or `out` (the arm's own solve: a straight arm, the
+shoulder's protraction, the elbow's cap), steps 1 and 2 are still built and those rows
+come back to me.
+
+**Step 1. The second look and the elbow are counted and carried like the lift.**
+
+1. The second look's wrist move is added to the lift found, and its elbow move to the
+   elbow found (both read as keyed, against the given). `LIFT_JUMPS` therefore counts
+   them, and a new `ELBOW_JUMPS` counts an elbow's found offset stepping more than
+   `ELBOW_JUMP`, 3 cm a solver sample.
+2. 17.24's relay runs for either: where a lift or an elbow still jumps after a laying
+   with both given, the smooth lift and the smooth elbow are made again from what that
+   laying found and the clip is laid once more, inside the standing `LIFT_RELAYS`.
+3. The second look's lift is under the caps the last step is under: his `CLEAR_LIFT_MOST`
+   in all, hers step 9's 1 cm with item 27's arm part. What it cannot clear inside them
+   is printed with the sample and counted by the contacts as it is.
+
+**Step 2. The settled laying: one more, only where something still jumps, and capped.**
+After the relays, if any lift jump or elbow jump is left, the clip is laid once more with
+the lift and the elbow given as the envelopes of the last laying's, and in that laying
+the last step and the second look together may move a wrist at the most `SETTLE_WRIST`
+(0.3 cm) and an elbow at the most `SETTLE_ELBOW` (2 cm) from what is given.
+`settle_cap(move, most)`, pure. With the envelope's own 0.67 cm a sample the keyed lift
+then steps under `LIFT_JUMP` by construction. A sample where the cap binds is printed
+with what it wanted and why; if it is left more than 0.5 cm in, the contacts fail it and
+it comes back to me as a depth with a cause, which is a better thing to rule on than a
+flick. A clip with no jump left gets no settled laying and bakes as on `item27`.
+
+*A spike is not a need.* Before either envelope is made, `despiked(found, most)`, pure: a
+sample whose found lift or elbow is more than `most` (2 cm) from both the sample before
+and the sample after, which are within `most` of each other, takes their mean. Otherwise
+the envelope would hold her hand 18 cm off him for half a count round turns1's 5.53.
+
+**Step 3. Her place before her lift** (item 3's idea, for her; after steps 1 and 2, and
+only where they leave something). Step 5's rows and molinete_right's 5.57 are one case:
+her upper arm 1.2 to 2.6 cm in his shirt at lever 0.40, where neither her elbow nor her
+wrist takes it out and her hand's lift is rightly held at 1 cm. Step 9's point 5 gives
+the order: the slide first. A run of samples (half a count apart or less is one run)
+where her arm's part is over 0.5 cm or her arm fails is laid once more with her place
+0.2 further toward the arm end of her track, in and out at `HER_LIE_SHIFT`, her table and
+path read again there with the samples outside pinned (`pinned_outs`). The run keeps the
+place that leaves fewer samples with an arm part over 0.5 cm, the nearer his back of
+equals. One try a run, printed with both counts. Not a cell past the middle of his upper
+arm (step 9's point 4).
+
+**Item 27's steps, as built.**
+
+- *Step 1* stays null: each clip reads its own lie. My two values were wrong for the
+  walks; that the reading differs between clips is still not explained and is not this
+  item's.
+- *Step 2* stays (`room_kept`). turns1 then has no room, and that is accepted: where she
+  cannot give way he keeps his arm as before step 8. My line "turns1's rooms are
+  molinete_right's" is withdrawn.
+- *Step 3* stays with one change: a scan that found no free swing at all gives no reach
+  (unknown, not zero), so it does not cut the envelope; a scan stopped after moving cuts
+  as built. That removes the 30 degrees a sample at 10.63 to 10.73 and 12.40 to 12.77.
+- *Steps 4 and 5* stay as built.
+
+**Tests.** `step_stage` names the first stage that steps and none when none does;
+`settle_cap` leaves a move under the cap alone and keeps a longer one's direction at the
+cap's length; `despiked` takes out a lone spike, leaves a step that stays and a ramp
+alone, and leaves the ends alone; `swing_envelope` with a reach of `None` is not cut.
+
+**Order.** Step 0 on turns1 and molinete_right. Steps 1 and 2 and step 3's change to the
+swing on those two, then seq1, molinete_left, cadencia_left_half_turn. Step 3 only on the
+clips that still have an arm part over 0.5 cm or a `CLEAR_FAIL` of hers. Then the five
+with `chest.max_lean` 0, then the other 25.
+
+**Accept.** As item 27's, with these changes:
+
+- the five clips: `CLEAR_FAIL` 0, 0 lift jumps (now with the second look counted), 0
+  elbow jumps, the gate clean; the same with `chest.max_lean` 0;
+- the settled laying's caps bind at no sample that ends more than 0.5 cm in;
+- turns1 may have no room; molinete_right's kept rooms as on `item27`, his swing there
+  stepping no more than `ROOM_SWING_RATE`;
+- the other 25 no worse than at `c280d07` on item 27's lines, and 0 elbow jumps; a clip
+  with no jump of either kind and no run of step 3 is the same file as on `item27` but
+  for the second look's cap, which is printed where it acts;
+- for the owner's eye: walk_in, forward_ochos, molinete_right, and turns1 5 to 6 and 9 to
+  11.5.
+
+**FOR OWNER REVIEW.** No limit a check holds is moved; `LIFT_JUMP` stays 1 cm and now
+counts more. What may be seen:
+
+1. **turns1 has no room** (item 27's step 2): his right wrist stays turned through the
+   molinete as before step 8, within `FINGER_OFF`.
+2. **Her hand may sit one cell of her table further down his arm for a run** where her
+   upper arm would otherwise be in his chest (step 3): molinete_right near 5.6, seq1 near
+   42.9, molinete_left near 8.4.
+3. **Where the settled laying's cap binds, a hand or arm is left where it is** instead of
+   flicking out for a sample. If that is over 0.5 cm in, the clip fails and is not
+   published; under it, nothing I expect to be visible.
+4. Item 27's flags 2 and 3 stand; its flag 1 (her lie as one value) is withdrawn with
+   step 1.
+
+**Not in this item.** Why each clip reads its own lie; the cup (item 25).
