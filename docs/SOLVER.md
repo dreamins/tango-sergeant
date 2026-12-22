@@ -12096,3 +12096,25 @@ counts more. What may be seen:
    step 1.
 
 **Not in this item.** Why each clip reads its own lie; the cup (item 25).
+
+**As built (Opus), steps 0 to 2 and item 27's step 3 change; step 3 not built.** `STAGES`
+holds each resting arm's wrist and elbow at target, lifted, out, look and keyed in the
+partner's chest frame; `stage_note` prints, per arm, the count of first steps by stage and
+the worst with its rows and the second look's reasons (`LOOK_WHY`). The second look reads
+its seat (`LOOK_SEAT`: start, frame, the given wrist and elbow, the cap) and is capped as
+the last step is; after the looks, found and elbow found are read as keyed, then the lift
+and elbow jumps are counted (`elbow_jumps` in the contact table). The relay runs for an
+elbow jump too and remakes that arm's elbow. `unspiked` (despiked at `SPIKE_MOST` 2 cm)
+goes before every envelope. The settled laying (`SETTLE["on"]`) caps through
+`settled_at`, before each pose of the last step, after it, and in the look; any laying
+after it (item 8's letting off) stays settled. `settle_note` prints the binding samples.
+
+**Came back, at acceptance line 1 (molinete_right-i28):** `CLEAR_FAIL` 256 from 5.47,
+deepest 6.1 cm (her ring knuckle in his shirt at 11.07); lift jumps 4, elbow jumps 17
+(his 11.9 cm at 6.77); gate fails (his hand_r 170 degrees in a sample at 131, her
+lowerarm_l 65 at 127). The relays left 53 lift and 28 elbow jumps after laying 5; the
+settled laying bound at 280 hand-samples (her look at 5.47 wanted 8.0 cm). The room was
+dropped whole at the second reading (bad samples 7.33 to 7.80, her arm in him up to
+8.2 cm). Step 0: his elbow steps first at *lifted* (20 samples, worst +7.3 cm at 6.80:
+lifted 7.3, out 11.5, look 8.4, keyed 11.3), meaning the given elbow on the posed base
+already steps before any correction; hers at lifted, 1 sample, 3.5 cm at 7.00.
