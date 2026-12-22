@@ -6063,3 +6063,14 @@ Branch `item23-s10`. Step 10 not built.
   characters), the contact cured, no lean standing, about 3 degrees walking (the contact
   stops it). The chests stand nearer at their nearest height (3.6 cm) than first reported.
 - **Readouts in the bake:** `grip readout`, `step 10 map`, `chest trace`, `chests`.
+
+## SOLVER 20.13 item 26's lean taken out (Opus, 2026-12-22)
+
+- **Why:** a bisect over the commits since the last release. `molinete_right` passes the bake's
+  gate at steps 8 and 9 and at item 25, and fails it (his arm turns 64 degrees in a sample)
+  once the lean is in; `turns1` goes from no contact fails to 16.
+- **What:** `pose.py` and `checks.py` are as they were before item 26. The measurement stays
+  (`chest_ahead`, `tango anim chest`), unused by the solver, for when the lean comes back.
+- **Items 27 and 28** (not merged) were designed against the lean's effects.
+- **Open:** without the lean, `seq1` still has 12 lift jumps and `molinete_left` 2 (warnings;
+  no contact fails, the gate is clean).

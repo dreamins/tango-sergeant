@@ -18,7 +18,6 @@ from .pose import (
     FEET,
     DancerPoses,
     Poses,
-    chest_front,
     chest_spans,
     embrace_open,
     embrace_shut,
@@ -26,7 +25,6 @@ from .pose import (
     hip_release,
     hips_out_in_force,
     open_in_force,
-    walk_factor,
 )
 from .solve import Couple, flow_windows, join_windows, pivots_out, turns_in_place
 
@@ -324,7 +322,7 @@ def chest_front_gap(lead: DancerPoses, foll: DancerPoses, lb, fb) -> np.ndarray:
     """Between the two chest fronts, along the floor: the pelvis gap less what each lean
     carries the upper spine forward, less both chest depths (SOLVER 8, test 5b)."""
     forward = lb.torso * np.sin(lead.lean) + fb.torso * np.sin(foll.lean)
-    return pelvis_gap(lead, foll) - forward - chest_front(lb) - chest_front(fb)
+    return pelvis_gap(lead, foll) - forward - lb.chest_depth - fb.chest_depth
 
 
 # 15c: her chest has gone first when it is this near facing him (degrees) as her standing
@@ -768,11 +766,6 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     chest_gap = chest_front_gap(lead, foll, lb, fb)
     for d, role in ((lead, "leader"), (foll, "follower")):
         metrics[f"{role}.lean_deg"] = float(np.degrees(d.lean.max()))
-        # 20.13 item 26: what stopped the closed lean, max_lean (1) or the chests meeting (0).
-        closed = d.lean - (d.lean_out if d.lean_out is not None else 0.0)
-        metrics[f"{role}.lean_by_max"] = float(
-            np.degrees(closed.max()) >= motion.chest.max_lean - 0.01
-        )
     opened = embrace_open(facing_errors(lead, foll))
     in_line = (opened >= 1.0 - 1e-9) & (pelvis_gap(lead, foll) < motion.couple.distance + 0.03)
     # Not while the leader has the embrace opened or it is opening or closing (SOLVER 14).
@@ -814,14 +807,7 @@ def check(couple: Couple, poses: Poses, motion: Motion) -> Report:
     if in_line.any():
         g = chest_gap[in_line]
         metrics["chest_gap_min"], metrics["chest_gap_max"] = float(g.min()), float(g.max())
-        # 20.13 item 26: apart over e5[1] only where the lean was in full and below max_lean
-        # (standing there is no lean, and a lean at max_lean leaves the slim bodies apart).
-        walk = walk_factor(
-            [lead.pelvis, foll.pelvis], [lead.chest_yaw, foll.chest_yaw], motion.samples_per_count
-        )
-        top = math.radians(motion.chest.max_lean) - 1e-6
-        closes = (walk >= 1.0 - 1e-9) & (lead.lean < top) & (foll.lean < top)
-        miss = np.maximum(lower[in_line] - g, np.where(closes[in_line], g - e5[1], -np.inf))
+        miss = np.maximum(lower[in_line] - g, g - e5[1])
         if miss.max() > 0.0:
             k = int(np.flatnonzero(in_line)[np.argmax(miss)])
             fail.append(

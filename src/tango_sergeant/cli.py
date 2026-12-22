@@ -1713,14 +1713,6 @@ def _print_report(report) -> None:
         + f"loop {m['loop_error']:.3f} m, lean "
         f"{m['leader.lean_deg']:.1f}/{m['follower.lean_deg']:.1f} deg"
         + (
-            " (by "
-            + "/".join(
-                "max_lean" if m.get(f"{r}.lean_by_max") else "contact"
-                for r in ("leader", "follower")
-            )
-            + ")"
-        )
-        + (
             f", chest fronts {m['chest_gap_min'] * 100:.1f} to {m['chest_gap_max'] * 100:.1f} cm"
             if "chest_gap_min" in m
             else ""
