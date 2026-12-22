@@ -140,10 +140,10 @@ def test_resting_hands_are_pinned_to_the_partner_and_solved_clear():
     # The arm too, on the posed mesh as the gate measures it: his elbow opens out of her side
     # (the wrist moves where the point is near it), smoothed over the clip and laid again.
     assert "arm = arm_deepest(me, side, mine, on, keep_)" in SOURCE
-    assert "elbow_envelope(elbow_found[who], lift_speed / spc, round(spc / 4))" in SOURCE
+    assert "unspiked(elbow_found[who]), lift_speed / spc, round(spc / 4)" in SOURCE
     # 17.15: at the smoothed lift the last step still lifts while anything of the hand is in
     # (one pass at the smooth lift left his pinky 0.6 cm in her dress), and says how far.
-    assert "lift_envelope(found[who], lift_speed / spc, lift_around, hold=lift_hold)" in SOURCE
+    assert "unspiked(found[who]), lift_speed / spc, lift_around, hold=lift_hold" in SOURCE
     assert "lift_around = lift_hold // 2" in SOURCE
     assert "LIFT_EXTRA[who] = max(LIFT_EXTRA[who], (wrist - smooth_at).length)" in SOURCE
     assert "clear(h, i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)" in SOURCE
@@ -686,7 +686,7 @@ def test_step_7_her_elbow_is_capped_in_the_laying_and_shut_spans_keep_her_place(
     assert names["elbow_excess"](posed, "left", 0.15) == 0.0
     assert SOURCE.count("me.pose_arm(side, mine, fwd, wrist, elbows[side])") == 0
     assert SOURCE.count("me.pose_arm(side, mine, fwd, targets[side], elbows[side])") == 0
-    assert SOURCE.count("pose_arm_capped(me, who, side, mine, fwd, ") == 5
+    assert SOURCE.count("pose_arm_capped(me, who, side, mine, fwd, ") == 6  # item 28: settled
     assert "hold = [h or s for h, s in zip(hold, shut, strict=True)]" in SOURCE
 
 
@@ -1747,3 +1747,41 @@ def test_item_27_is_wired():
     assert "best = min(cand)" not in SOURCE  # step 8's last-resort cell is gone
     assert "HER_LIE_REF[:] = HER_LIE_SET or HER_LIE_READ" in SOURCE
     assert "her_lift_cut(lift_.length, cap_ - HER_LIFT_MOST, HER_LIFT_MOST)" in SOURCE
+
+
+def test_item_28_stages_caps_and_spikes():
+    """SOLVER 20.13 item 28: step_stage names the first stage that steps, none when none does;
+    settle_cap leaves a short move alone and keeps a longer one's direction at the cap;
+    despiked takes out a lone spike, leaves a step that stays, a ramp and the ends alone;
+    swing_envelope with a reach of None is not cut."""
+    f = item27_functions("step_stage", "settle_cap", "despiked")
+    stage = f["step_stage"]
+    order = ("target", "lifted", "out", "look", "keyed")
+    at = {s: ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)) for s in order}
+    assert stage(at, at, order, 0.01, 0.03) is None
+    now = dict(at)
+    now["look"] = ((0.05, 0.0, 0.0), (0.0, 0.0, 0.0))
+    now["keyed"] = ((0.05, 0.0, 0.0), (0.0, 0.0, 0.0))
+    got = stage(at, now, order, 0.01, 0.03)
+    assert got[:2] == ("look", "wrist") and got[2] == pytest.approx(0.05)
+    now["out"] = ((0.0, 0.0, 0.0), (0.0, 0.04, 0.0))
+    assert stage(at, now, order, 0.01, 0.03)[:2] == ("out", "elbow")
+    cap = f["settle_cap"]
+    assert cap((0.001, 0.0, 0.0), 0.003) == (0.001, 0.0, 0.0)
+    got = cap((0.03, 0.04, 0.0), 0.005)
+    assert got == pytest.approx((0.003, 0.004, 0.0))
+    spike = f["despiked"]
+    p = [(0.0, 0.0, x) for x in (0.0, 0.0, 0.1, 0.0, 0.0)]
+    assert spike(p, 0.02)[2] == (0.0, 0.0, 0.0)
+    step = [(0.0, 0.0, x) for x in (0.0, 0.0, 0.1, 0.1, 0.1)]
+    assert spike(step, 0.02) == step
+    ramp = [(0.0, 0.0, x / 100) for x in range(5)]
+    assert spike(ramp, 0.02) == ramp
+    ends = [(0.0, 0.0, x) for x in (0.1, 0.0, 0.0, 0.0, 0.1)]
+    assert spike(ends, 0.02) == ends
+    env = f["swing_envelope"]
+    need = [0.0] * 40
+    need[20] = 30.0
+    reach = [(math.inf, math.inf)] * 40
+    reach[18] = (None, None)
+    assert env(need, 2.0, 2, reach) == env(need, 2.0, 2)

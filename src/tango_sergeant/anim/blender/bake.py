@@ -3143,8 +3143,9 @@ def swing_envelope(need: list[float], rate: float, w: int, reach: list | None = 
             cone[k] = max(cone[k], cone[k + 1] - rate)
         return [max(min(c, m), 0.0) for c, m in zip(running_mean(cone, w), cap, strict=True)]
 
-    ups = [math.inf] * n if reach is None else [r[0] for r in reach]
-    downs = [math.inf] * n if reach is None else [r[1] for r in reach]
+    # item 28: a reach of None (a scan that found no free swing at all) is unknown, no cut.
+    ups = [math.inf if r is None or r[0] is None else r[0] for r in reach or [None] * n]
+    downs = [math.inf if r is None or r[1] is None else r[1] for r in reach or [None] * n]
     up = one([max(v, 0.0) for v in need], ups)
     down = one([max(-v, 0.0) for v in need], downs)
     return [a - b for a, b in zip(up, down, strict=True)]
@@ -3228,6 +3229,140 @@ def arm_part_note(rows: dict, paths: dict, table_his: dict, first: list, u0: flo
         f"cm at {u0 + most / spc:.2f}: "
         + "; ".join(row(k) for k in over[:16])
         + "; that comes back to Fable"
+    )
+
+
+# SOLVER 20.13 item 28: what is corrected after the smooth lift is corrected with memory.
+ELBOW_JUMP = 0.03  # m a solver sample: an elbow's found move stepping more is counted (step 1)
+ELBOW_JUMPS: list = []  # (count, who, m), the last laying's
+SETTLE_WRIST = 0.003  # m: step 2, the settled laying moves a wrist at most this from the given
+SETTLE_ELBOW = 0.02  # m: ... and an elbow at most this
+SPIKE_MOST = 0.02  # m: step 2, despiked's ``most``
+STAGE_ORDER = ("target", "lifted", "out", "look", "keyed")  # step 0
+STAGE_MOST = (0.01, 0.03)  # m: step 0, a wrist's step over this, an elbow's over this
+STAGES: dict = {}  # step 0: (who, sample) -> stage -> (wrist, elbow), partner's chest frame
+LOOK_WHY: dict = {}  # step 0: (who, sample) -> the second look's reasons
+SETTLE: dict = {}  # step 2: "on" in the settled laying; (who, sample) -> where its cap bound
+LOOK_SEAT: dict = {}  # step 1: who -> what the second look is read against, at this sample
+
+
+def settled_at(who: str, k: int, wrist, elbow, smooth, base, what: str) -> tuple:
+    """SOLVER 20.13 item 28, step 2: in the settled laying, a wrist within SETTLE_WRIST of the
+    given (`smooth`) and an elbow within SETTLE_ELBOW of the given (`base`); where a cap binds,
+    what wanted more and how far (SETTLE, printed)."""
+    w = type(wrist)(settle_cap(tuple(wrist - smooth), SETTLE_WRIST))
+    e = type(elbow)(settle_cap(tuple(elbow - base), SETTLE_ELBOW))
+    if (wrist - smooth - w).length > 1e-6 or (elbow - base - e).length > 1e-6:
+        was = SETTLE.get((who, k), (what, 0.0, 0.0))
+        SETTLE[who, k] = (
+            what,
+            max(was[1], (wrist - smooth).length),
+            max(was[2], (elbow - base).length),
+        )
+    return smooth + w, base + e
+
+
+def step_stage(before: dict, now: dict, order, wrist_most: float, elbow_most: float):
+    """SOLVER 20.13 item 28, step 0: the first stage (in ``order``) at which the wrist (over
+    ``wrist_most``) or the elbow (over ``elbow_most``) differs from the sample before (``before``,
+    ``now``: stage -> (wrist, elbow), points) by more than the stage ahead of it did: (stage,
+    "wrist" or "elbow", the step's growth there, m), or None where no stage steps."""
+    last = [0.0, 0.0]
+    for stage in order:
+        if stage not in before or stage not in now:
+            continue
+        for i, (part, most) in enumerate((("wrist", wrist_most), ("elbow", elbow_most))):
+            a, b = before[stage][i], now[stage][i]
+            if a is None or b is None:
+                continue
+            d = math.dist(a, b)
+            if d - last[i] > most:
+                return stage, part, d - last[i]
+            last[i] = d
+    return None
+
+
+def settle_cap(move, most: float) -> tuple:
+    """SOLVER 20.13 item 28, step 2: a move (x, y, z) left alone under ``most``, a longer one at
+    ``most`` in its own direction."""
+    n = math.sqrt(sum(c * c for c in move))
+    if n <= most:
+        return tuple(move)
+    return tuple(c * most / n for c in move)
+
+
+def despiked(found: list, most: float) -> list:
+    """SOLVER 20.13 item 28, step 2: a spike is not a need. A sample (x, y, z) more than
+    ``most`` from both the sample before and the sample after, which are within ``most`` of
+    each other, takes their mean; the ends are left alone."""
+    out = [tuple(v) for v in found]
+    for k in range(1, len(found) - 1):
+        a, b, c = found[k - 1], found[k], found[k + 1]
+        if math.dist(a, b) > most and math.dist(b, c) > most and math.dist(a, c) <= most:
+            out[k] = tuple((x + z) / 2 for x, z in zip(a, c, strict=True))
+    return out
+
+
+def unspiked(found: list) -> list:
+    """Item 28, step 2: despiked on the bake's vectors (SPIKE_MOST)."""
+    return [Vector(v) for v in despiked([tuple(v) for v in found], SPIKE_MOST)]
+
+
+def stage_note(stages: dict, look_why: dict, u0: float, spc, n: int) -> str:
+    """SOLVER 20.13 item 28, step 0: per resting arm, how many samples step first at each stage
+    (step_stage), and the worst with its rows: each stage's wrist and elbow step from the sample
+    before (cm), and the second look's reasons."""
+    parts = []
+    for who in ("his", "her"):
+        counts: dict = {}
+        worst = None
+        for k in range(1, n):
+            a, b = stages.get((who, k - 1)), stages.get((who, k))
+            if a is None or b is None:
+                continue
+            got = step_stage(a, b, STAGE_ORDER, *STAGE_MOST)
+            if got is None:
+                continue
+            counts[got[:2]] = counts.get(got[:2], 0) + 1
+            if worst is None or got[2] > worst[1][2]:
+                worst = (k, got)
+        if worst is None:
+            parts.append(f"{who}: no step")
+            continue
+        k, (stage, part, grow) = worst
+        a, b = stages[who, k - 1], stages[who, k]
+        rows = []
+        for s in STAGE_ORDER:
+            if s in a and s in b:
+                w = math.dist(a[s][0], b[s][0]) * 100
+                e = "-" if a[s][1] is None else f"{math.dist(a[s][1], b[s][1]) * 100:.1f}"
+                rows.append(f"{s} {w:.1f}/{e}")
+        parts.append(
+            f"{who}: "
+            + ", ".join(f"{s} {p} {c}" for (s, p), c in sorted(counts.items()))
+            + f"; worst {stage} {part} +{grow * 100:.1f} cm at {u0 + k / spc:.2f} (wrist/elbow "
+            f"cm: {', '.join(rows)}; second look: {', '.join(look_why.get((who, k), [])) or '-'})"
+        )
+    return "NOTE where the arms step first (20.13 item 28, step 0): " + "; ".join(parts)
+
+
+def settle_note(after: tuple, jumps: list, settle: dict, look_why: dict, why: dict, u0, spc) -> str:
+    """SOLVER 20.13 item 28, step 2: the settled laying, made after ``after`` (laying, lift
+    jumps, elbow jumps), what is left, and the samples where its caps bound: what wanted more
+    (cm) and why."""
+    bound = sorted((k for k in settle if k != "on"), key=lambda key: (key[1], key[0]))
+    rows = [
+        f"{who} {u0 + k / spc:.2f} {settle[who, k][0]} wrist {settle[who, k][1] * 100:.1f} elbow "
+        f"{settle[who, k][2] * 100:.1f} ["
+        + ", ".join(why.get((who, k), []) + look_why.get((who, k), []))
+        + "]"
+        for who, k in bound[:16]
+    ]
+    return (
+        f"NOTE the settled laying (20.13 item 28, step 2): after laying {after[0]} with "
+        f"{after[1]} lift and {after[2]} elbow jumps; {len(jumps)} lift and {len(ELBOW_JUMPS)} "
+        f"elbow jumps left; its caps ({SETTLE_WRIST * 100:.1f}, {SETTLE_ELBOW * 100:.0f} cm) bound "
+        f"at {len(bound)} hand-samples" + (": " + "; ".join(rows) if rows else "")
     )
 
 
@@ -6105,13 +6240,26 @@ def bake(
                 keep_ = None
                 if who == "his" and k in HIS_HELD_NOW:
                     keep_ = not_her_arm(other, their_pose)
-                for _ in range(ELBOW_TRIES):
+                seat = LOOK_SEAT.get(who)  # 20.13 item 28, step 1: capped as the last step is
+                why = LOOK_WHY.setdefault((who, k), [])
+                for try_ in range(ELBOW_TRIES):
                     arm = arm_deepest(me, side, mine, theirs, keep_)
                     if arm is None or arm[2] < ELBOW_LEVER_LEAST:
                         break
                     depth, out, lever = arm[:3]
                     elbow = mine[f"lowerarm_{ARMS[side]}"].translation
                     elbows[side] = elbow + out * min((depth + 0.002) / lever, ELBOW_STEP_MOST)
+                    why.append(f"elbow {arm[3]} {depth * 100:.1f} try {try_ + 1}")
+                    if seat is not None and seat["settle"]:
+                        targets[side], elbows[side] = settled_at(
+                            who,
+                            k,
+                            targets[side],
+                            elbows[side],
+                            seat["smooth"],
+                            seat["base"],
+                            "look",
+                        )
                     pose_arm_capped(me, who, side, mine, fwd, targets[side], elbows[side])
                     me.reroll(side, mine)
                     moved = True
@@ -6149,6 +6297,23 @@ def bake(
                         print(f"NOTE second look: {who} hand {-gap * 100:.1f} cm in at sample {k}")
                         break
                     shift = out * (-gap + 0.002)
+                    if seat is not None:  # item 28, step 1: the lift's cap, and step 2's
+                        lift_ = targets[side] + shift - seat["start"]
+                        if lift_.length > seat["cap"]:
+                            lift_ = lift_ * (seat["cap"] / lift_.length)
+                        to = seat["start"] + lift_
+                        if seat["settle"]:
+                            to = settled_at(
+                                who, k, to, elbows[side], seat["smooth"], seat["base"], "look"
+                            )[0]
+                        shift = to - targets[side]
+                        if shift.length < 1e-5:
+                            print(
+                                f"NOTE second look (20.13 item 28): {who} hand {-gap * 100:.1f} cm "
+                                f"in at sample {k}, held by the lift's cap"
+                            )
+                            break
+                    why.append(f"wrist {-gap * 100:.1f} try {tries + 1}")
                     for name in hand_bones(mine, ARMS[side]):
                         mine[name] = Matrix.Translation(shift) @ mine[name]
                     targets[side] = targets[side] + shift
@@ -6215,10 +6380,10 @@ def bake(
                             break
                     stops.append(stop)
                     # 20.13 item 27, step 3: where this way was stopped short, its furthest
-                    # free swing (none free: 0); reached, no cut.
+                    # free swing; reached, no cut; none free, unknown (item 28): None.
                     free = [abs(d_) for d_, _ in scans if d_ * way > 0]
                     reach_.append(
-                        math.inf if stop.startswith("nothing") else max(free, default=0.0)
+                        math.inf if stop.startswith("nothing") else (max(free) if free else None)
                     )
                 ELBOW_REACH[k] = tuple(reach_)
                 d, e = elbow_choice(scans, WRIST_REST, e0)
@@ -6262,6 +6427,13 @@ def bake(
                 elbow_found = {who: [] for who in RESTING}
                 out_most = {who: 0.0 for who in RESTING}
                 jumps, last = [], {}
+                elbow_last: dict = {}  # 20.13 item 28, step 1
+                ELBOW_JUMPS.clear()
+                STAGES.clear()
+                LOOK_WHY.clear()
+                LOOK_SEAT.clear()
+                for key_ in [key_ for key_ in SETTLE if key_ != "on"]:
+                    del SETTLE[key_]
                 CAP_ACTED.clear()
                 HIS_HELD_NOW.clear()  # 20.13 item 23, steps 7a and 7b
                 HIS_HELD_NOW.update(held_samples(HIS_HELD, len(stored)))
@@ -6280,6 +6452,7 @@ def bake(
                     scene.frame_set(k)
                     depsgraph = bpy.context.evaluated_depsgraph_get()
                     surface = {d.role: PosedSurface(d, depsgraph) for d in (lead, foll)}
+                    seat_: dict = {}  # 20.13 item 28: what the second look is read against
                     for who in RESTING:
                         me, mine, fwd, targets, elbows, other, theirs = roles(who, *posed)
                         side = RESTING[who][1]
@@ -6341,6 +6514,7 @@ def bake(
                             if held is None:
                                 stages["held"] = into @ wrist
                         stages["target"] = into @ wrist
+                        STAGES[who, k] = {"target": (tuple(into @ wrist), None)}  # item 28
                         hands["home"][who].append(settled[who][0])
                         hands["target"][who].append(settled[who])
                         if held is None:
@@ -6380,6 +6554,9 @@ def bake(
                         elbow0 = mine[f"lowerarm_{ARMS[side]}"].translation.copy()
                         if elbow_given is not None:
                             elbows[side] = elbow0 + own @ elbow_given[who][k]
+                        base_ = elbows[side].copy()  # 20.13 item 28: the elbow given
+                        settle_ = bool(SETTLE.get("on"))  # item 28, step 2: the settled laying
+                        STAGES[who, k]["lifted"] = (tuple(into @ wrist), tuple(into @ base_))
                         # 17.15: at the smoothed lift too, the last step goes on while anything of
                         # the hand is in; what it adds there is not smoothed, and is reported.
                         # The arm itself (the forearm in her side as she pivots): its elbow moves
@@ -6391,6 +6568,10 @@ def bake(
                         arm_part = Vector()  # item 27, step 5: the arm branch's wrist moves
                         arm_most = None  # ... and its largest: (cm, part, his mesh, lever)
                         for _ in range(CLEAR_LIFTS + 1 + ELBOW_TRIES):
+                            if settle_:  # item 28, step 2: within SETTLE_* of the given
+                                wrist, elbows[side] = settled_at(
+                                    who, k, wrist, elbows[side], smooth_at, base_, "last step"
+                                )
                             pose_arm_capped(me, who, side, mine, fwd, wrist, elbows[side])
                             hand = fingers
                             if HAND_FROM_ARM[who]:
@@ -6531,7 +6712,16 @@ def bake(
                                 on,
                                 not_her_arm(other, theirs) if k in HIS_ROOM_SCAN else None,
                             )
+                        if settle_:
+                            wrist, elbows[side] = settled_at(
+                                who, k, wrist, elbows[side], smooth_at, base_, "last step"
+                            )
+                            pose_arm_capped(me, who, side, mine, fwd, wrist, elbows[side])
                         stages["out"] = into @ wrist
+                        STAGES[who, k]["out"] = (
+                            tuple(into @ wrist),
+                            tuple(into @ mine[f"lowerarm_{ARMS[side]}"].translation),
+                        )
                         if trace and held is not None:  # 20.13, item 12: as the search read it
                             TRACE12[who, k] = {"search": me.hand_reading(side, mine, on)}
                         if held is None:  # the first laying's: what its last step lifted
@@ -6552,10 +6742,21 @@ def bake(
                         hands["arm"][who].append(arm_part)  # item 27, step 5
                         if who == "her":
                             ARM_ROWS[k] = (arm_part.length, arm_most)
-                        if who in last and (lift - last[who]).length > LIFT_JUMP:
-                            jumps.append((poses["u0"] + k / spc, who, (lift - last[who]).length))
-                        last[who] = lift
                         targets[side] = wrist
+                        # 20.13 item 28: the second look is read against these, and capped as the
+                        # last step is (his CLEAR_LIFT_MOST in all, hers step 9's cap).
+                        seat_[who] = {
+                            "start": start,
+                            "frame": frame,
+                            "own": own,
+                            "elbow0": elbow0,
+                            "smooth": smooth_at,
+                            "base": base_,
+                            "settle": settle_,
+                            "cap": cap_ if HER_LIE and who == "her" else CLEAR_LIFT_MOST,
+                            "into": into,
+                        }
+                        LOOK_SEAT[who] = seat_[who]
                     grip_kept = None
                     if held is not None:
                         grip_kept = {r: held[(r, s)][k] for r, s in GRIP_HANDS}
@@ -6586,6 +6787,35 @@ def bake(
                         ]
                         if not any(looks):
                             break
+                    # 20.13 item 28, step 1: the second look's moves are found too, and counted.
+                    for who in RESTING:
+                        role, side = RESTING[who]
+                        me_, mine_ = dancers[role], (lp if role == "leader" else fp)
+                        targets_, elbows_ = (lt, le) if role == "leader" else (ft, fe)
+                        s_ = seat_[who]
+                        elbow_at = mine_[f"lowerarm_{ARMS[side]}"].translation
+                        lift = s_["frame"].inverted() @ (targets_[side] - s_["start"])
+                        found[who][k] = lift
+                        elbow_found[who][k] = s_["own"].inverted() @ (elbow_at - s_["elbow0"])
+                        STAGES[who, k]["look"] = (
+                            tuple(s_["into"] @ targets_[side]),
+                            tuple(s_["into"] @ elbows_[side]),
+                        )
+                        STAGES[who, k]["keyed"] = (
+                            tuple(
+                                s_["into"] @ me_.carried(f"hand_{ARMS[side]}", mine_).translation
+                            ),
+                            tuple(s_["into"] @ elbow_at),
+                        )
+                        if who in last and (lift - last[who]).length > LIFT_JUMP:
+                            jumps.append((poses["u0"] + k / spc, who, (lift - last[who]).length))
+                        last[who] = lift
+                        e_ = elbow_found[who][k]
+                        if who in elbow_last and (e_ - elbow_last[who]).length > ELBOW_JUMP:
+                            ELBOW_JUMPS.append(
+                                (poses["u0"] + k / spc, who, (e_ - elbow_last[who]).length)
+                            )
+                        elbow_last[who] = e_
                     for who in RESTING:  # 17.19, 4d: the palm's roll pose_hand gave, as keyed
                         role, side = RESTING[who]
                         hands["roll"][who].append(math.degrees(dancers[role].rolls.get(side, 0.0)))
@@ -6679,12 +6909,17 @@ def bake(
             lift_around = lift_hold // 2
             if smoothed:
                 # 17.15: a vector, at its own speed.
+                # 20.13 item 28, step 2: a spike is not a need (despiked, before each envelope).
                 lift_given = {
-                    who: lift_envelope(found[who], lift_speed / spc, lift_around, hold=lift_hold)
+                    who: lift_envelope(
+                        unspiked(found[who]), lift_speed / spc, lift_around, hold=lift_hold
+                    )
                     for who in RESTING
                 }
                 elbow_given = {
-                    who: elbow_envelope(elbow_found[who], lift_speed / spc, round(spc / 4))
+                    who: elbow_envelope(
+                        unspiked(elbow_found[who]), lift_speed / spc, round(spc / 4)
+                    )
                     for who in RESTING
                 }
             # SOLVER 17.18: the first laying's curls are a measurement; each hand keeps the least
@@ -6723,6 +6958,8 @@ def bake(
             # at most. The fingers' third laying (17.18) is still once, after the second.
             relaid: list[tuple[int, list[str], int]] = []  # (laying, the hands, jumps before)
             ARM_ALLOW.clear()  # 20.13 item 27, step 5: only in a relay for her
+            SETTLE.clear()  # 20.13 item 28, step 2
+            settled_after = (0, 0, 0)
             seats: list = []  # 20.13 item 23, step 7d (seat_rows), with --trace
             curls_again = True
             # 20.13 item 23, step 9: with her lift held to 1 cm her fingers may press in again after
@@ -6740,7 +6977,7 @@ def bake(
                 RECHECKED.update(his=0, her=0)  # the last laying's
                 given_now = lift_given
                 laid_now = lay(lift_given, elbow_given, held, target_mean)
-                lift_found, out_most, jumps, _, laid = laid_now
+                lift_found, out_most, jumps, elbow_now, laid = laid_now
                 LAYINGS.append((PLACE_TRY[0], " and ".join(why), time.monotonic() - laid_at))
                 if trace:
                     seats.append(
@@ -6752,7 +6989,8 @@ def bake(
                         return contacts
                 extras.append(laid["extra"])
                 needed = curls_again and any(e for h in HANDS for e in laid["extra"][h])
-                stepping = jumpy_hands(jumps)
+                # 20.13 item 28, step 1: the relay runs for an elbow that jumps too.
+                stepping = jumpy_hands(jumps) | {w for _, w, _ in ELBOW_JUMPS}
                 again = bool(stepping) and len(relaid) < LIFT_RELAYS
                 close_next = CLOSE_MODE[0] == "search" and bool(CLOSED)
                 if close_next:  # 20.13, item 6
@@ -6767,8 +7005,32 @@ def bake(
                     if let:
                         CLOSE_LET.append(let)
                         close_next = True
-                if not (needed or again or close_next):
+                # 20.13 item 28, step 2: the settled laying, once, where a jump is left.
+                settle_next = (
+                    not (needed or again or close_next)
+                    and bool(jumps or ELBOW_JUMPS)
+                    and not SETTLE.get("on")
+                )
+                if not (needed or again or close_next or settle_next):
                     break
+                if settle_next:
+                    SETTLE["on"] = True
+                    lift_given = {
+                        who: lift_envelope(
+                            unspiked(lift_found[who]), lift_speed / spc, lift_around, hold=lift_hold
+                        )
+                        for who in RESTING
+                    }
+                    elbow_given = {
+                        who: elbow_envelope(
+                            unspiked(elbow_now[who]), lift_speed / spc, round(spc / 4)
+                        )
+                        for who in RESTING
+                    }
+                    settled_after = (laying, len(jumps), len(ELBOW_JUMPS))
+                    why = ["the settled laying (20.13 item 28, step 2)"]
+                    laying += 1
+                    continue
                 why = laying_why(needed, again, close_next, CLOSE_LET)
                 if needed:
                     for h in HANDS:
@@ -6791,8 +7053,19 @@ def bake(
                     )
                 if again:
                     lift_given = relift(
-                        lift_given, lift_found, stepping, lift_speed / spc, lift_around, lift_hold
+                        lift_given,
+                        {w: unspiked(v) for w, v in lift_found.items()},
+                        stepping,
+                        lift_speed / spc,
+                        lift_around,
+                        lift_hold,
                     )
+                    elbow_given = {  # item 28, step 1: the elbow made again too
+                        w: elbow_envelope(unspiked(elbow_now[w]), lift_speed / spc, round(spc / 4))
+                        if w in stepping
+                        else elbow_given[w]
+                        for w in RESTING
+                    }
                     relaid.append((laying, sorted(stepping), len(jumps)))
                     if "her" in stepping:  # 20.13 item 27, step 5: her arm's part, smooth
                         ARM_ALLOW["her"] = [
@@ -6802,6 +7075,12 @@ def bake(
                             )
                         ]
                 laying += 1
+            if SETTLE.get("on"):  # 20.13 item 28, step 2
+                print(
+                    settle_note(settled_after, jumps, SETTLE, LOOK_WHY, LIFT_WHY, poses["u0"], spc)
+                )
+            SETTLE.pop("on", None)
+            print(stage_note(STAGES, LOOK_WHY, poses["u0"], spc, n))  # item 28, step 0
             if ARM_ALLOW:  # 20.13 item 27, step 5: the rows, for Fable
                 print(arm_part_note(ARM_ROWS, paths, HER_TABLE_HIS, HIS_FIRST, poses["u0"], spc))
             if relaid:
@@ -8672,6 +8951,14 @@ class Contacts:
             print(
                 f"NOTE warn: a hand's lift jumps more than {LIFT_JUMP * 100:.0f} cm between "
                 f"samples {len(LIFT_JUMPS)} times (17.14); largest: "
+                + ", ".join(f"{w} {m * 100:.1f} cm at {c:.2f}" for c, w, m in worst)
+            )
+        table["elbow_jumps"] = len(ELBOW_JUMPS)  # 20.13 item 28, step 1
+        if ELBOW_JUMPS:
+            worst = sorted(ELBOW_JUMPS, key=lambda j: -j[2])[:6]
+            print(
+                f"NOTE warn: an elbow's found move jumps more than {ELBOW_JUMP * 100:.0f} cm "
+                f"between samples {len(ELBOW_JUMPS)} times (20.13 item 28); largest: "
                 + ", ".join(f"{w} {m * 100:.1f} cm at {c:.2f}" for c, w, m in worst)
             )
         off = sorted(self.probe_off.items(), key=lambda kv: -kv[1][0])
