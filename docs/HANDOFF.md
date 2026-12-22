@@ -6063,3 +6063,17 @@ Branch `item23-s10`. Step 10 not built.
   characters), the contact cured, no lean standing, about 3 degrees walking (the contact
   stops it). The chests stand nearer at their nearest height (3.6 cm) than first reported.
 - **Readouts in the bake:** `grip readout`, `step 10 map`, `chest trace`, `chests`.
+
+## SOLVER 20.13 item 27: the resting hands in turns placed stably (Fable, 2026-12-21)
+
+Design only, branch `fable-2013-25`; nothing baked by Fable. For Opus, in SOLVER's order:
+
+- **Step 0:** the rows round each arm's largest turn a sample (molinete_right, turns1).
+- **Step 1:** `embrace.her_lie_pitch` 6, `embrace.her_lie_heading` 36 in place of the
+  first sample's reading; walk_in, baldosa, forward_ochos first.
+- **Steps 2 to 4:** `room_kept`, `swing_envelope` (`ROOM_SWING_RATE` 60 degrees a count),
+  `room_extent`, `pinned_outs`; step 8's last-resort cell goes.
+- **Step 5:** her given lift cut to 1 cm plus her arm's part, in 17.24's relays only
+  (`her_lift_cut`); its rows come back to Fable.
+- **Accept:** the five clips at 0 fails, 0 jumps, gate clean, also with
+  `chest.max_lean` 0; the other 25 no worse. Four lines for owner review, in SOLVER.

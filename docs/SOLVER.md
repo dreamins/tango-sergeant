@@ -11735,3 +11735,187 @@ under a count is no pause; in and out over one count, eased). walk_in: 0 standin
 3.1 degrees walking, capped by the contact, not by `max_lean`; the nearest fronts 3.6 cm
 standing and 2.2 walking; the middles 38.9 standing and 37.3 walking. Test 5b holds the
 fronts' upper bound only where the lean is full and under `max_lean`.
+
+#### Item 27: the resting hands in turns are placed by rules that cannot switch (Fable, 2026-12-21)
+
+**[design, to build; read by me from the logs of Opus's rebake of the 30 clips at `c280d07`
+and of four bakes with `chest.max_lean` 0, and from `bake.py`; no bake run by me, so each
+cause below is a reading and step 0 confirms or refutes it before the rest is judged]**
+
+**What came back.** Five clips that are clean in the release are not at `c280d07`: turns1
+(`CLEAR_FAIL` 16, 63 lift jumps, his upper arm 93 degrees a sample), seq1 (11 jumps),
+molinete_left (2), cadencia_left_half_turn (1), molinete_right (the gate: his upper arm 64
+and her forearm 50 degrees in one anim sample at 11.00). With the lean off two of them come
+clean and seq1 gets worse, while the lean at the failing samples is the same either way.
+So the lean is not the cause. The placement is sensitive: a small change anywhere flips a
+choice elsewhere. Four places where one threshold or one sample decides for counts:
+
+1. **Her lie is read from one sample of each clip.** Step 9 holds her hand at the pitch
+   and heading read at the clip's first sample. Her home is the same cell in all 30 clips
+   (`t` 0.75, `phi` 30), yet the lie held is -24/+70 (the ochos), -1 to +1/+30 (three
+   clips), +7 to +11/+40 to +44 (15 clips, the walks among them), +24 to +38/+66 to
+   +110 (seq1, cruzada, salida, baldosa, both molinetes) and +48/+134 (turns1). With the lean off the four clips read -1 to
+   +7/+30 to +34, the heading stays within 15 degrees at 74 to 95 % of the samples (8 to
+   70 % as baked) and the 1 cm cap binds at 0 to 63 samples (301 to 523). One laying of
+   one sample chooses the hand's angle for the clip, and where it chooses badly the hand
+   fights his surface all the way through.
+2. **His room is a vote.** A run is his room when more than half its turned samples
+   qualify, and rooms under a count apart join. In molinete_right the run of 5.90 to 7.30
+   has 13 of 29 and is no room; in turns1, the same figure at the same counts, it passes,
+   everything from 5.80 to 13.83 joins into one room, her path has no clear cell at 6 cm
+   in 54 of its 136 table samples (up to 9.2 cm in him on the table), the bake goes on,
+   and the last step throws both wrists 21 cm. Step 8's point 5 said those samples come
+   back to me; they have, and "take the least deep cell and go on" is withdrawn.
+3. **His elbow leaves a room in a quarter count, and her path is spliced.** The swing his
+   scan found is eased by `elbow_shift` over `CLEAR_SMOOTH`'s 4 samples either side (the
+   note says 15; it is 8 from need to nothing), whatever its size. In molinete_right he
+   is at -22 in the room against +39 without it: about 60 degrees back by 11.00, exactly
+   where the gate fails, with her palm off him from 10.93 to 11.27 (7.3 cm), his from
+   10.93 to 11.03, and her lift wanting 7.6 cm at 11.13. And `her_room` solves her path
+   over the whole clip but keeps only the room's samples, so at a room's edge her cell
+   may differ from its neighbour's by any amount: the path's one-cell step does not hold
+   across the splice.
+4. **Her lift's cap cuts what her arm asked.** The smooth lift (17.15, 17.24) carries
+   what the last step found, but hers is cut to 1 cm when it is given, also where her arm
+   and not her hand asked for the move (seq1 at 42.80 to 42.90: given 3.3 to 4.3 cm, laid
+   with 1, and the last step walks the wrist back out in five small steps of its arm
+   branch, ending at 2.6, then 4.1: a jump of 1.5). So every laying finds the same need
+   again and no relay can settle it: seq1 has 10, 14 and 11 jumps after layings 2, 3 and
+   5, nearly all hers, the last 11 all in 42.7 to 46.7.
+
+**The rule.** A resting hand's placement may depend on thresholds, but no threshold may
+change the regime of more than the samples that crossed it, every regime it can choose is
+clear by itself, and the hand goes from one to the other at a speed, not over a window.
+
+**Step 0, the instrument (first, alone, molinete_right and turns1).** Beside "largest turn
+a sample", for each resting arm print the rows of the worst sample and the three either
+side: the path's `t` and `phi` as tabled, the swing added (room or item 14), in a room or
+not, the wrist's and the elbow's shift from the sample before in the partner's chest frame
+(cm), the lift given and found, the last step's reasons, the lie's heading. If the rows at
+11.00 in molinete_right do not show his swing coming back or her cell stepping, points 2
+to 4 below are still built (each is right in itself), and the rows come back to me with
+the gate still failing.
+
+**Step 1. Her lie is the couple's, not the clip's.** Two values in `motion.yaml`,
+`embrace.her_lie_pitch` 6 and `embrace.her_lie_heading` 36 (degrees, in step 9's frame),
+held in every clip in place of the first sample's reading. They sit between the lean-off
+readings and the 15 clips' as baked, inside step 9's tolerance (10 and 15) of both. The
+first sample's own reading is still printed, with a warning where it is more than 15
+degrees of heading or 10 of pitch from the values (a home that has moved, or a first
+laying gone wrong). Everything else of step 9 stands. Bake walk_in, baldosa and
+forward_ochos first: if her palm, her fingertips or her depth in any of them is worse
+than now, step 1 comes back with the three logs and the rest is built on the clip's own
+reading.
+
+**Step 2. A room is where she can give way, and nowhere else.** After `her_room` has laid
+her tables in the proposed rooms, a table sample is *bad* when it has no cell clear of his
+arm with her elbow at 6 cm or under, or when her path there ends past the limit.
+`room_kept(runs, bad, margin, least)`, top-level and pure: from each run (before
+widening) the samples within `margin` of a bad one are taken out; the pieces of at least
+`least` samples are the runs kept. `margin` is the length of the way out (step 3),
+`least` a quarter count. `her_room` is then read once more on the kept runs; a room with
+a bad sample at that second reading is dropped whole, printed. What is given back is as
+if it had never been a room: his elbow by his table's path with her arm, his wrist
+turned there going to item 14's swing and item 3's places like any other run (one more
+try allowed for them), her path her first one. No cell is taken "least deep in him" any
+more: step 8's last-resort cell goes.
+
+**Step 3. His elbow enters and leaves a room at a speed.** `swing_envelope(need, rate, w,
+reach)`, top-level and pure, in place of `elbow_shift` for the room's swing only (item
+14's own use of `elbow_shift` outside rooms is not touched): each way apart, at every
+sample the largest of `need[j] - rate * |k - j|` over the samples `j`, never under the
+sample's own need, never over `reach[k]` where the scan at `k` was stopped short (the
+scan's furthest free swing, kept per scanned sample), then the running mean over `w`.
+`ROOM_SWING_RATE` 60 degrees a count: 2 a solver sample, 4 an anim sample, well under what
+either path may step (his 10, hers 15 degrees a solver sample). Where `reach` cuts the
+envelope so that it steps more than the rate, the samples are printed and come back.
+The room, for her tables and her path, is no
+longer the run widened by half a count: `room_extent(add, pad, n)`, pure, is where the
+added swing is not zero, widened by a quarter count and joined where they meet. Step 2's
+`margin` is the envelope's length for that room's largest swing. The note prints the
+real length of the ease.
+
+**Step 4. A path solved again is pinned to what stays.** In `her_room` the samples
+outside the rooms are given to `clear_path` with every cell but their own out
+(`pinned_outs(cells, inside, rows, columns)`, pure, into the `out` argument that is
+there), and the path it returns is taken whole. If a sample outside the rooms comes
+back in another cell than its own, that is printed as a fault. The same holds for any
+later use of a partly solved path.
+
+**Step 5. Her lift's cap is on what her hand asks; what her arm asks is carried smooth.**
+In each laying the wrist moves made by the last step's arm branch are summed per sample
+beside the whole lift (`arm_part`, same frame). In a relay of 17.24 (a laying made
+because hers still jumps; never before, so a clip whose lift does not jump bakes as now)
+her given lift is cut to `HER_LIFT_MOST` plus the length of the arm part's own smooth
+lift at that sample (`lift_envelope` with the same speed and hold), not to
+`HER_LIFT_MOST` alone: `her_lift_cut(lift, arm, most)`, pure. The hand's own lift stays
+within 1 cm, given or last step, as step 9 rules. Printed: the samples where her arm's
+part is over 0.5 cm, its most, which part of her arm in what of him and at what lever,
+and beside them his `t` and `phi` as keyed against the `t` and `phi` her table read at
+that sample. Those rows come back to me whatever they show: if his arm as keyed is not
+where her table read it (his last step, item 3's place, item 14's swing all come after
+her path), the cure is her table read against his arm as keyed, and that is the next
+item, not this one.
+
+**Tests** (each function compiled out of `bake.py` as `tests/test_bake_hands.py` does):
+`swing_envelope` never under a need, never over a reach, no step over the rate where no
+reach cuts, zero outside the cone of every need, the two ways apart; `room_extent` joins
+and stays inside the clip; `room_kept` drops a bad sample with its margin, drops pieces
+under `least`, keeps a room with no bad sample as it is; `pinned_outs` leaves one cell
+open at each outside sample and nothing out inside; `clear_path` with it returns the
+pinned cells and steps one cell at the edge; `her_lift_cut` leaves a lift under the cap
+alone, cuts to the cap with no arm part, to the cap plus the arm part with one.
+
+**Order.** Step 0 on molinete_right and turns1. Step 1 on its three clips. Steps 2 to 4
+together on molinete_right, turns1, then the four other clips with a room (molinete_left,
+cadencia_left_half_turn, forward_ochos, travelling_forward_ochos). Step 5 on seq1,
+molinete_left, cadencia_left_half_turn. Then all 30, and the five named clips once more
+with `--set chest.max_lean=0` under a tag.
+
+**Accept.**
+
+- turns1, seq1, molinete_left, cadencia_left_half_turn, molinete_right: `CLEAR_FAIL` 0,
+  no `ARM_INTO`, no `ARM_UNDER`, 0 lift jumps (`LIFT_JUMP` stays 1 cm: a keyed lift that
+  follows `lift_envelope` moves 0.67 cm a sample at the most, so a jump is a fault and
+  not a tolerance), the gate clean at its standing 45 and 6 degrees.
+- The same five, the same lines, baked with `chest.max_lean` 0: the change that flipped
+  them must flip nothing. This is the test of the item; passing as baked alone is not.
+- In every room kept: her arm in him at the most the standing 0.5 cm, her elbow at 6 cm
+  or under, never under his arm; his elbow's turn changing at the most 5 degrees between
+  neighbouring samples (step 8's line 3, standing). turns1's rooms are molinete_right's,
+  give or take the samples at their ends.
+- The other 25 no worse than now, each: `CLEAR_FAIL` 0 and the gate clean; lift jumps
+  0; her and his arm and hand no deeper than now by more than 0.1 cm; her palm on him
+  no lower than now by more than 1 point of its percentage, his the same; no arm bone's
+  largest turn a sample over now's by more than 1 degree. A clip that has no room and no
+  relay for her hand differs from now only by step 1.
+- With step 1: her fingers' heading within 15 degrees of the value at no smaller a share
+  of the samples than now in any clip, and at 60 % or more in the five named.
+- For the owner's eye, in the app, from behind him and from her left: walk_in (her hand
+  on his back, the walk), forward_ochos (a room, 2 samples of it bad today), molinete_right
+  (10.5 to 11.5, and her hand through the turn).
+
+**FOR OWNER REVIEW.** No limit that a check holds is moved (`CLEAR_FAIL`'s 0.5 cm,
+`LIFT_JUMP`, the gate's degrees, `FINGER_OFF`, `HAND_OFF`, `HER_ELBOW_HIGH` and the 10 cm,
+`HER_LIFT_MOST` for her hand's own lift). Four things the owner may see, each a line or
+a number of mine that moves:
+
+1. **Her left hand lies at one angle in every clip** (step 1; was each clip's own first
+   reading). *What may be seen:* in the clips that read far from the value today (the
+   ochos, both molinetes, seq1, turns1, cruzada, salida, baldosa, walk_out) her fingers
+   point differently than now, flatter on him; in the walks nothing I expect to be
+   visible (6 and 36 against 8 and 41). The two values are mine, from the bakes'
+   readings, not measured from the lesson; `--set` tries others.
+2. **Where her arm, not her hand, has to clear him, her hand may stand more than 1 cm
+   off him for half a count or more** (step 5; today it is cut to 1 cm and flicks out
+   for a sample). seq1 around 42.8 and 46.7: 3 to 4 cm asked. This is the honest state
+   of those samples, held still; the cure is in the rows step 5 prints.
+3. **His right elbow takes up to a count to come back after a room** (step 3; step 8 said
+   half a count, the build did it in a quarter). *What may be seen:* his elbow lower for
+   longer late in a molinete.
+4. **Where she cannot give way there is no room** (step 2): his wrist stays turned there
+   as before step 8, within `FINGER_OFF`. turns1 5.8 to 8.0 is the stretch expected.
+
+**Not in this item.** Her table read against his arm as keyed (after step 5's rows). The
+54 % to 91 % of her palm in the turning clips and her slide's turns (step 10's work). The
+cup (item 25): it meets the same seam in molinete_right and is tried again on this.
