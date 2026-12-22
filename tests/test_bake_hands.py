@@ -1734,7 +1734,7 @@ def test_item_27_her_lift_cut_and_lie():
     note = f["lie_set_note"](held, [math.radians(8), math.radians(41)])
     assert "pitch +6, heading +36" in note and "warn" not in note
     assert "warn" in f["lie_set_note"](held, [math.radians(37), math.radians(106)])
-    assert "her_lie_pitch: 6.0" in (BAKE.parents[4] / "choreo/motion.yaml").read_text()
+    assert "her_lie_pitch: null" in (BAKE.parents[4] / "choreo/motion.yaml").read_text()
 
 
 def test_item_27_is_wired():

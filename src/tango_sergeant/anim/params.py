@@ -245,9 +245,10 @@ class Embrace(_M):
     # 17.15: the fastest the wrist's lift out of the partner grows or shrinks, per count.
     lift_speed: float = Field(0.20, gt=0.0, le=2.0)  # m
     # SOLVER 20.13 item 27, step 1: her left hand's lie on him (item 23, step 9's frame), the
-    # couple's and held in every clip, in place of each clip's first sample's reading (degrees).
-    her_lie_pitch: float = Field(6.0, ge=-90.0, le=90.0)
-    her_lie_heading: float = Field(36.0, ge=-180.0, le=180.0)
+    # couple's and held in every clip in place of each clip's first sample's reading (degrees);
+    # None, either of them: each clip's own reading.
+    her_lie_pitch: float | None = Field(None, ge=-90.0, le=90.0)
+    her_lie_heading: float | None = Field(None, ge=-180.0, le=180.0)
 
     max_frame_error: float = 0.05
     frame_error_counts: float = 0.25
