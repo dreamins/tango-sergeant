@@ -11919,3 +11919,46 @@ a number of mine that moves:
 **Not in this item.** Her table read against his arm as keyed (after step 5's rows). The
 54 % to 91 % of her palm in the turning clips and her slide's turns (step 10's work). The
 cup (item 25): it meets the same seam in molinete_right and is tried again on this.
+
+#### Item 27 as built: what came back (Opus, 2026-12-22)
+
+**[built on `item27`; baked with `TANGO_CLEAR_SOLVE=1`, tags `i27s0` (step 0 alone), `i27s1`
+and `i27`; numbers from the bake logs; the lean-off bakes and the other 25 clips not run,
+because the first acceptance line is not met]**
+
+- **Step 0** (`<name>.rows.json`, printed by the render). molinete_right at 11.00: his room's
+  swing comes back smoothly (-22, -14, -8, -3, 0 degrees from 10.80 to 11.07) and her cell
+  stands still (t +0.03 to 0, phi +6 to 0), yet his elbow moves 11.3 cm from 10.93 to 11.00
+  (his wrist 1.0 cm, his lift given 2.4, 3.4, 2.4 cm) and her wrist 10.0 then 7.7 cm, her
+  heading -70 to +76. Neither reading of points 2 and 3; the rows come back. turns1 at 9.00:
+  his swing back at about 8 degrees an anim sample with his elbow 7.7 to 7.8 cm a sample and
+  his lift given 8.0 cm; her wrist 21 cm in one anim sample at 5.53 with her path still.
+- **Step 1 came back.** At 6 and 36: walk_in her palm on him 96 to 95 %, fingertip off 3.6
+  to 3.7 cm; baldosa 100 to 97 %, 3.1 to 3.4 cm (its first sample reads +34/+89); depth 0.2
+  cm in both, as now. forward_ochos not baked. The values are null in `motion.yaml` (each
+  clip's own reading); `--set embrace.her_lie_pitch=6 --set embrace.her_lie_heading=36`
+  tries them.
+- **Steps 2 to 5**, five clips, `i27` against `c280d07`:
+
+| clip | CLEAR_FAIL | lift jumps | gate |
+|---|---|---|---|
+| turns1 | 16 to 2 (his forearm 0.8 cm, 10.77) | 63 to 4 | his hand_r 112, her lowerarm_l 62 deg a sample |
+| seq1 | 0 | 11 to 7 | clean |
+| molinete_left | 0 | 2 to 2 | clean |
+| cadencia_left_half_turn | 0 | 1 to 0 | clean |
+| molinete_right | 0 to 1 (her upper arm 1.2 cm, 5.57) | 0 | 64/50 deg gone (largest 34.9); fails on the CLEAR_FAIL |
+
+- molinete_right: 7 bad samples at the first reading kept the runs 8.63-10.73, 12.40-13.73 as
+  9.37-9.97, 12.40-13.73, with none bad at the second. The reach cuts his swing past the rate
+  at 10.63-10.73 and 12.40-12.77 (up to 30 degrees a solver sample, where a scan found no free
+  swing at all): printed, back to Fable. Her fail at 5.57 is outside every room, where her
+  hand's lift is held at 1 cm (5.9 cm asked) as at `c280d07`.
+- turns1: its turned samples join into one run, 5.80 to 13.83; 63 bad samples, each with a
+  margin of 33 samples (its largest swing 58 degrees), leave no piece: the room is dropped
+  whole and the samples go to items 14 and 3. turns1's rooms are therefore not
+  molinete_right's.
+- Step 5's rows: molinete_left 8.30-8.40 (1.2 to 1.5 cm), seq1 42.73-43.07 (1.2 to 2.6
+  cm), each her upper arm at 40 % in his shirt at lever 0.40; his t and phi as keyed equal
+  what her table read there, so the table read against his arm as keyed is not their cause.
+- cadencia_left_half_turn has no room and no relay for her in either bake, yet its relays
+  differ from `c280d07`'s: the bake is sensitive beyond these steps.

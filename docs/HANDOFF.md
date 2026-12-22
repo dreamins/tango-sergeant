@@ -6077,3 +6077,7 @@ Design only, branch `fable-2013-25`; nothing baked by Fable. For Opus, in SOLVER
   (`her_lift_cut`); its rows come back to Fable.
 - **Accept:** the five clips at 0 fails, 0 jumps, gate clean, also with
   `chest.max_lean` 0; the other 25 no worse. Four lines for owner review, in SOLVER.
+- **Built (Opus, 2026-12-22)**, branch `item27`: steps 0 to 5. Step 1 came back (walk_in and
+  baldosa worse; the values are null, each clip's own reading). The five clips do not pass
+  yet: turns1 2 fails, 4 jumps, the gate; seq1 7 jumps; molinete_left 2; molinete_right 1
+  fail (bone jumps gone); cadencia_left_half_turn clean. See SOLVER, "Item 27 as built".
