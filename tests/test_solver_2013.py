@@ -161,7 +161,7 @@ def test_each_run_keeps_the_way_that_leaves_fewer_samples_turned():
     )
     assert "ELBOW_FIRST.update(ELBOW_NEED)" in SOURCE
     assert "need = elbow_needs(runs, gap, ELBOW_FIRST, n)" in SOURCE
-    assert "for his_try in range(2 * HIS_PLACE_TRIES + 3):" in SOURCE
+    assert "while his_try + 1 < 2 * HIS_PLACE_TRIES + 3 + extra_try[0]:" in SOURCE
 
 
 def test_the_place_moves_at_hold_shift_and_comes_back():
@@ -189,7 +189,7 @@ def test_the_bake_tries_his_place_before_the_wrist_turns():
     9: the places are scored on the laying that searches item 6's closing (the second), and a
     try that moves them ends there."""
     assert constant("HIS_PLACE_TRIES") == 2 and constant("HIS_PLACE_STEP") == 0.1
-    assert "for his_try in range(2 * HIS_PLACE_TRIES + 3):" in SOURCE
+    assert "while his_try + 1 < 2 * HIS_PLACE_TRIES + 3 + extra_try[0]:" in SOURCE
     assert "contacts = arms_and_hands(place_moved)" in SOURCE
     assert "moved = DECIDED[0] if DECIDED else place_moved(contacts)" in SOURCE
     assert "if place_moved is not None and laying == 2:" in SOURCE

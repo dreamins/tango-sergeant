@@ -91,6 +91,7 @@ def poses_json(poses: Poses, motion: Motion | None = None) -> str:
         }
         doc["hold"] = {"shift": e.hold_shift, "turn": e.hold_turn}
         doc["lift_speed"] = e.lift_speed
+        doc["her_lie"] = [e.her_lie_pitch, e.her_lie_heading]  # SOLVER 20.13 item 27, step 1
     return json.dumps(doc, separators=(",", ":"), sort_keys=True)
 
 

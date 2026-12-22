@@ -153,6 +153,8 @@ embrace:                     # hand targets, x forward, y left, in the frame nam
   hold_shift: 0.45                      # 13.8: m a count a resting hand's target moves on the partner, at most
   hold_turn: 300.0                      # 13.8: degrees a count it turns, at most
   lift_speed: 0.15                      # 17.15: m a count the wrist's lift grows or shrinks (0.20; 17.24 item 5)
+  her_lie_pitch: 6.0                    # 20.13 item 27, step 1: her left hand's lie on him, degrees,
+  her_lie_heading: 36.0                 #   held in every clip (was each clip's first sample's reading)
   her_left:                             # what the bake places her left arm by (AUDIT finding 3)
     right: 0.14                         # her hand this far to his right of his spine
     below: 0.02                         # ... this far below his right shoulder

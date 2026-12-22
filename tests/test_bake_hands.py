@@ -1543,16 +1543,17 @@ def test_step_8_is_wired_through_his_scan():
     assert 'rows = CLEAR_STATE["bare"][0][m_]' in SOURCE
     assert "not_her_arm(other, theirs) if k in HIS_ROOM_SCAN else None," in SOURCE
     assert "if arm_deepest(me, side, posed, on, keep) is not None:" in SOURCE
-    assert 'paths["her"] = her_room(room["rooms"], room["runs"], his_t0, his_phi0, before)' in (
+    # 20.13 item 27: her path read in the rooms room_settled keeps.
+    assert 'add, extent, her_kept = room_settled(room["runs"], before, his_t0, n, spc, gap)' in (
         SOURCE
     )
     # His table without her arm leaves her left arm's capsules out.
     assert 'shape = (shape[0], [c for c in shape[1] if not c[3].startswith(f"{rest_side} ")])' in (
         SOURCE
     )
-    # In his room her elbow at most HER_ELBOW_HIGH, else the least deep cell at HER_LAST_HIGH.
+    # In his room her elbow at most HER_ELBOW_HIGH; where none, the sample is bad (item 27).
     assert "d <= 0.0 and not u and h <= HER_ELBOW_HIGH + 1e-9" in SOURCE
-    assert "if h <= HER_LAST_HIGH + 1e-9" in SOURCE
+    assert "if h <= HER_LAST_HIGH + 1e-9" not in SOURCE
     assert "lines[m] = HER_PATH_HIGH" in SOURCE
 
 
@@ -1637,3 +1638,112 @@ def test_step_9_as_baked_her_heading_and_slide_are_read_along_her_track():
     assert got["step"] == pytest.approx(20.0) and got["slide"] == pytest.approx(0.05)
     assert got["turns"] == 3
     assert r and constant("HER_HEEL_MOST") == 0.03 and constant("HER_SWING") == 0.015
+
+
+def item27_functions(*extra: str) -> dict:
+    tree = ast.parse(SOURCE)
+    wanted = {"swing_envelope", "swing_steep", "room_extent", "room_kept", "pinned_outs"}
+    wanted |= {"her_lift_cut", "running_mean", "true_runs", "lie_set_note", *extra}
+    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in wanted]
+    names: dict = {"math": math, "HER_LIE_WARN": (10.0, 15.0)}
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), names)
+    return names
+
+
+def test_item_27_his_swing_enters_and_leaves_a_room_at_a_speed():
+    """SOLVER 20.13 item 27, step 3: never under a need, never over a reach, no step over the
+    rate where no reach cuts, zero outside every need's cone, the two ways apart."""
+    f = item27_functions()
+    env, steep = f["swing_envelope"], f["swing_steep"]
+    rate, w, n = 2.0, 4, 120
+    need = [0.0] * n
+    need[40:46] = [30.0, 32.0, 35.0, 35.0, 33.0, 30.0]
+    need[90] = -20.0
+    add = env(need, rate, w)
+    assert all(a >= v - 1e-9 for a, v in zip(add, need, strict=True) if v > 0)
+    assert all(a <= v + 1e-9 for a, v in zip(add, need, strict=True) if v < 0)
+    assert max(abs(add[k] - add[k - 1]) for k in range(1, n)) <= rate + 1e-9
+    assert steep(add, rate) == []
+    # Zero outside the cone of every need (its length at the rate, with the ease each side).
+    assert add[40 - 35 // 2 - 2 * w - 1] == 0.0 and add[45 + 35 // 2 + 2 * w + 1] == 0.0
+    assert add[0] == 0.0 and add[n - 1] == 0.0
+    # The two ways apart: the swing down does not cancel the swing up nearby.
+    assert add[42] >= 35.0 - 1e-9 and add[90] <= -20.0 + 1e-9
+    # Never over a reach where the scan was stopped short; a cut that steps is reported.
+    reach = [(math.inf, math.inf)] * n
+    reach[38] = (31.0, math.inf)
+    cut = env(need, rate, w, reach)
+    assert cut[38] <= 31.0 + 1e-9 and cut[42] >= 35.0 - 1e-9
+    reach2 = [(math.inf, math.inf)] * n
+    reach2[36] = (0.0, math.inf)
+    assert 37 in steep(env(need, rate, w, reach2), rate)
+
+
+def test_item_27_the_room_is_where_the_swing_is_added_and_she_can_give_way():
+    f = item27_functions()
+    extent, kept = f["room_extent"], f["room_kept"]
+    add = [0.0] * 50
+    add[10:15] = [1.0] * 5
+    add[22:24] = [-1.0] * 2
+    assert extent(add, 4, 50) == [(6, 27)]  # widened, they meet: one room
+    assert extent(add, 2, 50) == [(8, 16), (20, 25)]
+    add[0], add[49] = 1.0, 1.0
+    rooms = extent(add, 3, 50)
+    assert rooms[0][0] == 0 and rooms[-1][1] == 49  # inside the clip
+    # A bad sample is taken out with its margin; pieces under ``least`` are dropped; a room
+    # with no bad sample is kept as it is.
+    assert kept([(10, 40)], [], 5, 8) == [(10, 40)]
+    assert kept([(10, 40)], [25], 5, 8) == [(10, 19), (31, 40)]
+    assert kept([(10, 40)], [17], 5, 8) == [(23, 40)]  # 10 to 11 is under 8
+    assert kept([(10, 20), (30, 60)], [12], [5, 5], 4) == [(18, 20), (30, 60)][1:]
+    assert kept([(10, 20), (30, 60)], [12], [1, 9], 3) == [(14, 20), (30, 60)]
+
+
+def test_item_27_a_path_solved_again_is_pinned_outside_its_rooms():
+    """Step 4: one cell open at each outside sample, nothing out inside; clear_path with it
+    returns the pinned cells and steps one cell at the edge."""
+    f = item27_functions()
+    path, names = path_function()
+    nt, nphi = len(names["CLEAR_TS"]), len(names["CLEAR_PHIS"])
+    mid, home = nphi // 2, names["CLEAR_TS"].index(0.0)
+    cells = [(home, mid)] * 3 + [(home, mid + 2)] * 3
+    outs = f["pinned_outs"](cells, [2, 3], nt, nphi)
+    assert outs[2] is None and outs[3] is None
+    for m in (0, 1, 4, 5):
+        assert (
+            sum(not x for row in outs[m] for x in row) == 1
+            and not outs[m][cells[m][0]][cells[m][1]]
+        )
+    clear = [[(0.0, False)] * nphi for _ in range(nt)]
+    got = path([clear] * 6, [0.0] * 6, names["CLEAR_PHIS"], out=outs)
+    assert got[:2] == cells[:2] and got[4:] == cells[4:]
+    steps = [abs(a[1] - b[1]) + abs(a[0] - b[0]) for a, b in zip(got, got[1:], strict=False)]
+    assert max(steps) <= 2  # within the path's own step at the edge
+
+
+def test_item_27_her_lift_cut_and_lie():
+    """Step 5: a lift under the cap alone, cut to the cap with no arm part, to the cap plus the
+    arm part with one. Step 1: the couple's lie, the first reading printed and warned of."""
+    f = item27_functions()
+    cut = f["her_lift_cut"]
+    assert cut(0.006, 0.0, 0.01) == 0.006
+    assert cut(0.04, 0.0, 0.01) == 0.01
+    assert cut(0.04, 0.02, 0.01) == pytest.approx(0.03)
+    assert cut(0.025, 0.02, 0.01) == 0.025
+    held = [math.radians(6), math.radians(36)]
+    note = f["lie_set_note"](held, [math.radians(8), math.radians(41)])
+    assert "pitch +6, heading +36" in note and "warn" not in note
+    assert "warn" in f["lie_set_note"](held, [math.radians(37), math.radians(106)])
+    assert "her_lie_pitch: 6.0" in (BAKE.parents[4] / "choreo/motion.yaml").read_text()
+
+
+def test_item_27_is_wired():
+    assert "her_room(extent, runs_, his_t, phi, before, ease)" in SOURCE
+    assert "kept = room_kept(whole, bad, [way_out(r) for r in whole], pad)" in SOURCE
+    assert "add = swing_envelope(need, rate, w, reach)" in SOURCE
+    assert 'outs: list = pinned_outs(st["her_cells"], inside, len(CLEAR_TS), len(HER_PHIS))' in (
+        SOURCE
+    )
+    assert "best = min(cand)" not in SOURCE  # step 8's last-resort cell is gone
+    assert "HER_LIE_REF[:] = HER_LIE_SET or HER_LIE_READ" in SOURCE
+    assert "her_lift_cut(lift_.length, cap_ - HER_LIFT_MOST, HER_LIFT_MOST)" in SOURCE

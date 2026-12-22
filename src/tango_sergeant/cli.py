@@ -1400,11 +1400,13 @@ def _print_gate(out: Path, stem: str) -> None:
     """After a bake: the publish gate on the clip (its motion jumps and limbs left in the
     partner), and beside it his resting arm's largest turn a sample (SOLVER 20.13, item 18)."""
     from . import release
-    from .anim.fingers import his_arm_line, his_arm_turns
+    from .anim.fingers import his_arm_line, his_arm_turns, rows_lines
 
     problems = release.jumpy_clips(out, [stem]) + release.uncleared_clips(out, [stem])
     typer.echo("gate: " + ("; ".join(problems) if problems else "clean"))
     typer.echo(his_arm_line(his_arm_turns(out / f"{stem}.anim.json")))
+    for line in rows_lines(out / f"{stem}.anim.json", out / f"{stem}.rows.json"):
+        typer.echo(line)  # SOLVER 20.13 item 27, step 0
 
 
 @anim_app.command("render")

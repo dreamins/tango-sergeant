@@ -2428,7 +2428,12 @@ HER_LIE_TURN = 45.0  # degrees a count at most (3 an anim sample)
 HER_LIE_SHIFT = 0.10  # m a count at most
 HER_LIFT_MOST = 0.01  # m: her hand's lift off him, at most
 HER_LIE_DEPTH = 0.005  # m: what of her hand in him the laying lifts it out of (contacts' line)
-HER_LIE_REF: list = []  # (pitch, heading) at the square pose, radians
+HER_LIE_REF: list = []  # (pitch, heading) held, radians
+# 20.13 item 27, step 1: the couple's lie (embrace.her_lie_pitch, her_lie_heading, degrees)
+# held in every clip; the first sample's own reading is printed, and warned of past these.
+HER_LIE_SET: list = []  # (pitch, heading) radians, from the poses file; empty: the reading
+HER_LIE_READ: list = []  # (pitch, heading) radians, the clip's first sample's reading
+HER_LIE_WARN = (10.0, 15.0)  # degrees of pitch, of heading (step 9's tolerance)
 HER_LIFT_CUT: dict = {}  # sample -> the lift asked of her hand past HER_LIFT_MOST (m)
 HER_TRACK_AT: dict = {}  # sample -> (her place along her track (m), its direction in his frame)
 HER_HEADING: dict = {}  # sample -> her fingers' heading against her track on his surface (rad)
@@ -2516,6 +2521,26 @@ def lie_summary(heading: list[float], place: list[float], every: int, swing: flo
         "slide": max((abs(x) for x in off), default=0.0),
         "turns": turns,
     }
+
+
+def lie_set_note(held: list, read: list) -> str:
+    """SOLVER 20.13 item 27, step 1: the couple's lie held (radians) against the clip's first
+    sample's own reading, with a warning past HER_LIE_WARN (a home that has moved, or a first
+    laying gone wrong)."""
+    dp = math.degrees(read[0] - held[0])
+    dh = math.degrees((read[1] - held[1] + math.pi) % (2 * math.pi) - math.pi)
+    text = (
+        f"NOTE her lie (20.13 item 27, step 1): the couple's pitch {math.degrees(held[0]):+.0f}, "
+        f"heading {math.degrees(held[1]):+.0f} deg held; the first sample read pitch "
+        f"{math.degrees(read[0]):+.0f}, heading {math.degrees(read[1]):+.0f} ({dp:+.0f}, {dh:+.0f})"
+    )
+    if abs(dp) > HER_LIE_WARN[0] or abs(dh) > HER_LIE_WARN[1]:
+        text += (
+            f"\nNOTE warn: her lie (20.13 item 27, step 1): the first sample reads more than "
+            f"{HER_LIE_WARN[0]:.0f} deg of pitch or {HER_LIE_WARN[1]:.0f} of heading from the "
+            "couple's values"
+        )
+    return text
 
 
 def lie_frame(shoulder, elbow, palm, back, up, cap: float = HER_LIE_CAP) -> tuple:
@@ -2754,6 +2779,38 @@ LIFT_JUMPS: list = []  # (count, who, m)
 LIFT_RELAYS = 2  # 17.24: the smooth lift made again from a laying's lifts, at most so often
 LIFT_HOLD = 0.5  # counts: 17.24 item 5, a smooth lift does not come down for less than this
 LIFT_WHY: dict = {}  # 17.24: (who, sample) -> what the last step lifted the wrist out of
+# SOLVER 20.13 item 27, step 0: per resting hand and sample the last laying's row (path, swing,
+# room, wrist and elbow in the partner's chest frame, lift given and found, the last step's
+# reasons, her lie's heading), written beside the anim file as <name>.rows.json and printed by
+# the render round each resting arm's largest turn a sample (rows_around).
+ROWS: dict = {}  # (who, sample) -> row
+ROOM_ADD: list = []  # his room's swing added per sample (rad), as given to his path
+SWING_ADD: list = []  # item 14's swing added per sample (rad), as given to his path
+LIFT_GIVEN_AT: dict = {}  # (who, sample) -> the lift laid at, after any cut (m)
+HER_TABLE_HIS: dict = {}  # item 27, step 5: sample -> his (t, phi) her table was read against
+HIS_FIRST: list = []  # ... his path (t, phi) as clear_paths left it, elsewhere
+ARM_ALLOW: dict = {}  # item 27, step 5: who -> her arm part's smooth lift per sample (m)
+ARM_ROWS: dict = {}  # ... sample -> (arm part m, part, his mesh, lever), the last laying's
+
+
+def rows_doc(poses: dict, rows: dict, room_add: list, swing_add: list, room: set) -> dict:
+    """SOLVER 20.13 item 27, step 0: the rows file's document. Per resting hand ("his", "her")
+    a list over the samples of the row ROWS holds (None where none was laid), his swing added
+    by his room and by item 14 (degrees), and whether the sample is in his room."""
+    n = poses["samples"]
+    out: dict = {
+        "samples_per_count": poses["samples_per_count"],
+        "u0": poses["u0"],
+        "anim_step": ANIM_STEP,
+        "room": sorted(room),
+        "room_add": [math.degrees(a) for a in room_add] or [0.0] * n,
+        "swing_add": [math.degrees(a) for a in swing_add] or [0.0] * n,
+    }
+    for who in ("his", "her"):
+        out[who] = [rows.get((who, k)) for k in range(n)]
+    return out
+
+
 # The arm out of the partner on the posed mesh: as she pivots, her side turns into his forearm
 # where no cell of his table is clear; his elbow opens away from her (his hand stays on her
 # back), each try by the depth over the point's share of the elbow's move.
@@ -2965,6 +3022,7 @@ PENDING_OUT: list = []
 ELBOW_SWING_MOST = math.radians(60)  # CLEAR_PHIS' ends
 ELBOW_SWING_STEP = math.radians(5)
 ELBOW_NEED: dict = {}  # sample -> (swing, e before, e reached, phi, what stopped each way)
+ELBOW_REACH: dict = {}  # item 27, step 3: sample -> the scan's furthest free swing (up, down)
 # 20.13, item 17: ELBOW_NEED as the first try's laying found it, at the table's places: the swing
 # each run laid with his elbow first is given.
 ELBOW_FIRST: dict = {}
@@ -3061,6 +3119,123 @@ def elbow_shift(need: list[float], w: int) -> list[float]:
     up = one([max(v, 0.0) for v in need])
     down = one([max(-v, 0.0) for v in need])
     return [a - b for a, b in zip(up, down, strict=True)]
+
+
+ROOM_SWING_RATE = 60.0  # degrees a count: 20.13 item 27, step 3, his elbow into and out of a room
+
+
+def swing_envelope(need: list[float], rate: float, w: int, reach: list | None = None) -> list:
+    """SOLVER 20.13 item 27, step 3: his elbow's added swing in his room, per sample, from the
+    swing each sample needs (0 where none), in place of elbow_shift there. Each way apart: at
+    every sample the largest of ``need[j] - rate * |k - j|`` over the samples ``j`` (``rate``:
+    a sample), on the need widened by ``w`` first, then the running mean over ``w`` either side
+    (a cone's running mean steps no more than the cone, and with the widening no sample falls
+    under its own need); never over ``reach[k]`` (up, down: the scan's furthest free swing each
+    way where it was stopped short, math.inf where not; None: nowhere)."""
+    n = len(need)
+
+    def one(part: list[float], cap: list[float]) -> list[float]:
+        wide = [max(part[max(0, i - w) : i + w + 1]) for i in range(n)]
+        cone = list(wide)
+        for k in range(1, n):
+            cone[k] = max(cone[k], cone[k - 1] - rate)
+        for k in range(n - 2, -1, -1):
+            cone[k] = max(cone[k], cone[k + 1] - rate)
+        return [max(min(c, m), 0.0) for c, m in zip(running_mean(cone, w), cap, strict=True)]
+
+    ups = [math.inf] * n if reach is None else [r[0] for r in reach]
+    downs = [math.inf] * n if reach is None else [r[1] for r in reach]
+    up = one([max(v, 0.0) for v in need], ups)
+    down = one([max(-v, 0.0) for v in need], downs)
+    return [a - b for a, b in zip(up, down, strict=True)]
+
+
+def swing_steep(add: list[float], rate: float) -> list[int]:
+    """Step 3: the samples where the swing ``add`` steps more than ``rate`` from the one before
+    (where a reach cut the envelope): printed, they come back to Fable."""
+    return [k for k in range(1, len(add)) if abs(add[k] - add[k - 1]) > rate + 1e-9]
+
+
+def room_extent(add: list[float], pad: int, n: int) -> list[tuple[int, int]]:
+    """SOLVER 20.13 item 27, step 3: his room for her tables and her path, where the added swing
+    ``add`` is not zero, widened by ``pad`` samples each side within the clip (``n`` samples)
+    and joined where they meet: (first, last) per room."""
+    rooms: list[tuple[int, int]] = []
+    for lo, hi in true_runs([abs(a) > 1e-9 for a in add]):
+        a, b = max(lo - pad, 0), min(hi + pad, n - 1)
+        if rooms and a <= rooms[-1][1] + 1:
+            rooms[-1] = (rooms[-1][0], max(rooms[-1][1], b))
+        else:
+            rooms.append((a, b))
+    return rooms
+
+
+def room_kept(runs: list, bad: list[int], margin, least: int) -> list[tuple[int, int]]:
+    """SOLVER 20.13 item 27, step 2: a room is where she can give way. From each run (first,
+    last; before widening) the samples within ``margin`` of a ``bad`` sample are taken out
+    (``margin``: one number, or one per run); the pieces of at least ``least`` samples are the
+    runs kept, (first, last) each."""
+    kept: list[tuple[int, int]] = []
+    for r, (lo, hi) in enumerate(runs):
+        m = margin[r] if isinstance(margin, list | tuple) else margin
+        free = [not any(abs(k - b) <= m for b in bad) for k in range(lo, hi + 1)]
+        kept += [(lo + a, lo + b) for a, b in true_runs(free) if b - a + 1 >= least]
+    return kept
+
+
+def pinned_outs(cells: list, inside, rows: int, columns: int) -> list:
+    """SOLVER 20.13 item 27, step 4: clear_path's ``out`` for a path solved again in its rooms
+    alone. Per table sample: None inside the rooms (``inside``: the table samples there), and
+    outside every cell out but its own (``cells``: the path's (row, column) per table sample)."""
+    inside = set(inside)
+    return [
+        None
+        if m in inside
+        else [[(i, j) != tuple(cells[m]) for j in range(columns)] for i in range(rows)]
+        for m in range(len(cells))
+    ]
+
+
+ARM_PART_SHOWN = 0.005  # m: step 5's rows, the samples where her arm's part is over this
+
+
+def arm_part_note(rows: dict, paths: dict, table_his: dict, first: list, u0: float, spc) -> str:
+    """SOLVER 20.13 item 27, step 5's rows, for Fable: the samples of the last laying where her
+    arm's part of her lift (``rows``: sample -> (m, (depth, part, his mesh, lever) or None)) is
+    over ARM_PART_SHOWN, its most, and beside each his t and phi as keyed (``paths``) against
+    the t and phi her table read there (``table_his``, else ``first``: clear_paths')."""
+    over = sorted(k for k, (m, _) in rows.items() if m > ARM_PART_SHOWN)
+    if not over:
+        return (
+            f"NOTE her arm's part of her lift (20.13 item 27, step 5): over "
+            f"{ARM_PART_SHOWN * 100:.1f} cm at no sample"
+        )
+    most = max(over, key=lambda k: rows[k][0])
+
+    def row(k: int) -> str:
+        m, why = rows[k]
+        t, phi = paths["his"][0][k], math.degrees(paths["his"][1][k])
+        t_, phi_ = table_his.get(k, (first[0][k], first[1][k]) if first else (0.0, 0.0))
+        what = "-" if why is None else f"{why[1]} in his {why[2]} at lever {why[3]:.2f}"
+        return (
+            f"{u0 + k / spc:.2f} {m * 100:.1f} cm ({what}); his t {t:+.2f} phi {phi:+.0f} as "
+            f"keyed, her table read t {t_:+.2f} phi {math.degrees(phi_):+.0f}"
+        )
+
+    return (
+        f"NOTE her arm's part of her lift (20.13 item 27, step 5): over "
+        f"{ARM_PART_SHOWN * 100:.1f} cm at {len(over)} samples, most {rows[most][0] * 100:.1f} "
+        f"cm at {u0 + most / spc:.2f}: "
+        + "; ".join(row(k) for k in over[:16])
+        + "; that comes back to Fable"
+    )
+
+
+def her_lift_cut(lift: float, arm: float, most: float) -> float:
+    """SOLVER 20.13 item 27, step 5: the length her given lift (``lift``, m) is laid at in a
+    relay of 17.24: at most ``most`` (HER_LIFT_MOST, what her hand asks) plus the length of her
+    arm's part's own smooth lift there (``arm``); a lift under that is left alone."""
+    return min(lift, most + max(arm, 0.0))
 
 
 def elbow_note(kept: list[str], left: dict, turned: list[int], spc: float, u0: float) -> str:
@@ -3273,8 +3448,9 @@ def arm_deepest(me: Dancer, side: str, posed: dict, on: PosedSurface, keep=None)
     """The arm's deepest point inside the partner's posed mesh past ARM_CLEAR_AT, as
     the publish gate measures it (17.7's contact parts without SKIN_GAP, untrusted readings
     left out): (depth past the surface less radius and skin, the outward direction, the share
-    of the elbow's move that point makes), or None when the arm is clear. ``keep(point,
-    radius)`` (20.13 item 23, steps 7a and 7b): only the points it keeps are read."""
+    of the elbow's move that point makes, the arm's part, the partner's mesh), or None when the
+    arm is clear. ``keep(point, radius)`` (20.13 item 23, steps 7a and 7b): only the points it
+    keeps are read."""
     lie, _ = ARM_CONTACT[me.role]
     levers = (0.4, 0.6, 0.8, 1.0, 0.75, 0.5, 0.25, 0.0)
     best = None
@@ -3282,12 +3458,12 @@ def arm_deepest(me: Dancer, side: str, posed: dict, on: PosedSurface, keep=None)
     for (p, r), part, lever in zip(points, ARM_PARTS, levers, strict=True):
         if keep is not None and not keep(p, r):
             continue
-        g, out, _, trusted = on.nearest(p)
+        g, out, mesh, trusted = on.nearest(p)
         if not trusted and g < 0:
             continue
         depth = -(g - r - (0.0 if part in lie else SKIN_GAP))
         if depth > ARM_CLEAR_AT and (best is None or depth > best[0]):
-            best = (depth, out, lever)
+            best = (depth, out, lever, part, mesh)
     return best
 
 
@@ -5068,30 +5244,36 @@ def his_room(
     return {"runs": runs, "rooms": rooms}
 
 
-def her_room(rooms: list, runs: list, his_t: list[float], his_phi: list, before: list) -> tuple:
+def her_room(
+    rooms: list, runs: list, his_t: list[float], his_phi: list, before: list, ease: int = 0
+) -> tuple:
     """Step 8: her path read again in his room against his arm as his path now has it
     (``his_t``, ``his_phi``; ``before``: his phi before his room's swing, for the note): a cell
     clear of his arm with her elbow at most HER_ELBOW_HIGH over her shoulder (her arm resting on
-    his up to HER_REST is clear), her usual cost among those; where there is none, the cell least
-    deep in him at HER_LAST_HIGH or under, printed. Her path (t, phi) at every sample."""
+    his up to HER_REST is clear), her usual cost among those; where there is none the sample is
+    bad (item 27, step 2: no cell is taken least deep in him any more), as it is where her path
+    ends past the limit. Outside the rooms each table sample is pinned to its own cell (step 4,
+    pinned_outs) and the path is taken whole. Her path (t, phi) at every sample, and the bad
+    samples."""
     st = CLEAR_STATE
     ks, n, spc, w, cache = st["ks"], st["n"], st["spc"], st["w"], st["cache"]
     dancers, wished = st["dancers"], st["wished"]
     lead, foll = dancers["leader"], dancers["follower"]
     u0 = U0[0]
-    half = int(round(spc / 2))
     new_t, new_phi, his_phi = his_t, his_phi, before
     shown = PENDING_OUT[0] if PENDING_OUT else sys.stdout
     tables, highs = list(st["tables"]), list(st["highs"])
     hold, shut, lines = list(st["hold"]), list(st["shut"]), list(st["lines"])
     inside = [m for m, k in enumerate(ks) if any(a <= k <= b for a, b in rooms)]
-    outs: list = [None] * len(ks)
+    # Item 27, step 4: outside the rooms every cell is out but the sample's own.
+    outs: list = pinned_outs(st["her_cells"], inside, len(CLEAR_TS), len(HER_PHIS))
     short = []
     home_row = CLEAR_TS.index(0.0)
     for m in inside:
         lp, lf, fp, ff, _, per_t, line = cache[m]
         k = ks[m]
         i = min(range(len(HIS_TS)), key=lambda r: abs(HIS_TS[r] - new_t[k]))
+        HER_TABLE_HIS[k] = (HIS_TS[i], new_phi[k])  # item 27, step 5's rows
         target, elbow = per_t[i][0]["right"], per_t[i][1]["right"]
         theirs = dict(lp)
         shoulder = lead.shoulder("right", lp)
@@ -5110,20 +5292,8 @@ def her_room(rooms: list, runs: list, his_t: list[float], his_phi: list, before:
         ]
         if any(any(r) for r in ok):
             outs[m] = [[not x for x in r] for r in ok]
-        else:
-            cand = [
-                (d + (CLEAR_UNDER_CM / 100 if u else 0.0), i_, j_)
-                for i_, (row, hr) in enumerate(zip(tables[m], high, strict=True))
-                for j_, ((d, u), h) in enumerate(zip(row, hr, strict=True))
-                if h <= HER_LAST_HIGH + 1e-9
-            ]
-            best = min(cand) if cand else None
-            if best is not None:
-                outs[m] = [
-                    [(i_, j_) != best[1:] for j_ in range(len(HER_PHIS))]
-                    for i_ in range(len(CLEAR_TS))
-                ]
-            short.append((m, best))
+        else:  # item 27, step 2: a bad sample; no last-resort cell
+            short.append((m, None))
         shut[m] = not any(d <= 0.0 and not u for row in tables[m] for d, u in row)
         if outs[m] is not None and all(outs[m][home_row]):
             hold[m] = False
@@ -5141,15 +5311,24 @@ def her_room(rooms: list, runs: list, his_t: list[float], his_phi: list, before:
         out=outs,
     )
     room_set = set(inside)
-    her = [got[m] if m in room_set else c for m, c in enumerate(st["her_cells"])]
+    her = list(got)  # item 27, step 4: the path taken whole
+    moved_ = [m for m, c in enumerate(st["her_cells"]) if m not in room_set and got[m] != c]
+    if moved_:
+        print(
+            "NOTE warn: her path (20.13 item 27, step 4): a sample outside the rooms came back in "
+            "another cell than its own at "
+            + ", ".join(f"{u0 + ks[m] / spc:.2f}" for m in moved_[:12])
+            + " (a fault)",
+            file=shown,
+        )
     her_t, her_phi = path_out(her, wished["her"], ks, n, w, HER_PHIS)
     taken = [highs[m][her[m][0]][her[m][1]] for m in inside]
     deep = [tables[m][her[m][0]][her[m][1]][0] for m in inside]
     print(
-        "NOTE his room (20.13, item 23, step 8): his elbow swung as his scan found it without "
-        "her arm over "
+        "NOTE his room (20.13, item 23, step 8; item 27): his elbow swung as his scan found it "
+        "without her arm over "
         + ", ".join(f"{u0 + a / spc:.2f} to {u0 + b / spc:.2f}" for a, b in runs)
-        + f" (eased over {half} samples), his elbow's turn there "
+        + f" (eased in and out over up to {ease} samples), his elbow's turn there "
         f"{math.degrees(min(new_phi[k] for a, b in runs for k in range(a, b + 1))):+.0f} to "
         f"{math.degrees(max(new_phi[k] for a, b in runs for k in range(a, b + 1))):+.0f} (was "
         f"{math.degrees(min(his_phi[k] for a, b in runs for k in range(a, b + 1))):+.0f} to "
@@ -5169,28 +5348,23 @@ def her_room(rooms: list, runs: list, his_t: list[float], his_phi: list, before:
                     f"{d * 100:.1f}{'u' if u else ''}/{h * 100:.0f}"
                     for (d, u), h in zip(tables[m][home_row], highs[m][home_row], strict=True)
                 )
-                + (
-                    f", taken t {CLEAR_TS[b[1]]:+.1f} phi "
-                    f"{math.degrees(HER_PHIS[b[2]]):+.0f} {b[0] * 100:.1f} cm deep"
-                    if b is not None
-                    else ", nothing at 10 cm or under"
-                )
-                for m, b in short
+                for m, _ in short[:12]
             )
-            + "); that comes back to Fable"
+            + "): bad samples (item 27, step 2)"
             if short
             else ""
         ),
         file=shown,
     )
     past = [(m, d) for m, d in zip(inside, deep, strict=True) if d > 0.0]
-    if past:  # her arm ends more than the standing 0.5 cm in him: back to Fable
+    if past:  # her arm ends more than the standing 0.5 cm in him: bad (item 27, step 2)
         print(
-            "NOTE warn: his room (20.13, item 23, step 8): her arm in him past the limit at "
+            "NOTE his room (20.13, item 27, step 2): her arm in him past the limit at "
             + ", ".join(f"{u0 + ks[m] / spc:.2f} ({d * 100:.1f} cm)" for m, d in past)
-            + "; that comes back to Fable",
+            + ": bad samples",
             file=shown,
         )
+    bad = sorted({ks[m] for m, _ in short} | {ks[m] for m, _ in past})
     NO_CLEAR["her"] = no_clear_spans(
         tables, her, wished["her"], ks, CLEAR_TS, len(HER_PHIS) // 2, st["pad"]
     )
@@ -5211,7 +5385,109 @@ def her_room(rooms: list, runs: list, his_t: list[float], his_phi: list, before:
             ),
             encoding="utf-8",
         )
-    return her_t, her_phi
+    return her_t, her_phi, bad
+
+
+def room_settled(runs: list, before: list, his_t: list, n: int, spc: float, gap: int) -> tuple:
+    """SOLVER 20.13 item 23, step 8, with item 27's steps 2 and 3: his room's swing and her path
+    in it. The swing his scan found without her arm (ELBOW_NEED, in HIS_ROOM_SCAN, within
+    ``gap`` of a run) enters and leaves at ROOM_SWING_RATE (swing_envelope, capped where the
+    scan was stopped short); the room for her tables and path is room_extent's. Her path is
+    read in it (her_room); a room is only where she can give way: the runs lose the samples
+    within the way out of a bad one (room_kept), her path is read once more, and a room with a
+    bad sample then is dropped whole. (the swing added per sample, the rooms, her path (t, phi)
+    or None where no room is left). ``before``: his phi without the room's swing; ``his_t``: his
+    place on his track."""
+    shown = PENDING_OUT[0] if PENDING_OUT else sys.stdout
+    u0 = U0[0]
+    w = max(int(round(CLEAR_SMOOTH * spc / 2)), 0)
+    rate = math.radians(ROOM_SWING_RATE) / spc
+    pad = max(int(round(spc / 4)), 1)  # a quarter count
+    scanned = {k for k in HIS_ROOM_SCAN if k in ELBOW_NEED}
+    free = (math.inf, math.inf)
+    reach = [ELBOW_REACH.get(k, free) if k in scanned else free for k in range(n)]
+    none = ([0.0] * n, [], None)
+
+    def near(k: int, runs_: list) -> bool:
+        return any(a - gap <= k <= b + gap for a, b in runs_)
+
+    def swing_in(runs_: list) -> tuple:
+        need = [ELBOW_NEED[k][0] if k in scanned and near(k, runs_) else 0.0 for k in range(n)]
+        add = swing_envelope(need, rate, w, reach)
+        return add, room_extent(add, pad, n)
+
+    def way_out(run: tuple) -> int:  # samples: the envelope's length for the run's largest swing
+        most = max((abs(ELBOW_NEED[k][0]) for k in scanned if near(k, [run])), default=0.0)
+        return int(math.ceil(most / rate)) + w
+
+    def read(runs_: list, add: list, extent: list) -> tuple:
+        phi = [p + a for p, a in zip(before, add, strict=True)]
+        ease = max((way_out(r) for r in runs_), default=0)
+        return her_room(extent, runs_, his_t, phi, before, ease)
+
+    def spans(xs: list) -> str:
+        return ", ".join(f"{u0 + a / spc:.2f} to {u0 + b / spc:.2f}" for a, b in xs) or "none"
+
+    whole = [(r[0], r[1]) for r in runs]
+    kept = list(whole)
+    add, extent = swing_in(kept)
+    if not extent:
+        return none
+    her_t, her_phi, bad = read(kept, add, extent)
+    if bad:
+        kept = room_kept(whole, bad, [way_out(r) for r in whole], pad)
+        print(
+            f"NOTE his room (20.13 item 27, step 2): {len(bad)} bad samples at the first reading "
+            f"({', '.join(f'{u0 + k / spc:.2f}' for k in bad[:12])}); the runs {spans(whole)} "
+            f"kept as {spans(kept)}",
+            file=shown,
+        )
+        if not kept:
+            return none
+        add, extent = swing_in(kept)
+        if not extent:
+            return none
+        her_t, her_phi, bad = read(kept, add, extent)
+        if bad:
+            drop = [(a, b) for a, b in extent if any(a <= k <= b for k in bad)]
+            kept = [r for r in kept if not any(a <= r[1] and r[0] <= b for a, b in drop)]
+            print(
+                f"NOTE his room (20.13 item 27, step 2): dropped whole, a bad sample in it at the "
+                f"second reading: {spans(drop)}; left {spans(kept)}",
+                file=shown,
+            )
+            if not kept:
+                return none
+            add, extent = swing_in(kept)
+            if not extent:
+                return none
+            her_t, her_phi, bad = read(kept, add, extent)
+            if bad:
+                print(
+                    "NOTE warn: his room (20.13 item 27, step 2): bad samples left after the "
+                    f"rooms were dropped: {', '.join(f'{u0 + k / spc:.2f}' for k in bad[:12])}; "
+                    "that comes back to Fable",
+                    file=shown,
+                )
+    steep = swing_steep(add, rate)
+    if steep:
+        print(
+            f"NOTE warn: his room (20.13 item 27, step 3): the scan's reach cuts his swing so that "
+            f"it steps more than {ROOM_SWING_RATE:.0f} deg a count at "
+            + ", ".join(
+                f"{u0 + k / spc:.2f} ({math.degrees(add[k] - add[k - 1]):+.1f})" for k in steep[:12]
+            )
+            + "; that comes back to Fable",
+            file=shown,
+        )
+    ease = max((way_out(r) for r in kept), default=0)
+    print(
+        f"NOTE his room (20.13 item 27, step 3): his elbow into and out of the room at "
+        f"{ROOM_SWING_RATE:.0f} deg a count, the ease up to {ease} samples ({ease / spc:.2f} "
+        f"counts); the room for her path {spans(extent)}",
+        file=shown,
+    )
+    return add, extent, (her_t, her_phi)
 
 
 class Recorder:
@@ -5327,6 +5603,8 @@ def bake(
     LIFT_EXTRA.update(his=0.0, her=0.0)
     LIFT_WHY.clear()
     HER_LIE_REF.clear()  # 20.13 item 23, step 9
+    HER_LIE_READ.clear()
+    HER_LIE_SET[:] = [math.radians(a) for a in poses.get("her_lie") or ()]  # item 27, step 1
     HER_LIFT_CUT.clear()
     HER_TRACK_AT.clear()
     HER_HEADING.clear()
@@ -5465,7 +5743,8 @@ def bake(
                         HER_TRACK_AT[k] = (at_, lp["spine_03"].to_3x3().inverted() @ dir_)
                         normal, ref, _ = her_lie_frame(lead, lp, wrist)
                         if k == 0 or not HER_LIE_REF:
-                            HER_LIE_REF[:] = lie_read(fingers, normal, ref)
+                            HER_LIE_READ[:] = lie_read(fingers, normal, ref)
+                            HER_LIE_REF[:] = HER_LIE_SET or HER_LIE_READ  # item 27, step 1
                         fingers = lie_line(normal, ref, *HER_LIE_REF)
                     targets[side] = wrist
                     targets["hold"][side] = (palm, fingers, targets["hold"][side][2])
@@ -5830,7 +6109,7 @@ def bake(
                     arm = arm_deepest(me, side, mine, theirs, keep_)
                     if arm is None or arm[2] < ELBOW_LEVER_LEAST:
                         break
-                    depth, out, lever = arm
+                    depth, out, lever = arm[:3]
                     elbow = mine[f"lowerarm_{ARMS[side]}"].translation
                     elbows[side] = elbow + out * min((depth + 0.002) / lever, ELBOW_STEP_MOST)
                     pose_arm_capped(me, who, side, mine, fwd, targets[side], elbows[side])
@@ -5911,6 +6190,7 @@ def bake(
 
                 here = cell(phi0)
                 scans, stops = [], []
+                reach_: list[float] = []  # item 27, step 3: (up, down)
                 for way in (1, -1):
                     stop = "the 60 degrees"
                     for step in range(1, round(2 * ELBOW_SWING_MOST / ELBOW_SWING_STEP) + 1):
@@ -5934,6 +6214,13 @@ def bake(
                             stop = f"nothing: reached ({at})"
                             break
                     stops.append(stop)
+                    # 20.13 item 27, step 3: where this way was stopped short, its furthest
+                    # free swing (none free: 0); reached, no cut.
+                    free = [abs(d_) for d_, _ in scans if d_ * way > 0]
+                    reach_.append(
+                        math.inf if stop.startswith("nothing") else max(free, default=0.0)
+                    )
+                ELBOW_REACH[k] = tuple(reach_)
                 d, e = elbow_choice(scans, WRIST_REST, e0)
                 return d, e0, e, phi0, stops
 
@@ -5958,10 +6245,13 @@ def bake(
                 hands["roll"] = {who: [] for who in RESTING}  # pose_hand's roll, degrees
                 hands["target"] = {who: [] for who in RESTING}  # steady_hold's, partner's frame
                 hands["grip"] = [] if held is None else None  # 17.19 D, the first laying's
+                hands["arm"] = {who: [] for who in RESTING}  # 20.13 item 27, step 5
+                ARM_ROWS.clear()
                 HIS_WRIST.clear()  # the last laying's
                 HIS_LAST.clear()
                 HIS_TURNED.clear()
                 ELBOW_NEED.clear()  # 20.13, item 14: the last laying's
+                ELBOW_REACH.clear()
                 CLOSED.clear()  # 20.13, item 6: the last laying's
                 CLOSE_COULD.clear()
                 HOLD_DIAG.clear()
@@ -5975,6 +6265,8 @@ def bake(
                 CAP_ACTED.clear()
                 HIS_HELD_NOW.clear()  # 20.13 item 23, steps 7a and 7b
                 HIS_HELD_NOW.update(held_samples(HIS_HELD, len(stored)))
+                LIFT_GIVEN_AT.clear()  # 20.13 item 27, step 0: the last laying's
+                ROWS.clear()
                 for k, posed in enumerate(stored):
                     CAP_K[:] = [k]
                     lp, lf, fp, ff, lt, le, ft, fe = posed
@@ -6067,11 +6359,19 @@ def bake(
                             return on.gap(tip, radius)[0] < -depth
 
                         start = wrist
+                        # 20.13 item 27, step 5: in a relay of 17.24 for her, her lift's cap is
+                        # HER_LIFT_MOST plus her arm's part's smooth lift there.
+                        allow_ = ARM_ALLOW.get(who)
+                        cap_ = HER_LIFT_MOST + (allow_[k] if allow_ else 0.0)
                         if given is not None:
                             lift_ = given[who][k]
-                            if HER_LIE and who == "her" and lift_.length > HER_LIFT_MOST:
+                            if HER_LIE and who == "her" and lift_.length > cap_:
                                 HER_LIFT_CUT[k] = lift_.length  # step 9: 1 cm at most
-                                lift_ = lift_ * (HER_LIFT_MOST / lift_.length)
+                                lift_ = lift_ * (
+                                    her_lift_cut(lift_.length, cap_ - HER_LIFT_MOST, HER_LIFT_MOST)
+                                    / lift_.length
+                                )
+                            LIFT_GIVEN_AT[who, k] = lift_.length  # item 27, step 0
                             wrist = wrist + frame @ lift_
                         stages["lifted"] = into @ wrist
                         smooth_at = wrist
@@ -6088,6 +6388,8 @@ def bake(
                         why: list[str] = LIFT_WHY.setdefault((who, k), [])
                         why.clear()  # 17.24: the last laying's, per hand and sample
                         share = wish_share(targets["wish"][side], palm)  # 17.16's m, unheld
+                        arm_part = Vector()  # item 27, step 5: the arm branch's wrist moves
+                        arm_most = None  # ... and its largest: (cm, part, his mesh, lever)
                         for _ in range(CLEAR_LIFTS + 1 + ELBOW_TRIES):
                             pose_arm_capped(me, who, side, mine, fwd, wrist, elbows[side])
                             hand = fingers
@@ -6164,7 +6466,7 @@ def bake(
                             )
                             lie_ = HER_LIE and who == "her"  # step 9: her lift, 1 cm at most
                             if lie_ and deepest[0] < -HER_LIE_DEPTH:
-                                room_ = HER_LIFT_MOST - (wrist - start).length
+                                room_ = cap_ - (wrist - start).length
                                 if room_ <= 1e-4:
                                     HER_LIFT_CUT[k] = max(HER_LIFT_CUT.get(k, 0.0), -deepest[0])
                                     deepest = (math.inf, *deepest[1:])
@@ -6186,12 +6488,15 @@ def bake(
                             arm = arm_deepest(me, side, mine, on, keep_)
                             if arm is None:
                                 break
-                            depth, out, lever = arm
+                            depth, out, lever = arm[:3]
                             # Near the wrist, or where the elbow's last move did not take the arm
                             # out (it turns about the line from shoulder to wrist, and that line
                             # can point out of her): the wrist moves.
                             if lever < ELBOW_LEVER_LEAST or depth > was - ELBOW_GAIN_LEAST:
                                 wrist = wrist + out * (depth + 0.002)
+                                arm_part = arm_part + frame.inverted() @ (out * (depth + 0.002))
+                                if arm_most is None or depth > arm_most[0]:
+                                    arm_most = (depth, *arm[3:], lever)
                                 why.append(f"arm (lever {lever:.2f}) {depth * 100:.1f}")
                                 was = math.inf
                                 continue
@@ -6244,6 +6549,9 @@ def bake(
                         out_most[who] = max(out_most[who], (wrist - start).length)
                         lift = frame.inverted() @ (wrist - start)
                         found[who].append(lift)
+                        hands["arm"][who].append(arm_part)  # item 27, step 5
+                        if who == "her":
+                            ARM_ROWS[k] = (arm_part.length, arm_most)
                         if who in last and (lift - last[who]).length > LIFT_JUMP:
                             jumps.append((poses["u0"] + k / spc, who, (lift - last[who]).length))
                         last[who] = lift
@@ -6288,6 +6596,21 @@ def bake(
                         if k == 0:
                             HER_FINGER_PREV.clear()
                         finger_slew(fp, foll.parent, HER_FINGER_PREV, math.radians(HER_FINGER_STEP))
+                    for who in RESTING:  # 20.13 item 27, step 0: the row as keyed
+                        role, side = RESTING[who]
+                        me, mine = dancers[role], (lp if role == "leader" else fp)
+                        into = (fp if role == "leader" else lp)["spine_03"].inverted()
+                        s_ = ARMS[side]
+                        ROWS[who, k] = {
+                            "t": paths[who][0][k] if who in paths else None,
+                            "phi": paths[who][1][k] if who in paths else None,
+                            "wrist": list(into @ me.carried(f"hand_{s_}", mine).translation),
+                            "elbow": list(into @ mine[f"lowerarm_{s_}"].translation),
+                            "given": LIFT_GIVEN_AT.get((who, k)),
+                            "found": found[who][k].length if k < len(found[who]) else None,
+                            "why": list(LIFT_WHY.get((who, k), [])),
+                            "heading": HER_HEADING.get(k) if who == "her" else None,
+                        }
                     contacts.add(k, dancers, {"leader": lp, "follower": fp})
                     lead.key(lp, k)
                     foll.key(fp, k)
@@ -6306,6 +6629,7 @@ def bake(
             GRIP_KEPT.update(choice=kept, free=free, most=most, taken=taken, samples=len(excess))
             GRIP_EXCESS[0] = most
             laid_at = time.monotonic()
+            ARM_ALLOW.clear()  # 20.13 item 27, step 5: only in a relay for her
             found, out_most, jumps, elbow_found, hands = lay(None)
             LAYINGS.append((PLACE_TRY[0], "the first (17.18)", time.monotonic() - laid_at))
             for who in RESTING:  # 17.19 C and D, from the first laying
@@ -6398,6 +6722,7 @@ def bake(
             # lift plus what its last step added) and the clip is laid once more; LIFT_RELAYS times
             # at most. The fingers' third laying (17.18) is still once, after the second.
             relaid: list[tuple[int, list[str], int]] = []  # (laying, the hands, jumps before)
+            ARM_ALLOW.clear()  # 20.13 item 27, step 5: only in a relay for her
             seats: list = []  # 20.13 item 23, step 7d (seat_rows), with --trace
             curls_again = True
             # 20.13 item 23, step 9: with her lift held to 1 cm her fingers may press in again after
@@ -6469,7 +6794,16 @@ def bake(
                         lift_given, lift_found, stepping, lift_speed / spc, lift_around, lift_hold
                     )
                     relaid.append((laying, sorted(stepping), len(jumps)))
+                    if "her" in stepping:  # 20.13 item 27, step 5: her arm's part, smooth
+                        ARM_ALLOW["her"] = [
+                            v.length
+                            for v in lift_envelope(
+                                laid["arm"]["her"], lift_speed / spc, lift_around, hold=lift_hold
+                            )
+                        ]
                 laying += 1
+            if ARM_ALLOW:  # 20.13 item 27, step 5: the rows, for Fable
+                print(arm_part_note(ARM_ROWS, paths, HER_TABLE_HIS, HIS_FIRST, poses["u0"], spc))
             if relaid:
                 print(
                     f"NOTE the lift made again from the last laying's (17.24): {len(relaid)} more "
@@ -6630,7 +6964,10 @@ def bake(
     gap = round(spc / 2)  # samples: turned samples closer than this are one run
     runs: list[dict] = []
     room_now: list = [False]  # step 8: his room taken at the first try, and the room
+    extra_try = [0]  # 20.13 item 27, step 2: one more try for the runs a room gave back
     HIS_ROOM_SCAN.clear()
+    ROOM_ADD[:] = []  # 20.13 item 27, step 0
+    SWING_ADD[:] = []
     LAYINGS.clear()
     line = ""  # arms_and_hands' nonlocal
 
@@ -6687,11 +7024,37 @@ def bake(
                 ELBOW_NEED[k][0] if k in HIS_ROOM_SCAN and k in ELBOW_NEED else 0.0
                 for k in range(n)
             ]
-            add = elbow_shift(need, max(int(round(CLEAR_SMOOTH * spc / 2)), 0))
             before = list(his_phi0)
+            add, extent, her_kept = room_settled(room["runs"], before, his_t0, n, spc, gap)
+            ROOM_ADD[:] = add
             for k in range(n):
-                if any(a - gap <= k <= b + gap for a, b in room["rooms"]):
-                    his_phi0[k] += add[k]
+                his_phi0[k] += add[k]
+            old_room = set(HIS_ROOM_SCAN)
+            HIS_ROOM_SCAN.clear()  # item 27: the room is where his swing is added, padded
+            HIS_ROOM_SCAN.update(k for a, b in extent for k in range(a, b + 1))
+            # Item 27, step 2: turned samples given back go to item 14's swing and item 3's
+            # places like any other run, one more try allowed for them.
+            back = [k for k in turned if k in old_room and k not in HIS_ROOM_SCAN]
+            if back:
+                runs.extend(
+                    {
+                        "lo": run[0],
+                        "hi": run[-1],
+                        "at": 0,
+                        "states": run_states(
+                            bool(run_elbow(run[0], run[-1], gap, ELBOW_FIRST)), HIS_PLACE_TRIES
+                        ),
+                        "scores": {},
+                        "places": place_candidates(
+                            sum(his_t0[k] for k in run) / len(run),
+                            HIS_PLACE_STEP,
+                            -1.0,
+                            HIS_T_MOST,
+                        ),
+                    }
+                    for run in sample_runs(back, gap)
+                )
+                extra_try[0] = 1
             short_ = [
                 k
                 for k in sorted(HIS_ROOM_SCAN)
@@ -6709,7 +7072,8 @@ def bake(
                 ),
                 file=PENDING_OUT[0] if PENDING_OUT else sys.stdout,
             )
-            paths["her"] = her_room(room["rooms"], room["runs"], his_t0, his_phi0, before)
+            if her_kept is not None:
+                paths["her"] = her_kept
             turned = [k for k in turned if k not in HIS_ROOM_SCAN]
         outside = runs_scored(runs, turned, tips, gap, FINGER_OFF)
         scored = runs_text(runs, outside, spc, poses["u0"])
@@ -6722,9 +7086,13 @@ def bake(
         return moved
 
     his_phi0 = list(paths["his"][1]) if clear_solve else []
+    HIS_FIRST[:] = [list(his_t0), list(his_phi0)]  # 20.13 item 27, step 5's rows
+    HER_TABLE_HIS.clear()
     # item 17: the table's place, then each way twice with his elbow first, then item 3's places
     # alone twice, then the best
-    for his_try in range(2 * HIS_PLACE_TRIES + 3):
+    his_try = -1
+    while his_try + 1 < 2 * HIS_PLACE_TRIES + 3 + extra_try[0]:
+        his_try += 1
         PLACE_TRY[0] = his_try + 1
         PENDING_OUT[:] = [sys.stdout, io.StringIO()]
         sys.stdout = PENDING_OUT[1]
@@ -6749,8 +7117,10 @@ def bake(
         if any(need):
             add = elbow_shift(need, max(int(round(CLEAR_SMOOTH * spc / 2)), 0))
             paths["his"] = (places, [p + a for p, a in zip(his_phi0, add, strict=True)])
+            SWING_ADD[:] = add  # item 27, step 0
         else:
             paths["his"] = (places, list(his_phi0))
+            SWING_ADD[:] = [0.0] * n
     if clear_solve:
         print(his_place_note(his_moves, his_t0, paths["his"][0], spc, poses["u0"]))
         print(
@@ -6777,6 +7147,8 @@ def bake(
             f"deg an anim sample; her slide along her track at most {r_['slide'] * 100:.1f} cm "
             f"from home, {r_['turns']} turns (a turn from {HER_SWING * 100:.1f} cm)"
         )
+    if HER_LIE and HER_LIE_SET and HER_LIE_READ:  # 20.13 item 27, step 1
+        print(lie_set_note(HER_LIE_SET, HER_LIE_READ))
     if HER_LIE:  # 20.13 item 23, step 9
         cut = sorted(HER_LIFT_CUT)
         print(
@@ -9939,6 +10311,12 @@ def main() -> None:
         doc["clear_fail"] = dict(CLEAR_FAIL)
     anim.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     print("ANIM", anim)
+    rows_file = stem.with_suffix(".rows.json")  # 20.13 item 27, step 0
+    rows_file.unlink(missing_ok=True)
+    if ROWS:
+        rows_file.write_text(
+            json.dumps(rows_doc(poses, ROWS, ROOM_ADD, SWING_ADD, HIS_ROOM_SCAN)), encoding="utf-8"
+        )
     if "--glb" in argv:
         export_glb(stem.with_suffix(".glb"))
         print("GLB", stem.with_suffix(".glb"))

@@ -247,6 +247,74 @@ def his_arm_line(turns: dict[str, tuple[float, float]]) -> str:
     )
 
 
+ROWS_EITHER = 3  # SOLVER 20.13 item 27, step 0: anim samples either side of the worst
+
+
+def rows_around(rows: dict, count: float, who: str, either: int = ROWS_EITHER) -> list[str]:
+    """SOLVER 20.13 item 27, step 0: a resting hand's rows (``rows``: the bake's rows file)
+    at the anim sample whose turn ends at ``count`` and ``either`` anim samples each side: the
+    path's t and phi as tabled, the swing added (his room, item 14), in his room or not, the
+    wrist's and the elbow's shift from the anim sample before in the partner's chest frame (cm),
+    the lift given and found (cm), the last step's reasons, her lie's heading (degrees)."""
+    import math
+
+    spc, u0, step = rows["samples_per_count"], rows["u0"], rows["anim_step"]
+    per = rows.get(who) or []
+    room = set(rows.get("room", ()))
+    k0 = round((count - u0) * spc)
+    out = []
+    for j in range(-either, either + 1):
+        k = k0 + j * step
+        if not 0 <= k < len(per) or per[k] is None:
+            continue
+        r, b = per[k], per[k - step] if k - step >= 0 else None
+
+        def moved(key: str, r=r, b=b) -> str:
+            if b is None or b.get(key) is None or r.get(key) is None:
+                return "-"
+            return f"{math.dist(r[key], b[key]) * 100:.1f}"
+
+        def cm(v) -> str:
+            return "-" if v is None else f"{v * 100:.1f}"
+
+        phi = "-" if r.get("phi") is None else f"{math.degrees(r['phi']):+.0f}"
+        t = "-" if r.get("t") is None else f"{r['t']:+.2f}"
+        swing = ""
+        if who == "his":
+            swing = f" swing room {rows['room_add'][k]:+.0f} item 14 {rows['swing_add'][k]:+.0f}"
+        heading = r.get("heading")
+        out.append(
+            f"{k} ({u0 + k / spc:.2f}) t {t} phi {phi}{swing} "
+            + ("in room" if k in room else "no room")
+            + f", wrist {moved('wrist')} elbow {moved('elbow')} cm, lift given "
+            f"{cm(r.get('given'))} found {cm(r.get('found'))}"
+            + ("" if heading is None else f", heading {math.degrees(heading):+.0f}")
+            + f" [{', '.join(r.get('why') or []) or '-'}]"
+        )
+    return out
+
+
+def rows_lines(anim: Path, rows_file: Path) -> list[str]:
+    """SOLVER 20.13 item 27, step 0: for each resting arm, its largest turn a sample (the bone
+    and count, ``arm_moves``) and the rows round it (``rows_around``); nothing without rows."""
+    if not rows_file.exists():
+        return []
+    rows = json.loads(rows_file.read_text(encoding="utf-8"))
+    lines = []
+    whose = {ARMS[0][2]: "his", ARMS[1][2]: "her"}
+    for arm, bones in arm_moves(anim):
+        who = whose[arm]
+        if not bones:
+            continue
+        worst = max(bones, key=lambda b: b.largest)
+        lines.append(
+            f"rows round {arm}'s largest turn a sample (20.13 item 27, step 0; {worst.bone} "
+            f"{worst.largest:.1f} at {worst.largest_count:.2f}): "
+            + " | ".join(rows_around(rows, worst.largest_count, who))
+        )
+    return lines
+
+
 def describe(m: HandMoves) -> str:
     """One line for a hand."""
     twitch = ""
