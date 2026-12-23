@@ -6109,3 +6109,18 @@ Branch `fable-2013-24`. Docs only.
 - **Step 10b** has its acceptance: her hand on the top of his shoulder at place 0.65,
   fingers over the back edge, sliding toward his neck, elbow at most 6 cm at the square
   pose and 10 at any sample. Her hand on his back is not for this release.
+
+## SOLVER 20.13 item 25: the cup on main, without the lean (Opus, 2026-12-23)
+
+The cup as built (`69ea6f1`) merged onto the main without item 26's lean. Four clips baked first:
+
+- **`molinete_right`:** the bake's gate is clean and there are no contact fails or lift jumps. The
+  arm jump seen when the cup was first built came with the lean.
+- **`walk_in`:** every check of the cup passes at every sample. `back_ochos`: only "small" fails,
+  in 106 of 421 samples. `molinete_right`: "small" in 49 and "follower stands up" in 213 of 601.
+- **For Fable, not cured:** wrists past 17.21's 50 degrees after the bundle's turn and the joined
+  point's moves. `forward_ochos`, his up to 62 degrees near count 5.8 and hers up to 55 near 1.1;
+  `molinete_right`, 4 samples near count 10, his up to 56. No limit was changed. Seen in the app
+  beside the version before, neither shows.
+- **Also for Fable:** SOLVER does not yet record that the lean was taken out, nor that items 27
+  and 28 were aimed at its effects.
