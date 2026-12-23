@@ -58,10 +58,10 @@ def test_the_candidates_are_the_plane_the_tilt_the_shelf_and_the_roll():
     assert len(cands) == 7 * 7 * 4 * 9
     assert {c[2] for c in cands} == {0, 15, 30, 45}
     assert {c[3] for c in cands} == set(range(-60, 61, 15))
-    assert min(cands, key=F["grip_near"]) == (0, 75, 30, 0)  # the wish
+    assert min(cands, key=F["grip_near"]) == (0, 90, 30, 0)  # the wish (20.13 item 25: 90)
     # shelf and roll weigh half: 15 of shelf costs what 7.5 of tilt does
-    assert F["grip_near"]((0, 75, 45, 0)) == pytest.approx(7.5)
-    assert F["grip_near"]((0, 70, 30, 15)) == pytest.approx(12.5)
+    assert F["grip_near"]((0, 90, 45, 0)) == pytest.approx(7.5)
+    assert F["grip_near"]((0, 85, 30, 15)) == pytest.approx(12.5)
 
 
 def test_a_wall_at_no_shelf_and_no_roll():

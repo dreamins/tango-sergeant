@@ -1637,3 +1637,112 @@ def test_step_9_as_baked_her_heading_and_slide_are_read_along_her_track():
     assert got["step"] == pytest.approx(20.0) and got["slide"] == pytest.approx(0.05)
     assert got["turns"] == 3
     assert r and constant("HER_HEEL_MOST") == 0.03 and constant("HER_SWING") == 0.015
+
+
+def cup_functions():
+    """bake.py's cup checks (SOLVER 20.13 item 25), compiled with their helpers and lines."""
+    tree = ast.parse(SOURCE)
+    wanted = {"_sub", "_dot", "_cross", "_angle", "seg_seg", "seg_crosses_tri", "cup_laced"}
+    wanted.add("cup_checks")
+    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in wanted]
+    names = {"math": math, "FINGERS": ("index", "middle", "ring", "pinky")}
+    lines = "TOGETHER|BEND|STRAIGHT|OVER_OTHER|OVER_OWN|ON|THUMB_ON|TIPS|THUMB_TIPS|TALL, CUP_WIDE"
+    for line in re.findall(rf"^(CUP_(?:{lines}) = .+)$", SOURCE, re.M):
+        exec(line, names)
+    exec(compile(ast.Module(nodes, []), str(BAKE), "exec"), names)
+    return names
+
+
+def straight_hand(x0: float, y: float, z0: float) -> dict:
+    """A flat hand in the plane y: the wrist under the middle, fingers up the z axis 2 cm apart
+    (index at x0), each 3 bones of 2.5 cm; the thumb out to the side."""
+    h = {"wrist": (x0 + 3.0 / 100, y, z0)}
+    for i, f in enumerate(("index", "middle", "ring", "pinky")):
+        x = x0 + i * 0.02
+        h[f] = [(x, y, z0 + 0.08 + 0.025 * j) for j in range(4)]
+    h["thumb"] = [(x0 - 0.02 - 0.02 * j, y, z0 + 0.03) for j in range(4)]
+    return h
+
+
+def test_a_finger_through_the_strip_between_two_others_is_laced():
+    cup = cup_functions()
+    hand = straight_hand(0.0, 0.0, 0.0)
+    across = {
+        "index": [(0.01, -0.01, 0.1), (0.01, 0.01, 0.1), (0.01, 0.02, 0.1), (0.01, 0.03, 0.1)]
+    }
+    other = {k: [(0.5, 0.5, 0.5)] * 4 for k in ("thumb", "middle", "ring", "pinky")}
+    assert cup["cup_laced"](hand, {**other, **across}) == 1
+    beside = {"index": [(0.01, 0.01, 0.1), (0.01, 0.02, 0.1), (0.01, 0.03, 0.1), (0.01, 0.04, 0.1)]}
+    assert cup["cup_laced"](hand, {**other, **beside}) == 0
+
+
+def test_the_tips_count_on_the_back_of_the_other_hand_only():
+    cup = cup_functions()
+    hers = straight_hand(0.0, 0.0, 0.0)  # her right hand: its palm faces +y (index to pinky +x)
+    for side, on in ((-1, True), (1, False)):
+        his = straight_hand(0.0, side * 0.03, 0.0)
+        for f in ("index", "middle", "ring", "pinky"):  # his tips on her palm's line, at y
+            k = hers[f][0]
+            his[f][3] = (k[0], side * (0.012 + 0.009), k[2] - 0.03)
+        m = cup["cup_checks"](
+            {"leader": his, "follower": hers},
+            {"leader": 0.009, "follower": 0.008},
+            (0.0, 0.0, 1.0),
+            (1.0, 0.0, 0.0),
+            0.012,
+        )
+        assert (m["leader.on_back"] <= cup["CUP_ON"]) is on
+
+
+def test_step_10b_lines_read_the_hand_on_the_top_of_his_shoulder():
+    """SOLVER 20.13 item 23, step 10b (fable-2013-24): the lines of the hand on the top of his
+    shoulder over a clip, the square pose first; the slide from home, a count's worth, its
+    turns, and the slide's following of the chests (toward his neck as they close)."""
+    names: dict = {"math": math, "FINGER_OFF": constant("FINGER_OFF")}
+    for line in re.findall(r"^(S10B_[A-Z_]+ = \(.+\)|S10B_[A-Z_]+ = [0-9.]+)", SOURCE, re.M):
+        exec(line.split("  #")[0], names)
+    tree = ast.parse(SOURCE)
+    for fn in ("correlation", "step10b_lines"):
+        node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    good = {
+        "home": 0.02, "neck": 0.12, "behind": 0.05, "spine": 0.03, "joint": 0.04, "off": 0.01,
+        "elbow": 0.04, "upper": 99.0, "fall": -10.0,
+    }  # fmt: skip
+    ms = [
+        {**good, "at": V3(0.0, 0.01 * k, 0.0), "chests": 0.3 - 0.01 * k, "neck": 0.12 - 0.01 * k}
+        for k in range(5)
+    ]
+    got = names["step10b_lines"](ms, 2, 0.015)
+    assert got["fail"] == [] and got["slide"] == pytest.approx(0.04)
+    assert got["per_count"] == pytest.approx(0.02) and got["turns"] == 0
+    assert got["follows"] == pytest.approx(1.0)  # the chests close, she slides toward his neck
+    ms[0] = {**ms[0], "elbow": 0.07, "home": 0.04}
+    ms[3] = {**ms[3], "spine": 0.01, "at": V3(0.0, 0.1, 0.0)}
+    got = names["step10b_lines"](ms, 2, 0.015)
+    assert got["fail"] == ["1 home", "2 spine", "3 elbow", "4 slide"] and got["turns"] == 1
+    assert names["S10B_ELBOW"] == (0.06, 0.10) and names["S10B_NECK"] == 0.06
+    assert "STEP10B[k] = step10b_at(lead, lp, foll, fp)" in SOURCE
+
+
+def test_the_cup_turns_for_the_worse_wrist_and_within_its_lines():
+    """SOLVER 20.13 item 25 (c), fable-2013-24: the bundle's room is the worse wrist's inside
+    17.21's limit, a forearm short of its wrist counting as far past; its turn and the joined
+    point's moves are held to the spec's lines; the width is 12.5 cm."""
+    names: dict = {
+        "math": math,
+        "WRIST_BEND": math.radians(55),
+        "GRIP_BEND_SPARE": math.radians(5),
+    }
+    tree = ast.parse(SOURCE)
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "cup_room")
+    exec(compile(ast.Module([node], []), str(BAKE), "exec"), names)
+    room = names["cup_room"]
+    rad = math.radians
+    assert room({"leader": (rad(30), 0.0), "follower": (rad(45), 0.0)}) == pytest.approx(5.0)
+    assert room({"leader": (rad(52), 0.0), "follower": (rad(10), 0.0)}) == pytest.approx(-2.0)
+    assert room({"leader": (rad(10), 0.01), "follower": (rad(10), 0.0)}) < -90.0
+    assert constant("CUP_TURN_STEP") == 3.0 and constant("CUP_MOVE_STEP") <= 0.003
+    assert "CUP_UP_MOST, CUP_IN_MOST = 0.02, 0.03" in SOURCE
+    assert "CUP_TALL, CUP_WIDE = 0.12, 0.125" in SOURCE
+    assert "CUP_WEB_SHIFTS = tuple(i / 1000 for i in range(11))" in SOURCE  # up to 1 cm

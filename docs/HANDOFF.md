@@ -6079,3 +6079,33 @@ Branch `item23-s10`. Step 10 not built.
   (her palm on him 74 %, her fingers 135 degrees off). In a clip with an open stretch her place
   is now never under home (0.75) outside the stretch either (step 6's rule, widened): 99 %, 17.5
   degrees. At 0.70 it is not cured. For Fable to confirm in SOLVER 20.13, item 23.
+
+## SOLVER 20.13 item 25, the cup's shape; step 10 after the second readout (Fable, 2026-12-20)
+
+Branch `fable-2013-23`. Docs only.
+
+- **The grip's place is right, its shape is not:** fingers stand up and lace. The shape
+  is written again (his fingers together round the outside edge of her hand, hers
+  folded over the edge of his between thumb and forefinger) with seven checks the bake
+  prints: together, not laced (count 0), bent, nothing standing up, tips on the other
+  hand, small, the standing rows.
+- **For owner review:** the thumbs' line 9.5 cm (was 7); "her elbow under her own
+  shoulder" withdrawn (the hands are 24 cm behind her shoulder).
+- **Step 10:** a rest of 2 to 2.5 cm would not be enough (knuckles 3.5 to 5 cm in his
+  back from a stiff hand). Advised: keep item 23's home on the top of his shoulder with
+  the fingers over its back edge; a readout of her hand laid by the laying on his back
+  before anything more.
+
+## SOLVER 20.13 item 25 (thumb, width, the cup through a walk) and step 10b (Fable, 2026-12-20)
+
+Branch `fable-2013-24`. Docs only.
+
+- **His thumb** closes over the backs of her fingers, outside her fold; never in her
+  palm, never standing.
+- **The bundle 12.5 cm wide** (was 11), for owner review: it is his hand's own breadth.
+- **Through a walk** the cup is rigid (the second trial's pose) and turns as a whole to
+  the roll and tilt that suit both wrists, at most 3 degrees a sample; then the joined
+  point may move 2 cm in height or 3 cm inward; what is left comes back.
+- **Step 10b** has its acceptance: her hand on the top of his shoulder at place 0.65,
+  fingers over the back edge, sliding toward his neck, elbow at most 6 cm at the square
+  pose and 10 at any sample. Her hand on his back is not for this release.

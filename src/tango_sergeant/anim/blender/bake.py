@@ -46,7 +46,7 @@ CURL_BACK = (8.0, 10.0, 6.0)
 # The joined hands: her hand rests in his, her fingers over the web between his thumb and index
 # finger, his fingers closed softly round the back of her hand. Palm to palm with both hands'
 # fingers straight up was a high five, and curled it was a claw (the owner).
-CURL_GRIP_HIS = (35.0, 50.0, 30.0)
+CURL_GRIP_HIS = (50.0, 90.0, 45.0)  # 20.13 item 25: round her hand's edge
 CURL_GRIP_HERS = (5.0, 10.0, 5.0)
 GRIP_HERS_TILT = math.radians(75)  # her fingers lean from upright toward his thumb
 THUMB_CURL = (0.0, 12.0, 12.0)
@@ -238,7 +238,7 @@ GRIP_PLANE_LEFT = [0.0]  # the most her palm was left off the shared plane (prin
 # 17.15: the grip's plane and her tilt, chosen by what both wrists can do (degrees).
 GRIP_TILT_LEAST, GRIP_TILT_MOST, GRIP_TILT_STEP = 60, 90, 5  # her tilt tried
 GRIP_YAW_MOST, GRIP_YAW_STEP = 30, 10  # the grip's normal turned from across about the vertical
-GRIP_TILT_WISH = 75  # her tilt wished (GRIP_HERS_TILT)
+GRIP_TILT_WISH = 90  # her tilt wished: her fingers across his palm to the web (20.13 item 25)
 # 17.21 A1: his hand a shelf, not a wall. His palm's normal lifted from level (wished 30) and
 # his fingers turned about that normal (wished 0); both weigh half of the plane and the tilt.
 GRIP_SHELF_MOST, GRIP_SHELF_STEP, GRIP_SHELF_WISH = 45, 15, 30
@@ -247,15 +247,19 @@ GRIP_HALF = 0.5
 GRIP_BEND_SPARE = math.radians(5)  # fingers within WRIST_BEND less this of their forearm
 GRIP_EXCESS = [0.0]  # the most a chosen grip still bends past that (printed)
 GRIP_KEPT: dict = {}  # 17.21 A2: the clip's one candidate, and what the samples said of it
-GRIP_WEB = 0.01  # her knuckles this far short of his palm's edge between index and thumb
-GRIP_THUMB_OPEN = math.radians(45)  # both thumbs opened this far before her hand is placed
-GRIP_HERS_OVER = (70.0, 60.0, 40.0)  # her fingers over the web, at most
-THUMB_GRIP = (math.degrees(GRIP_THUMB_OPEN) + THUMB_CURL[0], *THUMB_CURL[1:])  # from opened
+# Her knuckles this far short of his palm's edge between index and thumb; 20.13 item 25: past it,
+# so that her fingers fold over it (was 0.01 short).
+GRIP_WEB = -0.02
+GRIP_THUMB_OPEN = math.radians(42)  # both thumbs opened this far before her hand is placed
+# Her fingers over the web, at most; 20.13 item 25: folded at the middle joint most.
+GRIP_HERS_OVER = (38.0, 90.0, 50.0)
+GRIP_HER_THUMB_OPEN = math.radians(15)  # 20.13 item 25: her thumb lifted off his palm this far
+THUMB_GRIP = (math.degrees(GRIP_HER_THUMB_OPEN) + 20.0, 60.0, 50.0)  # from opened
 # SOLVER 17.23: his thumb's opening is taken back until it touches her hand (the degrees
 # kept in his hand's curls as THUMB_BACK + the side letter), then it closes on her at most
 # this.
 THUMB_BACK = "thumb_back"
-THUMB_HOLD = (20.0, 45.0, 45.0)
+THUMB_HOLD = (70.0, 90.0, 80.0)  # 20.13 item 25: onto her hand (was 20, 45, 45)
 JOINED_WRIST_DROP = 0.05
 JOINED_HERS_UP = -0.02
 # Their elbows hang down and out, a little behind the shoulder.
@@ -2696,6 +2700,10 @@ def find_her_home(
         "fingers to his spine:"
     )
     step10_map(her_map(lead, lp, foll, lifted, ff, line, cfg, True), lp, foll, lifted, o, f, r)
+    print("NOTE step 10 laid, her shoulder as it is:")
+    step10_laid(lead, lp, foll, fp, ff, line, cfg)
+    print(f"NOTE step 10 laid, her shoulder lifted {HER_SHOULDER_LIFT * 100:.1f} cm:")
+    step10_laid(lead, lp, foll, lifted, ff, line, cfg)
     i, j = home
     HER_HOME.update(
         t=i / (MAP_TS - 1), phi=math.radians(j * MAP_PHI_STEP), shift=i / (MAP_TS - 1) - s_wish
@@ -3678,11 +3686,16 @@ def her_hand_at(
     lead: Dancer, lp: dict, foll: Dancer, line: list[Vector], s: float, shape, to_spine=False
 ) -> tuple[Vector, Vector, Vector]:
     """Her hand laid on him at the fraction ``s`` of her track: wrist, palm, fingers; with
-    ``to_spine`` (20.13 item 23, step 10) the fingers level toward his spine."""
+    ``to_spine`` (20.13 item 23, step 10) the fingers level toward his spine. Else toward his
+    back, turned toward his spine by S10B_IN (step 10b: over his shoulder's back edge)."""
     wrist = track_point(line, s * track_length(line))
     palm = lp["upperarm_r"].translation - wrist
     palm = palm.normalized() if palm.length > 1e-6 else -lead.chest(lp)[1]
     fingers = -lead.chest(lp)[1]
+    inward = lead.chest(lp)[0] - wrist
+    inward.z = 0.0
+    if inward.length > 1e-6:  # step 10b: over the back edge, turned toward his spine
+        fingers = fingers + inward.normalized() * S10B_IN
     if to_spine:
         fingers = lead.chest(lp)[0] - wrist
         fingers.z = 0.0
@@ -3950,6 +3963,195 @@ def her_table(
         if high is not None:
             high.append(tall)
     return rows
+
+
+# SOLVER 20.13 item 23, step 10b (fable-2013-24): her left hand on the top of his right
+# shoulder, its fingers over the back edge; its lines, measured in the bake (``step10b_at``).
+S10B_IN = float(os.environ.get("TANGO_S10B_IN", "0.0"))  # fingers to his spine, of back
+S10B_HOME = 0.03  # m: her palm's centre from the top of his shoulder over the joint, at most
+S10B_BEHIND = 0.04  # m: her fingertips behind her palm's centre (toward his back), at least
+S10B_SPINE = 0.02  # m: ... and nearer his spine than it, at least
+S10B_JOINT = 0.03  # m: ... and behind his shoulder joint, at least
+S10B_ELBOW = (0.06, 0.10)  # m: her elbow over her shoulder, at the square pose and at any sample
+S10B_UPPER = 101.0  # degrees: her upper arm from straight down at the square pose, at most
+S10B_FALL = 5.0  # degrees: her forearm falling toward the hand, at most
+S10B_SLIDE = (0.06, 0.06, 2)  # m from home, m a count, turns a figure: at most
+S10B_NECK = 0.06  # m: her palm's centre from the side of his neck, at least
+STEP10B: dict = {}  # sample -> step10b_at's measures, as the last laying keyed them
+
+
+def step10b_at(lead: Dancer, lp: dict, foll: Dancer, fp: dict) -> dict:
+    """Step 10b's measures at one sample, from the poses being keyed: her palm's centre in his
+    chest's frame (for the slide), from the top of his shoulder over the joint and from the side
+    of his neck; her fingertips (their mean) behind her palm's centre, nearer his spine than it,
+    behind his shoulder joint, and (the furthest of four) off him; her elbow over her shoulder,
+    her upper arm from straight down, her forearm's fall toward the hand (degrees under level);
+    the distance between the chests. Nearer his spine: sideways, along his chest's right."""
+    shape = lead.body.shape(lp)
+    origin, fwd, right = lead.chest(lp)
+    back = -fwd
+    palm = palm_centre(fp, "l")
+    joint = lp["upperarm_r"].translation
+    top = joint.copy()
+    for _ in range(40):  # up from the joint to his surface
+        if lead.body.gap(lp, top, 0.0, shape)[0] >= 0.0:
+            break
+        top = top + UP * 0.005
+    neck0, neck1 = lp[NECK[0]].translation, lp[NECK[1]].translation
+    mid = (neck0 + neck1) / 2
+    out_ = palm - mid
+    out_.z = 0.0
+    out_ = out_.normalized() if out_.length > 1e-6 else right
+    side = mid.copy()
+    for _ in range(40):  # out from the neck's axis to its skin, toward her palm
+        if lead.body.gap(lp, side, 0.0, shape)[0] >= 0.0:
+            break
+        side = side + out_ * 0.0025
+
+    def aside(v: Vector) -> float:  # from his spine's line, sideways (along his right)
+        return abs((v - origin).dot(right))
+
+    tips = [foll.tip(f"{f}_03_l", fp) for f in FINGERS]
+    tip = sum(tips, Vector()) / len(tips)  # the fingertips as one
+    r = FINGER_RADIUS[foll.role]
+    shoulder = fp["upperarm_l"].translation
+    elbow = fp["lowerarm_l"].translation
+    wrist = fp["hand_l"].translation
+    fore = wrist - elbow
+    to_frame = Matrix((fwd, right, UP))  # rows: his forward, right, up
+    return {
+        "at": to_frame @ (palm - origin),
+        "home": (palm - top).length,
+        "neck": (palm - side).length,
+        "chests": (origin - foll.chest(fp)[0]).length,
+        "behind": (tip - palm).dot(back),
+        "spine": aside(palm) - aside(tip),
+        "joint": (tip - joint).dot(back),
+        "off": max(lead.body.gap(lp, t, r, shape)[0] for t in tips),
+        "elbow": elbow.z - shoulder.z,
+        "upper": math.degrees((elbow - shoulder).angle(-UP, 0.0)),
+        "fall": math.degrees(math.asin(max(-1.0, min(1.0, -fore.z / max(fore.length, 1e-9))))),
+    }
+
+
+def correlation(a: list[float], b: list[float]) -> float:
+    """Pearson's correlation of two equal lists; 0 where either does not vary."""
+    n = len(a)
+    if n < 2:
+        return 0.0
+    ma, mb = sum(a) / n, sum(b) / n
+    va = sum((x - ma) ** 2 for x in a)
+    vb = sum((y - mb) ** 2 for y in b)
+    if va < 1e-12 or vb < 1e-12:
+        return 0.0
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b, strict=True)) / math.sqrt(va * vb)
+
+
+def step10b_lines(ms: list[dict], spc: float, swing: float) -> dict:
+    """Step 10b's lines over a clip (``step10b_at`` per sample, the square pose first): the
+    worst of each, the slide from home (the square pose's place in his chest's frame), its most
+    in a count, its turns (a turn counted once it comes back ``swing``), and the failed lines."""
+    home = ms[0]["at"]
+    w = max(int(round(spc)), 1)
+    slide = [(m["at"] - home).length for m in ms]
+    per_count = max(
+        ((ms[i + w]["at"] - ms[i]["at"]).length for i in range(len(ms) - w)), default=0.0
+    )
+    turns, peak, going = 0, 0.0, 0
+    for d in slide:  # the distance from home rising and falling: each fall of swing is a turn
+        if going >= 0 and d > peak:
+            peak = d
+            going = 1
+        elif going == 1 and peak - d >= swing:
+            turns, going, peak = turns + 1, -1, d
+        elif going == -1 and d < peak:
+            peak = d
+        elif going == -1 and d - peak >= swing:
+            turns, going, peak = turns + 1, 1, d
+    out = {
+        "home": ms[0]["home"],
+        "behind": min(m["behind"] for m in ms),
+        "spine": min(m["spine"] for m in ms),
+        "joint": min(m["joint"] for m in ms),
+        "off": max(m["off"] for m in ms),
+        "elbow0": ms[0]["elbow"],
+        "elbow": max(m["elbow"] for m in ms),
+        "upper0": ms[0]["upper"],
+        "fall": max(m["fall"] for m in ms),
+        "slide": max(slide),
+        "per_count": per_count,
+        "turns": turns,
+        "neck": min(m["neck"] for m in ms),
+        "follows": correlation([m["chests"] for m in ms], [m["neck"] for m in ms]),
+    }
+    rules = (
+        ("1 home", out["home"] <= S10B_HOME),
+        ("2 behind", out["behind"] >= S10B_BEHIND),
+        ("2 spine", out["spine"] >= S10B_SPINE),
+        ("2 joint", out["joint"] >= S10B_JOINT),
+        ("2 on him", out["off"] <= FINGER_OFF),
+        ("3 elbow", out["elbow0"] <= S10B_ELBOW[0] and out["elbow"] <= S10B_ELBOW[1]),
+        ("3 upper arm", out["upper0"] <= S10B_UPPER),
+        ("3 forearm", out["fall"] <= S10B_FALL),
+        ("4 slide", out["slide"] <= S10B_SLIDE[0] and out["per_count"] <= S10B_SLIDE[1]),
+        ("4 turns", out["turns"] <= S10B_SLIDE[2]),
+        ("4 neck", out["neck"] >= S10B_NECK),
+    )
+    out["fail"] = [n for n, ok in rules if not ok]
+    return out
+
+
+STEP10_LAID_TS = (0.45, 0.50, 0.55)  # fable-2013-23 (readout): her hand laid on his back here
+
+
+def step10_laid(lead: Dancer, lp: dict, foll: Dancer, fp: dict, ff, line, cfg: dict) -> None:
+    """SOLVER 20.13 item 23, step 10 (fable-2013-23, a readout): her left hand laid on his back
+    by the laying at the places STEP10_LAID_TS of her track: the palm on his surface
+    (``her_hand_at``, fingers toward his spine), the hand turned onto it at the wrist
+    (``pose_hand``), the fingers curled until they touch (as a resting hand's); her elbow at
+    the turn that leaves the least in him. Prints, per place, what is left in him, the forearm
+    and upper arm apart from the hand, and the wrist's bend."""
+    shape = lead.body.shape(lp)
+    shoulder = foll.shoulder("left", fp)
+    right = lead.chest(lp)[2]
+    drop = math.radians(cfg["elbow_drop"])
+    radius = FINGER_RADIUS[foll.role]
+
+    def touches(head, tip, depth=0.0):
+        return lead.body.gap(lp, tip, radius, shape)[0] < -depth
+
+    for t in STEP10_LAID_TS:
+        wrist, palm, fingers = her_hand_at(lead, lp, foll, line, t, shape, True)
+        best = None
+        for j in range(360 // MAP_PHI_STEP):
+            posed = dict(fp)
+            elbow = her_elbow(foll, fp, wrist, right, drop, math.radians(j * MAP_PHI_STEP))
+            foll.pose_arm("left", posed, ff, wrist, elbow)
+            foll.pose_hand("left", posed, palm, fingers, FINGER_MOST, None, touches)
+            limb = foll.limb("left", posed)
+            gaps = lead.body.gaps(lp, measured(foll.role, limb), shape)
+            pairs = list(zip(gaps, limb, strict=True))
+            arm = min(
+                (g, f"{part} in {what}") for (g, what), (_, _, part) in pairs if part in ARM_PARTS
+            )
+            hand = min(
+                (g, f"{part} in {what}")
+                for (g, what), (_, _, part) in pairs
+                if part not in ARM_PARTS
+            )
+            worst = max(-arm[0], -hand[0])
+            if best is None or worst < best[0]:
+                fore = posed["hand_l"].translation - posed["lowerarm_l"].translation
+                along = posed["middle_01_l"].translation - posed["hand_l"].translation
+                bend = math.degrees(fore.angle(along, 0.0))
+                best = (worst, j * MAP_PHI_STEP, arm, hand, elbow.z - shoulder.z, bend)
+        _, phi, arm, hand, up, bend = best
+        print(
+            f"NOTE step 10 laid (fable-2013-23) t {t:.2f}: forearm and upper arm "
+            f"{max(-arm[0], 0) * 100:.1f} cm in him ({arm[1]}), the hand "
+            f"{max(-hand[0], 0) * 100:.1f} ({hand[1]}); elbow phi {phi}, "
+            f"{up * 100:+.1f} cm over her shoulder; the wrist bent {bend:.0f} deg"
+        )
 
 
 def her_map(
@@ -6270,6 +6472,7 @@ def bake(
                         GRIP_KEPT["choice"],
                         grip_kept,
                         hands["grip"],
+                        k,
                     )
                     # His, then hers, as long as either moves: each arm's second look moves the
                     # other's surface (his last look put his shirt 0.6 cm into her upper arm in
@@ -6293,6 +6496,7 @@ def bake(
                         if k == 0:
                             HER_FINGER_PREV.clear()
                         finger_slew(fp, foll.parent, HER_FINGER_PREV, math.radians(HER_FINGER_STEP))
+                    STEP10B[k] = step10b_at(lead, lp, foll, fp)  # 20.13 item 23, step 10b
                     contacts.add(k, dancers, {"leader": lp, "follower": fp})
                     lead.key(lp, k)
                     foll.key(fp, k)
@@ -6781,6 +6985,26 @@ def bake(
             f"{poses['u0'] + ks_[r_['most_at']] / spc:.2f}), changing at most {r_['step']:.1f} "
             f"deg an anim sample; her slide along her track at most {r_['slide'] * 100:.1f} cm "
             f"from home, {r_['turns']} turns (a turn from {HER_SWING * 100:.1f} cm)"
+        )
+    if STEP10B:  # 20.13 item 23, step 10b
+        b_ = step10b_lines([STEP10B[k] for k in sorted(STEP10B)], spc, HER_SWING)
+        print(
+            f"NOTE step 10b (20.13 item 23): her palm's centre {b_['home'] * 100:.1f} cm from the "
+            f"top of his shoulder at the square pose (<= {S10B_HOME * 100:.0f}); her fingertips "
+            f"behind it {b_['behind'] * 100:.1f} cm (>= {S10B_BEHIND * 100:.0f}), nearer his "
+            f"spine {b_['spine'] * 100:.1f} (>= {S10B_SPINE * 100:.0f}), behind his shoulder "
+            f"joint {b_['joint'] * 100:.1f} (>= {S10B_JOINT * 100:.0f}), off him "
+            f"{b_['off'] * 100:.1f} (<= {FINGER_OFF * 100:.0f}); her elbow over her shoulder "
+            f"{b_['elbow0'] * 100:+.1f} cm at the square pose (<= {S10B_ELBOW[0] * 100:.0f}), "
+            f"{b_['elbow'] * 100:+.1f} at the most (<= {S10B_ELBOW[1] * 100:.0f}), her upper arm "
+            f"{b_['upper0']:.0f} deg from straight down (<= {S10B_UPPER:.0f}), her forearm "
+            f"falling {b_['fall']:+.0f} deg at the most (<= {S10B_FALL:.0f}); the slide "
+            f"{b_['slide'] * 100:.1f} cm from home (<= {S10B_SLIDE[0] * 100:.0f}), "
+            f"{b_['per_count'] * 100:.1f} a count, {b_['turns']} turns, toward his neck as the "
+            f"chests close by {b_['follows']:+.2f} (correlation); her palm's centre "
+            f"{b_['neck'] * 100:.1f} cm from the side of his neck at the least (>= "
+            f"{S10B_NECK * 100:.0f}); "
+            + ("all pass" if not b_["fail"] else "FAIL " + ", ".join(b_["fail"]))
         )
     if HER_LIE:  # 20.13 item 23, step 9
         cut = sorted(HER_LIFT_CUT)
@@ -7283,6 +7507,265 @@ def _coords(obj, depsgraph):
     return co @ mw[:3, :3].T + mw[:3, 3]
 
 
+# SOLVER 20.13 item 25, the cup (fable-2013-23, -24): the joined hands' shape, checked on the
+# posed bones at every sample (``cup_checks``).
+CUP_TOGETHER = 0.006  # m: neighbouring fingers' middle segments, surface to surface, at most
+CUP_BEND = {"leader": 90.0, "follower": 80.0}  # degrees, knuckle to tip, at least
+CUP_STRAIGHT = 20.0  # degrees: no middle joint within this of straight
+CUP_OVER_OTHER = 0.01  # m: no tip higher than the other hand's highest knuckle by more
+CUP_OVER_OWN = 0.03  # m: ... nor than its own hand's highest knuckle by more
+CUP_ON = 0.01  # m: the four fingertips within this of the back of the other hand
+CUP_THUMB_ON = 0.015  # m: each thumb's pad within this of the other hand
+CUP_TIPS = 0.07  # m: the eight fingertips within this of the joined point
+CUP_THUMB_TIPS = 0.095  # m: the thumbs' tips within this
+CUP_TALL, CUP_WIDE = 0.12, 0.125  # m: the bundle from behind_leader, at most (-24: 12.5 wide)
+CUP_PRINT_COUNTS = (2.0,)  # printed in full at the square pose and these counts
+
+
+def _sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _angle(a, b) -> float:
+    """Degrees between two vectors (plain tuples)."""
+    na, nb = math.sqrt(_dot(a, a)), math.sqrt(_dot(b, b))
+    if na < 1e-12 or nb < 1e-12:
+        return 0.0
+    return math.degrees(math.acos(max(-1.0, min(1.0, _dot(a, b) / (na * nb)))))
+
+
+def seg_seg(a0, a1, b0, b1) -> float:
+    """The least distance between two segments (plain tuples), sampled finely enough for
+    finger bones (2 mm)."""
+
+    def at(p, q, t):
+        return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t)
+
+    def point_seg(p, a, b):
+        ab = _sub(b, a)
+        n = _dot(ab, ab)
+        t = 0.0 if n < 1e-18 else max(0.0, min(1.0, _dot(_sub(p, a), ab) / n))
+        d = _sub(p, at(a, b, t))
+        return math.sqrt(_dot(d, d))
+
+    steps = 24
+    return min(
+        min(point_seg(at(a0, a1, i / steps), b0, b1) for i in range(steps + 1)),
+        min(point_seg(at(b0, b1, i / steps), a0, a1) for i in range(steps + 1)),
+    )
+
+
+def seg_crosses_tri(p, q, a, b, c) -> bool:
+    """Whether the segment p-q passes through the triangle a, b, c (Moller-Trumbore)."""
+    d, e1, e2 = _sub(q, p), _sub(b, a), _sub(c, a)
+    h = _cross(d, e2)
+    det = _dot(e1, h)
+    if abs(det) < 1e-14:
+        return False
+    s = _sub(p, a)
+    u = _dot(s, h) / det
+    if u < 0.0 or u > 1.0:
+        return False
+    qv = _cross(s, e1)
+    v = _dot(d, qv) / det
+    if v < 0.0 or u + v > 1.0:
+        return False
+    t = _dot(e2, qv) / det
+    return 0.0 <= t <= 1.0
+
+
+def cup_laced(strip_hand: dict, other: dict, fingers=("index", "middle", "ring", "pinky")) -> int:
+    """20.13 item 25, check 2: how many bones of ``other``'s fingers and thumb pass through the
+    strip between two neighbouring fingers of ``strip_hand`` (the strip: between their axes,
+    bone by bone). A hand: finger -> [knuckle, 2nd joint, 3rd joint, tip]."""
+    count = 0
+    for f in ("thumb",) + tuple(fingers):
+        pts = other[f]
+        for j in range(3):
+            p, q = pts[j], pts[j + 1]
+            for fa, fb in zip(fingers[:-1], fingers[1:], strict=True):
+                a, b = strip_hand[fa], strip_hand[fb]
+                if any(
+                    seg_crosses_tri(p, q, a[i], a[i + 1], b[i + 1])
+                    or seg_crosses_tri(p, q, a[i], b[i + 1], b[i])
+                    for i in range(3)
+                ):
+                    count += 1
+                    break
+    return count
+
+
+def cup_checks(hands: dict, radius: dict, up, right, palm_r: float) -> dict:
+    """SOLVER 20.13 item 25 (fable-2013-23), the cup's checks 1 to 6 on the posed bones.
+    ``hands``: role -> {"wrist": point, "thumb"/"index"/...: [knuckle, 2nd, 3rd joint, tip]};
+    ``radius``: role -> a finger's radius; ``up`` and ``right``: unit, his right for the width
+    from behind_leader; ``palm_r``: the palm's half thickness. Plain tuples. Returns the
+    measures (m, degrees, counts) and the failed checks' names."""
+    fingers = ("index", "middle", "ring", "pinky")
+    other = {"leader": "follower", "follower": "leader"}
+    out: dict = {"fail": []}
+
+    def centre(h):
+        pts = [h["wrist"]] + [h[f][0] for f in fingers]
+        return tuple(sum(p[i] for p in pts) / len(pts) for i in range(3))
+
+    centres = {r: centre(h) for r, h in hands.items()}
+    joined = tuple((centres["leader"][i] + centres["follower"][i]) / 2 for i in range(3))
+    for role, h in hands.items():
+        o = hands[other[role]]
+        r = radius[role]
+        gaps = [
+            seg_seg(h[a][1], h[a][2], h[b][1], h[b][2]) - 2 * r
+            for a, b in zip(fingers[:-1], fingers[1:], strict=True)
+        ]
+        out[f"{role}.together"] = max(gaps)
+        bends, middles = [], []
+        for f in fingers:
+            k, p2, p3, tip = h[f]
+            mcp = _angle(_sub(k, h["wrist"]), _sub(p2, k))
+            pip = _angle(_sub(p2, k), _sub(p3, p2))
+            dip = _angle(_sub(p3, p2), _sub(tip, p3))
+            bends.append(mcp + pip + dip)
+            middles.append(pip)
+        out[f"{role}.bend"] = min(bends)
+        out[f"{role}.middle"] = min(middles)
+        own_top = max(_dot(h[f][0], up) for f in fingers)
+        other_top = max(_dot(o[f][0], up) for f in fingers)
+        tips = [h[f][3] for f in ("thumb",) + fingers]
+        out[f"{role}.over_other"] = max(_dot(t, up) - other_top for t in tips)
+        out[f"{role}.over_own"] = max(_dot(t, up) - own_top for t in tips)
+        # Check 5: the tips on the back of the other hand. Its back's normal from its bones:
+        # wrist to index knuckle across wrist to little finger knuckle is a right hand's palm
+        # side and a left hand's back (his left, her right).
+        away = _cross(_sub(o["index"][0], o["wrist"]), _sub(o["pinky"][0], o["wrist"]))
+        if role == "leader":  # the other is her right hand: that product is her palm's side
+            away = (-away[0], -away[1], -away[2])
+        n = math.sqrt(_dot(away, away))
+        away = tuple(x / n for x in away) if n > 1e-12 else (0.0, 0.0, 0.0)
+        palm_segs = [(o["wrist"], o[f][0]) for f in fingers]
+        offs = []
+        for f in fingers:
+            t = h[f][3]
+            d = min(seg_seg(t, t, a, b) for a, b in palm_segs) - palm_r - r
+            back = _dot(_sub(t, centres[other[role]]), away) > 0.0
+            offs.append(max(d, 0.0) if back else max(d, 0.0) + 1.0)  # +1 m: not on its back
+        out[f"{role}.on_back"] = max(offs)
+        bones = palm_segs + [(o[f][j], o[f][j + 1]) for f in ("thumb",) + fingers for j in range(3)]
+        t = h["thumb"][3]
+        out[f"{role}.thumb_on"] = max(min(seg_seg(t, t, a, b) for a, b in bones) - r - r, 0.0)
+        far = [math.sqrt(_dot(_sub(h[f][3], joined), _sub(h[f][3], joined))) for f in fingers]
+        out[f"{role}.tips"] = max(far)
+        th = _sub(h["thumb"][3], joined)
+        out[f"{role}.thumb_tip"] = math.sqrt(_dot(th, th))
+        out[f"{role}.laced"] = cup_laced(h, o)
+    pts = [p for h in hands.values() for f in ("thumb",) + fingers for p in h[f]]
+    out["tall"] = max(_dot(p, up) for p in pts) - min(_dot(p, up) for p in pts)
+    out["wide"] = max(_dot(p, right) for p in pts) - min(_dot(p, right) for p in pts)
+    out["laced"] = out["leader.laced"] + out["follower.laced"]
+    for role in hands:
+        rules = (
+            ("together", out[f"{role}.together"] <= CUP_TOGETHER),
+            ("bent", out[f"{role}.bend"] >= CUP_BEND[role]),
+            ("bent", out[f"{role}.middle"] >= CUP_STRAIGHT),
+            ("stands up", out[f"{role}.over_other"] <= CUP_OVER_OTHER),
+            ("stands up", out[f"{role}.over_own"] <= CUP_OVER_OWN),
+            ("on the other hand", out[f"{role}.on_back"] <= CUP_ON),
+            ("on the other hand", out[f"{role}.thumb_on"] <= CUP_THUMB_ON),
+            ("small", out[f"{role}.tips"] <= CUP_TIPS),
+            ("small", out[f"{role}.thumb_tip"] <= CUP_THUMB_TIPS),
+        )
+        out["fail"] += [f"{role} {n}" for n, ok in rules if not ok]
+    if out["laced"]:
+        out["fail"].append("laced")
+    if out["tall"] > CUP_TALL or out["wide"] > CUP_WIDE:
+        out["fail"].append("small")
+    out["fail"] = sorted(set(out["fail"]))
+    return out
+
+
+def cup_line(m: dict) -> str:
+    """One line of ``cup_checks``' measures, cm and degrees, his/hers."""
+
+    def two(key, scale=100.0, fmt="{:.1f}"):
+        return "/".join(fmt.format(m[f"{r}.{key}"] * scale) for r in ("leader", "follower"))
+
+    return (
+        f"together {two('together')} cm (<= {CUP_TOGETHER * 100:.1f}); laced {m['laced']}; "
+        f"bend {two('bend', 1, '{:.0f}')} deg (>= 90/80), middle joint "
+        f"{two('middle', 1, '{:.0f}')} (>= {CUP_STRAIGHT:.0f}); over the other's knuckles "
+        f"{two('over_other', 100, '{:+.1f}')} (<= +1), over its own "
+        f"{two('over_own', 100, '{:+.1f}')} (<= +3); tips off the other's back "
+        f"{two('on_back')} (<= 1), thumbs off the other hand "
+        f"{two('thumb_on')} (<= 1.5); tips from the joined point {two('tips')} (<= 7), thumbs "
+        f"{two('thumb_tip')} (<= 9.5); bundle {m['tall'] * 100:.1f} tall, {m['wide'] * 100:.1f} "
+        f"wide (<= {CUP_TALL * 100:.1f}, {CUP_WIDE * 100:.1f}); "
+        f"{'FAIL ' + ', '.join(m['fail']) if m['fail'] else 'all pass'}"
+    )
+
+
+def cup_hands(dancers: dict) -> dict:
+    """The joined hands' points as posed now (world): role -> wrist and each finger's knuckle,
+    joints and tip."""
+    out = {}
+    for role, d in dancers.items():
+        s = GRIP_HAND[role]
+        w, pbs = d.rig.matrix_world, d.rig.pose.bones
+        h = {"wrist": tuple(w @ pbs[f"hand_{s}"].head)}
+        for f in ("thumb",) + FINGERS:
+            pts = [tuple(w @ pbs[f"{f}_0{j}_{s}"].head) for j in (1, 2, 3)]
+            h[f] = pts + [tuple(w @ pbs[f"{f}_03_{s}"].tail)]
+        out[role] = h
+    return out
+
+
+def cup_report(dancers: dict, poses: dict) -> None:
+    """SOLVER 20.13 item 25: the cup's checks at every sample; the square pose and
+    CUP_PRINT_COUNTS in full, then the clip's worst of each and the samples failing."""
+    scene = bpy.context.scene
+    spc = poses["samples_per_count"]
+    lead = dancers["leader"]
+    radius = {r: FINGER_RADIUS[r] for r in dancers}
+    worst: dict = {}
+    failing: collections.Counter = collections.Counter()
+    printed = set()
+    for k in range(poses["samples"]):
+        scene.frame_set(k)
+        count = poses["u0"] + k / spc
+        w = lead.rig.matrix_world
+        chest = w.to_3x3() @ lead.rig.pose.bones["spine_03"].matrix.to_3x3()
+        right = Vector(chest.col[0]).normalized()
+        right.z = 0.0
+        right = right.normalized() if right.length > 1e-6 else Vector((1.0, 0.0, 0.0))
+        m = cup_checks(cup_hands(dancers), radius, (0.0, 0.0, 1.0), tuple(right), PALM_RADIUS)
+        for f in m["fail"]:
+            failing[f] += 1
+        for key, v in m.items():
+            if key == "fail":
+                continue
+            low = key.endswith((".bend", ".middle"))
+            if key not in worst or (v < worst[key][0] if low else v > worst[key][0]):
+                worst[key] = (v, count)
+        due = [c for c in CUP_PRINT_COUNTS if c not in printed and count >= c - 1e-9]
+        if k == 0 or due:
+            printed.update(due)
+            print(f"NOTE cup (20.13 item 25) count {count:.2f}: {cup_line(m)}")
+    flat = {key: v for key, (v, _) in worst.items()}
+    flat["fail"] = sorted(failing)
+    print(f"NOTE cup (20.13 item 25) the clip's worst: {cup_line(flat)}")
+    print(
+        "NOTE cup (20.13 item 25) samples failing: "
+        + (", ".join(f"{f} {n} of {poses['samples']}" for f, n in failing.items()) or "none")
+    )
+
+
 def quality(dancers: dict, poses: dict, trace: bool = False) -> list[str]:
     """Measure the baked motion as it looks: pinched skin at the joints, the fingertips of the
     hand on the partner's back, and where each dancer looks. Prints a NOTE per measure; returns
@@ -7306,6 +7789,8 @@ def quality(dancers: dict, poses: dict, trace: bool = False) -> list[str]:
     heads = {role: _heads(d, depsgraph) for role, d in dancers.items()}
     for d in dancers.values():
         d.rig.data.pose_position = "POSE"
+    cup_report(dancers, poses)
+    cup_walk_report()
     return _quality_frames(dancers, poses, frames, body, rings, heads, trace)
 
 
@@ -9517,6 +10002,66 @@ def close_hand(
             me.curls[s][name] = me._curl(name, posed, palm, angle, against, None, start, hinge)
 
 
+# His fingers drawn in toward each other at the knuckle, about the palm's normal (degrees):
+# side by side, as fingers holding something are, not parallel at the rest spacing.
+CUP_CONVERGE = {"index": ("middle", 38.0), "ring": ("middle", 10.0), "pinky": ("ring", 22.0)}
+
+
+def converge_fingers(me: Dancer, s: str, posed: dict) -> None:
+    """SOLVER 20.13 item 25: each finger of CUP_CONVERGE turned toward its neighbour at the
+    knuckle, about the palm's normal, by its degrees."""
+    n = me.palm("left" if s == "l" else "right", posed)
+    for finger, (toward, degrees) in CUP_CONVERGE.items():
+        if degrees <= 0.0:
+            continue
+        name = f"{finger}_01_{s}"
+        m = posed[name]
+        target = me.tip(f"{toward}_01_{s}", posed)  # the neighbour's second joint
+        best = None
+        for sign in (1.0, -1.0):
+            turned = rotate_about(m, n, sign * math.radians(degrees))
+            trial = {**posed, name: turned}
+            tip = me.tip(name, trial)
+            d = (tip - target).length
+            if best is None or d < best[0]:
+                best = (d, turned)
+        posed[name] = best[1]
+        for j in (2, 3):
+            posed[f"{finger}_0{j}_{s}"] = me.carried(f"{finger}_0{j}_{s}", posed)
+
+
+def close_together(
+    me: Dancer,
+    side: str,
+    posed: dict,
+    against: dict[str, list],
+    curl: tuple,
+    given: dict[str, float] | None = None,
+) -> None:
+    """SOLVER 20.13 item 25, the cup: the four fingers closed side by side, from where
+    ``converge_fingers`` drew them. Each knuckle closes only as far as the one that stops
+    first (``against``: finger -> the capsules it closes against), then each finger's other
+    joints by the whole-finger rule, at most ``curl``. With ``given`` (17.18) set to those
+    curls instead."""
+    s = ARMS[side]
+    palm = me.palm(side, posed)
+    starts = {f: posed[f"{f}_01_{s}"] for f in against}
+    hinges = {f: me.hinge(f"{f}_01_{s}", posed, palm, starts[f]) for f in against}
+    if given is not None:
+        for f, caps in against.items():
+            me.give_finger(f, s, posed, hinges[f], given, caps, None, starts[f])
+        return
+    reached = []
+    for f, caps in against.items():
+        name = f"{f}_01_{s}"
+        reached.append(me._curl(name, dict(posed), palm, curl[0], caps, None, starts[f], hinges[f]))
+    angles = [max(min(reached), 0.0), *curl[1:]]
+    for f, caps in against.items():
+        for j, angle in enumerate(angles, start=1):
+            name, st = f"{f}_0{j}_{s}", starts[f] if j == 1 else None
+            me.curls[s][name] = me._curl(name, posed, palm, angle, caps, None, st, hinges[f])
+
+
 def grip_candidates() -> list[tuple[int, int, int, int]]:
     """17.15 and 17.21 A1: the grip's candidates, (the plane turned, her tilt, his shelf, his
     roll), degrees."""
@@ -9530,7 +10075,7 @@ def grip_candidates() -> list[tuple[int, int, int, int]]:
 
 
 def grip_near(c: tuple) -> float:
-    """How far a grip candidate is from the wish (plane 0, tilt 75, shelf 30, roll 0); shelf and
+    """How far a grip candidate is from the wish (plane 0, tilt 90, shelf 30, roll 0); shelf and
     roll weigh GRIP_HALF."""
     yaw, tilt, shelf, roll = c
     return (
@@ -9622,7 +10167,7 @@ def grip_excess(lead: Dancer, lp, lf, lt, le, foll: Dancer, fp, ff, ft, fe) -> d
     return out
 
 
-def join_hands(
+def join_build(
     lead: Dancer,
     lp,
     lf,
@@ -9634,19 +10179,19 @@ def join_hands(
     ft,
     fe,
     choice: tuple,
-    given: dict | None = None,
-    measure: list | None = None,
-) -> None:
-    """The joined hands (SOLVER 17.14, 17.15, 17.21). The grip's plane, her tilt, his shelf
-    and his roll: ``choice``, the clip's one candidate (``grip_choice``); his left hand open,
-    its thumb opened in his palm's plane, the plane read from his bones; her palm on it,
+    shift: float = 0.0,
+) -> tuple[Vector, Vector, Vector]:
+    """The joined hands built once, at the square pose (SOLVER 17.14, 17.15, 17.21; 20.13 item
+    25: ``join_hands`` carries them through the clip as one rigid thing). ``shift``: her
+    fingers this much further toward his forefinger in the web (item 25 (a)). Returns his
+    thumb's opening axis and the two hands' fingers' directions (his, hers) that 17.21's wrist
+    limit is read against; the thumbs are left to ``thumb_over``. The grip's plane, her tilt,
+    his shelf and his roll: ``choice``, the clip's one candidate (``grip_choice``); his left
+    hand open, its thumb opened in his palm's plane, the plane read from his bones; her palm on it,
     against his, her fingers turned toward his thumb, slid along them until her knuckles are
     GRIP_WEB short of the edge of his palm between index knuckle and thumb; her thumb lifted
     off his palm; parted along the shared normal by the depth of palm in palm;
-    then closed in order: her four fingers over the web, his four round her hand's edge, his
-    thumb onto her fingers, her thumb beside his. ``given`` (17.18): role -> the curls each
-    hand keeps at this sample, set and tested instead of searched. ``measure`` (17.19 D): a
-    list that gets, per sample, ``grip_fingers_in`` at the straight pose before any closing."""
+    then closed in order: her four fingers over the web, his four round her hand's edge."""
     straight = (0.0, 0.0, 0.0)
     across = -ft["hold"]["right"][0]  # from his hand toward hers
     lead.pose_arm("left", lp, lf, lt["left"], le["left"])
@@ -9654,16 +10199,18 @@ def join_hands(
 
     # 1. 17.21 A2: the clip's one candidate (``grip_choice`` over ``grip_excess``): the plane,
     # her tilt, his shelf and his roll.
-    normal, his, _, _ = (
+    normal, his, _, hers_dir = (
         Vector(v)
         for v in grip_dirs(
             tuple(across), tuple(lt["hold"]["left"][1]), tuple(lead.chest(lp)[2]), choice
         )
     )
     tilt = choice[1]
+    his_dir = his  # (`his` is reused for his hand's capsules below)
 
     # 17.14, 1: his hand open, his thumb opened in his palm's plane away from his index.
     lead.pose_hand("left", lp, normal, his, straight)
+    converge_fingers(lead, "l", lp)
     _, n, _, _ = palm_plane(lead, "left", lp)
     index = lp["index_01_l"].translation - lp["hand_l"].translation
     thumb = lp["thumb_01_l"].translation - lp["hand_l"].translation
@@ -9690,7 +10237,8 @@ def join_hands(
     (a, c), (b, d), (x, y) = flat(hers), flat(-edge), flat(edge0 - k0)
     det = a * d - b * c
     slide = (x * d - b * y) / det - GRIP_WEB if abs(det) > 1e-9 else 0.0
-    mid = mid + hers * slide
+    web = -(edge - n * edge.dot(n)).normalized()  # along his web, toward his forefinger
+    mid = mid + hers * slide + web * shift
 
     def place_her(mid: Vector) -> Vector:
         wrist = mid - hers * along - side_h * aside
@@ -9698,7 +10246,7 @@ def join_hands(
         foll.pose_hand("right", fp, -n, hers, straight)
         back = foll.palm("right", fp)  # her thumb lifted off his palm: toward her hand's back
         th = fp["thumb_03_r"].translation - fp["thumb_01_r"].translation
-        open_thumb(foll, "r", fp, th.cross(-back), GRIP_THUMB_OPEN)
+        open_thumb(foll, "r", fp, th.cross(-back), GRIP_HER_THUMB_OPEN)
         return wrist
 
     wrist = place_her(mid)
@@ -9714,32 +10262,422 @@ def join_hands(
         mid = mid + n * (depth / 2)
         lead.pose_arm("left", lp, lf, mine, le["left"])
         lead.pose_hand("left", lp, normal, his, straight)
+        converge_fingers(lead, "l", lp)
         his_axis = n * (1 if n.dot(index.cross(thumb)) > 0 else -1)
         open_thumb(lead, "l", lp, his_axis, GRIP_THUMB_OPEN)
         wrist = place_her(mid)
     GRIP_APART_SHORT[0] = max(GRIP_APART_SHORT[0], hand_part_depth(lead, lp, foll, fp))
     lt["left"], ft["right"] = mine, wrist
-
-    if measure is not None:
-        measure.append(grip_fingers_in(lead, lp, foll, fp))
+    CUP["measure"] = grip_fingers_in(lead, lp, foll, fp)
     # 17.15, 3: closed in order, each by the whole-finger rule.
-    mine_c, hers_c = (None, None) if given is None else (given["leader"], given["follower"])
+    mine_c, hers_c = None, None
     # 17.23: her fingers lie across his forefinger, which held it straight up out of the hold
     # and bent hers back. The two close past each other: her four fingers on his hand less his
     # forefinger, his forefinger on her hand less her four fingers (``grip_crossed``).
-    his = without_fingers(lead.capsules("left", lp), FINGERS[:1])
+    # 20.13 item 25: her fingers fold over the web, between his thumb and forefinger; his thumb's
+    # two outer bones (the last two capsules) come onto them after, so they close past those.
+    his = without_fingers(lead.capsules("left", lp), FINGERS[:1])[:-2]
     close_hand(foll, "right", fp, FINGERS, GRIP_HERS_OVER, his, hers_c)
-    close_hand(lead, "left", lp, FINGERS[1:], CURL_GRIP_HIS, foll.capsules("right", fp), mine_c)
-    hers = without_fingers(foll.capsules("right", fp), FINGERS)
-    close_hand(lead, "left", lp, FINGERS[:1], CURL_GRIP_HIS, hers, mine_c)
-    # 17.23: his thumb comes back onto her hand, then closes on it.
-    # Where it still stands in her hand there (her fingers over the web), it closes past what
-    # it is in: opened away from it, it stood up out of the hold.
+    whole = foll.capsules("right", fp)
+    hers = without_fingers(whole, FINGERS)
+    close_together(
+        lead,
+        "left",
+        lp,
+        {f: hers if f == "index" else whole for f in FINGERS},
+        CURL_GRIP_HIS,
+        mine_c,
+    )
+    return his_axis, his_dir, hers_dir
+
+
+CUP_THUMB_PAD = 0.015  # m: (a) his thumb's pad within this of the backs of her fingers
+CUP_THUMB_IN = 0.003  # m: no part of his thumb deeper than this in her hand (GRIP_IN)
+CUP_THUMB_OVER = 0.01  # m: its tip no higher than her highest knuckle by more
+CUP_WIDE_SPARE = 0.001  # m: the bundle turned to this much inside CUP_WIDE
+CUP_WEB_SHIFTS = tuple(i / 1000 for i in range(11))  # m: her fingers toward his forefinger
+CUP_THUMB_TURNS = tuple(
+    a / 2 for a in range(-100, 50, 5)
+)  # degrees about his palm's normal, from opened
+CUP_THUMB_FIRST = range(-40, 85, 5)  # degrees at its first joint
+
+
+def posed_hands(lead: Dancer, lp: dict, foll: Dancer, fp: dict) -> dict:
+    """The joined hands' points from the poses being laid, as ``cup_hands`` reads them from the
+    keyed bones: role -> wrist and each finger's knuckle, joints and tip (plain tuples)."""
+    out = {}
+    for role, me, posed, s in (("leader", lead, lp, "l"), ("follower", foll, fp, "r")):
+        h = {"wrist": tuple(posed[f"hand_{s}"].translation)}
+        for f in ("thumb",) + FINGERS:
+            pts = [tuple(posed[f"{f}_0{j}_{s}"].translation) for j in (1, 2, 3)]
+            h[f] = pts + [tuple(me.tip(f"{f}_03_{s}", posed))]
+        out[role] = h
+    return out
+
+
+def bundle_width(lead: Dancer, lp: dict, foll: Dancer, fp: dict, right: Vector) -> float:
+    """The joined hands' width along ``right`` (level, unit), as ``cup_checks`` reads it: every
+    finger's and thumb's joints and tips of both hands."""
+    along = []
+    for me, posed, s in ((lead, lp, "l"), (foll, fp, "r")):
+        for f in ("thumb",) + FINGERS:
+            for j in (1, 2, 3):
+                along.append(posed[f"{f}_0{j}_{s}"].translation.dot(right))
+            along.append(me.tip(f"{f}_03_{s}", posed).dot(right))
+    return max(along) - min(along)
+
+
+def thumb_over(
+    lead: Dancer, lp: dict, foll: Dancer, fp: dict, axis: Vector, outer: bool
+) -> tuple[float, float, float, float] | None:
+    """SOLVER 20.13 item 25 (a): his thumb closed down over the backs of her fingers' first
+    segments, outside her fold, never in her palm. Searched from where it was opened: turned in
+    his palm's plane (``axis``, CUP_THUMB_TURNS) and at its first joint (CUP_THUMB_FIRST), its
+    other two joints closing by the whole-finger rule against her hand, at most THUMB_HOLD.
+    Kept: no bone deeper than CUP_THUMB_IN in her hand, its tip no higher than her highest
+    knuckle by more than CUP_THUMB_OVER, its pad (the last bone) outside her fingers' first
+    segments (farther from his palm) and within CUP_THUMB_PAD of them; the nearest. With
+    ``outer`` the pad goes along the outer side of her forefinger instead (all its bones).
+    The bundle no wider than CUP_WIDE with it (``bundle_width``, across his chest).
+    Returns (the pad's gap, the depth, the tip over her knuckle, m; the turn kept, degrees),
+    or None where no pose passes (the thumb is then left as it was)."""
+    right = lead.chest(lp)[2].copy()
+    right.z = 0.0
+    right.normalize()
     hers = foll.capsules("right", fp)
-    thumb_back(lead, "l", lp, his_axis, hers, mine_c)
-    hers = not_in(lead, "l", "thumb", lp, hers)
-    close_hand(lead, "left", lp, ("thumb",), THUMB_HOLD, hers, mine_c)
-    close_hand(foll, "right", fp, ("thumb",), THUMB_GRIP, lead.capsules("left", lp), hers_c)
+    hand = hers[:-3]  # her thumb closes after, beside his
+    base = len(hers) - 3 - 3 * len(FINGERS)  # the palm's capsules come first
+    near = hers[base : base + 3] if outer else [hers[base + 3 * i] for i in range(len(FINGERS))]
+    top = max(fp[f"{f}_01_r"].translation.z for f in FINGERS)
+    r = FINGER_RADIUS[lead.role]
+    palm = lead.palm("left", lp)
+    centre = palm_centre(lp, "l")
+    names = [f"thumb_0{j}_l" for j in (1, 2, 3)]
+    start = lp[names[0]]
+    best = None
+    for a in CUP_THUMB_TURNS:
+        for f1 in CUP_THUMB_FIRST:
+            trial = dict(lp)
+            trial[names[0]] = start
+            open_thumb(lead, "l", trial, axis, math.radians(a))
+            opened = trial[names[0]]
+            hinge = lead.hinge(names[0], trial, palm, opened)
+            if hinge is None:
+                continue
+            trial[names[0]] = rotate_about(opened, hinge, math.radians(f1))
+            curls = [float(f1)]
+            for name, most in zip(names[1:], THUMB_HOLD[1:], strict=True):
+                curls.append(lead._curl(name, trial, palm, most, hers, None, None, hinge))
+            bones = [(trial[n].translation, lead.tip(n, trial)) for n in names]
+            deep = max(rr + r - segment_gap(b0, b1, c, d) for b0, b1 in bones for c, d, rr in hand)
+            over = bones[-1][1].z - top
+            if deep > CUP_THUMB_IN or over > CUP_THUMB_OVER:
+                continue
+            p0, p1 = bones[-1]
+            pad = (p0 + p1) / 2
+            gap, outside = math.inf, False
+            for c, d, rr in near:
+                g = segment_gap(p0, p1, c, d) - r - rr
+                if g < gap:
+                    cd = d - c
+                    t = max(0.0, min(1.0, (pad - c).dot(cd) / max(cd.dot(cd), 1e-12)))
+                    foot = c + cd * t
+                    gap, outside = g, (pad - centre).length > (foot - centre).length
+            if not outside or gap > CUP_THUMB_PAD:
+                continue
+            if bundle_width(lead, trial, foll, fp, right) > CUP_WIDE:
+                continue
+            key = (max(gap, 0.0), abs(a), f1)
+            if best is None or key < best[0]:
+                best = (key, {n: trial[n] for n in names}, curls, (gap, deep, over, float(a)))
+    if best is None:
+        return None
+    lp.update(best[1])
+    for name, c in zip(names, best[2], strict=True):
+        lead.curls["l"][name] = c
+    return best[3]
+
+
+# 20.13 item 25 (c): the cup carried as one rigid thing through the clip (``join_hands``).
+CUP: dict = {}
+CUP_TURN_STEP = 3.0  # degrees a sample, at most, of the bundle's own turn
+CUP_TURN_MOST = 60  # degrees either way the bundle may roll or tilt from as built
+CUP_TURN_STAY = 0.1  # degrees of the wrists' room a degree of turn must win to be taken
+CUP_UP_MOST, CUP_IN_MOST = 0.02, 0.03  # m: the joined point moved up or down, then inward
+CUP_MOVE_STEP = 0.003  # m a sample, at most, of the joined point
+CUP_BUILD = (0, 90, 15, -15)  # the grip candidate the cup is built with (the second trial's)
+CUP_BONES = ["hand"] + [f"{f}_0{j}" for f in ("thumb",) + FINGERS for j in (1, 2, 3)]
+
+
+def cup_base(lt: dict, ft: dict) -> tuple[Vector, Matrix]:
+    """The bundle's frame at a sample before its own turn: the wrists' targets' middle, and
+    (columns) across (his hand toward hers, level), the side, up."""
+    across = -ft["hold"]["right"][0]
+    across = Vector((across.x, across.y, 0.0))
+    across = across.normalized() if across.length > 1e-6 else Vector((1.0, 0.0, 0.0))
+    side = UP.cross(across)
+    return (lt["left"] + ft["right"]) / 2, Matrix((across, side, UP)).transposed()
+
+
+def cup_turn(roll: float, tilt: float, frame: Matrix) -> Matrix:
+    """The bundle's orientation turned (degrees): rolled about its across and tilted about its
+    side."""
+    x, y = frame.col[0].to_3d(), frame.col[1].to_3d()
+    return (
+        Matrix.Rotation(math.radians(tilt), 3, y) @ Matrix.Rotation(math.radians(roll), 3, x)
+    ) @ frame
+
+
+def cup_place(point: Vector, rot: Matrix, bone: str) -> Matrix:
+    """A bone of the bundle placed with its frame at ``point`` turned ``rot`` (world)."""
+    m = rot.to_4x4()
+    m.translation = point
+    return m @ CUP["rel"][bone]
+
+
+def cup_wrists(lead, lp, lf, le, foll, fp, ff, fe, point: Vector, rot: Matrix) -> dict:
+    """Each wrist's bend with the bundle at ``point`` turned ``rot``: role -> (the fingers'
+    direction from the forearm, radians; how far the forearm falls short of the wrist, m)."""
+    out = {}
+    for role, me, posed, fwd, e, s, side in (
+        ("leader", lead, lp, lf, le, "l", "left"),
+        ("follower", foll, fp, ff, fe, "r", "right"),
+    ):
+        hand = cup_place(point, rot, f"hand_{s}").translation
+        trial = dict(posed)
+        me.pose_arm(side, trial, fwd, hand, e[side])
+        elbow = trial[f"lowerarm_{s}"].translation
+        fore = hand - elbow
+        short = fore.length - me.lengths[f"arm_{s}"][1]
+        out[role] = (fore.angle(rot @ CUP["dirs"][role], 0.0), max(short, 0.0))
+    return out
+
+
+def cup_room(wrists: dict) -> float:
+    """The worse wrist's room inside 17.21's limit (WRIST_BEND less GRIP_BEND_SPARE), degrees
+    (under 0 past it); a forearm that falls short of its wrist counts as far past."""
+    limit = WRIST_BEND - GRIP_BEND_SPARE
+    room = min(math.degrees(limit - a) for a, _ in wrists.values())
+    short = max(sh for _, sh in wrists.values())
+    return room if short <= 0.002 else min(room, -90.0 - 1000.0 * short)
+
+
+def join_hands(
+    lead: Dancer,
+    lp,
+    lf,
+    lt,
+    le,
+    foll: Dancer,
+    fp,
+    ff,
+    ft,
+    fe,
+    choice: tuple,
+    given: dict | None = None,
+    measure: list | None = None,
+    k: int = 0,
+) -> None:
+    """SOLVER 20.13 item 25: the joined hands, built once at the first sample laid, the square
+    pose (``join_build``, then his thumb over her fingers, ``thumb_over``, her fingers moved up
+    to 1 cm in his web where it cannot, then along her forefinger), and carried through the
+    clip as one rigid bundle: at every sample turned about the joined point (roll and tilt,
+    CUP_TURN_STEP a sample at most) to leave both wrists furthest inside 17.21's limit; where
+    no turn has both inside, the point moved up or down (CUP_UP_MOST), then toward the
+    shoulders' middle (CUP_IN_MOST). Samples still past are kept in CUP["past"] and printed.
+    The turns that keep the bundle within CUP_WIDE across his chest come first. The cup is
+    built with CUP_BUILD, not ``choice`` (17.21's per clip): the hands' pose against each other
+    is the same in every clip, and the bundle's own turn does what the candidate's turns did.
+    ``given`` (17.18) is not used: the curls are the bundle's. ``measure`` (17.19 D) gets
+    ``grip_fingers_in`` as built."""
+    if "rel" not in CUP:
+        lp0, fp0, lc, fc = dict(lp), dict(fp), dict(lead.curls["l"]), dict(foll.curls["r"])
+        right = lead.chest(lp)[2].copy()
+        right.z = 0.0
+        right.normalize()
+        radius = {r: FINGER_RADIUS[r] for r in ("leader", "follower")}
+
+        def build(shift: float, outer: bool) -> tuple:
+            lp.update(lp0)
+            fp.update(fp0)
+            lead.curls["l"], foll.curls["r"] = dict(lc), dict(fc)
+            lt0, ft0 = dict(lt), dict(ft)
+            built = join_build(lead, lp, lf, lt0, le, foll, fp, ff, ft0, fe, CUP_BUILD, shift)
+            got = thumb_over(lead, lp, foll, fp, built[0], outer)
+            if got is None:  # 17.23 as before, and said
+                hers_c = foll.capsules("right", fp)
+                thumb_back(lead, "l", lp, built[0], hers_c)
+                hers_c = not_in(lead, "l", "thumb", lp, hers_c)
+                close_hand(lead, "left", lp, ("thumb",), THUMB_HOLD, hers_c)
+            close_hand(foll, "right", fp, ("thumb",), THUMB_GRIP, lead.capsules("left", lp))
+            hands = posed_hands(lead, lp, foll, fp)
+            m = cup_checks(hands, radius, (0.0, 0.0, 1.0), tuple(right), PALM_RADIUS)
+            return got, m["fail"], built
+
+        # (a): her fingers moved up to 1 cm in his web, then his thumb along her forefinger; the
+        # first with the whole cup passing, else the one failing the fewest of its checks.
+        options = [(sh, False) for sh in CUP_WEB_SHIFTS] + [(0.0, True)]
+        tried = []
+        for shift, outer in options:
+            got, fail, built = build(shift, outer)
+            tried.append((got is None, len(fail), shift, outer))
+            if os.environ.get("TANGO_CUP_DEBUG"):
+                print(f"NOTE CUPDBG web {shift * 100:.2f} outer {outer}: {got} {fail}")
+            if got is not None and not fail:
+                break
+        else:
+            _, _, shift, outer = min(tried)
+            got, fail, built = build(shift, outer)
+        axis, his, hers = built
+        print(
+            "NOTE cup (20.13 item 25 a) his thumb: "
+            + (
+                "no pose over her fingers; closed as 17.23 has it"
+                if got is None
+                else f"pad {got[0] * 100:.1f} cm off the backs of her "
+                f"{'forefinger' if outer else 'fingers'} (<= {CUP_THUMB_PAD * 100:.1f}), "
+                f"{max(got[1], 0) * 100:.1f} cm in her hand (<= {CUP_THUMB_IN * 100:.1f}), tip "
+                f"{got[2] * 100:+.1f} cm on her highest knuckle (<= +{CUP_THUMB_OVER * 100:.0f}); "
+                f"her fingers {shift * 100:.2f} cm further into his web; turned {got[3]:+.0f} deg"
+            )
+            + f"; as built the cup {'passes' if not fail else 'FAILS ' + ', '.join(fail)}"
+            + f" ({bundle_width(lead, lp, foll, fp, right) * 100:.1f} cm wide)"
+        )
+        point, frame = cup_base(lt, ft)
+        joined = (palm_centre(lp, "l") + palm_centre(fp, "r")) / 2
+        inv = frame.to_4x4()
+        inv.translation = joined
+        inv = inv.inverted()
+        CUP["rel"] = {
+            f"{b}_{s}": inv @ posed[f"{b}_{s}"]
+            for posed, s in ((lp, "l"), (fp, "r"))
+            for b in CUP_BONES
+        }
+        back = frame.inverted()
+        CUP["dirs"] = {"leader": back @ his, "follower": back @ hers}
+        CUP["offset"] = back @ (joined - point)
+        CUP["points"] = [  # every finger's and thumb's joints and tips, for the width
+            inv @ Vector(q)
+            for h in posed_hands(lead, lp, foll, fp).values()
+            for f in ("thumb",) + FINGERS
+            for q in h[f]
+        ]
+        CUP["curls"] = {"leader": dict(lead.curls["l"]), "follower": dict(foll.curls["r"])}
+        CUP["passes"] = []
+    if k == 0:
+        CUP["prev"] = None
+        CUP["passes"].append({"past": [], "turn": 0.0, "moved": 0.0, "room": math.inf})
+    stats = CUP["passes"][-1]
+    base, frame = cup_base(lt, ft)
+    point = base + frame @ CUP["offset"]
+    prev = CUP["prev"]
+    middle = (lead.shoulder("left", lp) + foll.shoulder("right", fp)) / 2
+    inward = middle - point
+    inward.z = 0.0
+    inward = inward.normalized() if inward.length > 1e-6 else Vector()
+    right = lead.chest(lp)[2].copy()
+    right.z = 0.0
+    right.normalize()
+
+    def wide(rot: Matrix) -> float:  # the bundle's width across his chest, turned so
+        along = [(rot @ q).dot(right) for q in CUP["points"]]
+        return max(along) - min(along)
+
+    def best_turn(at: Vector) -> tuple[float, float, float]:
+        if prev is None:
+            step, reach = 5, CUP_TURN_MOST // 5
+            grid = [
+                (a * step, b * step)
+                for a in range(-reach, reach + 1)
+                for b in range(-reach, reach + 1)
+            ]
+        else:
+            step = CUP_TURN_STEP / 3
+            grid = [
+                (prev[0] + a * step, prev[1] + b * step)
+                for a in range(-3, 4)
+                for b in range(-3, 4)
+                if abs(prev[0] + a * step) <= CUP_TURN_MOST
+                and abs(prev[1] + b * step) <= CUP_TURN_MOST
+            ]
+        best = None
+        for r, t in grid:
+            room = cup_room(
+                cup_wrists(lead, lp, lf, le, foll, fp, ff, fe, at, cup_turn(r, t, frame))
+            )
+            moved = abs(r) + abs(t) if prev is None else abs(r - prev[0]) + abs(t - prev[1])
+            # Both wrists inside first, then the bundle within its width, then the most room (past
+            # 15 degrees of it, stay put).
+            over = max(wide(cup_turn(r, t, frame)) - CUP_WIDE + CUP_WIDE_SPARE, 0.0)
+            score = (min(room, 0.0), -round(over, 4), min(room, 15.0) - CUP_TURN_STAY * moved)
+            if best is None or score > best[0]:
+                best = (score, room, r, t)
+        return best[1:]
+
+    held = Vector() if prev is None else prev[2]
+    room, roll, tilt = best_turn(point + held)
+    shift = held
+    if room >= 0.0 and held.length > 0.0:  # moved back toward as built while it can be
+        back = held - held.normalized() * min(CUP_MOVE_STEP, held.length)
+        got = best_turn(point + back)
+        if got[0] >= 0.0:
+            (room, roll, tilt), shift = got, back
+    if room < 0.0:  # 20.13 item 25 (c) 3: up or down, then inward
+        tries = [UP * dz for dz in (0.005, -0.005, 0.01, -0.01, 0.015, -0.015, 0.02, -0.02)]
+        tries += [
+            UP * dz + inward * di
+            for di in (0.01, 0.02, 0.03)
+            for dz in (0.0, 0.01, -0.01, 0.02, -0.02)
+        ]
+        for want in tries:
+            t = want
+            if prev is not None and (want - held).length > CUP_MOVE_STEP:
+                t = held + (want - held).normalized() * CUP_MOVE_STEP
+            got = best_turn(point + t)
+            if got[0] > room:
+                (room, roll, tilt), shift = got, t
+            if room >= 0.0:
+                break
+    if prev is not None:
+        stats["turn"] = max(stats["turn"], abs(roll - prev[0]), abs(tilt - prev[1]))
+    CUP["prev"] = (roll, tilt, shift)
+    stats["moved"] = max(stats["moved"], shift.length)
+    stats["room"] = min(stats["room"], room)
+    rot = cup_turn(roll, tilt, frame)
+    at = point + shift
+    if room < 0.0:
+        w = cup_wrists(lead, lp, lf, le, foll, fp, ff, fe, at, rot)
+        stats["past"].append((k, *(math.degrees(w[r][0]) for r in ("leader", "follower"))))
+    hand_l, hand_r = cup_place(at, rot, "hand_l"), cup_place(at, rot, "hand_r")
+    lead.pose_arm("left", lp, lf, hand_l.translation, le["left"])
+    foll.pose_arm("right", fp, ff, hand_r.translation, fe["right"])
+    lt["left"], ft["right"] = hand_l.translation, hand_r.translation
+    for posed, s in ((lp, "l"), (fp, "r")):
+        for b in CUP_BONES:
+            posed[f"{b}_{s}"] = cup_place(at, rot, f"{b}_{s}")
+    lead.curls["l"].update(CUP["curls"]["leader"])
+    foll.curls["r"].update(CUP["curls"]["follower"])
+    if measure is not None:
+        measure.append(CUP["measure"])
+
+
+def cup_walk_report() -> None:
+    """20.13 item 25 (c): the bundle's turn and the joined point's move, as the last laying
+    kept them, and every sample where a wrist is still past its limit."""
+    if not CUP.get("passes"):
+        return
+    st = CUP["passes"][-1]
+    limit = math.degrees(WRIST_BEND - GRIP_BEND_SPARE)
+    print(
+        f"NOTE cup (20.13 item 25 c) through the clip: the bundle turned at most "
+        f"{st['turn']:.1f} deg a sample (<= {CUP_TURN_STEP:.0f}); the joined point moved "
+        f"{st['moved'] * 100:.1f} cm at most; the worse wrist's least room {st['room']:.1f} deg "
+        f"inside {limit:.0f}; {len(st['past'])} samples past"
+    )
+    for k, his, hers in st["past"][:40]:
+        print(
+            f"NOTE cup (20.13 item 25 c) PAST sample {k}: his wrist {his:.1f}, hers {hers:.1f} deg"
+        )
 
 
 def joined_point(target: Vector, a: tuple[Vector, float], b: tuple[Vector, float]) -> Vector:
@@ -9913,9 +10851,31 @@ def export_glb(path: Path) -> None:
     )
 
 
+def cut_poses(poses: dict, n: int) -> dict:
+    """A poses file cut to its first ``n`` samples: every list as long as the clip is cut."""
+    total = poses["samples"]
+    n = max(1, min(n, total))
+
+    def cut(v):
+        if isinstance(v, dict):
+            return {k: cut(x) for k, x in v.items()}
+        if isinstance(v, list) and len(v) == total:
+            return [cut(x) for x in v[:n]]
+        if isinstance(v, list):
+            return [cut(x) for x in v]
+        return v
+
+    out = cut(poses)
+    out["samples"] = n
+    return out
+
+
 def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1 :]
     poses = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
+    if os.environ.get("TANGO_BAKE_SAMPLES"):  # a trial of the clip's first samples only
+        poses = cut_poses(poses, int(os.environ["TANGO_BAKE_SAMPLES"]))
+        print(f"NOTE trial: only the first {poses['samples']} samples baked (TANGO_BAKE_SAMPLES)")
     stem = Path(argv[1]).resolve()
     MAP_FILE["path"] = stem.with_suffix(".maps.txt")  # the maps of 17.8 and 17.10, in full
     MAP_FILE["path"].unlink(missing_ok=True)
