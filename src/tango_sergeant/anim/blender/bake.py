@@ -4572,8 +4572,13 @@ def clear_paths(
         f"{max(off):.3f}, {sum(off) / len(off):.3f} in the mean"
     )
     runs = true_runs(on)
-    for lo, hi in runs:  # 20.13 item 23, step 6: never nearer his back than home
-        places[lo : hi + 1] = [max(x, HER_HOME["t"]) for x in places[lo : hi + 1]]
+    if runs:
+        # 20.13 item 23, step 6: never nearer his back than home, in the open stretch and on
+        # either side of it: nearer his neck step 9's lie finds no flat place and her hand turns
+        # on its edge (back_ochos, from count 8.5 to the end).
+        below = sum(x < HER_HOME["t"] for x in places)
+        places = [max(x, HER_HOME["t"]) for x in places]
+        print(f"NOTE her place never under home {HER_HOME['t']:.3f}: raised in {below} samples")
     home_row = CLEAR_TS.index(0.0)
     lines_ = [HER_PATH_HIGH] * len(ks)
     for pass_ in range(2):

@@ -6074,3 +6074,8 @@ Branch `item23-s10`. Step 10 not built.
 - **Items 27 and 28** (not merged) were designed against the lean's effects.
 - **Open:** without the lean, `seq1` still has 12 lift jumps and `molinete_left` 2 (warnings;
   no contact fails, the gate is clean).
+- **Her hand at his neck in `back_ochos`, cured:** from count 8.5 to the end her place fell to
+  0.638 of her track, the least of any figure, where step 9's lie turned her hand on its edge
+  (her palm on him 74 %, her fingers 135 degrees off). In a clip with an open stretch her place
+  is now never under home (0.75) outside the stretch either (step 6's rule, widened): 99 %, 17.5
+  degrees. At 0.70 it is not cured. For Fable to confirm in SOLVER 20.13, item 23.

@@ -513,7 +513,7 @@ def test_step_6_finds_the_place_the_pivots_need():
 def test_step_6_in_the_clear_solve():
     """Step 6 runs inside clear_paths: never nearer his back than home, at most two passes,
     the floor out of the held stretches, the last resort's line printed sample by sample."""
-    assert 'places[lo : hi + 1] = [max(x, HER_HOME["t"]) for x in places[lo : hi + 1]]' in SOURCE
+    assert 'places = [max(x, HER_HOME["t"]) for x in places]' in SOURCE
     assert "for pass_ in range(2):" in SOURCE
     assert "rise = [0.0 if m in held else max(f - given[ks[m]], 0.0)" in SOURCE
     assert "lifted_spans = raised_lines(last_, ks, spc, HER_PATH_HIGH, HER_LAST_HIGH)" in SOURCE
