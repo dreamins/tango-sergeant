@@ -1,0 +1,4031 @@
+{
+ "version": 1,
+ "figures": {
+  "walk_in": {
+   "id": "walk_in",
+   "name": "Walk inside (two walks, left foot first)",
+   "aliases": [
+    "walks",
+    "in"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 4,
+   "explain": {
+    "meaning": "This is not a Spanish tango word, just the plain English that classes use. \"Inside\" means in line with your partner: you walk straight toward her, on the same tracks, not beside her. The Spanish word for the walk is caminata, from caminar, to walk.",
+    "what": "Two plain walking steps along the line of dance, in line with the partner: your feet travel on the same tracks as hers. One step on each slow.",
+    "leader_does": "Left foot forward, then right foot forward. The moving foot passes close to the standing ankle, lands on the count, and the body arrives over it.",
+    "follower_does": "Right foot back, then left foot back, reaching from the hip with the chest staying toward the leader.",
+    "how_to_lead": "Send the chest forward first and let the foot follow the body. She feels the chest coming and extends her free leg back before your foot arrives. This is the rule for every figure: she responds to your chest, not to step names. Whatever you want from her, your chest has to say it.",
+    "how_to_follow": "She goes when his chest comes toward her, not before: she feels it come and reaches her free leg back. She answers his body, not the name of a step. This is the rule for every figure.",
+    "common_mistakes": "Stepping with the foot before the chest moves, so she gets no warning; bouncing; walking with the feet wide apart instead of passing the ankles; looking down.",
+    "how_to_remember_direction": "From the neutral start the leader's left foot is free, so the first walk is always the left foot. The follower starts with the right foot, back."
+   },
+   "calls": {
+    "l1": [
+     "Left, in",
+     "Right, in"
+    ],
+    "l2": "WALKS IN",
+    "tip": {
+     "leader": "Chest first, then the foot.",
+     "follower": "Go when his chest comes."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "IN",
+     "text": "Left foot forward, in line with her",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Your chest goes toward her first, then the foot"
+     },
+     "feel": {
+      "short": "He comes, back",
+      "long": "His chest comes toward you: reach back with the free leg"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "walks: in (S). TEACHER: is 'in' a walk in line with the partner?",
+     "l1": {
+      "leader": "Left, in",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "IN",
+     "text": "Right foot forward, in line with her",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Your chest goes toward her first, then the foot"
+     },
+     "feel": {
+      "short": "He comes, back",
+      "long": "His chest comes toward you: reach back with the free leg"
+     },
+     "leader": "RF fwd",
+     "follower": "LF back",
+     "verified": false,
+     "note": "walks: in (S)",
+     "l1": {
+      "leader": "Right, in",
+      "follower": "Left, back"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/ba732b4a394ad733.opus?v=60dd618218a8",
+     "duration": 15.15
+    },
+    "what": {
+     "file": "ana/302a45e3abbfb351.opus?v=a0db958bd584",
+     "duration": 8.495
+    },
+    "leader_does": {
+     "file": "ana/f50ed778024a5533.opus?v=51df6ae105d2",
+     "duration": 8.62
+    },
+    "follower_does": {
+     "file": "ana/af6db1a27802d422.opus?v=00614f207705",
+     "duration": 5.315
+    },
+    "how_to_lead": {
+     "file": "ana/373b4ffe2772b333.opus?v=0b86879497b8",
+     "duration": 16.165
+    },
+    "how_to_follow": {
+     "file": "ana/6b5a530f235a6d95.opus?v=d7280bafffeb",
+     "duration": 10.815
+    },
+    "common_mistakes": {
+     "file": "ana/f6a561bfebda03dd.opus?v=125a9ab6bf37",
+     "duration": 9.155
+    },
+    "how_to_remember_direction": {
+     "file": "ana/fc5111fda9ae962b.opus?v=3e55d994dca7",
+     "duration": 8.035
+    }
+   },
+   "anim": "anim/walk_in.anim.json?v=0fd22d17eb40",
+   "anim_steps": "anim/walk_in.steps.json?v=d00e25791a20",
+   "video": "anim/walk_in.mp4",
+   "explain_persona": "ana"
+  },
+  "walk_in_right": {
+   "id": "walk_in_right",
+   "name": "Walk inside (two walks, right foot first)",
+   "aliases": [
+    "walks",
+    "in"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 4,
+   "explain": {
+    "meaning": "This is not a Spanish tango word, just the plain English that classes use. \"Inside\" means in line with your partner: you walk straight toward her, on the same tracks, not beside her. The Spanish word for the walk is caminata, from caminar, to walk.",
+    "what": "The same two walking steps in line with the partner, started with the leader's right foot. Used when the previous figure left the weight on the left.",
+    "leader_does": "Right foot forward, then left foot forward, passing the ankles and landing on the count.",
+    "follower_does": "Left foot back, then right foot back, chest toward the leader.",
+    "how_to_lead": "Exactly as the normal walk: chest first, foot second. Make sure your weight is fully on the left before you start, so she is clearly on her right.",
+    "how_to_follow": "She waits for his chest before each step. She does not walk on her own.",
+    "common_mistakes": "Starting before the weight has settled on the left foot, so she does not know which leg is free; the same faults as any walk (foot before chest, bouncing, wide feet).",
+    "how_to_remember_direction": "You walk with whichever foot is free. After a side step to the left and two changes in place the weight is on the left, so the right foot goes first."
+   },
+   "calls": {
+    "l1": [
+     "Right, in",
+     "Left, in"
+    ],
+    "l2": "WALKS IN",
+    "tip": {
+     "leader": "Chest first, then the foot.",
+     "follower": "Go when his chest comes."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "IN",
+     "text": "Right foot forward, in line with her",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Your chest goes toward her first, then the foot"
+     },
+     "feel": {
+      "short": "He comes, back",
+      "long": "His chest comes toward you: reach back with the free leg"
+     },
+     "leader": "RF fwd",
+     "follower": "LF back",
+     "verified": false,
+     "note": "2 walks (other direction)",
+     "l1": {
+      "leader": "Right, in",
+      "follower": "Left, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "IN",
+     "text": "Left foot forward, in line with her",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Your chest goes toward her first, then the foot"
+     },
+     "feel": {
+      "short": "He comes, back",
+      "long": "His chest comes toward you: reach back with the free leg"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "2 walks (other direction)",
+     "l1": {
+      "leader": "Left, in",
+      "follower": "Right, back"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/ba732b4a394ad733.opus?v=60dd618218a8",
+     "duration": 15.15
+    },
+    "what": {
+     "file": "ana/44ffa210877dcf1a.opus?v=a927c87aceb1",
+     "duration": 8.33
+    },
+    "leader_does": {
+     "file": "ana/0511bc649a44a199.opus?v=ad668a69ac22",
+     "duration": 4.665
+    },
+    "follower_does": {
+     "file": "ana/39682fac8bde1276.opus?v=4e8510fd26d8",
+     "duration": 3.14
+    },
+    "how_to_lead": {
+     "file": "ana/64cce735afa6f89f.opus?v=6e30f19a1505",
+     "duration": 8.615
+    },
+    "how_to_follow": {
+     "file": "ana/8e66533519ae3cad.opus?v=57e66ac6f6ed",
+     "duration": 3.75
+    },
+    "common_mistakes": {
+     "file": "ana/ae7860cbc712a6a4.opus?v=0df597ae1e4b",
+     "duration": 9.49
+    },
+    "how_to_remember_direction": {
+     "file": "ana/ff374869dbd7a3a4.opus?v=3223301ded0d",
+     "duration": 8.58
+    }
+   },
+   "anim": "anim/walk_in_right.anim.json?v=79eb0cc72fcc",
+   "anim_steps": "anim/walk_in_right.steps.json?v=02323f7a2367",
+   "video": "anim/walk_in_right.mp4",
+   "explain_persona": "ana"
+  },
+  "walk_out": {
+   "id": "walk_out",
+   "name": "Walk outside partner (two walks)",
+   "aliases": [
+    "out",
+    "o/p"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 4,
+   "explain": {
+    "meaning": "This is not a Spanish tango word, just the plain English that classes use. \"Outside\" is short for outside partner: you step beside her, past her hip, instead of straight toward her. In Spanish, por fuera, on the outside.",
+    "what": "Two walking steps with the leader travelling beside the follower instead of in front of her: he has moved slightly to his left, so his right foot passes outside her right foot.",
+    "leader_does": "Left foot forward and slightly to the left to change lane, then right foot forward outside her, right hip toward right hip. The chest keeps facing her; only the feet change lane.",
+    "follower_does": "Right foot back, then left foot back, in a straight line as in a normal walk. She does not step aside.",
+    "how_to_lead": "Keep the embrace and turn your chest a little to the right toward her as your feet move left. The chest stays with her, the hips and feet go outside.",
+    "how_to_follow": "He is now beside her right side, so her upper body turns a little toward him to stay with his chest. Her feet keep going straight back.",
+    "common_mistakes": "Turning the whole body away so the embrace opens; pushing her sideways instead of changing your own lane; drifting further out with every step.",
+    "how_to_remember_direction": "Outside means your RIGHT foot goes past her RIGHT side. You get there by stepping the left foot a little left first."
+   },
+   "calls": {
+    "l1": [
+     "Left, out",
+     "Right, out"
+    ],
+    "l2": "WALKS OUT",
+    "tip": {
+     "leader": "Feet outside, chest on her.",
+     "follower": "Feet straight back, chest to him."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OUT",
+     "text": "Left foot forward and a little left: move to her right side",
+     "lead": {
+      "short": "Chest on her",
+      "long": "Your feet go outside her; your chest keeps facing her"
+     },
+     "feel": {
+      "short": "Face him, back",
+      "long": "He is beside you: chest to him, feet straight back"
+     },
+     "leader": "LF fwd diag-L outside right",
+     "follower": "RF back outside right",
+     "verified": false,
+     "note": "walks: out (S). TEACHER: which side is 'out', and does the lane change start here?",
+     "l1": {
+      "leader": "Left, out",
+      "follower": "Right, out"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OUT",
+     "text": "Right foot forward outside partner, past her right hip. Chest stays on her",
+     "lead": {
+      "short": "Chest on her",
+      "long": "Your feet go outside her; your chest keeps facing her"
+     },
+     "feel": {
+      "short": "Face him, back",
+      "long": "He is beside you: chest to him, feet straight back"
+     },
+     "leader": "RF fwd outside right",
+     "follower": "LF back outside right",
+     "verified": false,
+     "note": "walks: out (S)",
+     "l1": {
+      "leader": "Right, out",
+      "follower": "Left, out"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/056382e06e90ae75.opus?v=90ebcc671c30",
+     "duration": 13.81
+    },
+    "what": {
+     "file": "ana/9804b32c1b51c8f2.opus?v=694ac97400fe",
+     "duration": 9.665
+    },
+    "leader_does": {
+     "file": "ana/ee1b91be8cd406c9.opus?v=c42ea8e83b0b",
+     "duration": 10.49
+    },
+    "follower_does": {
+     "file": "ana/68d17c2ba0e4fd9e.opus?v=758d3bb77d46",
+     "duration": 5.865
+    },
+    "how_to_lead": {
+     "file": "ana/d130e5004621d221.opus?v=ed2d9baa4a42",
+     "duration": 8.1
+    },
+    "how_to_follow": {
+     "file": "ana/df99d281da86c62a.opus?v=0873b9508580",
+     "duration": 7.705
+    },
+    "common_mistakes": {
+     "file": "ana/38e8cc09374d950f.opus?v=5e2323c0e442",
+     "duration": 8.4
+    },
+    "how_to_remember_direction": {
+     "file": "ana/feda03a818782b5e.opus?v=7c1fd174e288",
+     "duration": 6.215
+    }
+   },
+   "anim": "anim/walk_out.anim.json?v=223f188c80fe",
+   "anim_steps": "anim/walk_out.steps.json?v=c8b7348a92f5",
+   "video": "anim/walk_out.mp4",
+   "explain_persona": "ana"
+  },
+  "weight_change_left": {
+   "id": "weight_change_left",
+   "name": "Weight change in place (onto the left)",
+   "aliases": [
+    "in place",
+    "weight change"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 2,
+   "explain": {
+    "meaning": "The name simply says what happens: the weight changes from one foot to the other and nothing travels. It is how dancers swap the free foot. In Spanish, cambio de peso.",
+    "what": "A change of weight from one foot to the other without travelling, feet together. It changes which foot is free and is how the couple finds the beat before walking.",
+    "leader_does": "Moves his weight from the right foot fully onto the left, feet side by side, knees soft, without swaying the shoulders.",
+    "follower_does": "Mirrors it: her weight goes from her left foot onto her right.",
+    "how_to_lead": "Shift your whole body over the new foot inside the embrace, a small clear movement from the floor up. She feels your axis move and changes with you.",
+    "how_to_follow": "She changes because she feels his axis move, and at the same moment. She follows his body, not his feet.",
+    "common_mistakes": "Changing only the feet while the body stays in the middle, so she does not feel it; swaying the shoulders or hips; lifting the foot high instead of releasing it.",
+    "how_to_remember_direction": "Named for the foot the leader ends on. After it the leader's right foot is free."
+   },
+   "calls": {
+    "l1": [
+     "Left, change"
+    ],
+    "l2": "CHANGE",
+    "tip": {
+     "leader": "Move your axis, not your feet.",
+     "follower": "Change when his axis changes."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "CHANGE",
+     "text": "Weight onto the left foot, in place",
+     "lead": {
+      "short": "Axis left",
+      "long": "Settle your whole body over the left foot"
+     },
+     "feel": {
+      "short": "He shifts, shift",
+      "long": "His body settles over the other foot: change at the same moment"
+     },
+     "leader": "LF change",
+     "follower": "RF change",
+     "verified": false,
+     "note": "in place / weight changes. TEACHER: one change per slow?",
+     "l1": {
+      "leader": "Left, change",
+      "follower": "Right, change"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/2f1ca06b310b0ef8.opus?v=a6632d0653b2",
+     "duration": 10.41
+    },
+    "what": {
+     "file": "ana/bff08310b9e334b2.opus?v=418fd0610f3f",
+     "duration": 8.96
+    },
+    "leader_does": {
+     "file": "ana/c7096d244426262a.opus?v=57ee7198f096",
+     "duration": 6.555
+    },
+    "follower_does": {
+     "file": "ana/9a659028973fe2dc.opus?v=91197f615baa",
+     "duration": 3.045
+    },
+    "how_to_lead": {
+     "file": "ana/96e365abf214b90c.opus?v=8f2e0cac50d5",
+     "duration": 8.485
+    },
+    "how_to_follow": {
+     "file": "ana/289a534f29e6fd22.opus?v=a2879aea12cf",
+     "duration": 6.3
+    },
+    "common_mistakes": {
+     "file": "ana/9090a2ad064dfeb2.opus?v=78f12328591e",
+     "duration": 9.02
+    },
+    "how_to_remember_direction": {
+     "file": "ana/8504d88f6949e665.opus?v=3bbd6da6ee86",
+     "duration": 4.39
+    }
+   },
+   "anim": "anim/weight_change_left.anim.json?v=4c3b74e143cb",
+   "anim_steps": "anim/weight_change_left.steps.json?v=5559a65f53d0",
+   "video": "anim/weight_change_left.mp4",
+   "explain_persona": "ana"
+  },
+  "weight_change_right": {
+   "id": "weight_change_right",
+   "name": "Weight change in place (onto the right)",
+   "aliases": [
+    "in place",
+    "weight change"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 2,
+   "explain": {
+    "meaning": "The name simply says what happens: the weight changes from one foot to the other and nothing travels. It is how dancers swap the free foot. In Spanish, cambio de peso.",
+    "what": "A change of weight in place onto the leader's right foot, feet together. It frees the left foot, which is the foot most figures start with.",
+    "leader_does": "Moves his weight from the left foot fully onto the right, feet side by side, knees soft.",
+    "follower_does": "Mirrors it: her weight goes from her right foot onto her left.",
+    "how_to_lead": "Shift your whole axis over the right foot inside the embrace; she follows the movement of your body, not your feet.",
+    "how_to_follow": "She feels his body settle over the other foot and settles with it, at the same moment.",
+    "common_mistakes": "A half change that leaves the weight between the feet; swaying; rushing it ahead of the count.",
+    "how_to_remember_direction": "Named for the foot the leader ends on. After it the leader's left foot is free: the neutral start."
+   },
+   "calls": {
+    "l1": [
+     "Right, change"
+    ],
+    "l2": "CHANGE",
+    "tip": {
+     "leader": "Move your axis, not your feet.",
+     "follower": "Change when his axis changes."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "CHANGE",
+     "text": "Weight onto the right foot, in place",
+     "lead": {
+      "short": "Axis right",
+      "long": "Settle your whole body over the right foot"
+     },
+     "feel": {
+      "short": "He shifts, shift",
+      "long": "His body settles over the other foot: change at the same moment"
+     },
+     "leader": "RF change",
+     "follower": "LF change",
+     "verified": false,
+     "note": "in place / weight changes",
+     "l1": {
+      "leader": "Right, change",
+      "follower": "Left, change"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/2f1ca06b310b0ef8.opus?v=a6632d0653b2",
+     "duration": 10.41
+    },
+    "what": {
+     "file": "ana/d994d1df3862e74c.opus?v=f9bbb320b466",
+     "duration": 7.775
+    },
+    "leader_does": {
+     "file": "ana/037d488682c5ae24.opus?v=012f21704caa",
+     "duration": 4.845
+    },
+    "follower_does": {
+     "file": "ana/cb518534b5dfea47.opus?v=2442b0d57918",
+     "duration": 3.09
+    },
+    "how_to_lead": {
+     "file": "ana/1910695085522c30.opus?v=ff326b090196",
+     "duration": 6.35
+    },
+    "how_to_follow": {
+     "file": "ana/314d78ae692462a2.opus?v=5e5b7d9d02a8",
+     "duration": 4.395
+    },
+    "common_mistakes": {
+     "file": "ana/9ae800094bf24870.opus?v=017227114685",
+     "duration": 4.95
+    },
+    "how_to_remember_direction": {
+     "file": "ana/46153a2740f4e976.opus?v=bcb526ae0445",
+     "duration": 5.68
+    }
+   },
+   "anim": "anim/weight_change_right.anim.json?v=fb115a281922",
+   "anim_steps": "anim/weight_change_right.steps.json?v=b46db022f21b",
+   "video": "anim/weight_change_right.mp4",
+   "explain_persona": "ana"
+  },
+  "side_step_left": {
+   "id": "side_step_left",
+   "name": "Side step (to the left)",
+   "aliases": [
+    "side step"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 2,
+   "explain": {
+    "meaning": "The name simply says what happens: one step to the side. In Spanish it is often called an apertura, an opening, because the feet open to the side.",
+    "what": "One step sideways to the leader's left, the couple moving together and staying square to each other.",
+    "leader_does": "Left foot to the left, about shoulder width, weight fully onto it; the right foot then comes in beside it without weight.",
+    "follower_does": "Right foot to her right, the same size as the leader's step, then collects her left.",
+    "how_to_lead": "Move your chest sideways with the embrace as one block. The size of your body movement sets the size of her step.",
+    "how_to_follow": "She travels as far as his chest carries her, and no further. The embrace moves as one block and she moves with it.",
+    "common_mistakes": "Stepping too wide so she has to stretch; tilting the shoulders; leaving the weight between the feet; forgetting to collect the free foot.",
+    "how_to_remember_direction": "Left foot free means the side step goes left. The follower goes to her right, which is the same direction in the room."
+   },
+   "calls": {
+    "l1": [
+     "Left, side"
+    ],
+    "l2": "SIDE LEFT",
+    "tip": {
+     "leader": "Carry her with your chest.",
+     "follower": "Go as far as he carries you."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "SIDE",
+     "text": "Left foot to the side, take her with you",
+     "lead": {
+      "short": "Chest left",
+      "long": "Move your chest to the left, with the embrace as one block"
+     },
+     "feel": {
+      "short": "With him, side",
+      "long": "His chest carries you sideways: go as far as it takes you"
+     },
+     "leader": "LF side L",
+     "follower": "RF side R",
+     "verified": false,
+     "note": "side step. TEACHER: slow?",
+     "l1": {
+      "leader": "Left, side",
+      "follower": "Right, side"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/320ab43a45b76a5f.opus?v=bd988085af8c",
+     "duration": 9.12
+    },
+    "what": {
+     "file": "ana/ebf22d465cb0ad8b.opus?v=0a74d34e4cec",
+     "duration": 5.23
+    },
+    "leader_does": {
+     "file": "ana/840a630cac5309a5.opus?v=480ee9209a41",
+     "duration": 6.46
+    },
+    "follower_does": {
+     "file": "ana/885b1f6e734beb59.opus?v=3e5b1ec90e37",
+     "duration": 4.435
+    },
+    "how_to_lead": {
+     "file": "ana/71b08839de2219a7.opus?v=3d58840d5638",
+     "duration": 6.58
+    },
+    "how_to_follow": {
+     "file": "ana/8965b61083398200.opus?v=f40af99282bf",
+     "duration": 6.635
+    },
+    "common_mistakes": {
+     "file": "ana/e2f2d853a40c0f83.opus?v=57d99c27f0f8",
+     "duration": 7.425
+    },
+    "how_to_remember_direction": {
+     "file": "ana/d19599d5b08768b2.opus?v=c54e014e07a4",
+     "duration": 6.825
+    }
+   },
+   "anim": "anim/side_step_left.anim.json?v=60d1bf65028b",
+   "anim_steps": "anim/side_step_left.steps.json?v=ce945f1812c3",
+   "video": "anim/side_step_left.mp4",
+   "explain_persona": "ana"
+  },
+  "side_step_right": {
+   "id": "side_step_right",
+   "name": "Side step (to the right)",
+   "aliases": [
+    "side step"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 2,
+   "explain": {
+    "meaning": "The name simply says what happens: one step to the side. In Spanish it is often called an apertura, an opening, because the feet open to the side.",
+    "what": "One step sideways to the leader's right, the couple moving together and staying square.",
+    "leader_does": "Right foot to the right, about shoulder width, weight fully onto it; the left foot then collects beside it without weight.",
+    "follower_does": "Left foot to her left, the same size as the leader's step, then collects her right.",
+    "how_to_lead": "Move your chest sideways with the embrace as one block; do not pull with the arms.",
+    "how_to_follow": "She travels as far as his chest carries her, and no further. The embrace moves as one block and she moves with it.",
+    "common_mistakes": "Stepping too wide; tilting; leaving the weight between the feet; not collecting.",
+    "how_to_remember_direction": "Right foot free means the side step goes right. It only happens after something has left your weight on the left."
+   },
+   "calls": {
+    "l1": [
+     "Right, side"
+    ],
+    "l2": "SIDE RIGHT",
+    "tip": {
+     "leader": "Carry her with your chest.",
+     "follower": "Go as far as he carries you."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "SIDE",
+     "text": "Right foot to the side, take her with you",
+     "lead": {
+      "short": "Chest right",
+      "long": "Move your chest to the right, with the embrace as one block"
+     },
+     "feel": {
+      "short": "With him, side",
+      "long": "His chest carries you sideways: go as far as it takes you"
+     },
+     "leader": "RF side R",
+     "follower": "LF side L",
+     "verified": false,
+     "note": "side step (other direction)",
+     "l1": {
+      "leader": "Right, side",
+      "follower": "Left, side"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/320ab43a45b76a5f.opus?v=bd988085af8c",
+     "duration": 9.12
+    },
+    "what": {
+     "file": "ana/509e5c253712abba.opus?v=da96d40034ea",
+     "duration": 4.475
+    },
+    "leader_does": {
+     "file": "ana/cb44890638a2c8c3.opus?v=1219e36af4e4",
+     "duration": 6.39
+    },
+    "follower_does": {
+     "file": "ana/8e242c9782e1c6a8.opus?v=4fd2d8daff63",
+     "duration": 4.36
+    },
+    "how_to_lead": {
+     "file": "ana/24ff6e6eead66787.opus?v=7fce0a01944b",
+     "duration": 4.425
+    },
+    "how_to_follow": {
+     "file": "ana/8965b61083398200.opus?v=f40af99282bf",
+     "duration": 6.635
+    },
+    "common_mistakes": {
+     "file": "ana/b00ac36ee09ebe85.opus?v=d9fc5d1438b6",
+     "duration": 4.39
+    },
+    "how_to_remember_direction": {
+     "file": "ana/46180789547b85fd.opus?v=a041704c7ddc",
+     "duration": 6.13
+    }
+   },
+   "anim": "anim/side_step_right.anim.json?v=f61852dc33f1",
+   "anim_steps": "anim/side_step_right.steps.json?v=bdc695806696",
+   "video": "anim/side_step_right.mp4",
+   "explain_persona": "ana"
+  },
+  "resolution": {
+   "id": "resolution",
+   "name": "Resolution (TA basic, TA close)",
+   "aliases": [
+    "TA basic",
+    "TA close",
+    "tango close",
+    "QQS"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 4,
+   "explain": {
+    "meaning": "From the Spanish resolución: the ending that resolves a phrase, as a chord resolves in music. It is the last three steps of the eight-count basic. \"TA close\" is this class's name for it; TA probably stands for tango argentino, and close is the feet closing.",
+    "what": "The ending of a tango phrase: forward, side, close, counted quick, quick, slow. It brings the couple back to collected feet.",
+    "leader_does": "Left foot forward (quick), right foot to the right side (quick), left foot closes to the right and takes the weight (slow). The right foot is then free.",
+    "follower_does": "Right foot back (quick), left foot to her left side (quick), right foot closes to the left and takes the weight (slow). Her left foot is then free.",
+    "how_to_lead": "Lead the forward step with the chest, change the chest's direction to the side for the second step, then bring your axis upright over the left foot and stop. The stop is the lead for her to close.",
+    "how_to_follow": "She goes back when his chest comes, and to the side when it changes direction. She closes because his chest comes upright and stops, not because she knows the pattern.",
+    "common_mistakes": "Rushing the slow; a side step so wide that the close becomes a hop; closing without putting the weight on the left; leaning forward on the close.",
+    "how_to_remember_direction": "It always starts with the leader's left foot going forward, and the side step goes to the leader's right. Forward left, side right, close left."
+   },
+   "calls": {
+    "l1": [
+     "Left, forward",
+     "Right, side",
+     "Left, close"
+    ],
+    "l2": "RESOLUTION",
+    "tip": {
+     "leader": "Stop upright. That closes her.",
+     "follower": "Close when he stops."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "FORWARD",
+     "text": "Left foot forward",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Your chest goes toward her first, then the foot"
+     },
+     "feel": {
+      "short": "He comes, back",
+      "long": "His chest comes toward you: reach back with the free leg"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "QQS (TA basic)",
+     "l1": {
+      "leader": "Left, forward",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "SIDE",
+     "text": "Right foot to the side",
+     "lead": {
+      "short": "Chest right",
+      "long": "Move your chest to the right, with the embrace as one block"
+     },
+     "feel": {
+      "short": "With him, side",
+      "long": "His chest carries you sideways: go as far as it takes you"
+     },
+     "leader": "RF side R",
+     "follower": "LF side L",
+     "verified": false,
+     "note": "QQS (TA basic)",
+     "l1": {
+      "leader": "Right, side",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "CLOSE",
+     "text": "Close left to right, weight on the left",
+     "lead": {
+      "short": "Upright, stop",
+      "long": "Come upright over the closing foot and stop"
+     },
+     "feel": {
+      "short": "He stops, close",
+      "long": "He comes upright and stops: close and take the weight"
+     },
+     "leader": "LF close",
+     "follower": "RF close",
+     "verified": false,
+     "note": "QQS (TA basic / TA close). TEACHER: does the close take weight?",
+     "l1": {
+      "leader": "Left, close",
+      "follower": "Right, close"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/5e1f76cbba225291.opus?v=5ba35fcd9af0",
+     "duration": 17.23
+    },
+    "what": {
+     "file": "ana/e999ff3b55d4a9a4.opus?v=025d0f6a9bb9",
+     "duration": 7.495
+    },
+    "leader_does": {
+     "file": "ana/c60be1f65645225e.opus?v=b0ed921aae14",
+     "duration": 8.51
+    },
+    "follower_does": {
+     "file": "ana/f3ecdecee755620e.opus?v=4dce6df51ee4",
+     "duration": 8.175
+    },
+    "how_to_lead": {
+     "file": "ana/7de0dcdf61f88936.opus?v=0aef8b5b02ea",
+     "duration": 11.255
+    },
+    "how_to_follow": {
+     "file": "ana/7f067a5b88038a7b.opus?v=965bd5ddc9de",
+     "duration": 9.59
+    },
+    "common_mistakes": {
+     "file": "ana/14482bd854d95859.opus?v=1f062aaf62f7",
+     "duration": 8.22
+    },
+    "how_to_remember_direction": {
+     "file": "ana/9c746dfea24bf730.opus?v=a5f5ac9fed3f",
+     "duration": 8.385
+    }
+   },
+   "anim": "anim/resolution.anim.json?v=7d02fa523bcc",
+   "anim_steps": "anim/resolution.steps.json?v=c0b54875ad16",
+   "video": "anim/resolution.mp4",
+   "explain_persona": "ana"
+  },
+  "resolution_touch": {
+   "id": "resolution_touch",
+   "name": "Resolution, left foot free (close without weight)",
+   "aliases": [
+    "TA close",
+    "tango close",
+    "TA basic",
+    "LF free, left side"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 4,
+   "explain": {
+    "meaning": "From the Spanish resolución: the ending that resolves a phrase, as a chord resolves in music. It is the last three steps of the eight-count basic. \"TA close\" is this class's name for it; TA probably stands for tango argentino, and close is the feet closing. Touch: the closing foot only touches the floor and stays free.",
+    "what": "The resolution (tango close) ended with the leader's left foot free: forward, side, then the left foot is drawn in beside the right without taking weight. Whatever comes next starts with the left.",
+    "leader_does": "Left foot forward (quick), right foot to the side (quick), then draws the left foot in to the right and keeps the weight on the right (slow).",
+    "follower_does": "Right foot back (quick), left foot to her side (quick), then draws her right foot in and keeps her weight on the left, so her right foot stays free.",
+    "how_to_lead": "After the side step keep your axis over the right foot and stay there: do not move over the closing foot. She feels that you have not changed weight and does not change either.",
+    "how_to_follow": "The first two steps are as in the resolution. On the last she feels that his weight has not moved over the closing foot, so hers does not move either.",
+    "common_mistakes": "Putting weight on the closing foot out of habit; swaying toward it so she changes weight while you do not; rushing the slow.",
+    "how_to_remember_direction": "The notes' rule: left foot free. If the next figure starts with the left (walks, another resolution), the close must not take weight. The same three steps as the resolution; only the last one differs: touch, not close."
+   },
+   "calls": {
+    "l1": [
+     "Left, forward",
+     "Right, side",
+     "Left, touch"
+    ],
+    "l2": "RESOLUTION, TOUCH",
+    "tip": {
+     "leader": "Stay over the right foot.",
+     "follower": "No weight until he changes."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "FORWARD",
+     "text": "Left foot forward",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Your chest goes toward her first, then the foot"
+     },
+     "feel": {
+      "short": "He comes, back",
+      "long": "His chest comes toward you: reach back with the free leg"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "QQS (TA basic / TA close)",
+     "l1": {
+      "leader": "Left, forward",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "SIDE",
+     "text": "Right foot to the side",
+     "lead": {
+      "short": "Chest right",
+      "long": "Move your chest to the right, with the embrace as one block"
+     },
+     "feel": {
+      "short": "With him, side",
+      "long": "His chest carries you sideways: go as far as it takes you"
+     },
+     "leader": "RF side R",
+     "follower": "LF side L",
+     "verified": false,
+     "note": "QQS (TA basic / TA close)",
+     "l1": {
+      "leader": "Right, side",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "TOUCH",
+     "text": "Close left to right with no weight: the left stays free",
+     "lead": {
+      "short": "Stay right",
+      "long": "Stay over the right foot; do not move over the closing foot"
+     },
+     "feel": {
+      "short": "He stays, touch",
+      "long": "His weight has not moved: draw the foot in, no weight"
+     },
+     "leader": "LF close (no weight)",
+     "follower": "RF close (no weight)",
+     "verified": false,
+     "note": "LF free, left side. TEACHER: no weight on the close? What does 'left side' mean?",
+     "l1": {
+      "leader": "Left, touch",
+      "follower": "Right, touch"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/c84df315fc575d7e.opus?v=cb45f53ff4b0",
+     "duration": 20.99
+    },
+    "what": {
+     "file": "ana/3404386dba1fab82.opus?v=6dd3e794a7c8",
+     "duration": 11.605
+    },
+    "leader_does": {
+     "file": "ana/87782b0a163ddd00.opus?v=b54f409acb63",
+     "duration": 7.335
+    },
+    "follower_does": {
+     "file": "ana/7878cca34d7159e4.opus?v=1e17c6546add",
+     "duration": 7.755
+    },
+    "how_to_lead": {
+     "file": "ana/ea0fc715180bc72f.opus?v=6da2eb8c2c18",
+     "duration": 9.86
+    },
+    "how_to_follow": {
+     "file": "ana/7ac9b96b17e8aa35.opus?v=20f713a37ff0",
+     "duration": 8.615
+    },
+    "common_mistakes": {
+     "file": "ana/73e5049a6ab930a3.opus?v=cc180017d613",
+     "duration": 6.825
+    },
+    "how_to_remember_direction": {
+     "file": "ana/3052c9fcd6f447db.opus?v=184876bf961c",
+     "duration": 13.835
+    }
+   },
+   "anim": "anim/resolution_touch.anim.json?v=2e2460e629d9",
+   "anim_steps": "anim/resolution_touch.steps.json?v=f9d583636412",
+   "video": "anim/resolution_touch.mp4",
+   "explain_persona": "ana"
+  },
+  "salida": {
+   "id": "salida",
+   "name": "Salida (back, side, forward)",
+   "aliases": [
+    "bk-side-fwd",
+    "Bk, side, fwd"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 6,
+   "explain": {
+    "meaning": "Spanish for exit or way out, from salir, to go out. It is the way out onto the floor, so in tango it means the start: the opening steps of the basic.",
+    "what": "The opening of the basic: back, side, forward. It takes the couple out onto the floor and puts the leader outside the follower, ready to walk her to the cross.",
+    "leader_does": "Right foot back (small), left foot to the left side, right foot forward outside her right side.",
+    "follower_does": "Left foot forward, right foot to her right side, left foot back.",
+    "how_to_lead": "Take the chest back to invite her forward, move it sideways for the side step, and make that side step a little longer than hers so your right foot has a free lane outside her. Keep the chest turned toward her as you step outside.",
+    "how_to_follow": "She steps forward because his chest moves away and she stays with it. She goes to the side as far as his chest carries her. On the last step he is beside her right side: she keeps her chest toward him and steps straight back.",
+    "common_mistakes": "A big back step against the line of dance (keep it small or leave it out on a crowded floor); stepping outside by pushing her away instead of taking your own lane; opening the right side of the embrace.",
+    "how_to_remember_direction": "Right foot starts, going back. Side goes left. The third step is the right foot again, forward, on her right side: right foot to her right."
+   },
+   "calls": {
+    "l1": [
+     "Right, back",
+     "Left, side",
+     "Right, out"
+    ],
+    "l2": "SALIDA",
+    "tip": {
+     "leader": "Longer side step, chest on her.",
+     "follower": "Follow his chest, not the pattern."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "BACK",
+     "text": "Right foot back, a small step",
+     "lead": {
+      "short": "Chest back",
+      "long": "Your chest goes away from her; the foot follows"
+     },
+     "feel": {
+      "short": "He goes, forward",
+      "long": "His chest goes away: stay with it, forward"
+     },
+     "leader": "RF back",
+     "follower": "LF fwd",
+     "verified": false,
+     "note": "Bk. TEACHER: right foot? slow?",
+     "l1": {
+      "leader": "Right, back",
+      "follower": "Left, forward"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "SIDE",
+     "text": "Left foot to the side",
+     "lead": {
+      "short": "Chest left",
+      "long": "Move your chest to the left, with the embrace as one block"
+     },
+     "feel": {
+      "short": "With him, side",
+      "long": "His chest carries you sideways: go as far as it takes you"
+     },
+     "leader": "LF side L outside right",
+     "follower": "RF side R outside right",
+     "verified": false,
+     "note": "side",
+     "l1": {
+      "leader": "Left, side",
+      "follower": "Right, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OUT",
+     "text": "Right foot forward outside partner, past her right hip. Chest stays on her",
+     "lead": {
+      "short": "Chest on her",
+      "long": "Your feet go outside her; your chest keeps facing her"
+     },
+     "feel": {
+      "short": "Face him, back",
+      "long": "He is beside you: chest to him, feet straight back"
+     },
+     "leader": "RF fwd outside right",
+     "follower": "LF back outside right",
+     "verified": false,
+     "note": "fwd. TEACHER: outside partner here, or in line?",
+     "l1": {
+      "leader": "Right, out",
+      "follower": "Left, out"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/42c422f27d8e223e.opus?v=fced1d038075",
+     "duration": 9.14
+    },
+    "what": {
+     "file": "ana/ff46cb5c6b19faf3.opus?v=e46ab7bc8cf2",
+     "duration": 8.895
+    },
+    "leader_does": {
+     "file": "ana/a6615105fc4eff9a.opus?v=3e7d1c906551",
+     "duration": 5.18
+    },
+    "follower_does": {
+     "file": "ana/f9369ce5bb4dfc6b.opus?v=325390315f43",
+     "duration": 3.445
+    },
+    "how_to_lead": {
+     "file": "ana/44818371d8f4d214.opus?v=96fe91edf470",
+     "duration": 13.19
+    },
+    "how_to_follow": {
+     "file": "ana/e32b8268d29c9fe8.opus?v=d7b6f9b79b64",
+     "duration": 12.505
+    },
+    "common_mistakes": {
+     "file": "ana/ca7672391b58e85f.opus?v=30fc9e5a2ac7",
+     "duration": 11.905
+    },
+    "how_to_remember_direction": {
+     "file": "ana/a8133fd31e160cff.opus?v=3c17c7bfd583",
+     "duration": 8.095
+    }
+   },
+   "anim": "anim/salida.anim.json?v=6250d9ad54db",
+   "anim_steps": "anim/salida.steps.json?v=92506ea66a65",
+   "video": "anim/salida.mp4",
+   "explain_persona": "ana"
+  },
+  "cruzada": {
+   "id": "cruzada",
+   "name": "Salida + cruzada",
+   "aliases": [
+    "cruzada",
+    "cross",
+    "fwd cross",
+    "walk to the cross"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": "salida",
+   "counts": 4,
+   "explain": {
+    "meaning": "Spanish for crossed, from cruzar, to cross. It is named for the follower's feet, which end crossed, left in front of right. Also called the cruce, the cross.",
+    "what": "The follower's cross. She does not do it because it has a name. It happens to her because of where the leader's chest goes. He walks outside her, then comes back square in front of her and stops. Her left foot lands crossed in front of her right.",
+    "leader_does": "Left foot forward, still outside her, with the chest facing her. Then the right foot closes beside the left and takes the weight. As it closes, the chest comes back square in front of her, and you stop travelling.",
+    "follower_does": "Right foot back. Then her left foot lands crossed in front of her right and takes the weight. Her right foot is then free.",
+    "how_to_lead": "Lead it with your chest, never with your arms. Walking outside, keep your chest on her. On the close, bring your chest back square in front of her and stop travelling. She was walking backward. Now her left foot cannot go straight back, so it crosses. Then wait: her weight must land on the crossed foot before you lead the next step. Ask a follower to lead you through it once. Feeling it from her side is when it clicks.",
+    "how_to_follow": "On the back step her upper body turns a little to stay facing his chest. Then his chest comes back in front of her and stops. Her free left foot cannot go straight back any more, so it lands crossed in front of her right, and her weight goes onto it. She does not decide to cross. She follows the chest, and the cross is what is left.",
+    "common_mistakes": "For the leader: pushing her into the cross with the arms. Walking outside with the chest turned away, so there is nothing to bring back. Travelling on through the close instead of stopping. Leading the next step before her weight is on the crossed foot. For the follower: crossing because she knows it is coming, before his chest has come back and stopped. Crossing without putting her weight on the foot.",
+    "how_to_remember_direction": "She always crosses LEFT over RIGHT, and it only works with you on her right side. You do not cross: your right foot simply closes."
+   },
+   "calls": {
+    "l1": [
+     "Left, out",
+     "Right, close"
+    ],
+    "l2": "CRUZADA",
+    "tip": {
+     "leader": "Wait for her weight.",
+     "follower": "Cross when you cannot go back."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OUT",
+     "text": "Left foot forward, still outside her. Chest stays on her",
+     "lead": {
+      "short": "Chest on her",
+      "long": "Your feet go outside her; your chest keeps facing her"
+     },
+     "feel": {
+      "short": "Face him, back",
+      "long": "He is beside you: chest to him, feet straight back"
+     },
+     "leader": "LF fwd outside right",
+     "follower": "RF back outside right",
+     "verified": false,
+     "note": "fwd (to the cross). Owner, 2026-12-07: larger and more aggressive than the salida's last step; a fifth longer here, a guess",
+     "l1": {
+      "leader": "Left, out",
+      "follower": "Right, out"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "CLOSE",
+     "text": "Close right beside left: chest back in front of her, and stop. She crosses. Wait for her weight",
+     "lead": {
+      "short": "In front, stop",
+      "long": "Chest back square in front of her, and stop. Wait for her weight"
+     },
+     "feel": {
+      "short": "Let it cross",
+      "long": "Your left foot cannot go straight back: let it cross, weight onto it"
+     },
+     "leader": "RF close",
+     "follower": "LF cross front",
+     "verified": false,
+     "note": "cross. TEACHER: leader closes while she crosses?",
+     "l1": {
+      "leader": "Right, close",
+      "follower": "Left, cross"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/6780d40f8f14f1e9.opus?v=76770e72f9db",
+     "duration": 9.135
+    },
+    "what": {
+     "file": "ana/3262c9ad69005b12.opus?v=051103417430",
+     "duration": 13.76
+    },
+    "leader_does": {
+     "file": "ana/cbe7155f0c2d2c63.opus?v=086f6afb50b5",
+     "duration": 11.985
+    },
+    "follower_does": {
+     "file": "ana/79add1cf8ab28d69.opus?v=246066aff558",
+     "duration": 6.49
+    },
+    "how_to_lead": {
+     "file": "ana/fdf72a6be30e2651.opus?v=f49480039fc0",
+     "duration": 22.115
+    },
+    "how_to_follow": {
+     "file": "ana/c9763ae987f020e5.opus?v=3600a75eaf14",
+     "duration": 18.45
+    },
+    "common_mistakes": {
+     "file": "ana/6c5278966af7c7ca.opus?v=2d5cc952906b",
+     "duration": 20.96
+    },
+    "how_to_remember_direction": {
+     "file": "ana/9c2035337e6676a3.opus?v=ed05555d23b7",
+     "duration": 7.375
+    }
+   },
+   "anim": "anim/cruzada.anim.json?v=fd2fcf2a3007",
+   "anim_steps": "anim/cruzada.steps.json?v=7be6f315e591",
+   "video": "anim/cruzada.mp4",
+   "explain_persona": "ana"
+  },
+  "baldosa": {
+   "id": "baldosa",
+   "name": "Baldosa box",
+   "aliases": [
+    "box",
+    "baldosa box"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 10,
+   "explain": {
+    "meaning": "Spanish for floor tile. The six steps draw a small square, and the saying is that it fits on a single tile. English classes call it the box.",
+    "what": "A six-step box (baldosa means floor tile): the couple steps around the four sides of a small square and ends where it began. On a crowded floor it lets you keep dancing without travelling.",
+    "leader_does": "Right foot back; left foot a long step to the side, which puts him on her right side; right foot forward outside her; left foot forward, still outside; right foot to the side, back in front of her; and the left foot is drawn in beside the right without weight. The left foot is free at the end.",
+    "follower_does": "Left foot forward; right foot a short step to the side; left foot back, right foot back, both straight behind her; left foot a short step to the side; and her right foot is drawn in beside the left without weight.",
+    "how_to_lead": "Each side of the square is one clear change of direction of the chest: back, side, forward, forward, side, and stay. On the two forward steps your feet walk beside her while your chest keeps facing her. Keep the back and forward steps small.",
+    "how_to_follow": "Each step answers a new direction of his chest. She waits for each one, even when she knows the square. When he walks beside her she keeps her upper body toward him and her feet go straight back.",
+    "common_mistakes": "A long back step into the couple behind; letting the box creep along the floor; making the forward steps bigger than the back step; a first side step so short that he is still in front of her and has no room to walk outside; turning the chest away from her on the outside steps; putting weight on the left foot when it closes.",
+    "how_to_remember_direction": "It starts exactly like the salida: back right, side left, forward right outside. Then one more step outside on the left, and a side step right and a close bring you home."
+   },
+   "calls": {
+    "l1": [
+     "Right, back",
+     "Left, side",
+     "Right, out",
+     "Left, out",
+     "Right, side",
+     "Left, touch"
+    ],
+    "l2": "BALDOSA",
+    "tip": {
+     "leader": "One chest direction per side.",
+     "follower": "Wait for each new direction."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "BACK",
+     "text": "Right foot back: look first, there may be a couple behind",
+     "lead": {
+      "short": "Chest back",
+      "long": "Your chest goes away from her; the foot follows"
+     },
+     "feel": {
+      "short": "He goes, forward",
+      "long": "His chest goes away: stay with it, forward"
+     },
+     "leader": "RF back",
+     "follower": "LF fwd",
+     "verified": false,
+     "note": "Owner: right back. Count chosen here, not his. Small (34 cm, was 45): three web lessons say a small back step (AUDIT, D1); the two outside steps add up to it",
+     "l1": {
+      "leader": "Right, back",
+      "follower": "Left, forward"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "SIDE",
+     "text": "Left foot to the side, a long step: further than she goes",
+     "lead": {
+      "short": "Chest left",
+      "long": "Move your chest to the left, with the embrace as one block"
+     },
+     "feel": {
+      "short": "With him, side",
+      "long": "His chest carries you sideways: go as far as it takes you"
+     },
+     "leader": "LF side L outside right",
+     "follower": "RF side R outside right",
+     "verified": false,
+     "note": "Owner: apertura (left long step)",
+     "l1": {
+      "leader": "Left, side",
+      "follower": "Right, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OUT",
+     "text": "Right foot forward, outside her right side",
+     "lead": {
+      "short": "Chest on her",
+      "long": "Your feet go outside her; your chest keeps facing her"
+     },
+     "feel": {
+      "short": "Face him, back",
+      "long": "He is beside you: chest to him, feet straight back"
+     },
+     "leader": "RF fwd outside right",
+     "follower": "LF back outside right",
+     "verified": false,
+     "note": "Owner: right forward outside",
+     "l1": {
+      "leader": "Right, out",
+      "follower": "Left, out"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "OUT",
+     "text": "Left foot forward, still on her right side",
+     "lead": {
+      "short": "Chest on her",
+      "long": "Your feet go outside her; your chest keeps facing her"
+     },
+     "feel": {
+      "short": "Face him, back",
+      "long": "He is beside you: chest to him, feet straight back"
+     },
+     "leader": "LF fwd outside right",
+     "follower": "RF back outside right",
+     "verified": false,
+     "note": "Owner: left outside. Which side is chosen here: still on her right. TEACHER: confirm",
+     "l1": {
+      "leader": "Left, out",
+      "follower": "Right, out"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "SIDE",
+     "text": "Right foot to the side, a long step: back in front of her",
+     "lead": {
+      "short": "Chest right",
+      "long": "Move your chest to the right, with the embrace as one block"
+     },
+     "feel": {
+      "short": "With him, side",
+      "long": "His chest carries you sideways: go as far as it takes you"
+     },
+     "leader": "RF side R",
+     "follower": "LF side L",
+     "verified": false,
+     "note": "Owner: apertura",
+     "l1": {
+      "leader": "Right, side",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "TOUCH",
+     "text": "Draw the left foot in beside the right, no weight",
+     "lead": {
+      "short": "Stay right",
+      "long": "Stay over the right foot; do not move over the closing foot"
+     },
+     "feel": {
+      "short": "He stays, touch",
+      "long": "His weight has not moved: draw the foot in, no weight"
+     },
+     "leader": "LF close (no weight)",
+     "follower": "RF close (no weight)",
+     "verified": false,
+     "note": "Owner: close. No weight is chosen here, for seq1b. TEACHER: with weight?",
+     "l1": {
+      "leader": "Left, touch",
+      "follower": "Right, touch"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/0a4c687208acb979.opus?v=c77c9be502b0",
+     "duration": 8.445
+    },
+    "what": {
+     "file": "ana/614ebb15b3936570.opus?v=03fde5f88620",
+     "duration": 11.59
+    },
+    "leader_does": {
+     "file": "ana/af1dbbd3db2050d3.opus?v=c277b1159196",
+     "duration": 16.715
+    },
+    "follower_does": {
+     "file": "ana/f287de5c168cd52c.opus?v=269c26665b9f",
+     "duration": 12.75
+    },
+    "how_to_lead": {
+     "file": "ana/ab0817454da47311.opus?v=febbe733bf75",
+     "duration": 14.15
+    },
+    "how_to_follow": {
+     "file": "ana/e38da696bd6d6dc9.opus?v=9ed1a2986c5a",
+     "duration": 11.12
+    },
+    "common_mistakes": {
+     "file": "ana/e702f277b939e2d4.opus?v=a624899eb8bb",
+     "duration": 18.51
+    },
+    "how_to_remember_direction": {
+     "file": "ana/e7a074e2d3c44aa9.opus?v=fdf26f7b7281",
+     "duration": 10.125
+    }
+   },
+   "anim": "anim/baldosa.anim.json?v=0b79506df637",
+   "anim_steps": "anim/baldosa.steps.json?v=5e904c38d66a",
+   "video": "anim/baldosa.mp4",
+   "explain_persona": "ana"
+  },
+  "cadencia_in_place": {
+   "id": "cadencia_in_place",
+   "name": "Cadencia (left foot)",
+   "aliases": [
+    "cadencia",
+    "rock step"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 4,
+   "explain": {
+    "meaning": "Spanish for cadence: rhythm, or a swaying way of moving. Here it names the rock step, the weight swinging forward and back in time before the walk goes on. Teachers use the word in more than one way.",
+    "what": "A rock inside the walk, quick, quick, slow. The left foot steps forward, the weight comes back, and the weight goes forward onto it again: one step, three shifts of weight. The right foot is then free, for a walking step or for the cadencia on the other foot. It is the base of the cadencia turns.",
+    "leader_does": "A small step forward onto the left. The weight goes back onto the right foot where it stands. Then the weight goes forward onto the left foot again, where it stands, slowly. He never steps back and he takes no second step; the right foot is left free behind him and passes forward next.",
+    "follower_does": "The mirror: a small step back onto her right. Her weight comes forward onto her left foot where it stands. Then her weight goes back onto her right foot again, where it stands. Her left foot is free in front of her and goes back next.",
+    "how_to_lead": "Stop your chest half way through the forward step instead of passing over the foot. Bring your whole body back over the back foot without moving a foot. Then send your chest forward over the front foot again, and only then let the back foot go. Keep the rock small and soft, from the knees, without pushing with the arms.",
+    "how_to_follow": "He comes only half way, so her step back is small. Her weight goes forward with his chest when it goes away, and back with it when it comes again, without a step either time.",
+    "common_mistakes": "Stepping back with the right foot instead of leaving it where it stands; taking a second step with the left foot after the rock; drawing the feet together; a first step so big that she is sent travelling; bouncing up and down.",
+    "how_to_remember_direction": "One step, three weights: forward, back, forward. Then the other foot goes."
+   },
+   "calls": {
+    "l1": [
+     "Left, rock",
+     "Right, change",
+     "Left, forward"
+    ],
+    "l2": "CADENCIA",
+    "tip": {
+     "leader": "Rock, come back, forward again. No second step.",
+     "follower": "Small step back, weight forward, weight back."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "ROCK",
+     "text": "Rock forward onto the left: a small step, and the foot stays there",
+     "lead": {
+      "short": "Half way",
+      "long": "Stop your chest before it passes over the front foot"
+     },
+     "feel": {
+      "short": "Half way, back",
+      "long": "He only comes half way: a small step back"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "cadencia, first quick. Owner: foot forward quick. TEACHER: confirm",
+     "l1": {
+      "leader": "Left, rock",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "CHANGE",
+     "text": "Weight back onto the right foot where it stands: no step back",
+     "lead": {
+      "short": "Axis back",
+      "long": "Bring your whole body back over the back foot; no foot moves"
+     },
+     "feel": {
+      "short": "He goes, shift",
+      "long": "His chest goes away: your weight goes with it onto your front foot; no step"
+     },
+     "leader": "RF change",
+     "follower": "LF change",
+     "verified": false,
+     "note": "cadencia, second quick. Owner: you don't step back, the foot stays forward",
+     "l1": {
+      "leader": "Right, change",
+      "follower": "Left, change"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "FORWARD",
+     "text": "Weight forward onto the left foot again, where it stands, slowly: no step. The right foot is free",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Send your chest forward over the front foot again; no foot moves"
+     },
+     "feel": {
+      "short": "He comes, shift",
+      "long": "His chest comes toward you: your weight goes back onto your back foot where it stands; no step"
+     },
+     "leader": "LF change",
+     "follower": "RF change",
+     "verified": false,
+     "note": "cadencia, the slow. Owner, 2026-12-13: no in-step; the other foot's cadencia follows immediately",
+     "l1": {
+      "leader": "Left, forward",
+      "follower": "Right, change"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/3472425ccc0e3cdb.opus?v=9d306ddd5b61",
+     "duration": 12.065
+    },
+    "what": {
+     "file": "ana/f7bcce84a8273e0b.opus?v=07d31b11059a",
+     "duration": 17.495
+    },
+    "leader_does": {
+     "file": "ana/9cdf9a9503921b67.opus?v=d649a3f0f775",
+     "duration": 16.205
+    },
+    "follower_does": {
+     "file": "ana/c38b810f339c48c4.opus?v=5fe0eba6dcaa",
+     "duration": 12.695
+    },
+    "how_to_lead": {
+     "file": "ana/5fae4e225680931a.opus?v=d2726aec54ef",
+     "duration": 17.305
+    },
+    "how_to_follow": {
+     "file": "ana/382d29e3bf21710b.opus?v=edf724a0b8d9",
+     "duration": 9.5
+    },
+    "common_mistakes": {
+     "file": "ana/5bff1c01d9af8c91.opus?v=7abc4ea4cc11",
+     "duration": 12.525
+    },
+    "how_to_remember_direction": {
+     "file": "ana/efa7c412f0923f09.opus?v=67308bb425d4",
+     "duration": 4.09
+    }
+   },
+   "anim": "anim/cadencia_in_place.anim.json?v=3b923c75d8e0",
+   "anim_steps": "anim/cadencia_in_place.steps.json?v=ef159581443d",
+   "video": "anim/cadencia_in_place.mp4",
+   "explain_persona": "ana"
+  },
+  "cadencia_in_place_right": {
+   "id": "cadencia_in_place_right",
+   "name": "Cadencia (right foot)",
+   "aliases": [
+    "cadencia right",
+    "rock step right"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 4,
+   "explain": {
+    "meaning": "Spanish for cadence: rhythm, or a swaying way of moving. Here it names the rock step, the weight swinging forward and back in time before the walk goes on. Teachers use the word in more than one way.",
+    "what": "A rock inside the walk, quick, quick, slow. The right foot steps forward, the weight comes back, and the weight goes forward onto it again: one step, three shifts of weight. The left foot is then free, for a walking step or for the cadencia on the other foot. It is the base of the cadencia turns.",
+    "leader_does": "A small step forward onto the right. The weight goes back onto the left foot where it stands. Then the weight goes forward onto the right foot again, where it stands, slowly. He never steps back and he takes no second step; the left foot is right free behind him and passes forward next.",
+    "follower_does": "The mirror: a small step back onto her left. Her weight comes forward onto her right foot where it stands. Then her weight goes back onto her left foot again, where it stands. Her right foot is free in front of her and goes back next.",
+    "how_to_lead": "Stop your chest half way through the forward step instead of passing over the foot. Bring your whole body back over the back foot without moving a foot. Then send your chest forward over the front foot again, and only then let the back foot go. Keep the rock small and soft, from the knees, without pushing with the arms.",
+    "how_to_follow": "He comes only half way, so her step back is small. Her weight goes forward with his chest when it goes away, and back with it when it comes again, without a step either time.",
+    "common_mistakes": "Stepping back with the left foot instead of leaving it where it stands; taking a second step with the right foot after the rock; drawing the feet together; a first step so big that she is sent travelling; bouncing up and down.",
+    "how_to_remember_direction": "One step, three weights: forward, back, forward. Then the other foot goes."
+   },
+   "calls": {
+    "l1": [
+     "Right, rock",
+     "Left, change",
+     "Right, forward"
+    ],
+    "l2": "CADENCIA RIGHT FOOT",
+    "tip": {
+     "leader": "Rock, come back, forward again. No second step.",
+     "follower": "Small step back, weight forward, weight back."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "ROCK",
+     "text": "Rock forward onto the right: a small step, and the foot stays there",
+     "lead": {
+      "short": "Half way",
+      "long": "Stop your chest before it passes over the front foot"
+     },
+     "feel": {
+      "short": "Half way, back",
+      "long": "He only comes half way: a small step back"
+     },
+     "leader": "RF fwd",
+     "follower": "LF back",
+     "verified": false,
+     "note": "cadencia, first quick. Owner: foot forward quick. TEACHER: confirm",
+     "l1": {
+      "leader": "Right, rock",
+      "follower": "Left, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "CHANGE",
+     "text": "Weight back onto the left foot where it stands: no step back",
+     "lead": {
+      "short": "Axis back",
+      "long": "Bring your whole body back over the back foot; no foot moves"
+     },
+     "feel": {
+      "short": "He goes, shift",
+      "long": "His chest goes away: your weight goes with it onto your front foot; no step"
+     },
+     "leader": "LF change",
+     "follower": "RF change",
+     "verified": false,
+     "note": "cadencia, second quick. Owner: you don't step back, the foot stays forward",
+     "l1": {
+      "leader": "Left, change",
+      "follower": "Right, change"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "FORWARD",
+     "text": "Weight forward onto the right foot again, where it stands, slowly: no step. The left foot is free",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Send your chest forward over the front foot again; no foot moves"
+     },
+     "feel": {
+      "short": "He comes, shift",
+      "long": "His chest comes toward you: your weight goes back onto your back foot where it stands; no step"
+     },
+     "leader": "RF change",
+     "follower": "LF change",
+     "verified": false,
+     "note": "cadencia, the slow. Owner, 2026-12-13: no in-step; the other foot's cadencia follows immediately",
+     "l1": {
+      "leader": "Right, forward",
+      "follower": "Left, change"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/3472425ccc0e3cdb.opus?v=9d306ddd5b61",
+     "duration": 12.065
+    },
+    "what": {
+     "file": "ana/c419d0414e241397.opus?v=d04c8e4f0caf",
+     "duration": 17.465
+    },
+    "leader_does": {
+     "file": "ana/7e1701c29eb72089.opus?v=a77b9443344b",
+     "duration": 16.105
+    },
+    "follower_does": {
+     "file": "ana/1c7709bd357ae86f.opus?v=98a89ed9d7b6",
+     "duration": 12.86
+    },
+    "how_to_lead": {
+     "file": "ana/5fae4e225680931a.opus?v=d2726aec54ef",
+     "duration": 17.305
+    },
+    "how_to_follow": {
+     "file": "ana/382d29e3bf21710b.opus?v=edf724a0b8d9",
+     "duration": 9.5
+    },
+    "common_mistakes": {
+     "file": "ana/d8f16b64235c1c7d.opus?v=639cd4ee99d4",
+     "duration": 12.6
+    },
+    "how_to_remember_direction": {
+     "file": "ana/efa7c412f0923f09.opus?v=67308bb425d4",
+     "duration": 4.09
+    }
+   },
+   "anim": "anim/cadencia_in_place_right.anim.json?v=f705a10c0fa1",
+   "anim_steps": "anim/cadencia_in_place_right.steps.json?v=4be35ae236d7",
+   "video": "anim/cadencia_in_place_right.mp4",
+   "explain_persona": "ana"
+  },
+  "hesitation": {
+   "id": "hesitation",
+   "name": "Hesitation",
+   "aliases": [
+    "QQS"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 4,
+   "explain": {
+    "meaning": "This is not a Spanish tango word, just the plain English that classes use: the step hesitates. It starts forward, comes back and waits. There is no settled Spanish name for it.",
+    "what": "A check in the walk: the couple starts forward, comes back, and waits with the feet together for a slow before going on.",
+    "leader_does": "A small step forward onto the left. The weight goes back onto the right foot where it stands: the right foot does not move. Then he draws the left foot in beside the right without weight and waits.",
+    "follower_does": "A small step back onto her right. Her weight comes forward onto her left foot where it stands. Then she draws her right foot in beside the left without weight and waits.",
+    "how_to_lead": "Stop the chest half way into the forward step, bring your whole body back over the right foot without moving it, and stay there, upright and still. The stillness is the lead for the wait.",
+    "how_to_follow": "He comes only half way, so her step back is small. Her weight returns with his chest, without a step. She waits because he is still. She goes on when his chest does.",
+    "common_mistakes": "Stepping back with the right foot instead of leaving it where it stands; putting weight on the left when it closes (the next step then has no free foot); fidgeting during the wait; a rock so big that she steps away.",
+    "how_to_remember_direction": "Left foot goes out and comes home empty. The weight ends on the right, where it started, so the left foot leads again."
+   },
+   "calls": {
+    "l1": [
+     "Left, rock",
+     "Right, change",
+     "Left, touch"
+    ],
+    "l2": "HESITATION",
+    "tip": {
+     "leader": "Come back and be still.",
+     "follower": "He is still. Wait with him."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "ROCK",
+     "text": "Rock forward onto the left: a small step",
+     "lead": {
+      "short": "Half way",
+      "long": "Stop your chest before it passes over the front foot"
+     },
+     "feel": {
+      "short": "Half way, back",
+      "long": "He only comes half way: a small step back"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "hesitation (QQS). Owner: a small step forward on the left. TEACHER: confirm",
+     "l1": {
+      "leader": "Left, rock",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "CHANGE",
+     "text": "Weight back onto the right foot where it stands: no step back",
+     "lead": {
+      "short": "Axis back",
+      "long": "Bring your whole body back over the back foot; no foot moves"
+     },
+     "feel": {
+      "short": "He goes, shift",
+      "long": "His chest goes away: your weight goes with it onto your front foot; no step"
+     },
+     "leader": "RF change",
+     "follower": "LF change",
+     "verified": false,
+     "note": "hesitation (QQS). Owner: the weight goes back onto the right. TEACHER: confirm",
+     "l1": {
+      "leader": "Right, change",
+      "follower": "Left, change"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "TOUCH",
+     "text": "Draw the left foot in, no weight, and wait",
+     "lead": {
+      "short": "Stay right",
+      "long": "Stay over the right foot; do not move over the closing foot"
+     },
+     "feel": {
+      "short": "He stays, touch",
+      "long": "His weight has not moved: draw the foot in, no weight"
+     },
+     "leader": "LF close (no weight)",
+     "follower": "RF close (no weight)",
+     "verified": false,
+     "note": "hesitation (QQS). Owner: drawn in with no weight, then a wait. TEACHER: confirm",
+     "l1": {
+      "leader": "Left, touch",
+      "follower": "Right, touch"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/2ac990e625a8c397.opus?v=8f21423b4d08",
+     "duration": 10.985
+    },
+    "what": {
+     "file": "ana/323052c96cebc439.opus?v=4c074e3de580",
+     "duration": 6.885
+    },
+    "leader_does": {
+     "file": "ana/d15ef6320ec64228.opus?v=e01629d0eed0",
+     "duration": 11.07
+    },
+    "follower_does": {
+     "file": "ana/007d8dd0a8613f00.opus?v=000c8f8bc999",
+     "duration": 9.285
+    },
+    "how_to_lead": {
+     "file": "ana/db778e74c092902a.opus?v=1dbd21b9cef5",
+     "duration": 10.37
+    },
+    "how_to_follow": {
+     "file": "ana/dfe2e90087c371c2.opus?v=5f142bed1035",
+     "duration": 9.325
+    },
+    "common_mistakes": {
+     "file": "ana/7c066789ec09a520.opus?v=2da80849a4a9",
+     "duration": 12.015
+    },
+    "how_to_remember_direction": {
+     "file": "ana/558021f115a83e4a.opus?v=f1e0f0a9f653",
+     "duration": 6.715
+    }
+   },
+   "anim": "anim/hesitation.anim.json?v=21e2c559e87f",
+   "anim_steps": "anim/hesitation.steps.json?v=a72b96ac7688",
+   "video": "anim/hesitation.mp4",
+   "explain_persona": "ana"
+  },
+  "forward_ochos": {
+   "id": "forward_ochos",
+   "name": "Forward ochos (in place)",
+   "aliases": [
+    "fwd ochos",
+    "ochos adelante",
+    "front ochos"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 10,
+   "explain": {
+    "meaning": "Spanish for eight. Her feet draw a figure eight on the floor: a step across, a turn, a step back across, a turn. Forward, adelante, because she steps forward into each one.",
+    "what": "The follower walks a figure eight in front of the leader. She steps forward across him, turns on the foot she stands on, and steps forward across him the other way. Here there are four steps, started from the cross. The leader does not stand: he turns to her and steps to the side with each of her steps, giving a little ground, and she comes forward to him.",
+    "leader_does": "He changes weight with every step of hers: left, right, left, right. Before each change he turns on the foot he stands on toward the side she is going to, chest first, to the right, to the left, to the right, and back to the front; then the free foot comes in beside it and steps out to the side, away from her and a little back, and takes the weight. He turns much less than she does. At the end he is square to her and still, his left foot beside the right and free.",
+    "follower_does": "From her crossed left foot her hips turn a little to her left and she steps forward on her right, across him. On the right foot she turns half way round, feet together, and steps forward on her left, across him the other way. The same again, right and then left. Then she turns to face him, with her right foot free beside the left.",
+    "how_to_lead": "Turn your chest, not your arms, and only a little. Let the embrace open a little so that she stands on her own axis. Wait until her weight is on the new foot, turn your chest, and let her finish the pivot before the next step goes anywhere. One thing at a time: turn, then step. Stay over your own foot, or you pull her off hers.",
+    "how_to_follow": "She steps, arrives on the foot, and waits. When his chest turns, her chest goes with it, then her hips, then the free leg: the turn starts at the top and the feet come last, together. Only then does she step. Her upper body stays toward him the whole time. The turning is below the waist, and her hips stay level.",
+    "common_mistakes": "For the leader: turning her with the arms. Leading the next turn before her weight has arrived. Leaning toward her as she passes. For the follower: turning by herself because she knows an ocho is coming. Stepping and turning at once. Swinging the free leg wide instead of bringing the feet together as she turns. Turning the shoulders away from him.",
+    "how_to_remember_direction": "From the cross her right foot is free, so the first step is on her right and goes to your right. After that she alternates. You step on the other foot each time: your left when she steps on her right. Four steps end on her left foot in front of you, which leaves her right foot free for the resolution, and yours is the left."
+   },
+   "calls": {
+    "l1": [
+     "Left, ocho",
+     "Right, ocho",
+     "Left, ocho",
+     "Right, ocho",
+     "Left, face"
+    ],
+    "l2": "FORWARD OCHOS",
+    "tip": {
+     "leader": "Turn to her. Step to the side. Wait.",
+     "follower": "Arrive. Then turn. Then step."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Turn to the right on your right foot; the left foot steps out to your left and takes your weight: she pivots and steps across you to your right",
+     "lead": {
+      "short": "Chest turns right",
+      "long": "Turn to the right on your standing foot, chest first, slowly; she turns under it. Then step to the side"
+     },
+     "feel": {
+      "short": "He turns, pivot",
+      "long": "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"
+     },
+     "leader": "LF side L pivot -40°",
+     "follower": "RF fwd pivot +40°",
+     "verified": false,
+     "note": "fwd ochos x4: first. He turns 40 degrees to the right and steps 16 cm to his left. Owner, 2026-12-13: parallel, step every ocho. OWNER / TEACHER: toward his right first?",
+     "l1": {
+      "leader": "Left, ocho",
+      "follower": "Right, forward"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Turn to the left on your left foot; the right foot steps out to your right and a little back from where it stands, and takes your weight: she pivots and steps across you to your left",
+     "lead": {
+      "short": "Chest turns left",
+      "long": "Turn to the left on your standing foot, chest first, slowly; she turns under it. Then step to the side"
+     },
+     "feel": {
+      "short": "He turns, pivot",
+      "long": "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"
+     },
+     "leader": "RF side R pivot +70°",
+     "follower": "LF fwd pivot -98°",
+     "verified": false,
+     "note": "fwd ochos x4: second. He turns 70 degrees to the left and steps 18 cm to his right, 24 back, the foot not coming in first. Owner, 2026-12-13: he STEPS to the side; 2026-12-07: doesn't collect",
+     "l1": {
+      "leader": "Right, ocho",
+      "follower": "Left, forward"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Turn to the right on your right foot; the left foot steps out to your left and a little back from where it stands, and takes your weight: she pivots and steps across to your right",
+     "lead": {
+      "short": "Chest turns right",
+      "long": "Turn to the right on your standing foot, chest first, slowly; she turns under it. Then step to the side"
+     },
+     "feel": {
+      "short": "He turns, pivot",
+      "long": "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"
+     },
+     "leader": "LF side L pivot -70°",
+     "follower": "RF fwd pivot +116°",
+     "verified": false,
+     "note": "fwd ochos x4: third. He turns 70 degrees to the right and steps 18 cm to his left, 24 back",
+     "l1": {
+      "leader": "Left, ocho",
+      "follower": "Right, forward"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Turn back to the front on your left foot; the right foot steps out to your right and back from where it stands, and takes your weight: she pivots and steps in front of you; the embrace closes",
+     "lead": {
+      "short": "Chest turns left",
+      "long": "Turn to the left on your standing foot, chest first, slowly; she turns under it. Then step to the side"
+     },
+     "feel": {
+      "short": "He turns, pivot",
+      "long": "His chest turns: pivot on the foot you stand on to stay facing it, then step forward across him"
+     },
+     "leader": "RF side R pivot +40°",
+     "follower": "LF fwd pivot -148°",
+     "verified": false,
+     "note": "fwd ochos x4: fourth. He turns back to the front and steps 14 cm to his right, 32 back; she steps in to him and ends in front of him",
+     "l1": {
+      "leader": "Right, ocho",
+      "follower": "Left, forward"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "FACE",
+     "text": "Chest square to her and still: she turns to face you. Your left foot comes in beside the right, free",
+     "lead": {
+      "short": "Upright, stop",
+      "long": "Come upright over the closing foot and stop"
+     },
+     "feel": {
+      "short": "He stops, face",
+      "long": "His chest is square and still: turn to face him, feet together, and wait"
+     },
+     "leader": "LF close (no weight)",
+     "follower": "LF pivot pivot +90° (no weight)",
+     "verified": false,
+     "note": "(4.5): read as the last quarter turn to face him. TEACHER: what is the half?",
+     "l1": {
+      "leader": "Left, face",
+      "follower": "Pivot"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/484d2c4a6a1215ff.opus?v=23a44c588e6b",
+     "duration": 10.67
+    },
+    "what": {
+     "file": "ana/a65b8a47d0781b4a.opus?v=614205b0a5cd",
+     "duration": 19.31
+    },
+    "leader_does": {
+     "file": "ana/d5c9f2aff6e942d1.opus?v=ab862e4a3f64",
+     "duration": 23.855
+    },
+    "follower_does": {
+     "file": "ana/6ff44ec6861b47ab.opus?v=6579754f91b3",
+     "duration": 18.37
+    },
+    "how_to_lead": {
+     "file": "ana/9ef967da5f066d5d.opus?v=7dccc19c1f82",
+     "duration": 18.325
+    },
+    "how_to_follow": {
+     "file": "ana/d77173679076ee89.opus?v=158975e21d35",
+     "duration": 17.95
+    },
+    "common_mistakes": {
+     "file": "ana/090150f3cf9527cb.opus?v=8904e1e4eaf5",
+     "duration": 19.74
+    },
+    "how_to_remember_direction": {
+     "file": "ana/3ea9671523035f28.opus?v=663691fedace",
+     "duration": 18.275
+    }
+   },
+   "anim": "anim/forward_ochos.anim.json?v=aa39f200bb6e",
+   "anim_steps": "anim/forward_ochos.steps.json?v=6e304199416d",
+   "video": "anim/forward_ochos.mp4",
+   "explain_persona": "ana"
+  },
+  "cadencia_left_turn": {
+   "id": "cadencia_left_turn",
+   "name": "Cadencia turn to the left (a quarter)",
+   "aliases": [
+    "cadencia left",
+    "rock turn",
+    "cadencia turn",
+    "cadencia giro"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 6,
+   "explain": {
+    "meaning": "Cadencia is Spanish for cadence: the weight swinging forward and back in time. Here the swing turns. English-speaking teachers call it a rock turn.",
+    "what": "One cadencia that turns. The couple rocks forward; the leader's back foot, instead of taking the weight where it stands, steps out to the side and the couple turns on it; a step forward finishes a quarter to the leader's left; then the feet come together. Do it again for a half turn. The half turn in one go is its own figure.",
+    "leader_does": "A small step forward onto the left. The right foot, now free behind him, steps out to the side and he turns to the left on it. The left foot steps forward, still turning, and the right foot closes. The right foot goes out from where it stands: it does not come in beside the left first, where her foot is.",
+    "follower_does": "The mirror: back onto her right, a step to the side on her left as he steps to the side, back onto her right, close. She stays in front of him.",
+    "how_to_lead": "The chest turns first and keeps turning; the feet go where the turned body puts them. Keep her in front of you. One swing, forward, side, forward, like a single breath: do not stop on each foot.",
+    "how_to_follow": "She goes with his chest: back when it comes, forward when it goes, round as it turns. She does not decide how far the turn goes.",
+    "common_mistakes": "Rocking many times with a small turn each time, so it looks like hopping from foot to foot; bringing the back foot in toward her feet before it steps out; turning the shoulders and leaving the feet behind; big steps, so the couple travels; pulling her round with the arms; stopping between the steps.",
+    "how_to_remember_direction": "Left foot forward, turn to the left. Forward, side, forward, close."
+   },
+   "calls": {
+    "l1": [
+     "Left, rock",
+     "Right, side",
+     "Left, forward",
+     "Right, close"
+    ],
+    "l2": "CADENCIA LEFT",
+    "tip": {
+     "leader": "One swing. The chest turns first.",
+     "follower": "Go with his chest, round too."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "ROCK",
+     "text": "Rock forward onto the left: a small step, as in the cadencia. The right foot stays behind, free",
+     "lead": {
+      "short": "Half way",
+      "long": "Stop your chest before it passes over the front foot"
+     },
+     "feel": {
+      "short": "Half way, back",
+      "long": "He only comes half way: a small step back"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "the cadencia's first step. TEACHER: does the turn start here or on the next step?",
+     "l1": {
+      "leader": "Left, rock",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "SIDE",
+     "text": "The right foot, free behind you, steps out to the side from where it is and takes your weight; turn left on it. It does not come in toward her feet first",
+     "lead": {
+      "short": "Side, turning",
+      "long": "Take your body over the right foot as your chest turns left; do not stop between the steps"
+     },
+     "feel": {
+      "short": "Side, round",
+      "long": "His chest goes to the side and turns: step to the side with your left foot and turn with him"
+     },
+     "leader": "RF side R pivot +45°",
+     "follower": "LF side L pivot +45°",
+     "verified": false,
+     "note": "owner, 2026-12-13: when the back foot loses the weight it does a step to the side. Size and angle are guesses",
+     "l1": {
+      "leader": "Right, side",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "FORWARD",
+     "text": "Forward onto the left again, slowly, still turning: the quarter turn is done as the weight arrives",
+     "lead": {
+      "short": "Forward, finish",
+      "long": "Take your body forward over the left foot and let the turn run out over the whole slow count"
+     },
+     "feel": {
+      "short": "Back, round him",
+      "long": "He comes forward and turns: step back and round him, slowly, and arrive with him"
+     },
+     "leader": "LF fwd pivot +45°",
+     "follower": "RF back pivot +45°",
+     "verified": false,
+     "note": "count is a guess",
+     "l1": {
+      "leader": "Left, forward",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "CLOSE",
+     "text": "The right foot comes in beside the left, slowly, and takes the weight",
+     "lead": {
+      "short": "Upright, together",
+      "long": "Come upright over the closing foot, square to her"
+     },
+     "feel": {
+      "short": "He closes, close",
+      "long": "His chest is square and settles: your left foot comes in beside the right and takes the weight"
+     },
+     "leader": "RF close",
+     "follower": "LF close",
+     "verified": false,
+     "note": "the close is a guess: the lesson clip ends the turn with the feet together",
+     "l1": {
+      "leader": "Right, close",
+      "follower": "Left, close"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/953f72fa26f91836.opus?v=4a25cbda36bc",
+     "duration": 9.015
+    },
+    "what": {
+     "file": "ana/46f0be4194566e6f.opus?v=326d486a9c40",
+     "duration": 18.74
+    },
+    "leader_does": {
+     "file": "ana/72474dbe04f36bc5.opus?v=a3ea003a41d0",
+     "duration": 17.055
+    },
+    "follower_does": {
+     "file": "ana/9d40f2260907c8d2.opus?v=49704387c2ec",
+     "duration": 8.005
+    },
+    "how_to_lead": {
+     "file": "ana/747e7ddf740b6d8c.opus?v=67c3e6e0c77b",
+     "duration": 11.41
+    },
+    "how_to_follow": {
+     "file": "ana/1126d3ff0402cc7b.opus?v=82a8baad0841",
+     "duration": 7.69
+    },
+    "common_mistakes": {
+     "file": "ana/7db711a496d3130c.opus?v=57a2e2694b7f",
+     "duration": 16.99
+    },
+    "how_to_remember_direction": {
+     "file": "ana/21876c86d7b0e49c.opus?v=3d6ce3e4b186",
+     "duration": 4.055
+    }
+   },
+   "anim": "anim/cadencia_left_turn.anim.json?v=288f42b55108",
+   "anim_steps": "anim/cadencia_left_turn.steps.json?v=a10969c610b5",
+   "video": "anim/cadencia_left_turn.mp4",
+   "explain_persona": "ana"
+  },
+  "back_ochos": {
+   "id": "back_ochos",
+   "name": "Back ochos (in place)",
+   "aliases": [
+    "back ochos",
+    "ochos atras",
+    "backward ochos"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 10,
+   "explain": {
+    "meaning": "Spanish for eight, and atras, backward: her feet draw the figure eight stepping backward into each loop.",
+    "what": "The follower draws a figure eight in front of the leader, going backward. She steps back across him, turns half way round on the foot she stands on with her feet together, and steps back across him the other way. Four steps here. The leader stays near his spot.",
+    "leader_does": "He steps with every one of her steps: to the left, to the right, to the left, to the right. While she turns, his free foot comes in beside the foot he stands on; as she steps back, it steps out to the side she steps to, and his weight goes onto it. His chest turns toward that side: left, right, left, and back to the front. At the end the left foot comes in, and he is square to her and still, left foot free.",
+    "follower_does": "Her hips turn a quarter to her left on her left foot and she steps back on her right, across him. On the right foot she turns half way round, feet together, and steps back on her left, across him the other way. The same again, right and then left. Then she turns to face him, with her right foot free beside the left.",
+    "how_to_lead": "Turn your chest, not your arms. Let the embrace open a little so that she stands on her own axis, and stay on yours. Wait until her weight has arrived, turn your chest, and let her finish the pivot before anything else happens. If you hurry her, she steps without turning, and it is a walk, not an ocho.",
+    "how_to_follow": "She arrives on the foot and waits. When his chest turns, her chest goes with it, then her hips, then the free leg, which stays beside the standing foot through the turn. She turns all the way before she steps, so that the step goes straight back from where her hips now face. Her chest stays toward him and her hips stay level.",
+    "common_mistakes": "For the leader: turning her with the arms; leaning toward her; leading the next turn before she has arrived. For the follower: stepping before the pivot is finished, so the step goes diagonally and the eight becomes a walk; turning the shoulders and the head away from him; letting the free hip drop; swinging the free leg wide instead of keeping the feet together.",
+    "how_to_remember_direction": "Your chest turns left and she steps back to your left; then right. Your weight goes to the side she steps to. She starts on her right foot."
+   },
+   "calls": {
+    "l1": [
+     "Left, ocho",
+     "Right, ocho",
+     "Left, ocho",
+     "Right, ocho",
+     "Left, face"
+    ],
+    "l2": "BACK OCHOS",
+    "tip": {
+     "leader": "Turn your chest. Then wait.",
+     "follower": "Turn all the way. Then step."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Chest to the left and a small step to the left onto your left foot: she pivots and steps back, across to your left",
+     "lead": {
+      "short": "Chest turns left",
+      "long": "Turn your chest to the left over your standing foot, slowly; she turns under it"
+     },
+     "feel": {
+      "short": "He turns, pivot",
+      "long": "His chest turns: pivot on the foot you stand on, feet together, then step back behind yourself, across him"
+     },
+     "leader": "LF side L",
+     "follower": "RF back pivot +90°",
+     "verified": false,
+     "note": "first ocho; his side step (20 cm) is a guess",
+     "l1": {
+      "leader": "Left, ocho",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Chest to the right; your right foot comes in beside the left while she pivots, then steps out to the right as she steps back, across to your right",
+     "lead": {
+      "short": "Chest turns right",
+      "long": "Turn your chest to the right over your standing foot, slowly; she turns under it"
+     },
+     "feel": {
+      "short": "He turns, pivot",
+      "long": "His chest turns: pivot on the foot you stand on, feet together, then step back behind yourself, across him"
+     },
+     "leader": "RF side R",
+     "follower": "LF back pivot -180°",
+     "verified": false,
+     "note": "second ocho: a half turn on her right foot; he collects while she turns and steps out with her step (lesson video B, the feet)",
+     "l1": {
+      "leader": "Right, ocho",
+      "follower": "Left, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Chest to the left; your left foot comes in beside the right while she pivots, then steps out to the left as she steps back, across to your left",
+     "lead": {
+      "short": "Chest turns left",
+      "long": "Turn your chest to the left over your standing foot, slowly; she turns under it"
+     },
+     "feel": {
+      "short": "He turns, pivot",
+      "long": "His chest turns: pivot on the foot you stand on, feet together, then step back behind yourself, across him"
+     },
+     "leader": "LF side L",
+     "follower": "RF back pivot +180°",
+     "verified": false,
+     "note": "third ocho",
+     "l1": {
+      "leader": "Left, ocho",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Chest back to the front; your right foot comes in while she pivots and steps out to the right as she steps back in front of you; the embrace closes",
+     "lead": {
+      "short": "Chest to front",
+      "long": "Bring your chest back to the front; she comes back in front of you"
+     },
+     "feel": {
+      "short": "He turns, pivot",
+      "long": "His chest turns: pivot on the foot you stand on, feet together, then step back behind yourself, in front of him"
+     },
+     "leader": "RF side R",
+     "follower": "LF back pivot -180°",
+     "verified": false,
+     "note": "fourth: she ends in front of him",
+     "l1": {
+      "leader": "Right, ocho",
+      "follower": "Left, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "FACE",
+     "text": "Chest square to her and still: she turns to face you. Your left foot comes in beside the right and stays free",
+     "lead": {
+      "short": "Upright, stop",
+      "long": "Come upright over the closing foot and stop"
+     },
+     "feel": {
+      "short": "He stops, face",
+      "long": "His chest is square and still: turn to face him, feet together, and wait"
+     },
+     "leader": "LF close (no weight)",
+     "follower": "LF pivot pivot +90° (no weight)",
+     "verified": false,
+     "note": "the last quarter turn to face him, as in the forward ochos: a guess",
+     "l1": {
+      "leader": "Left, face",
+      "follower": "Pivot"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/71be755a12ddf802.opus?v=3288dda638cf",
+     "duration": 5.58
+    },
+    "what": {
+     "file": "ana/6358c7ebc6832266.opus?v=05d59fe9f914",
+     "duration": 14.5
+    },
+    "leader_does": {
+     "file": "ana/860f22242794df0c.opus?v=a26c0c83aea6",
+     "duration": 22.075
+    },
+    "follower_does": {
+     "file": "ana/4f4da09ec2be0fb1.opus?v=dc47c19198ea",
+     "duration": 17.645
+    },
+    "how_to_lead": {
+     "file": "ana/d5f720b39882115f.opus?v=8a1d5f9b1eae",
+     "duration": 17.635
+    },
+    "how_to_follow": {
+     "file": "ana/512d5e5700faa389.opus?v=bbd436f945ce",
+     "duration": 18.65
+    },
+    "common_mistakes": {
+     "file": "ana/3ab8031cf3ffbead.opus?v=2ddd8af2c6fb",
+     "duration": 19.645
+    },
+    "how_to_remember_direction": {
+     "file": "ana/227b45d4a596a3a6.opus?v=999879aaefd3",
+     "duration": 7.85
+    }
+   },
+   "anim": "anim/back_ochos.anim.json?v=90107bfb716b",
+   "anim_steps": "anim/back_ochos.steps.json?v=b293102db990",
+   "video": "anim/back_ochos.mp4",
+   "explain_persona": "ana"
+  },
+  "cadencia_left_half_turn": {
+   "id": "cadencia_left_half_turn",
+   "name": "Cadencia turn to the left (a half)",
+   "aliases": [
+    "cadencia left",
+    "rock turn",
+    "cadencia izquierda",
+    "half turn"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 6,
+   "explain": {
+    "meaning": "Cadencia is Spanish for cadence: the weight swinging forward and back in time. Izquierda, left. English-speaking teachers call this the rock turn to the left.",
+    "what": "A half turn made out of the cadencia: a rock forward, then side, forward, side, turning left on each of the three. The couple ends facing the other way.",
+    "leader_does": "He rocks forward onto the left. The right foot, free behind him, steps out to the side and he turns left on it. The left foot steps forward, still turning. The right foot steps out to the side again and finishes the turn. The right foot never comes in beside the left on its way, where her foot is.",
+    "follower_does": "She goes round him: a step back on her right, a step to the side on her left, a step back on her right, a step to the side on her left, turning with him each time. Her steps are bigger than his, because she is on the outside of the turn.",
+    "how_to_lead": "Turn the whole body, chest and hips together, and keep her in front of your chest all the way round. Stay over your own feet and keep your steps small: you are the centre. The turn is even, not three jerks.",
+    "how_to_follow": "She stays in front of his chest. As it turns it takes her round, and her feet go where that puts her. She does not pull in toward him or lean out.",
+    "common_mistakes": "For the leader: big steps, so the centre wanders; turning the shoulders and leaving the hips; hauling her round with the right arm; stopping the turn between steps. For the follower: cutting across instead of going round; getting ahead of his chest.",
+    "how_to_remember_direction": "Left foot forward, turn to the left: forward, side, forward, side."
+   },
+   "calls": {
+    "l1": [
+     "Left, rock",
+     "Right, side",
+     "Left, forward",
+     "Right, side"
+    ],
+    "l2": "CADENCIA HALF LEFT",
+    "tip": {
+     "leader": "You are the centre. Small steps.",
+     "follower": "Stay in front of his chest."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "ROCK",
+     "text": "Rock forward onto the left: a small step, as in the cadencia. The right foot stays behind, free",
+     "lead": {
+      "short": "Half way",
+      "long": "Stop your chest before it passes over the front foot"
+     },
+     "feel": {
+      "short": "Half way, back",
+      "long": "He only comes half way: a small step back"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "video: left forward, the couple already turning",
+     "l1": {
+      "leader": "Left, rock",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "SIDE",
+     "text": "The right foot, free behind you, steps out to the side from where it is and takes your weight; turn left on it",
+     "lead": {
+      "short": "Side, turning",
+      "long": "Take your body over the right foot as your chest turns left; do not stop between the steps"
+     },
+     "feel": {
+      "short": "He turns, round",
+      "long": "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"
+     },
+     "leader": "RF side R pivot +60°",
+     "follower": "LF side L pivot +60°",
+     "verified": false,
+     "note": "owner, 2026-12-13: when the back foot loses the weight it does a step to the side",
+     "l1": {
+      "leader": "Right, side",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "FORWARD",
+     "text": "Left foot forward, slowly, still turning left, and take the weight",
+     "lead": {
+      "short": "Axis forward, turning",
+      "long": "Take your body over the front foot while your chest turns left; the foot comes round under you"
+     },
+     "feel": {
+      "short": "He turns, round",
+      "long": "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"
+     },
+     "leader": "LF fwd pivot +60°",
+     "follower": "RF back pivot +60°",
+     "verified": false,
+     "note": "video: forward again",
+     "l1": {
+      "leader": "Left, forward",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "SIDE",
+     "text": "The right foot steps out to the side again and takes your weight: the half turn is done, you face the other way",
+     "lead": {
+      "short": "Side, finish",
+      "long": "Take your body over the right foot, let the turn run out, and come upright"
+     },
+     "feel": {
+      "short": "Side, round",
+      "long": "His chest goes to the side and turns: step to the side with your left foot and arrive with him"
+     },
+     "leader": "RF side R pivot +60°",
+     "follower": "LF side L pivot +60°",
+     "verified": false,
+     "note": "a guess: a side step again, not the video's collect. TEACHER: does it end closed?",
+     "l1": {
+      "leader": "Right, side",
+      "follower": "Left, side"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/eeeca1f733304c03.opus?v=3c42a2e001ca",
+     "duration": 9.83
+    },
+    "what": {
+     "file": "ana/6c0fc754280feb95.opus?v=0519cdf2dddd",
+     "duration": 9.345
+    },
+    "leader_does": {
+     "file": "ana/cb2be2d6a4a3b55e.opus?v=9319e7a58c17",
+     "duration": 17.4
+    },
+    "follower_does": {
+     "file": "ana/cd6d41022a7ca1f8.opus?v=a65160f5b634",
+     "duration": 13.29
+    },
+    "how_to_lead": {
+     "file": "ana/d645aaa45f7dd392.opus?v=8a2b3a5b1191",
+     "duration": 11.805
+    },
+    "how_to_follow": {
+     "file": "ana/5d2bd3ce9d485ecd.opus?v=6cf41cf1c94a",
+     "duration": 8.05
+    },
+    "common_mistakes": {
+     "file": "ana/5eb6679cfda3b7cd.opus?v=76f356a4edae",
+     "duration": 13.695
+    },
+    "how_to_remember_direction": {
+     "file": "ana/52d18c44a3ae98c4.opus?v=cf91ba391dab",
+     "duration": 3.9
+    }
+   },
+   "anim": "anim/cadencia_left_half_turn.anim.json?v=b19de475c2fa",
+   "anim_steps": "anim/cadencia_left_half_turn.steps.json?v=0f0782215a17",
+   "video": "anim/cadencia_left_half_turn.mp4",
+   "explain_persona": "ana"
+  },
+  "travelling_back_ochos": {
+   "id": "travelling_back_ochos",
+   "name": "Back ochos (travelling, the zigzag)",
+   "aliases": [
+    "zigzag",
+    "zig zag",
+    "travelling ochos",
+    "walking ochos",
+    "travelling back ochos",
+    "back ochos"
+   ],
+   "verified": false,
+   "system": "parallel",
+   "system_line": "Parallel system",
+   "lead_in": null,
+   "counts": 8,
+   "explain": {
+    "meaning": "English, for the path the leader walks. For the follower these are back ochos (ocho, eight; atras, backward) that travel instead of staying on the spot.",
+    "what": "The couple travels along the line of dance. The leader walks forward stepping out to the left and to the right in turn. The follower goes backward in front of him, and before each step her hips turn well round on the foot she stands on, so that her feet draw the eight while the couple travels. It ends with the leader beside her, ready to walk her to the cross.",
+    "leader_does": "Slow, slow: left foot forward and out to the left, right foot forward and out to the right. Slow: left foot forward and further out to the left, which brings him beside her. Slow: right foot forward outside partner, and he stops there (the check). His chest turns toward the side he is stepping to and faces her on the last step.",
+    "follower_does": "Before each step her hips turn on the foot she stands on, away from the foot that is about to go, and she steps back: right, left, right, left. Her chest stays toward him. On the last step she turns only half as far and ends facing him.",
+    "how_to_lead": "Turn your chest first and let her finish turning; then step, out to that side. Your chest turns her and your step carries her back: you take her along, she does not walk away from you. If you step before she has turned you walk into her.",
+    "how_to_follow": "She waits on the foot, turns when his chest turns, and then reaches back. She does not hurry backward to make room.",
+    "common_mistakes": "For the leader: stepping straight forward, into her; stepping before her pivot is done; big steps. For the follower: stepping back without turning; turning the shoulders with the hips; running away from him.",
+    "how_to_remember_direction": "Your left foot is free, so the first step is the left and goes out to the left. She starts with her right, back."
+   },
+   "calls": {
+    "l1": [
+     "Left, ocho",
+     "Right, ocho",
+     "Left, ocho",
+     "Right, out"
+    ],
+    "l2": "ZIGZAG",
+    "tip": {
+     "leader": "Chest first. Wait. Then step out.",
+     "follower": "Turn. Then reach back."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Left foot forward and out to the left, chest turning left: she pivots and steps back",
+     "lead": {
+      "short": "Chest turns left",
+      "long": "Turn your chest to the left over your standing foot, slowly; she turns under it"
+     },
+     "feel": {
+      "short": "He turns, back",
+      "long": "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back pivot +65°",
+     "verified": false,
+     "note": "the rule: start QQ on the diagonal (LF); a slow here (owner, 2026-12-13: All slows). Owner: I step out, L step left",
+     "l1": {
+      "leader": "Left, ocho",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Right foot forward and out to the right, chest turning right: she pivots and steps back",
+     "lead": {
+      "short": "Chest turns right",
+      "long": "Turn your chest to the right over your standing foot, slowly; she turns under it"
+     },
+     "feel": {
+      "short": "He turns, back",
+      "long": "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"
+     },
+     "leader": "RF fwd",
+     "follower": "LF back pivot -140°",
+     "verified": false,
+     "note": "the rule's second quick; a slow here (owner, 2026-12-13: All slows). Owner: then right, not straight forward",
+     "l1": {
+      "leader": "Right, ocho",
+      "follower": "Left, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OCHO",
+     "text": "Left foot forward and well out to the left, slowly, chest turning left: you come beside her",
+     "lead": {
+      "short": "Chest turns left",
+      "long": "Turn your chest to the left over your standing foot, slowly; she turns under it"
+     },
+     "feel": {
+      "short": "He turns, back",
+      "long": "His chest turns: pivot on the foot you stand on to stay facing it, then step back behind yourself, across him"
+     },
+     "leader": "LF fwd outside right",
+     "follower": "RF back pivot +135° outside right",
+     "verified": false,
+     "note": "further out than the first two, so that the next step goes outside partner: my choice",
+     "l1": {
+      "leader": "Left, ocho",
+      "follower": "Right, out"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OUT",
+     "text": "Right foot forward outside partner, past her right hip, and check: stop there. Chest stays on her",
+     "lead": {
+      "short": "Chest on her",
+      "long": "Your feet go outside her; your chest keeps facing her"
+     },
+     "feel": {
+      "short": "Face him, back",
+      "long": "He is beside you: chest to him, feet straight back"
+     },
+     "leader": "RF fwd outside right",
+     "follower": "LF back pivot -60° outside right",
+     "verified": false,
+     "note": "the rule: end with check, RF outside partner, to cross. TEACHER: what is the check exactly?",
+     "l1": {
+      "leader": "Right, out",
+      "follower": "Left, out"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/5c6a4b8c22de1015.opus?v=51ab24046457",
+     "duration": 9.045
+    },
+    "what": {
+     "file": "ana/e30f8518aa50f54a.opus?v=a4ea5d223430",
+     "duration": 19.39
+    },
+    "leader_does": {
+     "file": "ana/6126e62d184095c3.opus?v=21ec7446d2c4",
+     "duration": 19.28
+    },
+    "follower_does": {
+     "file": "ana/414edcf0658b345c.opus?v=ae1af805aacd",
+     "duration": 14.225
+    },
+    "how_to_lead": {
+     "file": "ana/64f54d9618320249.opus?v=9def2ee5f685",
+     "duration": 12.88
+    },
+    "how_to_follow": {
+     "file": "ana/da30beb24941281f.opus?v=020476f31c6b",
+     "duration": 6.295
+    },
+    "common_mistakes": {
+     "file": "ana/664d464e932a491a.opus?v=82b142071456",
+     "duration": 11.16
+    },
+    "how_to_remember_direction": {
+     "file": "ana/9e68659680296176.opus?v=18da96087f37",
+     "duration": 6.1
+    }
+   },
+   "anim": "anim/travelling_back_ochos.anim.json?v=eda13e736ccf",
+   "anim_steps": "anim/travelling_back_ochos.steps.json?v=5627da10e184",
+   "video": "anim/travelling_back_ochos.mp4",
+   "explain_persona": "ana"
+  },
+  "cadencia_right_turn": {
+   "id": "cadencia_right_turn",
+   "name": "Cadencia turn to the right (with the hook)",
+   "aliases": [
+    "cadencia right",
+    "right turn",
+    "hook turn",
+    "cadencia derecha"
+   ],
+   "verified": false,
+   "system": "parallel-solo",
+   "system_line": "Parallel system; she steps alone in the middle",
+   "lead_in": "walk_in",
+   "counts": 8,
+   "explain": {
+    "meaning": "Cadencia is Spanish for cadence, the weight swinging in time; derecha, right. The hook is what English-speaking dancers call the foot placed behind the other before a turn on the spot.",
+    "what": "A half turn to the right, entered from the walk: travel first, then the hook. The leader steps forward, hooks his right foot behind his left, takes the weight on it and turns on both feet, and the turn itself uncrosses them. The follower walks round him.",
+    "leader_does": "Left foot forward out of the walk, a shorter step. The right foot hooks behind the left and takes the weight. Then he turns to the right with both feet on the floor, heels just off it, until he faces the other way and his feet are side by side again, his weight on the right. He draws the left foot in without weight.",
+    "follower_does": "A small step back on her right. She changes onto her left as he hooks. Then she goes round him to her left: a step forward, a step to the side, a step back, a step to the side, always facing him. She draws her right foot in without weight.",
+    "how_to_lead": "Be over your own feet before you turn, and turn the whole body, not the shoulders. Do not pull her round: your chest turns, she stays in front of it. Keep the turn even so that her four steps are the same size.",
+    "how_to_follow": "She stays in front of his chest at the same distance all the way round, stepping round him rather than toward him. She does not rush ahead of the turn.",
+    "common_mistakes": "For the leader: hooking too far behind and losing balance; turning the shoulders first; hauling her round with the right arm; ending with the weight between the feet instead of on the right. For the follower: cutting in close to him; steps of different sizes; turning her back to him.",
+    "how_to_remember_direction": "Left foot forward, right foot hooks behind it and takes the weight, turn to the right: toward the foot that hooked. The turn undoes the hook."
+   },
+   "calls": {
+    "l1": [
+     "Left, forward",
+     "Right, hook",
+     "Right, pivot",
+     "Right, pivot",
+     "Right, pivot",
+     "Right, pivot",
+     "Left, touch"
+    ],
+    "l2": "CADENCIA RIGHT",
+    "tip": {
+     "leader": "Hook, weight on it. Then turn.",
+     "follower": "Round him, not toward him."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "FORWARD",
+     "text": "Left foot forward, a walking step: you are still travelling",
+     "lead": {
+      "short": "Half way",
+      "long": "Stop your chest before it passes over the front foot"
+     },
+     "feel": {
+      "short": "Half way, back",
+      "long": "He only comes half way: a small step back"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "owner: you put your left foot forward",
+     "l1": {
+      "leader": "Left, forward",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "HOOK",
+     "text": "Hook the right foot behind the left and take the weight on it",
+     "lead": {
+      "short": "Onto the hook",
+      "long": "Let your body settle onto the hooked foot; your chest stays facing her"
+     },
+     "feel": {
+      "short": "He shifts, shift",
+      "long": "His body settles over the other foot: change at the same moment"
+     },
+     "leader": "RF cross behind",
+     "follower": "LF change",
+     "verified": false,
+     "note": "owner: then hook your right; 'Yes you change weight'. Her change with it: a guess; it lands across her right foot",
+     "l1": {
+      "leader": "Right, hook",
+      "follower": "Left, change"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "Turn to the right on both feet: she steps forward, round you",
+     "lead": {
+      "short": "Whole body right",
+      "long": "Turn your whole body to the right on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "He turns, round",
+      "long": "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"
+     },
+     "leader": "RF pivot pivot -45° (no weight)",
+     "follower": "RF fwd turn -45°",
+     "verified": false,
+     "note": "owner: rotate in place. Her steps are a guess",
+     "l1": {
+      "leader": "Right, pivot",
+      "follower": "Right, forward"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "Keep turning right on both feet: she steps to the side, round you",
+     "lead": {
+      "short": "Whole body right",
+      "long": "Turn your whole body to the right on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "He turns, round",
+      "long": "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"
+     },
+     "leader": "RF pivot pivot -45° (no weight)",
+     "follower": "LF side L turn -45°",
+     "verified": false,
+     "note": "her step: a guess",
+     "l1": {
+      "leader": "Right, pivot",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "Keep turning right on both feet: she steps back, round you",
+     "lead": {
+      "short": "Whole body right",
+      "long": "Turn your whole body to the right on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "He turns, round",
+      "long": "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"
+     },
+     "leader": "RF pivot pivot -45° (no weight)",
+     "follower": "RF back turn -45°",
+     "verified": false,
+     "note": "her step: a guess",
+     "l1": {
+      "leader": "Right, pivot",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "The last of the turn: your feet have come uncrossed and you are over the right again; she steps to the side",
+     "lead": {
+      "short": "Whole body right",
+      "long": "Turn your whole body to the right on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "He turns, round",
+      "long": "His chest turns and takes you round him: turn on the foot you stand on and step where it puts you"
+     },
+     "leader": "RF pivot pivot -45° (no weight)",
+     "follower": "LF side L turn -45°",
+     "verified": false,
+     "note": "half a turn in all: asked, not answered",
+     "l1": {
+      "leader": "Right, pivot",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "TOUCH",
+     "text": "Close left to right with no weight: the left stays free",
+     "lead": {
+      "short": "Stay right",
+      "long": "Stay over the right foot; do not move over the closing foot"
+     },
+     "feel": {
+      "short": "He stays, touch",
+      "long": "His weight has not moved: draw the foot in, no weight"
+     },
+     "leader": "LF close (no weight)",
+     "follower": "RF close (no weight)",
+     "verified": false,
+     "note": "my ending: feet together, his left and her right free. TEACHER: how does it end?",
+     "l1": {
+      "leader": "Left, touch",
+      "follower": "Right, touch"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/abc1d904fb3d6a4a.opus?v=4333363a1c17",
+     "duration": 11.325
+    },
+    "what": {
+     "file": "ana/7d497b4693ddeb00.opus?v=6c76d0242406",
+     "duration": 14.45
+    },
+    "leader_does": {
+     "file": "ana/3c68f3a4773fd461.opus?v=4d9a0fec55ba",
+     "duration": 18.045
+    },
+    "follower_does": {
+     "file": "ana/dd413695addda766.opus?v=1b6ad247ed52",
+     "duration": 14.68
+    },
+    "how_to_lead": {
+     "file": "ana/bb3c585849ed3244.opus?v=2b333efc5c0e",
+     "duration": 12.075
+    },
+    "how_to_follow": {
+     "file": "ana/2c4e7e966ffbf914.opus?v=272e755b74d6",
+     "duration": 8.01
+    },
+    "common_mistakes": {
+     "file": "ana/5deb094016c9d464.opus?v=3d895a1565e9",
+     "duration": 15.99
+    },
+    "how_to_remember_direction": {
+     "file": "ana/6dcbb3c2c7cbba89.opus?v=fd6032fec9e8",
+     "duration": 7.86
+    }
+   },
+   "anim": "anim/cadencia_right_turn.anim.json?v=c67ad7064477",
+   "anim_steps": "anim/cadencia_right_turn.steps.json?v=47ac14b3cb53",
+   "video": "anim/cadencia_right_turn.mp4",
+   "explain_persona": "ana"
+  },
+  "molinete_left": {
+   "id": "molinete_left",
+   "name": "Molinete to the left (a whole turn)",
+   "aliases": [
+    "molinete",
+    "giro",
+    "molinete L",
+    "turn to the left"
+   ],
+   "verified": false,
+   "system": "parallel-solo",
+   "system_line": "Parallel system; she steps alone in the middle",
+   "lead_in": null,
+   "counts": 14,
+   "explain": {
+    "meaning": "Spanish for a little mill, a windmill: the follower goes round the leader like a sail round its hub. Also called giro, turn.",
+    "what": "The leader walks in, hooks one foot behind the other, and turns on the spot to his left, all the way round: the first half on both feet, which undoes the hook, the second half on one foot. The follower walks round him: forward, side, back, side, twice. He is the hub and she is the sail.",
+    "leader_does": "Two walking steps, the left and a shorter right. The left foot hooks behind the right and takes the weight. He turns to the left on both feet until they are side by side again, half way round; then on the left foot alone, chest a little ahead of his hips, until he faces the way he started. He closes the right foot and stands on it.",
+    "follower_does": "She walks back with him and changes weight as he hooks. Then she goes round him to her right, her chest toward him all the way: a step forward, a step to the side, a step back, a step to the side, and the same four again. She closes in front of him.",
+    "how_to_lead": "Arrive completely on the hooked foot before anything turns. Then the chest starts and the hips follow: she goes where your chest goes, so turn it evenly and do not pull her with the arm. Stay tall over the one foot, the free foot quiet beside it. Her eight steps should be the same size.",
+    "how_to_follow": "She keeps the same distance from him all the way round and steps round him, not toward him. Her chest stays with his; below it her hips turn for each crossing step and come back to face him for each side step. She turns first, then steps.",
+    "common_mistakes": "For the leader: turning before he stands on the foot; falling off his axis; turning in jerks; pulling her round; letting the free foot swing out. For the follower: cutting in toward him; walking round with the hips square to him, which makes the steps small and stiff; turning her chest away from him; hurrying ahead of his turn.",
+    "how_to_remember_direction": "Walk, walk, hook the left behind, turn to the left: toward the foot that hooked. The turn undoes the hook. One whole turn: you end facing the way you started."
+   },
+   "calls": {
+    "l1": [
+     "Left, walk",
+     "Right, forward",
+     "Left, hook",
+     "Left, unwind",
+     "Left, unwind",
+     "Left, unwind",
+     "Left, unwind",
+     "Left, pivot",
+     "Left, pivot",
+     "Left, pivot",
+     "Left, pivot",
+     "Right, close"
+    ],
+    "l2": "MOLINETE LEFT",
+    "tip": {
+     "leader": "Hook, weight on it. Then turn.",
+     "follower": "Round him: forward, side, back, side."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "WALK",
+     "text": "Left foot forward, a walking step: the turn starts from travel",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Your chest goes toward her first, then the foot"
+     },
+     "feel": {
+      "short": "He comes, back",
+      "long": "His chest comes toward you: reach back with the free leg"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "owner, 2026-12-13: let's travel then do molinette too",
+     "l1": {
+      "leader": "Left, walk",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "FORWARD",
+     "text": "Right foot forward, a shorter step, and stay on it: the left foot is coming up behind",
+     "lead": {
+      "short": "Half way",
+      "long": "Stop your chest before it passes over the front foot"
+     },
+     "feel": {
+      "short": "Half way, back",
+      "long": "He only comes half way: a small step back"
+     },
+     "leader": "RF fwd",
+     "follower": "LF back",
+     "verified": false,
+     "note": "the step before the hook, as in the turn to the right. The size is a guess",
+     "l1": {
+      "leader": "Right, forward",
+      "follower": "Left, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "HOOK",
+     "text": "Out of the walk the left foot does not pass: it hooks behind the right, as she would cross, and takes the weight",
+     "lead": {
+      "short": "Onto the hook",
+      "long": "Let your body settle onto the hooked foot; your chest stays facing her"
+     },
+     "feel": {
+      "short": "He shifts, shift",
+      "long": "His body settles over the other foot: change at the same moment"
+     },
+     "leader": "LF cross behind",
+     "follower": "RF change",
+     "verified": false,
+     "note": "owner: I hook them; only one hook; starts with a crusada-like thing; there needs to be a hook (2026-12-13). Her change with it: a guess",
+     "l1": {
+      "leader": "Left, hook",
+      "follower": "Right, change"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "UNWIND",
+     "text": "Turn to the left on both feet: the hook starts to come undone. She steps forward, round you",
+     "lead": {
+      "short": "Whole body left",
+      "long": "Turn your whole body to the left on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "He turns, forward",
+      "long": "His chest turns and takes you round him: step forward along the circle"
+     },
+     "leader": "LF pivot pivot +25° (no weight)",
+     "follower": "LF fwd pivot -35° turn +45°",
+     "verified": false,
+     "note": "owner: I hook them, turn. Her steps: a guess",
+     "l1": {
+      "leader": "Left, unwind",
+      "follower": "Left, forward"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "UNWIND",
+     "text": "Keep turning left on both feet: she steps to the side, facing you",
+     "lead": {
+      "short": "Whole body left",
+      "long": "Turn your whole body to the left on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "Face him, side",
+      "long": "Face him and step to the side, round him"
+     },
+     "leader": "LF pivot pivot +45° (no weight)",
+     "follower": "RF side R pivot +35° turn +45°",
+     "verified": false,
+     "note": "her step: a guess",
+     "l1": {
+      "leader": "Left, unwind",
+      "follower": "Right, side"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "UNWIND",
+     "text": "Keep turning left on both feet: she steps back, round you",
+     "lead": {
+      "short": "Whole body left",
+      "long": "Turn your whole body to the left on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "He turns, back",
+      "long": "His chest takes you round: step back along the circle"
+     },
+     "leader": "LF pivot pivot +45° (no weight)",
+     "follower": "LF back pivot +45° turn +45°",
+     "verified": false,
+     "note": "her step: a guess",
+     "l1": {
+      "leader": "Left, unwind",
+      "follower": "Left, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "UNWIND",
+     "text": "Half way round: your feet have come uncrossed and you are over the left foot; she steps to the side",
+     "lead": {
+      "short": "Whole body left",
+      "long": "Turn your whole body to the left on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "Face him, side",
+      "long": "Face him and step to the side, round him"
+     },
+     "leader": "LF pivot pivot +65° (no weight)",
+     "follower": "RF side R pivot -45° turn +45°",
+     "verified": false,
+     "note": "the hook is undone after half a turn: the feet are side by side",
+     "l1": {
+      "leader": "Left, unwind",
+      "follower": "Right, side"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "Go on turning to the left on the left foot alone, the right foot beside it: she steps forward",
+     "lead": {
+      "short": "Chest leads left",
+      "long": "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"
+     },
+     "feel": {
+      "short": "He turns, forward",
+      "long": "His chest takes you round: step forward round him"
+     },
+     "leader": "LF pivot pivot +45° (no weight)",
+     "follower": "LF fwd pivot -45° turn +45°",
+     "verified": false,
+     "note": "the second half on one foot: the lesson's turn. Owner: He pivots and eventually transfers weight",
+     "l1": {
+      "leader": "Left, pivot",
+      "follower": "Left, forward"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "Keep turning to the left on the left foot, the right foot beside it: she steps to the side, facing you",
+     "lead": {
+      "short": "Chest leads left",
+      "long": "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"
+     },
+     "feel": {
+      "short": "Face him, side",
+      "long": "Face him and step to the side, round him"
+     },
+     "leader": "LF pivot pivot +45° (no weight)",
+     "follower": "RF side R pivot +45° turn +45°",
+     "verified": false,
+     "note": "her open step, facing him",
+     "l1": {
+      "leader": "Left, pivot",
+      "follower": "Right, side"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "Keep turning to the left on the left foot: she steps back, round you",
+     "lead": {
+      "short": "Chest leads left",
+      "long": "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"
+     },
+     "feel": {
+      "short": "He turns, back",
+      "long": "His chest takes you round: step back along the circle"
+     },
+     "leader": "LF pivot pivot +45° (no weight)",
+     "follower": "LF back pivot +45° turn +45°",
+     "verified": false,
+     "note": "owner, of the left hook: he just continues and collects, the foot does not step out",
+     "l1": {
+      "leader": "Left, pivot",
+      "follower": "Left, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "The last of the turn on the left foot: she steps to the side, and you face the way you started",
+     "lead": {
+      "short": "Chest leads left",
+      "long": "Your chest turns to the left a little ahead of your hips and takes her round; stay tall over the one foot"
+     },
+     "feel": {
+      "short": "Face him, side",
+      "long": "Face him and step to the side, round him"
+     },
+     "leader": "LF pivot pivot +45° (no weight)",
+     "follower": "RF side R pivot -45° turn +45°",
+     "verified": false,
+     "note": "the turn is whole here: four eighths on both feet, four on the left",
+     "l1": {
+      "leader": "Left, pivot",
+      "follower": "Right, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "CLOSE",
+     "text": "Close the right foot to the left and stand on it, chest square to her: the left foot is free",
+     "lead": {
+      "short": "Upright, stop",
+      "long": "Come upright over the closing foot and stop"
+     },
+     "feel": {
+      "short": "He stops, close",
+      "long": "His chest is square and still: face him, close and take the weight"
+     },
+     "leader": "RF close",
+     "follower": "LF close",
+     "verified": false,
+     "note": "owner: once, near the end: his one change of weight. Her close with weight: a guess",
+     "l1": {
+      "leader": "Right, close",
+      "follower": "Left, close"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/81d5d5b1121305c1.opus?v=d60f446115ef",
+     "duration": 7.505
+    },
+    "what": {
+     "file": "ana/a829cc804bf0361d.opus?v=e69300f55eeb",
+     "duration": 16.82
+    },
+    "leader_does": {
+     "file": "ana/91d148cd0df467d1.opus?v=ccd5aa360509",
+     "duration": 19.135
+    },
+    "follower_does": {
+     "file": "ana/d57c77f3b30f1d60.opus?v=b9b66b4752c5",
+     "duration": 14.33
+    },
+    "how_to_lead": {
+     "file": "ana/e55c7165dea545f3.opus?v=cd5addcf1646",
+     "duration": 16.62
+    },
+    "how_to_follow": {
+     "file": "ana/fee18d68b8f48569.opus?v=8afbb9cbaf86",
+     "duration": 14.225
+    },
+    "common_mistakes": {
+     "file": "ana/fb535591d7ce0512.opus?v=7bfb181d768c",
+     "duration": 18.48
+    },
+    "how_to_remember_direction": {
+     "file": "ana/e44329f106f88564.opus?v=87efcfc12dbd",
+     "duration": 9.64
+    }
+   },
+   "anim": "anim/molinete_left.anim.json?v=0369146ee08a",
+   "anim_steps": "anim/molinete_left.steps.json?v=2eab4212d9e1",
+   "video": "anim/molinete_left.mp4",
+   "explain_persona": "ana"
+  },
+  "molinete_right": {
+   "id": "molinete_right",
+   "name": "Molinete to the right (a whole turn)",
+   "aliases": [
+    "molinete",
+    "giro",
+    "molinete R",
+    "turn to the right"
+   ],
+   "verified": false,
+   "system": "parallel-solo",
+   "system_line": "Parallel system; she steps alone in the middle",
+   "lead_in": "walk_in",
+   "counts": 12,
+   "explain": {
+    "meaning": "Spanish for a little mill, a windmill: the follower goes round the leader like a sail round its hub. Also called giro, turn.",
+    "what": "The leader walks in, hooks his right foot behind his left, and turns on the spot to his right, all the way round: the first half on both feet, which undoes the hook, then on the right foot. The follower walks round him: forward, side, back, side. He steps out of the turn to give her room.",
+    "leader_does": "His left foot steps forward out of the walk. His right foot hooks behind it and takes all his weight. He turns to the right on both feet until they are side by side again, half way round, then on the right foot, chest a little ahead of his hips, the left foot carried beside it. To finish, his left foot reaches forward, about 30 degrees to his left, and takes his weight; then the right foot closes beside it.",
+    "follower_does": "She steps back on her right as he steps forward, and changes onto her left as he hooks. Then she goes round him to her left, her chest toward him all the way: a step forward, a step to the side, a step back, a step to the side, and on. Her last step back is the one he steps out on. Then she draws her left foot in and stands on it.",
+    "how_to_lead": "Arrive completely on the hooked foot before anything turns. Then the chest starts and the hips follow: she goes where your chest goes, so turn it evenly and do not pull her with the arm. Stay tall over the one foot, the free foot quiet beside it. Her eight steps should be the same size.",
+    "how_to_follow": "She keeps the same distance from him all the way round and steps round him, not toward him. Her chest stays with his; below it her hips turn for each crossing step and come back to face him for each side step. She turns first, then steps.",
+    "common_mistakes": "For the leader: turning before he stands on the foot; falling off his axis; turning in jerks; pulling her round; letting the free foot swing out. For the follower: cutting in toward him; walking round with the hips square to him, which makes the steps small and stiff; turning her chest away from him; hurrying ahead of his turn.",
+    "how_to_remember_direction": "Left foot forward, the right hooks behind it, turn to the right: toward the foot that hooked. She goes forward, side, back, side. One whole turn; your left foot steps out of it."
+   },
+   "calls": {
+    "l1": [
+     "Left, forward",
+     "Right, hook",
+     "Right, unwind",
+     "Right, unwind",
+     "Right, unwind",
+     "Right, unwind",
+     "Right, pivot",
+     "Right, pivot",
+     "Left, out",
+     "Right, close"
+    ],
+    "l2": "MOLINETE RIGHT",
+    "tip": {
+     "leader": "Hook, weight on it. Then turn.",
+     "follower": "Round him: forward, side, back, side."
+    }
+   },
+   "clips": [],
+   "steps": [
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "FORWARD",
+     "text": "Left foot forward out of the walk, and stay on it: the right foot is coming up behind",
+     "lead": {
+      "short": "Chest forward",
+      "long": "Your chest goes toward her first, then the foot"
+     },
+     "feel": {
+      "short": "He comes, back",
+      "long": "His chest comes toward you: reach back with the free leg"
+     },
+     "leader": "LF fwd",
+     "follower": "RF back",
+     "verified": false,
+     "note": "owner: starts with a crusada-like thing; you put your left foot forward. Confirmed by the owner, 2026-12-07",
+     "l1": {
+      "leader": "Left, forward",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "HOOK",
+     "text": "Hook the right foot behind the left, as she would cross, and take the weight on it. Let the embrace open a little",
+     "lead": {
+      "short": "Onto the hook",
+      "long": "Let your body settle onto the hooked foot; your chest stays facing her"
+     },
+     "feel": {
+      "short": "He shifts, shift",
+      "long": "His body settles over the other foot: change at the same moment"
+     },
+     "leader": "RF cross behind",
+     "follower": "LF change",
+     "verified": false,
+     "note": "owner: I hook them; only one hook; there needs to be a hook (2026-12-13). Her change with it: a guess",
+     "l1": {
+      "leader": "Right, hook",
+      "follower": "Left, change"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "UNWIND",
+     "text": "Turn to the right on both feet: the hook starts to come undone. She steps forward, round you",
+     "lead": {
+      "short": "Whole body right",
+      "long": "Turn your whole body to the right on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "He turns, forward",
+      "long": "His chest turns and takes you round him: step forward along the circle"
+     },
+     "leader": "RF pivot pivot -25° (no weight)",
+     "follower": "RF fwd pivot +35° turn -45°",
+     "verified": false,
+     "note": "owner: I hook them, turn. Her steps: a guess",
+     "l1": {
+      "leader": "Right, unwind",
+      "follower": "Right, forward"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "UNWIND",
+     "text": "Keep turning right on both feet: she steps to the side, facing you",
+     "lead": {
+      "short": "Whole body right",
+      "long": "Turn your whole body to the right on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "Face him, side",
+      "long": "Face him and step to the side, round him"
+     },
+     "leader": "RF pivot pivot -45° (no weight)",
+     "follower": "LF side L pivot -35° turn -45°",
+     "verified": false,
+     "note": "her step: a guess",
+     "l1": {
+      "leader": "Right, unwind",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "UNWIND",
+     "text": "Keep turning right on both feet: she steps back, round you",
+     "lead": {
+      "short": "Whole body right",
+      "long": "Turn your whole body to the right on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "He turns, back",
+      "long": "His chest takes you round: step back along the circle"
+     },
+     "leader": "RF pivot pivot -45° (no weight)",
+     "follower": "RF back pivot -60° turn -45°",
+     "verified": false,
+     "note": "her step: a guess",
+     "l1": {
+      "leader": "Right, unwind",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "UNWIND",
+     "text": "Half way round: your feet have come uncrossed and you are over the right foot; she steps to the side",
+     "lead": {
+      "short": "Whole body right",
+      "long": "Turn your whole body to the right on both feet, chest and hips together; she goes round you"
+     },
+     "feel": {
+      "short": "Face him, side",
+      "long": "Face him and step to the side, round him"
+     },
+     "leader": "RF pivot pivot -65° (no weight)",
+     "follower": "LF side L pivot +60° turn -45°",
+     "verified": false,
+     "note": "the hook is undone after half a turn: the feet are side by side",
+     "l1": {
+      "leader": "Right, unwind",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "Go on turning to the right on the right foot alone, the left foot beside it: she steps forward",
+     "lead": {
+      "short": "Chest leads right",
+      "long": "Your chest turns to the right a little ahead of your hips and takes her round; stay tall over the one foot"
+     },
+     "feel": {
+      "short": "Hips turn, forward",
+      "long": "His chest takes you round: turn your hips along the circle, chest still to him, and step forward round him"
+     },
+     "leader": "RF pivot pivot -60° (no weight)",
+     "follower": "RF fwd pivot +45° turn -60°",
+     "verified": false,
+     "note": "the second half on one foot: the lesson's turn. Owner: He pivots and eventually transfers weight",
+     "l1": {
+      "leader": "Right, pivot",
+      "follower": "Right, forward"
+     }
+    },
+    {
+     "count": "Q",
+     "counts": 1,
+     "cue": "PIVOT",
+     "text": "Keep turning to the right on the right foot, the left foot beside it: she steps to the side, facing you",
+     "lead": {
+      "short": "Chest leads right",
+      "long": "Your chest turns to the right a little ahead of your hips and takes her round; stay tall over the one foot"
+     },
+     "feel": {
+      "short": "Face him, side",
+      "long": "Turn your hips to face him and step to the side, round him"
+     },
+     "leader": "RF pivot pivot -60° (no weight)",
+     "follower": "LF side L pivot -45° turn -60°",
+     "verified": false,
+     "note": "her open step, facing him",
+     "l1": {
+      "leader": "Right, pivot",
+      "follower": "Left, side"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "OUT",
+     "text": "Left foot reaches forward, about 30 degrees to your left, and takes your weight: the turn ends here and she has room",
+     "lead": {
+      "short": "Give her room",
+      "long": "Step forward and out to the left, away from her path, and take her with you"
+     },
+     "feel": {
+      "short": "He comes, back",
+      "long": "He steps toward you: face him and step straight back"
+     },
+     "leader": "LF fwd turn -60°",
+     "follower": "RF back pivot -80°",
+     "verified": false,
+     "note": "owner: reaches 30, takes weight; once, near the end. With her last step, not after it: a guess",
+     "l1": {
+      "leader": "Left, out",
+      "follower": "Right, back"
+     }
+    },
+    {
+     "count": "S",
+     "counts": 2,
+     "cue": "CLOSE",
+     "text": "Close right to left, weight on the right: you collect together, and the embrace closes",
+     "lead": {
+      "short": "Upright, stop",
+      "long": "Come upright over the closing foot and stop"
+     },
+     "feel": {
+      "short": "He stops, close",
+      "long": "He comes upright and stops: close and take the weight"
+     },
+     "leader": "RF close",
+     "follower": "LF close pivot +20°",
+     "verified": false,
+     "note": "owner: then we move with partner to collect. Weight on the collect: a guess",
+     "l1": {
+      "leader": "Right, close",
+      "follower": "Left, close"
+     }
+    }
+   ],
+   "explain_clips": {
+    "meaning": {
+     "file": "ana/81d5d5b1121305c1.opus?v=d60f446115ef",
+     "duration": 7.505
+    },
+    "what": {
+     "file": "ana/99de846327792bef.opus?v=b729e4a3e01a",
+     "duration": 16.48
+    },
+    "leader_does": {
+     "file": "ana/67535ebde91719ac.opus?v=67d2e9733f61",
+     "duration": 22.505
+    },
+    "follower_does": {
+     "file": "ana/5cd70ba3dbb563ec.opus?v=90d9b9266822",
+     "duration": 19.115
+    },
+    "how_to_lead": {
+     "file": "ana/e55c7165dea545f3.opus?v=cd5addcf1646",
+     "duration": 16.62
+    },
+    "how_to_follow": {
+     "file": "ana/fee18d68b8f48569.opus?v=8afbb9cbaf86",
+     "duration": 14.225
+    },
+    "common_mistakes": {
+     "file": "ana/fb535591d7ce0512.opus?v=7bfb181d768c",
+     "duration": 18.48
+    },
+    "how_to_remember_direction": {
+     "file": "ana/e3f14bc8604a7ce8.opus?v=c0a581ef29d1",
+     "duration": 10.135
+    }
+   },
+   "anim": "anim/molinete_right.anim.json?v=0e7b72128767",
+   "anim_steps": "anim/molinete_right.steps.json?v=b1cb46476f0e",
+   "video": "anim/molinete_right.mp4",
+   "explain_persona": "ana"
+  }
+ },
+ "sequences": {
+  "warmup": {
+   "id": "warmup",
+   "name": "Warm-up",
+   "figures": [
+    "walk_in",
+    "weight_change_left",
+    "weight_change_right",
+    "side_step_left"
+   ],
+   "items": [
+    {
+     "figure": "walk_in",
+     "reps": 1,
+     "steps": 2,
+     "note": "\"2 walks\". No counts in the notes for the warm-up: every step is taken as one slow, on the walking pulse. TEACHER: is it all slows, or walk, walk, side on slows and the changes on quicks?"
+    },
+    {
+     "figure": "side_step_left",
+     "reps": 1,
+     "steps": 1,
+     "note": "side step: the left foot goes to the side"
+    },
+    {
+     "figure": "weight_change_right",
+     "reps": 1,
+     "steps": 1,
+     "note": "\"side step\", second half: the right foot comes in beside the left and takes the weight. Read as part of the side step (step, together), so that the two \"in place\" after it leave the left foot free again."
+    },
+    {
+     "figure": "weight_change_left",
+     "reps": 1,
+     "steps": 1,
+     "note": "in place"
+    },
+    {
+     "figure": "weight_change_right",
+     "reps": 1,
+     "steps": 1,
+     "note": "\"in place\". Six changes of weight leave the left foot free, so the warm-up repeats starting on the left foot every time. Until 2026-12-06 the side step was one change of weight, which left the right foot free, and \"repeat both directions\" was read as the same steps mirrored, starting with the right foot. The owner, on seeing it (2026-12-06), asked why it started with the right foot. The mirrored half was a guess, not something the notes say, and it is removed. OWNER / TEACHER: what does \"repeat both directions\" mean: the side step to the left one time and to the right the next (then which foot starts the walks?), the walks forward and then backward, or something else?"
+    },
+    {
+     "figure": "weight_change_left",
+     "reps": 1,
+     "steps": 1,
+     "note": "\"Weight changes, start FLOD\": one pair of changes, facing the line of dance, fills the second phrase (12 + 4 = 16 counts). TEACHER: is this a separate exercise before the walks, and how many changes?"
+    },
+    {
+     "figure": "weight_change_right",
+     "reps": 1,
+     "steps": 1,
+     "note": "Weight changes"
+    }
+   ],
+   "notes": [
+    "2 walks, side step, in place, in place   # repeat both directions",
+    "Weight changes, start FLOD"
+   ],
+   "verified": false,
+   "counts": 16,
+   "phrases": 2,
+   "fingerprint": "ad103dd629744071",
+   "anim": "anim/warmup.anim.json?v=b2c4a05ae60a",
+   "anim_steps": "anim/warmup.steps.json?v=10f2e169d462",
+   "video": "anim/warmup.mp4",
+   "system_line": "Parallel system"
+  },
+  "seq1": {
+   "id": "seq1",
+   "name": "Basics",
+   "figures": [
+    "walk_in",
+    "walk_out",
+    "resolution",
+    "resolution_touch",
+    "salida",
+    "cruzada",
+    "forward_ochos"
+   ],
+   "items": [
+    {
+     "figure": "walk_in",
+     "reps": 1,
+     "steps": 2,
+     "note": "walks: in, in"
+    },
+    {
+     "figure": "walk_out",
+     "reps": 1,
+     "steps": 2,
+     "note": "walks: out, out. TEACHER: outside partner on her right side?"
+    },
+    {
+     "figure": "walk_in",
+     "reps": 1,
+     "steps": 2,
+     "note": "walks: in, in. The leader's left-foot step brings him back in line."
+    },
+    {
+     "figure": "resolution",
+     "reps": 1,
+     "steps": 3,
+     "note": "resolution (QQS). Ends the first two phrases: S S S S S S | QQS = 16 counts."
+    },
+    {
+     "figure": "salida",
+     "reps": 1,
+     "steps": 3,
+     "note": "\"Bk, side, fwd\": read as the start of the 8-count basic, right foot back. It follows the resolution directly because a weighted close leaves the right foot free."
+    },
+    {
+     "figure": "cruzada",
+     "reps": 1,
+     "steps": 2,
+     "note": "\"fwd cross\": read as one more step forward outside, then the cross (leader closes, she crosses). TEACHER: is \"fwd cross\" one step or two, and are these all slows?"
+    },
+    {
+     "figure": "resolution",
+     "reps": 1,
+     "steps": 3,
+     "note": "→ resolution"
+    },
+    {
+     "hold": 2,
+     "steps": 2,
+     "note": "Not in the notes. Two counts of stillness fill the phrase, so the last line starts on a phrase like the others. (A change of weight stood here before the last line was expanded; it cannot stay, because the salida needs the right foot free.)"
+    },
+    {
+     "figure": "salida",
+     "reps": 1,
+     "steps": 3,
+     "note": "\"Bk, side, side, fwd ochos\": the starred rule says forward ochos \"start going to the cross\", so the line is read as the walk to the cross again: back, side, forward outside. The notes' second \"side\" is not explained by this reading. OWNER: what are the three steps before the ochos, and does she go to the cross first?"
+    },
+    {
+     "figure": "cruzada",
+     "reps": 1,
+     "steps": 2,
+     "note": "going to the cross (the rule; not written in this line)"
+    },
+    {
+     "figure": "forward_ochos",
+     "reps": 1,
+     "steps": 5,
+     "note": "\"fwd ochos ×4 (4.5)\": four forward steps for her and a last turn to face him, one slow each. 6 + 4 + 10 + 4 = 24 counts, three phrases, with the resolution below."
+    },
+    {
+     "figure": "resolution_touch",
+     "reps": 1,
+     "steps": 3,
+     "note": "\"→ resolution (QQS)\", with the rule's ending: \"end with TA close (LF free, left side)\". The left-foot-free close also leaves the weight where the sequence started."
+    }
+   ],
+   "notes": [
+    "counts written: S S S S S S | QQS",
+    "walks: [in, in, out, out, in, in]   # 6 × S",
+    "resolution   # QQS (TA basic)",
+    "Bk, side, fwd cross (salida) → resolution",
+    "Bk, side, side, fwd ochos ×4 (4.5) → resolution (QQS)"
+   ],
+   "verified": false,
+   "counts": 56,
+   "phrases": 7,
+   "fingerprint": "ff3ff73cc526205c",
+   "anim": "anim/seq1.anim.json?v=48663dbe85a7",
+   "anim_steps": "anim/seq1.steps.json?v=602abc5ae4c6",
+   "video": "anim/seq1.mp4",
+   "system_line": "Parallel system"
+  },
+  "seq1b": {
+   "id": "seq1b",
+   "name": "Floorcraft",
+   "figures": [
+    "walk_in",
+    "resolution_touch",
+    "baldosa"
+   ],
+   "items": [
+    {
+     "figure": "baldosa",
+     "reps": 1,
+     "steps": 6,
+     "note": "\"(1) baldosa box\". It starts with the leader's right foot back (owner, 2026-12-05), so the sequence starts with his weight on the left. \"LF lead\" is read as what the box leaves: its close takes no weight, and the resolutions and walks after it all start on the left foot. TEACHER: are (1), (2), (3) danced one after another as here, or are they three separate choices for a crowded floor?"
+    },
+    {
+     "figure": "resolution_touch",
+     "reps": 2,
+     "steps": 6,
+     "note": "\"(2) repeating resolutions\" / \"resolution ×2\". A resolution closed with weight leaves the right foot free and cannot be repeated on the left foot, so the repeats are written with the left-foot-free ending: the same forward, side, close with no weight on the close. (TA close is the resolution, so this is the notes' own figure, not a substitute.) TEACHER: is that how resolutions repeat, or is there a change of weight between them?"
+    },
+    {
+     "figure": "walk_in",
+     "reps": 1,
+     "steps": 2,
+     "note": "(3) walks. The notes give no number; two are used."
+    }
+   ],
+   "notes": [
+    "LF lead: (1) baldosa box (2) repeating resolutions (3) walks",
+    "baldosa",
+    "resolution ×2",
+    "walks"
+   ],
+   "verified": false,
+   "counts": 22,
+   "phrases": 3,
+   "fingerprint": "20501cf434a9d7b9",
+   "anim": "anim/seq1b.anim.json?v=ad303bf6086b",
+   "anim_steps": "anim/seq1b.steps.json?v=0da5cadfafcc",
+   "video": "anim/seq1b.mp4",
+   "system_line": "Parallel system"
+  },
+  "seq2": {
+   "id": "seq2",
+   "name": "Cadencias",
+   "figures": [
+    "walk_in",
+    "resolution",
+    "cadencia_in_place",
+    "cadencia_in_place_right",
+    "hesitation"
+   ],
+   "items": [
+    {
+     "figure": "walk_in",
+     "reps": 1,
+     "steps": 2,
+     "note": "2 walks (S S)"
+    },
+    {
+     "figure": "cadencia_in_place",
+     "reps": 1,
+     "steps": 3,
+     "note": "\"2 cadencias (QQS S? → written QQ S S, QQ S S)\", VERIFY counts. Owner, 2026-12-06: \"swithc between cadenzia and walks in - only 2 cadenzias plz\", and: \"Cadencia is foot forward quick no weight change twice, then other foot forward quick no weight change twice. continue.\" Until 2026-12-13 read as: rock, weight back, the same foot walks on, and two walks between the two cadencias (4 + 4 + 4 + 4 = 16 counts). Owner, 2026-12-13, on this exercise: \"you cadenzia with left then immediately cadenzia with\" right, \"you don't do a in-step in between\". Now: a cadencia is forward, back, forward on two feet that do not move again (quick, quick, slow), and the one on the right follows at once: walks, cadencia left, cadencia right, 4 + 4 + 4 = 12 counts. The notes' count line gives this line 16, and their \"QQ S S\" is six counts a cadencia (4 + 6 + 6 = 16): OWNER / TEACHER, is there a second slow in each cadencia, and what happens on it?"
+    },
+    {
+     "figure": "cadencia_in_place_right",
+     "reps": 1,
+     "steps": 3,
+     "note": "the second and last cadencia: the other foot, immediately (owner, 2026-12-13)"
+    },
+    {
+     "figure": "walk_in",
+     "reps": 1,
+     "steps": 2,
+     "note": "2 walks (S S): the second line of the notes"
+    },
+    {
+     "figure": "hesitation",
+     "reps": 2,
+     "steps": 6,
+     "note": "2 hesitations (QQS, QQS)"
+    },
+    {
+     "figure": "resolution",
+     "reps": 1,
+     "steps": 3,
+     "note": "\"1 resolution (QQS)\". 4 + 8 + 4 = 16 counts; with the first line's 12 the sequence is 28 counts and is padded to 32. It ends with the leader's weight on the left; the change back to the right belongs to the rest before the next repetition."
+    }
+   ],
+   "notes": [
+    "12 34 56 78 | 12 34 56 78",
+    "2 walks (S S) → 2 cadencias (QQS S? → written QQ S S, QQ S S)   # VERIFY counts",
+    "2 walks (S S) → 2 hesitations (QQS, QQS) → 1 resolution (QQS)"
+   ],
+   "verified": false,
+   "counts": 28,
+   "phrases": 4,
+   "fingerprint": "ff7badceec21541f",
+   "anim": "anim/seq2.anim.json?v=8cb8e8d2fe15",
+   "anim_steps": "anim/seq2.steps.json?v=69261dd5ea8a",
+   "video": "anim/seq2.mp4",
+   "system_line": "Parallel system"
+  },
+  "turns1": {
+   "id": "turns1",
+   "name": "Turns from the walk",
+   "figures": [
+    "walk_in",
+    "resolution",
+    "cadencia_right_turn",
+    "molinete_right"
+   ],
+   "items": [
+    {
+     "figure": "walk_in",
+     "reps": 1,
+     "steps": 2,
+     "note": "2 walks (S S): the travel before the turn"
+    },
+    {
+     "figure": "molinete_right",
+     "reps": 1,
+     "steps": 10,
+     "note": "left forward, the right hooks, a whole turn, the left steps out, collect: 12 counts"
+    },
+    {
+     "figure": "walk_in",
+     "reps": 1,
+     "steps": 2,
+     "note": "2 walks (S S)"
+    },
+    {
+     "figure": "cadencia_right_turn",
+     "reps": 1,
+     "steps": 7,
+     "note": "left forward, the right hooks, half a turn: 8 counts"
+    },
+    {
+     "figure": "resolution",
+     "reps": 1,
+     "steps": 3,
+     "note": "4 + 12 + 4 + 8 + 4 = 32 counts, two phrases. The order and the count are mine; the owner said yes to the line, not to its counts."
+    }
+   ],
+   "notes": [
+    "Not from the class notes. Owner, 2026-12-13: \"let's travel then do molinette too\"; \"Cadenzia turn to the right.. it's usually with travel, you travel , then you hook\"; asked whether to add this sequence: \"Yes, add it\"."
+   ],
+   "verified": false,
+   "counts": 32,
+   "phrases": 4,
+   "fingerprint": "963890f3e0b8d29a",
+   "anim": "anim/turns1.anim.json?v=6e2559869f4c",
+   "anim_steps": "anim/turns1.steps.json?v=f7c48e79f00d",
+   "system_line": "Parallel system"
+  }
+ },
+ "model": "anim/couple.glb?v=f725267d14c8"
+}
